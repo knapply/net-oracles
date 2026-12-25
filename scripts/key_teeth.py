@@ -340,7 +340,7 @@ def other_entries(spec: dict, vdir: Path, graph: str, r: dict) -> dict:
     entry = r["entry"]
     named = triage.named_fn(vdir, graph, entry, {})
     got = {nm: named(nm) for b in spec["oracles"].values() for nm in dmod.same_as((b or {}).get("expect")) if "/" in nm}
-    got |= {nm: named(nm) for nm in [r.get("same_as")] if nm}
+    got |= {nm: named(nm) for nm in (r.get("same_as"), r.get("reading")) if nm}
     return {nm: v for nm, v in got.items() if v is not None}
 
 

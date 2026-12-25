@@ -240,7 +240,7 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "harness"
 group = "H12"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "potential_digits"}
 what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
 
@@ -259,7 +259,7 @@ entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "harness"
 group = "H12"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "potential_digits_pairs"}
 what = "The currents through an edge added up over all n (n - 1) / 2 pairs, each held to the rounding of the largest resistance: the end edge of a 199-node path carries 198 / 2 = 99 and NetworkX gives it 4.1e-10 more, 0.94 times that rounding for each of the 19,701 pairs"
 
@@ -275,6 +275,18 @@ within = {derived = "modularity_matrix_digits"}
 cause = "modularity_in_doubles"
 what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
 
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "graphtool"
+class = "harness"
+group = "H18"
+against = ["definition", "networkx", "pyigraph"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_graphtool"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
+
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
 [[key]]
 entry = "gmx_modularity_weighted"
@@ -286,6 +298,18 @@ against = ["definition", "graphtool", "networkx", "pyigraph"]
 within = {derived = "modularity_matrix_digits"}
 cause = "modularity_in_doubles"
 what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
+
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "graphtool"
+class = "harness"
+group = "H18"
+against = ["definition", "networkx", "pyigraph"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_graphtool"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
 
 # Found in batch 4 of seed 20261225000; fuzz.md, H19 and H20.
 [[key]]

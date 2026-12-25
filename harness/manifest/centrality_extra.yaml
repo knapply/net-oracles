@@ -580,6 +580,16 @@ cx_cfb:
         otherwise (on a disconnected network no current flows between the components, so the
         sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, norm = True, solver = 'full'), nodes: with
+        the whole inverse of the Laplacian; the default, a factorization, leaves an error above this
+        entry's tolerance
+      undefined_when: [disconnected, one_node, two_nodes]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
+        two nodes there is no pair of other nodes to take the mean over.
 
 cx_cfb_raw:
   non_numbers: [nan]
@@ -626,6 +636,13 @@ cx_cfb_raw:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, norm = False, solver = 'full'), nodes
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there.
 
 cx_cfb_weighted:
   non_numbers: [nan]
@@ -659,6 +676,16 @@ cx_cfb_weighted:
         sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
         is defined (the definition's reason above).
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, weight = the weights as conductances, norm
+        = True, solver = 'full'), nodes
+      undefined_when: [disconnected, negative_weights, one_node, two_nodes]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
+        two nodes there is no pair of other nodes to take the mean over. Negative weights: no
+        current-flow value is defined (the definition's reason above).
 
 cx_ecfb:
   non_numbers: [nan]
@@ -677,6 +704,15 @@ cx_ecfb:
         otherwise (on a disconnected network no current flows between the components, so the
         sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, norm = False, solver = 'full'), edges: the
+        documented sum of |I_e| over the unordered pairs, over (n - 1)(n - 2)
+      undefined_when: [disconnected, one_node, two_nodes]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
+        two nodes there is no pair of other nodes to take the mean over.
 
 cx_ecfb_raw:
   non_numbers: [nan]
@@ -709,6 +745,14 @@ cx_ecfb_raw:
         the definition 3.5238059336284, NetworkX 3.5238059336238 (1.3e-12 relative), from the same
         solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
         number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, norm = False, solver = 'full'), edges,
+        halved: graph-tool documents the sum of |I_e| over the unordered pairs, the entry half of it
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there.
 cx_cfb_subset_nx:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, as_returned: true}   # as_returned: the tool's value as it gives it
@@ -802,6 +846,18 @@ cx_cfc:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_closeness(g, norm = False)
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there.
+      expect: [{instead: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance distance to add up, and the entry 1 over their sum has no value;
+        graph-tool documents 0 for an isolated vertex.
 cx_cfc_weighted:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness, weighted: true}
@@ -837,6 +893,20 @@ cx_cfc_weighted:
       differs_when: [one_node]
       reason: >-
         One node has no resistance to add up, and 1 over the empty sum has no value. NetworkX writes 1.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_closeness(g, weight = the weights as conductances, norm =
+        False)
+      undefined_when: [disconnected, negative_weights]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. Negative
+        weights: no current-flow value is defined (the definition's reason above).
+      expect: [{instead: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance distance to add up, and the entry 1 over their sum has no value;
+        graph-tool documents 0 for an isolated vertex.
 
 cx_second_order:
   non_numbers: [nan]
@@ -884,6 +954,15 @@ cx_second_order:
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (on a disconnected network the return times are infinite); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+    graphtool:
+      call: >-
+        graph_tool.centrality.second_order_centrality(g, weight): the simple network, each edge with
+        weight 1 / max(d_i, d_j) and a self-loop with what is left of 1 at each node, so that
+        graph-tool's walk, w / (largest strength), is the walk of Kermarrec and others
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        graph-tool documents the measure for a connected graph; the walk never reaches another
+        component, and one node has no step to take.
 
 cx_second_order_weighted:
   non_numbers: [nan]
@@ -933,6 +1012,15 @@ cx_second_order_weighted:
         sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps. Negative weights: no random walk (the
         definition's reason); NetworkX raises 'Graph has negative edge weights'.
+    graphtool:
+      call: >-
+        graph_tool.centrality.second_order_centrality(g, weight = the weights), a self-loop counted
+        once, as documented
+      undefined_when: [disconnected, negative_weights, one_node]
+      undefined_reason: >-
+        graph-tool documents the measure for a connected graph; the walk never reaches another
+        component, and one node has no step to take. Negative weights: no walk has a negative
+        probability (the definition's reason above).
 
 cx_cbc:
   non_numbers: [nan]
@@ -975,6 +1063,19 @@ cx_cbc:
       undefined_on: [single_node]
       undefined_reason: >-
         On a single node it writes no value.
+    graphtool:
+      call: >-
+        graph_tool.centrality.communicability_betweenness(g), g the network without parallel edges
+      differs_when: [loops]
+      differs_on: [real_small_activsg200]
+      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.01}}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts
+        G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
+        exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
+        up to 0.0037 off, 0.0502 for 0.0538 at node 73. No closer form: the numerator is
+        made of that rounding error, so no rule gives the tool's digits.
 
 cx_resistance:
   non_numbers: [inf]
@@ -1014,6 +1115,10 @@ cx_resistance:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+    graphtool:
+      call: >-
+        graph_tool.centrality.effective_resistance(g), the matrix of all pairs, inf between
+        components
 cx_resistance_weighted:
   non_numbers: [inf]
   params: {fn: cx_resistance, weighted: true}
@@ -1042,6 +1147,13 @@ cx_resistance_weighted:
         not defined. Negative weights: no resistance distance is defined (the definition's
         reason above).
       undefined_when: [disconnected, negative_weights]
+    graphtool:
+      call: >-
+        graph_tool.centrality.effective_resistance(g, weight = 1 / w): graph-tool reads
+        conductances, the weights are resistances
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative resistance has no resistance distance (the definition's reason above).
 
 cx_effective_resistance:
   non_numbers: [inf]
@@ -1057,6 +1169,9 @@ cx_effective_resistance:
       call: "sum of resistance distances over unordered pairs"
     networkx:
       call: "nx.effective_graph_resistance(G)"
+    graphtool:
+      call: >-
+        graph_tool.centrality.kirchhoff_index(g)
 
 cx_effective_resistance_weighted:
   non_numbers: [inf]
@@ -1086,6 +1201,13 @@ cx_effective_resistance_weighted:
         senate_month: negative weights read as conductances. The Laplacian is then not
         positive semi-definite, so resistance distances, the Kemeny constant and second-
         order centrality are undefined (NetworkX raises or divides by zero).
+    graphtool:
+      call: >-
+        graph_tool.centrality.kirchhoff_index(g, weight = 1 / w): graph-tool reads conductances, the
+        weights are resistances
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative resistance has no resistance distance (the definition's reason above).
 
 cx_kemeny:
   non_numbers: [nan]
@@ -1114,6 +1236,19 @@ cx_kemeny:
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
         graphs, where the resistance between components is infinite and Kemeny's constant is
         not defined.
+    graphtool:
+      call: >-
+        graph_tool.centrality.kemeny_constant(g)
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        graph-tool documents Kemeny's constant for a connected graph without a node of degree 0: it
+        raises an error on a node without edges, and is not asked on a disconnected graph, where the
+        entry has no value.
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_kemeny_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 
 cx_kemeny_weighted:
   non_numbers: [nan]
@@ -1154,6 +1289,20 @@ cx_kemeny_weighted:
         not defined. Negative weights: no random walk (the definition's reason); NetworkX
         raises 'The weights of graph G must be nonnegative'.
       undefined_when: [disconnected, negative_weights]
+    graphtool:
+      call: >-
+        graph_tool.centrality.kemeny_constant(g, weight)
+      undefined_when: [disconnected, negative_weights, one_node]
+      undefined_reason: >-
+        graph-tool documents Kemeny's constant for a connected graph without a node of degree 0: it
+        raises an error on a node without edges, and is not asked on a disconnected graph, where the
+        entry has no value. Negative weights: no walk has a negative probability (the definition's
+        reason above).
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_kemeny_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 
 cx_communicability:
   params: {fn: cx_communicability}
@@ -1178,6 +1327,14 @@ cx_communicability:
       call: "indirect_relations(g, 'walks', FUN = walks_exp) on the network without its parallel edges, whose adjacency matrix is 0/1"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
+    graphtool:
+      call: >-
+        graph_tool.centrality.communicability(g), g the network without parallel edges
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_communicability_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any
@@ -1258,6 +1415,11 @@ cx_voterank:
         holds NetworkX's list to the rounds themselves (fuzz/known/oracle_bugs.toml, O38).
     definition:
       call: "the voting rounds of Zhang et al. (2016) in rational arithmetic over the edges as given, <k> the mean (out-)degree, ties to the first node"
+    graphtool:
+      call: >-
+        graph_tool.centrality.voterank(g): its documentation states the entry's reading of a digraph
+        (a node votes for its in-neighbours), of parallel edges and self-loops, and the first node
+        on a tie, and keeps the voting abilities as whole numbers
 
 cx_laplacian:
   non_numbers: [nan]
@@ -1656,6 +1818,24 @@ cx_cfb_subset:
         the throughput with the endpoints NetworkX counts, of which this conversion takes off up to
         107 / (2 x 129 x 128) = 0.00324 (a node that ends 107 of the pairs); the absolute part is that
         term's share, 1.7e-11 x 0.00324.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, sources = even, targets = thirds, norm =
+        True, solver = 'full'), nodes: half the sum over the ordered pairs, over (n - 1)(n - 2) / 2,
+        the pairs a node ends left out, as documented
+      undefined_when: [disconnected, one_node, two_nodes]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
+        two nodes there is no pair of other nodes to take the mean over.
+      expect: [{within: {rel: 4.8e-12, abs: 1.0e-14}}]
+      differs_on: [real_small_senate_month]
+      reason: >-
+        Rounding: node 0 of senate_month is 2.2e-12 of its value from the definition's, whose digits
+        are checked in the networkx block above. graph-tool inverts the Laplacian with one node
+        removed; the rounding bound of a dense inverse is n x 2.2e-16 x the condition number of that
+        matrix, and the size allowed is the bound for the node whose removal gives the smallest one
+        (166 on senate_month, so 4.8e-12): its documentation does not say which node it removes.
 cx_ecfb_subset:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}
@@ -1672,3 +1852,13 @@ cx_ecfb_subset:
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise; on one or two nodes it divides by
         (n - 1)(n - 2) = 0.
+    graphtool:
+      call: >-
+        graph_tool.centrality.current_flow_betweenness(g, sources = even, targets = thirds, norm =
+        False, solver = 'full'), edges: half the sum of |I_e| over the ordered pairs, as documented,
+        over (n - 1)(n - 2)
+      undefined_when: [disconnected, one_node, two_nodes]
+      undefined_reason: >-
+        graph-tool takes the currents of each component on its own, as documented; the entry has no
+        value where some pair of nodes is not joined, so graph-tool is not asked there. On one or
+        two nodes there is no pair of other nodes to take the mean over.

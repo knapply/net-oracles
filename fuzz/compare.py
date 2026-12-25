@@ -1136,7 +1136,8 @@ def _walk_bound(kind, n, edges, directed, params, cap):
     equal node weights has those equal to h_i(k) + 1 for k != i (one visit to k before the walk from i returns), and
     1 for k = i, less than h_i(i) = m. So the sum moves by at most 2 t ||h_i + 1|| ||h_i||, over 1 - 2 t ||(I - P_i)^-1|| for the higher orders, that norm being at most sqrt(m) max h
     (its row sums are h_i). h_i(s) = d_max / 2 (m R_si + S_i - S_s), S the row sums of R. A square root moves by the
-    variance's error over the root.
+    variance's error over the root, and by no more than the root of that error: on two nodes, whose variance is 0, that is
+    all there is, and only a key (no cap) takes it.
 
     Kemeny's constant is the sum of 1 / mu over the nonzero eigenvalues mu of I - H, H = D^-1/2 A D^-1/2 of norm 1
     (loops in A once): a symmetric eigensolver moves each by t, forming H and 1 - lambda by 5 u. The mu used here
@@ -1193,11 +1194,12 @@ def _walk_bound(kind, n, edges, directed, params, cap):
         h[i] = n
         var = 2 * float(h.sum()) - n * (n + 1)
         big = 2 * t * math.sqrt(n) * float(h.max())
-        if big >= 0.5 or not var > 0:
+        if big >= 0.5 or not var > 0 and cap < math.inf:
             return None
+        root = math.sqrt(max(var, 0.0))
         dv = (4 * t * float((h + 1) @ (h + 1)) / (1 - big) + 2 * g(n + 4) * float(h.sum())) * pad
-        b = dv / math.sqrt(var) + 2 * U * math.sqrt(var)
-        if not b <= cap * math.sqrt(var):
+        b = (min(dv / root, math.sqrt(dv)) if root else math.sqrt(dv)) + 2 * U * root
+        if not b <= cap * root and cap < math.inf:
             return None
         out.append(b)
     return out

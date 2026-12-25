@@ -123,7 +123,7 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["loops"]
 within = {abs = 3.0, nodes = 0.333334}
 cause = "loops_carry_current"
@@ -135,8 +135,8 @@ entry = "cx_cfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
-against = ["definition", "netrankr"]
-alone = ["netrankr"]
+against = ["definition", "graphtool", "netrankr"]
+alone = ["graphtool", "netrankr"]
 within = {cubes = 0.166667}
 cause = "loops_carry_current"
 outside = true
@@ -147,7 +147,7 @@ entry = "cx_cfb_weighted"
 tool = "networkx"
 class = "convention"
 group = "C6"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["loops"]
 within = {derived = "loop_current_gap"}
 cause = "loops_carry_current_weighted"
@@ -159,7 +159,7 @@ entry = "cx_ecfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["loops"]
 within = {abs = 1.5, nodes = 0.166667}
 cause = "loops_carry_current"
@@ -171,7 +171,7 @@ entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["loops"]
 within = {cubes = 0.083334}
 cause = "loops_carry_current"
@@ -493,7 +493,7 @@ entry = "cx_voterank"
 tool = "networkx"
 class = "convention"
 group = "C9"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {peak = 1.2, shape = true}
 cause = "equal_votes"
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"

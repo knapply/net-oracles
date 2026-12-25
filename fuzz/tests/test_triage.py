@@ -369,6 +369,29 @@ class Within(unittest.TestCase):
             self.assertTrue(triage.gives(key, [0.0, 0.0]))
             self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
 
+    def test_a_reading_is_what_the_error_is_measured_from(self):
+        # an edge and a loop: the definition gives 2, the tool's reading 3; the tool is held to 3 within the bound, once
+        key = dict(entry="cx_kemeny_weighted", tool="x", within={"derived": "smallest_tie_digits"}, reading="definition/r")
+        graph = lambda: ([(0, 1, 2.0 ** -40), (1, 1, 1.0)], False)      # noqa: E731  the bound is 2^-13
+        equals = triage.equals_fn({"definition/r": [3.0]}.get, {})
+        fits = lambda t, eq=equals: triage.within_fn(("x", "definition"), [t], [2.0], "values", n=2, graph=graph,  # noqa: E731
+                                                     equals=eq)(key)
+        self.assertTrue(fits(3.0 + 2.0 ** -14))
+        self.assertFalse(fits(3.0 + 1.5 * 2.0 ** -13))
+        self.assertFalse(fits(2.0 + 2.0 ** -14))        # the other side's value is no reading of the tool
+        self.assertFalse(fits(float("nan")))
+        self.assertFalse(fits(3.0, triage.equals_fn({}.get, {})))       # the reading did not run
+        self.assertFalse(fits(3.0, None))
+        # and a key that leaves the other side unheld does not load
+        for line in ('reading = "definition/r"\nwithin = {derived = "smallest_tie_digits"}',
+                     'reading = "definition/r"\nwithin = {derived = "smallest_tie_digits"}\ncause = "modularity_in_doubles"',
+                     'reading = "r"\nwithin = {derived = "smallest_tie_digits"}', 'reading = "definition/r"\nwithin = {abs = 1.0}'):
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "k.toml").write_text('[[key]]\nentry = "e"\ntool = "x"\nclass = "oracle_bug"\n'
+                                                  f'group = "O0"\n{line}\n')
+                with self.assertRaisesRegex(ValueError, "`reading`"):
+                    triage.load_known(Path(tmp))
+
     def test_malformed_gives_refused(self):
         for tool, given in (("x", "[]"), ("x", "0"), ("x", '["0"]'), ("*", "[0]")):
             with tempfile.TemporaryDirectory() as tmp:

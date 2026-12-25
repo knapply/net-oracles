@@ -771,11 +771,11 @@ def second_order(fx, weighted):
     return return_deviation(np.where(near, 1.0 / np.maximum(np.maximum(d[:, None], d[None, :]), 1), 0.0), [1.0] * n)
 
 
-def binary(fx):
+def binary(fx, loop=1.0):
     n = fx.n
     a = np.zeros((n, n))
     for u, v in zip(fx.src, fx.tgt):
-        a[u, v] = a[v, u] = 1.0
+        a[u, v] = a[v, u] = loop if u == v else 1.0
     return a
 
 
@@ -803,7 +803,7 @@ def walk_series(a, n):
                 return powers, total
 
 
-def communicability_betweenness(fx):
+def communicability_betweenness(fx, loop=1.0):
     """Estrada, Higham and Hatano's communicability betweenness:
     sum over p != q (both != r, G_pq > 0) of (G - G^(r))_pq / G_pq,
     G = e^A, G^(r) = e^A with node r's edges removed. The difference counts
@@ -818,7 +818,7 @@ def communicability_betweenness(fx):
     n = fx.n
     if n == 0:
         return []
-    a = binary(fx).astype(np.longdouble)
+    a = binary(fx, loop).astype(np.longdouble)
     powers, g = walk_series(a, n)
     K = len(powers) - 1
     # c[i, j] = i! j! / (i+j)!, so that h_i/i! * c * w_j/j! = h_i w_j / (i+j)!
@@ -1080,10 +1080,10 @@ def compute(spec, fx):
     if fn == "cx_second_order":
         return second_order(fx, bool(e.get("weighted")))
     if fn == "cx_communicability":
-        g = scipy.linalg.expm(binary(fx))
+        g = scipy.linalg.expm(binary(fx, e.get("loop", 1.0)))
         return [tuple(float(g[i, j]) for j in range(n)) for i in range(n)]
     if fn == "cx_communicability_betweenness":
-        return communicability_betweenness(fx)
+        return communicability_betweenness(fx, e.get("loop", 1.0))
     if fn == "cx_laplacian":
         return [mark(x) for x in laplacian_centrality(fx, bool(e.get("weighted")),
                                                       e.get("normalized", True))]

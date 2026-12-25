@@ -50,6 +50,90 @@ def golden_values(oracle, fx, entry):
 
 
 class ToolsColumn(unittest.TestCase):
+    def test_graph_tool_s_currents_and_walks_get_the_entry_s_graph(self):
+        """A stand-in for graph-tool keeps the weights it is given: what each entry says of its input holds, and the
+        edge betweenness of a triangle, 4/3 as graph-tool documents it, comes out as the two entries scale it."""
+        if nx is None:
+            self.skipTest("needs numpy")
+        import numpy as np
+        seen = {}
+
+        class Graph:
+            def __init__(self, directed=False):
+                self.directed, self.edges = directed, []
+
+            def add_vertex(self, n):
+                self.n = n
+
+            def new_ep(self, kind, vals=None):
+                return self
+
+            @property
+            def a(self):
+                return np.array([e[2] for e in self.edges])
+
+            def add_edge_list(self, edges, eprops):
+                self.edges = list(edges)
+
+        def keep(name, answer):
+            def f(g, weight=None, **kw):
+                seen[name] = (g.edges, weight is not None, kw)
+                return answer(g) if callable(answer) else answer
+            return f
+
+        def map_of(value, size):
+            return lambda g: types.SimpleNamespace(a=np.full(size(g), value))
+        gt = types.ModuleType("graph_tool.all")
+        gt.openmp_set_num_threads = lambda n: None
+        gt.Graph = Graph
+        gt.GraphView = lambda g, efilt: g
+        gt.label_components = lambda g, directed: (None, [g.n])
+        gt.kemeny_constant = keep("kemeny", 1.0)
+        gt.kirchhoff_index = keep("kirchhoff", 1.0)
+        gt.second_order_centrality = keep("second", map_of(1.0, lambda g: g.n))
+        gt.current_flow_betweenness = keep("flow", lambda g: (map_of(1.0, lambda g: g.n)(g),
+                                                              map_of(4 / 3, lambda g: len(g.edges))(g)))
+        with mock.patch.dict(sys.modules, {"graph_tool": types.ModuleType("graph_tool"), "graph_tool.all": gt}):
+            sys.modules.pop("graphtool_centrality_oracle", None)
+            import graphtool_centrality_oracle as gc
+            sys.modules.pop("graphtool_centrality_oracle", None)
+
+        def graph(n, edges):
+            return common.Fixture("t", n, False, True, [], [e[0] for e in edges], [e[1] for e in edges],
+                                  [float(e[2]) for e in edges])
+
+        def ask(entry, fx):
+            return gc.compute(entry, MANIFEST[entry], fx)
+        loop = graph(3, [(0, 1, 2), (1, 2, 4), (2, 2, 6)])
+        ask("cx_kemeny_weighted", loop)
+        self.assertEqual(seen["kemeny"][0], [(0, 1, 2.0), (1, 2, 4.0), (2, 2, 6.0)])      # the loop whole: the tool's reading
+        ask("cx_kemeny", loop)
+        self.assertFalse(seen["kemeny"][1])
+        ask("cx_effective_resistance_weighted", loop)
+        self.assertEqual(seen["kirchhoff"][0], [(0, 1, 0.5), (1, 2, 0.25)])
+        # the walk of the simple network: every node's weights add up to 1, a parallel edge and a loop count for nothing
+        ask("cx_second_order", graph(4, [(0, 1, 1), (1, 0, 1), (1, 2, 1), (1, 3, 1), (3, 3, 1)]))
+        third = 1 / 3
+        self.assertEqual(seen["second"][0][:3], [(0, 1, third), (1, 2, third), (1, 3, third)])
+        strength = [sum(w for a, b, w in seen["second"][0] if v in (a, b)) for v in range(4)]
+        for x in strength:
+            self.assertAlmostEqual(x, 1.0, places=15)
+        triangle = graph(3, [(0, 1, 1), (1, 2, 1), (0, 2, 1)])
+        for entry in ("cx_ecfb", "cx_ecfb_raw"):
+            self.assertAlmostEqual(ask(entry, triangle)[0], 2 / 3, places=15)
+            self.assertFalse(seen["flow"][2]["norm"])
+        self.assertEqual(ask("cx_cfb", triangle), [1.0] * 3)
+        self.assertTrue(seen["flow"][2]["norm"])
+        ask("cx_cfb_subset", graph(4, [(0, 1, 1), (1, 2, 1), (2, 3, 1)]))
+        self.assertEqual((seen["flow"][2]["sources"], seen["flow"][2]["targets"]), ([0, 2], [0, 3]))
+        self.assertIsNone(ask("cx_cfb_subset_nx", triangle))
+        # an undirected network is asked as one, not as arcs both ways, which would hide F409
+        gt.communicability_betweenness = lambda g: seen.update(cbc=(g.directed, g.edges)) or map_of(0.5, lambda g: g.n)(g)
+        ask("cx_cbc", triangle)
+        self.assertEqual((seen["cbc"][0], [e[:2] for e in seen["cbc"][1]]), (False, [(0, 1), (1, 2), (0, 2)]))
+        with self.assertRaises(unit.Declined):
+            ask("cx_cfb_weighted", graph(3, [(0, 1, 1), (1, 2, -1)]))
+
     def test_graph_tool_s_hyper_wiener_index_is_what_it_returned(self):
         """A stand-in for graph-tool returns 7: its column holds 7, and only the published index asks for it."""
         gt = types.ModuleType("graph_tool.all")

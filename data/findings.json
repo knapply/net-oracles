@@ -4195,5 +4195,47 @@
    "version": "4.6",
    "date": "2026-12-25"
   }
+ },
+ {
+  "id": "F408",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "gm_bethe_hessian",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The default regularizer of the Bethe Hessian is 1 where the documented formula gives less",
+  "affected_if": "you call bethe_hessian of graph-tool 4.6 without r on a sparse graph, one whose mean excess degree is below 1 (a path, a set of short chains)",
+  "reproduction": "import graph_tool.all as gt\nimport numpy as np\n\ng = gt.Graph(directed=False)\ng.add_edge_list([(0, 1), (1, 2)])\nk = g.degree_property_map('total').a\nr = float(np.sqrt((k ** 2).sum() / k.sum() - 1))       # the documented default\nprint('documented r', round(r, 6))\nprint('default  ', gt.bethe_hessian(g).toarray()[0].round(6).tolist())\nprint('r given  ', gt.bethe_hessian(g, r=r).toarray()[0].round(6).tolist())\nprint('r = 1    ', gt.bethe_hessian(g, r=1).toarray()[0].round(6).tolist())",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "documented r 0.707107\ndefault   [1.0, -1.0, 0.0]\nr given   [0.5, -0.707107, 0.0]\nr = 1     [1.0, -1.0, 0.0]",
+  "observed": "the matrix for r = 1, the Laplacian",
+  "expected": "the matrix for r = sqrt(sum k^2 / sum k - 1) = 0.707107, as documented and as r given returns",
+  "evidence": "The documentation says: if not given, r = sqrt(sum k_i^2 / sum k_i - 1) is used. Where that is 1 or more the default agrees. bethe_hessian is new in 4.6. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F409",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "cx_communicability_betweenness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart",
+  "affected_if": "you use communicability_betweenness of graph-tool on an undirected graph with long shortest paths (a path of 18 nodes or more, a sparse network of 200)",
+  "reproduction": "import graph_tool.all as gt\n\nn = 24\narcs = [(i, i + 1) for i in range(n - 1)]\nfor name, directed, edges in (('undirected', False, arcs), ('both arcs ', True, arcs + [(b, a) for a, b in arcs])):\n    g = gt.Graph(directed=directed)\n    g.add_edge_list(edges)\n    b = gt.communicability_betweenness(g).a\n    print(name, 'end node %.3f, its neighbour %.3f' % (b[0], b[1]))\nprint('exact      end node 0.002, its neighbour 0.089')",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "undirected end node -0.037, its neighbour 0.095\nboth arcs  end node 0.002, its neighbour 0.089\nexact      end node 0.002, its neighbour 0.089",
+  "observed": "-0.0373 at the end node of the undirected path of 24 nodes and 0.0953 at its neighbour: a share of walks below 0",
+  "expected": "0.0016 and 0.0886, from a sum of terms that are not negative; the same path with an arc each way gives them",
+  "evidence": "A value below 0 is impossible: the measure is a mean of shares of walks. It divides by the communicability of each pair, 4e-23 for the ends of the path; graph-tool takes the exponential of an undirected graph from its eigenvectors, as documented, which leaves an error of about 1e-16 in every entry. For a digraph it scales and squares, which keeps the small entries. On the 200-node network activsg200 the undirected values are off by up to 3.7e-3 (0.0502 at node 73, where the exact value is 0.0538). As in NetworkX and centiserve (F109), from other causes of rounding. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  }
  }
 ]

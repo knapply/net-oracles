@@ -617,17 +617,25 @@ cx_bc_subset_nx_normalized	pyigraph	value	-
 cx_bc_subset_nx_weighted	networkx	value	-
 cx_bc_subset_nx_weighted	pyigraph	value	-
 cx_cbc	centiserve	value	-
+cx_cbc	graphtool	value	-
 cx_cbc	networkx	value	-
+cx_cfb	graphtool	value	-
 cx_cfb	networkx	value	-
 cx_cfb_approx	networkx	value	-
+cx_cfb_raw	graphtool	value	-
 cx_cfb_raw	netrankr	value	-
 cx_cfb_raw	networkx	value	-
+cx_cfb_subset	graphtool	value	-
 cx_cfb_subset	networkx	value	-
 cx_cfb_subset_nx	networkx	value	-
+cx_cfb_weighted	graphtool	value	-
 cx_cfb_weighted	networkx	value	-
+cx_cfc	graphtool	value	-
 cx_cfc	netrankr	value	-
 cx_cfc	networkx	value	-
+cx_cfc_weighted	graphtool	value	-
 cx_cfc_weighted	networkx	value	-
+cx_communicability	graphtool	value	-
 cx_communicability	netrankr	value	-
 cx_communicability	networkx	value	-
 cx_dispersion	networkx	value	-
@@ -639,14 +647,21 @@ cx_ebc_sampled	pyigraph	value	-
 cx_ebc_subset_nx	networkx	value	-
 cx_ebc_subset_nx	pyigraph	value	-
 cx_ebc_subset_nx_weighted	networkx	value	-
+cx_ecfb	graphtool	value	-
 cx_ecfb	networkx	value	-
+cx_ecfb_raw	graphtool	value	-
 cx_ecfb_raw	networkx	value	-
+cx_ecfb_subset	graphtool	value	-
 cx_ecfb_subset	networkx	value	-
 cx_edge_load	networkx	value	-
 cx_edge_load_cutoff	networkx	value	-
+cx_effective_resistance	graphtool	value	-
 cx_effective_resistance	networkx	value	-
+cx_effective_resistance_weighted	graphtool	value	-
 cx_effective_resistance_weighted	networkx	value	-
+cx_kemeny	graphtool	value	-
 cx_kemeny	networkx	value	-
+cx_kemeny_weighted	graphtool	value	-
 cx_kemeny_weighted	networkx	value	-
 cx_laplacian	networkit	value	-
 cx_laplacian	networkx	value	-
@@ -666,16 +681,21 @@ cx_reaching_global	networkx	value	-
 cx_reaching_global_weighted	networkx	value	-
 cx_reaching_local	networkx	value	-
 cx_reaching_local_weighted	networkx	value	-
+cx_resistance	graphtool	value	-
 cx_resistance	netrankr	value	-
 cx_resistance	networkx	value	-
+cx_resistance_weighted	graphtool	value	-
 cx_resistance_weighted	networkx	value	-
+cx_second_order	graphtool	value	-
 cx_second_order	networkx	value	-
+cx_second_order_weighted	graphtool	value	-
 cx_second_order_weighted	networkx	value	-
 cx_trophic_differences	networkx	value	-
 cx_trophic_incoherence	networkx	value	-
 cx_trophic_incoherence_cannibalism	networkx	value	-
 cx_trophic_levels	networkx	value	-
 cx_trophic_levels_weighted	networkx	value	-
+cx_voterank	graphtool	value	-
 cx_voterank	networkx	value	-
 cyc_basis	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 cyc_basis	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
@@ -1205,7 +1225,9 @@ gm_adjacency_weighted	graphtool	value	-
 gm_adjacency_weighted	networkx	value	-
 gm_adjacency_weighted	rustworkx	value	-
 gm_aperiodic	networkx	value	-
+gm_bethe_hessian	graphtool	value	-
 gm_bethe_hessian	networkx	value	-
+gm_bethe_hessian_weighted	graphtool	value	-
 gm_bethe_hessian_weighted	networkx	value	-
 gm_class_matrix	graphtool	value	-
 gm_class_matrix	networkx	value	-
@@ -1252,7 +1274,9 @@ gmx_modularity	pyigraph	value	-
 gmx_modularity_weighted	graphtool	value	-
 gmx_modularity_weighted	networkx	value	-
 gmx_modularity_weighted	pyigraph	value	-
+gmx_non_backtracking	graphtool	value	-
 gmx_non_backtracking	networkx	steps	the line graph of the arcs; the pairs that turn back are taken out by the script
+gmx_non_backtracking_ones	graphtool	value	-
 gmx_non_backtracking_ones	networkx	steps	the line graph of the arcs; the pairs that turn back are taken out by the script
 gmx_normalized_laplacian	graphtool	value	-
 gmx_normalized_laplacian	graspologic	value	-
@@ -1770,6 +1794,7 @@ nxo_triangles_sorted	gephi	value	-
 nxo_triangles_sorted	networkx	value	-
 nxp_eigenvector	networkx	value	-
 nxp_eigenvector_weighted_capped	networkx	value	-
+nxp_google	graphtool	value	-
 nxp_google	networkx	value	-
 nxp_hits	networkx	value	-
 nxp_hits_raw_weighted	networkx	value	-

@@ -114,6 +114,11 @@ graph_theory_powerlaw_oracle.py	if math.isnan(value):	input	-	a nan is refused b
 graph_theory_pyigraph_oracle.py	return [float("nan") if d < 2 else float(x) for x, d in zip(values, degrees(fx))]	scale	gt_diversity,gt_diversity_weighted	as NaN for nodes with under two edges
 graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
+graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / max(d[a], d[b])) for a, b, _w in pairs]	input	-	the walk's probabilities, given to the tool as edge weights
+graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / w) for a, b, w in edges if a != b] # the weights are resistances	input	-	conductances given to the tool: reciprocal weights
+graphtool_centrality_oracle.py	left[a] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
+graphtool_centrality_oracle.py	left[b] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
+graphtool_centrality_oracle.py	return [float(x) * scale for x in eb.a]	scale	cx_ecfb,cx_ecfb_raw,cx_ecfb_subset	over (n - 1)(n - 2) | halved
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
@@ -142,6 +147,7 @@ graphtool_core_oracle.py	value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
 graphtool_matrices_oracle.py	m = m + m.T - np.diag(np.diag(m)) # an edge between classes in both cells	scale	gm_class_matrix,gm_class_matrix_weighted	the two cells of a pair of classes added | as gm_class_matrix
+graphtool_matrices_oracle.py	r = math.sqrt(sum(x * x for x in d) / sum(d) - 1) # given: the default is never below 1 (F408)	input	-	the regularizer given to the tool, from the degrees
 graphtool_more_oracle.py	big = 2.0 * float(np.abs(g.ep.w.a).sum()) + 1.0	input	-	input, numbering or bound: no answer is changed
 graphtool_more_oracle.py	h = graph_of(n, [(n - 1 - a, n - 1 - b) for a, b in zip(fx.src, fx.tgt)][::-1], fx.directed)	input	-	input, numbering or bound: no answer is changed
 graphtool_more_oracle.py	if math.isinf(reach[t]):	input	-	the diagonal, a loop or an unreached node, which has no answer, or an argument given to the tool

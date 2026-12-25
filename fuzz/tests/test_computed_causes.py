@@ -239,5 +239,44 @@ class Bounds(unittest.TestCase):
             self.assertFalse(held(t, o), (t, o))
 
 
+class OtherSide(unittest.TestCase):
+    """The rules that hold the side a key does not blame to its right value (a triangle 0, 1, 2 with a tail 3 and a loop
+    at 0), beside a tool that reads the loop twice."""
+    EDGES = [(0, 1, 1.0), (1, 2, 2.0), (0, 2, 1.0), (2, 3, 1.0), (0, 0, 2.0)]
+
+    def held(self, name, right):
+        self.assertTrue(causes.holds(name, 4, self.EDGES, False, [9.0], right, 2e-9, 2e-11))
+        for i in range(len(right)):
+            for wrong in (right[i] + 1e-4, -right[i] - 1.0, float("nan")):
+                self.assertFalse(causes.holds(name, 4, self.EDGES, False, [9.0], [*right[:i], wrong, *right[i + 1:]], 2e-9, 2e-11))
+        self.assertFalse(causes.holds(name, 4, self.EDGES, False, [9.0], [], 2e-9, 2e-11))
+
+    def test_modularity(self):
+        a, k = [[2, 1, 1, 0], [1, 0, 2, 0], [1, 2, 0, 1], [0, 0, 1, 0]], [4, 3, 4, 1]       # sum 12
+        self.held("other_is_modularity", [a[u][v] - k[u] * k[v] / 12 for u in range(4) for v in range(4)])
+
+    def test_kemeny(self):
+        # sum over the pairs of d_i d_j R_ij / sum d; R of the triangle with conductances 1, 2, 1: 3/5, 3/5, 2/5
+        r = {(0, 1): 0.6, (0, 2): 0.6, (1, 2): 0.4, (0, 3): 1.6, (1, 3): 1.4, (2, 3): 1.0}
+        d = [4, 3, 4, 1]
+        self.held("other_is_kemeny", [sum(d[i] * d[j] * x for (i, j), x in r.items()) / 12])
+
+    def test_communicability_betweenness(self):
+        # by the eigenvectors of A, a network small enough for them
+        import numpy as np
+        a = np.array([[1.0, 1, 1, 0], [1, 0, 1, 0], [1, 1, 0, 1], [0, 0, 1, 0]])
+
+        def exponential(m):
+            w, v = np.linalg.eigh(m)
+            return (v * np.exp(w)) @ v.T
+        g, right = exponential(a), []
+        for r in range(4):
+            m = a.copy()
+            m[r] = m[:, r] = 0
+            h = exponential(m)
+            right.append(float(sum(1 - h[p, q] / g[p, q] for p in range(4) for q in range(4) if len({p, q, r}) == 3)) / 6)
+        self.held("other_is_communicability_betweenness", right)
+
+
 if __name__ == "__main__":
     unittest.main()

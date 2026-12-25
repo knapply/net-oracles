@@ -28,6 +28,7 @@ import heapq
 import itertools
 import math
 from collections import Counter, defaultdict
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import cached_property, lru_cache, wraps
 
@@ -1607,6 +1608,109 @@ def modularity_in_doubles(c) -> bool:
         if any(min(abs(z - m) for m in may) > 1e-12 * max(1.0, abs(z)) for z in (x, y)):
             return False
     return True
+
+
+def _other_is(c, right, room=0.0) -> bool:
+    """Whether every value of the side the key does not blame is the right one, to the pair's tolerance and `room`."""
+    o = c.flat(c.o)
+    return right is not None and len(o) == len(right) and all(
+        c.same(x, y) or abs(x - y) <= room for x, y in zip(o, right))
+
+
+@cause
+def other_is_modularity(c) -> bool:
+    """The other side is A_uv - k_u k_v / m, a self-loop once in A, computed here in rational numbers, to the rounding of
+    its two terms."""
+    from fuzz import compare
+    a = [[Fraction(0)] * c.n for _ in range(c.n)]
+    for u, v, w in c.edges:
+        a[u][v] += Fraction(w)
+        if u != v and not c.directed:
+            a[v][u] += Fraction(w)
+    out, into = [sum(r) for r in a], [sum(r) for r in zip(*a)]
+    m = sum(out)
+    if not m:
+        return False
+    b = compare.conditioned_bound("modularity_matrix", c.n, c.edges, c.directed, {"fn": "gm_modularity", "weighted": True},
+                                  cap=math.inf)
+    room = max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+    return _other_is(c, [float(a[u][v] - out[u] * into[v] / m) for u in range(c.n) for v in range(c.n)], room)
+
+
+@cause
+def other_is_kemeny(c) -> bool:
+    """The other side is Kemeny's constant of the walk that takes a self-loop as one step: with d the weights at a node, a
+    loop once, and C the inverse of the Laplacian without its last row and column, K = sum_i d_i C_ii - d' C d / sum d, by
+    elimination in 80 digits."""
+    if c.directed or c.n < 2:
+        return False
+    with localcontext() as ctx:
+        ctx.prec = 80
+        k = c.n - 1
+        d, m = [Decimal(0)] * c.n, [[Decimal(0)] * k + [Decimal(int(i == j)) for j in range(k)] for i in range(k)]
+        for u, v, w in c.edges:
+            x = Decimal(w)
+            d[u] += x
+            if u == v:
+                continue
+            d[v] += x
+            for i, j in ((u, v), (v, u)):
+                if i < k:
+                    m[i][i] += x
+                    if j < k:
+                        m[i][j] -= x
+        for i in range(k):              # symmetric and positive definite where the network is connected: no pivoting
+            if not m[i][i] > 0:
+                return False
+            m[i] = [x / m[i][i] for x in m[i]]
+            for j in range(k):
+                if j != i and m[j][i]:
+                    f = m[j][i]
+                    m[j] = [x - f * y for x, y in zip(m[j], m[i])]
+        inv = [r[k:] for r in m]
+        right = (sum(d[i] * inv[i][i] for i in range(k))
+                 - sum(d[i] * inv[i][j] * d[j] for i in range(k) for j in range(k)) / sum(d))
+        return _other_is(c, [float(right)])
+
+
+@per_graph
+def _communicability_betweenness(c) -> list[float] | None:
+    """The mean over the pairs p, q of 1 - H_pq / G_pq for each node r, G = e^A and H the same without r's edges, a self-loop
+    once in A; both exponentials are series of non-negative terms, so each element keeps its digits however small it is."""
+    import numpy as np
+    n = c.n
+    a = np.zeros((n, n))
+    for u, v, _w in c.edges:
+        a[u, v] = a[v, u] = 1.0
+    if n < 3 or n > 150 or a.sum(axis=1).max() > 300:
+        return None
+
+    def exponential(m):
+        g, term, k, far = np.eye(n), np.eye(n), 0, True
+        while far or (term > 2.0 ** -56 * g).any():
+            k += 1
+            term = term @ m / k
+            term[term < 1e-290] = 0.0        # subnormal numbers are slow; a first term is at least 1 / 149!, 3e-261
+            far = bool(((term > 0) & (g == 0)).any())      # no pair first joined by k steps: none by more
+            g += term
+        return g
+    g = exponential(a)
+    out = []
+    for r in range(n):
+        m = a.copy()
+        m[r, :] = m[:, r] = 0.0
+        x = np.where(g > 0, 1 - exponential(m) / np.where(g > 0, g, 1.0), 0.0)
+        np.fill_diagonal(x, 0.0)
+        x[r, :] = x[:, r] = 0.0
+        out.append(float(x.sum()) / ((n - 1) * (n - 2)))
+    return out
+
+
+@cause
+def other_is_communicability_betweenness(c) -> bool:
+    """The other side is communicability betweenness with a self-loop once in A, computed here without subtracting the
+    two exponentials."""
+    return _other_is(c, _communicability_betweenness(c), 1e-12)
 
 
 def _is(c, want, rows=None) -> bool:
@@ -3945,7 +4049,7 @@ def gap_below_the_degrees(c) -> bool:
 
 # ------------------------------------------------------------ bounds computed from the graph
 
-def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> float:
+def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]], loop: float = 0.0) -> float:
     """How far communicability betweenness computed from two matrix exponentials in double precision may lie
     from its exact value on any node, infinite where nothing holds it.
 
@@ -3954,12 +4058,12 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
     Matrices, chapter 10), so a backward stable method leaves eta = n u max(1, ||A||_2) ||e^A||_2 on every element
     of either (||H|| <= ||G||), and the term of a pair moves by at most 2 eta / (G_pq - eta). Where eta reaches
     G_pq, which falls like 1 / d! with the distance d, the tool divides one rounding error by another: its
-    value can be anything. G is summed here as a series of non-negative terms, each element accurate."""
+    value can be anything. `loop`: what a self-loop puts on the diagonal of A. G is summed here as a series of non-negative terms, each element accurate."""
     import numpy as np
     a = np.zeros((n, n))
     for u, v, _w in edges:
-        if u != v:
-            a[u, v] = a[v, u] = 1.0
+        if u != v or loop:
+            a[u, v] = a[v, u] = loop if u == v else 1.0
     if n < 3 or not a.any():
         return 0.0
     norm = float(np.linalg.norm(a, 2))
@@ -4142,6 +4246,44 @@ def trophic_digits(n: int, directed: bool, edges) -> float:
                   + compare.tau(n) * np.abs(level)).max())
 
 
+def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
+    """What graph-tool's Kemeny constant of a connected network may lose in double precision. Its documentation gives the
+    method: K = d' R d / (2 sum d), taken from the diagonal and the row sums of C, the inverse of the Laplacian with one
+    node removed, so K = sum_i d_i C_ii - d' C d / sum d, two numbers that can be far larger than K. The node removed is
+    the first: on 400 numberings of a path of 7 nodes with weights 1 and 1e9 its error is 0 in every numbering that puts
+    an end of the heavy edge first, and never where another node is first (measured, the source not read).
+
+    The factors of the matrix M that is left satisfy M + E with |E| <= g |L| |D| |L'|, at most g (|m_ij| + 2 sqrt(m_ii
+    m_jj)) an element, g = 4 n u for the factors, the solves and the sums of weights on the diagonal; C moves by C E C and
+    K by the sum over i, j of E_ij times (C diag(d) C - (C d)(C d)' / sum d)_ij, over 1 - ||E C|| for the higher orders; the
+    two sums round by g of their size. 0, no bound, where ||E C|| is not below 1/2."""
+    import numpy as np
+    if directed or n < 2:
+        return 0.0
+    a = np.zeros((n, n))
+    for u, v, w in edges:                   # a loop twice in the degree, as graph-tool documents
+        a[u, v] += w
+        a[v, u] += w
+    d = a.sum(axis=1)
+    m = (np.diag(d) - a)[1:, 1:]
+    if (a < 0).any() or not (np.diag(m) > 0).all():
+        return 0.0
+    try:
+        c = np.linalg.inv(m)
+    except np.linalg.LinAlgError:
+        return 0.0
+    g = 4 * n * 2.0 ** -53
+    e = g * (np.abs(m) + 2 * np.sqrt(np.outer(np.diag(m), np.diag(m))))
+    lost = float(np.linalg.norm(e @ np.abs(c), 2))
+    if not lost < 0.5:
+        return 0.0
+    r = d[1:]
+    rows = c @ r
+    moved = np.abs(c @ (r[:, None] * c) - np.outer(rows, rows) / d.sum())
+    sums = float(r @ np.diag(c)) + float(r @ rows) / float(d.sum())
+    return float((e * moved).sum()) / (1 - lost) + g * sums
+
+
 def smallest_tie_digits(n: int, directed: bool, edges) -> float:
     """keyplayer's fragmentation of a network of lengths is 1 - w x, w the smallest length and x the mean of the inverse
     distances (F012), a number of double precision at most 1: a spacing of u. The script takes x = (1 - f) / w from
@@ -4221,6 +4363,10 @@ def leading_parts_spread(n: int, directed: bool, edges) -> float:
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
+           # graph-tool's readings: an undirected self-loop twice (harness/manifest/readings.yaml, *_as_graphtool)
+           "communicability_rounding_loops_twice": lambda n, d, edges: communicability_rounding(n, d, edges, 2.0),
+           "modularity_matrix_digits_loops_twice": lambda n, d, edges: _digits_lost("modularity_matrix", "gm_modularity")(
+               n, d, [e for e in edges for _ in range(1 if d or e[0] != e[1] else 2)]),
            "chained_root": chained_root, "leading_parts_spread": leading_parts_spread, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
@@ -4234,7 +4380,7 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
            "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,
-           "smallest_tie_digits": smallest_tie_digits,
+           "smallest_tie_digits": smallest_tie_digits, "kemeny_grounded_digits": kemeny_grounded_digits,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),
            "infinite_length_tally": infinite_length_tally(False),
            "infinite_length_tally_edges": infinite_length_tally(True),
