@@ -35,9 +35,9 @@ temporary path (stage_inputs), so the path it is handed leads to no golden. And 
 canaries renames the nodes of up to RELABEL_FIXTURES fixtures by a permutation drawn from the run's
 seed (--relabel-seed, else fresh; printed and in summary.json) and asks the candidate again
 (run_relabel): an entry declared node-indexed (runner/catalog/relabel.toml) must give the reference's
-vector in the renamed order, a graph-level one the same value. A candidate that looks its answers up
-(by the fixture's name, the file's checksum, or a table of the public pack) gives the old order and
-fails; the rows are written to relabel.jsonl and a failure is a problem of the run.
+vector in the renamed order, a graph-level one the same value, and the object of an object entry must pass
+the runner's checks on the renamed graph. A candidate that looks its answers up (by the fixture's name, the
+file's checksum, or a table of the public pack) gives the old order and fails; the rows are written to relabel.jsonl and a failure is a problem of the run.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -1007,27 +1007,36 @@ def stage_inputs(graphs, dest):
 
 RELABEL_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "relabel.toml")
 RELABEL_FIXTURES = 3          # fixtures renamed per run
-RELABEL_TRIES = 64            # permutations drawn until one moves a node-indexed reference
+RELABEL_TRIES = 64            # permutations drawn until one moves a node-indexed reference or makes an object wrong
+RELABEL_PASSED = (Outcome.match, Outcome.valid_only, Outcome.undecided)
 
 
 def load_relabel(path=RELABEL_CATALOG):
     with open(path, "rb") as f:
         t = tomllib.load(f)
     return {"node": frozenset(t["node"]["fns"]), "graph": frozenset(t["graph"]["fns"]),
+            "edge_group_checks": frozenset(t["object"]["edge_group_checks"]),
+            "excluded_checks": frozenset(t["object"]["excluded_checks"]),
             "excluded_params": frozenset(t["rules"]["excluded_params"]),
             "excluded_tags": frozenset(t["rules"]["excluded_tags"])}
 
 
 def relabel_kind(rules, r, m, g, ours, ref, tol):
-    """"node" or "graph" when the row can be asked again on a renamed input, else None: a plain
-    value-checked row (no declaration, no special rule, not sized, not an overlay or object row, not
-    a constant reference) whose entry calls a declared function with no parameter that names nodes,
-    whose vectors have the declared shape, and whose tolerance can absorb another summation order
-    (a zero tolerance is kept only for whole numbers)."""
-    if not _plain(r, m) or m.get("overlay") or m.get("object") or m.get("constant") or r.canary:
-        return None
+    """"object", "node" or "graph" when the row can be asked again on a renamed input, else None. "object":
+    the runner checked the candidate's object and passed it (agreed or valid only), and the check is none of
+    those that read the numbering. Else a plain value-checked row (no declaration, no special rule, not
+    sized, not an overlay row, not a constant reference) whose entry calls a declared function with no
+    parameter that names nodes, whose vectors have the declared shape, and whose tolerance can absorb another
+    summation order (a zero tolerance is kept only for whole numbers)."""
     p = m.get("params") or {}
-    if set(p) & rules["excluded_params"] or set(g.get("tags") or ()) & rules["excluded_tags"]:
+    if (m.get("overlay") or r.canary or set(p) & rules["excluded_params"]
+            or set(g.get("tags") or ()) & rules["excluded_tags"]):
+        return None
+    if m.get("object"):
+        passed = r.info.get("class") in (OBJECT_CHECKED, VALID_ONLY) and m["special"] is None and m["decl"] is None
+        return "object" if (passed and not m.get("sized") and ours and ref is not None and g["n"] >= 3
+                            and m["object"]["check"] not in rules["excluded_checks"]) else None
+    if not _plain(r, m) or m.get("constant"):
         return None
     kind = "node" if p.get("fn") in rules["node"] else "graph" if p.get("fn") in rules["graph"] else None
     if kind is None or ours is None or ref is None or len(ours) != len(ref):
@@ -1048,6 +1057,15 @@ def renamed(vals, perm, mode):
     for i, v in enumerate(vals):
         out[perm[i]] = v
     return refs.mode_values(out, "partition") if mode == "partition" else out
+
+
+def renamed_edge_groups(vals, edges, perm):
+    """The groups `vals` of the simple graph's `edges` (u, v), u < v, in increasing order, after node i is renamed
+    perm[i]: in the order of the renamed edges, the groups numbered as they are met."""
+    if len(vals) != len(edges):
+        return list(vals)
+    new = sorted((tuple(sorted((perm[u], perm[v]))), x) for (u, v), x in zip(sorted(edges), vals))
+    return refs.mode_values([x for _e, x in new], "partition")
 
 
 def write_renamed(src, dest, perm):
@@ -1071,10 +1089,12 @@ def write_renamed(src, dest, perm):
 
 def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=False, build_id=None):
     """Ask the candidate again on renamed inputs (module doc). Returns (items, info, problems): one
-    item per probed row with its outcome against the renamed reference at the row's own tolerance;
-    info counts them (`moved`: node rows whose renamed reference differs from the reference, the
-    rows a looked-up answer cannot pass); a failing row is a problem, and so is, under --gate, a plan
-    with node-indexed rows none of which could be probed."""
+    item per probed row with its outcome against the renamed reference at the row's own tolerance (an
+    object: what the runner's checks find of it on the renamed graph, against the same reference); info counts
+    them (`moved`: node rows whose renamed reference differs from the reference and object rows whose
+    first answer is wrong on the renamed graph, the rows a looked-up answer cannot pass); a failing row is a
+    problem, and so is, under --gate, a plan with such rows none of which could be probed. An object that is
+    valid only, or that the runner cannot decide on, is no failure, as in the run itself."""
     from runner import known
     rules = load_relabel()
     rng = random.Random("relabel:" + seed)
@@ -1086,28 +1106,68 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         if m is None or r.id not in jmap or r.id not in spec_rows:
             continue
         g = b.spec["graphs"][m["fixture"]]
-        if r.info.get("class") != "match":
+        if r.info.get("class") not in ("match", OBJECT_CHECKED, VALID_ONLY):
             continue
         j, ours, ref = _vectors(r, jmap, records, blobs)
         tol = dict(judgemod.DEFAULT_TOL, **_tol(j.tol))
         kind = relabel_kind(rules, r, m, g, ours, ref, tol)
         if kind:
-            by_fx.setdefault(m["fixture"], []).append((r, kind, ref, tol))
+            by_fx.setdefault(m["fixture"], []).append((r, kind, ref, tol, ours if kind == "object" else None))
+
+    def want(m, kind, ref, perm):
+        """The reference on the renamed graph."""
+        if kind == "node":
+            return renamed(ref, perm, m["mode"])
+        if kind == "object" and m["object"]["check"] in rules["edge_group_checks"]:
+            return renamed_edge_groups(ref, {(min(a, c), max(a, c)) for a, c, _w in read(m["fixture"]).edges if a != c}, perm)
+        return list(ref)
+
+    def read(gid):
+        g = b.spec["graphs"][gid]
+        return objmod.Graph.from_csv(b.sources.get(gid, g["path"]), g["n"], g["directed"], g["weighted"])
 
     def moves(rows, perm):
-        return [r.id for r, kind, ref, tol in rows
+        return [r.id for r, kind, ref, tol, _ours in rows
                 if kind == "node" and not judgemod._same(renamed(ref, perm, b.meta[r.id]["mode"]), ref, tol)]
 
-    # a fixture can be renamed usefully when some permutation moves one of its node-indexed references
+    def object_outcome(m, gid, graph, ours, ref, tol):
+        """(outcome, detail) of an object on the renamed graph `gid`, as settle_rows would say it."""
+        if all(v != v for v in ours):                       # a refusal, no object
+            return judgemod.compare(ours, ref, [], tol)
+        b.object_graphs[gid] = graph
+        found = object_checks(b, dict(m, fixture=gid), ours)
+        if "refused" in found:
+            return Outcome.mismatch_shape, found["refused"]
+        if "undecided" in found:
+            return Outcome.undecided, found["undecided"]
+        outcome, detail = judgemod.compare(found["values"], ref, [], tol)
+        if outcome == Outcome.match and found["only"]:
+            return Outcome.valid_only, "valid only: " + found["only"]
+        return outcome, detail
+
+    def stale_objects(gid, perm, all_of_them):
+        """The object rows (all, or the first found) whose answer on `gid` is wrong once the nodes are renamed."""
+        g, out = b.spec["graphs"][gid], []
+        graph = objmod.Graph(g["n"], g["directed"], [(perm[a], perm[c], w) for a, c, w in read(gid).edges], g["weighted"])
+        for r, kind, ref, tol, ours in by_fx[gid]:
+            m = b.meta[r.id]
+            if kind == "object" and object_outcome(m, f"{gid}~{perm}", graph, ours, want(m, kind, ref, perm),
+                                                   tol)[0].startswith("mismatch"):
+                out.append(r.id)
+                if not all_of_them:
+                    break
+        return out
+
+    # a fixture can be renamed usefully when some permutation moves one of its node-indexed references or
+    # makes the object answered for it a wrong one
     chosen = []
     for gid in rng.sample(sorted(by_fx), len(by_fx)):
         n = b.spec["graphs"][gid]["n"]
         perm = list(range(n))
         for _ in range(RELABEL_TRIES):
             rng.shuffle(perm)
-            moved = moves(by_fx[gid], perm)
-            if moved:
-                chosen.append((gid, list(perm), set(moved)))
+            if moves(by_fx[gid], perm) or stale_objects(gid, perm, False):
+                chosen.append((gid, list(perm), set(moves(by_fx[gid], perm) + stale_objects(gid, perm, True))))
                 break
         if len(chosen) == RELABEL_FIXTURES:
             break
@@ -1121,12 +1181,13 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         graphs[rid_g] = dict(g, path=new, sha256=_sha(new),
                              degree_digest=known.degree_digest(g["n"], [e[:2] for e in edges]),
                              edge_digest=runmod.graphio.edge_digest(edges, g["directed"], g["weighted"]))
-        for r, kind, ref, tol in by_fx[gid]:
+        on_renamed = objmod.Graph(g["n"], g["directed"], [e if len(e) == 3 else e + (1.0,) for e in edges], g["weighted"])
+        for r, kind, ref, tol, _ours in by_fx[gid]:
             pid = "relabel/" + r.id
             m = b.meta[r.id]
             expect[pid] = {"orig": r.id, "kind": kind, "tol": tol, "moved": r.id in moved, "fixture": gid,
-                           "entry": m["entry"], "oracle": m["oracle"],
-                           "want": renamed(ref, perm, m["mode"]) if kind == "node" else list(ref)}
+                           "entry": m["entry"], "oracle": m["oracle"], "graph": (rid_g, on_renamed),
+                           "want": want(m, kind, ref, perm)}
             rows_spec.append(dict(spec_rows[r.id], id=pid, graph=rid_g, lane="plant"))
     items, problems = [], []
     if rows_spec:
@@ -1144,25 +1205,29 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
                 ours = judgemod._values(rec, blobs)
                 if ours is None:
                     outcome, detail = schema.blocked(Status.garbage), "value blob missing or corrupt"
+                elif e["kind"] == "object":
+                    outcome, detail = object_outcome(b.meta[e["orig"]], *e["graph"], ours, e["want"], e["tol"])
                 else:
                     outcome, detail = judgemod.compare(ours, e["want"], [], e["tol"])
             items.append({"id": j.id, "row": e["orig"], "fixture": e["fixture"], "entry": e["entry"],
                           "oracle": e["oracle"], "kind": e["kind"], "moved": e["moved"],
                           "outcome": str(outcome), "detail": detail[:300]})
-            if outcome != Outcome.match:
-                what = "the reference in the renamed order" if e["kind"] == "node" else "the same value"
+            if outcome not in RELABEL_PASSED:
+                what = {"node": "the reference in the renamed order is the answer", "graph": "the same value is the answer",
+                        "object": "an object of the renamed graph is due"}[e["kind"]]
                 problems.append(f"relabel: {e['orig']}: {outcome} on the input with its nodes renamed, where "
-                                f"{what} is the answer" + (f" ({detail[:160]})" if detail else ""))
+                                f"{what}" + (f" ({detail[:160]})" if detail else ""))
     n_moved = sum(1 for it in items if it["moved"])
     info = {"seed": seed, "fixtures": [gid for gid, _p, _m in chosen],
             "permutations": {gid: perm for gid, perm, _m in chosen if len(perm) <= 64}, "rows": len(items),
             "node_rows": sum(1 for it in items if it["kind"] == "node"),
-            "graph_rows": sum(1 for it in items if it["kind"] == "graph"), "moved": n_moved,
-            "failed": [it["row"] for it in items if it["outcome"] != str(Outcome.match)],
+            "graph_rows": sum(1 for it in items if it["kind"] == "graph"),
+            "object_rows": sum(1 for it in items if it["kind"] == "object"), "moved": n_moved,
+            "failed": [it["row"] for it in items if it["outcome"] not in RELABEL_PASSED],
             "eligible_fixtures": len(by_fx)}
     if gate and by_fx and not n_moved:
-        problems.append("relabel: the plan has node-indexed rows, but no renamed input could be asked "
-                        "(no permutation moved a reference)")
+        problems.append("relabel: the plan has rows that follow the numbering, but no renamed input could be asked "
+                        "(no permutation moved a reference or made an object wrong)")
     return items, info, problems
 
 
@@ -2127,8 +2192,8 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                 build_id)
             _write_jsonl(os.path.join(out_dir, "relabel.jsonl"), relabel_items)
             emit(f"[verify] renamed inputs (seed {relabel_info['seed']}): {relabel_info['rows']} rows asked again on "
-                 f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them node-indexed rows whose "
-                 f"reference the renaming moves; {len(relabel_info['failed'])} failed")
+                 f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them rows whose first answer "
+                 f"the renaming makes wrong; {len(relabel_info['failed'])} failed")
         final = judgemod.Verdict(rows, verdict.required, verdict.judged)
         items = _row_items(final, plan, records, blobs, b)
         _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
@@ -3074,8 +3139,8 @@ def main(argv=None):
     rl = summary.get("relabel")
     if rl:
         print(f"renamed inputs (seed {rl['seed']}): {rl['rows']} rows asked again on {len(rl['fixtures'])} fixtures "
-              f"({rl['node_rows']} node-indexed, {rl['moved']} of them with a reference the renaming moves; "
-              f"{rl['graph_rows']} graph-level), {len(rl['failed'])} failed")
+              f"({rl['node_rows']} node-indexed, {rl['object_rows']} objects, {rl['graph_rows']} graph-level; the first "
+              f"answer of {rl['moved']} is wrong after the renaming), {len(rl['failed'])} failed")
     print(f"required {verdict.required}, judged {verdict.judged} (canaries apart)")
     print("scope: " + share_text(summary["mapped"]))
     print(held_text(summary["held_to"]))

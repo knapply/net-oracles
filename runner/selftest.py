@@ -159,7 +159,7 @@ PLANTS = (
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
+    "RMUT", "NIN", "NRH", "NRL", "NRO", "NRT", "NRP", "NRS",
     "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
@@ -958,7 +958,7 @@ import os
 from runner import graphio, known, references
 from runner.adapters.host import Unsupported
 
-TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15]}
+TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15], ("g6", "mis"): [0.0, 3.0, 5.0]}
 
 
 class Fixture:
@@ -1006,6 +1006,14 @@ def measure(entry, settings, h):
             out[a] += 1
             out[b] += 1
         return out
+    if call["fn"] == "mis":
+        # a maximal independent set, the first node first
+        near = [{a + b - v for a, b in h.edges if v in (a, b)} for v in range(h.n)]
+        out = []
+        for v in range(h.n):
+            if not near[v] & set(out):
+                out.append(v)
+        return [float(v) for v in out]
     if call["fn"] == "density":
         return [len(h.edges) / (h.n * (h.n - 1) / 2)]
     raise Unsupported(str(call))
@@ -1013,8 +1021,8 @@ def measure(entry, settings, h):
 
 
 def _relabel_world(tmp):
-    """A reference directory (fixture g6; `degree`, node-indexed, and `density`, graph-level, each
-    with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
+    """A reference directory (fixture g6; `degree`, node-indexed, `density`, graph-level, and `mis`, whose
+    object the runner checks, each with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
     reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
     refs_dir = os.path.join(tmp, "relabel-refs")
     fx = os.path.join(refs_dir, "fixtures", "g6")
@@ -1028,11 +1036,15 @@ def _relabel_world(tmp):
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
         f.write("degree:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
-                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n")
+                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n"
+                "mis:\n  params: {fn: mis}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "  object: {check: mis_check, lines: a line per node of the set}\n")
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
         f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
         f.write(f"value\n{len(EDGES) / 15!r}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "mis.csv"), "w") as f:
+        f.write("value\n1 1 1\n")
     cand = os.path.join(tmp, "relabel-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:
@@ -1054,9 +1066,10 @@ def part_relabel(tmp, cfg, res):
     refs_dir, cand_dir = _relabel_world(tmp)
     note = os.path.join(tmp, "handed.txt")
 
-    def run(name, how, canaries=True, seed="selftest"):
+    def run(name, how, canaries=True, seed="selftest", objects=False):
         with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
-            f.write(f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+            f.write(f'[verify]\nmis = {{fn = "mis", how = "{how}"}}\n' if objects else
+                    f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
                     f'density = {{fn = "density", how = "{how}"}}\n')
         try:
             _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
@@ -1092,6 +1105,17 @@ def part_relabel(tmp, cfg, res):
     res.add("NRL", "rows match, the renamed degree row fails",
             f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
             "a lookup table of the public values", ok=ok)
+    # NRO, NRT: an entry whose object the runner checks: the candidate that computes the object passes on the
+    # renamed graph, the one that answers with the stored object does not
+    for pid, how, bad in (("NRO", "compute", []), ("NRT", "lookup", ["g6/mis/clean"])):
+        got, summ = run("object-" + how, how, objects=True)
+        rl = summ.get("relabel") or {}
+        probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/mis/clean: mismatch.")]
+        ok = got == {"g6/mis/clean": "match"} and rl.get("object_rows") == rl.get("moved") == 1 and \
+            rl.get("failed") == bad and len(probs) == len(bad)
+        res.add(pid, f"the row matches, 1 object asked again, failed {bad}",
+                f"rows {sorted(set(got.values()))}, {rl.get('object_rows')} objects, failed {rl.get('failed')}",
+                "an object computed on the renamed graph" if not bad else "a stored object on the renamed graph", ok=ok)
     # NRP: the renamed reference itself, and the renamed edge list
     perm = [2, 0, 1, 5, 3, 4]
     vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
