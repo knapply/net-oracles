@@ -63,7 +63,9 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.judge([1.0, 2.0])["outcome"], "agree_full")
         self.assertEqual(self.judge([1.0, 2.1])["outcome"], "differs")
         self.assertEqual(self.judge([1.0, 2.1], klass="documented")["outcome"], "documented")
-        self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "bound")
+        self.assertEqual(self.judge([1.0, 2.0], compare="ge")["outcome"], "bound")
+        self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "differs")       # two statements of one limit
+        self.assertEqual(self.judge([1.0, float("nan")], compare="ge")["outcome"], "differs")
 
     def test_an_explanation_covers_its_own_network_only(self):
         ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",

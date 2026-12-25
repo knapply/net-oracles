@@ -151,7 +151,7 @@ Planted faults: on node 9 a fault of 2.1 times the bound (in a pair, just past t
 | Outcome | Meaning |
 |---|---|
 | agree | equal under the mode and tolerance (NaN only with NaN, NA only with NA, an infinity only with the same infinity: a relative tolerance of an infinity would be infinite) |
-| bound | a side is a one-sided bound (`compare: ge` or `le`, a heuristic tool): not ordered against another |
+| bound | a side is a one-sided bound (`compare: ge` or `le`, a heuristic tool), and some answer satisfies both: a value beyond the other side's limit, outside the measure's range or NaN against a number differs, and so do two sides that state one limit (the entry's own rule) with two numbers (`runner/pairs.py` limited) |
 | documented | they differ on a graph whose tags meet either side's `differs_when` (or listed in `differs_on`, `pending_on`), and, where that side's block has an `expect`, differ as it declares ([harness/declared.md](https://github.com/knapply/net-oracles/blob/main/harness/declared.md)); a value that fits neither the other side nor the declared form is `differs` |
 | other_unjudged | as documented, but the declared form reads the declaring side's value alone (a reading, a constant, a property), and nothing on the graph judges the other side's: its value rests on that side alone |
 | untested | they differ and a side declares a difference, but the reading or the property that would test it is not at hand; the row names it. Neither agreement nor documented |

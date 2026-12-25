@@ -137,6 +137,12 @@ class Cells(unittest.TestCase):
         self.assertEqual(got["definition", "x"][0], "untested")
         self.assertIn("definition/e_as_x", got["definition", "x"][1])
 
+    def test_a_limit_orders(self):
+        spec = {"compare": "le", "tolerance": {"rel": 1e-9, "abs": 0.0}, "oracles": {"definition": {}, "x": {}}}
+        self.assertEqual(self.one(spec, {"definition": [5.0], "x": [5.0]}, tags=()), {("definition", "x"): "bound"})
+        for a, b in ((5.0, 4.0), (4.0, 5.0), (math.nan, 5.0), (5.0, math.nan)):
+            self.assertEqual(self.one(spec, {"definition": [a], "x": [b]}, tags=()), {("definition", "x"): "differs"}, (a, b))
+
     def test_a_value_that_nobody_judges(self):
         spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": [0]}]}))
         for wrong in ([1.0, 2.0, 3.0], [9.0, 9.0, 9.0]):

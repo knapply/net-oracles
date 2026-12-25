@@ -64,7 +64,10 @@ entry's alpha). Outcomes:
                 entry answering 1 everywhere): no evidence, since two tools
                 writing the same constant say nothing about the input
     vacuous     both vectors empty, or nothing published: no evidence
-    bound       either side is a one-sided bound (compare ge or le): not a value
+    bound       either side is a one-sided bound (compare ge or le), and some
+                answer satisfies both: no value is established. A value beyond
+                the bound, outside the measure's range or NaN, and two unequal
+                statements of one limit, differ (runner/pairs.py limited)
     documented  differ, and either side's row is documented (differs_when,
                 differs_on, pending_on), as its block declares where the block
                 has an `expect` (harness/declared.md): a value that fits neither
@@ -190,7 +193,7 @@ given an `expect` its values meet (documented), then one wrong value under that
 expect (differs: declared_canaries). The other outcomes have theirs, each on a
 real pair that can take it: a far value under a declaration (documented), under
 a known key (known), on a constant reference (differs: a constant hides no
-difference) and on a one-sided row (bound: never counted as agreement), and
+difference) and on a one-sided row (differs: no answer satisfies both), and
 the difference of a known key taken away (agree). A canary at any other
 outcome fails the run.
 
@@ -686,7 +689,18 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     va, vb = plant(p, va, vb)
                 laws = randomized.seed_pair(refs_dir, manifest, spec, a, b, g, fixtures[g])
                 if not laws and (A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS):
-                    p["outcome"] = "bound"
+                    why = pmod.limited(va, vb, *(pmod.how(spec, (spec.get("oracles") or {}).get(x) or {}) for x in (a, b)), tol, rng())
+                    declares = [x for x, X in ((a, A), (b, B)) if X["row"]["class"] == "documented"]
+                    ok, more = False, ""
+                    if why and declares and all((spec["oracles"][x] or {}).get("expect") for x in declares):
+                        ok, more = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir, rng, prove)
+                    p["detail"] = more[:500] if ok is None else why     # words alone never let a value pass a limit
+                    p["outcome"] = "bound" if not why else "differs" if ok is False else pmod.DOCUMENTED if ok else pmod.UNTESTED
+                    if p["outcome"] == "differs":
+                        recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]), "values", size[g], tol)
+                        if recs:
+                            p["outcome"] = "known"
+                            p["known"] = ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))
                 else:
                     if laws:        # two means over seeds: judged by the laws of the seeds, not by a window
                         lspec, va, vb, p["own"] = laws
@@ -877,7 +891,7 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
     for p in pairs:
         k = (p["fixture"], p["entry"])
         if p["outcome"] == "bound":
-            pick.setdefault("bound_far", (p, None, "bound"))            # no value is judged there: never agree
+            pick.setdefault("bound_far", (p, None, "differs"))          # no answer satisfies both
         elif p["outcome"] == "constant":
             if "constant_far" not in pick and not declared & {(*k, p["a"]), (*k, p["b"])} and movable(p):
                 pick.setdefault("constant_far", (p, None, "differs"))   # a constant reference hides no difference

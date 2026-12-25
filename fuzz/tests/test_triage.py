@@ -1248,6 +1248,25 @@ class AsDeclared(unittest.TestCase):
         self.assertEqual(self.status([2.0, 4.4], [{"scale": 2}])[("definition", "x")][0], "differs")
 
 
+class OneSided(unittest.TestCase):
+    """A pair with a one-sided side is ordered: it is a `bound` only where some answer satisfies both."""
+
+    def outcome(self, a, b, heuristic, rng=(0.0, 9.0), tags=()):
+        spec = {"tolerance": {"rel": 1e-9, "abs": 0}, "oracles": {"definition": {}, "x": heuristic}}
+        return triage.pair_outcome(spec, {}, heuristic, a, b, "g", set(tags), "definition", "x", rng=lambda: rng)[0]
+
+    def test_ordered(self):
+        low = {"compare": "ge"}             # the tool's search: an answer is at least this
+        self.assertEqual(self.outcome([5.0], [4.0], low), "bound")
+        for a, b in (([3.9], [4.0]), ([NAN], [4.0]), ([5.0], [NAN]), ([5.0], [-1.0]), ([99.0], [4.0]), ([5.0, 1.0], [4.0])):
+            self.assertEqual(self.outcome(a, b, low), "differs", (a, b))
+
+    def test_words_never_let_a_value_pass_a_limit(self):
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"]}, tags=("loops",)), "differs")
+        self.assertEqual(self.outcome([3.0], [4.0], {"compare": "ge", "differs_when": ["loops"], "expect": [{"values": [4]}]},
+                                      tags=("loops",)), "documented")
+
+
 class DeclaredProperty(unittest.TestCase):
     """`property`: the check of the runner decides on the tool's own answer, on the graph."""
 

@@ -62,6 +62,37 @@ class TheOtherSide(unittest.TestCase):
                          {("definition", "x"): "definition"})       # one library is one source
 
 
+class Limits(unittest.TestCase):
+    OWN = ("le", None, True)            # the entry's own rule: an answer is at most this number
+
+    def test_two_statements_of_one_limit_are_equal(self):
+        self.assertEqual(pairs.limited([5.0], [5.0 + 1e-12], self.OWN, self.OWN, TOL), "")
+        for wrong in (4.0, 6.0, NAN, math.inf):
+            self.assertTrue(pairs.limited([5.0], [wrong], self.OWN, self.OWN, TOL), wrong)
+            self.assertTrue(pairs.limited([wrong], [5.0], self.OWN, self.OWN, TOL), wrong)
+
+    def test_a_value_beyond_the_limit(self):
+        value, most, least = ("values", None, False), ("le", None, False), ("ge", None, False)
+        for how, inside, beyond in ((most, 4.0, 5.1), (least, 5.1, 4.0)):
+            self.assertEqual(pairs.limited([inside], [5.0], value, how, TOL), "")
+            self.assertEqual(pairs.limited([5.0], [inside], how, value, TOL), "")
+            self.assertIn("no answer", pairs.limited([beyond], [5.0], value, how, TOL))
+            self.assertIn("no answer", pairs.limited([5.0], [beyond], how, value, TOL))
+        # two heuristics on one side: some answer satisfies both; a limit below the other's floor: none does
+        self.assertEqual(pairs.limited([5.0], [3.0], most, most, TOL), "")
+        self.assertIn("no answer", pairs.limited([5.0], [3.0], least, most, TOL))
+        # the open side is limited too: at least 5 and at most 5 + 1
+        self.assertIn("no answer", pairs.limited([7.0], [5.0], value, ("ge", {"abs": 1, "rel": 0}, False), TOL))
+
+    def test_the_range_the_length_and_the_marker(self):
+        value, most = ("values", None, False), ("le", None, False)
+        self.assertIn("range", pairs.limited([-0.1], [5.0], value, most, TOL, (0.0, 9.0)))
+        self.assertIn("range", pairs.limited([1.0], [9.5], value, most, TOL, (0.0, 9.0)))
+        self.assertIn("length", pairs.limited([1.0, 2.0], [5.0], value, most, TOL))
+        self.assertTrue(pairs.limited([NAN], [5.0], value, most, TOL))
+        self.assertEqual(pairs.limited([NAN], [NAN], value, most, TOL), "")
+
+
 class NoValue(unittest.TestCase):
     def test_a_minus_one_is_a_number(self):
         self.assertTrue(pairs.says_none([NAN, NAN]))

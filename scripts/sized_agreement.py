@@ -63,6 +63,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as ag  # noqa: E402
 import refpack  # noqa: E402
+from runner import pairs as pmod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner import sized  # noqa: E402
 
@@ -215,7 +216,11 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
     tol = ag.pair_tol(ra, rb, ag.precision(spec, a), ag.precision(spec, b))
     out = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"], "outcome": "bound", "why": "", "detail": ""}
     if ra["compare"] in ag.BOUNDS or rb["compare"] in ag.BOUNDS:
-        return out
+        if va[0] == vb[0] == "full":
+            limits = [pmod.how(spec, (spec.get("oracles") or {}).get(x) or {}) for x in (a, b)]
+            why = pmod.limited(refs.flatten(va[1]), refs.flatten(vb[1]), *limits, tol)
+            return out | {"outcome": "differs", "detail": why} if why else out
+        return out | {"detail": "a summary does not order every value"}
     partial = tuple("partial" in r["flags"].split(";") for r in (ra, rb))
     oc, detail = compare(spec, va, vb, tol, partial)
     out.update(outcome=oc, detail=detail)

@@ -396,10 +396,20 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     an `expect` that states a property."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
-    if ma in BOUNDS or mb in BOUNDS:
-        return "bound", ""
     ra, aa = tolerance(spec, oa)
     rb, ab = tolerance(spec, ob)
+    if ma in BOUNDS or mb in BOUNDS:
+        x, y = flat_values(va, "values"), flat_values(vb, "values")
+        why = "values that are no numbers" if x is None or y is None else pmod.limited(
+            x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": 2 * max(aa, ab), "rel": 2 * max(ra, rb)}, rng() if rng else None)
+        if not why:
+            return "bound", ""
+        declares = [o for o in (oa, ob) if documented(o, graph, tags)]
+        if declares and all(o.get("expect") for o in declares):     # words alone never let a value pass a limit
+            ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
+            if ok is not False:
+                return (pmod.DOCUMENTED, why) if ok else (pmod.UNTESTED, more[:400])
+        return "differs", why
     ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
                          bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
     if ok:
