@@ -113,14 +113,17 @@ approximation_networkx_oracle.py	time limit		213	the time limit of one graph or 
 assortativity_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 automorphisms_definition_oracle.py	time limit		34	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 automorphisms_networkx_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+automorphisms_networkx_oracle.py	time limit	complete	12	canonical_pairs goes through every automorphism NetworkX lists, 479,001,600 on 12 nodes joined to each other
 backbone_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bipartite_nx_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+bipartite_nx_definition_oracle.py	time limit		127	butterflies, node redundancy and maximal extendability from their definitions on a dense graph (127 nodes and 6,277 edges, 500 and 76,232): each entry alone is past the limit
 bipartite_nx_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bmatching_definition_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bmatching_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 centrality_extra_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 centrality_extra_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 combinatorial_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+combinatorial_networkx_oracle.py	time limit		127	the maximal cliques themselves, which NetworkX lists for its order and for the clique number of each node (a graph of 127 nodes and density 0.78)
 communities_networkx_oracle.py	time limit		95	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 communities_pyigraph_oracle.py	time limit		100	the spinglass annealing of 50 seeds takes about a minute at 100 nodes and grows with the graph (fuzz/run.py --timeout, --budget)
 community_nx_definition_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -157,6 +160,7 @@ nx_order_networkx_oracle.py	time limit		30	the time limit of one graph or the bu
 nx_power_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_shims_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 nx_shims_networkx_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+nx_shims_networkx_oracle.py	time limit	directed	12	every simple cycle of a dense digraph, which NetworkX lists (12 nodes with 116 arcs)
 paths_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 paths_networkx_oracle.py	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 planarity_definition_oracle.py	time limit		1464	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -214,7 +218,7 @@ structure_nx_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	n
 traversal_b_networkx_oracle.py	NetworkXError: Graph has no nodes or edges|NetworkXPointlessConcept: Graph G must contain at least one node\.|ValueError: math domain error	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 twomode_networkx_oracle.py	NetworkXError: row_order is empty list|ZeroDivisionError: integer division or modulo by zero|is >= the graph size \(0\)	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 centrality_extra_networkx_oracle.py	RuntimeError: Factor is exactly singular	zero_weights	0	a node whose ties all weigh 0 is cut off in the weighted Laplacian, which is then singular
-subgroups_networkx_oracle.py	time limit		188	the maximal cliques themselves: a messy graph of 188 nodes (density 0.74) has more than 21 million, and NetworkX lists every one
+subgroups_networkx_oracle.py	time limit		127	the maximal cliques themselves: a messy graph of 188 nodes (density 0.74) has more than 21 million, and NetworkX lists every one; one of 127 nodes (density 0.78) passes the limit as well
 resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	one_node	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
 resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
 roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
