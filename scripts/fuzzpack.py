@@ -3,8 +3,9 @@
 as one reproducible archive, and the replay of a candidate implementation
 against it.
 
-    python3 scripts/fuzzpack.py build STAGE [--commit SHA] [--out DIR]
-    python3 scripts/fuzzpack.py verify DIR/fuzzpack-DATE-SEED.tar.zst [--commit SHA]
+    python3 scripts/fuzzpack.py build STAGE [--commit SHA] [--out DIR] [--keep FILE | --judged FILE]
+    python3 scripts/fuzzpack.py verify DIR/fuzzpack-DATE-SEED.tar.zst [--commit SHA] [--judged FILE]
+    python3 scripts/fuzzpack.py same DIR TRIAGE.json          # a triage of the extracted pack is the pack's own
     python3 scripts/fuzzpack.py extract PACK DEST
     python3 scripts/fuzzpack.py coverage PACK                 # graphs per family and tier (markdown)
     python3 scripts/fuzzpack.py cells PACK_OR_DIR             # what a candidate computes
@@ -48,6 +49,16 @@ builds of one stage give the same bytes. `verify` checks the sidecar
 sha256, every file against FILES.sha256, regenerates every generated graph
 from its seed (byte for byte), and recomputes rows.tsv and triage.json from
 the pack's own files.
+
+The triage is most of the work, so within one job it is made once: `--keep`
+writes it with the digest of what it was made from (INPUTS below: the graphs,
+values, manifest, known keys, cases and the scripts' status, the code of the
+judge as it is on the disk, the versions of Python and numpy), and a build or a
+verify with `--judged` takes it, after making that digest anew from its own
+files: with another digest it stops. A digest cannot show that the same inputs
+give the same triage twice. That is shown by a second triage on another machine:
+`same` holds it to the pack's triage.json, disagreements.tsv and silences.tsv,
+byte for byte.
 
 Candidate replay. A candidate reads the pack (or its extraction), computes
 each cell of `cells` (graph, entry: its own call for the manifest entry on
@@ -316,6 +327,53 @@ def triage_of(files: Files, too_large: list[str], unpacked: Path | None = None) 
             triage.CASES = saved
 
 
+# what a triage is made from: these files of the pack (INPUTS), and the judge itself (CODE)
+INPUTS = ("graphs", "values", "manifest", "known", "cases", "scripts.json")
+CODE = ("fuzz/*", "fuzz/known/*", "runner/*", "harness/*", "harness/oracles/*.py", "scripts/fuzzpack.py")
+JUDGEMENT = ("triage.json", "disagreements.tsv", "silences.tsv")
+
+
+def judge_code() -> list[Path]:
+    """The files the judge is made of: everything a triage imports or reads from this repository is among them."""
+    return sorted({p for pattern in CODE for p in ROOT.glob(pattern) if p.is_file()})
+
+
+def inputs_digest(files: Files, too_large: list[str]) -> str:
+    """One digest over the path and sha256 of everything the triage of these files is made from."""
+    import numpy
+    h = hashlib.sha256()
+    for rel, v in sorted(files.held(INPUTS)):
+        h.update(f"{file_sha(v) if isinstance(v, Path) else sha(v)}  {rel}\n".encode())
+    for p in judge_code():
+        h.update(f"{file_sha(p)}  code {p.relative_to(ROOT).as_posix()}\n".encode())
+    h.update(json.dumps(["too_large", sorted(too_large), sys.version, numpy.__version__]).encode())
+    return h.hexdigest()
+
+
+def judgement_of(res: dict) -> dict[str, str]:
+    """The three files of a pack that a triage writes."""
+    return {"triage.json": json_bytes({k: v for k, v in res.items() if k not in ROW_LISTS}).decode(),
+            "disagreements.tsv": disagreements_tsv(res).decode(), "silences.tsv": silences_tsv(res).decode()}
+
+
+def judged(files: Files, too_large: list[str], kept: Path | None = None, unpacked: Path | None = None) -> dict:
+    """{inputs: the digest, files: the three files}: made here, or the one in `kept` if it was made from these files."""
+    digest = inputs_digest(files, too_large)
+    if kept is None:
+        return {"inputs": digest, "files": judgement_of(triage_of(files, too_large, unpacked))}
+    old = json.loads(kept.read_text())
+    if old["inputs"] != digest or sorted(old["files"]) != sorted(JUDGEMENT):
+        raise SystemExit(f"{kept}: the triage kept there was made from other files or by another judge "
+                         f"(inputs {old['inputs'][:12]}, here {digest[:12]})")
+    return old
+
+
+def same(root: Path, res: dict) -> list[str]:
+    """The files of the extracted pack at `root` that this triage of it does not give."""
+    return [f"{k}: the triage made here gives other bytes than the pack's" for k, text in judgement_of(res).items()
+            if (root / k).read_bytes() != text.encode()]
+
+
 ROW_LISTS = ("rows", "silent_rows")     # kept out of triage.json: a table of their own
 SIL_COLS = ("graph", "entry", "tool", "how", "status")
 
@@ -377,7 +435,7 @@ def check_group(gdir: Path) -> None:
                          f"{len(extra)} unlisted, {len(bad)} changed (e.g. {(missing + extra + bad)[:3]})")
 
 
-def build(stage: Path, commit: str, out: Path) -> dict:
+def build(stage: Path, commit: str, out: Path, keep: Path | None = None, kept: Path | None = None) -> dict:
     idx = json.loads((stage / "graphs.json").read_text())
     files = Files()
     for rel, b in load_dir(stage / "graphs").held():
@@ -425,11 +483,12 @@ def build(stage: Path, commit: str, out: Path) -> dict:
     files["scripts.json"] = json_bytes(scripts)
     rs = rows(files)
     files["rows.tsv"] = rows_tsv(rs)
-    res = triage_of(files, sorted(too_large))
-    files["disagreements.tsv"] = disagreements_tsv(res)
-    files["silences.tsv"] = silences_tsv(res)
-    tri = {k: v for k, v in res.items() if k not in ROW_LISTS}
-    files["triage.json"] = json_bytes(tri)
+    res = judged(files, sorted(too_large), kept)
+    if keep:
+        keep.write_text(json.dumps(res) + "\n")
+    for k in JUDGEMENT:
+        files[k] = res["files"][k].encode()
+    tri = json.loads(files["triage.json"])
     name = pack_name(idx["seed"], commit)
     gen = [r for r in idx["graphs"] if r["kind"] == "generated"]
     fam: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -504,12 +563,12 @@ def regenerate(files: Files) -> list[str]:
     return errs
 
 
-def verify(path: Path, commit: str | None) -> int:
+def verify(path: Path, commit: str | None, kept: Path | None = None) -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        return _verify(path, commit, Path(tmp))
+        return _verify(path, commit, Path(tmp), kept)
 
 
-def _verify(path: Path, commit: str | None, tmp: Path) -> int:
+def _verify(path: Path, commit: str | None, tmp: Path, kept: Path | None = None) -> int:
     errs = []
     side = path.parent / (path.name + ".sha256")
     if side.exists() and side.read_text().split()[0] != file_sha(path):
@@ -526,10 +585,11 @@ def _verify(path: Path, commit: str | None, tmp: Path) -> int:
         errs += regenerate(files)
     if rows_tsv(rows(files)) != files["rows.tsv"]:
         errs.append("rows.tsv does not follow from the manifest, graphs and values of the pack")
-    res = triage_of(files, meta["too_large"], tmp)
-    if json_bytes({k: v for k, v in res.items() if k not in ROW_LISTS}) != files["triage.json"] \
-            or disagreements_tsv(res) != files["disagreements.tsv"] or silences_tsv(res) != files.get("silences.tsv"):
-        errs.append("triage.json, disagreements.tsv or silences.tsv does not follow from the pack's files")
+    try:
+        made = judged(files, meta["too_large"], kept, tmp)["files"]
+        errs += [f"{k} does not follow from the pack's files" for k in JUDGEMENT if files.get(k) != made[k].encode()]
+    except SystemExit as e:
+        errs.append(str(e))
     if commit and commit != meta["harness_commit"]:
         errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
     gen = sum(1 for k in files if k.startswith("graphs/") and k.endswith("/meta.json"))
@@ -633,9 +693,16 @@ def main(argv=None) -> int:
     b.add_argument("stage")
     b.add_argument("--commit", default="HEAD")
     b.add_argument("--out", default="dist")
+    k = b.add_mutually_exclusive_group()
+    k.add_argument("--keep", type=Path, help="write the triage and the digest of its inputs to this file")
+    k.add_argument("--judged", type=Path, help="take the triage kept in this file, if it was made from these inputs")
     v = sub.add_parser("verify")
     v.add_argument("pack")
     v.add_argument("--commit")
+    v.add_argument("--judged", type=Path, help="hold the pack to the triage kept in this file instead of making it anew")
+    sm = sub.add_parser("same")
+    sm.add_argument("dir")
+    sm.add_argument("triage", help="what fuzz/triage.py --out wrote of that directory")
     x = sub.add_parser("extract")
     x.add_argument("pack")
     x.add_argument("dest")
@@ -650,13 +717,17 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "build":
         commit = git("rev-parse", "--verify", a.commit + "^{commit}")
-        print(json.dumps(build(Path(a.stage), commit, Path(a.out)), indent=1))
+        print(json.dumps(build(Path(a.stage), commit, Path(a.out), a.keep, a.judged), indent=1))
         peak()
         return 0
     if a.cmd == "verify":
-        rc = verify(Path(a.pack), a.commit)
+        rc = verify(Path(a.pack), a.commit, a.judged)
         peak()
         return rc
+    if a.cmd == "same":
+        bad = same(Path(a.dir), json.loads(Path(a.triage).read_text()))
+        print("\n".join(f"ERROR {x}" for x in bad) or "ok: this triage and the one in the pack are the same, byte for byte")
+        return 1 if bad else 0
     if a.cmd == "extract":
         bad = check_listing(read_tar_zst(Path(a.pack), Path(a.dest)))
         if bad:
