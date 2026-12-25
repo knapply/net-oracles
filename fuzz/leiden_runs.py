@@ -1,0 +1,277 @@
+"""Two readings of the Leiden method (Traag, Waltman and van Eck 2019) on a network without loops and parallel edges, for
+the causes of fuzz/causes.py that explain a difference between two libraries' seed samples:
+
+    networkx_rows    the (quality, groups) that NetworkX's leiden_communities returns seed by seed: one iteration of
+                     moving, refining and aggregating, ended when a level gains at most 1e-7. Written after NetworkX's
+                     documentation and source (BSD) and checked against it; nothing of NetworkX runs here. Ties between
+                     gains hang on the last bit and the refinement goes through a Python set, so both the order of the
+                     factors and the way the sets are filled follow it.
+    stable_rows      the (quality, groups) of divisions with every guarantee of a stable iteration, each found by a
+                     search of our own and checked against the guarantees themselves: connected groups, no node that
+                     gains by moving to another group or to one of its own, no two groups that gain by joining, and
+                     every group dense (runner/layers.py, the checks of the seeds lane).
+
+An objective is ("modularity", 1.0) or ("cpm", gamma); a quality is on the scale of the entries, the diagonal counted.
+"""
+from __future__ import annotations
+
+import math
+import random
+from functools import lru_cache
+
+THETA = 0.01
+
+
+def _sizes(n, edges, objective):
+    """(size of each node in the null model, gamma as the gains use it, twice the weight of all edges)."""
+    kind, gamma = objective
+    two_m = 2 * sum(w for *_e, w in edges)
+    if kind == "cpm":
+        return [1] * n, gamma, two_m
+    deg = [0] * n
+    for u, v, w in edges:
+        deg[u] += w
+        deg[v] += w
+    return deg, gamma / two_m, two_m
+
+
+def quality(n, edges, lab, objective) -> float:
+    size, gamma, two_m = _sizes(n, edges, objective)
+    total: dict = {}
+    for v in range(n):
+        total[lab[v]] = total.get(lab[v], 0) + size[v]
+    return (2 * sum(w for u, v, w in edges if lab[u] == lab[v]) - gamma * sum(x * x for x in total.values())) / two_m
+
+
+# ------------------------------------------------------------ NetworkX's one iteration
+
+class _Level:
+    # NetworkX fills a node's set of neighbours one by one from an iterator; from a dict Python would make room for all of
+    # them first, and the set would hand them out in another order. Hence set(iter(...)) below.
+    def __init__(self, nbrs, size, held, gamma, swap):
+        self.nbrs, self.size, self.held, self.gamma, self.swap = nbrs, size, held, gamma, swap
+
+    def gain(self, add, group):
+        """The gain of joining a node (or a set of them) to a group, in edge weight less the null model."""
+        if not group:
+            return 0
+        one = not isinstance(add, set)
+        own = self.size[add] if one else sum(self.size[u] for u in add)
+        there = sum(self.size[u] for u in group)
+        a, b = ((add,), group) if one else (add, group) if len(add) <= len(group) else (group, add)
+        e = sum(w for u in a for v, w in self.nbrs[u].items() if v != u and v in b)
+        return e - (self.gamma * own * there if self.swap else self.gamma * there * own)
+
+
+def _move(lev, group_of, rng):
+    groups = [set() for _ in group_of]
+    for v, c in group_of.items():
+        groups[c].add(v)
+    order = list(group_of)
+    rng.shuffle(order)
+    queue = dict.fromkeys(order)
+    while queue:
+        u = next(iter(queue))
+        queue.pop(u)
+        old, near = group_of[u], set(iter(lev.nbrs[u]))
+        cand = {group_of[v] for v in near} - {old}
+        if not cand:
+            continue
+        best, where = max((lev.gain(u, groups[c]), c) for c in cand)
+        if best > lev.gain(u, groups[old] - {u}):
+            group_of[u] = where
+            groups[old].remove(u)
+            groups[where].add(u)
+            queue.update((v, None) for v in near - groups[where])
+    return [g for g in groups if g]
+
+
+def _refine(lev, group, rng):
+    held = [lev.gain(u, group - {u}) for u in group]
+    parts = [{u} for u in group]
+    for i, u in [(i, u) for i, u in enumerate(group) if held[i] > 0]:
+        if len(parts[i]) != 1:
+            continue
+        near, cand = set(iter(lev.nbrs[u])), []
+        for j, part in enumerate(parts):
+            if j != i and held[j] > 0 and part & near:
+                g = lev.gain(u, part)
+                if g > 0:
+                    cand.append((j, g))
+        if cand:
+            top = max(g for _j, g in cand)
+            j = rng.choices([j for j, _g in cand], weights=[math.exp((g - top) / THETA) for _j, g in cand])[0]
+            parts[i].remove(u)
+            held[i] = 0
+            parts[j].add(u)
+            held[j] = lev.gain(parts[j], group - parts[j])
+    return [p for p in parts if p]
+
+
+def _join(lev, parts_of):
+    """The next level: a node for every part, and the group it starts in."""
+    at, group_of, size, held = {}, {}, {}, {}
+    for c, parts in enumerate(parts_of):
+        for part in parts:
+            x = len(group_of)
+            group_of[x], size[x], held[x] = c, sum(lev.size[u] for u in part), set()
+            for u in part:
+                at[u] = x
+                held[x] |= lev.held[u]
+    nbrs, seen = {x: {} for x in group_of}, set()
+    for u, row in lev.nbrs.items():
+        for v, w in row.items():
+            if v not in seen:
+                a, b = at[u], at[v]
+                nbrs[a][b] = nbrs[a].get(b, 0) + w
+                if a != b:
+                    nbrs[b][a] = nbrs[b].get(a, 0) + w
+        seen.add(u)
+    return _Level(nbrs, size, held, lev.gamma, lev.swap), group_of
+
+
+def _one_iteration(n, edges, objective, seed) -> list[int]:
+    """The labels of NetworkX's division for one seed."""
+    rng = random.Random(seed)
+    size, gamma, _two_m = _sizes(n, edges, objective)
+    first: dict = {v: {} for v in range(n)}
+    for u, v, w in edges:
+        first[u][v] = first[v][u] = w
+    nbrs, seen = {v: {} for v in range(n)}, set()       # filled a second time, as a copy of the network is
+    for u, row in first.items():
+        for v, w in row.items():
+            if v not in seen:
+                nbrs[u][v] = nbrs[v][u] = w
+        seen.add(u)
+    lev = _Level(nbrs, dict(enumerate(size)), {v: {v} for v in range(n)}, gamma, objective[0] == "modularity")
+    group_of, lab = {v: v for v in range(n)}, list(range(n))
+    q = quality(n, edges, lab, objective)
+    while True:
+        lev, group_of = _join(lev, [_refine(lev, g, rng) for g in _move(lev, group_of, rng)])
+        for x, vs in lev.held.items():
+            for v in vs:
+                lab[v] = x
+        now = quality(n, edges, lab, objective)
+        if not now - q > 1e-7:
+            return lab
+        q = now
+
+
+@lru_cache(maxsize=32)
+def networkx_rows(n, edges, objective, seeds) -> list[tuple[float, float]]:
+    out = []
+    for s in range(seeds):
+        lab = _one_iteration(n, edges, objective, s)
+        out.append((quality(n, edges, lab, objective), float(len(set(lab)))))
+    return out
+
+
+# ------------------------------------------------------------ divisions with the guarantees of a stable iteration
+
+def _settle(n, adj, size, gamma, rng) -> list[int]:
+    """A division no single node and no two joined groups can improve, from a random start by moves in random order."""
+    lab, start, ties = list(range(n)), rng.randrange(3), rng.choice((0.0, 0.25, 1.0))
+    for v in rng.sample(range(n), n // 2) if start == 1 else ():        # half the nodes start with a neighbour
+        if adj[v]:
+            lab[v] = lab[rng.choice(adj[v])[0]]
+    if start == 2:                          # the nodes around some of the nodes of most neighbours start together
+        hubs = sorted(range(n), key=lambda v: (-len(adj[v]), v))[:rng.randint(1, 8)]
+        for v in range(n):
+            near = [h for h in hubs if v == h or any(u == h for u, _w in adj[v])]
+            if near:
+                lab[v] = v if v in hubs else rng.choice(near)
+    total, count = [0] * (n + 1), [0] * (n + 1)
+    for v in range(n):
+        total[lab[v]] += size[v]
+        count[lab[v]] += 1
+    empty = [c for c in range(n + 1) if not count[c]]
+    greedy = rng.random()
+    while True:
+        queue = list(range(n))
+        rng.shuffle(queue)
+        waiting = set(queue)
+        while queue:
+            u = queue.pop()
+            waiting.discard(u)
+            to: dict = {}
+            for v, w in adj[u]:
+                to[lab[v]] = to.get(lab[v], 0) + w
+            old = lab[u]
+            stay = to.get(old, 0) - gamma * size[u] * (total[old] - size[u])
+            better = [(w - gamma * size[u] * total[c], c) for c, w in to.items() if c != old]
+            if count[old] > 1:
+                better.append((0, empty[-1]))
+            better = [(g, c) for g, c in better if g > stay + 1e-9]
+            if not better:
+                continue
+            c = max(better)[1] if rng.random() < greedy else rng.choice(better)[1]
+            if not count[c]:
+                empty.pop()
+            for x, by in ((old, -1), (c, 1)):
+                total[x] += by * size[u]
+                count[x] += by
+            if not count[old]:
+                total[old] = 0
+                empty.append(old)
+            lab[u] = c
+            for v, _w in adj[u]:
+                if lab[v] != c and v not in waiting:
+                    waiting.add(v)
+                    queue.insert(rng.randrange(len(queue) + 1), v)
+        between: dict = {}
+        for u in range(n):
+            for v, w in adj[u]:
+                if lab[u] < lab[v]:
+                    between[lab[u], lab[v]] = between.get((lab[u], lab[v]), 0) + w
+        joins = [(w - gamma * total[a] * total[b], a, b) for (a, b), w in between.items()]
+        # two groups whose joining neither gains nor loses may stand apart or be one
+        joins = [(g, a, b) for g, a, b in joins if g > 1e-9 or abs(g) <= 1e-9 and rng.random() < ties]
+        if not joins:
+            return lab
+        rng.shuffle(joins)
+        into: dict = {}
+        for _g, a, b in joins:              # each group in one join at most
+            if a not in into and b not in into:
+                into[a], into[b] = a, a
+                total[a], count[a] = total[a] + total[b], count[a] + count[b]
+                total[b] = count[b] = 0
+                empty.append(b)
+        lab = [into.get(x, x) for x in lab]
+
+
+GUARANTEES = ("connected", "node_optimal", "merge_optimal", "dense")
+SLACK = 1e-10               # of the entries' lane: a gain below it does not count
+
+
+@lru_cache(maxsize=32)
+def unseen(n, edges, objective, rows, work=3_000_000) -> frozenset:
+    """Those of `rows` (quality, groups) for which the search found no division of the network with every guarantee of a
+    stable iteration of the Leiden method, each division found being checked for them exactly. The search makes at most
+    20,000 runs from random starts, `work` / (nodes and edges) where that is less, and the same ones every time."""
+    from runner import layers
+    kind, resolution = objective
+    size, gamma, _two_m = _sizes(n, edges, objective)
+    adj: list[list] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, w))
+        adj[v].append((u, w))
+    g = layers.SimpleGraph(n, edges, True)
+    spec = {"objective": kind, "resolution": resolution, "slack": SLACK}
+    left, rng, failed = set(rows), random.Random(n), set()
+    most = min(20_000, work // (n + len(edges)))
+    for done in range(most):
+        # the rows of a stable method are found early but for the rare ones: with a third left after a tenth, there is no hope
+        if not left or done >= most // 10 and 3 * len(left) > len(rows):
+            break
+        lab = _settle(n, adj, size, gamma, rng)
+        q, k = quality(n, edges, lab, objective), len(set(lab))
+        hit = [r for r in left if r[1] == k and abs(r[0] - q) <= 2e-9]
+        if hit:
+            names: dict = {}
+            key = tuple(names.setdefault(x, len(names)) for x in lab)
+            if key not in failed:
+                if all(layers.PROPERTIES[p](g, list(key), spec) == (True, "") for p in GUARANTEES):
+                    left -= set(hit)
+                else:
+                    failed.add(key)
+    return frozenset(left)

@@ -412,9 +412,14 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
         return [((2 * (60 - 60 // k) - 0.1 * 60 * k) / 120, 60.0 // k) for k, times in parts for _ in range(times)]
 
     def test_two_laws_apart_bear_out_the_third_sides_fault(self):
-        a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
-        got = self.judged(a, b, self.sample((3, 200)))
+        from fuzz import leiden_runs
+        a, b = self.sample((5, 190), (3, 10)), self.sample((4, 150), (5, 50))
+        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200)
+        got = self.judged(a, b, one)
         self.assertEqual(got, {("leidenalg", "networkx"): "known", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "known"})
+        # a sample as short of both that is not what one iteration gives
+        got = self.judged(a, b, self.sample((3, 200)))
+        self.assertEqual(got, {("leidenalg", "networkx"): "unknown", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "unknown"})
 
     def test_the_key_covers_its_two_sides_alone(self):
         a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
@@ -685,7 +690,8 @@ class Cause(unittest.TestCase):
 
     def test_a_sample_of_one_leiden_iteration_is_known_only_below_the_others(self):
         """O42: on a cycle of 60 nodes a division into k arcs has the CPM quality (2 (60 - k) - S / 10) / 120, S the sum
-        of the squares of the arcs' lengths."""
+        of the squares of the arcs' lengths. NetworkX's sample is known where it is that of one iteration, seed by seed."""
+        from fuzz import leiden_runs
         def row(*arcs):
             self.assertEqual(sum(arcs), 60)
             return ((2 * (60 - len(arcs)) - sum(x * x for x in arcs) / 10) / 120, float(len(arcs)))
@@ -698,9 +704,13 @@ class Cause(unittest.TestCase):
             edges = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
             sides = {"leidenalg": other, "networkx": nx, "pyigraph": other}
             return committed("leiden_seeds_cpm", sides, edges, meta["n"], tags=meta["tags"]).get(("leidenalg", "networkx"))
-        self.assertEqual(status([less] * 150 + [least] * 50), "known")
+        ties = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
+        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200)
+        self.assertEqual(status(one), "known")
+        self.assertEqual(status([less] * 150 + [least] * 50), "unknown")                           # as short, another sample
+        self.assertEqual(status([*one[:199], best]), "unknown")                                    # one seed of 200 is off
         self.assertIsNone(status(stable))
-        self.assertEqual(status(stable, [less] * 150 + [least] * 50), "unknown")                  # the better sample
+        self.assertEqual(status(one, [least] * 200), "unknown")                                     # the better sample
         self.assertEqual(status([(less[0] - 0.001, less[1])] * 200), "unknown")                    # no division has it
         self.assertEqual(status([row(60)] * 200), "unknown")                                       # one group: far below
         self.assertEqual(status([(less[0], 0.0)] * 200), "unknown")

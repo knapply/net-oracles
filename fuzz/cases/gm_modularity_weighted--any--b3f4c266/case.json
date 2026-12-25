@@ -1,0 +1,9 @@
+{
+ "also": [
+  "gmx_modularity_weighted"
+ ],
+ "class": "harness",
+ "entry": "gm_modularity_weighted",
+ "group": "H18",
+ "tool": "*"
+}

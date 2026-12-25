@@ -3680,6 +3680,27 @@
   }
  },
  {
+  "id": "F352",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "chordless_cycles returns a cycle with a chord when the chord is a pair of parallel edges, by the numbers of the nodes",
+  "affected_if": "you use chordless_cycles on a multigraph with parallel edges",
+  "reproduction": "import networkx as nx\n# the cycle 0 - 1 - 2 - 3 - 0 and one chord, a pair of parallel edges\nfor chord in [(0, 2), (1, 3)]:\n    G = nx.MultiGraph([(0, 1), (1, 2), (2, 3), (3, 0), chord, chord])\n    print(chord, sorted(sorted(c) for c in nx.chordless_cycles(G)), G.subgraph([0, 1, 2, 3]).number_of_edges())",
+  "reproduction_env": "main",
+  "reproduction_output": "(0, 2) [[0, 2]] 6\n(1, 3) [[0, 1, 2, 3], [1, 3]] 6",
+  "observed": "The cycle through 0, 1, 2 and 3 with the edge 1 - 3 doubled inside it is returned as chordless; with 0 - 2 doubled, the same network under other numbers, it is not. The four nodes carry 6 edges in both. On 15,000 random multigraphs of 4 to 14 nodes, 28 came back with such cycles; nothing else was wrong with the lists.",
+  "expected": "The pair of parallel edges alone in both cases, [[0, 2]] and [[1, 3]]. The documentation: \"a chordless cycle is a cycle C in a graph G where the number of edges in the induced graph G[C] is equal to the length of C\". Its rule for parallel edges, that they may not occur in chordless cycles, speaks of the edges of a cycle and does not take them for no chord.",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/cycles.py chordless_cycles removes the parallel edges from the graph F it walks and keeps them in a copy B, where the search looks for chords. But the search from a node v starts with two neighbours u and w of v, and whether u and w are joined is asked of F (F.has_edge(w, u)), and in a digraph of the whole graph only for the arc from u to w. A pair of parallel edges u - w (from w to u in a digraph) is therefore missed, and every later chord is seen. A search of our own with that one rule left out gives NetworkX's list on all but 5 of the 15,000 graphs, and on those 5, of 12 and 13 nodes, a list by another order of the starting nodes.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F360",
   "tool": "networkx",
   "version": "3.7",
