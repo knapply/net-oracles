@@ -2,3 +2,28 @@
 # (scripts/version_lock.py check). Their values were computed by that other version; regenerating
 # the sized groups removes them. The list may only shrink: a stale pack not listed fails the check.
 pack	recorded	locked
+graphtool/mid_dense_und_1000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_gnm_dir_3000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_gnm_dir_real_2500.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_gnm_und_2000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_gnm_und_int_2500.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_islands_3000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_messy_dir_int_2000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_messy_und_2000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_plc_dir_4000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_plc_und_5000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_plc_und_real_3000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_sbm_dir_3000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_sbm_und_4000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/mid_twomode_2500.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_activsg10k.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_activsg2000.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_biogrid_pombe.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_clics3.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_copenhagen.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_fem_mesh2d.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_hemibrain_mb.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_minnesota.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_openflights_routes.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_osm_town.json.gz	graph-tool 4.1	graph-tool 4.6
+graphtool/real_mid_us_counties.json.gz	graph-tool 4.1	graph-tool 4.6

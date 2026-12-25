@@ -432,7 +432,7 @@ nx_order_definition_oracle.py	^declined: a negative weight: the shares a node pa
 communities_definition_oracle.py	^refused: the measure has no value on this input$	edgeless	0	the code length and the modularity divide by the total weight, which is 0
 graphtool_core_oracle.py	^declined: the weights at some degree add up to 0: a mean of nothing$		0	the formula divides by the value
 graphtool_core_oracle.py	^declined: two components share the leading eigenvalue: no one vector$		0	the measure is not one value there
-graphtool_core_oracle.py	^declined: no edges: graph-tool's iteration has nothing to scale$		0	the measure is of what the graph lacks
+graphtool_core_oracle.py	^declined: no edges: no leading eigenvector$		0	the measure is of what the graph lacks
 graphtool_core_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks

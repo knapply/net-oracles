@@ -2263,7 +2263,7 @@
  {
   "id": "F123",
   "tool": "graphtool",
-  "version": "4.1",
+  "version": "4.6",
   "measure": "mean_distance",
   "kind": "limitation",
   "status": "reproduced",
@@ -2277,13 +2277,13 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F124",
   "tool": "graphtool",
-  "version": "4.1",
+  "version": "4.6",
   "measure": "distances",
   "kind": "defect",
   "status": "reproduced",
@@ -2298,7 +2298,7 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -2309,7 +2309,7 @@
   "kind": "defect",
   "status": "reproduced",
   "title": "Bellman-Ford search reports an undirected graph with a negative edge as minimized",
-  "affected_if": "you use bellman_ford_search of graph-tool before 4.6 on an undirected graph with a negative edge",
+  "affected_if": "you use bellman_ford_search of graph-tool 4.1 on an undirected graph with a negative edge (4.6 is right; 4.2 to 4.5 were not run)",
   "reproduction": "import graph_tool.all as gt\n\ng = gt.Graph(directed=False)  # the path 0 - 1 - 2; the edge 1 - 2 of length -0.5 walked both ways is a negative cycle\nw = g.new_ep('double')\nfor a, b, x in [(0, 1, 1.0), (1, 2, -0.5)]:\n    w[g.add_edge(a, b)] = x\nok, dist, _ = gt.bellman_ford_search(g, g.vertex(0), w)\nprint('minimized:', bool(ok), 'distances:', *[float(dist[v]) for v in range(3)])\nprint('d(2) - 0.5 =', float(dist[2]) - 0.5, 'is below d(1) =', float(dist[1]))",
   "reproduction_env": "graph-tool",
   "reproduction_output": "minimized: True distances: 0.0 0.0 -0.5\nd(2) - 0.5 = -1.0 is below d(1) = 0.0",
@@ -2319,12 +2319,13 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   },
   "fixed_in": {
    "version": "4.6",
-   "date": "2026-12-24",
-   "evidence": "the program prints minimized: False and the distances 0, 0, -0.5; the first version with the repair is not known"
+   "date": "2026-12-25",
+   "evidence": "the program prints minimized: False, and so did every one of 1,885 random undirected graphs with a negative edge that the source reaches, where 4.1 said True on 183 of 382; graph-tool 4.2 to 4.5 were not run, so the repair may be older",
+   "output": "minimized: False distances: 0.0 0.0 -0.5\nd(2) - 0.5 = -1.0 is below d(1) = 0.0"
   }
  },
  {
@@ -2335,7 +2336,7 @@
   "kind": "defect",
   "status": "reproduced",
   "title": "Counting shortest paths on a weighted graph misses paths",
-  "affected_if": "you use count_shortest_paths of graph-tool before 4.6 with weights",
+  "affected_if": "you use count_shortest_paths of graph-tool 4.1 with weights (4.6 is right; 4.2 to 4.5 were not run)",
   "reproduction": "import graph_tool.all as gt\n\ng = gt.Graph(directed=False)\nw = g.new_ep('double')\nfor a, b, x in [(0, 6, 2), (1, 2, 2), (1, 7, 4), (2, 3, 5), (3, 4, 1), (3, 6, 1), (4, 5, 1), (5, 7, 1)]:\n    w[g.add_edge(a, b)] = x\nprint('count_shortest_paths:', int(gt.count_shortest_paths(g, 0, 1, weights=w)))\npaths = sorted([int(v) for v in p] for p in gt.all_shortest_paths(g, 0, 1, weights=w))\nprint('all_shortest_paths:', len(paths))\nfor p in paths:\n    print(*p, 'length', sum(float(w[g.edge(a, b)]) for a, b in zip(p, p[1:])))",
   "reproduction_env": "graph-tool",
   "reproduction_output": "count_shortest_paths: 1\nall_shortest_paths: 2\n0 6 3 2 1 length 10.0\n0 6 3 4 5 7 1 length 10.0",
@@ -2345,18 +2346,19 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   },
   "fixed_in": {
    "version": "4.6",
-   "date": "2026-12-24",
-   "evidence": "the program counts 2 paths; the first version with the repair is not known"
+   "date": "2026-12-25",
+   "evidence": "the program counts 2 paths, and all counts from one node were exact on 2,000 random weighted graphs, where 4.1 was wrong on 41 of 400; graph-tool 4.2 to 4.5 were not run, so the repair may be older",
+   "output": "count_shortest_paths: 2\nall_shortest_paths: 2\n0 6 3 2 1 length 10.0\n0 6 3 4 5 7 1 length 10.0"
   }
  },
  {
   "id": "F127",
   "tool": "graphtool",
-  "version": "4.1",
+  "version": "4.6",
   "measure": "dm_index",
   "kind": "limitation",
   "status": "reproduced",
@@ -2370,13 +2372,13 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F128",
   "tool": "graphtool",
-  "version": "4.1",
+  "version": "4.6",
   "measure": "vf2pp",
   "kind": "defect",
   "status": "reproduced",
@@ -2391,7 +2393,7 @@
   "references": [],
   "last_tested": {
    "version": "4.6",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -3836,7 +3838,7 @@
  {
   "id": "F372",
   "tool": "graphtool",
-  "version": "4.1",
+  "version": "4.6",
   "measure": "dm_center",
   "kind": "defect",
   "status": "reproduced",
@@ -3998,6 +4000,102 @@
   "references": [],
   "last_tested": {
    "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F404",
+  "tool": "graphtool",
+  "version": "4.1",
+  "measure": "max_flow",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two",
+  "affected_if": "you use push_relabel_max_flow of graph-tool 4.1 with capacities such as 0.1 and 0.2 (4.6 is right; 4.2 to 4.5 were not run)",
+  "reproduction": "import multiprocessing as mp\nimport graph_tool.all as gt\n\n\ndef flow(capacities):\n    g = gt.Graph(directed=True)  # two arcs 0 -> 1; nodes 2 and 3 have no arc\n    g.add_vertex(4)\n    c = g.new_ep('double')\n    for x in capacities:\n        c[g.add_edge(0, 1)] = x\n    gt.push_relabel_max_flow(g, 0, 3, c)  # nothing can reach node 3: the flow is 0\n\n\nfor capacities in [(0.25, 0.5), (0.2, 0.6)]:\n    codes = []\n    for _ in range(30):  # not every run ends so\n        p = mp.get_context('fork').Process(target=flow, args=(capacities,))\n        p.start()\n        p.join()\n        codes.append(p.exitcode)\n    print('capacities', *capacities, 'a process ended by a signal:', any(x < 0 for x in codes))",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "capacities 0.25 0.5 a process ended by a signal: False\ncapacities 0.2 0.6 a process ended by a signal: True",
+  "observed": "a segmentation fault: the Python process ends without an exception",
+  "expected": "a flow of 0: no arc leads to the sink",
+  "evidence": "The capacities 0.25 and 0.5, which are exact in double precision, give the flow. Of 400 random directed networks of 3 to 14 nodes with capacities 0.1 to 0.7, 18 ended the process. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  },
+  "fixed_in": {
+   "version": "4.6",
+   "date": "2026-12-25",
+   "evidence": "every process of the program returned, and none of 2,000 random networks of the same kind ended the process; graph-tool 4.2 to 4.5 were not run, so the repair may be older",
+   "output": "capacities 0.25 0.5 a process ended by a signal: False\ncapacities 0.2 0.6 a process ended by a signal: False"
+  }
+ },
+ {
+  "id": "F405",
+  "tool": "graphtool",
+  "version": "4.1",
+  "measure": "min_cut",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The minimum cut read from a push-relabel flow can leave source and sink on one side",
+  "affected_if": "you use minimum_st_cut after push_relabel_max_flow of graph-tool 4.1 with capacities such as 0.1 and 0.2 (4.6 is right; 4.2 to 4.5 were not run)",
+  "reproduction": "import graph_tool.all as gt\n\narcs = [(1, 0, 0.7), (0, 2, 0.6), (0, 3, 0.5), (1, 2, 0.5), (0, 3, 0.5), (1, 0, 0.2), (0, 2, 0.5)]\ng = gt.Graph(directed=True)\ng.add_vertex(4)\nc = g.new_ep('double')\nfor a, b, x in arcs:\n    c[g.add_edge(a, b)] = x\nresidual = gt.push_relabel_max_flow(g, 0, 3, c)\nside = [int(x) for x in gt.minimum_st_cut(g, 0, c, residual).a]\nprint('side of nodes 0 to 3:', *side)\nprint('source and sink apart:', side[0] != side[3])\nprint('flow into the sink:', round(float(c.a[2] - residual.a[2] + c.a[4] - residual.a[4]), 6))",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "side of nodes 0 to 3: 1 0 1 1\nsource and sink apart: False\nflow into the sink: 1.0",
+  "observed": "the side 1 0 1 1, with the sink on the side of the source, for a flow of 1.0",
+  "expected": "the side 1 0 1 0 and a flow of 1.0, the capacity of the two arcs from node 0 to node 3",
+  "evidence": "The flow stops a rounding short of the largest, so a way from the source to the sink stays open and the search for the side of the source reaches the sink. Seen on 4 of 9,500 random directed networks of 4 to 8 nodes. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  },
+  "fixed_in": {
+   "version": "4.6",
+   "date": "2026-12-25",
+   "evidence": "the program prints the right side, and the cut was one on each of 9,500 random networks of the same kind; graph-tool 4.2 to 4.5 were not run, so the repair may be older",
+   "output": "side of nodes 0 to 3: 1 0 1 0\nsource and sink apart: True\nflow into the sink: 1.0"
+  }
+ },
+ {
+  "id": "F406",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Eigenvector centrality of an undirected graph without edges is an arbitrary vector where the documentation says zero",
+  "affected_if": "you call eigenvector of graph-tool 4.6 on an undirected graph without edges, or one whose weights are all 0",
+  "reproduction": "import graph_tool.all as gt\n\nfor n, edges in [(4, []), (4, [(0, 1)])]:\n    for directed in (False, True):\n        g = gt.Graph(directed=directed)\n        g.add_vertex(n)\n        g.add_edge_list(edges)\n        value, x = gt.eigenvector(g)\n        print(len(edges), 'edges, directed:', directed, 'the vector is zero:', not any(x.a))",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "0 edges, directed: False the vector is zero: False\n0 edges, directed: True the vector is zero: True\n1 edges, directed: False the vector is zero: False\n1 edges, directed: True the vector is zero: False",
+  "observed": "a unit vector without meaning, with negative entries: 0.383, 0.209, 0.379, -0.547, 0.606 on five nodes",
+  "expected": "zero at every node: 'If the graph has no edges, it is zero, and the eigenvector values will be zero as well' (documentation of graph_tool.centrality.eigenvector, the same in 4.1 and 4.6)",
+  "evidence": "4.1 returns zeros on the same graphs, and 4.6 does on directed ones. The documentation of 4.6 gives the Lanczos method for undirected graphs, where 4.1 had the power method. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F407",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "paths_count",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The count of shortest paths is 0 where a cycle of length 0 lies on the way",
+  "affected_if": "you use count_shortest_paths of graph-tool 4.6 with weights, some of which are 0",
+  "reproduction": "import graph_tool.all as gt\n\ng = gt.Graph(directed=True)\ng.add_edge_list([(0, 1), (1, 2), (2, 1), (2, 3)])  # 1 and 2 are joined both ways\nfor lengths in [(1, 1, 1, 1), (1, 0, 0, 1)]:\n    w = g.new_ep('int', vals=lengths)\n    print('lengths', *lengths, 'distance', gt.shortest_distance(g, 0, 3, weights=w),\n          'count', int(gt.count_shortest_paths(g, 0, 3, weights=w)))",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "lengths 1 1 1 1 distance 3 count 1\nlengths 1 0 0 1 distance 2 count 0",
+  "observed": "0 paths to a node at distance 2",
+  "expected": "1, the path 0 1 2 3, the only one that visits no node twice",
+  "evidence": "4.1 counts 1 here. A single undirected edge of length 0 has the same effect, as it can be walked both ways. A walk may go round the cycle any number of times at no cost, so all shortest walks are without number, which 0 does not say either. Run as a black box.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
    "date": "2026-12-25"
   }
  }

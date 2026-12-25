@@ -1094,37 +1094,6 @@ outside = true
 within = {derived = "communicability_rounding", nonfinite = "any"}
 what = "Communicability betweenness from two matrix exponentials in double precision, as for either tool against the definition: both divide one rounding error by another"
 
-# Found in batch 4 of seed 20261225000; fuzz.md, O50.
-[[key]]
-entry = "flow_min_cut_smallest"
-tool = "graphtool"
-against = ["definition", "networkx", "pyigraph"]
-class = "oracle_bug"
-group = "O50"
-within = {abs = 1.0}
-cause = ["capacities_rounded", "cut_left_open_smallest"]
-what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
-
-[[key]]
-entry = "flow_min_cut_largest"
-tool = "graphtool"
-against = ["definition", "networkx", "pyigraph"]
-class = "oracle_bug"
-group = "O50"
-within = {abs = 1.0}
-cause = ["capacities_rounded", "cut_left_open_largest"]
-what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
-
-[[key]]
-entry = "flow_min_cut_largest_multi"
-tool = "graphtool"
-against = ["definition", "networkx", "pyigraph"]
-class = "oracle_bug"
-group = "O50"
-within = {abs = 1.0}
-cause = ["capacities_rounded", "cut_left_open_largest_multi"]
-what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
-
 # Triaged from the deep fuzz of seed 20261231131 (s026_gnm); fuzz.md, O51.
 [[key]]
 entry = "cyc_chordless"

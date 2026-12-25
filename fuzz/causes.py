@@ -2533,29 +2533,50 @@ def near_best_partition(c) -> bool:
     return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in values)
 
 
-@cause
-def leading_eigenvalue_of_parts(c) -> bool:
-    """The digraph read undirected (arcs between two nodes adding, a loop twice) has several parts with the same leading
-    eigenvalue, so its eigenvector is not unique. graph-tool multiplies the vector of ones until it settles: the part of it in the
-    leading space. igraph gives another vector of that space, by ARPACK's start. Both: nothing negative, largest element 1."""
+@per_graph
+def _leading_parts(c):
+    """The graph read undirected (arcs between two nodes adding, a loop twice): (its matrix, ||A||_2, the parts whose
+    leading eigenvalue is ||A||_2, each as the eigenvector of its nodes with a largest element of 1). A part is
+    connected, so its leading eigenvalue is simple and that vector is positive (Perron and Frobenius); two that
+    share an eigenvalue differ by the rounding of eigh alone, n u ||A||_2 each."""
     import numpy as np
     a = np.zeros((c.n, c.n))
     for u, v, _w in c.edges:
         a[u, v] += 1
         a[v, u] += 1
-    if c.n < 2 or not a.any():
+    parts, seen = [], set()
+    for v, near in enumerate(c.reach(c.edges, False)):
+        if v not in seen:
+            seen |= near
+            at = sorted(near)
+            values, vectors = np.linalg.eigh(a[np.ix_(at, at)])
+            x = np.zeros(c.n)
+            x[at] = abs(vectors[:, -1]) / abs(vectors[:, -1]).max()
+            parts.append((float(values[-1]), x))
+    norm = max((r for r, _x in parts), default=0.0)
+    return a, norm, [x for r, x in parts if norm > 0 and r >= norm * (1 - 2 * c.n * 2.0 ** -53)]
+
+
+@cause
+def leading_eigenvalue_of_parts(c) -> bool:
+    """The network read undirected has several parts with the same leading eigenvalue r = ||A||_2, so its eigenvector is
+    not unique: every mixture of theirs is one. Each side gives a vector x of that space, its largest element 1 (igraph's to an ulp or two).
+    graph-tool's (4.6, by the Lanczos method) may weigh a part below 0, but its sum is not below 0; igraph's has nothing
+    below 0. An eigensolver in double precision leaves |A x - t x| <= (n u + e) r |x| (n u its backward error, e = 1e-15
+    the relative residual at which graph-tool is told to stop; compare._eigen_bound) for a t as near to r as that, and
+    the product here rounds by n u r |x| at most: |A x - r x| <= (3 n u + 2 e) r |x|, in the 2-norm."""
+    import numpy as np
+    a, norm, parts = _leading_parts(c)
+    if len(parts) < 2:
         return False
-    values, space = np.linalg.eigh(a)
-    top = values[-2:]
-    if top[1] - top[0] > 1e-10 * top[1]:
-        return False
-    for rows in (c.t, c.o):
+    nu = c.n * 2.0 ** -53
+    for rows, low in ((c.t, -math.inf), (c.o, 0.0)):
         x = np.array(c.flat(rows))
-        if len(x) != c.n or not np.isfinite(x).all() or x.min() < -1e-12 or abs(x.max() - 1) > 1e-12 or abs(a @ x - top[1] * x).max() > 1e-9 * top[1]:
+        if len(x) != c.n or not np.isfinite(x).all() or abs(x.max() - 1) > 2.0 ** -51 or x.min() < low or x.sum() < -nu * abs(x).sum():
             return False
-    space = space[:, values > top[1] - 1e-10 * top[1]]
-    ones = space @ (space.T @ np.ones(c.n))
-    return bool(abs(np.array(c.flat(c.t)) - ones / ones.max()).max() <= 1e-9)
+        if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm * np.linalg.norm(x):
+            return False
+    return True
 
 
 @cause
@@ -2586,55 +2607,6 @@ def capacities_rounded(c) -> bool:
     exact = [Fraction(w) for *_e, w in c.ties]
     whole = max((x.denominator for x in exact), default=1)
     return any(x != Fraction(repr(w)) for x, (*_e, w) in zip(exact, c.ties)) or 2 * sum(exact) * whole >= 2 ** 53
-
-
-def _cut_left_open(c, sources, sinks, back) -> bool:
-    """The tool's list is no cut: its search came through from the one end to the other. Its flow in double precision
-    stops a rounding short of the largest and leaves a way open. The nodes it reaches (listed 1 in a search from the
-    sources, all of them and a sink; listed 0 in one `back` from the sinks, all of them and a source) are parted from
-    the rest by full arcs one way and empty ones the other; what flows in flows out, so those full arcs carry nothing
-    but rounding: their capacity is at most 2 m u times the capacity of all m arcs. The other side's is a cut."""
-    t, o = c.flat(c.t), c.flat(c.o)
-    if len(t) != c.n or len(o) != c.n or not {*t, *o} <= {0.0, 1.0} or any(w < 0 for *_e, w in c.ties):
-        return False
-    if any(o[v] != 1.0 for v in sources) or any(o[v] != 0.0 for v in sinks):
-        return False
-    start, end, hit = (sinks, sources, 0.0) if back else (sources, sinks, 1.0)
-    if any(t[v] != hit for v in start) or all(t[v] != hit for v in end):
-        return False
-    room, arcs, near = Fraction(0), Fraction(0), defaultdict(set)
-    for u, v, w in c.ties:
-        w = Fraction(w)
-        arcs += w if c.directed else 2 * w
-        near[u].add(v)
-        near[v].add(u)
-        if t[u] > t[v] or not c.directed and t[u] != t[v]:
-            room += w
-    todo, seen = list(start), set()
-    while todo:
-        x = todo.pop()
-        if x not in seen and t[x] == hit:
-            seen.add(x)
-            todo += near[x]
-    return room <= 2 * len(c.ties) * Fraction(2) ** -53 * arcs and seen == {v for v in range(c.n) if t[v] == hit}
-
-
-@cause
-def cut_left_open_smallest(c) -> bool:
-    """_cut_left_open between node 0 and the last node, the nodes reached from node 0."""
-    return c.n >= 2 and _cut_left_open(c, (0,), (c.n - 1,), False)
-
-
-@cause
-def cut_left_open_largest(c) -> bool:
-    """_cut_left_open between node 0 and the last node, the nodes from which the last is reached."""
-    return c.n >= 2 and _cut_left_open(c, (0,), (c.n - 1,), True)
-
-
-@cause
-def cut_left_open_largest_multi(c) -> bool:
-    """_cut_left_open between nodes 0 and 1 and the last two, the nodes from which one of the last two is reached."""
-    return c.n >= 4 and _cut_left_open(c, (0, 1), (c.n - 2, c.n - 1), True)
 
 
 def _far(c, exact) -> list:
@@ -4120,10 +4092,22 @@ def _katz_digits(fraction):
     return bound
 
 
+def leading_parts_spread(n: int, directed: bool, edges) -> float:
+    """Half of how far two leading eigenvectors of a network read undirected can lie apart when both have a largest element
+    of 1, one has nothing below 0 and the other no sum below 0. x = sum of w_j p_j over the parts that share the
+    eigenvalue (_leading_parts), w_j <= 1, and sum of w_j s_j >= 0 with s_j the sum of p_j: w_j is at least minus the
+    other parts' sums over its own. 0 where one part has the eigenvalue alone."""
+    parts = _leading_parts(Case(n, edges, directed, [], []))[2]
+    if len(parts) < 2:
+        return 0.0
+    sums = [float(x.sum()) for x in parts]
+    return max(1 + (sum(sums) - s) / s for s in sums) / 2
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
-           "chained_root": chained_root, "howard_slack": howard_slack,
+           "chained_root": chained_root, "leading_parts_spread": leading_parts_spread, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
            "shifted_weight_digits": shifted_weight_digits, "sna_load_gap": sna_load_gap,

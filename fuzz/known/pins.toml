@@ -24,4 +24,5 @@ toothless_keys = 3
 # 24 to 24 (fuzz-last5): five went, whose graphs were found or whose pair of tools got a key of its own (C34, H15, O27); five came
 # (O9 for both tools, O47, O50, C53)
 # 24 to 23 (fuzz-last6): sna's loads are worked out (O12)
+# 23 to 23 (gt-46): one went with its key (O50: repaired in graph-tool 4.6), eigenvector's key of C53 came
 loose_keys = 23

@@ -80,6 +80,21 @@ class Reproductions(unittest.TestCase):
         self.assertIn("a C++ reproduction", problems(tool="boost", version=rp.lock_version("boost", "boost"),
                                                      reproduction_env="boost"))
 
+    def test_a_defect_the_lock_has_outgrown(self):
+        """It keeps the version that showed it, and says what the program prints since."""
+        lock = GOOD["version"]
+        fixed = {"version": lock, "date": "2026-12-25", "evidence": "the program prints 2", "output": "2"}
+        old = dict(version="0.1", fixed_in=fixed)
+        self.assertEqual(problems(**old), "")
+        self.assertIn("needs the output", problems(version="0.1", fixed_in={k: v for k, v in fixed.items() if k != "output"}))
+        self.assertIn("does not show the repair", problems(version="0.1", fixed_in={**fixed, "output": "1"}))
+        self.assertIn("the lock installs", problems(version="0.1", fixed_in={**fixed, "version": "99.0"}))
+        f = {**GOOD, **old, "reproduction": "print(1 + 1)"}
+        self.assertTrue(rp.run_one(f)[0])                                                # repaired, as recorded
+        self.assertFalse(rp.run_one({**f, "reproduction": "print(1)"})[0])               # the defect is back
+        self.assertFalse(rp.run_one({**f, "fixed_in": {**fixed, "version": "99.0"}})[0])   # not yet in the lock
+        self.assertTrue(any(rp.outgrown(f) for f in FINDINGS if f.get("fixed_in")))
+
     def test_a_limitation_may_go_without(self):
         self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=(*KEYS, "affected_if")), "")
 

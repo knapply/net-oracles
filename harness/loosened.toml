@@ -1136,9 +1136,8 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "Non-numbers in the sized values are held to what the entry declares; graph-tool's Onnela clustering without a positive weight. graph-tool divides by 0 where no weight is above 0 and gives -inf to every node in a triangle: declared, with a case. The bctpy script gives no value there, where it had left out the scaling the toolbox asks for. golden_audit nonnumbers reads harness/golden-sized too, with planted faults."
-commits = ["fc3fccc09"]
+from = "item"
+why = "Where no weight is above 0 graph-tool divides by the largest weight as if it were 0 and gives -inf at every node in a triangle: 9,604 nodes of real_mid_fem_mesh2d, a stiffness matrix of weights -1/2 and -1/4. The block of graph-tool declares that value with its reason and a witness; the list lets the file hold it. The definition and NetworkX give numbers there, and a -inf of theirs still differs from them."
 items = [
   "average_clustering_onnela: non_numbers: + -inf",
   "clustering_onnela: non_numbers: + -inf",
@@ -1149,6 +1148,21 @@ from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
   "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 5 more (8befab12c0)",
+]
+
+[[loosened]]
+from = "item"
+why = "The entry is the leading eigenvector of the symmetric matrix A + A', as its undirected siblings are, and they are already held to the bound that follows from the graph's own spectrum. graph-tool 4.6 lay 2.1e-13 from the definition on one fuzz network whose two largest eigenvalues are 0.039 apart, where the flat tolerance is 1e-13. The flat tolerance stays; only an element inside its computed bound passes, and a planted error beyond it is refused (fuzz/tests/test_conditioned.py)."
+items = [
+  "eigenvector_undirected: conditioned: none -> eigenvector",
+]
+
+[[loosened]]
+from = "item"
+why = "The lock moves graph-tool from 4.1 to 4.6, the newest release on conda-forge: push_relabel_max_flow of 4.1 ended the process on some networks and left cuts that separate nothing (F404, F405), and 4.6 did neither on 2,000 and 9,500 random networks. Every package has its sha256. The 25 sized packs of 4.1 are listed as stale until the hosted update makes them again; then the list is empty."
+items = [
+  "harness/tools/locks/graph-tool.conda.lock: contents: 157 lines, sha256 4ed7b30afc87 -> 157 lines, sha256 f9073d47dfac",
+  "harness/version_stale.tsv: rows: + graphtool/mid_dense_und_1000.json.gz, graphtool/mid_gnm_dir_3000.json.gz, graphtool/mid_gnm_dir_real_2500.json.gz, graphtool/mid_gnm_und_2000.json.gz, graphtool/mid_gnm_und_int_2500.json.gz, graphtool/mid_islands_3000.json.gz and 19 more (b27ff6bd0a)",
 ]
 
 [[loosened]]
@@ -1705,19 +1719,17 @@ items = [
   "known key edge_betweenness_weighted/networkx/C27 (2): + known",
   "known key edge_betweenness_weighted_strength/graphtool/C9: + known",
   "known key edge_betweenness_weighted_strength/igraph/O46: + known",
+  "known key eigenvector/*/C53: + known",
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector/pyigraph/H17: + known",
   "known key eigenvector_sna/sna/C35: + known",
   "known key eigenvector_undirected/*/C53: + known",
   "known key eigenvector_weighted/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key flow_min_cut_largest/graphtool/C9: + known",
-  "known key flow_min_cut_largest/graphtool/O50: + known",
   "known key flow_min_cut_largest/networkx/C9: + known",
   "known key flow_min_cut_largest_multi/graphtool/C9: + known",
-  "known key flow_min_cut_largest_multi/graphtool/O50: + known",
   "known key flow_min_cut_largest_multi/networkx/C9: + known",
   "known key flow_min_cut_smallest/graphtool/C9: + known",
-  "known key flow_min_cut_smallest/graphtool/O50: + known",
   "known key flow_min_cut_smallest/networkx/C9: + known",
   "known key ged_labels/networkx/C12: class: convention -> oracle_bug",
   "known key girvan_newman/networkx/C24 (2): + known",
@@ -1755,6 +1767,7 @@ items = [
   "known key louvain_seeds/*/C51: + known",
   "known key louvain_seeds_resolution/*/C51: + known",
   "known key louvain_seeds_weighted/*/C51: + known",
+  "known key modularity_weighted/graphtool/C33: + known",
   "known key nxo_prominent_group_members/networkx/H15: + known",
   "known key nxp_hits/networkx/C39: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",

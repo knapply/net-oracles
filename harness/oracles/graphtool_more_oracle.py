@@ -112,8 +112,8 @@ def sssp(g, w, s, n, cutoff=None):
     """Distances from s: shortest_distance (breadth-first search, Dijkstra, or Bellman-Ford when
     a length is negative; None for a negative cycle reachable from s)."""
     if negative(w):
-        # find_negative_cycle first: bellman_ford_search reports an undirected graph with a
-        # negative edge as minimized (finding F125), with distances that are not shortest
+        # find_negative_cycle first: bellman_ford_search of graph-tool 4.1 reported an undirected graph with
+        # a negative edge as minimized (finding F125, gone in 4.6), with distances that are not shortest
         if gt.find_negative_cycle(g, w, source=s) is not None:
             return None
         _ok, dist, _pred = gt.bellman_ford_search(g, g.vertex(s), w)
@@ -231,7 +231,8 @@ def paths(e, fx):
                 return [[0]]       # the one path of no edge, which graph-tool does not list
             if math.isinf(reach[t]):
                 return []
-            # counted by listing: count_shortest_paths misses paths on weighted graphs (finding F126)
+            # counted by listing: count_shortest_paths counts each choice among parallel edges, and missed
+            # paths on weighted graphs in graph-tool 4.1 (finding F126, gone in 4.6)
             return gt.all_shortest_paths(g, 0, t, dist_map=dist, pred_map=pred, all_preds_map=allp,
                                          epsilon=eps)
         # a path is its node sequence: graph-tool lists one per choice among parallel edges

@@ -734,6 +734,19 @@ other = [nan]
 cause = "total_weight_zero"
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
 
+# Found when graph-tool 4.6 took the place of 4.1, which gave nan or -inf (fuzz.md C33).
+[[key]]
+entry = "modularity_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C33"
+when = ["zero_weights", "negative_weights"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+cause = "total_weight_zero"
+what = "graph-tool's modularity is 0 where the total weight is 0, as its documentation says, and modularity is 0/0 there; scoped as NetworkX's key"
+
 # Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
 [[key]]
 entry = "gm_modularity_weighted"
@@ -1047,9 +1060,22 @@ tool = "*"
 class = "convention"
 group = "C53"
 against = ["graphtool", "igraph"]
-within = {abs = 1.0}
+within = {derived = "leading_parts_spread"}
 cause = "leading_eigenvalue_of_parts"
-what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 1 at both"
+what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 4.6 1 and -0.19 (4.1 gave 1 at both)"
+
+# Found when graph-tool 4.6 was run on the graphs of a deep fuzz (s007_gnp_sparse, s063_components), 4.1 the same; fuzz.md, C53.
+[[key]]
+entry = "eigenvector"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "pyigraph"]
+when = ["undirected"]
+within = {derived = "leading_parts_spread"}
+cause = "leading_eigenvalue_of_parts"
+outside = true
+what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
 # graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
 [[key]]
