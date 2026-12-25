@@ -8,7 +8,9 @@ not_runnable_cases = 3
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
 # The key's cause shows each set that igraph lacks to be k-connected; without it every such graph is an unknown difference
-alone_keys = 19
+# 19 to 18: C9 of edge_betweenness_weighted_strength asks for the definition's reading (`same_as`), so the
+# definition is there to be asked
+alone_keys = 18
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)

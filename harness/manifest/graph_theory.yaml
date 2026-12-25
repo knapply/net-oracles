@@ -665,10 +665,8 @@ gt_tsp_christofides_ratio:
 # A power-law fit exists where the likelihood of the tail has a finite maximum: some degree lies above
 # the cut-off. A tail of equal degrees above it has one (complete6: five times over, 1.862 at cut-off
 # 2). A tail with every degree at the cut-off has none, the likelihood rising to 1 as the exponent
-# grows without bound, and an empty tail none either: nan. The tools are asked there all the same,
-# and `reason` says what each returns.
+# grows without bound, and an empty tail none either: no value there, on either side.
 gt_plfit_alpha:
-  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -693,7 +691,6 @@ gt_plfit_alpha:
         and is compared.
 
 gt_plfit_alpha_small:
-  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -722,7 +719,6 @@ gt_plfit_alpha_small:
         option; its L-BFGS search matches the exact maximizer to the tolerance
 
 gt_plfit_loglik:
-  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
@@ -747,7 +743,6 @@ gt_plfit_loglik:
         and is compared.
 
 gt_plfit_loglik_small:
-  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
@@ -777,7 +772,6 @@ gt_plfit_loglik_small:
       tolerance: {rel: 0, abs: 5.0e-4}
 
 gt_plfit_distance:
-  non_numbers: [nan]
   params: {fn: gt_plfit_distance, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -820,7 +814,6 @@ gt_plfit_distance:
         (answers/families/plfit_single_observation.toml).
 
 gt_plfit_xmin:
-  non_numbers: [nan]
   params: {fn: gt_plfit_xmin}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -851,7 +844,6 @@ gt_plfit_xmin:
         133, 133, 134) for 126 (0.089).
 
 gt_plfit_xmin_bounded:
-  non_numbers: [nan]
   params: {fn: gt_plfit_xmin, alpha_max: 3.0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -874,7 +866,6 @@ gt_plfit_xmin_bounded:
         gnp_dir_dense and gnp_und_dense its noise_flag says that no fit is in the range.
 
 gt_plfit_alpha_continuous:
-  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -898,7 +889,6 @@ gt_plfit_alpha_continuous:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
 gt_plfit_alpha_continuous_small:
-  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}

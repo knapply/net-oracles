@@ -101,11 +101,12 @@ class Plants(unittest.TestCase):
 
 
 class Ledger(unittest.TestCase):
-    ITEMS = {"e: tolerance rel: 1e-09 -> 0.0001": ("e: tolerance rel", "")}
+    ITEM = "e: tolerance rel: 1e-09 -> 0.0001"
+    ITEMS = {ITEM: ("e: tolerance rel", "")}
     WHY = "the stopping rule of the method leaves up to this much, computed from the graph in the note"
 
     def test_what_it_refuses(self):
-        good = {"why": self.WHY, "items": list(self.ITEMS)}
+        good = {"from": "item", "why": self.WHY, "items": list(self.ITEMS)}
         self.assertEqual(L.problems(self.ITEMS, [good], []), [])
         for now, before in (([], []), ([dict(good, why="x")], []), ([good, good], []),
                             ([dict(good, items=[*good["items"], "f: not so"])], []),
@@ -113,10 +114,127 @@ class Ledger(unittest.TestCase):
             with self.subTest(now=now, before=before):
                 self.assertTrue(L.problems(self.ITEMS, now, before))
 
+    def test_where_a_reason_comes_from_is_held(self):
+        said = {"abcdef1234": "The bound of the note takes the place of the flat one. More follows."}
+        text = {self.ITEM: ("e: tolerance rel", "a reason of more than five words stands beside it")}
+        item, beside = {"from": "item", "why": self.WHY, "items": [self.ITEM]}, {"from": "beside", "items": [self.ITEM]}
+        commit = {"from": "commit", "why": said["abcdef1234"], "commits": ["abcdef123"], "items": [self.ITEM]}
+        for items, group in ((self.ITEMS, item), (text, beside), (self.ITEMS, commit)):
+            self.assertEqual(L.problems(items, [group], [], said), [])
+        for what, items, group in (
+                ("a commit's message said to be written for the item", self.ITEMS,
+                 dict(item, why="The bound of the note takes the place of the flat one, and this is the whole of it.")),
+                ("no text beside the rule, or one as old as the base", self.ITEMS, beside),
+                ("a text beside the rule that says nothing", {self.ITEM: ("e: tolerance rel", "as above")}, beside),
+                ("two places for one reason", text, dict(beside, why=self.WHY)),
+                ("a message that is not the commit's", self.ITEMS, dict(commit, why=self.WHY)),
+                ("a commit that is not there", self.ITEMS, dict(commit, commits=["1234567"])),
+                ("an abbreviation that names any commit", self.ITEMS, dict(commit, commits=["a"])),
+                ("not said", self.ITEMS, {"why": self.WHY, "items": [self.ITEM]}),
+                ("a person, unproven", self.ITEMS, dict(item, **{"from": "person"}))):
+            with self.subTest(what):
+                self.assertTrue(L.problems(items, [group], [], said))
+
+    def test_write_keeps_what_was_written_and_drafts_the_rest(self):
+        said = {"c1": "A message."}
+        mine = {"from": "item", "why": self.WHY, "items": ["e: tolerance rel: 1e-09 -> 1e-05", "gone: x"]}
+        items = {**self.ITEMS, "b: y": ("b", "a reason of five words here"), "c: z": ("c", "")}
+        got = L.rewrite(items, [mine], [], {"c": "c1"}, said)
+        self.assertEqual([(g["from"], g["items"]) for g in got], [("item", [self.ITEM]), ("commit", ["c: z"]), ("beside", ["b: y"])])
+
+    def test_what_is_gone_has_no_reason_beside_it(self):
+        old = ENTRY.replace("reason: because", "reason: a text of the base that is old")
+        new = old.replace("base that is old", "tree that is new").replace('    b:\n      call: "g()"\n', "")
+        self.assertEqual(between("harness/manifest/core.yaml", old, new), {"entry e: - b": ("entry e", "")})
+
     def test_a_group_of_the_base_stays_and_covers_nothing_new(self):
         old = {"why": self.WHY, "items": list(self.ITEMS)}
         self.assertEqual(L.problems({}, [old], [old]), [])
         self.assertTrue(L.problems(self.ITEMS, [old], [old]))
+
+
+class NoLoosening(unittest.TestCase):
+    """What the rules leave out, each beside the case that looks like it and stays in the list."""
+
+    def items(self, before: dict[str, str], after: dict[str, str]) -> list[str]:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+
+            def git(*a):
+                subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", d, *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            for files in (before, after):
+                for p, t in files.items():
+                    (root / p).parent.mkdir(parents=True, exist_ok=True)
+                    (root / p).write_text(t)
+                git("add", "-A")
+                git("commit", "-qm", "x", "--allow-empty")
+            return list(L.found(root, "HEAD^1"))
+
+    def pairs(self, path, text, none, some):
+        for new in none:
+            with self.subTest("no loosening", new=new):
+                self.assertEqual(self.items({path: text}, {path: new}), [])
+        for new in some:
+            with self.subTest("a loosening", new=new):
+                self.assertTrue(self.items({path: text}, {path: new}))
+
+    def test_a_renamed_test(self):
+        suite = SUITE.replace("def test_b(self):\n        pass", "def test_b(self):\n        self.assertTrue(f())")
+        self.pairs("scripts/tests/test_x.py", suite, [suite.replace("test_b", "test_c")],
+                   [suite.replace("test_b", "test_c").replace("f()", "True"),
+                    suite.replace("    def test_b", '    @unittest.skip("x")\n    def test_c'),
+                    suite.replace("class T", '@unittest.skip("x")\nclass U')])
+
+    def test_an_install_without_hashes(self):
+        pip = FLOW + "      - run: python -m pip install numpy==2.0\n"
+        self.pairs(".github/workflows/t.yml", pip, [FLOW, FLOW + "      - run: python harness/tools/pip_lock.py install x.txt numpy\n"],
+                   [pip.replace("      - run: python y.py check\n", "")])
+        held = FLOW + "      - run: python -m pip install --require-hashes -r x.txt\n"
+        self.pairs(".github/workflows/t.yml", held, [], [pip])
+
+    def test_a_command_on_a_wider_condition(self):
+        some = FLOW.replace("- run: python y.py", "- if: a == 'x'\n        run: python y.py")
+        self.pairs(".github/workflows/t.yml", some, [FLOW, some.replace("a == 'x'", "a == 'x' || a == 'y'"), some.replace("python y", "python3 y")],
+                   [some.replace("a == 'x'", "a == 'y'"), some.replace("y.py check", "y.py")])
+        checks = ".github/workflows/checks.yml"
+        gone = {".github/workflows/t.yml": FLOW.replace("      - run: python y.py check\n", "")}
+        self.assertEqual(self.items({".github/workflows/t.yml": FLOW, checks: FLOW}, gone), [])
+        self.assertTrue(self.items({".github/workflows/t.yml": FLOW, checks: some}, gone))
+
+    def test_a_token_where_a_marker_had_stood(self):
+        m, g = "harness/manifest/core.yaml", "harness/golden/a/pair/e.csv"
+        new = {m: ENTRY.replace("  tolerance", "  non_numbers: [nan]\n  tolerance"), g: "value\nnan\n1\n"}
+        self.assertEqual(self.items({m: ENTRY, g: "value\n-1\n1\n"}, new), [])
+        self.assertEqual(self.items({m: ENTRY, g: "value\n0\n1\n"}, new), ["e: non_numbers: + nan"])
+        self.assertEqual(self.items({m: ENTRY, g: "value\nnan\n1\n"}, new), ["e: non_numbers: + nan"])
+
+    def test_the_exception_to_a_demand(self):
+        k = "fuzz/known/oracle_bugs.toml"
+        new = {k: KEY.replace("within", 'alone = ["b"]\nwithin')}
+        self.assertEqual(self.items({k: KEY, "fuzz/triage.py": "X = 'within'\n"}, new), [])
+        self.assertTrue(self.items({k: KEY, "fuzz/triage.py": "X = k.get('alone') or k.get(\"alone\")\n"}, new))
+
+    def test_an_entry_held_elsewhere(self):
+        m, two = "harness/manifest/core.yaml", ENTRY + ENTRY.replace("e:", "f:", 1)
+        def base(f):
+            return {m: two, "harness/golden/definition/pair/e.csv": "e\n1\n", "harness/golden/definition/pair/f.csv": f"f\n{f}\n"}
+        self.assertEqual(self.items(base(1), {m: ENTRY}), [])
+        self.assertEqual(self.items(base(2), {m: ENTRY}), ["the manifest: entries: - f"])
+        self.assertTrue(self.items({**base(1), m: two + '    c:\n      call: "h()"\n'}, {m: ENTRY}))      # a tool only f had
+        self.assertTrue(self.items({m: two}, {m: ENTRY}))                                                 # no value to compare
+
+    def test_a_lock_that_holds_more(self):
+        one = "d41d8cd98f00b204e9800998ecf8427e"
+        lock = f"https://x/a.conda#{one}\nhttps://x/b.conda#{one}\n"
+        self.pairs("harness/tools/locks/t.lock", lock, [lock + f"https://x/c.conda#{one}\n", lock.replace(f"b.conda#{one}", f"b.conda#{one}{one}")],
+                   [lock.replace(f"https://x/b.conda#{one}\n", ""), lock.replace("b.conda", "b2.conda"), lock.replace(f"b.conda#{one}", "b.conda#" + one[::-1]),
+                    lock.replace(f"b.conda#{one}", "b.conda")])
+
+    def test_a_bench_held_to_the_graph(self):
+        old = "measures:\n  m:\n    work: {check: {a: 1}}\nlimits:\n  rel: {default: 5, slow: 9}\n"
+        self.pairs("bench/measures.yaml", old, [old.replace("{check: {a: 1}}", "{reference: r}"), old.replace(", slow: 9", "")],
+                   [old.replace("{check: {a: 1}}", "{}"), old.replace("default: 5, slow: 9", "default: 10")])
 
 
 class Whole(unittest.TestCase):
@@ -136,9 +254,9 @@ class Whole(unittest.TestCase):
             self.assertEqual(list(L.found(root, "HEAD")), ["e: tolerance rel: 1e-09 -> 0.0001"])
             git("commit", "-qam", "The tolerance is the bound of the stopping rule, which the note derives.")
             items = L.found(root, "HEAD^1")
-            (g,) = L.rewrite(items, [], [], L.origins(root, "HEAD^1"), root)
+            (g,) = L.rewrite(items, [], [], L.origins(root, "HEAD^1"), L.messages(root, "HEAD^1"))
             self.assertIn("bound of the stopping rule", g["why"])
-            self.assertEqual(L.problems(items, [g], []), [])
+            self.assertEqual(L.problems(items, [g], [], L.messages(root, "HEAD^1")), [])
 
 
 if __name__ == "__main__":
