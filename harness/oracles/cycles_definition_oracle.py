@@ -238,10 +238,10 @@ def girth(fx):
     for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a == b:
             return 1.0
-        # Distance from b to a without edge e.
+        # Distance from b to a without edge e, as far as it can give a shorter cycle than the best so far.
         dist = {b: 0}
         q = deque([b])
-        while q:
+        while q and a not in dist and dist[q[0]] + 2 < best:
             x = q.popleft()
             for y, f in adj[x]:
                 if f != e and y not in dist:

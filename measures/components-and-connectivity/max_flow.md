@@ -24,7 +24,7 @@ Maximum flow from a set of sources to a set of sinks (Dinic), with the flow on e
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#max_flow">Max flow</a></td><td><code>max_flow</code></td><td>6</td><td>The maximum flow value and one flow on every edge (the value is determined, the edge flows are not).</td></tr><tr><td><a href="#gb_maxflow">Maxflow</a></td><td><code>gb_maxflow</code></td><td>2</td><td>The maximum flow value between two nodes on the simple graph with edge weights as capacities.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#max_flow">Max flow</a></td><td><code>max_flow</code></td><td>6</td><td>The maximum flow value and one flow on every edge (the value is determined, the edge flows are not).</td></tr><tr><td><a href="#gb_maxflow">Maxflow</a></td><td><code>gb_maxflow</code></td><td>2</td><td>The maximum flow value between two nodes with edge weights as capacities, parallel edges adding.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -87,7 +87,7 @@ Measure id: `gb_maxflow`. Original family: Traversal, trees and DAGs.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_maxflow</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges, (no value) negative_weights</td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight</code></td><td>The function takes no multigraph, so the script hands it the simple graph, which keeps the last of parallel edges: two arcs 0 -&gt; 1 of capacity 2 and 3 give 3 where the multigraph carries 5 (the definition). Without parallel edges the two are the same graph.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_maxflow</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) negative_weights</td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the digraph whose arcs have the summed weight of the parallel edges as capacity (the function takes no multigraph)</code></td><td>A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against; bea_use71's arc of -156) not even the zero flow satisfies 0 &lt;= f &lt;= c, so no maximum flow exists; the tools still answer and disagree on senate_month (NetworkX 10, python-igraph 9), as for flow_max_value (flow.yaml).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

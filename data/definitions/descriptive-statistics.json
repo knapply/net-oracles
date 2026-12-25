@@ -611,9 +611,9 @@
      "definition_gives": "The neighbour sets are sets: parallel edges do not change \\(C_i\\) in the simple reading.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight);",
-       "source": "conventions.json nxo_directed_clustering / nxo_directed_clustering_weighted"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
@@ -632,7 +632,7 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json clustering / clustering_zero"
       },
       "bctpy": {
@@ -1100,7 +1100,7 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json square_clustering / square_clustering",
        "measure": "square_clustering"
       }
@@ -1117,7 +1117,7 @@
       },
       "graphblas": {
        "status": "no_value",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+').",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+').",
        "source": "conventions.json square_clustering / square_clustering",
        "measure": "square_clustering"
       }
@@ -1640,10 +1640,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one and self-loops are ignored;",
-       "source": "conventions.json density / density",
-       "measure": "density"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
        "status": "differs",
@@ -1674,10 +1673,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one and self-loops are ignored;",
-       "source": "conventions.json density / density",
-       "measure": "density"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
        "status": "differs",
@@ -2142,7 +2140,7 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json nxo_node_reciprocity / nxo_node_reciprocity"
       }
      }

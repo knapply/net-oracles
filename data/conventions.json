@@ -2022,11 +2022,8 @@
   "scope": "any",
   "weights_required": false,
   "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges",
-   "loops"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed"
   ],
@@ -2034,12 +2031,10 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "ties",
    "weights"
   ],
-  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
+  "note": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2679,7 +2674,7 @@
    "ties",
    "weights"
   ],
-  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
+  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet rejects repeated pairs, so of parallel edges it is handed the strongest, the shortest at length 1 / w; where two edges of a pair are equally strong that is one path, and the reference counts two.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -3844,7 +3839,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -5000,7 +4995,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the definition counts each edge.",
+  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the definition counts each edge.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -7924,20 +7919,15 @@
   "tool": "netrankr",
   "scope": "undirected",
   "weights_required": false,
-  "call": "indirect_relations(g, 'walks', FUN = walks_exp)",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "call": "indirect_relations(g, 'walks', FUN = walks_exp) on the network without its parallel edges, whose adjacency matrix is 0/1",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "defaults",
-   "multi_edges",
-   "self_loops"
+   "defaults"
   ],
-  "note": "netrankr reads the simple graph (parallel edges collapsed, loops dropped); the reference value's adjacency matrix counts them. netrankr has no value for a single node.",
+  "note": "netrankr has no value for a single node. It is given the network without its parallel edges, whose adjacency matrix is the 0/1 matrix of the definition.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-10
@@ -8071,10 +8061,8 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed",
    "disconnected"
@@ -8085,7 +8073,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as simple, so parallel edges carry the current of one; the definition gives each its conductance of 1.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-11
@@ -8267,11 +8255,8 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges",
-   "loops"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed",
    "disconnected"
@@ -8280,11 +8265,9 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -8922,7 +8905,7 @@
    "ties",
    "weights"
   ],
-  "note": "With integer weights some nodes have several shortest paths (lengths W/w) whose edges have different mean weights, and each tool averages the path its search finds first: NetworkX settles ties in insertion order, the reference by node index (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths). The NetworkX oracle builds a simple graph (the last parallel weight wins), while the reference keeps every edge, so the mean edge weight that normalizes the measure counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).",
+  "note": "With integer weights some nodes have several shortest paths (lengths W/w) whose edges have different mean weights, and each tool averages the path its search finds first: NetworkX settles ties in insertion order, the reference by node index (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths). The function takes no multigraph: of parallel edges it is handed the strongest, which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the measure leaves out the weaker ones that the reference's mean counts.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8974,7 +8957,7 @@
    "ties",
    "weights"
   ],
-  "note": "With integer weights some nodes have several shortest paths (lengths W/w) whose edges have different mean weights, and each tool averages the path its search finds first: NetworkX settles ties in insertion order, the reference by node index (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths). The NetworkX oracle builds a simple graph (the last parallel weight wins), while the reference keeps every edge, so the mean edge weight that normalizes the measure counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).",
+  "note": "With integer weights some nodes have several shortest paths (lengths W/w) whose edges have different mean weights, and each tool averages the path its search finds first: NetworkX settles ties in insertion order, the reference by node index (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths). The function takes no multigraph: of parallel edges it is handed the strongest, which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the measure leaves out the weaker ones that the reference's mean counts.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8988,11 +8971,8 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "indirect_relations(g, 'dist_resist')",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges",
-   "loops"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed",
    "disconnected"
@@ -9001,11 +8981,9 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -9505,20 +9483,18 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::degree(m, gmode, cmode = 'freeman' | 'indegree' for graphs)",
+  "call": "sna::degree(M, gmode, cmode = 'freeman' | 'indegree' for graphs)",
   "outcome": "differs",
   "differs_when": [
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
-   "multi_edges",
    "self_loops"
   ],
-  "note": "sna works on adjacency matrices, so parallel edges collapse to one, and it ignores the diagonal by default (diag = FALSE).",
+  "note": "sna ignores the diagonal by default (diag = FALSE).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -9614,17 +9590,13 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::degree(m, gmode, diag = FALSE)",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "sna::degree(M, gmode, diag = FALSE)",
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "sna works on adjacency matrices, so parallel edges collapse to one.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -9781,20 +9753,18 @@
   "tool": "sna",
   "scope": "directed",
   "weights_required": false,
-  "call": "sna::degree(m, cmode = 'indegree')",
+  "call": "sna::degree(M, cmode = 'indegree')",
   "outcome": "differs",
   "differs_when": [
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
-   "multi_edges",
    "self_loops"
   ],
-  "note": "sna collapses parallel edges and ignores the diagonal by default.",
+  "note": "sna ignores the diagonal by default (diag = FALSE).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -9929,20 +9899,18 @@
   "tool": "sna",
   "scope": "directed",
   "weights_required": false,
-  "call": "sna::degree(m, cmode = 'outdegree')",
+  "call": "sna::degree(M, cmode = 'outdegree')",
   "outcome": "differs",
   "differs_when": [
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
-   "multi_edges",
    "self_loops"
   ],
-  "note": "sna collapses parallel edges and ignores the diagonal by default.",
+  "note": "sna ignores the diagonal by default (diag = FALSE).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -10095,17 +10063,13 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::gden(m, mode = 'digraph' | 'graph', diag = FALSE)",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "sna::gden(M, mode = 'digraph' | 'graph', diag = FALSE)",
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "sna works on adjacency matrices, so parallel edges collapse to one; the reference value counts each. The value is that of the simplified network (density_simple).",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -13968,22 +13932,15 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "nx.eigenvector_centrality(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "edgeless"
   ],
   "only_on": [],
-  "dimensions": [
-   "direction",
-   "multi_edges",
-   "ties",
-   "weights"
-  ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On the single arc A is nilpotent and the power iteration converges only like 1/k; PowerIterationFailedConvergence at tol 1e-14.",
+  "dimensions": [],
+  "note": "On the single arc A is nilpotent and the power iteration converges only like 1/k; PowerIterationFailedConvergence at tol 1e-14.",
   "tolerance": {
    "rel": 5e-09,
    "abs": 5e-10
@@ -14225,19 +14182,13 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.eigenvector_centrality(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "direction",
-   "multi_edges",
-   "weights"
-  ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge.",
+  "dimensions": [],
+  "note": "On activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74 and 76 (40-digit inverse iteration), which the dense eigendecomposition of the definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step, the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there, above the pair tolerance.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-10
@@ -14845,18 +14796,13 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::flowbet(m, gmode = 'digraph' | 'graph', cmode = 'rawflow', ignore.eval = TRUE)",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "sna::flowbet(m, gmode = 'digraph' | 'graph', cmode = 'rawflow', ignore.eval = FALSE)",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges",
-   "ties"
-  ],
-  "note": "sna reads an adjacency matrix, so parallel edges collapse into one tie of capacity 1; the reference adds their capacities. sna's flow routines need at least two nodes.",
+  "dimensions": [],
+  "note": "sna's flow routines need at least two nodes.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -14876,18 +14822,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "sna::flowbet(m, gmode, cmode = 'rawflow') with the weights in the matrix",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "sna keeps one value per pair of nodes.",
+  "dimensions": [],
+  "note": "activsg200 (200 nodes), bea_use71 (71 nodes, 3,881 arcs) and senate_month (130 nodes): sna's flowbet with capacities computes a maximum flow for every pair and node and did not finish within 150 s in a measured run on these networks, so it is not computed here. A capacity below 0 is no capacity, as for the definition.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -14905,17 +14847,13 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::flowbet(m, gmode, cmode = 'fracflow', ignore.eval = TRUE)",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "sna::flowbet(m, gmode, cmode = 'fracflow', ignore.eval = FALSE)",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "sna collapses parallel edges. sna's flow routines need at least two nodes.",
+  "dimensions": [],
+  "note": "sna's flow routines need at least two nodes.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -14934,19 +14872,13 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::flowbet(m, gmode, cmode = 'normflow', ignore.eval = TRUE)",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "sna::flowbet(m, gmode, cmode = 'normflow', ignore.eval = FALSE)",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "defaults",
-   "multi_edges",
-   "normalization"
-  ],
-  "note": "sna collapses parallel edges. No flow passes between pairs of other nodes, so the normalized score is 0/0; the reference reports NaN.",
+  "dimensions": [],
+  "note": "No flow passes between pairs of other nodes, so the normalized score is 0/0; the reference reports NaN.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -15339,17 +15271,15 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the digraph whose arcs have the summed weight of the parallel edges as capacity (the function takes no multigraph)",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "The function takes no multigraph, so the script hands it the simple graph, which keeps the last of parallel edges: two arcs 0 -> 1 of capacity 2 and 3 give 3 where the multigraph carries 5 (the definition). Without parallel edges the two are the same graph.",
+  "note": "A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against; bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow exists; the tools still answer and disagree on senate_month (NetworkX 10, python-igraph 9), as for flow_max_value (flow.yaml).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -15549,17 +15479,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.stoer_wagner(nx.Graph(M))",
-  "outcome": "differs",
-  "differs_when": [
-   "multi_edges"
-  ],
+  "call": "nx.stoer_wagner(G), G the graph whose edges have the summed weight of the parallel ones (the function takes no multigraph)",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of weight 2 and 3 give a cut of 3 where the multigraph's is 5 (the definition).",
+  "note": "Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative weights; with negative weights (senate_month's votes against, -1) the least cut over all bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and no source computes it: NetworkX's stoer_wagner refuses (\"graph has a negative-weighted edge\"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is -1), and no source enumerates the 2^129 bipartitions.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -15774,7 +15702,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the definition counts each edge.",
+  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the definition counts each edge.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -17028,7 +16956,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17628,7 +17556,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. Without edges it returns 0 for every node, where hubs and authorities are undefined (0/0).",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, and its hits takes no weights, so parallel edges count once; the reference counts each edge. Without edges it returns 0 for every node, where hubs and authorities are undefined (0/0).",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -17894,7 +17822,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. Without edges it returns 0 for every node, where hubs and authorities are undefined (0/0).",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, and its hits takes no weights, so parallel edges count once; the reference counts each edge. Without edges it returns 0 for every node, where hubs and authorities are undefined (0/0).",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -18452,7 +18380,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18497,19 +18425,15 @@
   "call": "sna::infocent(m, gmode, cmode = 'weak')",
   "outcome": "differs",
   "differs_when": [
-   "disconnected",
-   "loops",
-   "multi_edges"
+   "disconnected"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
-   "multi_edges",
-   "self_loops",
    "ties"
   ],
-  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
+  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18763,20 +18687,18 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.katz_centrality(G, weight = 'weight', alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
    "isolates",
-   "multi_edges",
    "not_strongly_connected"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "direction",
-   "multi_edges"
+   "direction"
   ],
-  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the direct evaluation of the definition. Parallel edges also collapse (Graph/DiGraph only).",
+  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the direct evaluation of the definition.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -18953,11 +18875,10 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.katz_centrality(G, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
    "isolates",
-   "multi_edges",
    "not_strongly_connected"
   ],
   "undefined_when": [
@@ -19268,19 +19189,13 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.community.label_propagation_communities(simple graph)",
+  "call": "nx.community.label_propagation_communities(G)",
   "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges",
-   "self_loops"
-  ],
-  "note": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+  "dimensions": [],
+  "note": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -19861,20 +19776,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "mean over seeds of modularity(G, leiden_communities(simple graph, metric = 'modularity', seed = s))",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "call": "mean over seeds of modularity(G, leiden_communities(G, metric = 'modularity', seed = s)), G the multigraph",
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "defaults",
-   "multi_edges",
-   "self_loops"
+   "defaults"
   ],
-  "note": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity; without edges modularity is undefined (the reference reports -1, NetworkX 0)",
+  "note": "NetworkX's Leiden is a heuristic that stops at lower modularity on larger networks (0.28 against 0.32 on a 2000-node random network); an answer must reach at least what NetworkX does, so the sized fixtures compare with ge.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.03
@@ -22685,7 +22595,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the reference counts each edge. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -22746,7 +22656,6 @@
   "call": "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges",
    "loops",
    "directed"
   ],
@@ -22754,10 +22663,9 @@
   "only_on": [],
   "dimensions": [
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference value adds up their weights. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
+  "note": "A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -22770,10 +22678,9 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": true,
-  "call": "nx.clustering(nx.DiGraph(G), weight = 'weight')",
+  "call": "nx.clustering(D, weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges",
    "loops",
    "directed"
   ],
@@ -22782,11 +22689,10 @@
   ],
   "only_on": [],
   "dimensions": [
-   "multi_edges",
    "self_loops",
    "weights"
   ],
-  "note": "nx.DiGraph(G) keeps the last of a pair's parallel arcs; the reference value adds up their weights. NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes. A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
+  "note": "NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes. A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -22916,7 +22822,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the definition counts each edge.",
+  "note": "No difference is declared: on every fixture of the corpus this side agrees with the established value, and the fuzz runs looked at show none. What had been declared: graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the definition counts each edge.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -24686,22 +24592,20 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
    "edgeless",
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -24829,21 +24733,19 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "edgeless",
-   "multi_edges"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -24998,22 +24900,20 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
    "edgeless",
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -25115,21 +25015,19 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "edgeless",
-   "multi_edges"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -25288,21 +25186,19 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "edgeless",
-   "multi_edges"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -25377,12 +25273,11 @@
   "tool": "graphblas",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
+  "call": "nx.pagerank(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
    "edgeless",
-   "loops",
-   "multi_edges"
+   "loops"
   ],
   "undefined_when": [
    "negative_weights"
@@ -25391,10 +25286,9 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
+  "note": "On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is uniform (every node dangles), as the reference and NetworkX return.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -29613,7 +29507,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+'). Where no square is possible at a node there is no value (0 / 0); graphblas-algorithms writes 0.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+'). Where no square is possible at a node there is no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -30285,7 +30179,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G)",
+  "call": "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -30345,7 +30239,6 @@
    "two_cliques",
    "two_triangles_isolate",
    "twomode_random",
-   "twomode_split",
    "twomode_weighted",
    "uniform_weights",
    "weighted_dir",

@@ -274,7 +274,7 @@ st_mwm:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]"
+      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]; of parallel edges the largest weight counts, for the least total the smallest"
       partial: true
       note: >-
         The size of a maximum-weight matching is published only when every
@@ -282,7 +282,7 @@ st_mwm:
         can leave it open: edges 6-0 of weight 7 against 3-0 and 11-6 of
         weights 2 and 5).
     networkx:
-      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G)"
+      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest"
 
 st_mwm_pairs:
   params: {fn: st_mwm_pairs}
@@ -291,7 +291,8 @@ st_mwm_pairs:
   oracles:
     definition:
       call: "where each of the three matchings is the only best one (every matching weighed in whole numbers): its pairs, sorted, each smaller end first, with their count before them"
-      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
+      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
+        twomode_split]
       undefined_reason: >-
         Several matchings are equally good for one of the three, and NetworkX's search order
         chooses, or the search over them did not end within its limit (50,000 parts: gnp_dir_dense,
@@ -304,13 +305,14 @@ st_mwm_pairs:
       expect: [{property: three_matchings_valid}]
       everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
-      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
+      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
+        twomode_split]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_senate_month, southern_women, star8, two_cliques,
-        two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
         weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal

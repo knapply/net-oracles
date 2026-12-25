@@ -244,6 +244,25 @@ against = ["definition"]
 within = {derived = "potential_digits"}
 what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
 
+# Triaged from the deep fuzz of seed 20270101333 (m001_path); fuzz.md, H12.
+[[key]]
+entry = "cx_cfb_approx"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition"]
+within = {derived = "potential_digits"}
+what = "The mean of the currents through a node over some pairs, each a difference of two node potentials as large as the largest resistance: an end node of a 199-node path carries no current and NetworkX gives it 2.4e-14, 1.1 times the rounding of the resistance 198"
+
+[[key]]
+entry = "cx_ecfb_raw"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition"]
+within = {derived = "potential_digits_pairs"}
+what = "The currents through an edge added up over all n (n - 1) / 2 pairs, each held to the rounding of the largest resistance: the end edge of a 199-node path carries 198 / 2 = 99 and NetworkX gives it 4.1e-10 more, 0.94 times that rounding for each of the 19,701 pairs"
+
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
 [[key]]
 entry = "gm_modularity_weighted"

@@ -154,10 +154,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
+import os
 import re
 import sys
+import time
 import tomllib
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -166,7 +170,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference,  # noqa: E402
-                     documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
+                     documented, offset_of, power_step_of, power_tol_of, parse_values, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
@@ -185,16 +189,32 @@ PYTHON_SIDES = (DEFINITION, "networkx", "networkit", "rustworkx", "pyigraph", "c
 SIZES = ("abs", "rel", "peak", "nodes", "pairs", "cubes")
 
 
+SPENT: dict = defaultdict(float)     # seconds by kind of work, on the graph being judged
+
+
+def timed(what: str, f, *args, **named):
+    t0 = time.perf_counter()
+    try:
+        return f(*args, **named)
+    finally:
+        SPENT[what] += time.perf_counter() - t0
+
+
 def load_manifest(mdir: Path) -> dict:
-    import yaml
     out: dict = {}
     for p in sorted(mdir.glob("*.yaml")):
         if p.stem == "presets":
             continue
-        for k, v in (yaml.safe_load(p.read_text()) or {}).items():
+        for k, v in (read_yaml(p) or {}).items():
             if isinstance(v, dict):
                 out[k] = v
     return out
+
+
+def read_yaml(p: Path):
+    """The file as yaml.safe_load reads it, by libyaml where the package has it (about ten times faster)."""
+    import yaml
+    return yaml.load(p.read_text(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
 def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str], list[dict]]:
@@ -463,14 +483,14 @@ def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=N
     return "differs", detail
 
 
-def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path):
+def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path, files: Values | None = None):
     """A function giving (entry, oracle block, values) of an oracle's other HITS vector on the graph (the
     authorities of an entry of hubs, runner/not_unique.py partner), None where it has none."""
     key = not_unique.partner(manifest, entry)
     if key is None:
         return None
     spec = manifest[key]
-    st = side_states(spec, graph, tags, vdir, key)
+    st = side_states(spec, graph, tags, vdir, key, files)
 
     def other(name: str):
         v = st.get(name)
@@ -478,7 +498,41 @@ def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path):
     return other
 
 
-def side_states(spec, graph, tags, vdir: Path, entry: str):
+class Values:
+    """The value files of one graph. Each oracle's folder is listed once: of the million files that a run could hold, half
+    are not there, and asking for each took longer than judging them. The files of the entry at hand are read once, and
+    one with the same text as another gives the same list."""
+
+    def __init__(self, vdir: Path, graph: str):
+        self.vdir, self.graph = vdir, graph
+        self.names: dict[str, set[str]] = {}
+        self.next()
+
+    def next(self) -> None:
+        """Forget the values of the last entry (all those of a graph would take gigabytes)."""
+        self.read: dict[tuple[str, str], list | None] = {}
+        self.texts: dict[str, list] = {}
+
+    def of(self, oracle: str, entry: str):
+        """The values, or None without a file (compare.read_values)."""
+        k = (oracle, entry)
+        if k not in self.read:
+            folder = self.vdir / oracle / self.graph
+            if oracle not in self.names:
+                self.names[oracle] = set(os.listdir(folder)) if folder.is_dir() else set()
+            v = None
+            if f"{entry}.csv" in self.names[oracle]:
+                t0 = time.perf_counter()
+                text = (folder / f"{entry}.csv").read_text()
+                v = self.texts.get(text)
+                if v is None:
+                    v = self.texts[text] = parse_values(text)
+                SPENT["reading the values"] += time.perf_counter() - t0
+            self.read[k] = v
+        return self.read[k]
+
+
+def side_states(spec, graph, tags, vdir: Path, entry: str, files: Values | None = None):
     """{oracle: values | "undefined" | "notrun"} for the oracles of an entry."""
     out = {}
     for o, ospec in (spec.get("oracles") or {}).items():
@@ -488,22 +542,24 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
         if undefined(ospec, graph, tags):
             out[o] = "undefined"
             continue
-        v = read_values(vdir / o / graph / f"{entry}.csv")
+        v = files.of(o, entry) if files else read_values(vdir / o / graph / f"{entry}.csv")
         out[o] = "notrun" if v is None else v
     return out
 
 
-READ_STEPS = ([], ["last_edge"])     # the graphs a reading may take and still be bounded as the entry it reads
+# the graphs a reading may take and still be bounded as the entry it reads: parallel edges once, with the weight of this copy
+READ_STEPS = {"one_edge": 0, "last_edge": -1}
 
 
-def last_edges(text: str, directed: bool) -> str:
-    """The edges.csv text with parallel edges once, the weight of the last (step last_edge of the readings' script)."""
+def edges_once(text: str, directed: bool, copy: int) -> str:
+    """The edges.csv text with parallel edges once and the weight of this copy (steps one_edge and last_edge of the readings'
+    script)."""
     head, *rows = text.strip().splitlines()
     kept: dict = {}
     for r in rows:
         u, v = r.split(",")[:2]
         kept.setdefault((u, v) if directed or int(u) <= int(v) else (v, u), []).append(r)
-    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[-1].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
+    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[copy].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
                                for rs in kept.values()]) + "\n"
 
 
@@ -523,18 +579,19 @@ def bounds_fn(gpath: Path, meta: dict, manifest: dict, cache: dict):
         of, steps = manifest.get(p.get("of")) or {}, p.get("graph") or []
         if spec.get("conditioned"):
             return cond_of(gpath, meta, dict(spec, params=of.get("params")), cache)(side, {})
-        if not of.get("conditioned") or p.get("rule") or steps not in READ_STEPS:
+        if not of.get("conditioned") or p.get("rule") or (steps and (len(steps) > 1 or steps[0] not in READ_STEPS)):
             return None
         k = ("reading", name, power_tol_of(side), power_step_of(side))
         if k not in cache:
             text = (gpath / "edges.csv").read_text()
             cache[k] = conditioned_of(dict(of, params={**of.get("params", {}), **(p.get("with") or {})}), meta["n"],
-                                      last_edges(text, meta["directed"]) if steps else text, meta["directed"], (side, {}))
+                                      edges_once(text, meta["directed"], READ_STEPS[steps[0]]) if steps else text,
+                                      meta["directed"], (side, {}))
         return cache[k]
     return bounds
 
 
-def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None):
+def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None, files: Values | None = None):
     """named(name) for as_declared: the values on `graph` of the oracle a `same_as` names, an
     oracle of the entry (its side) or `oracle/entry` (that oracle's file for another entry)."""
     def named(name: str):
@@ -542,7 +599,7 @@ def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None):
             v = st.get(name)
             return v if isinstance(v, list) else None
         src, var = name.split("/", 1)
-        return read_values(vdir / src / graph / f"{var}.csv")
+        return files.of(src, var) if files else read_values(vdir / src / graph / f"{var}.csv")
     named.bounds = bounds or (lambda _name, _side=None: None)
     return named
 
@@ -553,11 +610,11 @@ def law_pairs(graphs, gdir: Path, vdir: Path, manifest: dict) -> int:
     total = 0
     for g in graphs:
         meta = json.loads((gdir / g / "meta.json").read_text())
-        tags = tags_of(meta)
+        tags, files = tags_of(meta), Values(vdir, g)
         for entry, spec in manifest.items():
             if spec.get("compare") != "distribution" or not spec.get("oracles") or not applies(spec, meta):
                 continue
-            k = sum(1 for s in side_states(spec, g, tags, vdir, entry).values() if isinstance(s, list))
+            k = sum(1 for s in side_states(spec, g, tags, vdir, entry, files).values() if isinstance(s, list))
             total += k * (k - 1) // 2
     return total
 
@@ -667,10 +724,135 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
     return out
 
 
+class Judged:
+    """What the judging of one graph adds to a run (judge_graph)."""
+
+    def __init__(self):
+        self.counts, self.sides, self.subspace = defaultdict(int), defaultdict(int), defaultdict(int)
+        self.rows, self.quiet, self.wrote, self.states, self.spent = [], [], set(), {}, {}
+
+
+def judge_graph(g: str, gdir: Path, vdir: Path, manifest: dict, known: dict, law_alpha: float, named_laws: set,
+                asked: set) -> Judged:
+    """Every pair of sides of every entry on the graph, judged from its own files and nothing of another graph's: the
+    graphs of a run may be judged in any order and in several processes."""
+    out = Judged()
+    began = time.perf_counter()
+    SPENT.clear()
+    meta = json.loads((gdir / g / "meta.json").read_text())
+    tags = tags_of(meta)
+    blocks: dict = {}
+    files = Values(vdir, g)
+    for entry, spec in manifest.items():
+        if not spec.get("oracles") or not applies(spec, meta):
+            continue
+        files.next()
+        memo: dict = {}
+        st = side_states(spec, g, tags, vdir, entry, files)
+        between = None
+        if spec.get("between_components"):
+            kind = spec["between_components"]
+            if kind not in blocks:
+                blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
+                                          meta["directed"])
+            between = blocks[kind]
+        sub = None
+        if spec.get("uniqueness"):
+            sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+        other = other_vector(manifest, entry, g, tags, vdir, files) if sub is not None else None
+        if (g, entry) in asked:
+            out.states[(g, entry)] = dict(st)
+        for o, s in st.items():
+            out.sides["values" if isinstance(s, list) else s] += 1
+            if isinstance(s, list):
+                out.wrote.add((o, entry))
+            elif s == "notrun":
+                out.quiet.append((g, entry, o))
+        have = sorted(o for o, s in st.items() if isinstance(s, list))
+        outcomes = {}
+        for i, a in enumerate(have):
+            for b in have[i + 1:]:
+                oa = (spec["oracles"][a] or {})
+                ob = (spec["oracles"][b] or {})
+                if sub is not None:
+                    outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
+                                                     other, own_free(gdir / g, meta, spec, blocks, sub))
+                else:
+                    outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
+                                                    cond_of(gdir / g, meta, spec, blocks),
+                                                    named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks), files),
+                                                    LAW_ALPHA if (g, entry) in named_laws else law_alpha,
+                                                    range_fn(gdir / g, meta, entry, blocks))
+        for (a, b), (oc, detail) in outcomes.items():
+            out.counts[oc] += 1
+            if oc == "subspace":
+                out.subspace[(g, entry)] += 1
+            if detail == "conditioned":
+                out.counts["agree under a conditioned bound"] += 1
+            if oc in ("agree", "bound", "subspace"):
+                continue
+            row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
+                   "status": "-", "class": "-", "group": "-"}
+            if oc == "documented":
+                row["documented_by"] = [o for o in (a, b)
+                                        if documented(spec["oracles"][o] or {}, g, tags)]
+            if oc == "differs":
+                def size(x, y):
+                    ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
+                    return within_fn((x, y), st[x], st[y], spec.get("compare", "values"),  # noqa: B023
+                                     bool(ox.get("partial")), bool(oy.get("partial")), between,  # noqa: B023
+                                     top_weight(gdir / g, meta, blocks), meta["n"],  # noqa: B023
+                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
+                                     equals_fn(named_fn(vdir, g, entry, st, files=files), spec), memo, blocks)  # noqa: B023
+                status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
+                if status == "unknown":
+                    lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st, files=files))
+                    if lost:
+                        detail = row["detail"] = f"{detail}; no value here of {', '.join(lost)}, which a known key compares with"
+                row["status"] = status
+                row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
+                row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
+                row["blamed"] = sorted({r["tool"] for r in recs})
+            out.rows.append(row)
+    out.spent = {**SPENT, f"graph {g}": time.perf_counter() - began}
+    return out
+
+
+def judge_graphs(graphs: list[str], gdir: Path, jobs: int, *args):
+    """judge_graph of each graph, in the order given, by `jobs` processes (one where the platform cannot fork). The
+    largest graphs are begun first, so that none of them is waited for alone at the end."""
+    global _shared
+    if jobs <= 1 or len(graphs) < 2 or "fork" not in multiprocessing.get_all_start_methods():
+        for g in graphs:
+            yield judge_graph(g, gdir, *args)
+        return
+    _shared = (gdir, *args)             # what a fork finds in its memory need not be sent to it
+    try:
+        with ProcessPoolExecutor(min(jobs, len(graphs)), mp_context=multiprocessing.get_context("fork")) as pool:
+            begun = {g: pool.submit(_judge_shared, g)
+                     for g in sorted(graphs, key=lambda g: (-(gdir / g / "edges.csv").stat().st_size, g))}
+            try:
+                for g in graphs:
+                    yield begun.pop(g).result()
+            except BaseException:
+                pool.shutdown(wait=False, cancel_futures=True)      # an error is told now, not after the other graphs
+                raise
+    finally:
+        _shared = None
+
+
+_shared: tuple | None = None
+
+
+def _judge_shared(g: str) -> Judged:
+    return judge_graph(g, *_shared)
+
+
 def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | None = None,
-           too_large=(), areas: dict | None = None) -> dict:
+           too_large=(), areas: dict | None = None, jobs: int = 1, spent: dict | None = None) -> dict:
     """`ran` ({script: its errors and timeouts}, scripts.json of the pack), `too_large` and `areas` ({entry: its
-    manifest file}) are what the silence of a tool is judged by; without `ran` it is not judged."""
+    manifest file}) are what the silence of a tool is judged by; without `ran` it is not judged. `jobs`: the number of processes, which changes no result.
+    `spent`: a dict that receives the seconds taken by each graph, cause and bound."""
     gdir, vdir = root / "graphs", root / "values"
     graphs = sorted(p.name for p in gdir.iterdir() if (p / "meta.json").exists())
     # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
@@ -691,88 +873,29 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     metas: dict[str, dict] = {}
     quiet, wrote = [], set()
     for g in graphs:
-        meta = metas[g] = json.loads((gdir / g / "meta.json").read_text())
-        tags = tags_of(meta)
-        blocks: dict = {}
-        for entry, spec in manifest.items():
-            if not spec.get("oracles") or not applies(spec, meta):
-                continue
-            st = side_states(spec, g, tags, vdir, entry)
-            between = None
-            if spec.get("between_components"):
-                kind = spec["between_components"]
-                if kind not in blocks:
-                    blocks[kind] = between_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
-                                              meta["directed"])
-                between = blocks[kind]
-            sub = None
-            if spec.get("uniqueness"):
-                sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
-            other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
-            if (g, entry) in asked:
-                states[(g, entry)] = dict(st)
-            for o, s in st.items():
-                sides["values" if isinstance(s, list) else s] += 1
-                if isinstance(s, list):
-                    wrote.add((o, entry))
-                elif s == "notrun":
-                    quiet.append((g, entry, o))
-            have = sorted(o for o, s in st.items() if isinstance(s, list))
-            outcomes = {}
-            for i, a in enumerate(have):
-                for b in have[i + 1:]:
-                    oa = (spec["oracles"][a] or {})
-                    ob = (spec["oracles"][b] or {})
-                    if sub is not None:
-                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
-                                                         other, own_free(gdir / g, meta, spec, blocks, sub))
-                    else:
-                        outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
-                                                        cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks)),
-                                                        LAW_ALPHA if (g, entry) in named_laws else law_alpha,
-                                                        range_fn(gdir / g, meta, entry, blocks))
-            for (a, b), (oc, detail) in outcomes.items():
-                counts[oc] += 1
-                if oc == "subspace":
-                    subspace[(g, entry)] += 1
-                if detail == "conditioned":
-                    counts["agree under a conditioned bound"] += 1
-                if oc in ("agree", "bound", "subspace"):
-                    continue
-                row = {"graph": g, "entry": entry, "a": a, "b": b, "outcome": oc, "detail": detail,
-                       "status": "-", "class": "-", "group": "-"}
-                if oc == "documented":
-                    row["documented_by"] = [o for o in (a, b)
-                                            if documented(spec["oracles"][o] or {}, g, tags)]
-                if oc == "differs":
-                    def size(x, y):
-                        ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
-                        return within_fn((x, y), st[x], st[y], spec.get("compare", "values"),  # noqa: B023
-                                         bool(ox.get("partial")), bool(oy.get("partial")), between,  # noqa: B023
-                                         top_weight(gdir / g, meta, blocks), meta["n"],  # noqa: B023
-                                         lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
-                                         equals_fn(named_fn(vdir, g, entry, st), spec))  # noqa: B023
-                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
-                    if status == "unknown":
-                        lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st))
-                        if lost:
-                            detail = row["detail"] = f"{detail}; no value here of {', '.join(lost)}, which a known key compares with"
-                    row["status"] = status
-                    row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
-                    row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
-                    row["blamed"] = sorted({r["tool"] for r in recs})
-                    k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
-                                                        "_seen": {}})
-                    k["count"] += 1
-                    k["status"][status] = k["status"].get(status, 0) + 1
-                    seen = k["_seen"].setdefault(status, {"graphs": [], "detail": detail, "class": row["class"],
-                                                          "group": row["group"], "tags": sorted(tags)})
-                    if len(seen["graphs"]) < 5:
-                        seen["graphs"].append(g)
-                    seen["tags"] = sorted(set(seen["tags"]) & tags)
-                rows.append(row)
-                per_graph[g].append(row)
+        metas[g] = json.loads((gdir / g / "meta.json").read_text())
+    for g, j in zip(graphs, judge_graphs(graphs, gdir, jobs, vdir, manifest, known, law_alpha, named_laws, asked)):
+        tags = tags_of(metas[g])
+        for total, part in ((counts, j.counts), (sides, j.sides), (subspace, j.subspace), *([(spent, j.spent)] if spent is not None else [])):
+            for k, v in part.items():
+                total[k] = total.get(k, 0) + v
+        quiet += j.quiet
+        wrote |= j.wrote
+        states.update(j.states)
+        rows += j.rows
+        per_graph[g] += j.rows
+        for row in j.rows:
+            if row["outcome"] == "differs":
+                entry, a, b, status, detail = (row[k] for k in ("entry", "a", "b", "status", "detail"))
+                k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
+                                                    "_seen": {}})
+                k["count"] += 1
+                k["status"][status] = k["status"].get(status, 0) + 1
+                seen = k["_seen"].setdefault(status, {"graphs": [], "detail": detail, "class": row["class"],
+                                                      "group": row["group"], "tags": sorted(tags)})
+                if len(seen["graphs"]) < 5:
+                    seen["graphs"].append(g)
+                seen["tags"] = sorted(set(seen["tags"]) & tags)
     for k in keys.values():
         st = k["status"]
         k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
@@ -825,7 +948,7 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
         kind = ("uniqueness", spec["uniqueness"], prm.get("loops", "twice"))
     if kind not in cache:
         rows = weighted_edges((gpath / "edges.csv").read_text())
-        cache[kind] = subspace_of(spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
+        cache[kind] = timed(f"uniqueness {spec['uniqueness']}", subspace_of, spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
                                   weights=[w for _a, _b, w in rows])
     return cache[kind]
 
@@ -859,8 +982,8 @@ def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
         tols = tuple(f(o) for f in (power_tol_of, power_step_of, offset_of) for o in (oa, ob))
         k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True), tols)
         if k not in cache:
-            cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"],
-                                      (oa, ob))
+            cache[k] = timed(f"conditioned {spec['conditioned']}", conditioned_of, spec, meta["n"],
+                             (gpath / "edges.csv").read_text(), meta["directed"], (oa, ob))
         return cache[k]
     return cond
 
@@ -920,12 +1043,15 @@ def left_out(tool, other, mode: str) -> bool:
 
 
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
-              equals=None):
+              equals=None, memo=None, bounds=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
     than its `within`, both lie in the measure's range (a blamed one outside it only under `outside`), the
     side it does not blame gives its `other`, and its `cause` holds on the graph. `graph`: a function giving
     (the edges with their weights, whether directed), without which no key with a cause fits; `tol`: the
-    pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits."""
+    pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits. `memo`: a dict
+    kept for the entry on this graph, in which a cause already judged on the same two lists is looked up, and `bounds` one
+    kept for the graph, for the `derived` sizes."""
+    memo, bounds = {} if memo is None else memo, {} if bounds is None else bounds
     sizes: dict[float, dict] = {}
 
     def reasons(r: dict) -> bool:
@@ -946,7 +1072,13 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if graph is None:
             return False
         edges, directed = graph()
-        return all(cmod.holds(c, n, edges, directed, t, o, *tol) for c in cause_names(r))
+
+        def held_by(c):
+            k = (c, id(t), id(o), tol)
+            if k not in memo:
+                memo[k] = timed(f"cause {c}", cmod.holds, c, n, edges, directed, t, o, *tol), t, o   # t, o: no id is reused
+            return memo[k][0]
+        return all(map(held_by, cause_names(r)))
 
     def fits(r: dict) -> bool:
         w = r["within"]
@@ -961,7 +1093,10 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         blamed = None if r["tool"] == ANY else names.index(r["tool"])
         room = None
         if "derived" in w:
-            room = cmod.derived(w["derived"], n, *graph()) if graph else 0.0
+            k = ("derived", w["derived"])
+            if graph and k not in bounds:
+                bounds[k] = timed(f"bound {w['derived']}", cmod.derived, w["derived"], n, *graph())
+            room = bounds[k] if graph else 0.0
             if any(d["nonfinite"]) and room < float("inf"):
                 return False        # rounding leaves every ratio a number there
         for i, odd in enumerate(d["nonfinite"]):
@@ -1231,9 +1366,8 @@ def passed(case: dict) -> bool:
 
 def areas_of(mdir: Path) -> dict[str, str]:
     """{entry: the manifest file it is in, without its suffix}"""
-    import yaml
     return {k: p.stem for p in sorted(mdir.glob("*.yaml")) if p.stem != "presets"
-            for k, v in (yaml.safe_load(p.read_text()) or {}).items() if isinstance(v, dict)}
+            for k, v in (read_yaml(p) or {}).items() if isinstance(v, dict)}
 
 
 def run_info(root: Path) -> tuple[dict | None, list[str]]:
@@ -1291,6 +1425,20 @@ def failing(res: dict, on: set) -> bool:
             or ("cases" in on and not all(passed(c) for c in res["cases"])))
 
 
+def default_jobs() -> int:
+    """A process per processor, eight at most: each may hold the matrices of a large graph."""
+    return min(8, os.cpu_count() or 1)
+
+
+def slowest(spent: dict, most: int = 12) -> str:
+    """The graphs, and the causes, bounds and reading, that took the most seconds, for the log: not part of the result,
+    which is the same each time."""
+    return "\n".join(f"seconds: {what}: " + ", ".join(
+        f"{k.removeprefix('graph ')} {v:.1f}" for k, v in sorted(some.items(), key=lambda x: -x[1])[:most])
+        for what, some in (("graphs", {k: v for k, v in spent.items() if k.startswith("graph ")}),
+                           ("work", {k: v for k, v in spent.items() if not k.startswith("graph ")})))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("dir")
@@ -1299,13 +1447,16 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help="triage.json")
     ap.add_argument("--summary", default=None, help="append the summary to this file (markdown)")
     ap.add_argument("--fail-on", default="changed,cases")
+    ap.add_argument("--jobs", type=int, default=default_jobs(), help="processes that judge the graphs")
     a = ap.parse_args(argv)
     root = Path(a.dir)
     mdir = Path(a.manifest) if a.manifest else (root / "manifest" if (root / "manifest").exists()
                                                  else ROOT / "harness" / "manifest")
     ran, large = run_info(root)
     kdir = Path(a.known)
-    res = triage(root, load_manifest(mdir), load_known(kdir), load_silences(kdir), ran, large, areas_of(mdir))
+    res = triage(root, load_manifest(mdir), load_known(kdir), load_silences(kdir), ran, large, areas_of(mdir),
+                 a.jobs, spent := {})
+    print(slowest(spent), file=sys.stderr)
     text = summary(res)
     print(text)
     if a.out:

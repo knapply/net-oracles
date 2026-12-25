@@ -72,23 +72,25 @@ reach_fragmentation <- function(m) {
   1 - sum(r) / (n * (n - 1))
 }
 
-sna_values <- function(variant, m, mw, meta) {
+# m is the 0/1 matrix, mc holds the number of parallel ties of each pair and mw their summed weight:
+# flows run through parallel ties side by side, and sna reads the cells as capacities.
+sna_values <- function(variant, m, mc, mw, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   switch(variant,
-    flow_betweenness = sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE),
-    flow_betweenness_normalized = sna::flowbet(m, gmode = gmode, cmode = "normflow",
-                                               ignore.eval = TRUE),
-    flow_betweenness_fractional = sna::flowbet(m, gmode = gmode, cmode = "fracflow",
-                                               ignore.eval = TRUE),
+    flow_betweenness = sna::flowbet(mc, gmode = gmode, cmode = "rawflow", ignore.eval = FALSE),
+    flow_betweenness_normalized = sna::flowbet(mc, gmode = gmode, cmode = "normflow",
+                                               ignore.eval = FALSE),
+    flow_betweenness_fractional = sna::flowbet(mc, gmode = gmode, cmode = "fracflow",
+                                               ignore.eval = FALSE),
     flow_betweenness_capacity = sna::flowbet(mw, gmode = gmode, cmode = "rawflow",
                                              ignore.eval = FALSE),
     flow_betweenness_all_pairs = {
-      raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
-      total <- total_maxflow(m, meta)
+      raw <- sna::flowbet(mc, gmode = gmode, cmode = "rawflow", ignore.eval = FALSE)
+      total <- total_maxflow(mc, meta)
       raw / total    # NaN (0 / 0) when no pair has a flow
     },
     flow_betweenness_max = {
-      raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
+      raw <- sna::flowbet(mc, gmode = gmode, cmode = "rawflow", ignore.eval = FALSE)
       raw / max(raw)    # NaN (0 / 0) when every value is 0
     },
     kpp_fragmentation_single = vapply(seq_len(meta$n), function(v)
@@ -181,7 +183,18 @@ length_matrix <- function(n, from, to, len, directed) {
   out
 }
 
-# The fixture with the 0/1 matrix (m), the weight matrix (mw) and the length matrix (ml), all without loops.
+# The matrix of the summed values of each pair's parallel edges.
+summed_matrix <- function(n, from, to, value, directed) {
+  out <- matrix(0, n, n)
+  for (k in seq_along(from)) {
+    out[from[k], to[k]] <- out[from[k], to[k]] + value[k]
+    if (!directed) out[to[k], from[k]] <- out[to[k], from[k]] + value[k]
+  }
+  out
+}
+
+# The fixture with the 0/1 matrix (m), the matrix of the numbers of parallel edges (mc), of their summed
+# weights (mw) and of lengths (ml), all without loops.
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -189,25 +202,26 @@ load_fixture <- function(name) {
   all_edges <- e
   e <- e[e$from != e$to, , drop = FALSE]    # the measures read the network without loops
   m <- matrix(0, meta$n, meta$n)
+  mc <- m
   mw <- m
   ml <- m
   if (nrow(e)) {
     m[cbind(e$from + 1L, e$to + 1L)] <- 1
     if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
+    mc <- summed_matrix(meta$n, e$from + 1L, e$to + 1L, rep(1, nrow(e)), meta$directed)
     if (meta$weighted) {
-      mw[cbind(e$from + 1L, e$to + 1L)] <- e$weight
-      if (!meta$directed) mw[cbind(e$to + 1L, e$from + 1L)] <- e$weight
+      mw <- summed_matrix(meta$n, e$from + 1L, e$to + 1L, e$weight, meta$directed)
       ml <- length_matrix(meta$n, e$from + 1L, e$to + 1L, e$weight, meta$directed)
     }
   }
   list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
        from = all_edges$from, to = all_edges$to,
        weight = if (meta$weighted) all_edges$weight else rep(1, nrow(all_edges)),
-       meta = meta, m = m, mw = mw, ml = ml)
+       meta = meta, m = m, mc = mc, mw = mw, ml = ml)
 }
 
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (!undefined(spec$oracles$sna, fx$name, fx$meta)) sna_values(variant, fx$m, fx$mw, fx$meta)
+  if (!undefined(spec$oracles$sna, fx$name, fx$meta)) sna_values(variant, fx$m, fx$mc, fx$mw, fx$meta)
 })
 if (has_keyplayer) {
   run_oracle("keyplayer", sprintf("keyplayer %s", utils::packageVersion("keyplayer")),

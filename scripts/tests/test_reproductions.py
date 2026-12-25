@@ -82,6 +82,16 @@ class Reproductions(unittest.TestCase):
         self.assertIn("a C++ reproduction", problems(tool="boost", version=rp.lock_version("boost", "boost"),
                                                      reproduction_env="boost"))
 
+    def test_a_program_takes_nothing_from_this_repository(self):
+        """Its input is written out and handed to the tool by itself: a script of ours may be the one that is wrong."""
+        for taken in ("import sys\nsys.path.insert(0, 'harness')", "import common", "from centrality_extra_networkx_oracle import simple",
+                      "text = open('fixtures/karate/edges.csv').read()", "import os\nd = os.environ['NETORACLES_FIXTURES_DIR']"):
+            self.assertIn("takes something from this repository", problems(reproduction=f"{taken}\n{GOOD['reproduction']}"), taken)
+        r = dict(tool="sna", version=rp.lock_version("sna", "r"), reproduction_env="r")
+        program = "library(sna)\nprint(degree(matrix(0, 2, 2)))"
+        self.assertEqual(problems(**r, reproduction=program), "")
+        self.assertIn("takes something", problems(**r, reproduction=f"source('oracles/r_core.R')\n{program}"))
+
     def test_a_defect_the_lock_has_outgrown(self):
         """It keeps the version that showed it, and says what the program prints since."""
         lock = GOOD["version"]

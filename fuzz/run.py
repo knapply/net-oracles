@@ -118,8 +118,10 @@ DEFAULTS = {"small": 2, "medium": 1, "large": 4}
 # Oracle job groups split into shards of at most this many scripts, one CI job each.
 SHARD = 8
 # Scripts whose per-graph work is long by design (permutation tests, model
-# fits) get this many times the --budget.
-BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_blockmodeling.R": 2, "r_communities.R": 2}
+# fits) get this many times the --budget. communities_networkx_oracle.py: at a budget of 420 s
+# it left the nine largest of 268 graphs (seed 20270101333), Girvan-Newman on the dense ones took it.
+BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_blockmodeling.R": 2, "r_communities.R": 2,
+                "communities_networkx_oracle.py": 2}
 # Per-graph time limit of scripts whose own limits allow more than --timeout:
 # r_inference.R gives each of its three lnam() fits up to 300 seconds, and
 # lnam alone takes 64 to 142 seconds on graphs of 7 to 11 nodes (sna 2.7.2,
@@ -127,8 +129,12 @@ BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_block
 # and lost every value it had written for that graph.
 # The readings script recomputes what the tools print, entry after entry, and is stopped
 # with every reading after the one it was at lost: a known key that names one of them
-# (`same_as`) then explains nothing. All of them take 140 s on a graph of 107 nodes and
-# 300 s on one of 170 (seed 20261230929, one process, local).
+# (`same_as`) then explains nothing. The densest graphs of seed 20270101333
+# (187 nodes and 29,957 arcs, 198 nodes and 19,503 edges) take 300 s each, 170 s of them
+# computing (one process of four on four cores, local); no cell may take more than 20 s.
+# The budget is process time added up over the --jobs, and it only stops further graphs from
+# being started: the largest come last and run to their end, so a group can last its budget
+# and then up to PARTS times this limit. Every start goes on where the last one stopped.
 TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # Scripts that run a known-key case only when the case is about an entry of
 # their own manifest area. r_inference.R's lnam() runs to its 300-second limit

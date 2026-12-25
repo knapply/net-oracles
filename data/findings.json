@@ -127,16 +127,18 @@
   "version": "1.5.2",
   "measure": "pagerank",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Undirected self-loop is one arc in a weighted graph",
-  "reproduction": null,
+  "reproduction": "import org.jgrapht.alg.scoring.PageRank;\nimport org.jgrapht.graph.*;\n\npublic class Repro {\n    public static void main(String[] a) {\n        WeightedPseudograph<Integer, DefaultWeightedEdge> g = new WeightedPseudograph<>(DefaultWeightedEdge.class);\n        for (int i = 0; i < 3; i++) g.addVertex(i);\n        for (int[] e : new int[][] {{0, 1}, {1, 2}, {1, 1}}) g.setEdgeWeight(g.addEdge(e[0], e[1]), 1.0);\n        PageRank<Integer, DefaultWeightedEdge> p = new PageRank<>(g, 0.85, 1000, 1e-12);\n        System.out.printf(\"node with the loop: %.4f%n\", p.getVertexScore(1));\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "node with the loop: 0.5745",
   "observed": "On the path 0 - 1 - 2 with a loop at node 1, every edge of weight 1, the score of node 1 is 0.5745, as in NetworkX (F007).",
   "expected": "0.6316 where the loop counts as two edge ends (igraph).",
   "evidence": "For weighted graphs only: on an unweighted undirected graph with a loop the scores grow without bound (F239).",
   "references": [],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -327,9 +329,11 @@
   "version": "0.11.3",
   "measure": "closeness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Closeness is reached/sum of distances; 0 for a node reaching nobody",
-  "reproduction": null,
+  "reproduction": "import org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static void print(String what, GraphModel gm, String column) {\n        StringBuilder s = new StringBuilder(what + \":\");\n        for (int i = 0; i < gm.getGraph().getNodeCount(); i++)\n            s.append(\" \").append(String.format(java.util.Locale.ROOT, \"%.4f\", ((Number) gm.getGraph().getNode(\"\" + i).getAttribute(column)).doubleValue()));\n        System.out.println(s);\n    }\n    public static void main(String[] a) {\n        GraphModel gm = graph(4, true, new int[][] {{0, 1}, {1, 2}});      // node 3 alone, node 2 without a way out\n        GraphDistance d = new GraphDistance();\n        d.setDirected(true);\n        d.execute(gm);\n        print(\"closeness\", gm, GraphDistance.CLOSENESS);\n        gm = graph(4, true, new int[][] {{0, 1}, {1, 2}});\n        d = new GraphDistance();\n        d.setDirected(true);\n        d.setNormalized(true);\n        d.execute(gm);\n        print(\"setNormalized(true)\", gm, GraphDistance.CLOSENESS);\n    }\n}",
+  "reproduction_env": "gephi",
+  "reproduction_output": "closeness: 0.6667 1.0000 0.0000 0.0000\nsetNormalized(true): 0.6667 1.0000 0.0000 0.0000",
   "observed": "(nodes reached)/(sum of distances); setNormalized has no effect on closeness",
   "expected": "(n-1)/(sum of distances) with undefined for nodes that reach nobody",
   "evidence": "Harmonic closeness is sum(1/d)/(nodes reached).",
@@ -338,7 +342,7 @@
   ],
   "last_tested": {
    "version": "0.11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -347,9 +351,11 @@
   "version": "0.11.3",
   "measure": "hits",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "HITS uses unit Euclidean scaling and ignores self-loops",
-  "reproduction": null,
+  "reproduction": "import org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static void print(String what, GraphModel gm, String column) {\n        StringBuilder s = new StringBuilder(what + \":\");\n        for (int i = 0; i < gm.getGraph().getNodeCount(); i++)\n            s.append(\" \").append(String.format(java.util.Locale.ROOT, \"%.4f\", ((Number) gm.getGraph().getNode(\"\" + i).getAttribute(column)).doubleValue()));\n        System.out.println(s);\n    }\n    public static void main(String[] a) {\n        for (int[][] edges : new int[][][] {{{0, 1}, {0, 2}}, {{0, 1}, {0, 2}, {1, 1}}, {}}) {\n            GraphModel gm = graph(3, true, edges);\n            Hits h = new Hits();\n            h.setUndirected(false);\n            h.execute(gm);\n            print(\"authorities, \" + edges.length + \" arcs\", gm, Hits.AUTHORITY);\n        }\n    }\n}",
+  "reproduction_env": "gephi",
+  "reproduction_output": "authorities, 2 arcs: 0.0000 0.7071 0.7071\nauthorities, 3 arcs: 0.0000 0.7071 0.7071\nauthorities, 0 arcs: 0.0000 0.0000 0.0000",
   "observed": "unit-length vectors; 0 on an edgeless network",
   "expected": "tool-specific scaling",
   "evidence": "Arcs 0 -> 1, 0 -> 2 and a loop at 1: hubs 1, 0, 0 and authorities 0, 0.707107, 0.707107; three nodes without arcs: 0 everywhere. Entries hits_hubs and hits_authorities rescale before they compare.",
@@ -358,7 +364,7 @@
   ],
   "last_tested": {
    "version": "0.11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -367,16 +373,18 @@
   "version": "0.11.3",
   "measure": "average_clustering",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Average clustering leaves out nodes of degree below 2",
-  "reproduction": null,
+  "reproduction": "import org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static void print(String what, GraphModel gm, String column) {\n        StringBuilder s = new StringBuilder(what + \":\");\n        for (int i = 0; i < gm.getGraph().getNodeCount(); i++)\n            s.append(\" \").append(String.format(java.util.Locale.ROOT, \"%.4f\", ((Number) gm.getGraph().getNode(\"\" + i).getAttribute(column)).doubleValue()));\n        System.out.println(s);\n    }\n    public static void main(String[] a) {\n        GraphModel gm = graph(4, false, new int[][] {{0, 1}, {1, 2}, {2, 0}, {2, 3}});     // a triangle and a node of degree 1\n        ClusteringCoefficient c = new ClusteringCoefficient();\n        c.setDirected(false);\n        c.execute(gm);\n        print(\"local\", gm, ClusteringCoefficient.CLUSTERING_COEFF);\n        System.out.println(\"average \" + c.getAverageClusteringCoefficient());\n    }\n}",
+  "reproduction_env": "gephi",
+  "reproduction_output": "local: 1.0000 1.0000 0.3333 0.0000\naverage 0.7777777777777777",
   "observed": "nodes of degree 0 or 1 are excluded from the average (their local value is 0)",
   "expected": "average over all nodes with local value 0 for those nodes",
   "evidence": "A triangle with a pendant node: local values 1, 1, 1/3, 0 and average 0.7778 (over three nodes), where the mean over the four is 0.5833.",
   "references": [],
   "last_tested": {
    "version": "0.11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -385,9 +393,11 @@
   "version": "0.11.3",
   "measure": "louvain_quality",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Louvain resolution acts as the reciprocal of gamma",
-  "reproduction": null,
+  "reproduction": "import org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static void print(String what, GraphModel gm, String column) {\n        StringBuilder s = new StringBuilder(what + \":\");\n        for (int i = 0; i < gm.getGraph().getNodeCount(); i++)\n            s.append(\" \").append(String.format(java.util.Locale.ROOT, \"%.4f\", ((Number) gm.getGraph().getNode(\"\" + i).getAttribute(column)).doubleValue()));\n        System.out.println(s);\n    }\n    public static void main(String[] a) {\n        int[][] two = {{0, 1}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 3}, {0, 3}};      // two triangles joined by an edge\n        for (double r : new double[] {1.0, 0.1, 10.0}) {\n            GraphModel gm = graph(6, false, two);\n            Modularity m = new Modularity();\n            m.setRandom(false);\n            m.setUseWeight(false);\n            m.setResolution(r);\n            m.execute(gm);\n            java.util.Set<Object> groups = new java.util.HashSet<>();\n            for (Node v : gm.getGraph().getNodes()) groups.add(v.getAttribute(Modularity.MODULARITY_CLASS));\n            System.out.printf(java.util.Locale.ROOT, \"resolution %.1f: %d groups, getModularity %.4f%n\", r, groups.size(), m.getModularity());\n        }\n    }\n}",
+  "reproduction_env": "gephi",
+  "reproduction_output": "resolution 1.0: 2 groups, getModularity 0.3571\nresolution 0.1: 4 groups, getModularity 0.0102\nresolution 10.0: 1 groups, getModularity 0.0000",
   "observed": "getModularity() always returns the gamma = 1 modularity",
   "expected": "modularity at the requested resolution",
   "evidence": "No resolution value other than 1 can be compared.",
@@ -396,7 +406,7 @@
   ],
   "last_tested": {
    "version": "0.11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -493,16 +503,18 @@
   "version": "3.7",
   "measure": "k_edge_components",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "k_edge_components hits the recursion limit near n = 1000",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nG = nx.path_graph(1500)\ntry:\n    print(len(list(nx.k_edge_components(G, k=3))))\nexcept RecursionError:\n    print(\"RecursionError\")",
+  "reproduction_env": "main",
+  "reproduction_output": "RecursionError",
   "observed": "RecursionError",
   "expected": "a result",
   "evidence": "list(nx.k_edge_components(nx.path_graph(1100), 3)) raises RecursionError with Python's default limit; 900 nodes work. A higher sys.setrecursionlimit lifts it.",
   "references": [],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -571,9 +583,11 @@
   "version": "3.7",
   "measure": "nxs_cd_index",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "cd_index pools every citer of the references, whatever its time",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nG = nx.DiGraph()\nG.add_node(0, time=0)\nG.add_node(1, time=1)\nG.add_edge(0, 1)\nprint(\"node 1:\", nx.cd_index(G, 1, time_delta=5))\ntry:\n    print(\"node 0:\", nx.cd_index(G, 0, time_delta=5))\nexcept nx.NetworkXError as error:\n    print(\"node 0:\", type(error).__name__)",
+  "reproduction_env": "main",
+  "reproduction_output": "node 1: 1.0\nnode 0: NetworkXError",
   "observed": "On nodes 0 and 1 with the times 0 and 1 and the arc 0 -> 1, cd_index(G, 1, time_delta=5) is 1.0, though the only citer of node 1 is earlier than node 1. For node 0 the function raises NetworkXError, since it has no citer in the window.",
   "expected": "Undefined for node 1 in the published definition (Funk and Owen-Smith 2017), whose window excludes earlier citers.",
   "evidence": "The documentation: \"considering only its predecessors who have the `time` attribute smaller than or equal to the `time` attribute of the `node` plus `time_delta`\". Earlier citers meet that, so the function does what it says.",
@@ -582,7 +596,7 @@
   ],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -591,9 +605,11 @@
   "version": "3.7",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Weighted betweenness counts one shortest path per neighbour pair with parallel edges",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\narcs = [(0, 1), (0, 1), (1, 2), (0, 3), (3, 2)]        # 0 -> 1 twice\nG = nx.MultiDiGraph()\nG.add_weighted_edges_from((a, b, 1.0) for a, b in arcs)\nb = nx.betweenness_centrality(G, normalized=False, weight=\"weight\")\nprint(\"node 1:\", b[1], \"node 3:\", b[3])",
+  "reproduction_env": "main",
+  "reproduction_output": "node 1: 0.5 node 3: 0.5",
   "observed": "node 1 gets 1/2 on arcs 0->1 twice, 1->2, 0->3, 3->2",
   "expected": "2/3 when each parallel edge is a distinct path (igraph, NetworKit)",
   "evidence": "With parallel arcs 0 -> 1 (twice), 1 -> 2, 0 -> 3, 3 -> 2, nodes 1 and 3 get 0.5 each. A MultiGraph keeps the arcs apart, but the search follows neighbours, not arcs.",
@@ -602,7 +618,7 @@
   ],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -611,16 +627,18 @@
   "version": "3.7",
   "measure": "implicit_family",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "hypercube_graph nodes are bit tuples; dimension 0 is the null graph",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nprint(sorted(nx.hypercube_graph(2).nodes))\nprint(\"nodes at dimension 0:\", nx.hypercube_graph(0).number_of_nodes())",
+  "reproduction_env": "main",
+  "reproduction_output": "[(0, 0), (0, 1), (1, 0), (1, 1)]\nnodes at dimension 0: 0",
   "observed": "tuple labels",
   "expected": "integer labels from reading the tuple as a number",
   "evidence": "nx.hypercube_graph(2) has the nodes (0, 0), (0, 1), (1, 0), (1, 1); nx.hypercube_graph(1) has 0 and 1; nx.hypercube_graph(0) has no node, where the cube of dimension 0 is one node.",
   "references": [],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -629,16 +647,18 @@
   "version": "3.7",
   "measure": "modularity",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nG = nx.empty_graph(3)\nprint(\"modularity:\", nx.community.modularity(G, [{0}, {1}, {2}]))\nprint(\"density of one node:\", nx.density(nx.empty_graph(1)))",
+  "reproduction_env": "main",
+  "reproduction_output": "modularity: 0\ndensity of one node: 0",
   "observed": "0",
   "expected": "undefined (0/0)",
   "evidence": "On three nodes without edges: modularity 0 for three groups and attribute assortativity 0, both 0 / 0 by definition. numeric_assortativity_coefficient gives NaN there.",
   "references": [],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -647,9 +667,11 @@
   "version": "2.3.4",
   "measure": "compare_partitions",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Adjusted Rand index is NaN on all-singleton partitions",
-  "reproduction": null,
+  "reproduction": "library(igraph)\nsingletons <- 1:4                      # every node a group of its own, in both partitions\ncat(\"adjusted Rand index:\", compare(singletons, singletons, method = \"adjusted.rand\"), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "adjusted Rand index: NaN",
   "observed": "NaN",
   "expected": "0/0 in the definition of Hubert and Arabie (1985); scikit-learn returns 1",
   "evidence": "On two partitions of four nodes into four groups, compared with adjusted.rand: index and expected index are both 0 and the largest index is 0. python-igraph 1.0.0 gives nan as well.",
@@ -658,7 +680,7 @@
   ],
   "last_tested": {
    "version": "2.3.4",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -667,9 +689,11 @@
   "version": "0.4.1",
   "measure": "compare_partitions",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Adjusted Rand index is 1 on degenerate partitions",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nfrom cdlib import NodeClustering, evaluation\nG = nx.path_graph(4)\nsingletons = NodeClustering([[0], [1], [2], [3]], G)\nprint(\"adjusted Rand index:\", evaluation.adjusted_rand_index(singletons, singletons).score)",
+  "reproduction_env": "cdlib",
+  "reproduction_output": "adjusted Rand index: 1.0",
   "observed": "1",
   "expected": "0/0 in the definition",
   "evidence": "Entry compare_adjusted_rand on one node; the value comes from scikit-learn.",
@@ -678,7 +702,7 @@
   ],
   "last_tested": {
    "version": "0.4.1",
-   "date": "2026-12-14"
+   "date": "2026-12-25"
   }
  },
  {
@@ -687,16 +711,18 @@
   "version": "2.3.4",
   "measure": "spinglass",
   "kind": "convention",
-  "status": "observed",
-  "title": "Spinglass reads the network as simple",
-  "reproduction": null,
-  "observed": "two parallel edges on two nodes give -0.5",
-  "expected": "-1 for the multigraph Hamiltonian",
-  "evidence": "The reference value counts both edges. The modularity that the result reports is F400.",
+  "status": "reproduced",
+  "title": "Spinglass counts parallel edges once",
+  "reproduction": "suppressPackageStartupMessages(library(igraph))\ntogether <- function(g, w) sum(sapply(1:20, function(s) {\n  set.seed(s)\n  x <- membership(cluster_spinglass(g, weights = w))\n  x[2] == x[3]\n}))\npath <- c(1, 2, 2, 3, 3, 4)\ntripled <- make_graph(c(path, 2, 3, 2, 3), directed = FALSE)      # 2 - 3 three times\ncat(\"runs of 20 with nodes 2 and 3 in one group\\n\")\ncat(\"the path 1 - 2 - 3 - 4:\", together(make_graph(path, directed = FALSE), NA), \"\\n\")\ncat(\"its middle edge three times:\", together(tripled, NA), \"\\n\")\ncat(\"its middle edge of weight 3:\", together(make_graph(path, directed = FALSE), c(1, 3, 1)), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "runs of 20 with nodes 2 and 3 in one group\nthe path 1 - 2 - 3 - 4: 0\nits middle edge three times: 0\nits middle edge of weight 3: 20",
+  "observed": "On the path 1 - 2 - 3 - 4 with its middle edge three times no run of 20 puts the nodes 2 and 3 in one group, as on the simple path; with one middle edge of weight 3 every run does.",
+  "expected": "The same groups for three parallel edges as for one edge of weight 3: the Hamiltonian adds up the edges between two nodes.",
+  "evidence": "The help page does not say what a parallel edge counts for. The modularity that the result reports is F400.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -725,9 +751,11 @@
   "version": "2.3.4",
   "measure": "hits",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "HITS returns 1 for an edgeless network",
-  "reproduction": null,
+  "reproduction": "library(igraph)\nh <- hits_scores(make_empty_graph(3))\ncat(\"hubs:\", h$hub, \"\\n\")\ncat(\"authorities:\", h$authority, \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "hubs: 1 1 1\nauthorities: 1 1 1",
   "observed": "1",
   "expected": "undefined",
   "evidence": "hits_scores(make_empty_graph(3)) gives 1, 1, 1 for hubs and authorities.",
@@ -736,7 +764,7 @@
   ],
   "last_tested": {
    "version": "2.3.4",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -765,16 +793,18 @@
   "version": "2.8",
   "measure": "degree",
   "kind": "convention",
-  "status": "observed",
-  "title": "Degree reads an adjacency matrix: parallel edges collapse and the diagonal is ignored by default",
-  "reproduction": null,
-  "observed": "parallel edges count once; loops ignored (diag = FALSE)",
-  "expected": "edge-list degree counts every edge end",
-  "evidence": "Applies to in-degree, out-degree and density.",
+  "status": "reproduced",
+  "title": "Degree ignores the diagonal of the matrix by default",
+  "reproduction": "m <- matrix(0, 2, 2)\nm[1, 2] <- m[2, 1] <- 2     # two parallel edges\nm[2, 2] <- 1                # a loop\ncat(\"degree:\", sna::degree(m, gmode = \"graph\", cmode = \"indegree\"), \"\\n\")\ncat(\"with diag = TRUE:\", sna::degree(m, gmode = \"graph\", cmode = \"indegree\", diag = TRUE), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "degree: 2 2\nwith diag = TRUE: 2 3",
+  "observed": "A node with two parallel edges and a loop has degree 2 (diag = FALSE), and 3 with diag = TRUE.",
+  "expected": "4 where a loop has two ends at its node.",
+  "evidence": "Applies to in-degree, out-degree and density. The cells are added up, so parallel edges count where the matrix holds their number. Until 25 December 2026 this finding also said that parallel edges collapse; that was the 0/1 matrix it had been given, not sna.",
   "references": [],
   "last_tested": {
    "version": "2.8",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -783,9 +813,11 @@
   "version": "2.8",
   "measure": "closeness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Closeness centralization of a directed network is divided by the maximum over directed networks",
-  "reproduction": null,
+  "reproduction": "star <- matrix(0, 4, 4)\nstar[1, 2:4] <- star[2:4, 1] <- 1\ncat(\"digraph:\", sna::closeness(star, gmode = \"digraph\", tmaxdev = TRUE), \"\\n\")\ncat(\"graph:\", sna::closeness(star, gmode = \"graph\", tmaxdev = TRUE), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "digraph: 2.25\ngraph: 1.2",
   "observed": "sna::closeness(m, gmode = \"digraph\", tmaxdev = TRUE) is 2.25 for 4 nodes, and 1.2 with gmode = \"graph\"",
   "expected": "1.2 = (n - 1)(n - 2) / (2 n - 3) in both cases by the constant UCINET documents",
   "evidence": "On undirected networks the two agree. The entry centralization_closeness_sna divides by the largest value a digraph has, n - 1 (the out-star), which is neither.",
@@ -794,7 +826,7 @@
   ],
   "last_tested": {
    "version": "2.8",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -803,16 +835,18 @@
   "version": "2.8",
   "measure": "reciprocity",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Reciprocity by correlation is 0 on two nodes with one arc",
-  "reproduction": null,
+  "reproduction": "one <- matrix(c(0, 0, 1, 0), 2, 2)     # the single arc 1 -> 2\ncat(\"one arc:\", sna::grecip(one, measure = \"correlation\"), \"\\n\")\ncat(\"no arc:\", sna::grecip(matrix(0, 2, 2), measure = \"correlation\"), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "one arc: 0\nno arc: 1",
   "observed": "0 for the single arc 1 -> 2 on two nodes, and 1 on a network without arcs",
   "expected": "-1: the correlation of the entries (1, 0) with the reversed entries (0, 1)",
   "evidence": "grecip(m, measure = \"correlation\"); on three nodes and one arc it is -0.2, which is the correlation.",
   "references": [],
   "last_tested": {
    "version": "2.8",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -821,9 +855,11 @@
   "version": "1.5.2",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Normalized betweenness divides by (n-1)(n-2) in undirected graphs",
-  "reproduction": null,
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.scoring.BetweennessCentrality;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        Graph<Integer, DefaultEdge> star = graph(new SimpleGraph<>(DefaultEdge.class), 4, new int[][] {{0, 1}, {0, 2}, {0, 3}});\n        System.out.println(\"centre of a star of 4 nodes: \" + new BetweennessCentrality<>(star).getVertexScore(0));\n        System.out.println(\"normalized: \" + new BetweennessCentrality<>(star, true).getVertexScore(0));\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "centre of a star of 4 nodes: 3.0\nnormalized: 0.5",
   "observed": "exactly half the standard value on 16 undirected fixtures with n >= 3 (raw betweenness agrees)",
   "expected": "raw / ((n-1)(n-2)/2)",
   "evidence": "The path of 4 nodes: 0, 1/3, 1/3, 0 normalized for 0, 2, 2, 0 raw, where the standard value is 2/3. Directed graphs agree.",
@@ -832,18 +868,20 @@
   ],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F046",
   "tool": "boost",
-  "version": "1.92",
+  "version": "1.92.0",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "relative_betweenness_centrality is twice the standard value on directed graphs",
-  "reproduction": null,
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/betweenness_centrality.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, directedS> G;\n\nint main() {\n  G g(3);                              // 0 -> 1 -> 2: node 1 lies on the one path of (n - 1)(n - 2) = 2 pairs\n  add_edge(0, 1, g);\n  add_edge(1, 2, g);\n  std::vector<double> b(3);\n  auto map = make_iterator_property_map(b.begin(), get(vertex_index, g));\n  brandes_betweenness_centrality(g, centrality_map(map));\n  std::cout << \"node 1: \" << b[1];\n  relative_betweenness_centrality(g, map);\n  std::cout << \", relative \" << b[1] << \"\\n\";\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "node 1: 1, relative 1",
   "observed": "ratio 2 on 6 directed fixtures with n >= 3 (undirected agrees); 0/0 = NaN below 3 nodes",
   "expected": "standard value; 0 below 3 nodes in NetworkX",
   "evidence": "Entry betweenness_normalized: ratio 2 at every node of cycle7_dir, gnp_dir_sparse and the other directed fixtures. The factor is 2 / ((n - 1)(n - 2)) on directed graphs too, where (n - 1)(n - 2) ordered pairs are counted.",
@@ -851,8 +889,8 @@
    "brandes2001faster"
   ],
   "last_tested": {
-   "version": "1.92",
-   "date": "2026-12-24"
+   "version": "1.92.0",
+   "date": "2026-12-25"
   }
  },
  {
@@ -861,10 +899,12 @@
   "version": "1.5.2",
   "measure": "closeness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Closeness is 0 for a node that cannot reach every other node",
-  "reproduction": null,
-  "observed": "0 for any node not reaching all; Infinity for the single node of a one-node network",
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.scoring.ClosenessCentrality;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        Graph<Integer, DefaultEdge> g = graph(new SimpleGraph<>(DefaultEdge.class), 3, new int[][] {{0, 1}});\n        System.out.println(\"0 - 1 and a node alone: \" + new ClosenessCentrality<>(g).getScores());\n        Graph<Integer, DefaultEdge> one = graph(new SimpleGraph<>(DefaultEdge.class), 1, new int[][] {});\n        System.out.println(\"one node: \" + new ClosenessCentrality<>(one).getVertexScore(0) + \", not normalized \" + new ClosenessCentrality<>(one, false, false).getVertexScore(0));\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "0 - 1 and a node alone: {0=0.0, 1=0.0, 2=0.0}\none node: NaN, not normalized Infinity",
+  "observed": "0 for every node of a network that is not connected. The single node of a one-node network has NaN, and Infinity when not normalized.",
   "expected": "reachable-only sum",
   "evidence": "Arcs 0 -> 1, 1 -> 2: 2/3, 0, 0. A graph of one node gives NaN with the default settings.",
   "references": [
@@ -872,27 +912,29 @@
   ],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F048",
   "tool": "boost",
-  "version": "1.92",
+  "version": "1.92.0",
   "measure": "closeness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Closeness is 1 / sum of distances, with DBL_MAX for an unreachable pair",
-  "reproduction": null,
-  "observed": "about 5.6e-309 for unreachable cases; Infinity on one node; equals the unnormalized closeness on connected networks",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/closeness_centrality.hpp>\n#include <boost/graph/exterior_property.hpp>\n#include <boost/graph/floyd_warshall_shortest.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, undirectedS, no_property, property<edge_weight_t, double>> G;\ntypedef exterior_vertex_property<G, double> P;\n\nvoid closeness(const char* what, const G& g) {\n  P::matrix_type distances(num_vertices(g));\n  P::matrix_map_type d(distances, g);\n  floyd_warshall_all_pairs_shortest_paths(g, d);\n  P::container_type c(num_vertices(g));\n  P::map_type cm(c, g);\n  all_closeness_centralities(g, d, cm);\n  std::cout << what << \":\";\n  for (auto x : c) std::cout << \" \" << x;\n  std::cout << \"\\n\";\n}\n\nint main() {\n  G path(3), apart(3), one(1);\n  add_edge(0, 1, 1.0, path);\n  add_edge(1, 2, 1.0, path);\n  add_edge(0, 1, 1.0, apart);\n  closeness(\"path of 3 nodes\", path);\n  closeness(\"0 - 1 and a node alone\", apart);\n  closeness(\"one node\", one);\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "path of 3 nodes: 0.333333 0.5 0.333333\n0 - 1 and a node alone: 5.56268e-309 5.56268e-309 0\none node: inf",
+  "observed": "1/3, 1/2, 1/3 on the path of 3 nodes. About 5.6e-309 for a node with one unreachable node, 0 with two; Infinity on one node.",
   "expected": "normalized (n-1)/sum",
   "evidence": "Entry closeness: karate and path10 agree with 1 / sum of distances; on gnp_dir_sparse the sum overflows to infinity and the score is 0, on multi_loops_und it is 5.6e-309.",
   "references": [
    "freeman1978centrality"
   ],
   "last_tested": {
-   "version": "1.92",
-   "date": "2026-12-24"
+   "version": "1.92.0",
+   "date": "2026-12-25"
   }
  },
  {
@@ -901,34 +943,38 @@
   "version": "1.5.2",
   "measure": "eccentricity",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Eccentricity, radius and diameter follow edge direction and return Infinity when a node is unreachable",
-  "reproduction": null,
-  "observed": "Infinity",
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.shortestpath.GraphMeasurer;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        Graph<Integer, DefaultEdge> g = graph(new SimpleDirectedGraph<>(DefaultEdge.class), 3, new int[][] {{0, 1}, {1, 2}});\n        GraphMeasurer<Integer, DefaultEdge> m = new GraphMeasurer<>(g);\n        System.out.println(\"eccentricities on 0 -> 1 -> 2: \" + new TreeMap<>(m.getVertexEccentricityMap()));\n        System.out.println(\"diameter \" + m.getDiameter() + \", radius \" + m.getRadius());\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "eccentricities on 0 -> 1 -> 2: {0=2.0, 1=Infinity, 2=Infinity}\ndiameter Infinity, radius 2.0",
+  "observed": "Eccentricities 2, Infinity, Infinity on 0 -> 1 -> 2; diameter Infinity, radius 2.",
   "expected": "longest finite shortest path",
   "evidence": "Arcs 0 -> 1, 1 -> 2: eccentricities 2, infinity, infinity, radius 2, diameter infinity.",
   "references": [],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F050",
   "tool": "boost",
-  "version": "1.92",
+  "version": "1.92.0",
   "measure": "eccentricity",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Eccentricity, radius and diameter return DBL_MAX when a node is unreachable",
-  "reproduction": null,
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/eccentricity.hpp>\n#include <boost/graph/exterior_property.hpp>\n#include <boost/graph/floyd_warshall_shortest.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, undirectedS, no_property, property<edge_weight_t, double>> G;\ntypedef exterior_vertex_property<G, double> P;\n\nint main() {\n  G g(3);                              // 0 - 1 and a node alone\n  add_edge(0, 1, 1.0, g);\n  P::matrix_type distances(num_vertices(g));\n  P::matrix_map_type d(distances, g);\n  floyd_warshall_all_pairs_shortest_paths(g, d);\n  P::container_type e(3);\n  P::map_type em(e, g);\n  auto rd = all_eccentricities(g, d, em);\n  std::cout << \"eccentricities: \" << e[0] << \" \" << e[1] << \" \" << e[2] << \"\\nradius \" << rd.first << \", diameter \" << rd.second << \"\\n\";\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "eccentricities: 1.79769e+308 1.79769e+308 1.79769e+308\nradius 1.79769e+308, diameter 1.79769e+308",
   "observed": "DBL_MAX",
   "expected": "longest finite shortest path",
   "evidence": "Entry eccentricity: infinity (from DBL_MAX) at every node of gnp_dir_sparse, two_triangles_isolate and multi_loops_und; the distances agree on connected networks.",
   "references": [],
   "last_tested": {
-   "version": "1.92",
-   "date": "2026-12-24"
+   "version": "1.92.0",
+   "date": "2026-12-25"
   }
  },
  {
@@ -937,10 +983,12 @@
   "version": "1.5.2",
   "measure": "clustering",
   "kind": "convention",
-  "status": "observed",
-  "title": "Local clustering counts ordered neighbour pairs on directed input; counts loops and parallel edges in pseudographs",
-  "reproduction": null,
-  "observed": "half the undirected-neighbourhood value on directed input",
+  "status": "reproduced",
+  "title": "Local clustering counts ordered neighbour pairs on directed input, and a loop as a neighbour",
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.scoring.ClusteringCoefficient;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        int[][] ring = {{0, 1}, {1, 2}, {2, 0}};\n        System.out.println(\"undirected triangle: \" + new ClusteringCoefficient<>(graph(new SimpleGraph<>(DefaultEdge.class), 3, ring)).getVertexScore(0));\n        System.out.println(\"directed triangle: \" + new ClusteringCoefficient<>(graph(new SimpleDirectedGraph<>(DefaultEdge.class), 3, ring)).getVertexScore(0));\n        int[][] twice = {{0, 1}, {0, 1}, {1, 2}, {2, 0}, {2, 3}};\n        int[][] loop = {{0, 0}, {0, 1}, {1, 2}, {2, 0}, {2, 3}};\n        System.out.println(\"0 - 1 twice, 1 - 2, 2 - 0, 2 - 3: \" + new ClusteringCoefficient<>(graph(new Pseudograph<>(DefaultEdge.class), 4, twice)).getScores());\n        System.out.println(\"0 - 1 once and a loop at 0: \" + new ClusteringCoefficient<>(graph(new Pseudograph<>(DefaultEdge.class), 4, loop)).getScores());\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "undirected triangle: 1.0\ndirected triangle: 0.5\n0 - 1 twice, 1 - 2, 2 - 0, 2 - 3: {0=1.0, 1=1.0, 2=0.3333333333333333, 3=0.0}\n0 - 1 once and a loop at 0: {0=1.1666666666666667, 1=1.5, 2=0.5, 3=0.0}",
+  "observed": "0.5 on a directed triangle. A loop at node 0 of a triangle with a pendant node gives 1.1667, 1.5, 0.5 in place of 1, 1, 1/3; a parallel edge changes nothing.",
   "expected": "1 at each node of a triangle whose directions are left out",
   "evidence": "The directed triangle 0 -> 1, 0 -> 2, 1 -> 2: 0.5 at every node. Undirected with a doubled edge and a loop: 1.5, 1.5, 1.1667, above 1.",
   "references": [
@@ -948,27 +996,29 @@
   ],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F052",
   "tool": "boost",
-  "version": "1.92",
+  "version": "1.92.0",
   "measure": "clustering",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Clustering counts loops and parallel edges as extra neighbours",
-  "reproduction": null,
-  "observed": "extra neighbours",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/clustering_coefficient.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, undirectedS> G;\n\nint main() {\n  G g(3);\n  add_edge(0, 1, g);\n  add_edge(1, 2, g);\n  add_edge(2, 0, g);\n  std::cout << \"triangle, node 0: \" << clustering_coefficient(g, 0) << \"\\n\";\n  add_edge(0, 1, g);\n  std::cout << \"0 - 1 twice: \" << clustering_coefficient(g, 0) << \"\\n\";\n}",
+  "reproduction_env": "boost",
+  "reproduction_output": "triangle, node 0: 1\n0 - 1 twice: 0.666667",
+  "observed": "2/3 at a node of a triangle once one of its edges is doubled.",
   "expected": "simple-graph value",
   "evidence": "Entry clustering_zero: 0.5 for 1/3 and 0.2 for 1/3 at nodes 2 and 3 of multi_loops_und; simple networks agree.",
   "references": [
    "fagiolo2007clustering"
   ],
   "last_tested": {
-   "version": "1.92",
-   "date": "2026-12-24"
+   "version": "1.92.0",
+   "date": "2026-12-25"
   }
  },
  {
@@ -977,16 +1027,18 @@
   "version": "1.5.2",
   "measure": "transitivity",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Transitivity refuses directed input",
-  "reproduction": null,
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.scoring.ClusteringCoefficient;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        Graph<Integer, DefaultEdge> edge = graph(new SimpleGraph<>(DefaultEdge.class), 2, new int[][] {{0, 1}});\n        System.out.println(\"one edge: \" + new ClusteringCoefficient<>(edge).getGlobalClusteringCoefficient());\n        Graph<Integer, DefaultEdge> ring = graph(new SimpleDirectedGraph<>(DefaultEdge.class), 3, new int[][] {{0, 1}, {1, 2}, {2, 0}});\n        try {\n            System.out.println(\"directed triangle: \" + new ClusteringCoefficient<>(ring).getGlobalClusteringCoefficient());\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"directed triangle: \" + e.getMessage());\n        }\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "one edge: NaN\ndirected triangle: Graph must be undirected",
   "observed": "\"Graph must be undirected\"; NaN when there is no connected triple",
   "expected": "Newman's ratio with directions left out, as other tools give",
   "evidence": "getGlobalClusteringCoefficient throws IllegalArgumentException on a directed graph.",
   "references": [],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -995,16 +1047,18 @@
   "version": "1.5.2",
   "measure": "coreness",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Coreness and clique finders refuse non-simple input",
-  "reproduction": null,
+  "reproduction": "import java.util.*;\nimport org.jgrapht.*;\nimport org.jgrapht.graph.*;\nimport org.jgrapht.alg.clique.BronKerboschCliqueFinder;\nimport org.jgrapht.alg.scoring.Coreness;\n\npublic class Repro {\n    static <G extends Graph<Integer, DefaultEdge>> G graph(G g, int n, int[][] edges) {\n        for (int i = 0; i < n; i++) g.addVertex(i);\n        for (int[] e : edges) g.addEdge(e[0], e[1]);\n        return g;\n    }\n    public static void main(String[] a) {\n        int[][] twice = {{0, 1}, {0, 1}, {1, 2}, {2, 0}};\n        int[][] ring = {{0, 1}, {1, 2}, {2, 0}};\n        for (Graph<Integer, DefaultEdge> g : List.<Graph<Integer, DefaultEdge>>of(\n                graph(new Pseudograph<>(DefaultEdge.class), 3, twice),\n                graph(new SimpleDirectedGraph<>(DefaultEdge.class), 3, ring))) {\n            String what = g.getType().isDirected() ? \"directed triangle\" : \"triangle with an edge twice\";\n            try {\n                System.out.println(what + \", core numbers: \" + new Coreness<>(g).getScores());\n            } catch (IllegalArgumentException e) {\n                System.out.println(what + \", core numbers: \" + e.getMessage());\n            }\n            try {\n                List<Set<Integer>> found = new ArrayList<>();\n                for (Set<Integer> c : new BronKerboschCliqueFinder<>(g)) found.add(new TreeSet<>(c));\n                System.out.println(what + \", maximal cliques: \" + found);\n            } catch (IllegalArgumentException e) {\n                System.out.println(what + \", maximal cliques: \" + e.getMessage());\n            }\n        }\n    }\n}",
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "triangle with an edge twice, core numbers: Graph must be simple\ntriangle with an edge twice, maximal cliques: Graph must be simple\ndirected triangle, core numbers: Graph must be undirected\ndirected triangle, maximal cliques: [[0, 1], [1, 2]]",
   "observed": "\"Graph must be simple\"; coreness refuses directed input; the clique finder accepts directed input but does not return the maximal cliques of the underlying graph",
   "expected": "cores and cliques of the simple graph, as other tools give",
   "evidence": "On the directed triangle 0 -> 1, 0 -> 2, 1 -> 2 the clique finder lists [0, 1, 2], [0, 2], [1, 2] and [2].",
   "references": [],
   "last_tested": {
    "version": "1.5.2",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1095,11 +1149,11 @@
   "measure": "degree",
   "kind": "convention",
   "status": "observed",
-  "title": "Matrix-input calls carry no loops or parallel edges",
+  "title": "Degree, coreness and local efficiency count a cell once, whatever its value",
   "reproduction": null,
-  "observed": "degree, coreness and local efficiency differ on multigraph inputs",
+  "observed": "A connection of value 2 counts as one link, so parallel edges count once whether the matrix holds 1 or their number; the diagonal is not to hold loops.",
   "expected": "each parallel edge and loop counted",
-  "evidence": "An adjacency matrix has one entry per pair; the script hands over the simple network.",
+  "evidence": "The help text of degrees_und says that weight information is discarded; the coreness and the local efficiency compared are those of binary matrices.",
   "references": [],
   "last_tested": {
    "version": "2019-03-03",
@@ -1112,9 +1166,11 @@
   "version": "11.3",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Undirected betweenness scores both orderings of a pair",
-  "reproduction": null,
+  "reproduction": "import networkit as nk\ng = nk.Graph(3)\ng.addEdge(0, 1)\ng.addEdge(1, 2)\nb = nk.centrality.Betweenness(g)\nb.run()\nprint(\"the path of 3 nodes:\", b.scores())",
+  "reproduction_env": "networkit",
+  "reproduction_output": "the path of 3 nodes: [0.0, 2.0, 0.0]",
   "observed": "twice the standard value",
   "expected": "each unordered pair once",
   "evidence": "The path of 3 nodes gives 0, 2, 0, and 0, 1, 0 with normalized = True, which is the standard value. The entry halves the raw scores.",
@@ -1123,7 +1179,7 @@
   ],
   "last_tested": {
    "version": "11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1201,16 +1257,18 @@
   "version": "11.3",
   "measure": "degree",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Core numbers of a directed graph ignore directions, and a loop adds 1 to a degree",
-  "reproduction": null,
+  "reproduction": "import networkit as nk\ng = nk.Graph(4, directed=True)\nfor a, b in [(0, 1), (1, 2), (2, 0), (0, 3)]:\n    g.addEdge(a, b)\nc = nk.centrality.CoreDecomposition(g)\nc.run()\nprint(\"core numbers:\", c.scores())\nh = nk.Graph(2)\nfor a, b in [(0, 0), (0, 1), (0, 1)]:\n    h.addEdge(a, b)\nprint(\"degree of a node with a loop and a double edge:\", h.degree(0))",
+  "reproduction_env": "networkit",
+  "reproduction_output": "core numbers: [2.0, 2.0, 2.0, 1.0]\ndegree of a node with a loop and a double edge: 3",
   "observed": "CoreDecomposition gives 2, 2, 2, 1 on the directed triangle with a pendant arc; a node with a loop and a double edge has degree 3.",
   "expected": "the source leaves the reading open; igraph counts a loop twice",
   "evidence": "Entries coreness and degree compare it with these readings.",
   "references": [],
   "last_tested": {
    "version": "11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1239,16 +1297,18 @@
   "version": "11.3",
   "measure": "strength",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "weightedDegree counts out-links only",
-  "reproduction": null,
+  "reproduction": "import networkit as nk\ng = nk.Graph(3, weighted=True, directed=True)\ng.addEdge(0, 1, 2)\ng.addEdge(2, 1, 3)\nprint(\"weightedDegree:\", [g.weightedDegree(v) for v in range(3)])\nprint(\"weightedDegreeIn:\", [g.weightedDegreeIn(v) for v in range(3)])",
+  "reproduction_env": "networkit",
+  "reproduction_output": "weightedDegree: [2.0, 0.0, 3.0]\nweightedDegreeIn: [0.0, 5.0, 0.0]",
   "observed": "2, 0, 3 on the arcs 0 -> 1 (2) and 2 -> 1 (3), where weightedDegreeIn gives 0, 5, 0.",
   "expected": "in plus out where a tool's strength of a directed graph is the total",
   "evidence": "A node without links has 0.",
   "references": [],
   "last_tested": {
    "version": "11.3",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1257,34 +1317,38 @@
   "version": "4.12.0",
   "measure": "density",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "A network object holds each tie once and no loops",
-  "reproduction": null,
+  "reproduction": "suppressPackageStartupMessages(library(ergm))\nnw <- network(cbind(c(1, 1, 2), c(2, 2, 3)), matrix.type = \"edgelist\", directed = FALSE)      # 1 - 2 twice\ncat(\"ties:\", summary(nw ~ edges), \" density:\", summary(nw ~ density), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "ties: 2  density: 0.6666667",
   "observed": "summary(nw ~ edges) is 2 for a network object made from the ties 1-2, 1-2 and 2-3.",
   "expected": "3 where parallel edges are counted.",
-  "evidence": "The density is then 1/3 and not a multigraph's.",
+  "evidence": "The density is then 2/3 of the 3 pairs and not a multigraph's.",
   "references": [],
   "last_tested": {
    "version": "4.12.0",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
   "id": "F071",
   "tool": "nauty",
-  "version": "2.8.8",
+  "version": "2.8.8 (pynauty 2.8.8.1)",
   "measure": "vf2pp",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Parallel edges are not representable",
-  "reproduction": null,
-  "observed": "undefined on networks with parallel edges",
+  "reproduction": "from pynauty import Graph, autgrp\nonce = Graph(2, adjacency_dict={0: [1]})\ntwice = Graph(2, adjacency_dict={0: [1, 1]})\nprint(\"neighbours kept for two parallel edges:\", twice.adjacency_dict)\nprint(\"same group:\", autgrp(once)[1] == autgrp(twice)[1])",
+  "reproduction_env": "pynauty",
+  "reproduction_output": "neighbours kept for two parallel edges: {0: [1]}\nsame group: True",
+  "observed": "Graph(2, adjacency_dict={0: [1, 1]}) keeps the neighbour 1 once, and its automorphism group is that of the single edge.",
   "expected": "isomorphisms that keep the number of parallel edges",
   "evidence": "pynauty takes the set of neighbours of each node. The entries that need parallel edges subdivide each edge first.",
   "references": [],
   "last_tested": {
-   "version": "2.8.8",
-   "date": "2026-12-11"
+   "version": "2.8.8 (pynauty 2.8.8.1)",
+   "date": "2026-12-25"
   }
  },
  {
@@ -1293,16 +1357,18 @@
   "version": "3.4.4",
   "measure": "gm_laplacian",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "The I-DAD normalized Laplacian normalizes by in-degrees on directed graphs",
-  "reproduction": null,
+  "reproduction": "import numpy as np\nfrom graspologic.utils import to_laplacian\nA = np.array([[0.0, 1.0], [0.0, 0.0]])          # the arc 0 -> 1: node 0 has no link in, node 1 no link out\nprint(to_laplacian(A, form=\"I-DAD\"))",
+  "reproduction_env": "graspologic",
+  "reproduction_output": "[[0. 0.]\n [0. 1.]]",
   "observed": "a node without in-links gets 0 on the diagonal",
   "expected": "out-degree normalization (NetworkX)",
   "evidence": "Undirected agree.",
   "references": [],
   "last_tested": {
    "version": "3.4.4",
-   "date": "2026-12-12"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1350,9 +1416,11 @@
   "version": "0.1.5",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "influenceR betweenness counts each undirected pair twice, and bridging halves the published value",
-  "reproduction": null,
+  "reproduction": "suppressPackageStartupMessages(library(igraph))\npath <- make_graph(c(1, 2, 2, 3), directed = FALSE)\ncat(\"betweenness:\", influenceR::betweenness(path), \"\\n\")\ncat(\"bridging:\", influenceR::bridging(path), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "betweenness: 0 2 0\nbridging: 0.25 0.25 0.25",
   "observed": "0, 2, 0 for the betweenness of the path of 3 nodes. Bridging 0.25 at its nodes, where the mean loss of closeness is 0.5. Directed graphs are read as undirected by both.",
   "expected": "0, 1, 0; and Valente and Fujimoto's mean drop in the average inverse distance when a link of the node is removed, 0.5",
   "evidence": "Twice the standard betweenness on 112 of 114 random graphs; on the other two the result had another length than the number of nodes. Bridging was exactly half on the four graphs worked out. Effective size agrees with Burt's formula on 300 random simple graphs. The difference in constraint is a defect: F243.",
@@ -1361,7 +1429,7 @@
   ],
   "last_tested": {
    "version": "0.1.5",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1410,9 +1478,11 @@
   "version": "2.0.0",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "depend_sp and depend_curflow count both orderings of an unordered pair",
-  "reproduction": null,
+  "reproduction": "suppressPackageStartupMessages({library(igraph); library(netrankr)})\npath <- make_graph(c(1, 2, 2, 3), directed = FALSE)\ncat(\"path of 3 nodes:\", aggregate_positions(indirect_relations(path, type = \"depend_sp\"), type = \"sum\"), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "path of 3 nodes: 0 2 0",
   "observed": "twice the standard value; parallel edges and loops dropped",
   "expected": "each pair once",
   "evidence": "Entry betweenness: twice the reference on every undirected fixture without loops and parallel edges.",
@@ -1421,7 +1491,7 @@
   ],
   "last_tested": {
    "version": "2.0.0",
-   "date": "2026-12-12"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1430,16 +1500,18 @@
   "version": "2.0.0",
   "measure": "information_centrality",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "dist_resist with invsum is the standard value divided by n",
-  "reproduction": null,
+  "reproduction": "suppressPackageStartupMessages({library(igraph); library(netrankr)})\npath <- make_graph(c(1, 2, 2, 3), directed = FALSE)\ncat(\"netrankr:\", aggregate_positions(indirect_relations(path, type = \"dist_resist\"), type = \"invsum\"), \"\\n\")\nm <- matrix(0, 3, 3); m[1, 2] <- m[2, 1] <- m[2, 3] <- m[3, 2] <- 1\ncat(\"sna:\", sna::infocent(m, gmode = \"graph\"), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "netrankr: 0.3333333 0.5 0.3333333\nsna: 1 1.5 1",
   "observed": "ratio n on all connected fixtures",
   "expected": "Stephenson and Zelen's value",
   "evidence": "Entry information_centrality multiplies it by n.",
   "references": [],
   "last_tested": {
    "version": "2.0.0",
-   "date": "2026-12-12"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1448,18 +1520,20 @@
   "version": "2.0.0",
   "measure": "closeness",
   "kind": "convention",
-  "status": "observed",
-  "title": "Empty distance sum inverts to 0",
-  "reproduction": null,
-  "observed": "0 for nodes without reachable nodes",
-  "expected": "NaN (igraph)",
+  "status": "reproduced",
+  "title": "A sum of distances to nodes that cannot be reached inverts to 0",
+  "reproduction": "suppressPackageStartupMessages({library(igraph); library(netrankr)})\ng <- make_graph(c(1, 2), n = 3, directed = FALSE)     # node 3 reaches nobody\ncat(\"closeness:\", aggregate_positions(indirect_relations(g, type = \"dist_sp\"), type = \"invsum\"), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "closeness: 0 0 0",
+  "observed": "0, 0, 0 for the edge 1 - 2 and a node alone.",
+  "expected": "1, 1 and no value for the node alone (igraph, over the nodes reached)",
   "evidence": "Entry closeness. An infinite distance is kept in the sum, so a node that does not reach every other node gets 0, an isolated node too.",
   "references": [
    "freeman1978centrality"
   ],
   "last_tested": {
    "version": "2.0.0",
-   "date": "2026-12-12"
+   "date": "2026-12-25"
   }
  },
  {

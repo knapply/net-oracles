@@ -148,26 +148,28 @@ def _emb(fx, e):
     return [x for v in range(fx.n) for x in [len(data.get(v, []))] + list(data.get(v, []))]
 
 
-def weighted_graph(fx):
-    first = {}
+def weighted_graph(fx, keep=min):
+    """The simple undirected graph, parallel edges as the one of least weight (the shortest length), or of what `keep` says:
+    these functions take no multigraph, and of two parallel edges a tour or a matching uses one."""
+    kept = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0)
+            p, w = (min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0
+            kept[p] = keep(kept[p], w) if p in kept else w
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
-    g.add_weighted_edges_from((a, b, first[(a, b)]) for a, b in sorted(first))
+    g.add_weighted_edges_from((a, b, kept[(a, b)]) for a, b in sorted(kept))
     return g
 
 
 def _three(fx):
-    g = weighted_graph(fx)
-    return g, [nx.max_weight_matching(g), nx.max_weight_matching(g, True), nx.min_weight_matching(g)]
+    most, least = weighted_graph(fx, max), weighted_graph(fx, min)
+    return [(most, nx.max_weight_matching(most)), (most, nx.max_weight_matching(most, True)), (least, nx.min_weight_matching(least))]
 
 
 @measure("st_mwm")
 def _mwm(fx, e):
-    g, ms = _three(fx)
-    return [x for m in ms for x in (sum(g[u][v]["weight"] for u, v in m), len(m))]
+    return [x for g, m in _three(fx) for x in (sum(g[u][v]["weight"] for u, v in m), len(m))]
 
 
 def listed(pairs):
@@ -179,13 +181,12 @@ def listed(pairs):
 @measure("st_mwm_pairs_valid")
 @measure("st_mwm_pairs")
 def _mwm_pairs(fx, e):
-    _, ms = _three(fx)
-    return [x for m in ms for x in listed(m)]
+    return [x for _, m in _three(fx) for x in listed(m)]
 
 
 def _kf(fx, k):
     try:
-        return nx.k_factor(weighted_graph(fx), k)
+        return nx.k_factor(weighted_graph(fx, max), k)
     except nx.NetworkXUnfeasible:
         return None
 

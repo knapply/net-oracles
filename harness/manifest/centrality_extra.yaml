@@ -622,15 +622,10 @@ cx_cfb_raw:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{same_as: definition/cx_cfb_raw_as_netrankr}]
-      differs_when: [multi_edges]
-      reason: >-
-        netrankr reads the network as simple, so parallel edges carry the current of one; the
-        definition gives each its conductance of 1.
 
 cx_cfb_weighted:
   non_numbers: [nan]
@@ -803,17 +798,10 @@ cx_cfc:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{same_as: definition/cx_cfc_as_netrankr}]
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
-        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
-        a resistance distance (Rayleigh's monotonicity law; a loop carries no current), so the closeness
-        never rises.
 cx_cfc_weighted:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness, weighted: true}
@@ -1022,16 +1010,10 @@ cx_resistance:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{same_as: definition/cx_resistance_as_netrankr}]
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
-        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
-        a resistance distance (Rayleigh's monotonicity law; a loop carries no current).
 cx_resistance_weighted:
   non_numbers: [inf]
   params: {fn: cx_resistance, weighted: true}
@@ -1193,15 +1175,9 @@ cx_communicability:
       undefined_reason: >-
         NetworkX's communicability is not implemented for multigraphs.
     netrankr:
-      call: "indirect_relations(g, 'walks', FUN = walks_exp)"
+      call: "indirect_relations(g, 'walks', FUN = walks_exp) on the network without its parallel edges, whose adjacency matrix is 0/1"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
-      expect: [{same_as: definition/cx_communicability_as_netrankr}]
-      differs_when: [loops, multi_edges]
-      reason: >-
-        netrankr reads the simple graph (parallel edges collapsed, loops dropped); the
-        definition's adjacency matrix counts them. Parallel edges and loops only add walks, so the
-        simple graph's values are never above.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any
@@ -1550,7 +1526,9 @@ cx_reaching_local_weighted:
         edges have different mean weights, and each tool averages the path its search finds
         first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
         (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
-        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
+        The function takes no multigraph: of parallel edges the script hands it the strongest,
+        which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the
+        measure leaves out the weaker ones that the multigraph's mean counts.
       differs_when: [multi_edges, integer_weights]
 
 cx_reaching_global_weighted:
@@ -1572,7 +1550,9 @@ cx_reaching_global_weighted:
         edges have different mean weights, and each tool averages the path its search finds
         first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
         (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
-        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
+        The function takes no multigraph: of parallel edges the script hands it the strongest,
+        which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the
+        measure leaves out the weaker ones that the multigraph's mean counts.
       differs_when: [multi_edges, integer_weights]
 
 cx_load_weighted_definition:

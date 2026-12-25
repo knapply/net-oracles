@@ -233,7 +233,7 @@ def manifest_of(files: Files) -> dict:
     for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
         if rel == "manifest/presets.yaml":
             continue
-        for k, v in (yaml.safe_load(files[rel]) or {}).items():
+        for k, v in (yaml.load(files[rel], Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).items():
             if isinstance(v, dict):
                 out[k] = v
     return out
@@ -301,16 +301,17 @@ def read_rows_tsv(b: bytes) -> list[dict]:
     return [dict(r, rel=float(r["rel"]), abs=float(r["abs"])) for r in rd]
 
 
-def triage_of(files: Files, too_large: list[str]) -> dict:
+def triage_of(files: Files, too_large: list[str], unpacked: Path | None = None) -> dict:
+    """The triage of the files. `unpacked`: where read_tar_zst put them; without it they are laid out anew, as links."""
     import triage
     with tempfile.TemporaryDirectory() as tmp:
-        root = write_dir(files.held(("graphs", "values", "manifest", "known", "cases")), Path(tmp))
+        root = unpacked or write_dir(files.held(("graphs", "values", "manifest", "known", "cases")), Path(tmp))
         saved = triage.CASES
         try:
             triage.CASES = root / "cases"
             return triage.triage(root, manifest_of(files), triage.load_known(root / "known"),
                                  triage.load_silences(root / "known"), json.loads(files["scripts.json"]), too_large,
-                                 triage.areas_of(root / "manifest"))
+                                 triage.areas_of(root / "manifest"), triage.default_jobs())
         finally:
             triage.CASES = saved
 
@@ -525,7 +526,7 @@ def _verify(path: Path, commit: str | None, tmp: Path) -> int:
         errs += regenerate(files)
     if rows_tsv(rows(files)) != files["rows.tsv"]:
         errs.append("rows.tsv does not follow from the manifest, graphs and values of the pack")
-    res = triage_of(files, meta["too_large"])
+    res = triage_of(files, meta["too_large"], tmp)
     if json_bytes({k: v for k, v in res.items() if k not in ROW_LISTS}) != files["triage.json"] \
             or disagreements_tsv(res) != files["disagreements.tsv"] or silences_tsv(res) != files.get("silences.tsv"):
         errs.append("triage.json, disagreements.tsv or silences.tsv does not follow from the pack's files")

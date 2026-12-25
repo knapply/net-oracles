@@ -740,6 +740,10 @@ def return_deviation(c, m):
         for i in range(n):
             first = sum((total * r[s, i] + by[i] - by[s]) / 2 for s in range(n) if s != i) + total / m[i]
             var = 2 * first - n * (n + 1)
+            # A return that always takes the same time (two nodes and one tie: 2 steps) has variance 0, and what the last
+            # digits carried leave of it may be below 0; half the digits are more than the resistances lose.
+            if abs(var) <= first.scaleb(-(decimal.getcontext().prec // 2)):
+                var = decimal.Decimal(0)
             out.append(float(var.sqrt()) if var >= 0 else UNDEFINED)
         return out
 

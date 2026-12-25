@@ -342,10 +342,16 @@ def cut_points(fx):
 def bridges(fx):
     edges = list(zip(fx.src, fx.tgt))
     base = count_components(fx.n, [e for e in edges if e[0] != e[1]])
-    out = []
+    # An edge between two nodes that the edges before it join closes a cycle with them: taking it away parts nothing. The
+    # at most n - 1 others are tried one by one.
+    group, tried = list(range(fx.n)), []
     for k, (a, b) in enumerate(edges):
-        if a == b:
-            continue
+        if group[a] != group[b]:
+            tried.append((k, a, b))
+            old, new = group[b], group[a]
+            group = [new if g == old else g for g in group]
+    out = []
+    for k, a, b in tried:
         rest = [e for i, e in enumerate(edges) if i != k and e[0] != e[1]]
         if count_components(fx.n, rest) > base:
             out.append((float(min(a, b)), float(max(a, b))))

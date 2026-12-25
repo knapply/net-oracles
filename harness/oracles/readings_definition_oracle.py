@@ -21,6 +21,10 @@ These values say what one tool computes, not what is right. They carry that tool
 (scripts/corroboration.py: a reading is never a second source) and exist to refuse a tool value
 that is neither the established one nor the reading.
 
+A reading starts from the network itself and does what the tool does, by its documentation; no script that calls a
+tool is imported or repeated here. What our own script does to the network is not the tool's reading: such a step is
+put right in the script (fuzz/tests/test_tool_inputs.py).
+
     python3 oracles/readings_definition_oracle.py
 """
 
@@ -350,6 +354,22 @@ def networkx_cd_index(fx, e):
     return out
 
 
+def over_totals(z, total):
+    """sum over q of z[i][q] z[q][j] / total[q] for all i and j, a node q of total 0 left out (a caller for
+    whom it counts divides by 0), in whole numbers of one unit (in fractions each of the n^3 terms would be
+    brought to a common denominator by itself)."""
+    n = len(z)
+    a = [[Fraction(x) for x in r] for r in z]
+    b = [[x / total[q] for x in a[q]] if total[q] else [Fraction(0)] * n for q in range(n)]
+    ua = math.lcm(1, *{x.denominator for r in a for x in r})
+    ub = math.lcm(1, *{x.denominator for r in b for x in r})
+    if ub.bit_length() > exact_lengths.MOST_BITS:       # weights with many digits: 256 bits behind the point are kept, of
+        ub = 2 ** 256                                   # which a value in doubles shows 53
+    left = np.array([[x.numerator * (ua // x.denominator) for x in r] for r in a], dtype=object).reshape(n, n)
+    right = np.array([[x.numerator * ub // x.denominator for x in r] for r in b], dtype=object).reshape(n, n)
+    return [[Fraction(x, ua * ub) for x in r] for r in (left @ right).tolist()] if n else []
+
+
 @rule("networkx_holes", "source")
 def networkx_holes(fx, e):
     """NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on
@@ -378,6 +398,7 @@ def networkx_holes(fx, e):
     out = []
     scale = exact_lengths.scale_of(x for r in z for x in r)
     row = [[exact_lengths.whole(x, scale) for x in r] for r in z] if holes else []
+    through = [] if holes else over_totals(z, total)
     for i in range(n):
         ties = sorted(joined[i])
         others = [j for j in ties if j != i]
@@ -391,9 +412,11 @@ def networkx_holes(fx, e):
                 value += 1 - (Fraction(sum(row[i][q] * row[j][q] for q in share)) / (total[i] * scale) / (top[j] * scale)
                               if share else 0)
         else:
+            if any(x > 0 for x in z[i]) and not all(total[q] for q in share):
+                raise ZeroDivisionError
             for j in ties:
                 if z[i][j] > 0:
-                    value += (share[j] + sum((x * z[q][j] / total[q] for q, x in share.items()), Fraction(0))) ** 2
+                    value += (share[j] + through[i][j] / total[i]) ** 2
         out.append(float(value / len(others) if p["fn"] == "efficiency" else value))
     return out
 
@@ -833,14 +856,13 @@ def graphblas_katz(fx, e):
     """graphblas-algorithms' katz_centrality (Apache-2.0): the iteration x <- alpha A^T x + beta on
     sparse vectors, where beta is added only where A^T x has an entry. A node keeps an entry while
     one of its in-neighbours has one, so what is left are the nodes some closed walk leads to, and
-    the others are read as 0. A holds one arc per pair, with the last weight; alpha is the oracle
+    the others are read as 0. Parallel arcs add their weights; alpha is the oracle
     script's, from the network as given. Unit norm (0 everywhere when no entry is left)."""
     p = base_params(e)
     sp = spectral_definition_oracle
     alpha = sp.relative(p, "alpha", sp.adjacency(fx, p.get("weighted", False), "once"))
-    g = STEPS["last_edge"](fx)
-    a = sp.adjacency(g, p.get("weighted", False), "once")
-    pattern = sp.adjacency(g, False, "once") != 0
+    a = sp.adjacency(fx, p.get("weighted", False), "once")
+    pattern = sp.adjacency(fx, False, "once") != 0
     keep = np.ones(fx.n, dtype=bool)
     while True:
         after = (pattern & keep[:, None]).any(axis=0)
@@ -1178,9 +1200,9 @@ def graphtool_float_ties(fx, e):
 @rule("networkx_onnela", "documentation")
 def networkx_onnela(fx, e):
     """NetworkX divides the weights by the largest of the network, a self-loop's included (its
-    documentation): the coefficient over ties, times their largest weight over that one. A DiGraph
-    holds the last of parallel arcs. 0 at a node with fewer than two partners."""
-    fx = STEPS["last_edge"](fx) if fx.directed else fx
+    documentation): the coefficient over ties, times their largest weight over that one. Parallel
+    arcs add their weights. 0 at a node with fewer than two partners."""
+    fx = STEPS["sum_edges"](fx) if fx.directed else fx
     x = evaluated(fx, {"of": e["of"], "with": {"undefined": "zero"}})
     ties = [w for a, b, w in edges_of(fx) if a != b]
     every = max((w for _a, _b, w in edges_of(fx)), default=0.0)
@@ -1496,7 +1518,7 @@ def networkit_laplacian(fx, e):
 @rule("graphblas_directed_clustering", "source")
 def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
-    (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
+    (parallel arcs as one, their weights summed): of Fagiolo's triangle products, the ones that start from the
     transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
     the degrees leave loops out. 0 where no triangle is counted, one of weight 0 being counted; a
     loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0).
@@ -1505,7 +1527,7 @@ def graphblas_directed_clustering(fx, e):
     if not fx.directed:
         return None
     weighted = base_params(e).get("weighted", False)
-    g = STEPS["last_edge"](fx)
+    g = STEPS["sum_edges"](fx)
     n = g.n
     full, tie = np.zeros((n, n)), np.zeros((n, n), dtype=bool)
     for a, b, w in edges_of(g):
@@ -1558,27 +1580,6 @@ def sna_quantile(fx, e):
         return None
     cut = np.quantile(m, 1 - base_params(e)["value"])
     return [(i, j) for i in range(fx.n) for j in range(0 if fx.directed else i, fx.n) if m[i, j] > cut]
-
-
-FLOW_MAX_EDGES = 200
-
-
-@rule("sna_flow", "documentation")
-def sna_flow(fx, e):
-    """sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow table on
-    that network. The definition stops at 25 nodes; a network of up to 200 edges is computed here
-    too, whatever its size."""
-    g = STEPS["one_edge"](fx)
-    if g.n > resilience_definition_oracle.FLOW_MAX_NODES and len(g.src) > FLOW_MAX_EDGES:
-        return None
-    if g.name not in _FLOW:
-        _FLOW[g.name] = None                    # stays None when the time limit stops the table
-        _FLOW[g.name] = resilience_definition_oracle.flow_table(g, False)
-    table = _FLOW[g.name]
-    return None if table is None else table[base_params(e).get("scale", "raw")]
-
-
-_FLOW: dict = {}
 
 
 def version() -> str:
@@ -1818,6 +1819,7 @@ def igraph_constraint(fx, e):
             contacts[t].add(s)
     z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
     total, out = [sum(r) for r in z], []
+    through = over_totals(z, total)
     for i in range(n):
         if not contacts[i] or not total[i]:
             out.append(0.0 if i in loop and not contacts[i] else math.nan)
@@ -1825,9 +1827,9 @@ def igraph_constraint(fx, e):
         if any(not total[q] and contacts[q] & contacts[i] for q in contacts[i]):
             out.append(math.nan)
             continue
-        share = {q: z[i][q] / total[i] for q in range(n) if z[i][q]}
-        out.append(float(sum((share.get(j, 0) + sum(x * z[q][j] / total[q] for q, x in share.items() if q != j)) ** 2
-                             for j in contacts[i])))
+        if any(z[i][q] and not total[q] and contacts[i] != {q} for q in contacts[i]):
+            raise ZeroDivisionError
+        out.append(float(sum((Fraction(z[i][j] + through[i][j]) / total[i]) ** 2 for j in contacts[i])))
     return out
 
 
@@ -1913,43 +1915,20 @@ def remstats_recency_ties(fx, e):
     return out
 
 
-def simple_capacity(fx, unit_capacity):
-    """The capacities of the simple graph the script hands the tool: the last of parallel edges, no loops."""
+@rule("neighbour_set_flow", "source")
+def neighbour_set_flow(fx, e):
+    """NetworkX's edge_disjoint_paths builds its network of unit capacities from the neighbour sets, so parallel
+    edges are one (connectivity/utils.py, BSD): the largest flow from node 0 to node n - 1 with capacity 1 per
+    joined pair, by augmenting paths. The definition enumerates cuts and stops at 12 nodes; this does not."""
+    if fx.n < 2:
+        return [common.NA]
     cap = [{} for _ in range(fx.n)]
-    for a, b, w in edges_of(fx):
+    for a, b, _w in edges_of(fx):
         if a != b:
-            cap[a][b] = Fraction(1) if unit_capacity else Fraction(w)
+            cap[a][b] = Fraction(1)
             if not fx.directed:
-                cap[b][a] = cap[a][b]
-    return cap
-
-
-@rule("simple_flow", "documentation")
-def simple_flow(fx, e):
-    """The largest flow from node 0 to node n - 1 of the simple graph that our script hands the tool (the last of
-    parallel edges; capacity 1 each for edge-disjoint paths), by augmenting paths in exact
-    arithmetic. The definition enumerates cuts and stops at 12 nodes; this does not."""
-    if fx.n < 2:
-        return [common.NA]
-    cap = simple_capacity(fx, base_params(e)["fn"] == "gb_disjoint_paths")
+                cap[b][a] = Fraction(1)
     return [float(resilience_definition_oracle.max_flow(cap, 0, fx.n - 1))]
-
-
-@rule("simple_least_cut", "documentation")
-def simple_least_cut(fx, e):
-    """The least cut of the simple graph that our script hands the tool (the last of parallel edges): the smallest
-    of the largest flows from node 0 to each other node; no value on a disconnected network."""
-    if fx.n < 2:
-        return [common.NA]
-    cap = simple_capacity(fx, False)
-    flows = [resilience_definition_oracle.max_flow(cap, 0, t) for t in range(1, fx.n)]
-    reached, queue = {0}, [0]
-    for v in queue:
-        for u in cap[v]:
-            if u not in reached:
-                reached.add(u)
-                queue.append(u)
-    return [float(min(flows))] if len(reached) == fx.n else [common.NA]
 
 
 @rule("networkx_hits", "source")

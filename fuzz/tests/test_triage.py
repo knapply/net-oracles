@@ -51,6 +51,84 @@ KEY = {"entry": "e", "tool": "x", "class": "harness", "group": "H0", "alone": ["
 NAN = float("nan")
 
 
+class Processes(unittest.TestCase):
+    """The graphs of a run are judged apart from each other, so in several processes as in one."""
+
+    def tree(self, root: Path) -> None:
+        for i, w in enumerate((2.0, 3.0, 9.0, 40.0, 1.0)):
+            g = f"g{i}"
+            (root / "graphs" / g).mkdir(parents=True)
+            (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                {"n": 2, "directed": False, "weighted": True, "tags": ["weighted", f"t{i % 2}"]}))
+            (root / "graphs" / g / "edges.csv").write_text("from,to,weight\n" + f"0,1,{w}\n" * (i + 1))
+            for o, v in (("x", w), ("y", 1.0)):
+                (root / "values" / o / g).mkdir(parents=True)
+                (root / "values" / o / g / "e.csv").write_text(f"value\n{v}\n")
+
+    def test_the_same_result_from_any_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            key, a, b = dict(KEY, within={"abs": 10.0}), {}, {}
+            one, three = (triage.triage(Path(tmp), MANIFEST, {("e", "x"): [key]}, jobs=j, spent=s)
+                          for j, s in ((1, a), (3, b)))
+        self.assertEqual([r["graph"] for r in one["rows"]], ["g0", "g1", "g2", "g3"])
+        self.assertEqual({r["status"] for r in one["rows"]}, {"known", "unknown"})
+        self.assertEqual(json.dumps(one), json.dumps(three))
+        self.assertEqual({k for k in a if k.startswith("graph ")}, {f"graph g{i}" for i in range(5)})
+        self.assertEqual(set(a), set(b))
+
+    def test_an_error_in_a_process_ends_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            (Path(tmp) / "values" / "x" / "g3" / "e.csv").write_text("value\nNaN\n")       # no cell of the format
+            for j in (1, 3):
+                self.assertRaises(ValueError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
+
+    def test_a_file_is_read_as_its_cells_are(self):
+        from runner import cells
+        text = "value\n1 1.5 1\n-0.0\n\nNA nan inf -inf NA\n 2  1e-3 \n1.5\n"
+        for t in (text, text[:-1], "value\n", "value", "", "value\n\n\n"):
+            mine = triage.parse_values(t)
+            self.assertEqual([repr(x) for x in mine], [repr(x) for x in cells.parse_text(t)], repr(t))
+        self.assertEqual([cells.kind(x) for x in triage.parse_values(text)[3]], ["NA", "nan", "inf", "-inf", "NA"])
+        for bad in ("value\n1\n1 1e999\n", "value\nNaN\n", "value\n1,2\n"):
+            self.assertRaises(cells.CellError, triage.parse_values, bad)
+
+    def test_the_values_of_a_graph(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            v = Path(tmp) / "values"
+            (v / "z" / "g0").mkdir(parents=True)
+            (v / "z" / "g0" / "e.csv").write_text("value\n2.0\n")
+            files = triage.Values(v, "g0")
+            for o in ("x", "y", "z", "none"):
+                self.assertEqual(files.of(o, "e"), triage.read_values(v / o / "g0" / "e.csv"), o)
+            self.assertIs(files.of("x", "e"), files.of("z", "e"))
+            self.assertIsNone(files.of("x", "f"))
+            files.next()
+            (v / "x" / "g0" / "e.csv").write_text("value\n5.0\n")
+            self.assertEqual(files.of("x", "e"), [5.0])
+
+
+class CauseOnce(unittest.TestCase):
+    def test_a_cause_is_judged_once_on_the_same_values(self):
+        """Several keys, and the other sides a key is asked about, name one cause; its answer is kept with the values it is
+        of, and other values are judged anew."""
+        calls, memo = [], {}
+        saved = triage.cmod.holds
+        triage.cmod.holds = lambda c, n, edges, directed, t, o, *tol: calls.append(c) or t == [2.0]
+        try:
+            key = {"entry": "e", "tool": "x", "cause": "no_ties", "within": {"abs": 10.0}}
+            for t, want in (([2.0], True), ([3.0], False)):
+                o = [1.0]
+                for _ in range(3):
+                    fits = triage.within_fn(("x", "y"), t, o, "values", n=2, graph=lambda: ([], False), memo=memo)
+                    self.assertIs(fits(key), want)
+        finally:
+            triage.cmod.holds = saved
+        self.assertEqual(len(calls), 2)
+
+
 class Lines(unittest.TestCase):
     def test_a_line_shows_the_rows_that_give_it_its_status(self):
         """Two graphs a key explains and one it does not: the line says 1 and names that graph, its tags and its
@@ -496,11 +574,12 @@ class NamedWithinRounding(unittest.TestCase):
                             {e + "_as_graphblas": {"definition": read}}, tags=meta["tags"])
             self.assertEqual(set(got.values()), want)
 
-    def test_the_last_of_parallel_edges(self):
+    def test_parallel_edges_once(self):
         text = "from,to,weight\n1,0,2.0\n0,1,3.0\n2,2,1.0\n"
-        self.assertEqual(triage.last_edges(text, False), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
-        self.assertEqual(triage.last_edges(text, True), text)
-        self.assertEqual(triage.last_edges("from,to\n1,0\n1,0\n", True), "from,to\n1,0\n")
+        self.assertEqual(triage.edges_once(text, False, -1), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, False, 0), "from,to,weight\n1,0,2.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, True, -1), text)
+        self.assertEqual(triage.edges_once("from,to\n1,0\n1,0\n", True, 0), "from,to\n1,0\n")
 
 
 class Cause(unittest.TestCase):
@@ -1007,6 +1086,8 @@ class CausesOfSeed20261230929(unittest.TestCase):
         path = [(i, i + 1, 5.0) for i in range(117)]
         self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
         self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
+        self.assertAlmostEqual(causes.derived("potential_digits_pairs", 118, path, False)
+                               / causes.derived("potential_digits", 118, path, False), 118 * 117 / 2, places=6)
 
     def test_a_key_whose_reading_is_missing_is_named(self):
         known = {("e", "x"): [{"same_as": "definition/e_as_x"}], ("e", "y"): [{}]}
