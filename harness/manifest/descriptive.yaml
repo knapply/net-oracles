@@ -556,11 +556,11 @@ distances:
     pyigraph:
       call: "python-igraph: flat(gu.distances(mode=\"out\"))"
     networkit:
-      call: "nk.distance.APSP(G).getDistances()"
+      call: "nk.distance.APSP(G).getDistances(); the largest double (unreachable) written inf"
     rustworkx:
       call: "rx.digraph_distance_matrix(G, null_value = inf) (graph_distance_matrix when undirected)"
     sknetwork:
-      call: "sknetwork.path.get_distances(A simple, source = s) for each s"
+      call: "sknetwork.path.get_distances(A simple, source = s) for each s; -1 (unreachable) written inf"
     graphblas:
       call: "nx.single_source_shortest_path_length(G simple, s, backend = 'graphblas') for each s"
     bctpy:
@@ -568,7 +568,7 @@ distances:
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g).getPathWeight(i, j) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
-      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights) (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: distance_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
@@ -607,11 +607,11 @@ distances_all:
     pyigraph:
       call: "python-igraph: flat(gu.distances(mode=\"all\"))"
     networkit:
-      call: "nk.distance.APSP(undirected G).getDistances()"
+      call: "nk.distance.APSP(undirected G).getDistances(); the largest double (unreachable) written inf"
     rustworkx:
       call: "rx.graph_distance_matrix(undirected G, null_value = inf)"
     sknetwork:
-      call: "sknetwork.path.get_distances(A simple symmetrized, source = s) for each s"
+      call: "sknetwork.path.get_distances(A simple symmetrized, source = s) for each s; -1 (unreachable) written inf"
     graphtool:
       call: "gt.shortest_distance(g read undirected) (graphtool_core_oracle.py)"
 
@@ -661,7 +661,7 @@ distances_weighted:
         undirected graph') and copenhagen has a directed negative cycle ('Negative cycle in graph
         while calculating distances with Bellman-Ford algorithm').
     networkit:
-      call: "nk.distance.APSP(G_weighted).getDistances()"
+      call: "nk.distance.APSP(G_weighted).getDistances(); the largest double (unreachable) written inf"
       undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -708,7 +708,7 @@ distances_weighted:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     boost:
-      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
@@ -980,7 +980,7 @@ diameter:
       undefined_when: [null_graph]
       undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
-      call: Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library radius_and_diameter().second; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
       expect: [{values: [inf]}]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
@@ -1167,7 +1167,7 @@ eccentricity:
         every other node; the entry is in mode 'all' (direction ignored) and takes the longest finite
         distance.
     boost:
-      call: Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library all_eccentricities; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
       expect: [{same_as: definition/eccentricity_as_boost}]
       differs_when: [directed, disconnected]
       reason: >-
@@ -1213,7 +1213,7 @@ eccentricity_out:
         JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
         every other node along the arcs; the definition takes the longest finite distance.
     boost:
-      call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths
+      call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths; the largest double, Boost's infinity, written inf
         (oracles/system/boost/oracle.cpp)
       expect: [{values: [inf]}]
       differs_when: [not_strongly_connected]
@@ -1298,7 +1298,7 @@ radius:
       undefined_when: [null_graph]
       undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
-      call: Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)
+      call: Boost Graph Library radius_and_diameter().first; the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)
       expect: [{same_as: definition/radius_as_boost}]
       differs_when: [directed, disconnected]
       reason: >-

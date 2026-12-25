@@ -171,6 +171,14 @@ tree_minimal_branching:
         three arcs and weight 9; on s065_mutual of fuzz seed 20261216101 a 10-arc branching of
         weight 11 where an 11-arc one weighs 15 (fuzz.md C32). No tag marks such an input and no
         fixture meets it: the two agree on every committed reference.
+      expect: [{same_as: definition/tree_minimal_branching_as_networkx}]
+      witness: [tree_minimal_branching--networkx--edac07fd]
+      differs_when: [fractional_weights]
+      reason: >-
+        NetworkX takes the shift off again by a subtraction in double precision, so weights far below the
+        largest come back without their last digits, in the result and in the caller's graph (F270, a
+        defect): on 7 nodes with weights from 1.6e-5 to 8.4e5 the branching of weight 0.0076926781 weighs
+        0.0076926784.
   note: >-
     Edmonds (1967) defines the optimum branching as the one of greatest total weight; a
     lightest branching in that sense is tree_min_branching (the empty one when no weight is

@@ -75,6 +75,27 @@ class Planted(unittest.TestCase):
             text = HALVES.split("def compute")[0] + "def compute(g, fx):\n" + body
             self.assertEqual(bool(ta.python_lines(text)), hit, body)
 
+    def test_a_value_put_in_the_place_of_an_answer_is_found(self):
+        """NetworkX's infinite assortativity was written as nan, and NetworKit's negative scores in absolute value."""
+        for body, hit in (("    r = nk.B(g)\n    return [r if math.isfinite(r) else float('nan')]\n", True),
+                          ("    return np.nan_to_num(scores(nk.B(g)))\n", True), ("    return [abs(x) for x in scores(nk.B(g))]\n", True),
+                          ("    return np.clip(scores(nk.B(g)), 0, 1)\n", True), ("    return [max(x, 0) for x in scores(nk.B(g))]\n", True),
+                          ("    return [round(x, 6) for x in scores(nk.B(g))]\n", True),
+                          ("    return [math.inf if x > 1e300 else x for x in scores(nk.B(g))]\n", True),
+                          ("    c = np.array(scores(nk.B(g)))\n    c[np.isnan(c)] = 0\n    return c\n", True),
+                          ("    return mark(nk.B(g))\n\n\ndef mark(x):\n    if math.isinf(x):\n        return 0.0\n    return x\n", True),
+                          ("    return max(scores(nk.B(g)))\n", False), ("    n = abs(fx.n)\n    return scores(nk.B(g, n))\n", False),
+                          ("    r = scores(nk.B(g))\n    return None if r is None else r\n", False)):
+            text = HALVES.split("def compute")[0] + "def compute(g, fx):\n" + body
+            self.assertEqual(bool(ta.python_lines(text)), hit, body)
+        for line, mark, hit in (("x[is.infinite(x)] <- 0", "#", True), ("s <- pmax(s, 0)", "#", True), ("v <- round(v, 8)", "#", True),
+                                ("v <- abs(v)", "#", True), ("s <- max(s, 0)", "#", True), ('out[is.na(x)] <- "nan"', "#", False),
+                                ("best <- max(v)", "#", False), ("r = std::isinf(r) ? 0.0 : r;", "//", True),
+                                ("return Math.max(x, 0);", "//", True), ("return Double.isNaN(x) ? 0 : x;", "//", True),
+                                ('return Double.isNaN(x) ? "nan" : Double.toString(x);', "//", False),
+                                ("x(isnan(x)) = 0;", "%", True), ("if isnan(x), s = 'nan';", "%", False)):
+            self.assertEqual(bool(ta.text_lines(line, mark)), hit, line)
+
     def test_other_languages_are_read_by_their_text(self):
         for line, hit in (("betweenness = agg(rel(g), \"sum\") / 2,", True), ("n * agg(g)", True), ("v <- -v", True),
                           ("reach = igraph::ego_size(g) - 1", True), ("s$x[k] - y", True),

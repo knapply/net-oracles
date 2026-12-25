@@ -628,7 +628,10 @@ flow_betweenness_capacity:
     definition:
       call: "as flow_betweenness with edge weights as capacities"
       undefined_on: *flow_large
-      undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes. A capacity below 0 leaves
+        no flow to allow (a flow f on an arc of capacity c has 0 <= f <= c): the maximum flow is not defined.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow') with the weights in the matrix"
       undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_senate_month]
@@ -636,9 +639,14 @@ flow_betweenness_capacity:
         activsg200 (200 nodes), bea_use71 (71 nodes, 3,881 arcs) and senate_month (130
         nodes): sna's flowbet with capacities computes a maximum flow for every pair and
         node and did not finish within 150 s in a measured run on these networks, so it is
-        not computed here.
+        not computed here. A capacity below 0 is no capacity, as for the definition.
+      undefined_when: [negative_weights]
       differs_when: [multi_edges]
       reason: sna keeps one value per pair of nodes.
 
     pyigraph:
       call: "as flow_betweenness with the edge weights as capacities (pyigraph_oracle.py)"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a capacity below 0 is no capacity, and no maximum flow is defined
+        (bea_use71 and senate_month have some).

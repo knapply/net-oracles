@@ -2,9 +2,7 @@
 # (scripts/key_teeth.py), `none` where no graph at hand shows the defect or no plant could be judged there. The list may only
 # shrink (loose_keys of pins.toml): let the key's cause compute what the tool gives and remove the line.
 entry	tool	group	plants	reason
-assort_degree	networkx	O1	tool:defect_neg,tool:zero	NetworkX's value is a rounding error divided by one: 0, 1e-8, inf and -inf were all seen, so a 0 or the other infinity is the defect again; any other number is refused
 assort_degree_weighted	networkx	O11	tool:defect_neg,tool:zero	NetworkX's value is a rounding error divided by one: 0, 1e-8, inf and -inf were all seen, so a 0 or the other infinity is the defect again; any other number is refused
-assortativity_degree_networkx	networkx	O1	tool:defect_neg,tool:zero	NetworkX's value is a rounding error divided by one: 0, 1e-8, inf and -inf were all seen, so a 0 or the other infinity is the defect again; any other number is refused
 assortativity_degree_weighted	networkx	O11	tool:defect_neg,tool:zero	NetworkX's value is a rounding error divided by one: 0, 1e-8, inf and -inf were all seen, so a 0 or the other infinity is the defect again; any other number is refused
 betweenness_weighted_strength	*	C22	other:agreeing_moved,other:defect_moved,other:zero,tool:agreeing_moved,tool:defect_moved,tool:zero	on networks where several nodes wait at infinite distance together igraph's sums depend on the order its queue gives them out in, which is not computed; the values of the other side, and the tool's wherever four orders agree, are
 cx_cbc	centiserve	O9	other:defect_moved,other:far,other:ones,other:reversed,other:zero,tool:big,tool:defect_moved,tool:defect_neg,tool:defect_reversed,tool:far,tool:nan,tool:neg,tool:ones,tool:out,tool:reversed,tool:zero	the tool divides one rounding error by another, so its value can be anything where the derived bound is infinite; only the bound's size is judged
@@ -17,7 +15,6 @@ cx_second_order_weighted	networkx	C22	tool:defect_reversed	the values are 1 over
 edge_betweenness_weighted_strength	igraph	O17	tool:big,tool:defect_moved,tool:defect_reversed,tool:ones,tool:reversed,tool:zero	on networks where several nodes wait at infinite distance together igraph's sums depend on the order its queue gives them out in, which is not computed; the values of the other side, and the tool's wherever four orders agree, are
 eig_adjacency_largest_lanczos	networkit	O10	none	NetworKit's solver skips an eigenvalue in some runs only, and not in the one the graphs were taken from
 eigenvector	pyigraph	O26	tool:defect_moved,tool:defect_reversed	the vector ARPACK stops at depends on its random start: it is held to 0 to 1 with a largest value of 1, and the other side to the Perron vector
-flow_betweenness_capacity	*	C21	other:agreeing_moved,other:big,other:defect_moved,other:neg,other:ones,other:reversed,other:zero,tool:agreeing_moved,tool:big,tool:defect_moved,tool:defect_neg,tool:defect_reversed,tool:neg,tool:ones,tool:reversed,tool:zero	a negative capacity is outside the domain of a maximum flow: no side is right, and no arithmetic says what each tool gives
 ged_labels	networkx	C12	tool:defect_moved	which edges a loop may be matched with depends on the order of NetworkX's search: a whole number between the least cost with every loop free and the right value is accepted
 hits_authorities	igraph	O27	other:zero	igraph gives no number and python-igraph 0, 0: the pair of the two tools is explained too, so the other one's defect passes for the definition's value
 hits_authorities	pyigraph	O27	other:nan	igraph gives no number and python-igraph 0, 0: the pair of the two tools is explained too, so the other one's defect passes for the definition's value
@@ -26,8 +23,6 @@ hits_hubs_networkx	sknetwork	O31	tool:defect_reversed,tool:reversed	the rounding
 leiden_seeds	*	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
 leiden_seeds_weighted	*	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
 lr_qap	sna	C16	none	only sna answers on an edgeless network, so there is no pair
-nxo_directed_clustering_weighted	*	C21	none	the cube root of a negative weight is outside the domain: the definition is undefined there, and no graph of the packs has two other sides with values
-nxo_prominent_group_members	networkx	H15	none	the case graph is newer than the fuzz run the graphs were taken from: build --defects --add with the next one
 nxo_prominent_value_options	networkx	H15	none	NetworkX and the definition agree on the case graph in the run the graphs were taken from
 vf2pp_iso	networkx	O25	none	no graph of the packs shows the undercount without labels
 vf2pp_iso_labels	networkx	O25	tool:zero	VF2++ finds some of the isomorphisms or none, so 0 is the defect's own value; the other side is held to the count of all of them

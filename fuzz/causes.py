@@ -212,28 +212,33 @@ def modularity_over_zero(c) -> bool:
 
 @cause
 def hits_stopped_between(c) -> bool:
-    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8) stops within sigma_1^2 1e-8 of an
-    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it
-    returns may be any mixture of the two; and both of the tool's vectors do satisfy the rule (the residuals of
-    fuzz/compare.py _hits_bound), the other side's to the rounding of an exact solver."""
+    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8 in the 1-norm) stops within sigma_1^2 1e-8 of an
+    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it returns is
+    still a mixture of the two. The tool's vectors are where that iteration, run here from the uniform vector, stops; the
+    other side's are eigenvectors of sigma_1^2."""
     import numpy as np
     from runner import hits_spectrum
     if len(c.t) != 2 * c.n or len(c.o) != 2 * c.n or c.n < 2:
         return False
     a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", [w for *_e, w in c.edges])
     s = np.linalg.svd(a, compute_uv=False)
-    x, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
-    if not (np.isfinite(x).all() and np.isfinite(o).all()) or min(x.min(), o.min()) < 0:
-        return False
-    exact = 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
-    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + exact
+    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
     if not s[0] ** 2 - s[1] ** 2 <= 2 * r:
         return False
-    for m, y, far in ((a @ a.T, x[:c.n], r), (a.T @ a, x[c.n:], r), (a @ a.T, o[:c.n], exact), (a.T @ a, o[c.n:], exact)):
-        z = m @ y
-        if abs(y.max() - 1) > 1e-12 or np.linalg.norm(z - (y @ z) / (y @ y) * y) > far * np.linalg.norm(y):
+    o = np.array(c.flat(c.o))
+    for m, y in ((a @ a.T, o[:c.n]), (a.T @ a, o[c.n:])):
+        if not np.isfinite(y).all() or abs(y.max() - 1) > 1e-12 or np.abs(m @ y - s[0] ** 2 * y).max() > 1e-14 * c.n * s[0] ** 2:
             return False
-    return True
+    h = np.full(c.n, 1 / c.n)
+    for _step in range(100):
+        last, x = h, h @ a
+        h = a @ x
+        if not h.max() > 0:
+            return False
+        h = h / h.max()
+        if np.abs(h - last).sum() < 1e-8:
+            return bool(np.abs(np.concatenate([h, x / x.max()]) - np.array(c.flat(c.t))).max() <= 1e-10)
+    return False
 
 
 # ------------------------------------------------------------ ties of weight 0
@@ -266,8 +271,13 @@ def few_scores_above_zero(c) -> bool:
 
 @cause
 def zero_loop_rows(c) -> bool:
-    """Per edge: only the loops of weight 0 differ."""
-    return c.rows({i for i, (u, v, w) in enumerate(c.edges) if u == v and w == 0})
+    """Per edge: only the loops of weight 0 differ, where the tool has the count of its search, which follows such a loop
+    from its node to itself (_path_betweenness), and the other side 0."""
+    loops = {i for i, (u, v, w) in enumerate(c.edges) if u == v and w == 0}
+    if not c.rows(loops):
+        return False
+    want = _path_betweenness(c, True, True)
+    return all(_is(c, [want[i]], [c.t[i]]) and c.o[i] == (0.0,) for i in loops if i < len(c.t))
 
 
 @cause
@@ -327,8 +337,6 @@ def zero_tie_reach_rows(c) -> bool:
     far = {v for v in range(c.n) if a[v] != b[v]}
     if not c.rows(far) or any(c.t[i] != (0.0,) for i in far):
         return False
-    if any(w < 0 for *_e, w in c.ties):
-        return True
     d = _shortest(Case(c.n, [(u, v, 1 / w) for u, v, w in c.ties if w], c.directed, [], []))
     near = [[x for j, x in enumerate(d[i]) if j != i and x < math.inf] for i in sorted(far)]
     return _is(c, [len(x) / math.fsum(x) if x else math.nan for x in near], [c.o[i] for i in sorted(far)])
@@ -769,19 +777,8 @@ def _rounding_of_nothing(c) -> bool:
     return len(a) == len(b) and all(y != y and (x != x or math.isinf(x) or abs(x) <= 1e-6) for x, y in zip(a, b))
 
 
-@cause
-def degree_variance_zero(c) -> bool:
-    """Every edge starts, or every edge ends, at the same degree: the coefficient is 0/0."""
-    out, into = [0] * c.n, [0] * c.n
-    for u, v, _w in c.edges:
-        out[u] += 1
-        into[v] += 1
-    d = (lambda v, end: (out, into)[end][v]) if c.directed else (lambda v, _end: out[v] + into[v])
-    return _constant_ends(c, d) and _rounding_of_nothing(c)
-
-
-def _even_pairs(c, both) -> list:
-    """(degree at the start, degree at the end) of the arcs that leave an even node; `both`: and end at one."""
+def _even_pairs(c) -> list:
+    """(degree at the start, degree at the end) of the arcs that leave an even node."""
     out, into = [0] * c.n, [0] * c.n
     for u, v, _w in c.edges:
         out[u] += 1
@@ -791,7 +788,7 @@ def _even_pairs(c, both) -> list:
     ends = [(u, v) for u, v, _w in c.edges]
     if not c.directed:
         ends += [(v, u) for u, v in ends if u != v]
-    return [(out[u], into[v]) for u, v in ends if u % 2 == 0 and not (both and v % 2)]
+    return [(out[u], into[v]) for u, v in ends if u % 2 == 0]
 
 
 def _correlation(pairs) -> float:
@@ -799,25 +796,6 @@ def _correlation(pairs) -> float:
     m, sx, sy = len(pairs), sum(x for x, _ in pairs), sum(y for _, y in pairs)
     vx, vy = m * sum(x * x for x, _ in pairs) - sx * sx, m * sum(y * y for _, y in pairs) - sy * sy
     return (m * sum(x * y for x, y in pairs) - sx * sy) / math.sqrt(vx) / math.sqrt(vy) if vx and vy else math.nan
-
-
-@cause
-def even_ends_variance_zero(c) -> bool:
-    """The arcs between even nodes all start, or all end, at the same degree: their coefficient is 0/0."""
-    pairs = _even_pairs(c, True)
-    return bool(pairs) and math.isnan(_correlation(pairs)) and _rounding_of_nothing(c)
-
-
-@cause
-def even_ends_variance_zero_kept(c) -> bool:
-    """As even_ends_variance_zero, against the entry that counts every arc that leaves an even node: NetworkX keeps
-    those between even nodes alone (F133) and leaves the rounding of their 0/0, and the other side's value is the
-    coefficient of the arcs it counts."""
-    pairs = _even_pairs(c, True)
-    if not pairs or not math.isnan(_correlation(pairs)) or len(c.t) != 1 or len(c.o) != 1:
-        return False
-    x, y, r = c.t[0][0], c.o[0][0], _correlation(_even_pairs(c, False))
-    return (math.isinf(x) or abs(x) <= 1e-6) and (y != y if r != r else abs(y - r) <= 1e-9)
 
 
 @cause
@@ -831,42 +809,126 @@ def strength_variance_zero(c) -> bool:
     return _constant_ends(c, d) and _rounding_of_nothing(c)
 
 
-@cause
-def value_variance_zero(c) -> bool:
-    """Every edge starts, or every edge ends, at the same node value (7 v) % 5: the coefficient is 0/0."""
-    return _constant_ends(c, lambda v, _end: (7 * v) % 5) and _rounding_of_nothing(c)
-
-
-@cause
-def value_residue_over_variance_zero(c) -> bool:
-    """As value_variance_zero, with the infinity that NetworkX's formula leaves: over the joint shares e of the values
-    0 to 4, the residue of the covariance divided by the root of the two variances. Where the formula leaves a
-    number, the tool's is one near 0; where it leaves nan, there is no such difference."""
+def _networkx_mixing(arcs, x) -> float:
+    """NetworkX's coefficient (_numeric_ac), in its own floating-point order: the pairs of end values as a matrix of
+    shares e over the values x, sum of x y (e - a b) over the root of the two variances."""
     import numpy as np
-
-    if not value_variance_zero(c) or len(c.t) != 1 or not c.edges:
-        return False
-    arcs = [((7 * u) % 5, (7 * v) % 5) for u, v, _w in c.edges]
-    if not c.directed:
-        arcs += [(y, x) for (x, y), (u, v, _w) in zip(arcs, c.edges) if u != v]
-    x = np.array(sorted({(7 * v) % 5 for v in range(c.n)}))
-    e = np.zeros((len(x), len(x)))
+    at = {y: i for i, y in enumerate(x)}
+    x, e = np.array(x), np.zeros((len(x), len(x)))
     for s, t in arcs:
-        e[np.searchsorted(x, s), np.searchsorted(x, t)] += 1
+        e[at[s], at[t]] += 1
     for _once_more in range(2):                 # the shares of a rounded sum are divided by theirs again
         e = e / e.sum()
     ends = [e.sum(axis=0), e.sum(axis=1)]
     var = [(p * x**2).sum() - (p * x).sum() ** 2 for p in ends]
     with np.errstate(divide="ignore", invalid="ignore"):
-        want = (np.outer(x, x) * (e - np.outer(*ends))).sum() / np.sqrt(var[0] * var[1])
-    got = c.flat(c.t)[0]
-    return bool(got == want if np.isinf(want) else np.isfinite(want) and math.isfinite(got))
+        return float((np.outer(x, x) * (e - np.outer(*ends))).sum() / np.sqrt(var[0] * var[1]))
+
+
+def _value_arcs(c, value, step=1):
+    """The pairs of node values along the arcs, and the values in the order of their set, which is NetworkX's. With `step`
+    2 the arcs that leave an even node, and the values of the even nodes: NetworkX drops an arc to any other, as it
+    documents."""
+    arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges if u != v])
+    held = {value(v) for v in range(0, c.n, step)}
+    return [(value(u), value(v)) for u, v in arcs if u % step == 0 and value(v) in held], list(held)
+
+
+def _degree_arcs(c, start="out", end="in", step=1):
+    """As _value_arcs for the degrees: of a digraph, the `start` degree of an arc's tail and the `end` degree of its head.
+    With `step` 2 the arcs between even nodes."""
+    d = {"out": [0] * c.n, "in": [0] * c.n}
+    for u, v, _w in c.edges:
+        d["out"][u] += 1
+        d["in"][v] += 1
+    if not c.directed:
+        deg = [a + b for a, b in zip(d["out"], d["in"])]
+        d = {"out": deg, "in": deg}
+    arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges if u != v])
+    held = [{x for x in d[k][::step]} if k in (start, end) else set() for k in ("in", "out")]
+    return [(d[start][u], d[end][v]) for u, v in arcs if u % step == v % step == 0], \
+        list(set.union(*held) if c.directed else held[0])
+
+
+def _residue_over_nothing(c, arcs, values) -> bool:
+    """Whether every arc starts, or every arc ends, at one value, so that the assortativity coefficient is 0/0, and the
+    tool's number is what NetworkX's formula leaves of it (_networkx_mixing). Where that is an infinity the tool has this
+    infinity; where it is a number, the tool's is one near 0; where it is nan, there is no such difference."""
+    if not arcs or not any(len(set(x)) == 1 for x in zip(*arcs)) or not _rounding_of_nothing(c) or len(c.t) != 1:
+        return False
+    want, got = _networkx_mixing(arcs, values), c.t[0][0]
+    return got == want if math.isinf(want) else math.isfinite(want) and math.isfinite(got)
+
+
+def _cancellation(c, arcs, values) -> bool:
+    """The other side is the coefficient from integer sums (_correlation), the tool's what NetworkX's sums of shares in
+    double precision leave of it: that formula reproduces the difference to a hundredth."""
+    if len(c.t) != 1 or len(c.o) != 1 or not arcs:
+        return False
+    t, o, right = c.t[0][0], c.o[0][0], _correlation(arcs)
+    return math.isfinite(right) and abs(o - right) <= 1e-14 and abs(t - _networkx_mixing(arcs, values)) <= 0.01 * abs(t - o)
+
+
+@cause
+def num5_residue_over_variance_zero(c) -> bool:
+    """NetworkX's quotient of two roundings of 0, for the values (7 v) % 5."""
+    return _residue_over_nothing(c, *_value_arcs(c, lambda v: (7 * v) % 5))
+
+
+@cause
+def num7_residue_over_variance_zero(c) -> bool:
+    """NetworkX's quotient of two roundings of 0, for the values (7 v) % 11."""
+    return _residue_over_nothing(c, *_value_arcs(c, lambda v: (7 * v) % 11))
+
+
+@cause
+def degree_variance_zero(c) -> bool:
+    """NetworkX's quotient of two roundings of 0, for the degrees."""
+    return _residue_over_nothing(c, *_degree_arcs(c))
+
+
+@cause
+def degree_cancellation(c) -> bool:
+    """NetworkX's cancellation (_cancellation), for the degrees."""
+    return _cancellation(c, *_degree_arcs(c))
+
+
+@cause
+def degree_cancellation_in_in(c) -> bool:
+    """As degree_cancellation, in-degree against in-degree."""
+    return _cancellation(c, *_degree_arcs(c, "in", "in"))
+
+
+@cause
+def degree_cancellation_out_out(c) -> bool:
+    """As degree_cancellation, out-degree against out-degree."""
+    return _cancellation(c, *_degree_arcs(c, "out", "out"))
+
+
+@cause
+def even_ends_variance_zero(c) -> bool:
+    """NetworkX's quotient of two roundings of 0, for the degrees at the ends of the arcs between even nodes."""
+    return _residue_over_nothing(c, *_degree_arcs(c, step=2))
+
+
+@cause
+def even_ends_variance_zero_kept(c) -> bool:
+    """As even_ends_variance_zero, against the entry that counts every arc that leaves an even node: NetworkX keeps
+    those between even nodes alone (F133) and leaves the rounding of their 0/0, and the other side's value is the
+    coefficient of the arcs it counts."""
+    if len(c.t) != 1 or len(c.o) != 1:
+        return False
+    o, r = c.o[0][0], _correlation(_even_pairs(c))
+    return (o != o if r != r else abs(o - r) <= 1e-9) and \
+        _residue_over_nothing(Case(c.n, c.edges, c.directed, c.t, [(math.nan,)]), *_degree_arcs(c, step=2))
 
 
 @cause
 def subset_variance_zero(c) -> bool:
-    """As value_variance_zero, over the arcs that leave an even node (the node set of the entry)."""
-    return _constant_ends(c, lambda v, _end: (7 * v) % 5, lambda u: u % 2 == 0) and _rounding_of_nothing(c)
+    """NetworkX's quotient of two roundings of 0, for the values (7 v) % 5 along the arcs that leave an even node and that it
+    keeps, where no other side has a value either."""
+    return _constant_ends(c, lambda v, _end: (7 * v) % 5, lambda u: u % 2 == 0) \
+        and _residue_over_nothing(c, *_value_arcs(c, lambda v: (7 * v) % 5, 2))
 
 
 # ------------------------------------------------------------ eigenvalues
@@ -904,6 +966,16 @@ def _leading_modulus_tied(a, tol=1e-9) -> bool:
     import numpy as np
     m = np.sort(np.abs(_spectrum(a)))[::-1] if len(a) else []
     return len(m) > 1 and m[0] - m[1] <= tol * m[0]
+
+
+@cause
+def equal_scores(c) -> bool:
+    """A strongly connected network whose nodes all have as many arcs in: the leading eigenvector is constant and its
+    centralization 0. Both sides are within the rounding of n differences of 0."""
+    a = _matrix(c, False)
+    if len(c.t) != 1 or len(c.o) != 1 or c.n < 2 or any(len(r) < c.n for r in c.reach(c.edges)):
+        return False
+    return len(set(a.sum(axis=0))) == 1 and all(abs(x) <= 1e-12 * c.n for x in c.t[0] + c.o[0])
 
 
 @cause
@@ -1045,6 +1117,30 @@ def tool_of_leading_modulus(c) -> bool:
 def tool_of_leading_modulus_weighted(c) -> bool:
     """As tool_of_leading_modulus, of the weight matrix."""
     return _of_leading_modulus(_matrix(c, True), c.t)
+
+
+@cause
+def zero_eigenvalue_inverted(c) -> bool:
+    """Resistance distances: the other side's are d_ii + d_jj - 2 d_ij of the inverse of L + J / n (every edge of conductance 1).
+    The tool's inverse of L holds 1 / (n z) in every entry too, z the rounding of the eigenvalue 0. That cancels but for the
+    last digit of such a number: all its values are multiples of one power of 2, no larger than the last digit of
+    1 / (n z) for the least z that is not cut off (1e-15 of the largest eigenvalue), and lie within six of it."""
+    import numpy as np
+    if len(c.t) != c.n or len(c.o) != c.n or c.n < 2 or any(len(r) != c.n for r in c.t + c.o):
+        return False
+    lap = np.zeros((c.n, c.n))
+    for u, v, _w in c.ties:
+        for i, j in ((u, v), (v, u)):
+            lap[i, i] += 1
+            lap[i, j] -= 1
+    if len(c.reach(c.ties, False)[0]) < c.n:
+        return False
+    inv, top = np.linalg.inv(lap + 1 / c.n), np.linalg.eigvalsh(lap)[-1]
+    right, t = np.add.outer(inv.diagonal(), inv.diagonal()) - inv - inv.T, np.array(c.t)
+    unit = math.ulp(1 / (c.n * 1e-15 * top))
+    while unit > 1e-9 and np.isfinite(t).all() and (t / unit != np.round(t / unit)).any():
+        unit /= 2
+    return bool(unit > 1e-9 and np.abs(np.array(c.o) - right).max() <= 1e-9 and np.abs(t - right).max() <= 6 * unit)
 
 
 @cause
@@ -1476,7 +1572,7 @@ def _branchings(c, sign, transform):
         best[v] = min(best.get(v, math.inf), sign * w)
     r = c.reach(c.ties)
     sources = {frozenset(x for x in range(c.n) if x in r[v] and v in r[x]) for v in range(c.n)
-               if all(v in r[x] or x not in {a for a, b, _w in c.ties if b in r[v] and v in r[b]} for x in range(c.n))}
+               if all(a in r[v] for a, b, _w in c.ties if b in r[v] and v in r[b])}
     low = [0.0]
     for w in sorted(best.values()):
         low.append(low[-1] + w)
@@ -1484,16 +1580,52 @@ def _branchings(c, sign, transform):
     return c.n - len(sources), low, transform(min(ws), max(ws))
 
 
+def _heaviest_branching(arcs) -> float:
+    """The largest total weight of a branching (Edmonds 1967): the heaviest arc into each node, if above 0; a cycle of
+    them is made one node, an arc into it at v weighing its own weight less that of v's arc plus the least on the cycle."""
+    into: dict = {}
+    for u, v, w in arcs:
+        if u != v and w > 0 and (v not in into or w > into[v][1]):
+            into[v] = (u, w)
+    for start in into:
+        seen, v = [], start
+        while v in into and v not in seen:
+            seen.append(v)
+            v = into[v][0]
+        if v in seen:
+            ring = set(seen[seen.index(v):])
+            least = min(into[x][1] for x in ring)
+            at = lambda x: ("ring", v, len(arcs)) if x in ring else x  # noqa: E731, B023
+            rest = [(at(a), at(b), w - into[b][1] + least if b in ring else w) for a, b, w in arcs if at(a) != at(b)]
+            return sum(into[x][1] for x in ring) - least + _heaviest_branching(rest)
+    return sum(w for _u, w in into.values())
+
+
 @cause
 def fewer_arcs_weigh_less(c) -> bool:
     """The tool's branching has fewer arcs than the largest one and scores at least as much under the weights
-    2 max - min + 1 - w it maximizes: with K arcs of weight o the largest, k < K arcs of weight t need
-    k s - t >= K s - o, s = 2 max - min + 1, and t is at least the sum of the k lightest arcs into k nodes."""
+    s - w it maximizes, s = 2 max - min + 1: with K arcs of weight o the largest, k < K arcs of weight t need
+    k s - t >= K s - o. The largest score of a branching, k s - t, is worked out (_heaviest_branching)."""
     if not c.ties or not all(map(math.isfinite, c.t[0] + c.o[0])):
         return False
-    top, low, s = _branchings(c, 1, lambda a, b: 2 * b - a + 1)
+    top, _low, s = _branchings(c, 1, lambda a, b: 2 * b - a + 1)
     t, o = c.t[0][0], c.o[0][0]
-    return any(k < len(low) and low[k] - 1e-9 <= t <= o - (top - k) * s + 1e-9 for k in range(top))
+    best = _heaviest_branching([(u, v, s - w) for u, v, w in c.ties])
+    near = 1e-12 * max(1.0, abs(best), c.n * abs(s))
+    return any(abs(k * s - best - t) <= near and t <= o - (top - k) * s + near for k in range(top))
+
+
+@cause
+def other_is_lightest_of_most(c) -> bool:
+    """The other side's weight is that of the lightest of the branchings with the most arcs: the heaviest under
+    b - w, b so large that an arc more outweighs any weights (exact rationals)."""
+    if not c.ties or len(c.o) != 1:
+        return False
+    ws = [Fraction(w) for *_e, w in c.ties]
+    big = max(ws) + (c.n - 1) * (max(ws) - min(ws)) + 1
+    top, *_ = _branchings(c, 1, lambda a, b: 0)
+    want = top * big - _heaviest_branching([(u, v, big - Fraction(w)) for u, v, w in c.ties])
+    return abs(c.o[0][0] - float(want)) <= 1e-12 * max(1.0, abs(float(want)))
 
 
 @cause
@@ -1919,7 +2051,7 @@ def _path_betweenness(c, own_predecessor, edges=False):
                 out[v] += gain[v]
     if edges:
         out = [on[(u, v) if c.directed else (min(u, v), max(u, v))] for u, v, _w in c.edges]
-    return out if c.directed else [x / 2 for x in out]
+    return out if c.directed or c.n < 2 else [x / 2 for x in out]      # one node: NetworkX does not halve
 
 
 @cause
@@ -3066,3 +3198,132 @@ def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
 def derived(name: str, n: int, edges, directed: bool) -> float:
     """The bound DERIVED[name] gives on the graph, computed once a graph."""
     return _derived(name, n, directed, tuple(edges))
+
+
+# ------------------------------------------------------------ the prominent group
+
+@per_graph
+def _geodesics(c, weighted):
+    """(distances, numbers of shortest paths) between all nodes, a pair tied once (by its lightest tie)."""
+    import numpy as np
+    d, paths = np.full((c.n, c.n), math.inf), np.zeros((c.n, c.n))
+    ties: dict = {}
+    for u, v, w in c.ties:
+        for a, b in ((u, v),) if c.directed else ((u, v), (v, u)):
+            ties[a, b] = min(ties.get((a, b), math.inf), Fraction(w) if weighted else 1)
+    adj: list[list] = [[] for _ in range(c.n)]
+    for (a, b), w in ties.items():
+        adj[a].append((b, w))
+    exact = []
+    for s in range(c.n):
+        far, count, heap, done = {s: 0}, {s: 1}, [(0, s)], set()
+        while heap:
+            x, v = heapq.heappop(heap)
+            if v in done:
+                continue
+            done.add(v)
+            for y, w in adj[v]:
+                if y not in far or x + w < far[y]:
+                    far[y], count[y] = x + w, count[v]
+                    heapq.heappush(heap, (x + w, y))
+                elif x + w == far[y]:
+                    count[y] += count[v]
+        exact.append(far)
+        for t in far:
+            d[s, t], paths[s, t] = far[t], count[t]
+    on = np.zeros((c.n, c.n, c.n), dtype=bool)          # on[v, s, t]: v on a shortest path from s to t
+    for s in range(c.n):
+        for v in exact[s]:
+            for t in exact[v]:
+                on[v, s, t] = exact[s][v] + exact[v][t] == exact[s][t]
+    return d, paths, on
+
+
+def _group_share(c, group, weighted, ends):
+    """The sum over the ordered pairs s != t of the share of shortest paths through the group; the pairs with an end in it
+    count whole (`ends`) or not at all."""
+    import numpy as np
+    _d, paths, on = _geodesics(c, weighted)
+    through = np.zeros((c.n, c.n))
+    for size in range(1, len(group) + 1):               # the chains of members a path passes in turn, by inclusion-exclusion
+        for chain in itertools.permutations(group, size):
+            part = np.where(on[chain[0]], np.outer(paths[:, chain[0]], np.ones(c.n)), 0)
+            for a, b in zip(chain, chain[1:]):
+                part = np.where(on[b] & on[a][:, b][:, None], part * paths[a, b], 0)
+            through += (-1) ** (size - 1) * part * paths[chain[-1]][None, :]
+    held = [v for v in range(c.n) if v in group]
+    share = np.where(paths > 0, through / np.where(paths > 0, paths, 1), 0.0)
+    share[held, :] = share[:, held] = 0.0
+    total = share.sum() - share.trace()
+    return total + sum(paths[s, t] > 0 and s != t and (s in group or t in group) for s in range(c.n) for t in range(c.n)) * ends
+
+
+def _half_hundredth(c, value) -> bool:
+    """The value lies halfway between two hundredths (to 1e-9): the tool has the lower one, the other side the upper."""
+    x = 100 * value
+    low = math.floor(x)
+    return abs(x - low - 0.5) <= 1e-9 and c.t[0][0] == low / 100 and c.o[0][0] == (low + 1) / 100
+
+
+def _best_share(c, k, weighted, ends):
+    return max(_group_share(c, g, weighted, ends) for g in itertools.combinations(range(c.n), k)) \
+        if math.comb(c.n, k) <= 5000 else math.nan
+
+
+@cause
+def half_hundredth_of_two(c) -> bool:
+    """The largest betweenness of a group of two (over the ordered pairs outside it) is halfway between two hundredths."""
+    return c.n > 3 and _half_hundredth(c, _best_share(c, 2, False, False) / ((c.n - 2) * (c.n - 3)))
+
+
+@cause
+def half_hundredth_of_three(c) -> bool:
+    """As half_hundredth_of_two, of a group of three, by weight, with endpoints, not divided."""
+    return c.n > 2 and min((w for *_e, w in c.ties), default=0) > 0 \
+        and _half_hundredth(c, _best_share(c, 3, True, True) / (1 if c.directed else 2))
+
+
+@cause
+def half_hundredth_of_group(c) -> bool:
+    """As half_hundredth_of_two, of the group both sides name after the value."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    k = len(o) - 1
+    return k > 0 and c.n > k + 1 and t[1:] == o[1:] and _half_hundredth(
+        c, _group_share(c, [int(v) for v in o[1:]], False, False) / ((c.n - k) * (c.n - k - 1)))
+
+
+@cause
+def group_updated_twice(c) -> bool:
+    """The greedy prominent group on a strongly connected digraph: both sides name one group, the other side with its
+    betweenness, the tool with the sum of what its members add in NetworkX's update of the path betweenness (_heuristic),
+    which skips a pair (x, y) unless paths lead x -> y, x -> member and member -> y, where the terms it needs also ask for
+    the other directions (F115). Each number is the one computed here, rounded to two decimals."""
+    import numpy as np
+    t, o = c.flat(c.t), c.flat(c.o)
+    k = len(o) - 1
+    if not c.directed or k < 1 or c.n < k + 2 or t[1:] != o[1:] or any(len(r) < c.n for r in c.reach(c.ties)):
+        return False
+    group, div = [int(v) for v in o[1:]], (c.n - k) * (c.n - k - 1)
+    d, paths, on = _geodesics(c, False)
+    add = np.zeros((c.n, c.n))                          # add[s, v]: the share of the paths from s that pass v or end there
+    for s in range(c.n):
+        for v in range(c.n):
+            add[s, v] = sum(paths[s, v] * paths[v, x] / paths[s, x] for x in range(c.n) if on[v, s, x] and x != s) if v != s \
+                else c.n - 1
+    between = np.array([[sum(add[s, y] * paths[s, x] * paths[x, y] / paths[s, y] for s in range(c.n) if on[x, s, y])
+                         for y in range(c.n)] for x in range(c.n)])
+    total, count = 0.0, paths
+    for a in group:
+        total += between[a, a]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            whole = (count != 0) & (count[:, a] != 0)[:, None] & (count[a] != 0)[None, :]
+            col, row = count[:, a][:, None], count[a][None, :]
+            xvy = np.where(whole & (d == d[:, a][:, None] + d[a][None, :]), col * row / count, 0)
+            xyv = np.where(whole & (d[:, a][:, None] == d + d[:, a][None, :]), count * count[:, a][None, :] / col, 0)
+            vxy = np.where(whole & (d[a][None, :] == d[a][:, None] + d), count[a][:, None] * count / row, 0)
+        less = between * xvy
+        less[:, [y for y in range(c.n) if y != a]] += (between[:, a][:, None] * xyv)[:, [y for y in range(c.n) if y != a]]
+        less[[x for x in range(c.n) if x != a], :] += (between[a][None, :] * vxy)[[x for x in range(c.n) if x != a], :]
+        between, count = between - less, count * (1 - xvy)
+    return abs(t[0] - (total - k * (2 * c.n - k - 1)) / div) <= 0.005 + 1e-9 \
+        and abs(o[0] - _group_share(c, group, False, False) / div) <= 0.005 + 1e-9

@@ -251,11 +251,10 @@ def compute(variant: str, spec: dict, fx):
             return None  # the iteration need not end: arcs 0 -> 1 of weight 5 and 1 -> 0 of 3
         g = build(fx, weighted=wt, directed=False)
         x = scores(nk.centrality.EigenvectorCentrality(g, tol=1e-9))  # its default
-        if e.get("scale") == "max":
-            top = max(abs(v) for v in x)
-            return [abs(v) / top for v in x] if top else x
-        norm = math.sqrt(sum(v * v for v in x))
-        return [abs(v) / norm for v in x] if norm else x
+        if sum(x) < 0:
+            x = [-v for v in x]     # an eigenvector's sign is free: the one whose entries sum to >= 0
+        top = max(x, default=0.0) if e.get("scale") == "max" else math.sqrt(sum(v * v for v in x))
+        return [v / top for v in x] if top else x
     if fn == "pagerank":
         if e.get("personalization") or e.get("directed") is False:
             return None

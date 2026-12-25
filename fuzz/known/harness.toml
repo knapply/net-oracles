@@ -12,6 +12,7 @@ group = "H1"
 # the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
 # largest seen, 1.6e-11); a coefficient further off is not this cancellation
 within = {abs = 1.0e-9}
+cause = "degree_cancellation"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -23,6 +24,7 @@ group = "H1"
 # the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
 # largest seen, 1.6e-11); a coefficient further off is not this cancellation
 within = {abs = 1.0e-9}
+cause = "degree_cancellation_in_in"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -34,6 +36,7 @@ group = "H1"
 # the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
 # largest seen, 1.6e-11); a coefficient further off is not this cancellation
 within = {abs = 1.0e-9}
+cause = "degree_cancellation_out_out"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -78,6 +81,7 @@ when = ["symmetric_nodes"]
 # of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
 within = {abs = 1.0e-10}
 alone = ["graphtool", "igraph"]
+cause = "equal_scores"
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
@@ -150,16 +154,6 @@ within = {derived = "chained_root"}
 cause = "chained_root_residual"
 what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
 
-# The rounding of tree_min_arborescence (O41) on the entry without the requirement to span; fuzz.md, O41.
-[[key]]
-entry = "tree_minimal_branching"
-tool = "networkx"
-class = "harness"
-group = "O41"
-against = ["definition"]
-within = {derived = "shifted_weight_digits"}
-what = "NetworkX's rounding of shifted weights, as for tree_min_arborescence (F270): 0.0076926784 for a branching of weight 0.0076926781 where the largest weight is 8.4e5"
-
 # Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]
 entry = "nxo_prominent_value"
@@ -167,6 +161,7 @@ tool = "networkx"
 class = "harness"
 group = "H15"
 within = {abs = 0.0100000001}
+cause = "half_hundredth_of_two"
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
 
 [[key]]
@@ -175,6 +170,7 @@ tool = "networkx"
 class = "harness"
 group = "H15"
 within = {abs = 0.0100000001}
+cause = "half_hundredth_of_group"
 what = "As for nxo_prominent_value, whose value this entry repeats before the members: an exact half rounded to even by NetworkX and up by the definition; the bound is on every element, so the members must be the same"
 
 [[key]]
@@ -183,6 +179,7 @@ tool = "networkx"
 class = "harness"
 group = "H15"
 within = {abs = 0.0100000001}
+cause = "half_hundredth_of_three"
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"
 
 [[key]]
@@ -191,6 +188,7 @@ tool = "networkx"
 class = "harness"
 group = "H15"
 within = {abs = 0.0100000001}
+cause = "half_hundredth_of_group"
 what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
 
 # Found when the keys of the same entries were held to their causes (fuzz.md H1, H12).
@@ -202,6 +200,7 @@ class = "harness"
 group = "H1"
 # twice the largest seen, 1.6e-11
 within = {abs = 3.2e-11}
+cause = "degree_cancellation"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance (as for assort_degree; the O1 key of this entry is for a variance of 0)"
 
 [[key]]
