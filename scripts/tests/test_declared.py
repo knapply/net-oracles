@@ -109,7 +109,7 @@ class Plants(unittest.TestCase):
         (h / "fixtures" / "g" / "meta.json").write_text(
             '{"n": 2, "directed": false, "weighted": false, "tags": ["loops"]}')
         (h / "fixtures" / "g" / "edges.csv").write_text("from,to\n0,1\n1,1\n")
-        for o, v in (("definition", "1\n2\n"), ("networkx", "1\n4\n")):
+        for o, v in (("definition", "0\n2\n"), ("networkx", "0\n4\n")):
             (h / "golden" / o / "g").mkdir(parents=True)
             for e in blocks:
                 (h / "golden" / o / "g" / f"{e}.csv").write_text("value\n" + v)

@@ -26,6 +26,7 @@ import tomllib
 from runner import config, plan as planmod, references as refs, schema, verify
 
 MAX_NODES = 60
+COLOURINGS = ("greedy_color_valid", "st_coloring_valid")
 PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "garbage_pin.toml")
 
 
@@ -103,7 +104,7 @@ def by_cell(b):
 def garbage_answers(b):
     return {cell: nonsense(next((f for f in (flat_of(b, rid) for rid in rows.values()) if f), []),
                            b.meta[next(iter(rows.values()))]["mode"],
-                           any({"property": "greedy_color_valid"} in (b.meta[rid].get("expect") or ()) for rid in rows.values()))
+                           any(f.get("property") in COLOURINGS for rid in rows.values() for f in b.meta[rid].get("expect") or ()))
             for cell, rows in by_cell(b).items()}
 
 
