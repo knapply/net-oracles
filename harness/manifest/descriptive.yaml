@@ -457,6 +457,7 @@ clustering_barrat:
         at a node with fewer than two neighbours (graph-tool writes 0) (graphtool_core_oracle.py)
 
 clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
@@ -496,8 +497,20 @@ clustering_onnela:
       call: >-
         gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela') on the multigraph
         (graphtool_core_oracle.py)
+      expect: [{values: ['-inf']}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest weight were 0, and
+        give -inf to every node
+        in a triangle. The definition divides by the largest weight, whatever its sign: a triangle of
+        three weights of -1 has the coefficient 1, by NetworkX too. Where a weight is positive the two agree. Onnela
+        et al. (2005) mean positive weights and state no other case. On real_mid_fem_mesh2d, a stiffness matrix
+        whose 37,830 edges weigh -1/2 or -1/4, graph-tool's 9,604 values are all
+        -inf.
 
 average_clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: average_clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
@@ -537,6 +550,16 @@ average_clustering_onnela:
       call: >-
         mean of gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela')
         (graphtool_core_oracle.py)
+      expect: [{values: ['-inf']}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest weight were 0, and
+        the mean is -inf where
+        the network has a triangle. The definition divides by the largest weight, whatever its sign: a triangle of
+        three weights of -1 has the coefficient 1, by NetworkX too. Where a weight is positive the two agree. Onnela
+        et al. (2005) mean positive weights and state no other case. On real_mid_fem_mesh2d, a stiffness matrix
+        whose 37,830 edges weigh -1/2 or -1/4, graph-tool's mean is -inf.
 
 distances:
   non_numbers: [inf]

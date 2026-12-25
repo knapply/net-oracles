@@ -480,3 +480,4 @@ twomode_networkx_oracle.py	^refused: the normalization divides by the largest be
 flow_definition_oracle.py	^declined: a capacity below 0 admits no flow$	negative_weights	0	no flow f satisfies 0 <= f <= c where a capacity c is negative
 flow_pyigraph_oracle.py	^declined: the capacities, as whole numbers of one unit, need more than the 53 bits igraph computes with$	fractional_weights	0	the side of a cut is read from an exact flow, which doubles do not hold there
 flow_pyigraph_oracle.py	^declined: igraph.s flow in doubles is not a maximum flow of the capacities as whole numbers$	fractional_weights	0	sums of capacities that need more than 53 bits: the flow is rounded, and no cut is proved by it
+bctpy_oracle.py	^declined: no weight above 0 to scale the matrix by$	negative_weights	0	the toolbox asks for weights scaled to at most 1, and the largest entry of its matrix is 0

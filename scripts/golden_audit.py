@@ -60,7 +60,8 @@ unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migra
 may only shrink: a line whose marker no reference of the pair holds any more fails. -1 is a genuine
 value of many measures, so it cannot be found by its value alone; a reference output whose every cell is
 -1 has the shape of a marker, and fails unless the list says what the -1 is: a value of the measure, or
-a marker still to be migrated.
+a marker still to be migrated. The packs of the sized tier (harness/golden-sized/) are held to `non_numbers` too: a
+summary counts its non-numbers, and a value written whole is read.
 
 `ranges` holds the reference values of a measure whose definition bounds it (a normalized entropy,
 a share, a correlation, a p-value) to that range: harness/value_ranges.tsv lists the measure, the
@@ -91,6 +92,7 @@ a script serves are not audited there, every other one is.
 from __future__ import annotations
 
 import difflib
+import math
 import re
 import sys
 from pathlib import Path
@@ -412,6 +414,37 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
     return problems
 
 
+def sized_nonnumbers(root: Path, entries: dict) -> tuple[list[str], int]:
+    """(problems, values read) of the non-numbers in the packs of the sized tier, held to the entry's `non_numbers` as
+    the small references are. A pack writes one word for NaN and for no value, so either of the two covers it."""
+    import gzip
+    import json
+    sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+    import sized
+    problems, read = [], 0
+    for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
+        pack = json.loads(gzip.decompress(p.read_bytes()))
+        for name, rec in sorted(pack["entries"].items()):
+            vals = [x for v in map(sized._dec, rec.get("full") or []) for x in (v if isinstance(v, tuple) else (v,))]
+            s = rec.get("summary")
+            if s is None:
+                s = {"n": len(vals), "nan": sum(x != x for x in vals), "pinf": vals.count(math.inf), "ninf": vals.count(-math.inf)}
+            else:
+                vals = [x for x in (s.get("min"), s.get("max")) if x is not None]
+            read += 1
+            declared = set((entries.get(name) or {}).get("non_numbers") or ())
+            for count, words in (("nan", {"nan", "NA"}), ("pinf", {"inf"}), ("ninf", {"-inf"})):
+                if s.get(count) and not words & declared:
+                    problems.append(f"{pack['oracle']} {pack['fixture']} {name}: {s[count]} of {s['n']} sized values are "
+                                    f"{' or '.join(sorted(words))}, which the entry does not declare (non_numbers: "
+                                    f"{sorted(declared) or 'none'})")
+            held = sorted(set(LEGACY) & set(vals))
+            if held:
+                problems.append(f"{pack['oracle']} {pack['fixture']} {name}: the sized values hold {held[0]:g}, an in-band "
+                                "marker of reference format 1")
+    return problems, read
+
+
 RANGES = "harness/value_ranges.tsv"
 
 
@@ -579,10 +612,11 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "nonnumbers":
         inband = load_inband(ROOT / INBAND)
-        bad = nonnumber_problems(ROOT, entries, inband)
+        big, read = sized_nonnumbers(ROOT, entries)
+        bad = nonnumber_problems(ROOT, entries, inband) + big
         for b in bad:
             print(b)
-        print(f"{len(inband)} listed in-band markers not migrated, {len(bad)} problems")
+        print(f"{len(inband)} listed in-band markers not migrated, {read} sized values read, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "ranges":
         ranges = load_ranges(ROOT / RANGES)
