@@ -12,7 +12,7 @@ alone_keys = 18
 # 306 to 302 (wrap-fix4): four weighted path entries that asked what paths_sssp_weighted asks left the manifest
 open_silences = 302
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
-toothless_keys = 5
+toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
 # (loose.tsv); counted from 24 December 2026, when 75 of 124 testable keys did and the causes were made to compute
-loose_keys = 34
+loose_keys = 28

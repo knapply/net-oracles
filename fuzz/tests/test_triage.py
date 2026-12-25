@@ -5,8 +5,10 @@ not explained by it.
     python3 -m unittest discover -s fuzz/tests -v
 """
 import functools
+import itertools
 import json
 import math
+import random
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "fuzz"))
+import causes  # noqa: E402
 import triage  # noqa: E402
 
 MANIFEST = {"e": {"tolerance": {"rel": 1e-12, "abs": 0.0},
@@ -366,12 +369,12 @@ class Cause(unittest.TestCase):
         self.assertEqual(self.subset((-0.241, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
 
     def test_an_infinity_for_a_variance_of_zero(self):
-        star = [(i, 0, 1.0) for i in range(1, 12)]
-        for x in (math.inf, -math.inf, 1.5e-8):
-            self.assertEqual(committed("assort_numeric_subset_set_values", {"definition": [NAN], "networkx": [x]}, star, 12,
-                                       directed=True), {self.PAIR: "known"})
+        star = [(0, 6, 1.0), (2, 6, 1.0), (4, 6, 1.0)]         # NetworkX's formula divides by a variance of exactly 0
+        for x, want in ((math.inf, "known"), (-math.inf, "unknown"), (1.5e-8, "unknown")):
+            self.assertEqual(committed("assort_numeric_subset_set_values", {"definition": [NAN], "networkx": [x]}, star, 7,
+                                       directed=True), {self.PAIR: want})
         for v in ([NAN], [0.3]), ([0.1], [math.inf]):
-            self.assertEqual(committed("assort_numeric_subset_set_values", dict(zip(self.PAIR, v)), star, 12, directed=True),
+            self.assertEqual(committed("assort_numeric_subset_set_values", dict(zip(self.PAIR, v)), star, 7, directed=True),
                              {self.PAIR: "unknown"})
 
     def test_lost_digits_are_known_only_on_the_graph_that_loses_them(self):
@@ -396,11 +399,19 @@ class Cause(unittest.TestCase):
                 a[v, u] += w
         x = np.linalg.eigh(a @ a)[1]
         top = np.abs(x[:, -1])
-        mix = np.maximum(top + 1e-3 * x[:, -2], 0.0)
+        hub = np.full(n, 1 / n)                                # the iteration, from the uniform vector to its first short step
+        step = 1.0
+        while step >= 1e-8:
+            authority = hub @ a
+            new = a @ authority
+            new /= new.max()
+            step, hub = np.abs(new - hub).sum(), new
+        mix = np.maximum(top + 1e-3 * x[:, -2], 0.0)           # meets the rule as well, but the iteration stops elsewhere
         far = np.abs(x[:, -1]) + 1e-3 * np.abs(x[:, 5])
         right, mixed, wrong = ([float(y) for y in v / v.max()] * 2 for v in (top, mix, far))
-        self.assertEqual(committed("nxp_hits_raw_weighted", dict(zip(self.PAIR, (right, mixed))), edges, n), {self.PAIR: "known"})
-        self.assertEqual(committed("nxp_hits_raw_weighted", dict(zip(self.PAIR, (right, wrong))), edges, n), {self.PAIR: "unknown"})
+        stopped = [float(y) for y in hub] + [float(y) for y in authority / authority.max()]
+        for sides, want in (((right, stopped), "known"), ((right, mixed), "unknown"), ((right, wrong), "unknown"), ((mixed, stopped), "unknown")):
+            self.assertEqual(committed("nxp_hits_raw_weighted", dict(zip(self.PAIR, sides)), edges, n), {self.PAIR: want})
 
     def test_a_loop_of_length_zero_on_one_node(self):
         for w, tags, want in ((0.0, ("weighted", "loops", "zero_weights"), "known"), (1.0, ("weighted", "loops"), "unknown")):
@@ -430,10 +441,10 @@ class Cause(unittest.TestCase):
     def test_a_coefficient_of_zero_variance_is_known_by_the_variance_and_not_by_a_tag(self):
         case = ROOT / "fuzz" / "cases" / "assort_numeric_subset--networkx--901bdeb8"
         star = triage.weighted_edges((case / "edges.csv").read_text())      # every arc ends at node 102
-        # only the arcs that leave an even node end at one value; another arc leaves an odd one
+        # only the arcs that leave an even node end at one value; another arc leaves an odd one, and NetworkX has nan
         part = [(0, 1, 1.0), (2, 1, 1.0), (3, 4, 1.0)]
-        for n, edges in ((184, star), (5, part)):
-            self.assertEqual(self.subset((NAN, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: "known"})
+        for n, edges, seen in ((184, star, "known"), (5, part, "unknown")):
+            self.assertEqual(self.subset((NAN, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: seen})
             self.assertEqual(self.subset((NAN, 0.3), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
             self.assertEqual(self.subset((0.2, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
         varied = [(0, 1, 1.0), (2, 3, 1.0), (4, 0, 1.0), (6, 2, 1.0)]
@@ -556,6 +567,58 @@ class Cause(unittest.TestCase):
                         [(3, 0, 2.5), (3, 2, 0.4), (2, 1, 0.7)], 4, directed=True)                # both ends vary
         self.assertEqual(set(got.values()), {"unknown"})
 
+    def test_a_rounded_half_is_known_and_another_hundredth_is_not(self):
+        """H15: the group's betweenness is worked out; 0.069 written as 0.06 is a wrong group (F002), not a half."""
+        path = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 6, 1.0), (1, 5, 1.0)]
+        with self.subTest("a half"):
+            case = causes.Case(7, path, True, [], [])
+            self.assertAlmostEqual(causes._group_share(case, [1, 5], False, False), 7.0)
+            for value, t, o, want in ((0.625, 0.62, 0.63, True), (0.625, 0.63, 0.62, False), (0.069, 0.06, 0.07, False), (0.61, 0.6, 0.61, False)):
+                self.assertEqual(causes._half_hundredth(causes.Case(1, [], False, [t], [o]), value), want, value)
+
+    def test_a_resistance_is_known_only_as_a_multiple_of_the_lost_digit(self):
+        """O13: K12 without its last tie, distances rounded to multiples of 2^-10, and the same distance off without that."""
+        import numpy as np
+        ties = [(i, j, 1.0) for i in range(12) for j in range(i + 1, 12) if (i, j) != (10, 11)]
+        lap = np.zeros((12, 12))
+        for u, v, _w in ties:
+            lap[[u, v], [u, v]] += 1
+            lap[[u, v], [v, u]] -= 1
+        inv = np.linalg.inv(lap + 1 / 12)
+        right = np.add.outer(inv.diagonal(), inv.diagonal()) - inv - inv.T
+        tool = np.round(right * 1024) / 1024
+        rows = lambda m: [tuple(map(float, r)) for r in m]  # noqa: E731
+        for t, o, want in ((tool, right, True), (right + 1e-3, right, False), (tool + 10 / 1024, right, False), (tool, tool, False)):
+            self.assertEqual(causes.holds("zero_eigenvalue_inverted", 12, ties, False, rows(t), rows(o)), want)
+
+    def test_the_heaviest_branching_is_that_of_every_choice_of_arcs(self):
+        rng = random.Random(5)
+        for _ in range(200):
+            n = rng.randint(2, 5)
+            arcs = [(rng.randrange(n), rng.randrange(n), float(rng.randint(-1, 9))) for _ in range(rng.randint(1, 8))]
+            best = 0.0
+            for size in range(1, n):
+                for some in itertools.combinations([a for a in arcs if a[0] != a[1]], size):
+                    into = {v: u for u, v, _w in some}
+                    if len(into) == size and all(self.ends(into, v) for v in into):
+                        best = max(best, sum(w for *_e, w in some))
+            self.assertEqual(causes._heaviest_branching(arcs), best, arcs)
+
+    @staticmethod
+    def ends(into, v) -> bool:
+        """Whether the walk back along the arcs from v leaves them."""
+        for _ in range(len(into) + 1):
+            if v not in into:
+                return True
+            v = into[v]
+        return False
+
+    def test_negative_capacities_have_no_flow_betweenness(self):
+        """C21: the definition gave numbers there, and a key without a cause excused every other tool's."""
+        got = committed("flow_betweenness_capacity", {"definition": [4.0, 0.0, 6.0], "pyigraph": [2.0, 0.0, 4.0], "sna": [0.0, 0.0, -1.0]},
+                        [(0, 1, 1.0), (1, 2, -2.0)], 3, tags=("weighted", "negative_weights"))
+        self.assertEqual(got, {})
+
     def test_the_infinity_of_the_values_mod_11_is_known_and_no_other(self):
         """O1 for assortativity_values_networkx, whose values are (7 v) % 11: the key asked for the values (7 v) % 5."""
         name = "assortativity_values_networkx--networkx--b293f0a3"
@@ -663,9 +726,12 @@ class Cause(unittest.TestCase):
 
     def test_a_subset_with_no_number_is_known_as_an_infinity_too(self):
         edges = [(0, 2, 1.0), (4, 2, 1.0), (4, 6, 1.0)]        # out-degrees 1, 2, 2 and in-degrees 2, 2, 1
-        one = [(0, 2, 1.0), (4, 6, 1.0), (1, 3, 1.0)]          # every even arc ends at in-degree 1
-        for e, want in ((one, "known"), (edges, "unknown")):
-            got = committed("assort_degree_subset", {"definition": [NAN], "networkx": [-math.inf]}, e, 7, directed=True,
+        # every arc between even nodes ends at node 0; the arc 8 -> 1 gives node 8 another out-degree
+        one = [(0, 0, 1.0), (9, 0, 1.0), (8, 0, 1.0), (12, 0, 1.0), (2, 0, 1.0), (1, 0, 1.0), (8, 1, 1.0), (4, 0, 1.0), (10, 0, 1.0)]
+        for e, n, x, y, want in ((one, 16, 0.327, -math.inf, "known"), (one, 16, 0.327, math.inf, "unknown"),
+                                 (one, 16, NAN, -math.inf, "unknown"), (edges, 7, NAN, -math.inf, "unknown")):
+            x = causes._correlation(causes._even_pairs(causes.Case(n, e, True, [], []))) if x == x else x
+            got = committed("assort_degree_subset", {"definition": [x], "networkx": [y]}, e, n, directed=True,
                             tags=["directed"], named={"assort_degree_subset_both_ends": {"definition": [NAN]}})
             self.assertEqual(set(got.values()), {want})
 

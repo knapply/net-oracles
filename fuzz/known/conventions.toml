@@ -401,15 +401,6 @@ outside = true
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
-entry = "nxo_directed_clustering_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {abs = 2.0, nonfinite = "any"}
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "clustering_barrat"
 tool = "*"
 class = "convention"
@@ -586,15 +577,6 @@ alone = ["networkx"]
 within = {peak = 0.37, shape = true}
 cause = "two_steiner_trees_weighted"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
-
-[[key]]
-entry = "flow_betweenness_capacity"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {pairs = 1.7}
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
 entry = "betweenness_weighted_strength"

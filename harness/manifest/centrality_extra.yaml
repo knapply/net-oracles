@@ -765,7 +765,7 @@ cx_cfc_weighted:
       undefined_reason: >-
         Current flow needs conductances that are not negative: with a negative weight the
         weighted Laplacian is indefinite and its "effective resistances" can be negative or sum
-        to 0. On the 6-node fuzz case flow_betweenness_capacity--any--7b8c3f64 (edges
+        to 0. On a 6-node graph (undirected, edges
         0-2 1, 0-4 1, 1-2 -1, 1-3 3, 2-3 1, 2-5 -2, 3-4 -1, 3-5 1; Laplacian eigenvalues -3.24,
         -0.82, 0, 0.62, 2.73, 6.71) the resistances from node 3 are 0, 3/5, 2/5, -8/5, 3/5 in
         exact arithmetic and sum to 0, so its closeness (n - 1) / 0 has no value; the definition

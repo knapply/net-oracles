@@ -453,8 +453,8 @@ information_centrality_weighted:
         NetworkX 3.7 stops on an exactly singular factor. Where it is invertible the numbers
         leave the measure's range: on senate_month NetworkX and sna agree to 1.1e-11 on values
         from -23.9 to 78.2, negative at 36 of the 130 nodes, where a sum of resistances gives a
-        positive value at every node. Fuzz case flow_betweenness_capacity--any--7b8c3f64
-        (the graph of cx_cfc_weighted's reason): node 3's resistances sum to 0 exactly, so its
+        positive value at every node. On a 6-node graph
+        (that of cx_cfc_weighted's reason): node 3's resistances sum to 0 exactly, so its
         value is 1 / 0, which double precision gives as 9.0e15, and node 4's is -2.5.
     networkx:
       call: "n * nx.information_centrality(Graph, weight = 'weight') with summed weights"

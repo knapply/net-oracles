@@ -211,6 +211,7 @@ group = "O13"
 against = ["definition", "netrankr"]
 within = {abs = 0.01}
 alone = ["netrankr"]
+cause = "zero_eigenvalue_inverted"
 what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"
 
 [[key]]
@@ -384,6 +385,7 @@ class = "oracle_bug"
 group = "O23"
 when = ["directed"]
 within = {abs = 0.06}
+cause = "group_updated_twice"
 what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
 
 # Triaged from fuzz run 50300082496 (seed 20261218303, s025_gnp_dense); fuzz.md, O24.
