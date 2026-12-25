@@ -395,15 +395,13 @@ def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:
 
 
 def unflatten(v: list) -> list[tuple]:
-    """The groups of a flat vector (runner.references.flatten), each a tuple."""
-    if not v or v[0] != -math.inf:
+    """The groups of a flat vector (runner.references.flatten), each a tuple. A vector of numbers of which the first
+    is -inf (the closeness vitality of a cut node) has no lengths where groups have them, and is one row per number."""
+    from runner import objects
+    try:
+        return [objects.group(x) for x in objects.lines_of(v)]
+    except objects.ObjectError:
         return [(x,) for x in v]
-    out, i = [], 2
-    while i < len(v):
-        n = int(v[i])
-        out.append(tuple(v[i + 1:i + 1 + n]))
-        i += 1 + n
-    return out
 
 
 def compare_distribution(spec: dict, va, vb) -> tuple[str, str]:

@@ -13,8 +13,8 @@
   "cells": {
    "value": 41195,
    "bound": 843,
-   "tested": 877,
-   "untested": 313,
+   "tested": 1008,
+   "untested": 182,
    "missing": 361,
    "not_computed": 662,
    "outside": 179,
@@ -22,10 +22,10 @@
    "elsewhere": 3594
   },
   "sides": {
-   "value": 96472,
+   "value": 96470,
    "bound": 1050,
-   "tested": 3733,
-   "untested": 763,
+   "tested": 3881,
+   "untested": 617,
    "missing": 7861,
    "not_computed": 2560,
    "outside": 303,
