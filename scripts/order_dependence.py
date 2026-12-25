@@ -12,7 +12,8 @@ stand as a reference. Such a fixture belongs in the entry's `differs_on`; the en
 check (named in its reason) judges a candidate's answer instead. A fixture where no renaming
 changes the answer is no evidence that the definition singles it out: where the definition gives
 no answer, NetworkX's is no reference on any fixture (scripts/excuses.py), and such an entry also
-declares its difference `everywhere`; its `differs_on` stays the list of the witnesses. The renamings are the reversal and 39
+declares its difference `everywhere`; its `differs_on` stays the list of the witnesses. The
+renamings are the reversal and 39
 shuffles of random.Random(20261220), in that order; the first one that changes the answer is the
 witness.
 
@@ -65,6 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
+import unit  # noqa: E402
 
 SEED = 20261220
 TRIES = 40
@@ -320,6 +322,13 @@ def renamings(n, classes=None):
         yield t, perm
 
 
+def plain(out):
+    """An answer with -1 where the script writes NA (no value): the forms above are written for it."""
+    if isinstance(out, (list, tuple)):
+        return type(out)(plain(x) for x in out)
+    return -1 if isinstance(out, float) and out != out else out
+
+
 def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
     """{fixture: index of the first renaming that changes the answer, or None}."""
     modname, canon = ENTRIES[entry]
@@ -335,7 +344,10 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
         fx = common.load_fixture(name)
         if not common.applies(spec, fx) or name in no_value:
             continue
-        first = f(fx, spec["params"])
+        try:
+            first = plain(f(fx, spec["params"]))
+        except unit.Refused:
+            continue
         if first is None:
             continue
         base = canon(first, list(range(fx.n)))
@@ -348,7 +360,7 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
             for i, p in enumerate(perm):
                 back[p] = i
             g = dataclasses.replace(fx, src=[perm[x] for x in fx.src], tgt=[perm[x] for x in fx.tgt])
-            if canon(f(g, spec["params"]), back) != base:
+            if canon(plain(f(g, spec["params"])), back) != base:
                 out[name] = t
                 break
     return out
