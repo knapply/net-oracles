@@ -208,7 +208,7 @@ entry = "betweenness_weighted_strength"
 tool = "graphtool"
 class = "convention"
 group = "C9"
-against = ["definition", "igraph", "pyigraph", "tnet"]
+against = ["definition", "igraph", "pyigraph", "tnet", "networkx"]
 # twice the largest of 1500 random graphs (4 to 40 nodes) in NetworkX, whose floating path lengths lose the same ties
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -222,7 +222,7 @@ entry = "edge_betweenness_weighted_strength"
 tool = "graphtool"
 class = "convention"
 group = "C9"
-against = ["definition", "igraph"]
+against = ["definition", "igraph", "networkx"]
 # as for the node measure (largest seen 0.098)
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -251,7 +251,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C9"
-against = ["definition"]
+against = ["definition", "igraph"]
 within = {shape = true}
 cause = "division_of_tied_edges"
 what = "Ties broken by the tool's own order"
@@ -276,16 +276,6 @@ when = ["not_strongly_connected"]
 within = {abs = 0.52}
 cause = "period_iterate"
 what = "Eigenvector centrality of a digraph that is not strongly connected"
-
-[[key]]
-entry = "kpp_distance_fragmentation_single_weighted"
-tool = "keyplayer"
-class = "convention"
-group = "C14"
-against = ["definition", "pyigraph"]
-within = {abs = 2.7, nonfinite = "tool"}
-cause = "fragmentation_over_largest"
-what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
 entry = "kpp_distance_reach_single"
@@ -318,8 +308,10 @@ class = "convention"
 group = "C14"
 against = ["definition", "pyigraph"]
 alone = ["pyigraph"]
-within = {abs = 4.1, nonfinite = "tool"}
-cause = "reach_over_largest"
+when = ["isolates"]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "nobody_reached"
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -431,6 +423,17 @@ when = ["zero_weights"]
 within = {abs = 1.125, nonfinite = "tool"}
 cause = "empty_contact_rows"
 what = "python-igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and python-igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
+
+[[key]]
+entry = "constraint_weighted"
+tool = "igraph"
+class = "convention"
+group = "C22"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.125, nonfinite = "tool"}
+cause = "empty_contact_rows"
+what = "igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
 
 [[key]]
 entry = "effective_size_weighted"
@@ -568,6 +571,18 @@ outside = true
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
+entry = "betweenness_weighted_strength"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+# finite on both sides: the order of the nodes at infinite distance sets the size, up to 27 times the pairs
+within = {derived = "infinite_length_tally"}
+cause = "infinite_lengths"
+outside = true
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
 entry = "lr_qap_p"
 tool = "sna"
 class = "convention"
@@ -679,6 +694,17 @@ cause = "information_of_part"
 what = "A tie of weight 0 is a tie for NetworkX's connectivity check and no conductance in its Laplacian: where weight-0 ties alone join two parts, the weighted network is disconnected, L + J is singular in exact arithmetic (no conditioned bound exists) and NetworkX returns its rounding, 1.3e-15 to 2.7e-15 at every node (n times NetworkX's value) on edges 5-1 (3), 8-5 (3), 2-5 (3), 7-1 (0), 6-5 (2), 0-7 (1), 4-5 (1), 3-7 (2), where the definition, leaving the weight-0 tie out, finds two parts and declares the value undefined (NaN), as NetworkX itself does on a network disconnected in its edges; against sna (hosted fuzz seed 122201, m009_sbm, 166 nodes, two parts joined by weight-0 ties alone) NetworkX gives 1.03e-12 at every node and sna, which reads a weight of 0 as no tie, the values of its singular matrix (0.72 at node 0), sna's documented behaviour on disconnected networks"
 
 [[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "convention"
+group = "C29"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.2, nonfinite = "other"}
+cause = "information_of_part"
+what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna leaves it out of its matrix but still divides by the number of all nodes, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
+
+[[key]]
 entry = "bb_lans_directed"
 tool = "backbone"
 class = "convention"
@@ -753,7 +779,7 @@ entry = "gm_modularity_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["definition"]
+against = ["definition", "graphtool", "pyigraph"]
 when = ["negative_weights"]
 # no finite value on either side (`gives`)
 within = {nonfinite = "any"}
@@ -768,7 +794,7 @@ entry = "gmx_modularity_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["definition"]
+against = ["definition", "graphtool", "pyigraph"]
 when = ["negative_weights"]
 # no finite value on either side (`gives`)
 within = {nonfinite = "any"}
@@ -783,7 +809,7 @@ entry = "louvain_quality_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["igraph"]
+against = ["igraph", "gephi"]
 # the two alone answer this entry; the cause checks igraph's value as well
 alone = ["igraph"]
 when = ["zero_weights"]
@@ -855,7 +881,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C38"
-against = ["definition"]
+against = ["definition", "igraph"]
 within = {shape = true, nonfinite = "tool"}
 gives = [nan]
 cause = "nobody_joined"
@@ -867,7 +893,7 @@ entry = "louvain_quality_weighted"
 tool = "networkx"
 class = "convention"
 group = "C37"
-against = ["igraph"]
+against = ["igraph", "gephi"]
 # the two alone answer this entry; the cause checks igraph's value as well
 alone = ["igraph"]
 gives = [0.04375]
@@ -983,3 +1009,102 @@ cause = "subset_value_missing"
 same_as = "definition/assort_numeric_subset_set_values"
 within = {abs = 2.0, nonfinite = "any"}
 what = "NetworkX's numeric_assortativity_coefficient with nodes= (its documentation limits it to the values the set holds): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
+
+# Triaged from the deep fuzz of seed 20261230929 (case gt_plfit_distance--powerlaw--2029b071); fuzz.md, C34.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "*"
+against = ["leidenalg", "networkx", "pyigraph"]
+class = "convention"
+group = "C34"
+# the qualities are one number; the numbers of groups at equal ranks lay 1 apart, allowed twice that
+within = {abs = [1.0e-9, 2.0]}
+cause = "one_best_quality"
+what = "Two divisions tie for the best CPM quality, for joining two groups gains nothing, and each library returns either at its own rate: on 7 nodes and 8 edges the whole graph as one group and the groups 0 to 4 and 5, 6 both have 0.69375, the highest of all 877 divisions, and leidenalg returns the one group in 40 of 200 seeds, python-igraph in 31, NetworkX in 3"
+
+# Found on random graphs while the flows of seed 20261230929 were settled; fuzz.md, C9.
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "networkx"
+against = ["definition", "pyigraph", "graphtool"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that can be reached from the source are others than in exact arithmetic"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "networkx"
+against = ["definition", "pyigraph", "graphtool"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "networkx"
+against = ["definition", "pyigraph", "graphtool"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost_multi"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, C29.
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "convention"
+group = "C29"
+against = ["definition", "networkx"]
+within = {abs = 1e-10, nonfinite = "other"}
+cause = "information_of_parts"
+what = "Several parts of the network have ties of weight other than 0: its matrix is singular and nothing has an information, as the definition says; sna returns the rounding of its inverse, 1e-17 to 2e-14 on 41 nodes in twenty parts"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, C53.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "igraph"]
+within = {abs = 1.0}
+cause = "leading_eigenvalue_of_parts"
+what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 1 at both"
+
+# graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost_multi"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"

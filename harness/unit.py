@@ -139,9 +139,28 @@ CELL_ERRORS = "cell(s) ended in an error"
 CELL_DECLINED = re.compile(r"^  (declined|refused)(?: \((?:un)?declared\)| \[(\S+)\])?: (\S+) on (\S+): (.*)$")
 
 
+def skip_cells() -> set[str]:
+    """`ORACLE ENTRY FIXTURE` of the cells this run leaves out: the lines of the file NETORACLES_SKIP_CELLS
+    names. fuzz/run.py starts a script again without the cell that ran into its time limit."""
+    p = os.environ.get("NETORACLES_SKIP_CELLS")
+    return set(Path(p).read_text().splitlines()) if p else set()
+
+
+def starting(cell: str) -> None:
+    """The cell is appended to the file NETORACLES_PROGRESS names before it runs, so that whoever stops
+    the script knows at which cell it was."""
+    p = os.environ.get("NETORACLES_PROGRESS")
+    if p:
+        with open(p, "a") as f:
+            f.write(cell + "\n")
+
+
 def error_line(variant: str, name: str, exc: BaseException) -> str:
     """The line of a cell that raised, as CELL_ERROR reads it."""
-    return f"  error: {variant} on {name}: {type(exc).__name__}: {' '.join(str(exc).split())[:300]}"
+    said = " ".join(str(exc).split())
+    if len(said) > 300:         # both ends: a tool may print its whole input before it says what is wrong
+        said = said[:195] + " ... " + said[-100:]
+    return f"  error: {variant} on {name}: {type(exc).__name__}: {said}"
 
 
 def _alarm(signum, frame):
@@ -164,6 +183,7 @@ def emit(mod) -> int:
     manifest = manifest_of(mod)
     skip_all = bool(os.environ.get("NETORACLES_SKIP_DECLARED"))
     wrote, declined, skipped, refused, errors, why_not = 0, 0, 0, [], 0, []
+    left_out = skip_cells()
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for variant, spec in manifest.items():
@@ -172,6 +192,9 @@ def emit(mod) -> int:
             if common.declared_skip(spec, oracle, fx) or skip_all and declared_undefined(spec["oracles"][oracle] or {}, fx):
                 skipped += 1
                 continue
+            if f"{oracle} {variant} {name}" in left_out:
+                continue
+            starting(f"{oracle} {variant} {name}")
             try:
                 rows = mod.cell(variant, spec, fx)
             except Refused as exc:
@@ -194,6 +217,7 @@ def emit(mod) -> int:
                 continue
             common.write_values(oracle, name, variant, rows)
             wrote += 1
+    starting("")            # past the last cell
     version = mod.version()
     common.write_version(oracle, version)
     label = getattr(mod, "AREA", None)

@@ -182,9 +182,9 @@ density_simple:
     networkit:
       call: "nk.graphtools.density(G simple)"
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [null_graph, one_node]
       reason: >-
-        With one node there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
+        Without two nodes there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
         convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"

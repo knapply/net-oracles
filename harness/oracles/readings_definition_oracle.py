@@ -26,8 +26,10 @@ that is neither the established one nor the reading.
 
 from __future__ import annotations
 
+import bisect
 import heapq
 import math
+import random
 import sys
 import zlib
 from dataclasses import replace
@@ -44,7 +46,7 @@ sys.path.insert(0, str(HERE.parent))
 import cell_limit  # noqa: E402
 import common  # noqa: E402
 import unit  # noqa: E402
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 # The definition oracles the readings evaluate. Imported by name, so that a change of one of them
 # reruns this script (run_oracles.py local_modules).
 import approx_centrality_definition_oracle  # noqa: E402
@@ -1189,6 +1191,55 @@ def networkx_overlapping_cut(fx, e):
     return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
 
 
+@rule("networkx_double_swap", "source")
+def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
+    """NetworkX's double_edge_swap (networkx/algorithms/swap.py, BSD) on the simple graph, loops kept: two nodes u and x
+    drawn by degree, a neighbour v of u and y of x, and u - v, x - y become u - x, v - y where u != x, v != y and neither new
+    edge is there. Two loops, u = v and x = y, pass that test and give the one edge u - x (F363). The entry's
+    contract on the result: degrees kept, no new loop, the number of edges; NA below four nodes or two edges, or when
+    the tries run out."""
+    def graph_of(edges):
+        out: list = [{} for _ in range(fx.n)]       # in the order the edges came, which the draws depend on
+        for a, b in edges:
+            out[a][b] = out[b][a] = None
+        return out
+    near = graph_of(zip(fx.src, fx.tgt))
+    near = graph_of([(a, b) for a in range(fx.n) for b in near[a]])     # the script swaps in a copy
+
+    def count():
+        return sum(len(x) + (v in x) for v, x in enumerate(near)) // 2
+
+    def degrees():
+        return [len(x) + (v in x) for v, x in enumerate(near)]
+    before, loops = degrees(), {v for v in range(fx.n) if v in near[v]}
+    if fx.n < 4 or count() < 2:
+        return [NA]
+    total, ladder = 0.0, [0.0]
+    for k in before:
+        total += k
+        ladder.append(total)
+    ladder = [x / total for x in ladder]
+    rng, done, tried = random.Random(seed), 0, 0
+    while done < nswap:
+        u, x = (bisect.bisect_left(ladder, r) - 1 for r in [rng.random(), rng.random()])
+        if u == x:
+            continue
+        v, y = rng.choice(list(near[u])), rng.choice(list(near[x]))
+        if v == y:
+            continue
+        if x not in near[u] and y not in near[v]:
+            near[u][x] = near[x][u] = near[v][y] = near[y][v] = None
+            for a, b in ((u, v), (x, y)):
+                del near[a][b]
+                if a != b:
+                    del near[b][a]
+            done += 1
+        if tried >= tries:
+            return [NA]
+        tried += 1
+    return [(int(degrees() == before), int({v for v in range(fx.n) if v in near[v]} <= loops), count())]
+
+
 @rule("networkx_minimal_branching", "source")
 def networkx_minimal_branching(fx, e):
     """NetworkX's minimal_branching (networkx/algorithms/tree/branchings.py, BSD): each weight w becomes
@@ -1575,35 +1626,6 @@ def homophily_assortativity(fx, e):
     return [xy / math.sqrt(xx * yy) if xx and yy else math.nan]
 
 
-@rule("sna_infocent", "output")
-def sna_infocent(fx, e):
-    """sna's infocent of a valued matrix, fitted to its output. On a directed network whose matrix is not symmetric the values
-    are lost: every pair with a tie of weight not 0 has a tie of value 1. Nodes without such a tie have 0 and are left out of
-    the matrix C = (L + J)^-1, but 1 / I_i = C_ii + (T - 2 R) / n, T the trace of C and R its row sum 1 / k, divides by
-    the number n of all nodes and not by the k that are left. No value where these hang in several parts (C does not
-    exist, and the tool gives rounding or an error)."""
-    a = np.zeros((fx.n, fx.n))
-    for s, t, w in edges_of(fx):
-        if s != t:
-            a[s, t] += w
-            if not fx.directed:
-                a[t, s] += w
-    if (a != a.T).any():
-        a = ((a != 0) | (a.T != 0)).astype(float)
-    kept = [v for v in range(fx.n) if a[v].any()]
-    if not kept:
-        return [0.0] * fx.n
-    a, k = a[np.ix_(kept, kept)], len(kept)
-    if centrality_extra_definition_oracle.components(a)[1] > 1:
-        return None
-    far = [math.fsum(map(float, row)) / k for row in laplacian.resistances(a)]      # C_ii + (T - 2 / k) / k
-    rest = (math.fsum(far) - 2 / k) / 2                                              # T - 2 / k
-    out = [0.0] * fx.n
-    for v, x in zip(kept, far):
-        out[v] = 1 / (x - rest / k + rest / fx.n)
-    return out
-
-
 @rule("sna_lubness", "output")
 def sna_lubness(fx, e):
     """sna's least upper boundedness, fitted to its output (F260): a pair of one weak component is no violation where
@@ -1806,6 +1828,38 @@ def backbone_disparity_kept(fx, e):
     held = [[w for k, w in tie.items() if v in k and w] for v in range(fx.n)]
     kept = {k for k, w in tie.items() if w and min((1 - w / math.fsum(held[v])) ** (len(held[v]) - 1) for v in k) < alpha}
     return [float(pair(fx, a, b) in kept) for a, b in zip(fx.src, fx.tgt)]
+@rule("sna_information", "output")
+def sna_information(fx, e):
+    """sna's infocent, fitted to its output: Stephenson and Zelen's formula on the nodes that have a tie, but with the
+    number of all nodes as the divisor of the last term; 0 for the others. A directed network is read as the 0/1
+    matrix of the pairs joined by a tie of non-zero weight, unless its matrix of tie values (sums in doubles) is
+    symmetric: then, as an undirected one, with its tie values. No value where the ties leave more than one component:
+    the matrix is singular, and sna returns rounding."""
+    n, tie = fx.n, {}
+    for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+        if s != t:
+            tie[min(s, t), max(s, t)] = tie.get((min(s, t), max(s, t)), Fraction(0)) + Fraction(repr(float(w)))
+    if fx.directed:
+        arcs = {}
+        for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+            if s != t:
+                arcs[s, t] = arcs.get((s, t), 0.0) + w
+        even = all(arcs.get((t, s), 0.0) == w for (s, t), w in arcs.items())
+        tie = {(min(p), max(p)): Fraction(w) if even else Fraction(1) for p, w in arcs.items() if w}
+    tie = {p: w for p, w in tie.items() if w}
+    kept = sorted({v for p in tie for v in p})
+    if not kept:
+        return [0.0] * n
+    at, group = {v: i for i, v in enumerate(kept)}, list(range(len(kept)))
+    for (s, t) in tie:
+        a, b = group[at[s]], group[at[t]]
+        group = [a if x == b else x for x in group]
+    if len(set(group)) > 1:
+        return [math.nan if v in at else 0.0 for v in range(n)]
+    k = len(kept)
+    diag = roles_definition_oracle.exact_inverse_diagonal({(at[s], at[t]): float(w) for (s, t), w in tie.items()}, k)
+    # every row of the inverse adds up to 1 / k
+    return diag and [float(1 / (diag[at[v]] + (sum(diag) - Fraction(2, k)) / n)) if v in at else 0.0 for v in range(n)]
 
 
 @rule("tnet_strength", "output")

@@ -160,6 +160,7 @@ st_intersection	networkx	agrees	yes
 st_kfactor_edges	networkx	nowhere	no
 st_mwm_pairs	networkx	nowhere	no
 structural_equivalence_correlation	sna	agrees	no
+swap_double	networkx	agrees	yes
 tree_minimal_branching	networkx	agrees	yes
 vf2pp_iso_labels	graphtool	agrees	yes
 worlds_closeness	networkx	agrees	no

@@ -955,6 +955,56 @@ class Cause(unittest.TestCase):
                 Scope().load(more + 'within = {abs = 1e-9}\n')
 
 
+class CausesOfSeed20261230929(unittest.TestCase):
+    ARC = [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e16)]
+
+    def test_a_distance_kept_from_one(self):
+        # strengths: the arc of 1e16 is 1e-16 long, and 1 + 1e-16 is 1
+        nan = math.nan
+
+        def holds(t, o):
+            return causes.holds("closeness_from_one_strength", 3, self.ARC, True, [(x,) for x in t], [(x,) for x in o])
+        self.assertTrue(holds([6.0, nan, nan], [6.0, nan, 1e16]))
+        for t, o in (([6.0, nan, 0.0], [6.0, nan, 1e16]), ([5.0, nan, nan], [6.0, nan, 1e16]), ([6.0, nan, nan], [6.0, nan, 1.0])):
+            self.assertFalse(holds(t, o), (t, o))
+
+    def test_a_cell_two_terms_of_1e16_leave(self):
+        right = [0, 3 - 9 * (1e16 + 3) / (1e16 + 9), 0, 0, 0, 0, 0, 5.999999999999995, -6 * 1e16 / (1e16 + 9)]
+
+        def holds(x, y):
+            t, o = list(right), list(right)
+            t[7], o[7] = x, y
+            return causes.holds("modularity_in_doubles", 3, self.ARC, True, [(v,) for v in t], [(v,) for v in o], 2e-12, 2e-12)
+        self.assertTrue(holds(4.0, 5.999999999999995))
+        self.assertTrue(holds(4.0, 6.0))
+        for x in (0.0, 5.0, -6.0, 1e16):
+            self.assertFalse(holds(x, 5.999999999999995), x)
+
+    def test_two_divisions_of_the_best_quality(self):
+        # by hand: 8 edges; all 7 nodes in one group 8 - 49/20, the groups 0 to 4 and 5, 6 with 7 edges 7 - 29/20: 5.55 of 8
+        edges = [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (0, 4, 1.0), (1, 2, 1.0), (1, 5, 1.0), (3, 4, 1.0), (5, 6, 1.0)]
+        q = 5.55 / 8
+        some, few = [(q, 2.0)] * 3 + [(q, 1.0)] * 2, [(q, 2.0)] * 5
+        self.assertTrue(causes.holds("one_best_quality", 7, edges, False, some, few))
+        for bad in ([(q - 0.01, 2.0)] + few[1:], [(q, 3.0)] + few[1:], some + few):
+            self.assertFalse(causes.holds("one_best_quality", 7, edges, False, some, bad), bad)
+        self.assertFalse(causes.holds("one_best_quality", 7, edges, False, few, few))
+        # a mean that rounding alone lowers is no shorter search
+        low = [(q - 1e-16, 2.0)] + few[1:]
+        self.assertFalse(causes.holds("one_iteration_of_leiden", 7, edges, False, low, some))
+
+    def test_potentials_round_with_the_largest_resistance(self):
+        path = [(i, i + 1, 5.0) for i in range(117)]
+        self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
+        self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
+
+    def test_a_key_whose_reading_is_missing_is_named(self):
+        known = {("e", "x"): [{"same_as": "definition/e_as_x"}], ("e", "y"): [{}]}
+        self.assertEqual(triage.unread(known, "e", ("definition", "x"), lambda _n: None), ["definition/e_as_x"])
+        self.assertEqual(triage.unread(known, "e", ("definition", "x"), lambda _n: [1.0]), [])
+        self.assertEqual(triage.unread(known, "e", ("definition", "y"), lambda _n: None), [])
+
+
 class AsDeclared(unittest.TestCase):
     """A disagreement on a tagged graph is documented only as the block's `expect` declares."""
 
@@ -1144,6 +1194,40 @@ class CaseOfADeclaredKey(unittest.TestCase):
         for bad in ({"unstable": "x"}, {"not_runnable": "x", "versions": {"x": "1"}}):
             with self.assertRaises(ValueError):
                 self.case({"x": [1.0]}, {"x": {}}, None, **bad)
+
+
+class KeptValues(unittest.TestCase):
+    def test_only_what_the_cases_and_witnesses_ask_for_is_kept(self):
+        """Run 51696132126: the values of every entry on every case graph stayed in memory to the end of the
+        triage, over 5 GB for 199 cases, and the hosted machine was lost."""
+        block = {"tolerance": {"rel": 0, "abs": 0}, "oracles": {"x": {"call": "-"}, "y": {"call": "-"}}}
+        manifest = {k: dict(block) for k in ("e", "also", "seen", "other")}
+        manifest["seen"] = dict(block, oracles={"x": {"call": "-", "differs_when": ["t"], "witness": ["w"]},
+                                                "y": {"call": "-"}})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for g in ("case-c", "case-w", "g"):
+                (root / "graphs" / g).mkdir(parents=True)
+                (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                    {"n": 2, "directed": False, "weighted": False, "tags": ["t"]}))
+                (root / "graphs" / g / "edges.csv").write_text("from,to\n0,1\n")
+                for o, v in (("x", 1), ("y", 2)):
+                    (root / "values" / o / g).mkdir(parents=True)
+                    for e in manifest:
+                        (root / "values" / o / g / f"{e}.csv").write_text(f"value\n{v}\n")
+            (root / "cases" / "c").mkdir(parents=True)
+            (root / "cases" / "c" / "case.json").write_text(json.dumps(
+                {"entry": "e", "also": ["also"], "tool": "x", "class": "oracle_bug", "group": "O0"}))
+            saved, kept, check = triage.CASES, {}, triage.check_cases
+            triage.CASES = root / "cases"
+            triage.check_cases = lambda g, p, k, states, *a: kept.update(states) or check(g, p, k, states, *a)
+            try:
+                res = triage.triage(root, manifest, {})
+            finally:
+                triage.CASES, triage.check_cases = saved, check
+        self.assertEqual(set(kept), {("case-c", "e"), ("case-c", "also"), ("case-w", "seen")})
+        self.assertEqual({(c["case"], c["entry"]) for c in res["cases"]}, set(kept))
+        self.assertTrue(all("values" in c["result"] or c["result"] == "reproduced" for c in res["cases"]), res["cases"])
 
 
 class Silence(unittest.TestCase):

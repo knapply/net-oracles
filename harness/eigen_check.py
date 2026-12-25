@@ -24,6 +24,19 @@ rounding of forming R and G in double precision, at most (n + 2) u (||M|| ||V|| 
 and (n + 2) u ||V||^2 in the same norms, is added. A solver that returned wrong values, or
 vectors that are not eigenvectors, fails the bound whatever its own error estimate says.
 
+That last term grows with n and with the Frobenius norms, and from about 250 nodes on it alone can
+exceed what is asked, however exact the solver was. The bound asked for is not widened for it: R and G are
+then formed again by the error-free splitting of Ozaki, Ogita, Oishi and Rump (2012, "Error-free
+transformations of matrix multiplication by using fast routines of matrix multiplication and its
+applications"). `split` writes X = X1 + X2 exactly, X1 holding so few leading bits of each vector that the
+products X1'Y1 are formed without any rounding; then
+
+    X'Y = X1'Y1 + X1'Y2 + X2'Y,
+
+and only the last two, whose factors X2 and Y2 are about 2^-21 times smaller, round: by at most
+(n + 2) u (||X1|| ||Y2|| + ||X2|| ||Y||). `split_bound` adds u times the terms of the additions and of
+V diag(L).
+
 For a simple eigenvalue whose distance to the rest of the spectrum is d, the angle between its
 computed and exact vector is at most ||F|| / (d - ||F||) (Davis and Kahan).
 """
@@ -55,6 +68,41 @@ def eigen_bound(m: np.ndarray, vals: np.ndarray, vecs: np.ndarray) -> float:
     return (nr + 2 * top * ng) / (1 - ng)
 
 
+def split(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(x1, x2), x = x1 + x2 exactly, column by column: x1'y1 is exact in double precision for the x1, y1 of
+    any two matrices split here with as many rows (each term is a multiple of one power of two and their sum
+    keeps within 53 bits of it, in any order)."""
+    bits = int(np.ceil((53 + np.log2(max(1, x.shape[0]))) / 2))
+    top = np.abs(x).max(axis=0, initial=0.0)
+    _m, e = np.frexp(top)                       # top <= 2^e
+    sigma = np.where(top > 0, np.ldexp(1.0, e + bits), 0.0)
+    x1 = (x + sigma) - sigma
+    return x1, x - x1
+
+
+def split_bound(m: np.ndarray, vals: np.ndarray, vecs: np.ndarray) -> float:
+    """eigen_bound with R and G formed by error-free splitting (see above)."""
+    n = m.shape[0]
+    if n == 0:
+        return 0.0
+    norm = lambda x: float(np.linalg.norm(x))   # noqa: E731
+    m1, m2 = split(m)                           # by columns, which are its rows: m is symmetric
+    v1, v2 = split(vecs)
+    nv, top = norm(vecs), float(np.abs(vals).max())
+    tiny = 4 * n * n * 2.0 ** -1074             # underflow of single products
+
+    def formed(exact, x1, x2, y2, y, minus, off):
+        """(norm of x'y - minus, bounded): exact = x1'y1; `off` bounds the rounding of `minus`."""
+        a, b, c = exact - minus, x1.T @ y2, x2.T @ y
+        rounding = (n + 2) * U * (norm(x1) * norm(y2) + norm(x2) * norm(y)) + 4 * U * (norm(a) + norm(b) + norm(c))
+        return norm(a + b + c) + rounding + off + tiny
+    nr = formed(m1.T @ v1, m1, m2, v2, vecs, vecs * vals, U * top * nv)
+    ng = formed(v1.T @ v1, v1, v2, v2, vecs, np.eye(n), 0.0)
+    if not ng < 0.5:
+        return float("inf")
+    return (nr + 2 * top * ng) / (1 - ng)
+
+
 def certified_eigh(m: np.ndarray):
     """(values ascending, vectors, bound) of the symmetric matrix m from numpy.linalg.eigh, or a
     RuntimeError when the bound exceeds CERTIFIED times the matrix's scale: an eigenvalue that is
@@ -62,6 +110,8 @@ def certified_eigh(m: np.ndarray):
     vals, vecs = np.linalg.eigh(m)
     bound = eigen_bound(m, vals, vecs)
     scale = max(1.0, float(np.abs(m).sum(axis=1).max(initial=0.0)))
+    if not bound <= CERTIFIED * scale:
+        bound = split_bound(m, vals, vecs)
     if not bound <= CERTIFIED * scale:
         raise RuntimeError(f"eigenvalues of a {m.shape[0]} x {m.shape[0]} matrix certified only to {bound:.3g} "
                            f"(scale {scale:.3g}): not written")

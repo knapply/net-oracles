@@ -689,3 +689,8 @@ reason = "cut_node_multi parts them, with a value of a tool that its oracle scri
 entries = ["tree_minimal_branching_as_networkx"]
 with = ["tree_min_arborescence", "tree_minimal_branching"]
 reason = "NetworkX shifts the weights, and the heaviest branching under the shifted ones need not have the most arcs: a directed weighted network where a branching with fewer arcs wins."
+
+[[open]]
+entries = ["swap_double"]
+with = ["swap_double_as_networkx"]
+reason = "NetworkX ends without a value, or loses an edge, where ten swaps use up the self-loops: a small undirected network with few edges and two loops or more."

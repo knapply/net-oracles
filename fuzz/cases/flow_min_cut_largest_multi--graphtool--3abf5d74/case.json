@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "flow_min_cut_largest_multi",
+ "group": "O50",
+ "tool": "graphtool"
+}

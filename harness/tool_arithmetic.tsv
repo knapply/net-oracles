@@ -100,11 +100,9 @@ flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	big = sum(caps) + 1.0	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	big = sum(node_cap) + 1.0	input	-	count, numbering or bound: no answer is changed
-flow_pyigraph_oracle.py	eps = unit_ * max(c, largest)	input	-	tolerance or guard
 flow_pyigraph_oracle.py	keep = set(range(total)) - reach(snk, back)	formula	-	nodes of the source side: a set difference
 flow_pyigraph_oracle.py	return MISSING if flow >= big else flow	scale	flow_min_node_cut,flow_min_node_cut_weighted	NA where the flow is that large | as flow_min_node_cut
 flow_pyigraph_oracle.py	return answer(g, s, t, arc_caps, len(arcs) - 4, [0, 1], [fx.n - 2, fx.n - 1], fx.n)	input	-	size, count or bound
-flow_pyigraph_oracle.py	unit_ = 16 * len(arcs) * 2.0 ** -53	input	-	tolerance or guard
 generators_ext_networkx_oracle.py	edges = [(a[0] * nb + a[1], b[0] * nb + b[1]) for a, b in p.edges()]	input	-	numbering of nodes, edges or pairs
 graph_matrices_networkx_oracle.py	L = h[:, None] * L * h[None, :]	input	-	input, numbering or bound: no answer is changed
 graph_matrices_networkx_oracle.py	h = 1 / np.sqrt(np.diag(L))	input	-	input, numbering or bound: no answer is changed
@@ -119,7 +117,8 @@ graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_f
 graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))	input	-	the spectral radius of the input, for the damping
-graphtool_core_oracle.py	big = sum(c for _, _, c in arcs) + 1.0	input	-	input, numbering or bound: no answer is changed
+graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
+graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
 graphtool_core_oracle.py	bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]	input	-	count, numbering or bound: no answer is changed
 graphtool_core_oracle.py	c = -c # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	centralization_eigenvector	signed to a positive sum
 graphtool_core_oracle.py	c = [x if len(nbrs[v] - {v}) >= 2 else math.nan for v, x in enumerate(c)]	scale	clustering,clustering_barrat	nan at a node with fewer than two neighbours
@@ -140,7 +139,7 @@ graphtool_core_oracle.py	return [sum(kept) / len(kept) if kept else math.nan]	fo
 graphtool_core_oracle.py	return float((1 - c / c.max()).sum() / (n - 2))	formula	-	centralization: sum of the distances to the largest score over n - 2
 graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-	centralization: sum of the distances to the largest score over the entry's divisor
 graphtool_core_oracle.py	top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))	formula	-	the entry's divisor, the largest sum of differences of a digraph
-graphtool_core_oracle.py	value = sum(f[i] for i, (a, _, _) in enumerate(arcs) if a == s) - \	formula	-	value of the flow: out less in at the source
+graphtool_core_oracle.py	value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if a in out and b not in out) - \	formula	-	value of the flow: out less in at the source, or at the two sources
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
 graphtool_matrices_oracle.py	m = m + m.T - np.diag(np.diag(m)) # an edge between classes in both cells	scale	gm_class_matrix,gm_class_matrix_weighted	the two cells of a pair of classes added | as gm_class_matrix
@@ -401,12 +400,12 @@ r_rem.R	none <- as.list(rep(UNDEFINED, 2 * p))	input	-	count of undefined cells
 r_rem.R	row <- tp[k] - skipped	input	-	input, numbering or bound: no answer is changed
 r_rem.R	skipped <- length(times) - dim(arr)[1]	input	-	size, count or bound
 r_resilience.R	1 - sum(r) / (n * (n - 1))	formula	-	fragmentation, from the reachability matrix
-r_resilience.R	each(function(v) 1 - (1 - keyplayer::fragment(mw, v, binary = FALSE)) / smallest_tie(mw)),	scale	kpp_distance_fragmentation_single_weighted@keyplayer	/ w for each node
+r_resilience.R	each(function(v) 1 - (1 - keyplayer::fragment(ml, v, binary = FALSE)) / smallest_tie(ml)),	scale	kpp_distance_fragmentation_single_weighted@keyplayer	/ w for each node
 r_resilience.R	if (is.finite(best) || is.null(first)) best else first	formula	-	the best score over the sets that have one
 r_resilience.R	if (is.finite(s) && s > best) best <- s	formula	-	the best score over the sets that have one
 r_resilience.R	if (is.null(b) || !is.finite(b)) NA_real_ else b	formula	-	the best score over the sets that have one
 r_resilience.R	if (meta$directed) sum(f) else sum(f) / 2	formula	-	total maximum flow over unordered pairs
-r_resilience.R	keyplayer::mreach.closeness(mw, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(mw), 1, n)),	scale	kpp_distance_reach_single_weighted@keyplayer	divided by the smallest edge value
+r_resilience.R	keyplayer::mreach.closeness(ml, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(ml), 1, n)),	scale	kpp_distance_reach_single_weighted@keyplayer	divided by the smallest edge value
 r_resilience.R	raw / max(raw) # NaN (0 / 0) when every value is 0	scale	flow_betweenness_max@sna	/ its largest value
 r_resilience.R	raw / total # NaN (0 / 0) when no pair has a flow	scale	flow_betweenness_all_pairs@sna	/ the sum of sna::maxflow(m)
 r_resilience.R	reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
@@ -590,6 +589,5 @@ twomode_networkx_oracle.py	out.append(nx.density(h) if h.number_of_nodes() > 1 e
 twomode_networkx_oracle.py	return sum(g[u][e]["weight"] * g[v][e]["weight"] for e in set(g[u]) & set(g[v]))	formula	-	cosine, from the biadjacency matrix
 worlds_networkx_oracle.py	out.append([float(xs.mean()), float(xs.std(ddof=1)) if len(xs) > 1 else np.nan, len(xs)] + [float(q) for q in qs])	formula	-	mean, standard deviation, count and quantiles of one node's values over the worlds
 worlds_networkx_oracle.py	return [float(len(nx.node_connected_component(g, v)) - 1) for v in range(n)]	scale	worlds_reach	minus 1
-flow_pyigraph_oracle.py	largest = max((abs(f) for f in flow), default=0.0)	input	-	tolerance or guard
 r_backbone.R	if (model == "mlf" && any(fx$weight != round(fx$weight))) {	input	-	a guard on the weights
 r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else	input	-	a draw or fit without a value is left out of the tail count, or a guard
