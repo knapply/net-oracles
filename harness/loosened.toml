@@ -1107,6 +1107,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The step called its fixtures by `ls`, which took LICENCES.txt for a network, and it went on to the coverage whatever verify answered. The names come from the runner now (runner.replay fixtures), verify's own exit code is read, and anything above 1 (nothing judged) ends the step with verify's sentence."
+items = [
+  "replay.yml: commands: - echo \"verify exit $?\"",
+  "replay.yml: commands: - python -m runner verify --candidate cand --refs harness --pin --jobs 4... (b6ae04c11e)",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",

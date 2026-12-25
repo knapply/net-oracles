@@ -1,6 +1,7 @@
 """The replay candidate and its mutants: the runner and the judge proven with no real tool.
 
     python3 -m runner.replay prepare  --refs DIR --out CAND
+    python3 -m runner.replay fixtures --shard K/N
     python3 -m runner verify --candidate CAND --refs DIR --pin --out OUT [--fixtures A,B]
     python3 -m runner.replay coverage --candidate CAND --verify-out OUT [--verify-out OUT2 ...]
     python3 -m runner.replay mutants  --candidate CAND --refs DIR --out OUT [--shard K/N]
@@ -12,6 +13,8 @@ prepare   writes a candidate directory CAND for runner/adapters/replay.py: entri
           golden that the most rows of the cell accept (a row with no declaration must match it;
           a row declared undefined that has a golden must match it too, or it would need a
           reason); the rows no pick can satisfy are listed in unanswerable.json with the reason.
+fixtures  prints the networks of shard K (from 0) of N, separated by commas, for `verify --fixtures`: the names
+          of the reference directory's networks (references.fixture_names), each in one shard.
 unanswerable   prints those rows, by kind (no_golden: a script that wrote nothing where its oracle applies;
           no_reference; shape; value), and holds each to its line in runner/unanswerable.tsv.
 verify    the real lane, unchanged: the candidate is an ordinary candidate directory. --pin writes
@@ -22,7 +25,8 @@ coverage  rows judged per output kind and per tolerance class with their outcome
           verify run(s), and the rows the replay cannot answer (each with its reason: the
           references of two oracles of the row's cell disagree beyond the row's tolerance with no
           declaration, so no candidate can pass both). Fails when a planned row was not judged or
-          a row fails that is not on that list.
+          a row fails that is not on that list; the planned rows are those of the
+          networks `prepare` was given (all, without --fixtures).
 mutants   plants each fault of FAULTS in one row of every (output kind, tolerance class) group the
           plan has, through runner.adapters.fault_proxy (protocol-level faults) or the replay
           adapter's own `fault` option (faults of the raw output, before the comparison mode makes
@@ -44,6 +48,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -232,20 +237,24 @@ def choose(b):
     return picks, info, bad, answers
 
 
-def prepare(refs_dir, out, emit=print):
+def prepare(refs_dir, out, fixtures=None, emit=print):
+    """`fixtures`: the networks to prepare for alone; coverage then holds the run to exactly those."""
     # a seed sample (compare: distribution) has no answer to replay: the randomized lane judges it
     # (runner/randomized.py, its plants in runner selftest)
     keys = [k for _a, k, s in refs.load_manifest(refs_dir) if s.get("compare") != "distribution"]
     write_candidate(out, refs_dir, keys)
     cand = candmod.load(out)
-    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
+    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, set(fixtures) if fixtures else None,
+                     emit=lambda s: None)
     picks, info, bad, _answers = choose(b)
     # a row declared undefined whose golden differs from the answer replayed is explained by the
     # manifest's undefined_reason, as it is for any candidate (no expect/reasons.toml is written; a
     # declaration with no reason would fail the row as unexplained); a row with no declaration
     # cannot be excused
-    reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined"]
-    bad = [x for x in bad if b.meta[x["id"]]["decl"] != "undefined"]
+    # cannot be excused; nor can an answer that is no object where one is due, whatever the row declares
+    reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined" and x["kind"] != "object"]
+    known = {x["id"] for x in reasons}
+    bad = [x for x in bad if x["id"] not in known]
     os.makedirs(os.path.join(out, "expect"), exist_ok=True)
     for name, obj in (("picks.json", picks), ("rowinfo.json", info), ("unanswerable.json", bad)):
         with open(os.path.join(out, name), "w") as f:
@@ -254,6 +263,17 @@ def prepare(refs_dir, out, emit=print):
          f"undefined differ from the golden replayed (the manifest's reasons hold them); {len(bad)} rows no single answer "
          f"can satisfy")
     return 0
+
+
+def shard_fixtures(refs_dir, shard):
+    """The networks of shard "K/N": every N-th of the names in order, from the K-th on."""
+    m = re.fullmatch(r"([0-9]+)/([0-9]+)", shard)
+    if not m or not int(m[1]) < int(m[2]):
+        raise ValueError(f"--shard {shard!r}: K/N with K from 0 to N - 1")
+    names = refs.fixture_names(refs_dir)[int(m[1])::int(m[2])]
+    if not names:
+        raise ValueError(f"--shard {shard}: no network left for it")
+    return names
 
 
 # ------------------------------------------------------------------ coverage
@@ -273,6 +293,9 @@ def coverage(cand_dir, outs, emit=print):
         bad = json.load(f)
     seen, by_kind, by_tol, fails = set(), {}, {}, []
     for o in outs:
+        if not os.path.isfile(os.path.join(o, "rows.jsonl")):
+            emit(f"FAIL replay coverage: {o} holds no rows.jsonl: verify did not finish there")
+            return 1
         with open(os.path.join(o, "rows.jsonl")) as f:
             for line in f:
                 it = json.loads(line)
@@ -294,8 +317,8 @@ def coverage(cand_dir, outs, emit=print):
     lines += _table("tolerance", by_tol, cols)
     planned = set(info)
     fixtures = {x.split("/", 1)[0] for x in seen}
-    planned_here = {x for x in planned if x.split("/", 1)[0] in fixtures}
-    lines += ["", f"rows planned {len(planned_here)} (fixtures run: {len(fixtures)}), judged {len(seen & planned_here)}, "
+    left = sorted({x.split("/", 1)[0] for x in planned} - fixtures)
+    lines += ["", f"rows planned {len(planned)} (fixtures run: {len(fixtures)}), judged {len(seen & planned)}, "
               f"failing {len(fails)}; rows the replay cannot answer: "
               f"{sum(1 for x in bad if x['id'].split('/', 1)[0] in fixtures)}"]
     known = {x["id"] for x in bad}
@@ -305,12 +328,14 @@ def coverage(cand_dir, outs, emit=print):
     unexpected = [x for x in fails if x.split(":", 1)[0] not in known]
     for x in unexpected[:200]:
         lines.append(f"FAIL {x}")
+    if left:
+        lines.append(f"FAIL {len(left)} networks prepared for and not run: {', '.join(left)}")
     lines.append(f"failing rows outside the unanswerable list: {len(unexpected)}")
     for x in lines:
         emit(x)
-    ok = not unexpected and planned_here <= seen
-    emit("replay coverage " + ("passes" if ok else "fails") + " (every row judged; every failing row is one no "
-         "single answer can satisfy, listed above)" if ok else "")
+    ok = not unexpected and planned <= seen
+    emit("replay coverage passes (every row judged; every failing row is one no single answer can satisfy, listed "
+         "above)" if ok else "replay coverage fails")
     return 0 if ok else 1
 
 
@@ -719,6 +744,10 @@ def main(argv):
     p = sub.add_parser("prepare")
     p.add_argument("--refs", default=os.path.join(REPO, "harness"))
     p.add_argument("--out", required=True)
+    p.add_argument("--fixtures", default="", help="comma-separated: prepare for these networks alone (default: all)")
+    s = sub.add_parser("fixtures")
+    s.add_argument("--refs", default=os.path.join(REPO, "harness"))
+    s.add_argument("--shard", required=True, metavar="K/N")
     c = sub.add_parser("coverage")
     c.add_argument("--candidate", required=True)
     c.add_argument("--verify-out", action="append", required=True)
@@ -737,7 +766,10 @@ def main(argv):
                    help="the control: judge with ten times each row's tolerance; OUT must come out MISSED")
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
-        return prepare(a.refs, a.out)
+        return prepare(a.refs, a.out, a.fixtures.split(",") if a.fixtures else None)
+    if a.cmd == "fixtures":
+        print(",".join(shard_fixtures(a.refs, a.shard)))
+        return 0
     if a.cmd == "coverage":
         return coverage(a.candidate, a.verify_out)
     if a.cmd == "unanswerable":
