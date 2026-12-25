@@ -346,6 +346,22 @@ def networkx_cd_index(fx, e):
     return out
 
 
+def over_totals(z, total):
+    """sum over q of z[i][q] z[q][j] / total[q] for all i and j, a node q of total 0 left out (a caller for
+    whom it counts divides by 0), in whole numbers of one unit (in fractions each of the n^3 terms would be
+    brought to a common denominator by itself)."""
+    n = len(z)
+    a = [[Fraction(x) for x in r] for r in z]
+    b = [[x / total[q] for x in a[q]] if total[q] else [Fraction(0)] * n for q in range(n)]
+    ua = math.lcm(1, *{x.denominator for r in a for x in r})
+    ub = math.lcm(1, *{x.denominator for r in b for x in r})
+    if ub.bit_length() > exact_lengths.MOST_BITS:       # weights with many digits: 256 bits behind the point are kept, of
+        ub = 2 ** 256                                   # which a value in doubles shows 53
+    left = np.array([[x.numerator * (ua // x.denominator) for x in r] for r in a], dtype=object).reshape(n, n)
+    right = np.array([[x.numerator * ub // x.denominator for x in r] for r in b], dtype=object).reshape(n, n)
+    return [[Fraction(x, ua * ub) for x in r] for r in (left @ right).tolist()] if n else []
+
+
 @rule("networkx_holes", "source")
 def networkx_holes(fx, e):
     """NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on
@@ -374,6 +390,7 @@ def networkx_holes(fx, e):
     out = []
     scale = exact_lengths.scale_of(x for r in z for x in r)
     row = [[exact_lengths.whole(x, scale) for x in r] for r in z] if holes else []
+    through = [] if holes else over_totals(z, total)
     for i in range(n):
         ties = sorted(joined[i])
         others = [j for j in ties if j != i]
@@ -387,9 +404,11 @@ def networkx_holes(fx, e):
                 value += 1 - (Fraction(sum(row[i][q] * row[j][q] for q in share)) / (total[i] * scale) / (top[j] * scale)
                               if share else 0)
         else:
+            if any(x > 0 for x in z[i]) and not all(total[q] for q in share):
+                raise ZeroDivisionError
             for j in ties:
                 if z[i][j] > 0:
-                    value += (share[j] + sum((x * z[q][j] / total[q] for q, x in share.items()), Fraction(0))) ** 2
+                    value += (share[j] + through[i][j] / total[i]) ** 2
         out.append(float(value / len(others) if p["fn"] == "efficiency" else value))
     return out
 
@@ -1755,13 +1774,14 @@ def igraph_constraint(fx, e):
             contacts[t].add(s)
     z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
     total, out = [sum(r) for r in z], []
+    through = over_totals(z, total)
     for i in range(n):
         if not contacts[i] or not total[i]:
             out.append(0.0 if i in loop and not contacts[i] else math.nan)
             continue
-        share = {q: z[i][q] / total[i] for q in range(n) if z[i][q]}
-        out.append(float(sum((share.get(j, 0) + sum(x * z[q][j] / total[q] for q, x in share.items() if q != j)) ** 2
-                             for j in contacts[i])))
+        if any(z[i][q] and not total[q] and contacts[i] != {q} for q in contacts[i]):
+            raise ZeroDivisionError
+        out.append(float(sum((Fraction(z[i][j] + through[i][j]) / total[i]) ** 2 for j in contacts[i])))
     return out
 
 

@@ -499,11 +499,12 @@ class NamedWithinRounding(unittest.TestCase):
                             {e + "_as_graphblas": {"definition": read}}, tags=meta["tags"])
             self.assertEqual(set(got.values()), want)
 
-    def test_the_last_of_parallel_edges(self):
+    def test_parallel_edges_once(self):
         text = "from,to,weight\n1,0,2.0\n0,1,3.0\n2,2,1.0\n"
-        self.assertEqual(triage.last_edges(text, False), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
-        self.assertEqual(triage.last_edges(text, True), text)
-        self.assertEqual(triage.last_edges("from,to\n1,0\n1,0\n", True), "from,to\n1,0\n")
+        self.assertEqual(triage.edges_once(text, False, -1), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, False, 0), "from,to,weight\n1,0,2.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, True, -1), text)
+        self.assertEqual(triage.edges_once("from,to\n1,0\n1,0\n", True, 0), "from,to\n1,0\n")
 
 
 class Cause(unittest.TestCase):

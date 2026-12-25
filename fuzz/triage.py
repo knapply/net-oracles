@@ -492,17 +492,19 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
     return out
 
 
-READ_STEPS = ([], ["last_edge"])     # the graphs a reading may take and still be bounded as the entry it reads
+# the graphs a reading may take and still be bounded as the entry it reads: parallel edges once, with the weight of this copy
+READ_STEPS = {"one_edge": 0, "last_edge": -1}
 
 
-def last_edges(text: str, directed: bool) -> str:
-    """The edges.csv text with parallel edges once, the weight of the last (step last_edge of the readings' script)."""
+def edges_once(text: str, directed: bool, copy: int) -> str:
+    """The edges.csv text with parallel edges once and the weight of this copy (steps one_edge and last_edge of the readings'
+    script)."""
     head, *rows = text.strip().splitlines()
     kept: dict = {}
     for r in rows:
         u, v = r.split(",")[:2]
         kept.setdefault((u, v) if directed or int(u) <= int(v) else (v, u), []).append(r)
-    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[-1].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
+    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[copy].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
                                for rs in kept.values()]) + "\n"
 
 
@@ -522,13 +524,14 @@ def bounds_fn(gpath: Path, meta: dict, manifest: dict, cache: dict):
         of, steps = manifest.get(p.get("of")) or {}, p.get("graph") or []
         if spec.get("conditioned"):
             return cond_of(gpath, meta, dict(spec, params=of.get("params")), cache)(side, {})
-        if not of.get("conditioned") or p.get("rule") or steps not in READ_STEPS:
+        if not of.get("conditioned") or p.get("rule") or (steps and (len(steps) > 1 or steps[0] not in READ_STEPS)):
             return None
         k = ("reading", name, power_tol_of(side), power_step_of(side))
         if k not in cache:
             text = (gpath / "edges.csv").read_text()
             cache[k] = conditioned_of(dict(of, params={**of.get("params", {}), **(p.get("with") or {})}), meta["n"],
-                                      last_edges(text, meta["directed"]) if steps else text, meta["directed"], (side, {}))
+                                      edges_once(text, meta["directed"], READ_STEPS[steps[0]]) if steps else text,
+                                      meta["directed"], (side, {}))
         return cache[k]
     return bounds
 
