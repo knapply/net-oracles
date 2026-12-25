@@ -1966,26 +1966,66 @@ def branching_beats_arborescence_max(c) -> bool:
     return any(k < len(low) and -low[k] >= c.o[0][0] + (c.n - 1 - k) * s - 1e-9 for k in range(c.n - 1))
 
 
-def _one_arc_back(c) -> bool:
-    return c.directed and c.n == 2 and {(u, v) for u, v, _w in c.edges} == {(1, 0)}
+def _second_leads(c, weighted: bool, hubs: bool):
+    """The matrix of two nodes, a loop of an undirected network counting twice, where the matrix that is asked for a leading
+    vector (itself, or A A' for the hubs) is diagonal and its larger element is node 1's; None otherwise. The vector is then
+    (0, 1), and igraph gives (1, 0)."""
+    if c.n != 2:
+        return None
+    a = _matrix(c, weighted)
+    if not c.directed:
+        a[0, 0], a[1, 1] = 2 * a[0, 0], 2 * a[1, 1]
+    m = a @ a.T if hubs else a
+    return a if m[0, 1] == m[1, 0] == 0 and m[1, 1] > max(m[0, 0], 0) else None
+
+
+def _named_first(c, weighted: bool, hubs: bool) -> bool:
+    return _second_leads(c, weighted, hubs) is not None and _is(c, [1.0, 0.0]) and _is(c, [0.0, 1.0], c.o)
 
 
 @cause
-def hub_of_one_arc(c) -> bool:
-    """The digraph of two nodes with the arc 1 -> 0 alone: the hub is node 1, and the tool names node 0."""
-    return _one_arc_back(c) and _is(c, [1.0, 0.0]) and _is(c, [0.0, 1.0], c.o)
+def eigenvector_of_node_0(c) -> bool:
+    """Two nodes that no edge joins, node 1 with the more loops: the vector is node 1's alone, and the tool names node 0."""
+    return _named_first(c, False, False)
 
 
 @cause
-def authority_of_one_arc(c) -> bool:
-    """The same digraph: the authority is node 0; the tool gives no node a value (python-igraph), or no number (igraph)."""
-    return _one_arc_back(c) and (_is(c, [0.0, 0.0]) or _is(c, [math.nan, math.nan])) and _is(c, [1.0, 0.0], c.o)
+def eigenvector_of_node_0_weighted(c) -> bool:
+    """The same with weighted loops, node 1 with the heavier."""
+    return _named_first(c, True, False)
 
 
 @cause
-def authorities_of_one_arc(c) -> bool:
-    """The same digraph, the two tools at fault beside each other: igraph gives no number, python-igraph no node a value."""
-    return _one_arc_back(c) and _is(c, [math.nan, math.nan]) and _is(c, [0.0, 0.0], c.o)
+def hub_of_node_0(c) -> bool:
+    """Two nodes that link to no common node, node 1 with the more links (the arc 1 -> 0, or a loop): the hub is node 1, and the
+    tool names node 0."""
+    return _named_first(c, False, True)
+
+
+def _authorities_of_node_0(c):
+    """(the right authorities, igraph's) for such a network: what the hub points to, that is node 1's links, and node 0's."""
+    a = _second_leads(c, False, True)
+    if a is None:
+        return None
+    if not c.directed:
+        return [0.0, 1.0], [1.0, 0.0]
+    return tuple([float(x) / max(max(row), 1.0) for x in row] for row in (a[1] / a[1].max(), a[0]))
+
+
+@cause
+def authority_of_node_0(c) -> bool:
+    """The same: the authorities are the nodes that node 1 links to; the tool gives those of node 0, all 0 where it has no link
+    (python-igraph), or no number there (igraph)."""
+    both = _authorities_of_node_0(c)
+    return both is not None and _is(c, both[0], c.o) and (_is(c, both[1]) or not any(both[1]) and _is(c, [math.nan, math.nan]))
+
+
+@cause
+def authorities_of_node_0(c) -> bool:
+    """The same, the two tools at fault beside each other where node 0 has no link: igraph gives no number, python-igraph no
+    node a value."""
+    both = _authorities_of_node_0(c)
+    return both is not None and not any(both[1]) and _is(c, [math.nan, math.nan]) and _is(c, [0.0, 0.0], c.o)
 
 
 def _pair_divisions(c, weighted):
@@ -3327,6 +3367,20 @@ def stable_divisions(c) -> bool:
 
 
 @cause
+def one_iteration_of_leiden_modularity(c) -> bool:
+    """As one_iteration_of_leiden, of (modularity, number of groups), the weights not read: the tool's row for every seed is
+    that of one iteration as NetworkX makes it. The other side, whose mean is the higher one, stopped at divisions with every
+    guarantee of a stable iteration (_stable_rows)."""
+    from fuzz import leiden_runs
+    e = _plain_edges(c)
+    if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
+        return False
+    objective = ("modularity", 1.0)
+    return all(abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1] for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, objective, len(c.t)))) \
+        and not leiden_runs.unseen(c.n, e, objective, frozenset((round(q, 10), k) for q, k in c.o))
+
+
+@cause
 def stable_divisions_cpm(c) -> bool:
     """As stable_divisions, of (CPM quality at 0.1, number of groups)."""
     return _stable_rows(c, ("cpm", 0.1))
@@ -4002,6 +4056,44 @@ def _digits_lost(kind, fn):
     return bound
 
 
+_information_digits = _digits_lost("closeness", "information_centrality")
+
+
+def information_digits_of_a_tree(n: int, directed: bool, edges) -> float:
+    """information_digits, and where the condition number leaves none, on a tree, a bound from its ties. NetworkX grounds a
+    node g and solves with the Laplacian of the others. The matrix has no positive element off its diagonal and no row
+    whose sum is negative, so elimination that takes a tie once cancels nothing but what the ties themselves do: its errors, and
+    those of the solves and of the sums on the diagonal, are elements E_kl with row sums e_k = 8 (q_k + 2) u d_k, q_k the
+    number of ties of k and d_k their sum (Higham 2002, chapter 9: |E| <= gamma |L| |U|). They move C, the
+    inverse, by C E C, and S_v = sum_w (C_vv - 2 C_vw + C_ww) by at most sum_k e_k sum_w (C_kv + C_kw)^2, over 1 - sum_k
+    e_k C_kk for the higher orders; C_kv = (R_kg + R_vg - R_kv) / 2, R the resistances, and the largest over g is taken, since the
+    order that picks it is the tool's. The 3 n terms of S_v round by 4 (n + 4) u n max R. The value is n / S_v."""
+    from fuzz import compare
+    usual = _information_digits(n, directed, edges)
+    if usual or not 2 < n <= compare.EXACT_INVERSE:
+        return usual
+    import numpy as np
+    params = {"fn": "information_centrality", "weighted": True}
+    if compare.conditioned_bound("closeness", n, edges, directed, params) is not None:
+        return 0.0
+    c = compare._closeness_conductances(n, edges, directed, params)
+    if c is None or max(compare._labels(c)) or (c > 0).sum() != 2 * (n - 1):
+        return 0.0
+    y = compare._exact_pseudo_inverse(c)
+    r = np.maximum(np.diag(y)[:, None] + np.diag(y)[None, :] - y - y.T, 0.0)
+    e = 8 * compare.U * ((c > 0).sum(axis=1) + 2) * c.sum(axis=1)
+    ds, order = np.zeros(n), 0.0
+    for g in range(n):
+        k = np.maximum(r[:, [g]] + r[[g], :] - r, 0.0) / 2
+        ds = np.maximum(ds, n * (e @ k ** 2) + 2 * (e * k.sum(axis=1)) @ k + float(e @ (k ** 2).sum(axis=1)))
+        order = max(order, float(e @ np.diag(k)))
+    s = r.sum(axis=1)
+    if order >= 0.5:
+        return 0.0
+    ds = ds / (1 - order) + 4 * (n + 4) * compare.U * n * float(r.max())
+    return float((n / s * ds / (s - ds)).max()) if (ds < 0.5 * s).all() else 0.0
+
+
 def paths_listed_again(n: int, directed: bool, edges) -> float:
     """Half the most entries NetworkX's all_shortest_paths repeats for a node (`within` allows twice the bound)."""
     listed = _paths_listed(n, directed, tuple((int(u), int(v), float(w)) for u, v, w in edges))
@@ -4228,7 +4320,8 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "loop_current_gap": loop_current_gap,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
-           "information_digits": _digits_lost("closeness", "information_centrality"),
+           "information_digits": _information_digits,
+           "information_digits_of_a_tree": information_digits_of_a_tree,
            "resistance_digits": _digits_lost("resistance", "cx_resistance"),
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),

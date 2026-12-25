@@ -28,6 +28,10 @@
   "why": "The same defect as [F140](#f140), found twice."
  },
  {
+  "id": "F073",
+  "why": "The difference was our own. It said that egor's comp_ei counts each neighbour once; our script gave egor one alter for a neighbour, whatever the number and direction of the ties. egor counts the rows of its table of alters: with one for every tie it gives the reference values on all 41 networks."
+ },
+ {
   "id": "F075",
   "why": "Not a finding: python-igraph has no function for alpha and power centrality, which the R package has. The matrix has no entry for it."
  },

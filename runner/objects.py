@@ -1112,6 +1112,65 @@ def _group_closeness_cut(g, params, lines):
     return _greedy_closeness(g, lines, cut)
 
 
+def pairs_betweenness(g):
+    """{(a, b): the sum over the ordered pairs s != t of other nodes of the share of their shortest paths that meet a or b},
+    a < b, on the simple graph with every edge of length 1. The paths through a and then b start at s with the share
+    sigma(s, a) sigma(a, b) / sigma(s, b) of what s sends through b (Puzis, Elovici and Dolev 2007)."""
+    n, near = g.n, [set() for _ in range(g.n)]
+    for x, y, _w in g.edges:
+        if x != y:
+            near[x].add(y)
+            if not g.directed:
+                near[y].add(x)
+    d, sigma, sent = [], [], []                      # sent[s][v]: what s sends through v to the nodes after it
+    for s in range(n):
+        dist, paths, order = [-1] * n, [0] * n, [s]
+        dist[s], paths[s] = 0, 1
+        for v in order:
+            for w in near[v]:
+                if dist[w] < 0:
+                    dist[w] = dist[v] + 1
+                    order.append(w)
+                if dist[w] == dist[v] + 1:
+                    paths[w] += paths[v]
+        through = [0.0] * n
+        for v in reversed(order):
+            for w in near[v]:
+                if dist[w] == dist[v] + 1:
+                    through[v] += paths[v] / paths[w] * (1 + through[w])
+        d.append(dist)
+        sigma.append(paths)
+        sent.append(through)
+
+    def share(s, a, c):
+        """Of the shortest s-c paths, those through a."""
+        on = d[s][a] >= 0 and d[a][c] >= 0 and d[s][a] + d[a][c] == d[s][c]
+        return sigma[s][a] * sigma[a][c] / sigma[s][c] if on else 0.0
+    whole = [sum(sent[s][v] for s in range(n) if s != v) for v in range(n)]
+    got = {(a, c): [share(s, a, c) for s in range(n)] for a in range(n) for c in range(n) if a != c}
+    out = {}
+    for a, c in combinations(range(n), 2):
+        others = [s for s in range(n) if s not in (a, c)]
+        out[a, c] = whole[a] + whole[c] - sum(
+            sent[y][x] + sum(got[x, y][s] * (1 + sent[s][y]) for s in others) for x, y in ((a, c), (c, a)))
+    return out
+
+
+@check("prominent_pair_valid")
+def _prominent_pair(g, params, lines):
+    """[two nodes; the value is their group betweenness over the (n - 2)(n - 3) pairs of the others, to two decimals; no
+    two nodes have a larger one]: true of every pair of nodes that may be called the most prominent, whichever of
+    several a search meets first and in whichever order it lists them. An exact half may go either way. Object: the value,
+    then the two nodes; with fewer than four nodes there is no pair of others, and nothing is right."""
+    flat = [x for ln in lines for x in group(ln)]
+    pair = node_set(g, flat[1:])
+    if g.n < 4 or pair is None or len(pair) != 2:
+        return [0.0] * 3
+    by, pairs = pairs_betweenness(g), (g.n - 2) * (g.n - 3)
+    own = by[tuple(sorted(pair))] / pairs
+    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(max(by.values()) / pairs - own <= 1e-9)]
+
+
 @check("steiner_mehlhorn_valid")
 def _steiner(g, params, lines):
     """[a tree that spans the terminals and ends only in terminals, no heavier than a minimum

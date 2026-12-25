@@ -282,7 +282,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
-      witness: [cx_cfb_raw--netrankr--3bf32bfd]
+      witness: [gb_stoer_wagner--networkx--ae0dd4bf]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
@@ -306,7 +306,7 @@ gb_node_disjoint:
     networkx:
       call: "len(list(nx.node_disjoint_paths(M, 0, n - 1)))"
     pyigraph:
-      call: "g.maxflow_value(0B, (n - 1)A) with unit capacities on the node-split digraph (vA -> vB per node, uB -> vA per edge, both ways when undirected), so an edge between 0 and n - 1 is one path (traversal_b_pyigraph_oracle.py)"
+      call: "g.maxflow_value(0B, (n - 1)A) with unit capacities on the node-split digraph (vA -> vB per node, uB -> vA per joined pair, both ways when undirected), so an edge between 0 and n - 1 is one path, and so are parallel ones, whose paths differ in no node (traversal_b_pyigraph_oracle.py)"
 
 gb_stoer_wagner:
   non_numbers: [NA]

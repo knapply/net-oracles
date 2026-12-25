@@ -1652,17 +1652,6 @@ map_equation_weighted_as_infomap:
       undefined_reason: >-
         As for the definition: a negative link weight is no transition rate.
 
-ei_index_node_as_egor:
-  params: {fn: reading, of: ei_index_node, tool: egor, graph: [no_loops, union]}
-  applies_to: any
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-14, abs: 1.0e-15}
-  oracles:
-    definition:
-      call: >-
-        the definition of ei_index_node on the network as egor reads it: loops left out;
-        directions ignored and each pair joined once
-
 average_clustering_zero_as_jgrapht:
   params: {fn: reading, of: average_clustering_zero, tool: jgrapht, rule: jgrapht_clustering}
   applies_to: any

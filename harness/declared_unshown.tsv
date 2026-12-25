@@ -38,6 +38,7 @@ fast_greedy_resolution	networkx	nowhere	no
 fast_greedy_weighted	definition	nowhere	no
 fast_greedy_weighted	igraph	agrees	yes
 fast_greedy_weighted	networkx	nowhere	no
+gb_edge_disjoint	networkx	agrees	yes
 ged	networkx	agrees	yes
 ged_node_labels	networkx	agrees	yes
 girvan_newman	definition	agrees	no
@@ -67,7 +68,6 @@ louvain_seeds_resolution	networkx	nowhere	no
 louvain_seeds_resolution	pyigraph	nowhere	no
 mixing_matrix_nodes	homophily	agrees	yes
 nxo_prominent_greedy	networkx	nowhere	no
-nxo_prominent_group	networkx	nowhere	no
 nxo_prominent_group_members	networkx	agrees	yes
 nxo_prominent_value	networkx	agrees	yes
 paths_goldberg_radzik_shift	networkx	agrees	yes

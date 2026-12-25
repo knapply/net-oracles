@@ -226,6 +226,8 @@ def known_keys(path: str, text: str) -> dict[str, Fact]:
             elif k == "alone":
                 out[f"{p}: {k}"] = Fact("grows", set(map(str, x)), p, r.get("what", ""))
             else:           # against, when, cause, gives, other, same_as: each narrows what the key explains
+                if isinstance(x, list):     # a NaN equals no NaN, and the key would differ from itself
+                    x = ["nan" if y != y else y for y in x]
                 out[f"{p}: {k}"] = Fact("change" if k in ("outside", "class") else "held", x, p, r.get("what", ""))
     out["the known keys"] = Fact("shrinks", set())
     return out

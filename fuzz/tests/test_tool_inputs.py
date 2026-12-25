@@ -210,6 +210,7 @@ COUNTED = {
     "traversal_b_pyigraph_oracle.py": ("pyigraph", ["gb_maxflow", "gb_stoer_wagner", "gb_edge_disjoint"]),
     "r_core.R": ("sna", ["degree_all", "degree_out", "degree_in"]),
     "r_resilience.R": ("sna", ["flow_betweenness", "flow_betweenness_capacity"]),
+    "r_egor.R": ("egor", ["ei_index_node"]),
     "r_netrankr.R": ("netrankr", ["betweenness", "cx_resistance", "cx_cfc", "cx_cfb_raw"]),
 }
 BY_THE_BEST = {"r_tnet.R": ("tnet", ["betweenness_weighted_strength"])}
@@ -280,6 +281,30 @@ class WhatOtherToolsGet(unittest.TestCase):
         for script, (tool, entries) in BY_THE_BEST.items():
             with self.subTest(script=script):
                 self.one(script, tool, entries, False)
+
+    def test_node_disjoint_paths_over_a_doubled_edge(self):
+        """Two edges from 0 to n - 1 are one way when paths may share no node, and two when they may share no edge. The planted
+        fault is the edge-disjoint count itself, which the same graph gives as one more."""
+        script, tool = "traversal_b_pyigraph_oracle.py", "pyigraph"
+        sys.path[:0] = [str(ROOT / "harness")]
+        from run_oracles import interpreter
+        path = ROOT / "harness" / "oracles" / script
+        cmd, why = interpreter(path)
+        if cmd is None:
+            self.skipTest(f"{script}: {why}")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            for directed in (True, False):
+                g = t / "in" / f"g{int(directed)}"
+                g.mkdir(parents=True)
+                (g / "meta.json").write_text(json.dumps({"n": 4, "directed": directed, "weighted": False, "tags": ["multi_edges"]}))
+                (g / "edges.csv").write_text("from,to\n0,3\n0,3\n0,1\n0,1\n1,3\n0,2\n2,3\n")
+            r = subprocess.run([*cmd, str(path)], cwd=ROOT / "harness", capture_output=True, text=True,
+                               env=dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out")))
+            self.assertEqual(r.returncode, 0, r.stderr[-800:])
+            for d in "10":
+                got = [float((t / "out" / tool / f"g{d}" / f"{e}.csv").read_text().split()[1]) for e in ("gb_node_disjoint", "gb_edge_disjoint")]
+                self.assertEqual(got, [3.0, 4.0])
 
 
 if __name__ == "__main__":

@@ -1057,7 +1057,7 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "On the two-node digraph both igraph interfaces are wrong, each in its way. The pair of the two has a key of its own (tool *, authorities_of_one_arc, F122), so these two hold each interface against the right value alone."
+why = "On the two-node digraph both igraph interfaces are wrong, each in its way. The pair of the two has a key of its own (tool *, authorities_of_node_0, F122), so these two hold each interface against the right value alone."
 items = [
   "known key hits_authorities/igraph/O27: against: [\"definition\", \"pyigraph\"] -> [\"definition\"]",
   "known key hits_authorities/pyigraph/O27: against: [\"definition\", \"igraph\"] -> [\"definition\"]",
@@ -1193,6 +1193,16 @@ from = "item"
 why = "The entry asked NetworkX for the same call as nx_naive_greedy_exact (naive_greedy_modularity_communities on the simple undirected graph) and its 33 reference files were the same byte for byte where both have one; it had no reference of its own, so no answer was judged by it. nx_naive_greedy_exact stays, with the same check of the merges and a reference on the 17 networks where the method leaves no choice."
 items = [
   "the manifest: entries: - nx_naive_greedy_modularity",
+]
+
+[[loosened]]
+from = "commit"
+why = "A run is judged twice, not four times: the first build keeps its triage with the digest of all it was made from, and the triage job must give the pack's bytes."
+commits = ["b6e1d3b29"]
+items = [
+  "fuzz.yml: commands: - python scripts/fuzzpack.py build stage --out again > /dev/null",
+  "fuzz.yml: commands: - python scripts/fuzzpack.py build stage --out dist | tee build.json",
+  "fuzz.yml: commands: - python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit \"$G... (107ecc4d0f)",
 ]
 
 [[loosened]]
@@ -1749,9 +1759,11 @@ items = [
   "known key eigenvector/*/C53: + known",
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector/pyigraph/H17: + known",
+  "known key eigenvector/pyigraph/O52: + known",
   "known key eigenvector_sna/sna/C35: + known",
   "known key eigenvector_undirected/*/C53: + known",
   "known key eigenvector_weighted/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
+  "known key eigenvector_weighted/pyigraph/O52: + known",
   "known key flow_min_cut_largest/graphtool/C9: + known",
   "known key flow_min_cut_largest/networkx/C9: + known",
   "known key flow_min_cut_largest_multi/graphtool/C9: + known",
@@ -1784,6 +1796,7 @@ items = [
   "known key leading_eigen_weighted/igraph/O28: + known",
   "known key leiden_seeds/*/C34 (2): + known",
   "known key leiden_seeds/*/C34: + known",
+  "known key leiden_seeds/networkx/O42: + known",
   "known key leiden_seeds_cpm/*/C34 (2): + known",
   "known key leiden_seeds_cpm/*/C34 (3): + known",
   "known key leiden_seeds_cpm/*/C34: + known",
@@ -1939,7 +1952,9 @@ items = [
   "nxo_prominent_greedy/networkx: differs_on: + cut_node_multi, two_cliques, twomode_split",
   "nxo_prominent_greedy/networkx: differs_when: + edgeless",
   "nxo_prominent_greedy/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
-  "nxo_prominent_group/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
+  "nxo_prominent_group/networkx: differs_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_senate_month and 5 more (dab34d0828)",
+  "nxo_prominent_group/networkx: differs_when: + directed, undirected",
+  "nxo_prominent_group/networkx: undefined_on: + empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe and 5 more (4bf623395d)",
   "nxo_prominent_group_options/networkx: undefined_on: + weighted_dir",
   "nxo_prominent_value/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
   "nxo_prominent_value_options/networkx: differs_when: + three_nodes",

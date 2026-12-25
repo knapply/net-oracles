@@ -1101,5 +1101,14 @@
    "expected": "the exact total: on a cycle every source contributes the same, so any k sources, scaled by n / k, give it without sampling error; the documentation says the contributions are weighted to avoid a biased estimate",
    "evidence": "In 11.3 and on the master branch of December 2026 (networkit/cpp/centrality/EstimateBetweenness.cpp, MIT) the sources are drawn by `for (count i = 0; i <= nSamples; ++i)`, which is nSamples + 1 draws, and the sum is scaled by 2 n / nSamples. The weighting itself is right: each contribution of a pair is weighted by d(s, v) / d(s, t), and twice their sum over all sources is the exact betweenness. On a road-like benchmark graph of 256 nodes with k = 16 the mean total of 6,000 runs is 687,796 against 647,684, a ratio of 1.062 (17 / 16 = 1.0625). It does not go away with more runs, only with a larger k. Met by the benchmark's check of every timed answer, which saw a new value in every call: that part is the sampling and no defect (one object run four times gives what four new objects give from the same seed, so nothing is carried over from run to run)."
   }
+ },
+ {
+  "id": "F122",
+  "until": "2026-12-25",
+  "was": {
+   "title": "hub_score and authority_score on the two-node digraph 1 -> 0 return hubs (1, 0) and authorities (0, 0)",
+   "observed": "Hubs (1, 0) and authorities (0, 0) on 1 -> 0. On 0 -> 1 both are right, and so is every one-arc digraph of three or four nodes that was tried. R igraph gives hub 1 and authority NaN at node 0 on the same graph.",
+   "expected": "Hubs (0, 1) and authorities (1, 0): node 1 has the only link and node 0 receives it. A = [[0, 0], [1, 0]] has the single nonzero singular value 1, so the vectors are unique."
+  }
  }
 ]

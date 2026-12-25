@@ -1078,7 +1078,7 @@ def _laplacian_bound(kind, n, edges, directed, params, cap):
                 ssum = r.sum(axis=1)
                 gm = m * U / (1 - m * U)
                 ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
-                if not np.all(ds <= cap * ssum):
+                if not np.all(ds <= cap * ssum) or not np.all(ds < ssum):       # an error as large as S bounds nothing
                     return None
                 scale = float(m) if params.get("fn") == "information_centrality" else 1.0
                 val = scale / ssum

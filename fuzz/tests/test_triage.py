@@ -317,6 +317,15 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [0.0], "y": [5e-6]}, [key]), {("x", "y"): "unknown"})
 
+    def test_missing_numbers_beside_rounding(self):
+        """A key of missing numbers alone: beside them the numbers agree as any pair's must, no more (seed 20270102444:
+        6.0922160000000005 against 6.0922159999999996 left rustworkx's negative cycle unknown)."""
+        fits = lambda b, w: triage.within_fn(("x", "y"), [math.nan, 6.0922160000000005], b, "values", tol=(1e-12, 1e-14))(  # noqa: E731
+            dict(KEY, within=w))
+        for b, want in ((6.0922159999999996, True), (6.0922160000000005, True), (6.0922161, False)):
+            self.assertEqual(fits([1.0, b], {"nonfinite": "any"}), want, b)
+        self.assertFalse(fits([1.0, 6.0922159999999996], {"nonfinite": "any", "abs": 1e-17}))
+
     def test_within_by_column(self):
         """A seed sample's modularity and its number of groups are bounded apart: a modularity off by 1
         is not known because the number of groups may differ by more."""

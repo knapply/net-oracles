@@ -114,6 +114,11 @@ class Plants(unittest.TestCase):
                 self.assertIn(old, text)
                 self.assertEqual(between(path, text, text.replace(old, new, 1)), {})
 
+    def test_a_key_that_gives_nan_equals_itself(self):
+        nan = KEY + "gives = [nan, 1.0]\nother = [2.0, nan]\n"
+        self.assertEqual(between("fuzz/known/oracle_bugs.toml", nan, nan + "# a word\n"), {})
+        self.assertTrue(between("fuzz/known/oracle_bugs.toml", nan, nan.replace("[nan, 1.0]", "[nan, 3.0]")))
+
     def test_the_item_says_what_from_and_to(self):
         self.assertEqual(list(between(*PLANTS[0][:2], ENTRY.replace("1.0e-9", "1.0e-4"))), ["e: tolerance rel: 1e-09 -> 0.0001"])
 

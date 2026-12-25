@@ -198,6 +198,11 @@ def problems_of(f: dict) -> list[str]:
                 out.append(f"{k} speaks of this repository's own work: {m.group(0)!r}")
     elif affected is not None:
         out.append("affected_if belongs to a defect")
+    why = f.get("no_program")
+    if code and why is not None:
+        out.append("no_program beside a program")
+    if not code and f["kind"] != "defect" and (not why or "\n" in why or not 20 <= len(why) <= AFFECTED):
+        out.append(f"a finding without a program says why in one line of at most {AFFECTED} characters (no_program)")
     if not code:
         if f["kind"] == "defect":
             out.append("a defect needs a runnable reproduction")

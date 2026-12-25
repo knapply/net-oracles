@@ -67,7 +67,9 @@ def compute(e, fx):
         arcs, _ = arcs_of(fx)
         if not e.get("nodes"):
             return [flow_value(n, arcs, [1.0] * len(arcs), 0, n - 1)]
-        aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * a + 1, 2 * b) for a, b in arcs]
+        # Paths that differ in no node are one path (the definition): parallel edges from 0 to n - 1 count once, and
+        # elsewhere the capacity 1 of a node leaves room for one of them.
+        aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * a + 1, 2 * b) for a, b in sorted(set(arcs))]
         return [flow_value(2 * n, aux, [1.0] * len(aux), 1, 2 * (n - 1))]
     if fn == "gb_stoer_wagner":
         g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)))

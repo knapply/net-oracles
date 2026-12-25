@@ -8,7 +8,8 @@
 #   Rscript oracles/r_egor.R
 #
 # egor's data model has one tie per alter pair, so parallel edges and loops
-# do not enter. Requires egor and yaml; exits with status 3 without egor.
+# do not enter the density; the index counts ties, and its table of alters
+# has a row for each (tie_data). Requires egor and yaml; exits with status 3 without egor.
 
 if (!requireNamespace("egor", quietly = TRUE)) {
   cat("egor is not installed; no egor golden files written.\n")
@@ -199,6 +200,21 @@ ego_data <- function(fx, mode) {
     ego = ".egoID", alter = ".altID", source = ".srcID", target = ".tgtID"))
 }
 
+# The same network with one alter for every tie of the ego, sent or received, a second one for a
+# parallel edge and one of the ego's own group for a self-loop: egor counts the rows of the table of
+# alters, and the index of the entry counts ties.
+tie_data <- function(fx) {
+  group <- function(v) (v - 1) %% 3
+  loop <- fx$from == fx$to
+  a <- c(fx$from, fx$to[!loop]) + 1L
+  b <- c(fx$to, fx$from[!loop]) + 1L
+  alters <- data.frame(.egoID = a, .altID = seq_along(a), group = group(b))
+  egos <- data.frame(.egoID = seq_len(fx$n), group = group(seq_len(fx$n)))
+  egor::egor(alters = alters[order(a), ], egos = egos,
+             aaties = data.frame(.egoID = integer(), .srcID = integer(), .tgtID = integer()),
+             ID.vars = list(ego = ".egoID", alter = ".altID", source = ".srcID", target = ".tgtID"))
+}
+
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
@@ -212,7 +228,7 @@ compute <- function(variant, spec, fx) {
   }
   if (e$fn == "ei_index" && identical(e$scope, "node") && identical(e$groups, "mod3") &&
       identical(e$counting, "standard")) {
-    obj <- ego_data(fx, "all")
+    obj <- tie_data(fx)
     r <- egor::comp_ei(obj, alt.attr = "group", ego.attr = "group")
     out <- rep(NA_real_, n)
     out[r$.egoID] <- r$ei

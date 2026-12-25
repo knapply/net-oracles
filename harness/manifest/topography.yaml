@@ -1043,7 +1043,7 @@ eigenvector:
         and the split between the components depends on the starting vector and the library version.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs looked at show none. What had been declared: When
+        established value, and the fuzz runs show those of F121 (long directed cycles) and F430 (two nodes) alone. What had been declared: When
         several components (strong components of a digraph) share the largest eigenvalue the
         principal eigenvector is not unique, and the split between them depends on the starting
         vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is

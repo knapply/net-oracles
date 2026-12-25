@@ -1932,15 +1932,11 @@ ei_index_node:
     definition:
       call: "each node's ties to its own group (I) and to others (E), sent and received; a self-loop is one internal tie"
     egor:
-      call: "egor::comp_ei(egor object, alt.attr = 'group', ego.attr = 'group')"
-      expect: [{same_as: definition/ei_index_node_as_egor}]
-      differs_when: [directed, multi_edges, isolates, loops]
-      reason: >-
-        egor's comp_ei() counts alters, each neighbour once whatever the number or direction
-        of the ties to it, and no self-loop; the definition's node E-I index counts ties
-        (each edge, in either direction, separately, a self-loop as an internal tie), and an
-        ego without alters has no value in egor and is undefined (-1) by the definition.
-        Undirected fixtures without parallel edges or loops agree.
+      call: "egor::comp_ei(egor object with one alter for every tie of the ego, alt.attr = 'group', ego.attr = 'group')"
+      note: >-
+        egor counts the rows of its table of alters. The script hands it one row for a tie, a second one
+        for a parallel edge and one of the ego's own group for a self-loop, since the index counts ties;
+        with one row for a neighbour, as in a survey of names, the index is of neighbours.
 
 ei_index_node_homophily:
   non_numbers: [nan]

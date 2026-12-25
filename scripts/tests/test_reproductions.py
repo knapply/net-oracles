@@ -108,7 +108,17 @@ class Reproductions(unittest.TestCase):
         self.assertTrue(any(rp.outgrown(f) for f in FINDINGS if f.get("fixed_in")))
 
     def test_a_limitation_may_go_without(self):
-        self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=(*KEYS, "affected_if")), "")
+        """If it says why, in one line that a reader of the finding sees."""
+        bare = dict(kind="limitation", status="observed", reproduction=None, drop=(*KEYS, "affected_if"))
+        why = "No environment here holds the tool, and its answer needs a licence."
+        self.assertEqual(problems(no_program=why, **bare), "")
+        for bad in (dict(), dict(no_program=""), dict(no_program="unknown"), dict(no_program=why + "\n" + why), dict(no_program=why * 9)):
+            self.assertIn("says why in one line", problems(**bad, **bare), bad)
+        self.assertIn("no_program beside a program", problems(no_program=why))
+        page = (Path(rp.ROOT) / "findings.md").read_text()
+        for f in FINDINGS:
+            if f.get("no_program"):
+                self.assertIn("**No program shows it:** " + f["no_program"][:40], page, f["id"])
 
     def test_the_texts_of_a_defect_are_for_its_reader(self):
         for field, text in (("evidence", "Fuzz run 50191205342 met it."), ("evidence", "seen with seed 20261218000"),

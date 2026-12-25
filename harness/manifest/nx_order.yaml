@@ -420,25 +420,33 @@ nxo_prominent_group:
       call: "nx.prominent_group(G, 2), value then group"
       undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        weighted_dir, real_small_activsg200]
+        weighted_dir, real_small_activsg200, empty]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
+        On empty, a network without edges, every group of two has the value 0 and NetworkX returns a group
+        of no nodes, where two were asked (finding F291).
         On the others NetworkX raises an error: KeyError on a directed network with a weakly connected
         part that is not strongly connected (finding F290), ZeroDivisionError on pair, where
         (n - 2)(n - 3) is 0, and IndexError on single_node.
-      differs_when: [disconnected]
+      expect: [{property: prominent_pair_valid}]
+      everywhere: "the entry holds the group in the order NetworkX's search added its members, which no definition fixes; differs_on lists where renaming the nodes gives another group"
+      differs_when: [directed, undirected]
+      differs_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_senate_month,
+        real_small_state_migration, star8, two_cliques, two_triangles_isolate, twomode_split]
       reason: >-
-        NetworkX's exact search maximizes the group betweenness with endpoints
-        and subtracts the endpoint terms afterwards; on a disconnected graph
-        those terms depend on the group, so NetworkX can return a group that
-        is not the best (F002), and which of several equally
-        good groups it stops at follows its pruning. The definition oracle searches the value without endpoints over every group.
-        The members are listed in the order NetworkX's search added them, which
-        is not a property of the group: the group as a set is checked against the
-        definition in nxo_prominent_group_members. On a network without edges NetworkX returns a
-        group of no nodes where two were asked (F291).
+        Not uniquely defined on the listed fixtures: several groups reach the largest value, and NetworkX
+        returns the one its branch and bound meets first, which follows the order of the nodes and nothing
+        its documentation says. On each of them NetworkX's own search, run on the same graph with its nodes
+        renamed and its answer mapped back, gives another group of the same value (scripts/order_dependence.py
+        names the renaming), so none may stand as the reference. On the fixtures not listed no renaming
+        changed the group. The answer is judged by the property: two nodes, the value is theirs, and no two
+        nodes have a larger one. The search maximizes the group betweenness with endpoints and subtracts the
+        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so NetworkX can
+        return a group that is not the best (F002), which the property shows; on the disconnected
+        fixtures here it does not. nxo_prominent_value and nxo_prominent_group_members hold the value and
+        the group against the definition, the latter where one group is the best.
 
 # The prominent group as a set. NetworkX lists the members in the order its branch
 # and bound added them; here both sides write them in increasing order, so that the
