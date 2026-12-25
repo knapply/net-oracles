@@ -62,7 +62,7 @@ eig_laplacian_smallest:
         definition adds parallel edges and keeps a loop on the diagonal. On a disconnected
         network the eigenvalue 0 repeats once per component, and ARPACK's single Krylov
         sequence returns one copy and then the next eigenvalue (a defect of the shortcut:
-        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity three); the
+        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity six); the
         definition's dense eigendecomposition finds every copy.
 
 eig_laplacian_smallest_lanczos:
@@ -83,7 +83,7 @@ eig_laplacian_smallest_lanczos:
         definition adds parallel edges and keeps a loop on the diagonal. On a disconnected
         network the eigenvalue 0 repeats once per component, and ARPACK's single Krylov
         sequence returns one copy and then the next eigenvalue (a defect of the shortcut:
-        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity three); the
+        gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity six); the
         definition's dense eigendecomposition finds every copy.
 
 eig_laplacian_weighted:

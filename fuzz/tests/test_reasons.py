@@ -1,0 +1,163 @@
+"""The reasons for which the lane's scripts give no value, read from the scripts themselves, against the
+lines of fuzz/known/stops.tsv: each has its line, so that no night is red over one, and no line speaks
+of a reason or a size limit the script no longer has.
+
+    python3 -m unittest discover -s fuzz/tests -v
+"""
+import ast
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness")]
+import run  # noqa: E402
+import triage  # noqa: E402
+
+ORACLES = ROOT / "harness" / "oracles"
+ANY = "11"        # what stands in a reason for a part the script computes (a count)
+
+
+def assigned(tree: ast.AST) -> dict[str, list[ast.expr]]:
+    """{name: every expression the script assigns to it}."""
+    out: dict[str, list[ast.expr]] = {}
+    for a in ast.walk(tree):
+        if isinstance(a, ast.Assign):
+            for target in a.targets:
+                pairs = [(target, a.value)]
+                if isinstance(target, ast.Tuple) and isinstance(a.value, ast.Tuple):
+                    pairs = list(zip(target.elts, a.value.elts))
+                for x, value in pairs:
+                    if isinstance(x, ast.Name):
+                        out.setdefault(x.id, []).append(value)
+    return out
+
+
+def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
+    """Every constant the expression can be: names, a choice, a look-up in a dictionary of the script."""
+    if isinstance(node, ast.Constant):
+        return [node.value]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Pow, ast.Mult)):
+        a, b = (values(e, names)[0] for e in (node.left, node.right))
+        return [a ** b if isinstance(node.op, ast.Pow) else a * b]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return [a + b for a in values(node.left, names) for b in values(node.right, names)]
+    if isinstance(node, ast.Name):
+        return [v for e in names.get(node.id, []) for v in values(e, names)]
+    if isinstance(node, ast.IfExp):
+        return values(node.body, names) + values(node.orelse, names)
+    if isinstance(node, ast.Dict):
+        return [v for e in node.values for v in values(e, names)]
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get":
+        return values(node.func.value, names) + [v for e in node.args[1:] for v in values(e, names)]
+    if isinstance(node, ast.JoinedStr):
+        parts = [""]
+        for p in node.values:
+            inside = [ANY]
+            if isinstance(p, ast.Constant):
+                inside = [p.value]
+            elif isinstance(p.value, ast.Name) and p.value.id.isupper():
+                inside = values(p.value, names)
+            parts = [f"{a}{b}" for a in parts for b in inside]
+        return parts
+    return []
+
+
+def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
+    """What the script can say after `declined: `, or with unit.Refused after `refused: `."""
+    text = script.read_text(encoding="utf-8")
+    if script.suffix == ".R":
+        return set(re.findall(r'\bdecline\(\s*"([^"]+)"', text))
+    tree, out = ast.parse(text), set()
+    names = assigned(tree)
+    for call in ast.walk(tree):
+        what = ast.unparse(call.func) if isinstance(call, ast.Call) else ""
+        if what == call_of:
+            found = [v for v in values(call.args[0], names) if v]
+        elif what == "unit.within" and call_of == "unit.Declined":
+            unit = values(call.args[2], names)[0] if len(call.args) > 2 else "nodes"
+            found = [f"more than {v} {unit}" for v in values(call.args[1], names)]
+        else:
+            continue
+        if not found:
+            raise AssertionError(f"{script.name}:{call.lineno}: a reason this test cannot read")
+        out |= set(found)
+    return out
+
+
+def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
+    out = []
+    for s in scripts:
+        lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^declined: ")]
+        said = {f"declined: {x}" for x in reasons(s)}
+        for x in sorted(said):
+            size = triage.SIZE_LIMIT.match(x)
+            hit = [r for r in lines if r["output"].search(x)]
+            if not hit:
+                out.append(f"{s.name}: no line for: {x}")
+            elif size and [r["min_n"] for r in hit] != [int(size.group(1)) + 1]:
+                out.append(f"{s.name}: the line for `{x}` has min_n {[r['min_n'] for r in hit]}")
+        out += [f"{s.name}: the script never says {r['output'].pattern}" for r in lines
+                if not any(r["output"].search(x) for x in said)]
+    return out
+
+
+def refusals(scripts: list[Path], stops: list[dict]) -> list[str]:
+    """A definition calls no tool, so what it says after `refused: ` is its own words too: the same two
+    directions, by the text alone (a line may ask for a tag)."""
+    out = []
+    for s in scripts:
+        lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^refused: ")]
+        said = {f"refused: {x}" for x in reasons(s, "unit.Refused")}
+        out += [f"{s.name}: no line for: {x}" for x in sorted(said) if not any(r["output"].search(x) for r in lines)]
+        out += [f"{s.name}: the script never says {r['output'].pattern}" for r in lines
+                if not any(r["output"].search(x) for x in said)]
+    return out
+
+
+class Reasons(unittest.TestCase):
+    def test_every_refusal_of_a_definition_has_its_line(self):
+        scripts = [s for s in sorted(ORACLES.glob("*definition_oracle.py")) if run.selected(s)]
+        self.assertGreater(sum(1 for s in scripts if reasons(s, "unit.Refused")), 15)
+        self.assertEqual(refusals(scripts, triage.load_silences()[0]), [])
+
+    def test_a_planted_refusal_is_seen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_definition_oracle.py"
+            s.write_text('NO = "no ties"\ndef cell(v, s, fx):\n    raise unit.Refused(NO + (" left" if v else ""))\n')
+            line = {"script": s.name, "output": re.compile("^refused: no ties( left)?$"), "min_n": 0}
+            self.assertEqual(refusals([s], [line]), [])
+            self.assertEqual(len(refusals([s], [])), 2)
+            self.assertEqual(len(refusals([s], [line, dict(line, output=re.compile("^refused: no nodes$"))])), 1)
+
+    def test_every_reason_of_the_lane_has_its_line(self):
+        scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
+        self.assertGreater(sum(1 for s in scripts if reasons(s)), 40)
+        self.assertEqual(problems(scripts, triage.load_silences()[0]), [])
+
+    PLANT = ('import unit\nMAX, WHY = 7, {"a": "no ties"}\ndef cell(v, s, fx):\n    unit.within(fx.n, MAX)\n'
+             '    raise unit.Declined(WHY.get(v, "no nodes") if v else f"the search gives {fx.n} trees")\n')
+    LINES = [("^declined: more than 7 nodes$", 8), ("^declined: (no ties|no nodes)$", 0),
+             (r"^declined: the search gives \d+ trees$", 0)]
+
+    def judged(self, script: str, lines) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_oracle.py"
+            s.write_text(script)
+            return problems([s], [{"script": s.name, "output": re.compile(p), "min_n": n} for p, n in lines])
+
+    def test_planted_gaps_are_seen(self):
+        self.assertEqual(self.judged(self.PLANT, self.LINES), [])
+        for script, lines in ((self.PLANT.replace("7", "9"), self.LINES),          # the limit was raised
+                              (self.PLANT, [(self.LINES[0][0], 7), *self.LINES[1:]]),
+                              (self.PLANT.replace("no ties", "no edges"), self.LINES),
+                              (self.PLANT, [*self.LINES, ("^declined: too dense$", 0)])):
+            self.assertTrue(self.judged(script, lines))
+        with self.assertRaises(AssertionError):
+            self.judged(self.PLANT.replace("fx.n, MAX", "fx.n, limit_of(fx)"), self.LINES)
+
+
+if __name__ == "__main__":
+    unittest.main()

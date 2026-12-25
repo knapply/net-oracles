@@ -10,6 +10,7 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 
 from pathlib import Path
 import defects
+import excuse_kinds
 import reasons as reason_text
 import reproductions
 import value_trail
@@ -735,6 +736,41 @@ def render_definition(c, entry, ms_, tid, tool_order, caps_by_m, vocab, fam_find
 
 
 # ---------------------------------------------------------------- pages
+def excuses_table():
+    """The section of the method page on what is held to a value and what is excused, from the counts of
+    scripts/excuses.py and the last corroboration count."""
+    c = load_json("agreement/excuses.json")
+    co = sum(load_json("corroboration/summary.json")["rows"].values())
+    m, rd = c["measures"], c["readings"]
+    cells = c["applies"]["measures"] + c["applies"]["readings"]
+    rows = [[n[0].upper() + n[1:], esc(t) + ".", f"{m['cells'][k]:,}", f"{m['sides'][k]:,}", f"{rd['cells'][k]:,}"]
+            for k, n, t in excuse_kinds.KINDS]
+    rows.append(["All", "", *(f"{sum(x.values()):,}" for x in (m["cells"], m["sides"], rd["cells"]))])
+    un = [ln.split("\t") for ln in open(excuse_kinds.UNSHOWN, encoding="utf-8").read().splitlines()
+          if ln and not ln.startswith("#")][1:]
+    names = lambda w: ", ".join(code("%s (%s)" % (e, o)) for e, o, x, _w in un if x == w) or "none"  # noqa: E731
+    wit = sum(1 for _e, _o, x, w in un if x == "agrees" and w == "yes")
+    gap = cells - co
+    return (
+        "A cell is one entry of the manifest on one of the %d small networks it applies to: %s cells, %s of them of the "
+        "%s entries that state a measure and %s of the %s that evaluate one tool's rule, so that the tool's difference can "
+        "be tested (`harness/declared.md`). A side is one tool's part in a cell, or the definition's. A cell counts under "
+        "the strongest statement one of its sides makes, in the order of the table.\n\n" % (
+            c["networks"], f"{cells:,}", f"{c['applies']['measures']:,}", f"{c['entries']['measures']:,}",
+            f"{c['applies']['readings']:,}", f"{c['entries']['readings']:,}")
+        + table(["Kind", "Meaning", "Cells", "Sides", "Cells of a tool's rule"], rows)
+        + "\nThe corroboration count (`data/corroboration/summary.json`) goes over the same cells, but is made by a "
+        "separate run: the last one has %s, %s\n\n" % (
+            f"{co:,}", "as many as this table." if gap == 0 else
+            f"{abs(gap):,} {'fewer' if gap > 0 else 'more'} than this table, which are cells of entries added, removed or "
+            "changed in scope since.")
+        + "%d stated differences are shown by no network here (`harness/declared_unshown.tsv`). In %d of them the tool "
+        "gives the established value wherever there is one, and %d of these name an input outside the corpus on which it "
+        "does not: %s. The other %d can be compared nowhere, for no other source has a value there: %s.\n" % (
+            len(un), sum(x == "agrees" for _e, _o, x, _w in un), wit, names("agrees"),
+            sum(x == "nowhere" for _e, _o, x, _w in un), names("nowhere")))
+
+
 def build(d):
     files = {}
     tools = d["tools"]; tid = {t["id"]: t for t in tools}
@@ -831,6 +867,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("concepts.json", "Concepts: id, name, family, subfamily, definition, citation keys. A concept groups measures that are the same quantity, alternative algorithms, options or one tool's function for it."),
         ("aliases.csv", "Old measure id to concept page and anchor (generated). Join key: `measure`."),
         ("capabilities.csv", "Measure by tool: state, API names, comparison counts. Join keys: `measure`, `tool`."),
+        ("agreement/excuses.json", "How many cells are held to a value, only bounded, excused by a tested or an untested statement, undefined or not computed (`scripts/excuses.py`; [table](method.html#excuses))."),
         ("agreement/states.csv, summary.json, outside.csv, followups.csv, platforms.csv", "The cross-tool agreement lane (`scripts/agreement.py`): per measure and tool, the state and the number of its judged units of each outcome (`states.csv`; every checked state of `capabilities.csv` is generated from it); the pinned pack, counts, canaries and the sha256 of the full tables, one judged pair and one unit per line, which the `agreement` workflow publishes as an artifact (`summary.json`); the networks outside those of the pack's small tier on which a tool is documented to differ (`outside.csv`); the `differs_when` tags under which a tool agrees (`followups.csv`); and, per platform, tool and manifest entry, the values a platform does not compute because the tool's script cannot run there, with the reason recorded in `harness/platforms/` (`platforms.csv`)."),
         ("corroboration/entries.csv, measures.json, open.json", "The second sources (`scripts/corroboration.py`): per entry of the harness how many independent sources agree (`entries.csv`), per measure whether its value is established and what is open (`measures.json`, the first lines of its page), and every entry that is not established (`open.json`, the page [Not established](not-established.html))."),
         ("reasons.json", "Per measure and tool, for every entry whose state is not `checked-agrees`: the reason in plain words, a short form, and the fields they are written from (`why`, convention, inputs, findings, variants). The versions and the numbers of comparisons in the texts come from `tools.json` and `capabilities.csv` (`scripts/reasons.py`); `--check` fails when a text is out of date."),
@@ -1042,6 +1079,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     for c in d["conventions"]: tc[tclass(c["tolerance"])].append(c)
     trows = [[tnames[k], len(tc[k]), len({c["measure"] for c in tc[k]}), ("abs %g to %g, rel %g to %g" % (min(c["tolerance"]["abs"] for c in tc[k]), max(c["tolerance"]["abs"] for c in tc[k]), min(c["tolerance"]["rel"] for c in tc[k]), max(c["tolerance"]["rel"] for c in tc[k]))) if tc[k] else ""] for k in range(5)]
     mtxt = mtxt.replace("{{TOLERANCES}}", "Tolerances of the %d convention records, by size of the larger bound.\n\n" % len(d["conventions"]) + table(["Class", "Records", "Measures", "Range used"], trows))
+    mtxt = mtxt.replace("{{EXCUSES}}", excuses_table())
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 
     # findings
@@ -1231,7 +1269,7 @@ def hosted_medians(rows, table, mode_label):
         if r["ratio"] and not r["replicate_flag"] and r["call_overhead"] != "True" and not r.get("no_claim"): at[(r["entry"], r["mode"], r["class"], r["ran_on"])][(r["subject"], r["version"])][r["graph"]].append(r)
     text = ("### Median time per measure (hosted)\n\nOnly tools that did the same proved work on the same kind of cores stand in one table, and only "
             "over the graphs that every tool of the table finished: medians over different graphs can put the slower tool first. The number of those "
-            "graphs is in the heading; graphs on which any replicate is flagged, or the reference's call takes under 0.1 ms, are left out, and so is the group d8, a check of the instrument on very small graphs; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. Measures not listed have no "
+            "graphs is in the heading; graphs on which any replicate is flagged, or the reference's call takes under 0.1 ms, are left out, and so is the group d8, a check of the instrument on very small graphs; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. These medians carry no error and are over three machines: whether one tool is faster than another is said, graph by graph, only there. Measures not listed have no "
             "two tools with proved equal work in these records.\n\n")
     num = lambda xs: "%.4g" % statistics.median(xs) if xs else ""
     for (entry, mode, cls, on), tools in sorted(at.items(), key=lambda kv: (kv[0][0], kv[0][1] != "one", kv[0][2:])):

@@ -96,7 +96,7 @@ igraph_values <- function(variant, g, meta) {
 
 ucinet_closeness <- function(m, meta, out) {
   n <- meta$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   d <- sna::geodist(m, inf.replace = Inf)$gdist
   if (!out) d <- t(d)
   longest <- max(c(0, d[is.finite(d)]))
@@ -148,14 +148,9 @@ sna_values <- function(variant, m, meta) {
                                                      cmode = path_mode),
     centralization_closeness_sna = sna::centralization(m, sna::closeness, mode = gmode,
                                                        cmode = path_mode),
-    # UCINET's conventions through sna's own functions: out-degree in a digraph,
-    # and closeness centralized over the undirected maximum (n-1)(n-2)/(2n-3),
-    # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
+    # UCINET's convention through sna's own function: the out-degree in a digraph.
     centralization_degree_ucinet = sna::centralization(
       m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
-    centralization_closeness_ucinet = , centralization_closeness_ucinet_zero = sna::centralization(
-      m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
-      sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
     # UCINET's closeness: an unreachable distance counts as the longest
     # finite distance of sna's geodist plus 1.
     closeness_ucinet = ucinet_closeness(m, meta, out = TRUE),
@@ -204,7 +199,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) {
-             if (fx$n == 0) return(NULL)
+             if (fx$n == 0) return(decline("no nodes"))
              if (variant == "centralization_degree_in") return(sna_degree_in_loops(fx))
              sna_values(variant, fx$m, fx$meta)
            })

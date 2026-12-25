@@ -81,7 +81,7 @@ def personalized_pagerank(fx, alpha, weighted):
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
     arc ends, parallel edges add up, as in the adjacency matrix the entries define."""
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     g = build(fx, weighted=weighted)
     reset = [0.0] * fx.n
     reset[0] += 2.0
@@ -308,7 +308,7 @@ def random_walk_ends(fx, weighted, walks=20000, steps=4):
             arcs.append((b, a))
             w.append(x)
     if weighted and any(x < 0 for x in w):
-        return None
+        raise unit.Declined("a negative weight is no step probability")
     g = ig.Graph(n=fx.n, edges=arcs, directed=True)
     count = [0] * fx.n
     for _ in range(walks):
@@ -328,12 +328,11 @@ def betweenness_lightest(fx):
 def betweenness_of_pairs(fx, e):
     """Shortest-path betweenness over the pairs of a source set and a target set, or of the sampled
     sources and every node, with igraph's own sources and targets on the simple network (the
-    lightest of parallel edges). igraph halves an undirected sum; the entry's divisor is applied
-    to the whole sum, over ordered pairs: (n - 1)(n - 2) for a subset, and for k sampled sources
-    k (n - 2), k - 1 in place of k at a node that is itself a source (it is never an end of its
-    own paths), times (n - 1) (n - 2) when not normalized. endpoints: a path also counts at both its
-    ends, added from igraph's distances, and the divisor is k (n - 1). Edges: k (n - 1), a pair's
-    value in equal parts to its parallel edges."""
+    lightest of parallel edges). igraph halves the sum over the ordered pairs of an undirected
+    network, and a raw value is igraph's own, times n / k for k sampled sources. Normalized, the
+    whole sum is divided by the pairs, (n - 1)(n - 2). endpoints: a path also counts at both its
+    ends, added from igraph's distances, and the pairs are n (n - 1). Edges: n (n - 1) pairs, a
+    pair's value in equal parts to its parallel edges."""
     n, weighted = fx.n, bool(e.get("weighted"))
     if n == 0:
         return []
@@ -350,34 +349,27 @@ def betweenness_of_pairs(fx, e):
         k = min(int(e["sample"]), n)
         src, tgt = random.Random(int(e["seed"])).sample(list(range(n)), k), list(range(n))
     else:
-        k, src = n - 1, [v for v in range(n) if v % 2 == 0]
+        k, src = n, [v for v in range(n) if v % 2 == 0]
         tgt = [v for v in range(n) if v % 3 == 0]
     if e.get("output") == "edges":
         total = g.edge_betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)
         at = {}
         for edge, x in zip(g.get_edgelist(), total):
-            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else x
+            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan
         ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
-        return [at.get(p, 0.0) / ends.count(p) for p in ends]       # split among parallel edges
+        loop = 0.0 if n > 1 else math.nan                           # one node has no pair: 0/0
+        return [at.get(p, loop) / ends.count(p) for p in ends]      # split among parallel edges
     total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]
-    big = n
+    pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)
     if e.get("endpoints"):
         for i, row in zip(src, g.distances(source=src, target=tgt, weights=w, mode="out")):
             for j, d in zip(tgt, row):
                 if i != j and d != math.inf:
                     total[i] += 1
                     total[j] += 1
-    else:
-        big = n - 1
-    if big < 2:
-        return total
-    out = []
-    for v, x in enumerate(total):
-        here = k - 1 if "sample" in e and not e.get("endpoints") and v in src else k
-        if here < 1:
-            return None
-        out.append(x / (here * (big - 1)) if e.get("normalized") else x * big / (here * twice))
-    return out
+    if e.get("normalized"):
+        return [x * n / k / pairs if pairs > 0 else math.nan for x in total]
+    return [x / twice * n / k for x in total]
 
 
 def values_assortativity(fx, e):
@@ -580,6 +572,13 @@ def compute(variant: str, spec: dict, fx):
     g = build(fx)
     gu = build(fx, weighted=False)
     w = "weight" if fx.weighted else None
+    strong, lengths = g, None
+    if e.get("weights_as") == "strength":
+        # Lengths are 1 / weight: a tie of strength 0 is infinitely long, so no shortest path takes it.
+        # igraph counts a path of infinite length as one, so the tie is left out.
+        strong = g.copy()
+        strong.delete_edges([k for k, x in enumerate(g.es["weight"]) if x == 0])
+        lengths = [1 / x for x in strong.es["weight"]]
     su = simple_undirected(fx)
     simple = build(fx, weighted=False).simplify()
     everything = max(n, 1)
@@ -594,8 +593,8 @@ def compute(variant: str, spec: dict, fx):
         "strength_all": lambda: g.strength(mode="all", loops=True, weights=w),
         "betweenness": lambda: gu.betweenness(directed=d),
         "betweenness_weighted": lambda: g.betweenness(directed=d, weights=w),
-        "betweenness_weighted_strength": lambda: g.betweenness(
-            directed=d, weights=[1 / x for x in g.es["weight"]]),
+        "betweenness_weighted_strength": lambda: strong.betweenness(
+            directed=d, weights=lengths),
         "triad_census": lambda: list(g.triad_census()),
         # descriptive (r_descriptive.R)
         "reciprocity": lambda: [simple.reciprocity(mode="default")] if simple.ecount() else None,
@@ -611,8 +610,8 @@ def compute(variant: str, spec: dict, fx):
         "distances_in": lambda: flat(gu.distances(mode="in")),
         "distances_all": lambda: flat(gu.distances(mode="all")),
         "distances_weighted": lambda: flat(g.distances(mode="out", weights=w)),
-        "distances_weighted_strength": lambda: flat(g.distances(
-            mode="out", weights=[1 / x for x in g.es["weight"]])),
+        "distances_weighted_strength": lambda: flat(strong.distances(
+            mode="out", weights=lengths)),
         "mean_distance": lambda: [gu.average_path_length(directed=True, unconn=True)],
         "mean_distance_all": lambda: [gu.average_path_length(directed=False, unconn=True)],
         "mean_distance_connected": lambda: [gu.average_path_length(directed=True, unconn=False)],
@@ -641,8 +640,8 @@ def compute(variant: str, spec: dict, fx):
         "closeness_in": lambda: g.closeness(mode="in", weights=None, normalized=True),
         "closeness_all": lambda: g.closeness(mode="all", weights=None, normalized=True),
         "closeness_weighted": lambda: g.closeness(mode="out", weights=w, normalized=True),
-        "closeness_weighted_strength": lambda: g.closeness(
-            mode="out", weights=[1 / x for x in g.es["weight"]], normalized=True),
+        "closeness_weighted_strength": lambda: strong.closeness(
+            mode="out", weights=lengths, normalized=True),
         "harmonic": lambda: g.harmonic_centrality(mode="out", weights=None, normalized=False),
         "harmonic_normalized": lambda: g.harmonic_centrality(mode="out", weights=None,
                                                              normalized=True),
@@ -705,7 +704,7 @@ def compute(variant: str, spec: dict, fx):
         **{name: (lambda: values_assortativity(fx, e)) for name in (
             "assort_degree_subset", "assort_degree_subset_both_ends", "assort_numeric_subset",
             "assort_numeric_subset_set_values")},
-        "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "cx_ebc_subset_nx": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (
             "kpp_distance_fragmentation_single", "kpp_distance_fragmentation_single_weighted",

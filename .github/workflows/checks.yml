@@ -68,6 +68,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: What scripts/tests/test_tool_or_script.py asks beside the runner's packages (igraph; pandas, which NetworkX's prominent_group imports)
+        run: |
+          python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
+          python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)
         run: |
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
@@ -105,6 +109,8 @@ jobs:
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/declared.py check
+      - name: No form takes every value, a limit is not "undefined", no tool is the reference where the definition gives none, and the table of excused cells is current (plants in scripts/tests/test_excuses.py)
+        run: python scripts/excuses.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
         if: ${{ !cancelled() }}
         run: python scripts/tool_arithmetic.py check

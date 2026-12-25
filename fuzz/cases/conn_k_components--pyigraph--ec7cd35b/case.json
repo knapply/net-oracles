@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "conn_k_components",
+ "group": "O32",
+ "tool": "pyigraph"
+}

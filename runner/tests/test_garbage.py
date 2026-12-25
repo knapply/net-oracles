@@ -23,6 +23,7 @@ class Garbage(unittest.TestCase):
 
     def test_it_is_no_answer(self):
         self.assertEqual(garbage.nonsense([0.0, 2.0], "values"), [7.0, 10.0])
+        self.assertEqual(garbage.nonsense([-14.0], "values"), [28.0])
         self.assertEqual(garbage.nonsense([0.0, 1.0], "values", True), [7.0, 7.0])
         self.assertEqual(garbage.nonsense([0.0, 0.0], "partition"), [0.0, 1.0])
         self.assertEqual(garbage.nonsense([0.0, 1.0], "partition"), [0.0, 0.0])

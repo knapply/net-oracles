@@ -34,7 +34,7 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "twomode"
-MAX_NODES = 200
+MAX_NODES = 600
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None
 # Two leading singular values within this (relative) are a repeated value: the rule of the
@@ -251,7 +251,7 @@ def twomode_measure(fx, types, e):
             reach = [d[v][u] for u in nodes if u != v and d[v][u] is not INF]
             r, total = len(reach), sum(reach)
             if r == 0:
-                out.append(0.0 if e.get("unreachable") == "wasserman_faust" else UNDEFINED)
+                out.append(UNDEFINED)
                 continue
             own, other = size[types[v]], size[1 - types[v]]
             c = (Fraction(other + 2 * (own - 1), total) if e.get("normalized", True)
@@ -364,7 +364,7 @@ def compute(fx, e):
         return ego_measure(fx, e)
     types = node_types(fx)
     if types is None:
-        return None
+        raise unit.Declined("a network of one node set")
     if fn == "twomode":
         return twomode_measure(fx, types, e)
     if fn == "project":
@@ -381,8 +381,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     return compute(fx, v["params"])
 
 

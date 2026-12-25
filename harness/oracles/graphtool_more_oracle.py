@@ -484,7 +484,7 @@ def isomorphism(e, fx):
 def walks(e, fx):
     n = fx.n
     if n == 0:
-        return None
+        raise unit.Declined("no nodes")
     g = graph_of(n, list(zip(fx.src, fx.tgt)), fx.directed, w=weights(fx))
     p = np.zeros(n)
     p[0] += 2.0
@@ -573,7 +573,9 @@ def distance_measures(e, fx):
         return [float(f(g, weights=lw))]
     if fn == "dm_local_efficiency":
         # the mean over the nodes of graph-tool's local efficiency of every node
-        return [float(np.mean(gt.local_efficiency(g, weight=lw).a[:n]))] if n else None
+        if n == 0:
+            raise unit.Declined("no nodes")
+        return [float(np.mean(gt.local_efficiency(g, weight=lw).a[:n]))]
     if fn == "dm_closeness_vitality":
         return [float(x) for x in gt.closeness_vitality(g, weight=lw).a[:n]]
     return None

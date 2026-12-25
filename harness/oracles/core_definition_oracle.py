@@ -15,6 +15,7 @@ the paths are listed one by one (listed_paths): a path visits no node twice.
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -92,7 +93,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                         if isinstance(v, int):
                             bc[v] += Fraction(k, count[t])
         except listed_paths.TooMany:
-            return None
+            raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
     for s in range(0 if listed else n):
         ds, ss = table[s]
         for t in range(n):
@@ -105,7 +106,9 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                 if dv[t] is not None and ds[v] + dv[t] == ds[t]:
                     bc[v] += Fraction(ss[v] * sv[t], ss[t])
     scale = Fraction(1) if fx.directed else Fraction(1, 2)
-    if normalized and n > 2:
+    if normalized:
+        if n < 3:
+            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
         pairs = (n - 1) * (n - 2)
         scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
     return [float(b * scale) for b in bc]
@@ -190,12 +193,13 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] == "betweenness":
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
+        if values is None:
+            raise unit.Declined("a negative weight: no shortest paths")
     elif e["fn"] == "degree":
         values = degree(fx, e["mode"], e["loops"])
     elif e["fn"] == "triad_census":

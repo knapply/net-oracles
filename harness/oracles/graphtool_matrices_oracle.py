@@ -79,7 +79,7 @@ def compute(variant: str, spec: dict, fx):
     fn, kind = e["fn"], e.get("kind")
     weighted = bool(e.get("weighted"))
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     if fn == "gm_adjacency" or kind == "adjacency":
         g, w = as_arcs(fx)
         return rows(gt.adjacency(g, weight=w if weighted else None))
@@ -94,7 +94,7 @@ def compute(variant: str, spec: dict, fx):
     if fn == "gm_modularity" or kind == "modularity":
         g, w = as_arcs(fx)
         if not fx.src or (weighted and math.fsum(w.a) == 0):
-            return None  # 0/0: graph-tool fills the matrix with zeros
+            raise unit.Declined("the weights add up to 0: 0/0, which graph-tool fills with zeros")
         return rows(gt.modularity_matrix(g, weight=w if weighted else None))
     if kind == "transition":
         g, w = as_arcs(fx)

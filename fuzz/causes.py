@@ -685,6 +685,19 @@ def loops_carry_current_subset(c) -> bool:
     return _current_of_loops(c, False, True)
 
 
+@cause
+def loops_carry_current_subset_credited(c) -> bool:
+    """loops_carry_current_subset for NetworkX's own scaling of the node values: each end of a pair is credited with
+    half its unit of current, and the end share of all pairs, 1 / (n - 2), taken off every node."""
+    if len(c.o) != c.n or c.n < 3:
+        return False
+    even, third = set(range(0, c.n, 2)), set(range(0, c.n, 3))
+    ends = [(v in even) * len(third - {v}) + (v in third) * len(even - {v}) for v in range(c.n)]
+    scale = (c.n - 1) * (c.n - 2)
+    o = [x + e / 2 / scale - 1 / (c.n - 2) for x, e in zip(c.flat(c.o), ends)]
+    return _current_of_loops(Case(c.n, c.edges, c.directed, c.flat(c.t), o, 1e-9, 1e-9), False, True)
+
+
 def _current_of_loops(c, weighted, subset) -> bool:
     """Current-flow betweenness, per node or per edge: a loop at v adds to the tool's value, there alone, what an
     edge from v to the node its solver holds at potential 0 would carry: the sum over the pairs s, t of
@@ -3042,7 +3055,9 @@ def blocks_not_maximal(c) -> bool:
     """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
     the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
     components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
-    one another, which no cut parts (3000 random graphs of 4 to 60 nodes)."""
+    one another, which no cut parts (3000 random graphs of 4 to 60 nodes). Every set the tool lacks is shown to be
+    k-connected by its node connectivity, a flow computation of its own, so that a larger set than the tool's stands
+    without a third side."""
     import networkx as nx
     g = nx.Graph()
     g.add_nodes_from(range(c.n))
@@ -3054,6 +3069,8 @@ def blocks_not_maximal(c) -> bool:
                 if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
     t, o = sets(c.t), sets(c.o)
     if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o) or set(o) != right:
+        return False
+    if any(nx.node_connectivity(g.subgraph(s)) < k for k, s in right - set(t)):
         return False
     return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
         any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k

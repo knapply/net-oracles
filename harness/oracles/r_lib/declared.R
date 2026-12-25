@@ -41,3 +41,28 @@ fixture_tags <- function(name, dir) {
   tags <- regmatches(t[2], gregexpr('"[^"]*"', t[2]))[[1]]
   c(gsub('"', "", tags), if (d[2] == "true") "directed" else "undirected")
 }
+
+# The line of a cell the tool ended in an error on: the tool, the entry, the fixture and the error on one
+# line, as harness/unit.py CELL_DECLINED reads it (the fuzz) and harness/sizes/run_sized.py REJECT.
+refused_line <- function(oracle, variant, name, err) {
+  why <- substr(trimws(gsub("[[:space:]]+", " ", conditionMessage(err))), 1L, 200L)
+  message(sprintf("  refused [%s]: %s on %s: %s", oracle, variant, name, why))
+}
+
+# decline(why) is the NULL of a cell the script does not ask the tool for, with its reason;
+# declined_line prints it for the cell just run, if there is one.
+said <- new.env()
+decline <- function(why) {
+  said$why <- why
+  NULL
+}
+declined_line <- function(oracle, variant, name) {
+  if (!is.null(said$why)) message(sprintf("  declined [%s]: %s on %s: %s", oracle, variant, name, said$why))
+  said$why <- NULL
+}
+
+# The graph without its weights. A weighted network without edges has no weight attribute to delete,
+# which igraph refuses with an error.
+without_weight <- function(g) {
+  if ("weight" %in% igraph::edge_attr_names(g)) igraph::delete_edge_attr(g, "weight") else g
+}

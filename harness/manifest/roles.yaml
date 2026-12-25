@@ -140,20 +140,36 @@ reach_weighted_strength:
 # ---- Proximity prestige ---------------------------------------------------
 
 proximity_prestige:
+  non_numbers: [nan]
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "(|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); 0 for an empty domain"
+      call: >-
+        (|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); no
+        value, 0 / 0, for an empty domain
     networkx:
       call: "nx.closeness_centrality(G) (paths to the node, wf_improved = True)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. rustworkx writes 0.
 
 proximity_prestige_weighted:
+  non_numbers: [nan]
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   requires_weights: true
@@ -187,6 +203,11 @@ proximity_prestige_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -201,6 +222,11 @@ proximity_prestige_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
 # ---- Edge betweenness -----------------------------------------------------
 
@@ -565,7 +591,7 @@ centralization_eigenvector:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh; the divisor n - 2 is igraph's, Freeman (1979) gives no maximum for eigenvector centrality, and the index is igraph's (one edge with four isolated nodes gives 1, the star on six nodes 0.691); nan without edges (the zero matrix has no leading eigenvector) and below three nodes"
+      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh; the divisor n - 2 is Freeman's (1979) general form, the largest such sum of any network of n nodes without loops: with x the vector and x_v = 1 its largest entry, the leading eigenvalue is at least the largest entry of the matrix and is the sum of v's row weighted by x, so the other entries add up to at least 1 (one edge with four isolated nodes attains it, the star on six nodes has 0.691; a loop alone passes it); nan without edges (the zero matrix has no leading eigenvector) and below three nodes"
       undefined_on: [two_triangles_isolate]
       undefined_reason: "The leading eigenvalue is not simple (two identical components), so the eigenvector, and the centralization, is not determined by the network."
     igraph:

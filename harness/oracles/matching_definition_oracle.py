@@ -9,6 +9,7 @@ published pairwise formula), and generalized degree.
 
 from __future__ import annotations
 
+import math
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -196,7 +197,7 @@ def square(fx):
                 a = (len(adj[u]) - (1 + q + theta)) + (len(adj[w]) - (1 + q + theta))
                 num += q
                 den += a + q
-        out.append(num / den if den > 0 else 0.0)
+        out.append(num / den if den > 0 else math.nan)
     return out
 
 
@@ -204,8 +205,7 @@ def compute(fx, e):
     fn = e["fn"]
     weighted = bool(e.get("weighted"))
     if fn in ("max_weight_matching", "min_weight_matching"):
-        if fx.n > MAX_NODES:
-            return None
+        unit.within(fx.n, MAX_NODES)
         low = fn == "min_weight_matching"
         w = pair_weights(fx, min if low else max)
         if not weighted:

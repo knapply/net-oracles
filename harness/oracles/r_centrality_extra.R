@@ -8,12 +8,10 @@
 #
 # sna::loadcent(ignore.eval = FALSE) reads the edge values as lengths and
 # splits each packet equally among the next nodes on shortest paths towards
-# its target; it also credits the packet's own source and target. The
-# manifest's load splits the packet backwards among predecessors and credits
-# interior nodes only, so the script removes the endpoint credit (one per
-# node it reaches, one per node reaching it, and one for the node itself)
-# and, in a digraph, runs sna on the transpose: the forward split of every
-# packet of the transpose is the backward split of the same packet here.
+# its target, as the manifest's load does; it also credits the packet's own
+# source and target. The manifest credits interior nodes only, so the script
+# removes the endpoint credit (one per node it reaches, one per node reaching
+# it, and one for the node itself).
 
 suppressPackageStartupMessages(library(sna))
 
@@ -59,8 +57,7 @@ read_meta <- function(path) {
 load_values <- function(mw, meta) {
   n <- meta$n
   if (n == 0) return(numeric(0))
-  x <- if (meta$directed) t(mw) else mw
-  l <- sna::loadcent(x, gmode = if (meta$directed) "digraph" else "graph",
+  l <- sna::loadcent(mw, gmode = if (meta$directed) "digraph" else "graph",
                      cmode = if (meta$directed) "directed" else "undirected",
                      ignore.eval = FALSE)
   r <- sna::reachability(mw != 0)

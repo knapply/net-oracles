@@ -196,8 +196,7 @@ class CurrentFlowRests(unittest.TestCase):
         def golden(tool, entry):
             path = root / "harness" / "golden" / tool / fixture / f"{entry}.csv"
             return [float(x) for x in path.read_text().split()[1:]]
-        for entry, term in (("cx_cfb_subset_nx", 1 / (n - 2)),
-                            ("cx_cfb_subset", 107 / (2 * (n - 1) * (n - 2)))):
+        for entry, term in (("cx_cfb_subset", 107 / (2 * (n - 1) * (n - 2))),):
             spec = manifest[entry]
             block = spec["oracles"]["networkx"]
             within = block["expect"][0]["within"]

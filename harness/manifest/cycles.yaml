@@ -48,7 +48,7 @@ cyc_basis_check:
       call: "[m - n + c, 1]; the runner checks every list is a cycle and the set is independent modulo 2 (cycles_definition_oracle.py)"
     networkx:
       call: "the count and the cycle/independence tests of nx.cycle_basis(G)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/cyc_basis_check_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         as for cyc_basis. The simple graph's basis has no more cycles than the multigraph's (m - n + c
@@ -89,20 +89,20 @@ cyc_min_basis_weights_weighted:
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
-        undirected network is a negative cycle (walk along it and back), so shortest paths
-        with the weights as lengths are not defined: relaxation never settles on a minimum.
+        Not computed: 836 of senate_month's 2,791 edges have negative weight. A least basis of
+        simple cycles exists there as on any network (there are finitely many), but shortest
+        paths, from which Horton's method takes its candidate cycles, are not defined when an
+        edge can be walked back and forth at a negative length, and trying every simple cycle is
+        out of reach at this size.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
       expect: [{same_as: definition/cyc_min_basis_weights_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights taken as path lengths. NetworkX's shortest-path
-        routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
-        paths found: negative weights?' or return values that are not shortest-path lengths
-        (senate_month has 836 negative edges (on an undirected network each is a negative
-        cycle)).
+        Not computed: NetworkX chooses the cycles by Dijkstra searches, which need non-negative
+        lengths, and senate_month has 836 negative edges. A least basis exists there (see the
+        definition), but these searches do not find it.
       differs_when: [multi_edges]
       reason: >-
         Two parallel edges form a cycle of their total weight by the definition (two
@@ -123,7 +123,7 @@ cyc_min_basis_check:
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
         (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
         not finish within 90 s in a measured run, so it is not computed here.
-      expect: [{le: true}]
+      expect: [{same_as: definition/cyc_min_basis_check_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         as for cyc_basis. The simple graph's basis has no more cycles than the multigraph's (m - n + c
@@ -270,7 +270,7 @@ cyc_girth:
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
       witness: [cx_cfb_raw--netrankr--cbbc628d]
-      expect: [{ge: true}, {values: [-2]}]
+      expect: [{same_as: definition/cyc_girth_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges

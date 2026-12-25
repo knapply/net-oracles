@@ -351,12 +351,12 @@ def cell(variant, spec, fx):
     fn = e["fn"]
     # The manifest's size limits for the brute-force entries, applied to every
     # network (a generated one is in no undefined_on list).
-    if fn == "kpp_optimum" and e["measure"] in OPTIMUM_CAPPED and fx.n > OPTIMUM_MAX_NODES:
-        return None
-    if fn == "flow_betweenness" and fx.n > FLOW_MAX_NODES:
-        return None
+    if fn == "kpp_optimum" and e["measure"] in OPTIMUM_CAPPED:
+        unit.within(fx.n, OPTIMUM_MAX_NODES)
+    if fn == "flow_betweenness":
+        unit.within(fx.n, FLOW_MAX_NODES)
     if e.get("weighted") and fn != "flow_betweenness" and not lengths_defined(fx, e):
-        return None
+        raise unit.Declined("a weight of 0 or below is no length here")
     if fn == "kpp_single":
         values = kpp_single(fx, e)
     elif fn == "kpp_optimum":

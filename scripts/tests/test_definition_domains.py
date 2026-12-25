@@ -37,6 +37,7 @@ import topography_definition_oracle as topography  # noqa: E402
 import traversal_b_definition_oracle as traversal_b  # noqa: E402
 import trees_definition_oracle as trees  # noqa: E402
 import twomode_definition_oracle as twomode  # noqa: E402
+import unit  # noqa: E402
 
 
 class Graph:
@@ -69,15 +70,16 @@ def largest_index(n, directed, convention):
 
 class Centralization(unittest.TestCase):
     def test_undirected_maximum_is_the_star(self):
-        for convention in ("igraph", "sna", "ucinet"):
+        for convention in ("igraph", "sna", "freeman"):
             for n in (4, 5):
                 best, where = largest_index(n, False, convention)
                 self.assertAlmostEqual(best, 1.0, places=12, msg=f"{convention}, n = {n}")
                 self.assertEqual(where, [(0, v) for v in range(1, n)])
 
-    def test_directed_divisors_are_not_maxima(self):
-        # the numbers the manifest's call lines state for the three conventions
-        for convention, value in (("igraph", 28 / 45), ("sna", 4 / 3), ("ucinet", 7 / 6)):
+    def test_the_tools_directed_divisors_are_not_maxima(self):
+        # the numbers the manifest states for igraph and sna; the definition's divisor is the maximum
+        # (test_centralization_maxima.py)
+        for convention, value in (("igraph", 28 / 45), ("sna", 4 / 3), ("freeman", 1.0)):
             best, _ = largest_index(4, True, convention)
             self.assertAlmostEqual(best, value, places=12, msg=convention)
 
@@ -233,7 +235,8 @@ class Domains(unittest.TestCase):
         self.assertEqual(value("gb_disjoint_paths", two_arcs, nodes=False), [2.0])
         two_edges = Graph(2, [(0, 1), (0, 1)], False, [2.0, 3.0])
         self.assertEqual(value("gb_stoer_wagner", two_edges), [5.0])
-        self.assertIsNone(value("gb_mcb_weight", two_edges))
+        with self.assertRaisesRegex(unit.Declined, "parallel edges"):
+            value("gb_mcb_weight", two_edges)
         fractional = Graph(3, [(0, 1), (1, 2), (0, 2)], True, [0.25, 0.5, 1.0])
         self.assertEqual(value("gb_mincost", fractional), [0.75])
 

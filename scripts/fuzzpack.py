@@ -32,7 +32,8 @@ scheduled night, else the commit's date):
                      undefined: compare mode, tolerance, class (value, bound,
                      documented, undefined), flags, value file and its sha256
     scripts.json     per oracle script: status, seconds, the graphs it stopped
-                     on (with its last output lines), graphs timed out
+                     on (with its last output lines), graphs timed out,
+                     the entries it gave a reason for not answering
     known/ cases/    the known keys and the case.json of each known-key case
                      at the commit (fuzz/known, fuzz/cases)
     silences.tsv     every graph and entry on which a tool wrote nothing and the manifest declares

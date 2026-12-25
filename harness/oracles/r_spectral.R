@@ -271,14 +271,16 @@ load_fixture <- function(name) {
 }
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
-  if (fx$n == 0) return(NULL)
+  if (fx$n == 0) return(decline("no nodes"))
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
   igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w, fx)    # an error is reported by run_oracle
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) sna_values(variant, fx$m, fx$meta, fx$w, fx$e)
+  if (fx$n == 0) return(decline("no nodes"))
+  sna_values(variant, fx$m, fx$meta, fx$w, fx$e)
 })
 if (have_homophily) {
   run_oracle("homophily", sprintf("homophily %s", utils::packageVersion("homophily")),
-             function(variant, spec, fx) if (fx$n > 0) homophily_values(variant, fx$g, fx$meta))
+             function(variant, spec, fx)
+               if (fx$n == 0) decline("no nodes") else homophily_values(variant, fx$g, fx$meta))
 }

@@ -61,6 +61,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "roles"
 MAX_NODES = 200
+MAX_NODES_ORBITS = 8     # automorphic equivalence: every permutation is tried
 MAX_NODES_INFORMATION = 600     # information centrality alone (exact_inverse_diagonal), seconds at this size
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
@@ -339,7 +340,7 @@ def reach(fx, spec):
 
 def proximity_prestige(fx, spec):
     """Lin (1976): (|I_i| / (n - 1)) / (mean distance from the influence
-    domain I_i, the nodes that reach i); 0 for an empty domain."""
+    domain I_i, the nodes that reach i); no value for an empty domain, which has no mean: 0/0."""
     weighted = spec.get("weighted", False)
     d = floyd(fx.n, arcs(fx, "out", weighted))
     n = fx.n
@@ -348,7 +349,7 @@ def proximity_prestige(fx, spec):
     for i in range(n):
         dom = [d[j][i] for j in range(n) if j != i and d[j][i] is not INF]
         if not dom:
-            out.append(0.0)
+            out.append(math.nan)
             continue
         if und is not None and any(und[j][i] for j in range(n) if j != i):
             out.append(math.nan)  # a distance into i passes a negative cycle
@@ -618,8 +619,6 @@ def automorphic_equivalence(fx):
     automorphism when it maps every arc to an arc of the same multiplicity, so
     parallel edges and repeated loops count (an undirected edge is both arcs)."""
     n = fx.n
-    if n > 8:
-        return None
     arcs = defaultdict(int)
     for s, t in zip(fx.src, fx.tgt):
         arcs[(s, t)] += 1
@@ -879,12 +878,21 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
+NO_VALUE = {"closeness": ZERO,
+            "information_centrality": "the inverse is not determined in double precision",
+            "centralization_eigenvector": "the largest eigenvalue is repeated: not unique",
+            "classical_mds": "an eigenvalue of the scaling is repeated: the axes are not unique",
+            "edge_betweenness": "edges of length 0 or below tie more shortest paths than are listed"}
+
+
 def cell(variant, spec, fx):
-    if fx.n > (MAX_NODES_INFORMATION if spec["params"]["fn"] == "information_centrality" else MAX_NODES):
-        return None
+    fn = spec["params"]["fn"]
+    unit.within(fx.n, {"information_centrality": MAX_NODES_INFORMATION,
+                       "automorphic_equivalence": MAX_NODES_ORBITS}.get(fn, MAX_NODES))
     values = evaluate(fx, spec["params"])
     if values is None:
-        return None
+        raise unit.Declined(NO_VALUE.get(fn, "no value by the definition"))
     return as_lines(values)
 
 

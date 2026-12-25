@@ -944,19 +944,29 @@ def compute(spec: dict, fx):
         return lambda_sets(connectivity(fx), fx.n)
     if fn in ("factions_errors", "factions_correlation"):
         v = factions_best(fx, e["k"], fn.split("_")[1])
-        return None if v is None else [v]
+        if v is None:
+            raise unit.Declined("fewer nodes than groups" if e["k"] > fx.n else
+                                f"more than {MAX_PARTITIONS} partitions into the groups asked for"
+                                if stirling2(fx.n, e["k"]) > MAX_PARTITIONS else "a constant matrix: no correlation")
+        return [v]
     if fn == "girvan_newman":
-        return girvan_newman(fx, e.get("output", "modularity"))
+        v = girvan_newman(fx, e.get("output", "modularity"))
+        if v is None:
+            raise unit.Declined(f"edges^2 nodes^2 more than {GN_MAX_WORK}: the edge betweenness of every step in fractions")
+        return v
     if fn == "leading_eigen":
         try:
             return leading_eigen(fx, e.get("weighted", False), e.get("output", "modularity"))
         except Degenerate:
-            return None
+            raise unit.Declined("a leading eigenvector that is not unique splits the network")
     if fn == "fast_greedy":
         return fast_greedy(fx, e.get("weighted", False), Fraction(e.get("resolution", 1.0)),
                            e.get("output", "modularity"))
     if fn == "core_periphery":
-        return discrete_cp(fx, e.get("links", "missing"), e.get("weighted", False))
+        v = discrete_cp(fx, e.get("links", "missing"), e.get("weighted", False))
+        if v is None:
+            raise unit.Declined(f"more than {MAX_PARTITIONS} splits into core and periphery")
+        return v
     if fn == "core_periphery_continuous":
         if e.get("fit", "minres") == "minres":
             return minres_cp(fx, e.get("weighted", False), e.get("output", "residual"))
@@ -964,7 +974,10 @@ def compute(spec: dict, fx):
     if fn == "louvain_modularity" and "output" not in e:
         return louvain_modularity(fx, e)
     if fn == "compactness":
-        return compactness(fx, e.get("weighted", False))
+        v = compactness(fx, e.get("weighted", False))
+        if v is None:
+            raise unit.Declined("two nodes at distance 0: 1 / d has no value")
+        return v
     if fn == "small_world_observed":
         return small_world_observed(fx, e.get("local", False))
     return None
@@ -985,7 +998,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TooMany:
-        return None
+        raise unit.Declined("more candidate sets than are listed (MAX_SETS, MAX_MUTUAL_STEPS)") from None
 
 
 if __name__ == "__main__":

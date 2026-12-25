@@ -116,7 +116,10 @@ smallest_tie <- function(m) if (any(m > 0)) min(m[m > 0]) else NaN
 # set has a finite score, the tool's own value of the first set is returned (NaN where
 # nothing is left to score, written nan), not the -Inf this search starts from.
 best_set <- function(n, k, score) {
-  if (n < k) return(NULL)
+  if (n < k) return(decline("fewer nodes than the set asked for"))
+  # 82,160 sets of three on the largest corpus graph with a value (80 nodes); on 2,928 nodes their
+  # matrix cannot be made. Past the limit the script would never come to the entries after this one.
+  if (choose(n, k) > 1e5) return(decline("more than 100000 sets to score"))
   best <- -Inf
   first <- NULL
   sets <- matrix(utils::combn(n, k), nrow = k)

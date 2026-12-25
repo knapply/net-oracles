@@ -136,14 +136,19 @@ bcapprox_threads:
       call: "[1, 1]: equal values on 1 and 4 threads for one seed, different values for another seed"
 
 clapprox_all:
+  non_numbers: [nan]
   params: {fn: closeness_approx, stat: all}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(nodes reached) / (sum of their BFS distances), 0 when none is reached; distances into the node when directed"
+      call: "(nodes reached) / (sum of their BFS distances), no value when none is reached; distances into the node when directed"
     networkx:
       call: "nx.closeness_centrality(G, wf_improved = False)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
 
 clapprox_mean:
   params: {fn: closeness_approx, stat: mean}

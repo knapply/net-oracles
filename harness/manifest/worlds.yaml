@@ -35,14 +35,23 @@
 #   seed     seed of the worlds
 
 worlds_closeness:
+  non_numbers: [nan]
   params: {fn: centrality_worlds, stat: closeness, keep: 0.7, worlds: 128, seed: 7}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
   oracles:
     definition:
-      call: "Wasserman-Faust closeness from breadth-first distances in each rebuilt world"
+      call: >-
+        Wasserman-Faust closeness from breadth-first distances in each rebuilt world; no value for a
+        node that no other reaches in that world
     networkx:
       call: "nx.closeness_centrality(world, wf_improved = True)"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: a world drops edges at random, and no tag says which nodes it cuts off
+      reason: >-
+        In a world in which no node reaches it a node has no distance to average: 0 / 0, no value.
+        NetworkX writes 0.
 
 worlds_harmonic:
   params: {fn: centrality_worlds, stat: harmonic, keep: 0.5, worlds: 128, seed: 11}
@@ -65,11 +74,18 @@ worlds_reach:
       call: "len(nx.ancestors(world, v)), or the component size minus 1"
 
 worlds_closeness_summary:
+  non_numbers: [nan]
   params: {fn: centrality_worlds, stat: summary, keep: 0.8, worlds: 576, seed: 5}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean, sd (k - 1), defined count and type-7 quantiles 0.05, 0.5, 0.95 of the per-world Wasserman-Faust closeness (exact fractions for the moments)"
+      call: >-
+        mean, sd (k - 1), defined count k and type-7 quantiles 0.05, 0.5, 0.95 of the
+        Wasserman-Faust closeness over the k worlds in which some node reaches this one (exact
+        fractions for the moments)
     networkx:
-      call: "numpy mean, std(ddof = 1), count and quantile(method = 'linear') at 0.05, 0.5, 0.95 of nx.closeness_centrality(world, wf_improved = True) over the worlds"
+      call: >-
+        numpy mean, std(ddof = 1), count and quantile(method = 'linear') at 0.05, 0.5, 0.95 of
+        nx.closeness_centrality(world, wf_improved = True) over the worlds in which some node
+        reaches this one (nx.descendants on the reversed world; NetworkX writes 0 in the others)

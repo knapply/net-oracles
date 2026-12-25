@@ -42,7 +42,9 @@ pl_embedding:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; NA if not planar"
-      expect: [{property: planar_embedding_valid}]
+      expect: [{property: planar_embedding_valid}, {same_as: definition/pl_embedding_valid}]  # the second: NA, not planar
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-
@@ -69,7 +71,9 @@ pl_embedding_smallest:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; NA if not planar"
-      expect: [{property: planar_embedding_valid}]
+      expect: [{property: planar_embedding_valid}, {same_as: definition/pl_embedding_valid}]  # the second: NA, not planar
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-

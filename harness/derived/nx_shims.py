@@ -205,6 +205,40 @@ def small(fx, limit=12):
     return fx.n <= limit
 
 
+MOST_CYCLES = 100_000
+
+
+def more_cycles(adj, most) -> bool:
+    """Whether the digraph of these successor lists has more than `most` simple cycles, counted as far as that:
+    twelve nodes can have over a hundred million. A path from its smallest node goes on only where it can close."""
+    n, out = len(adj), [sum({1 << w for w in r}) for r in adj]
+    count = sum(out[v] >> v & 1 for v in range(n))
+
+    def closes(v, start, free):
+        seen = todo = 1 << v
+        while todo:
+            u = (todo & -todo).bit_length() - 1
+            todo &= todo - 1
+            if out[u] >> start & 1:
+                return True
+            new = out[u] & free & ~seen
+            seen |= new
+            todo |= new
+        return False
+
+    for start in range(n):
+        stack = [(start, (1 << n) - (2 << start))]          # the end of a path, the larger nodes not on it
+        while stack:
+            v, free = stack.pop()
+            count += v != start and out[v] >> start & 1
+            if count > most:
+                return True
+            for w in range(start + 1, n):
+                if out[v] & free & 1 << w and closes(w, start, free & ~(1 << w)):
+                    stack.append((w, free & ~(1 << w)))
+    return False
+
+
 def weighted_dag(fx):
     """The derived DAG with the negative arc lengths of `dag_lengths`."""
     d = dag(fx)

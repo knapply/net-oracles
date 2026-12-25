@@ -1096,19 +1096,20 @@ ergm_terms_stats_undirected:
         cycle(3) and cycle(3:4).
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (undirected)"
-      differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, real_small_activsg200, weighted_und]
-      reason: &tripercent_single >-
-        Every term agrees except tripercent, which ergm computes in single
-        precision: its ratio T / (T + O) is rounded to a 32-bit float
-        before the factor 100 (karate: 100 x float32(3/38) =
-        7.8947365283966064 against 300/38 = 7.894736842105263), so ergm's
-        value is off by up to about 4e-8 relative wherever the ratio is
-        not exact in binary, beyond the 1e-12 compared. The statistics of
-        real_small_activsg200 differ in one more term: ergm wrote NaN for
-        hamming(sbin) where the definition counts 6720 (measured); as for
-        hamming(dbin) on real_small_go_slim (ergm_terms_stats_directed), where
-        one hosted run of ergm wrote a value and another NaN, the cause in
-        ergm is not established.
+      expect: [{same_as: definition/ergm_terms_stats_undirected_as_ergm}, {within: {rel: 6.0e-8}}, {values: [nan]}]
+      differs_when: [undirected]
+      everywhere: the rounding depends on the ratio, and no tag marks a network without two-paths of like nodes
+      reason: >-
+        Every term agrees except tripercent, which ergm computes in single precision: its ratio T /
+        (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) =
+        7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there
+        is no two-path among the nodes of the term, 0 / 0 by the definition. The statistics of
+        real_small_activsg200 differ in one more term: ergm wrote NaN for hamming(sbin) where the
+        definition counts 6720 (measured); as for hamming(dbin) on real_small_go_slim
+        (ergm_terms_stats_directed), where one hosted run of ergm wrote a value and another NaN, the
+        cause in ergm is not established.
+      undefined_on: [single_node]
+      undefined_reason: Several terms have no statistic on one node; ergm's own ways of writing that are listed at the definition.
 
 ergm_terms_change_sums_undirected:
   non_numbers: [nan]
@@ -1215,9 +1216,15 @@ ergm_terms_change_sums_undirected:
         run 48990996335 the script wrote NaN for it while the adapter protocol, run on the same
         machine, wrote a value (the byte comparison failed on that line). The row depends on
         the machine's speed, so no value is recorded until the term is timed apart.
-      expect: [{within: {rel: 1.0e-6}}]
-      differs_on: [multi_loops_und, twomode_weighted]
-      reason: *tripercent_single
+      expect: [{same_as: definition/ergm_terms_change_sums_undirected_as_ergm}]
+      differs_when: [undirected]
+      everywhere: the rounding depends on the ratio, and no tag marks a network without two-paths of like nodes
+      reason: >-
+        Every term agrees except tripercent, which ergm computes in single precision: its ratio T /
+        (T + O) is rounded to a 32-bit float before the factor 100 (karate: 100 x float32(3/38) =
+        7.8947365283966064 against 300/38 = 7.894736842105263), and which it writes as 0 where there
+        is no two-path among the nodes of the term, 0 / 0 by the definition. A change statistic that
+        starts from no two-path is the whole value in ergm and undefined here.
 
 ergm_terms_change_sums_undirected_contested:
   non_numbers: [nan, inf]
@@ -1385,12 +1392,13 @@ ergm_terms_stats_directed:
         pair of the two differs from dbin.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
-      undefined_on: [real_small_go_slim]
+      undefined_on: [pair, real_small_go_slim]
       undefined_reason: >-
-        real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term but hamming(dbin),
-        for which one run wrote 6409 and the other NaN (measured); the value of that term is
-        not reproducible, and the entry holds all terms of the network in one file, so the network is
-        declared undefined for it.
+        pair: three terms need three nodes, and what ergm writes for them there is its own (see the
+        definition). real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term
+        but hamming(dbin), for which one run wrote 6409 and the other NaN (measured); the value of
+        that term is not reproducible, and the entry holds all terms of the network in one file, so
+        the network is declared undefined for it.
 
 ergm_terms_stats_directed_contested:
   params:

@@ -386,16 +386,13 @@ dm_wiener_strength:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_wiener with lengths 1/w"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "as dm_wiener with lengths 1/w; an edge of weight 0 has length 1/0 and is on no path"
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        bea_use71, state_migration: zero weights taken as path lengths put two distinct
-        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
-        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined. senate_month: 836 of its 2,791 edges have negative weight. A negative
-        edge of an undirected network is a negative cycle (walk along it and back), so
-        shortest paths with the weights as lengths are not defined: relaxation never settles
-        on a minimum.
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with 1/w as the
+        lengths are not defined: relaxation never settles on a minimum. The one negative weight of
+        bea_use71 lies on no negative cycle.
     networkx:
       call: >-
         nx.wiener_index(G, weight = 'length') with length = 1 / weight; an

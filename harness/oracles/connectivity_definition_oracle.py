@@ -309,7 +309,7 @@ def compute(spec, fx):
         return out
     if fn == "semiconnected":
         if n == 0:
-            return None
+            raise unit.Declined("no nodes")
         r = [reach(adj, v) for v in range(n)]
         ok = all(v in r[u] or u in r[v] for u in range(n) for v in range(n))
         return [1.0 if ok else 0.0]
@@ -332,16 +332,15 @@ def compute(spec, fx):
         if n <= KCOMP_MAX_NODES:
             return k_components(adj, n)
         if sum(map(len, adj)) > 2 * KCOMP_MAX_EDGES:
-            return None
+            raise unit.Declined(f"more than {KCOMP_MAX_EDGES} edges")
         if common.FIXTURES == common.HERE / "fixtures":
             return k_components_by_cuts(adj, n)
         try:
             with cell_limit.limit(GENERATED_LIMIT):
                 return k_components_by_cuts(adj, n)
         except cell_limit.TimeLimit:
-            return None
-    if n > MAX_NODES:
-        return None
+            raise unit.Declined("the search for cuts did not end in its time") from None
+    unit.within(n, MAX_NODES)
     if fn in ("local_connectivity", "disjoint_paths_check"):
         if n < 2:
             return [MISSING] if fn == "local_connectivity" else [MISSING, MISSING]
@@ -369,8 +368,7 @@ def compute(spec, fx):
             return [MISSING, MISSING]
         return [local_kappa(adj, n, 0, n - 1, fx.directed), 1.0]
     if fn in ("all_pairs_node", "average_node"):
-        if n > PAIRS_MAX_NODES:
-            return None
+        unit.within(n, PAIRS_MAX_NODES)
         m = [[0.0] * n for _ in range(n)]
         for u in range(n):
             for v in range(n):
@@ -380,7 +378,7 @@ def compute(spec, fx):
             return [x for row in m for x in row]
         pairs = [(u, v) for u in range(n) for v in range(n)
                  if u != v and (fx.directed or u < v)]
-        return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else 0.0]
+        return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else math.nan]
     if fn == "k_edge_components":
         k = e["k"]
         if n == 0:

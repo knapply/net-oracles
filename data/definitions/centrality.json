@@ -64,7 +64,7 @@
     "betweenness": "The formulas above, for every node, with unit edge lengths unless weights are given as lengths.",
     "betweenness_approx": "Same quantity, with the sum over sources \\(s\\) restricted to a random sample of size \\(k\\) and rescaled by \\(n/k\\); the value is an estimate, equal to the exact value when every node is a source.",
     "betweenness_simple": "Same formula, tool-specific entry point (a call that returns the raw or simple version of the computation).",
-    "cx_betweenness_subset": "Sums over \\(s\\) in a source set \\(S\\) and \\(t\\) in a target set \\(T\\) only (Brandes 2008): \\(\\sum_{s\\in S,t\\in T}\\sigma_{st}(v)/\\sigma_{st}\\); with \\(S=T=V\\) it is the formula above up to the pair-counting factor.",
+    "cx_betweenness_subset": "Sums over \\(s\\) in a source set \\(S\\) and \\(t\\) in a target set \\(T\\) only (Brandes 2008): \\(\\sum_{s\\in S,t\\in T}\\sigma_{st}(v)/\\sigma_{st}\\); with \\(S=T=V\\) it is the sum over ordered pairs, twice the formula above on an undirected graph. From \\(k\\) sampled sources the estimate is \\(n/k\\) times the sum over them (Brandes and Pich 2007).",
     "twomode:betweenness": "Betweenness on a two-mode graph (Borgatti and Everett 1997): the same sum, normalized by the largest value possible for a node of its mode given the sizes of the two modes, instead of by \\((n-1)(n-2)/2\\)."
    },
    "edge_cases": [
@@ -82,8 +82,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -114,8 +114,8 @@
        "finding": "F046"
       },
       "gephi": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -130,8 +130,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -162,8 +162,8 @@
        "finding": "F046"
       },
       "gephi": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -204,8 +204,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized; single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -273,7 +273,7 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -298,12 +298,12 @@
       },
       "boost": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -1010,7 +1010,7 @@
       "connected",
       "normalized"
      ],
-     "where": "Mean throughput over pairs of other nodes. The edge version replaces \\(\\tau_{st}(v)\\) by the absolute current \\(|V^{(st)}_u-V^{(st)}_w|\\) on edge \\((u,w)\\) with a normalizer \\(n(n-1)/2\\)."
+     "where": "Mean throughput over pairs of other nodes. The edge version replaces \\(\\tau_{st}(v)\\) by the absolute current \\(|V^{(st)}_u-V^{(st)}_w|\\) on edge \\((u,w)\\); the entries sum it over the unordered pairs and divide by \\((n-1)(n-2)\\), NetworkX's documented constant on its raw value."
     },
     {
      "name": "Approximation by sampled pairs",
@@ -1355,7 +1355,7 @@
     }
    ],
    "variants": {
-    "cx_edge_load": "The edge load above for every edge, optionally with the paths limited to a cutoff length."
+    "cx_edge_load": "The edge load above for every edge, optionally with the paths limited to a cutoff length: \\(\\ell(u,w)\\) and \\(\\ell(w,u)\\) of a digraph, their sum for an undirected edge. NetworkX's edge load is another quantity and is held as its reading."
    },
    "edge_cases": [
     {
@@ -2069,12 +2069,21 @@
      "where": "Star with normalized closeness: centre 1, leaves \\((n-1)/(2n-3)\\)."
     },
     {
+     "name": "Theoretical maximum, closeness (directed, normalized scores)",
+     "latex": "T_{\\max}^{C}=\\sum_{i=1}^{n-1}\\Bigl(1-\\frac{2(n-1)}{(i+1)(2n-2-i)}\\Bigr)",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "A centre with arcs to all other nodes and one path back, every node reaching every other: the node \\(i\\) steps from the centre has the sum of distances \\((i+1)(2n-2-i)/2\\). It is 2/3 for \\(n=3\\) and 1.4 for \\(n=4\\). Where a node that does not reach every other scores 0 the maximum is \\(n-1\\), the out-star. igraph and sna divide by \\((n-1)^2/n\\), which is no maximum."
+    },
+    {
      "name": "Theoretical maximum, eigenvector",
      "latex": "T_{\\max}^{E}=n-2",
      "applies_to": [
       "undirected"
      ],
-     "where": "The value recorded for the convention that scales scores to maximum 1; it is 0 for \\(n=2\\). Freeman gives none for this centrality, and no star reaches it: the index is 0.691 for the star on six nodes."
+     "where": "The largest sum of any network without loops, for scores scaled to maximum 1: the entries other than the largest add up to at least 1, and one edge beside isolated nodes attains it. Freeman prints none for this centrality, and no star reaches it: the index is 0.691 for the star on six nodes. It is 0 for \\(n=2\\)."
     }
    ],
    "variants": {
@@ -3314,7 +3323,7 @@
       "normalized",
       "directed"
      ],
-     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\)."
+     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; undefined (0/0) when \\(r_v=0\\), as the form above (a tool that writes 0 there is declared)."
     },
     {
      "name": "Residual closeness (Dangalchev 2006)",
@@ -3413,7 +3422,7 @@
     },
     {
      "case": "isolates",
-     "definition_gives": "\\(R(v)=\\emptyset\\): the raw and reachable-nodes forms are undefined (division by zero); the improved form is 0; residual closeness is 0.",
+     "definition_gives": "\\(R(v)=\\emptyset\\): the raw, reachable-nodes and improved forms are 0/0 or a division by zero and have no value (the improved form is a share times the reciprocal of a mean over no distance; tools write 0); residual closeness is 0.",
      "tools": {
       "networkx": {
        "status": "differs",

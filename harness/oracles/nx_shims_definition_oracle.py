@@ -226,10 +226,6 @@ def cd_index(fx, delta, weighted):
     return out
 
 
-class Undefined(Exception):
-    """The definition gives no golden value for this fixture."""
-
-
 def recursive_cycles(fx, ordered):
     """Every simple directed cycle (a self-loop is a cycle of one node) of
     the derived digraph, each rotated to start at its smallest node: a
@@ -239,6 +235,8 @@ def recursive_cycles(fx, ordered):
         raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     adj = D.rows(s)
+    if D.more_cycles(adj, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     found = []
 
     def extend(start, path, on_path):
@@ -499,7 +497,7 @@ TOPO_LIMIT = 5000
 
 def topological_sorts(fx):
     """Every topological order of the derived DAG (up to twelve nodes), by
-    taking any node whose predecessors are all placed at each step; Undefined
+    taking any node whose predecessors are all placed at each step; declined
     when there are more than TOPO_LIMIT orders."""
     s = D.sort_graph(fx)
     if s is None:
@@ -521,7 +519,7 @@ def topological_sorts(fx):
 
     extend([], frozenset())
     if len(out) > TOPO_LIMIT:
-        raise Undefined
+        raise unit.Declined(f"more than {TOPO_LIMIT} topological orders")
     return sorted(out)
 
 
@@ -871,6 +869,8 @@ def recursive_cycles_order(fx):
         raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     succ = D.rows(s)
+    if D.more_cycles(succ, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     result = [[v] for v in range(s.n) if v in succ[v]]
     succ = [[w for w in r if w != v] for v, r in enumerate(succ)]
 
@@ -984,7 +984,7 @@ def euler_circuit_order(fx):
     node 0 would then cover only node 0's component, and NetworkX refuses such a graph."""
     e = D.eulerian(fx)
     if e.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     root = list(range(e.n))
 
     def find(x):
@@ -996,7 +996,7 @@ def euler_circuit_order(fx):
     for a, b in zip(e.src, e.tgt):
         root[find(a)] = find(b)
     if len({find(x) for x in range(e.n)}) > 1:
-        return None
+        raise unit.Declined("more than one component: no walk covers every node")
     adj = [dict() for _ in range(e.n)]
     for a, b in zip(e.src, e.tgt):
         k = 0
@@ -1150,7 +1150,7 @@ def compute(spec, fx):
         for a, b in zip(e.src, e.tgt):
             uf.union(a, b)
         if any(uf.find(a) != uf.find(0) for a in e.src):
-            raise Undefined  # edges outside the component of node 0 are never reached
+            raise unit.Declined("ties outside the component of node 0, which no walk from it reaches")
         return [1, 1, 1]
     raise ValueError(fn)
 
@@ -1164,10 +1164,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    try:
-        values = compute(v["params"], fx)
-    except Undefined:
-        return None
+    values = compute(v["params"], fx)
     if v.get("object") and values is not None and variant != "nxs_euler_valid":
         return objects.of_fixture(v, fx, values)
     return values

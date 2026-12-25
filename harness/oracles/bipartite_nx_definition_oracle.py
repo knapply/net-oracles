@@ -59,6 +59,32 @@ def top(fx):
     return list(range(0, fx.n, 2))
 
 
+def side(fx):
+    """One side of a bipartition of the simple graph, as a set, or None without one: `top` where every edge
+    joins it to the other nodes. A fixture that states no side and whose even nodes are none, but which
+    is bipartite, is split by distance: in each component the nodes at an even distance from its lowest."""
+    edges = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
+    split = set(top(fx))
+    typed = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type") is not None
+    if not typed and any((a in split) == (b in split) for a, b in edges):
+        near = [[] for _ in range(fx.n)]
+        for a, b in edges:
+            near[a].append(b)
+            near[b].append(a)
+        far = {}
+        for start in range(fx.n):
+            if start in far:
+                continue
+            far[start], queue = 0, [start]
+            for v in queue:
+                for w in near[v]:
+                    if w not in far:
+                        far[w] = far[v] + 1
+                        queue.append(w)
+        split = {v for v in far if far[v] % 2 == 0}
+    return None if any((a in split) == (b in split) for a, b in edges) else split
+
+
 def two_colouring(fx):
     succ, pred = sets(fx)
     nb = {v: succ[v] | pred[v] for v in range(fx.n)}
@@ -295,9 +321,8 @@ def _vc(fx, e):
     from scipy.optimize import Bounds, LinearConstraint, milp
 
     succ, _ = sets(fx)
-    t = set(top(fx))
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
+    if side(fx) is None:
         raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
@@ -311,11 +336,10 @@ def _vc(fx, e):
 
 def _bip_edges(fx):
     succ, _ = sets(fx)
-    t = set(top(fx))
-    edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
+    t = side(fx)
+    if t is None:
         return None, None
-    return edges, t
+    return sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]}), t
 
 
 def _assignment(fx, edges, cost, need):
@@ -443,16 +467,16 @@ def _me_large(n, cover):
             continue
         pairs += 1
         if pairs > PAIR_CAP:
-            return None
+            raise unit.Declined(f"no extension is ruled out after {PAIR_CAP} pairs of edges")
         if not extends([e, f]):
             return [1]
-    return None
+    raise unit.Declined("every two disjoint edges lie in a perfect matching: a larger k is not searched")
 
 
 @measure("maximal_extendability")
 def _me(fx, e):
     if fx.n == 0:
-        return None                     # no edges, no perfect matching to extend to
+        raise unit.Declined("no edges: no perfect matching to extend to")
     succ, _ = sets(fx)
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
     n = 2 * fx.n

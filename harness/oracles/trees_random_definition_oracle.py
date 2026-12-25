@@ -161,9 +161,9 @@ def compute(fx, spec):
     if fn == "rst_valid":
         return [1, 1]
     if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and negative(fx):
-        return None  # not a distribution over trees: a tree's weight can be negative
+        raise unit.Declined("a negative weight: no distribution over the trees")
     if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and cut_by_zeros(fx):
-        return None
+        raise unit.Declined("every spanning tree has weight 0")
     if fn == "rst_edge_freq":
         return edge_probabilities(fx, weighted)
     if fn == "rst_pair_freq":

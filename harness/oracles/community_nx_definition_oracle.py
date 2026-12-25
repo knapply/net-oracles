@@ -590,12 +590,11 @@ def cf_outcomes(n, edges, k):
 def _cf(fx, e):
     if e["k"] > fx.n:
         raise unit.Refused("fewer nodes than the sets asked for")
-    if fx.n > CF_NODES:
-        return None       # the manifest's size_limit
+    unit.within(fx.n, CF_NODES)
     edges = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
     finals = cf_outcomes(fx.n, edges, e["k"])
     if finals is None or len(finals) != 1:
-        return None       # several partitions fit the scheme, or the search was cut short
+        raise unit.Declined("tied edges: several partitions fit the scheme, or the search was cut short")
     lab = [0] * fx.n
     for i, group in enumerate(sorted(sorted(g) for g in next(iter(finals)))):
         for v in group:

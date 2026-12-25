@@ -132,7 +132,7 @@ def compute(spec, fx):
             else:
                 r = nx.betweenness_centrality(g, k=k, normalized=normalized, weight=weight,
                                               endpoints=e.get("endpoints", False), seed=seed)
-        elif e.get("rescale") == "networkx_subset":
+        elif e.get("rescale") == "sets":
             src = node_subset(n, e.get("sources", "all"))
             tgt = node_subset(n, e.get("targets", "all"))
             f = (nx.edge_betweenness_centrality_subset if edges
@@ -182,7 +182,7 @@ def compute(spec, fx):
                 return per_edge(fx, r, False)
             r = asked(lambda: nx.current_flow_betweenness_centrality_subset(
                 g, src, tgt, normalized=normalized, weight=weight))
-            if not e.get("networkx") and normalized and n > 2:
+            if not e.get("as_returned") and normalized and n > 2:
                 # Endpoints excluded (cx_cfb_subset): NetworkX credits each endpoint of a pair
                 # 1/2 and subtracts 1 / (n - 2) from every node; both are undone by counting.
                 scale = 1.0 / ((n - 1) * (n - 2))

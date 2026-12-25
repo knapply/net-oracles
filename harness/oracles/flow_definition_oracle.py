@@ -196,8 +196,7 @@ def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
     if fn == "gomory_hu_values":
-        if fx.n > GH_MAX_NODES:
-            return None
+        unit.within(fx.n, GH_MAX_NODES)
         m = len(fx.src)
         return gh_values(fx, list(fx.weights) if fx.weighted else [1.0] * m)
     if fn == "max_flow_min_cost":
@@ -205,8 +204,7 @@ def compute(spec, fx):
         if p is None:
             raise unit.Refused(NO_FLOW)
         return lp_max_flow_min_cost(fx, p[2], p[3])
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     if fn == "min_node_cut":
         if fx.n < 2:
             raise unit.Refused(NO_FLOW)

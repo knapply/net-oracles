@@ -150,7 +150,7 @@ def _nx_random_all(fx):
     ap = nx.algorithms.approximation
     g = sorted_graph(fx)
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     mis = sorted(nx.maximal_independent_set(g, seed=7))
     closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)
     try:

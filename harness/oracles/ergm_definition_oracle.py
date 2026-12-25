@@ -1162,9 +1162,10 @@ def undirected_cov(n):
     return out
 
 
-def undirected_term(term, a, cov):
+def undirected_term(term, a, cov, tripercent=None):
     """The statistics of one ergm term (the manifest's spelling) on the
-    symmetric 0/1 matrix `a` of an undirected graph without loops."""
+    symmetric 0/1 matrix `a` of an undirected graph without loops. `tripercent: ergm` is ergm's
+    reading of that term, seen in its output: the ratio rounded to a 32-bit float, 0 without a two-path."""
     n = a.shape[0]
     d = a.sum(1)
     iu = np.triu_indices(n, 1)
@@ -1256,7 +1257,9 @@ def undirected_term(term, a, cov):
         b = a * same
         def pct(bb):
             t, tp = np.trace(bb @ bb @ bb) / 6, choose_arr(bb.sum(1), 2).sum()
-            return float(100 * t / (tp - 2 * t)) if tp else 0.0
+            if tripercent == "ergm":
+                return 100 * float(np.float32(t / (tp - 2 * t))) if tp else 0.0
+            return float(100 * t / (tp - 2 * t)) if tp else math.nan       # no two-path: 0/0
         if "diff" in args:
             return [pct(b * (attr[:, None] == lv)) for lv in levels(attr)]
         return [pct(b)]
@@ -1494,7 +1497,7 @@ def undirected_catalog(e, fx):
     a = np.array(adjacency_of(n, False, simple_pairs(fx)), dtype=int)
     cov = undirected_cov(n)
     if e.get("kind") != "change_sums":
-        return [undirected_term(t, a, cov) for t in e["terms"]]
+        return [undirected_term(t, a, cov, e.get("tripercent")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
         total = None
@@ -1502,8 +1505,8 @@ def undirected_catalog(e, fx):
             hi, lo = a.copy(), a.copy()
             hi[i, j] = hi[j, i] = 1
             lo[i, j] = lo[j, i] = 0
-            d = (np.array(undirected_term(t, hi, cov), float)
-                 - np.array(undirected_term(t, lo, cov), float))
+            d = (np.array(undirected_term(t, hi, cov, e.get("tripercent")), float)
+                 - np.array(undirected_term(t, lo, cov, e.get("tripercent")), float))
             total = d if total is None else total + d
         out.append(list(total))
     return out

@@ -83,7 +83,7 @@ sna_values <- function(spec, binary, valued, meta) {
     },
     structural_equivalence = {
       # sna::sedist() cannot handle a single node.
-      if (meta$n < 2) return(NULL)
+      if (meta$n < 2) return(decline("fewer than two nodes"))
       m <- if (isTRUE(e$weighted)) valued else binary
       unname(as.matrix(sna::sedist(m, method = e$method)))
     },
@@ -96,9 +96,10 @@ sna_values <- function(spec, binary, valued, meta) {
 # no correlation: NaN.
 stats_values <- function(spec, binary, meta) {
   e <- spec$params
-  if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation") || meta$n < 1) {
+  if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation")) {
     return(NULL)
   }
+  if (meta$n < 1) return(decline("no nodes"))
   m <- binary
   diag(m) <- NA
   r <- unname(suppressWarnings(stats::cor(rbind(t(m), m), use = "pairwise.complete.obs")))

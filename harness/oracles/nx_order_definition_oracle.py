@@ -80,10 +80,11 @@ def flow_hierarchy(fx, weighted):
     return [float(1 - inner / total)]
 
 
-def directed_clustering(fx, weighted):
+def directed_clustering(fx, weighted, empty=math.nan):
     """Fagiolo's (2007) coefficient. Weighted, W holds the total weight of the arcs of an ordered
     pair (whatever the order of the rows, as the undirected Onnela entry reads parallel edges) over
-    the largest of these totals; a loop is no side of a triangle and is out of W and of its scale."""
+    the largest of these totals; a loop is no side of a triangle and is out of W and of its scale.
+    A node with fewer than two partners has no pair of them to close: 0/0, no value (`undefined: zero`, a tool's reading, writes 0)."""
     n = fx.n
     succ = [dict() for _ in range(n)]
     pred = [dict() for _ in range(n)]
@@ -115,18 +116,20 @@ def directed_clustering(fx, weighted):
                         wik = wt(k, i) if ki else wt(i, k)
                         t += (wij * wik * wjk) ** (1 / 3) if weighted else 1.0
         dt, db = len(P) + len(S), len(P & S)
-        out.append(0.0 if t == 0 else t / ((dt * (dt - 1) - 2 * db) * 2))
+        pairs = dt * (dt - 1) - 2 * db
+        out.append(empty if pairs == 0 else t / (2 * pairs))
     return out
 
 
 def successor_transitivity(fx):
+    """No value (0/0) where no node has two successors."""
     succ = [set() for _ in range(fx.n)]
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
             succ[a].add(b)
     tri = sum(len(succ[v] & succ[w]) for v in range(fx.n) for w in succ[v])
     con = sum(len(s) * (len(s) - 1) for s in succ)
-    return [0.0 if tri == 0 else tri / con]
+    return [math.nan if con == 0 else tri / con]
 
 
 def node_reciprocity(fx):
@@ -692,17 +695,19 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    e = v["params"]
+    e, why = v["params"], ""
     if e["fn"] == "oracle_only":
         e = dict(e, fn=e.get("kind"))
     if e["fn"] == "nxo_triangles":
         vals = triangles(fx)
     elif e["fn"] == "nxo_flow_hierarchy":
         vals = flow_hierarchy(fx, bool(e.get("weighted")))
+        why = "the arcs weigh 0 together: a share of nothing"
     elif e["fn"] == "nxo_directed_clustering":
         if e.get("weighted") and any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b):
-            return None  # a negative product of three weights has no real geometric mean
-        vals = directed_clustering(fx, bool(e.get("weighted")))
+            raise unit.Declined("a negative weight: a negative product has no real geometric mean")
+        vals = directed_clustering(fx, bool(e.get("weighted")), 0.0 if e.get("undefined") == "zero" else math.nan)
+        why = "every weight 0: no largest one to share by"
     elif e["fn"] == "nxo_successor_transitivity":
         vals = successor_transitivity(fx)
     elif e["fn"] == "nxo_node_reciprocity":
@@ -713,18 +718,24 @@ def cell(variant, v, fx):
         vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
     elif e["fn"] == "nxo_label_spreading":
         vals = label_spreading_steps(fx, e) if "steps" in e else label_spreading(fx, e)
+        why = "a negative weight: the shares a node passes on divide by its strength"
     elif e["fn"] == "nxo_prominent" and e.get("weighted"):
         if not (e.get("value_only") and e.get("endpoints") and e.get("normalized") is False):
             return None  # the weighted search is written for this one set of options
         vals = prominent_weighted_value(fx, e.get("k", 2))
+        why = "parallel edges, or a weight of 0 or below"
     elif e["fn"] == "nxo_prominent" and e.get("greedy"):
         vals = prominent_greedy(fx, e.get("k", 2))
+        why = "two groups tie for a step of the greedy choice"
     elif e["fn"] == "nxo_prominent" and e.get("value_only"):
         vals = prominent_value(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent" and e.get("members") == "sorted":
         vals = prominent_group(fx, e.get("k", 2))
+        why = "several groups reach the largest value"
     else:
         return None
+    if vals is None and why:
+        raise unit.Declined(why)
     return objects.of_fixture(v, fx, vals) if v.get("object") else vals
 
 

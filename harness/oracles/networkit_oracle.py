@@ -15,14 +15,14 @@ the manifest's `call` for each measure.
 
 from __future__ import annotations
 
-import sys
 import math
+import sys
 
 import networkit as nk
 import numpy as np
 
-from tool_common import (adjacency, groups_of, has_loops, node_rule, cell_of, simple_edges,
-                         weights)
+from tool_common import (adjacency, groups_of, has_loops, negative_cycle, node_rule, cell_of,
+                         simple_edges, weights)
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
 from fiedler_common import fiedler_edges, fiedler_sign  # noqa: E402
@@ -87,8 +87,10 @@ def eigenpairs(e: dict, fx):
     Simplicity is judged from the full spectrum of NetworKit's own matrix."""
     kind, end = e["kind"], e.get("end", "smallest")
     n = fx.n
-    if kind not in ("adjacency", "laplacian") or n == 0:
+    if kind not in ("adjacency", "laplacian"):
         return None
+    if n == 0:
+        raise unit.Declined("no nodes")
     count = min(int(e.get("count", 2)), n)
     g = build(fx, weighted=bool(e.get("weighted")))
     reverse = end == "smallest"
@@ -140,13 +142,13 @@ def group_closeness_greedy(fx):
     nodes; nothing on a graph that is not connected or has fewer than two nodes."""
     n = fx.n
     if n < 2:
-        return None
+        raise unit.Declined("fewer than two nodes")
     g = build(fx, edges=sorted({(min(a, b), max(a, b), 1.0) for a, b in zip(fx.src, fx.tgt) if a != b}),
               directed=False)
     cc = nk.components.ConnectedComponents(g)
     cc.run()
     if cc.numberOfComponents() != 1:
-        return None
+        raise unit.Declined("NetworKit's group closeness needs a connected graph")
     gc = nk.centrality.GroupCloseness(g, k=min(3, n - 1))
     gc.run()
     return [float(v) for v in gc.groupMaxCloseness()]
@@ -181,9 +183,9 @@ def compute(variant: str, spec: dict, fx):
         return [math.nan if a == b else 1.0 - float(values[g.edgeId(a, b)])
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
-        return None  # edge ids are ambiguous for parallel edges
-    if fn == "betweenness" and n == 0:
-        return None  # NetworKit stops the process ("node not in the graph")
+        raise unit.Declined("edge ids are ambiguous with parallel edges or loops")
+    if fn in ("betweenness", "edge_betweenness", "eigenvector", "katz") and n == 0:
+        raise unit.Declined("no nodes")  # NetworKit stops the process ("node not in the graph")
     if fn == "degree":
         g = build(fx)
         mode = e["mode"]
@@ -240,7 +242,7 @@ def compute(variant: str, spec: dict, fx):
         c = scores(nk.centrality.Closeness(g, True, variant_))
         if unreach == "ignore" and not e["normalized"]:
             if n < 2:
-                return None  # the 0 NetworKit gives cannot be divided by n - 1 = 0
+                raise unit.Declined("fewer than two nodes")  # its 0 cannot be divided by n - 1 = 0
             c = [x / (n - 1) for x in c]
         return c
     if fn == "eigenvector":
@@ -267,7 +269,7 @@ def compute(variant: str, spec: dict, fx):
         pr.maxIterations = 100000
         return scores(pr)
     if fn == "katz":
-        if e.get("mode", "in") != "in" or e.get("beta") or n == 0:
+        if e.get("mode", "in") != "in" or e.get("beta"):
             return None
         a = adjacency(fx, weighted=wt, loops="once" if e.get("loops") == "once" else "ignore")
         top = lambda_max(a)
@@ -300,6 +302,8 @@ def compute(variant: str, spec: dict, fx):
     if fn == "average_clustering":
         if e.get("weighting") != "none" or e.get("undefined") != "zero":
             return None
+        if n == 0:
+            raise unit.Declined("no nodes")
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         return [sum(scores(nk.centrality.LocalClusteringCoefficient(g, turbo=False))) / n]
     if fn == "transitivity":
@@ -321,16 +325,23 @@ def compute(variant: str, spec: dict, fx):
         if e.get("weights_as") or e["mode"] == "in":
             return None
         directed = fx.directed and e["mode"] == "out"
+        if wt and negative_cycle(fx, directed):
+            # its search does not end there, and the entries after this one were lost with it; without
+            # such a cycle a negative length is taken right
+            raise unit.Declined("a cycle of negative length: no shortest distances")
         g = build(fx, weighted=wt, directed=directed)
         apsp = nk.distance.APSP(g)
         apsp.run()
         d = apsp.getDistances()
         return [tuple(math.inf if x > 1e300 else float(x) for x in d[i]) for i in range(n)]
     if fn == "diameter":
-        if e["mode"] != "out" or not e.get("unconnected") or n == 0:
+        if e["mode"] != "out" or not e.get("unconnected"):
             return None
+        if n == 0:
+            raise unit.Declined("no nodes")
         if wt and any(w < 0 for w in weights(fx)):
-            return None  # the search does not end on a negative length (nor on a 3-node path)
+            # the search does not end on a negative length (nor on a 3-node path)
+            raise unit.Declined("a negative length, on which NetworKit's search does not end")
         g = build(fx, weighted=wt, edges=simple_edges(fx, keep="min"))
         if g.numberOfEdges() == 0 and not fx.directed:
             return [0.0]
@@ -364,6 +375,8 @@ def compute(variant: str, spec: dict, fx):
         # The documented formula is the undirected one (volumes over 2 m), whatever the graph (F233).
         if e.get("resolution", 1.0) != 1.0:
             return None
+        if fx.directed:
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt)
         labels = node_rule(e["partition"], n)
         part = nk.Partition(n)
@@ -373,7 +386,7 @@ def compute(variant: str, spec: dict, fx):
         return [nk.community.Modularity().getQuality(part, g)]
     if fn == "cx_laplacian":
         if fx.directed:
-            return None
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt)
         return scores(nk.centrality.LaplacianCentrality(g, normalized=e.get("normalized", True)))
     if fn == "spanning_weight":
@@ -403,7 +416,7 @@ def compute(variant: str, spec: dict, fx):
         group = list(range(min(3, max(1, n - 2))))
         mode = e.get("mode", "out")
         if mode == "all" and fx.directed:
-            return None
+            raise unit.Declined("NetworKit has no undirected reading of a directed graph here")
         g = build(fx, weighted=wt, reverse=fx.directed and mode == "in")
         if e["measure"] == "degree":
             gd = nk.centrality.GroupDegree(g, k=len(group), countGroupNodes=False)
