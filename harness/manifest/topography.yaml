@@ -299,7 +299,7 @@ closeness:
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
       reason: >-
@@ -790,7 +790,7 @@ harmonic:
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
     centiserve:

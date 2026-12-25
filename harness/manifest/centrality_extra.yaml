@@ -622,7 +622,7 @@ cx_cfb_raw:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
@@ -798,17 +798,10 @@ cx_cfc:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{same_as: definition/cx_cfc_as_netrankr}]
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
-        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
-        a resistance distance (Rayleigh's monotonicity law; a loop carries no current), so the closeness
-        never rises.
 cx_cfc_weighted:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness, weighted: true}
@@ -1017,16 +1010,10 @@ cx_resistance:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{same_as: definition/cx_resistance_as_netrankr}]
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
-        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
-        a resistance distance (Rayleigh's monotonicity law; a loop carries no current).
 cx_resistance_weighted:
   non_numbers: [inf]
   params: {fn: cx_resistance, weighted: true}
@@ -1188,15 +1175,9 @@ cx_communicability:
       undefined_reason: >-
         NetworkX's communicability is not implemented for multigraphs.
     netrankr:
-      call: "indirect_relations(g, 'walks', FUN = walks_exp)"
+      call: "indirect_relations(g, 'walks', FUN = walks_exp) on the network without its parallel edges, whose adjacency matrix is 0/1"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
-      expect: [{same_as: definition/cx_communicability_as_netrankr}]
-      differs_when: [loops, multi_edges]
-      reason: >-
-        netrankr reads the simple graph (parallel edges collapsed, loops dropped); the
-        definition's adjacency matrix counts them. Parallel edges and loops only add walks, so the
-        simple graph's values are never above.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any

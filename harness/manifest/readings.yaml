@@ -2263,46 +2263,6 @@ avg_deg_conn_in_in_as_networkx:
         nodes of each degree, and of a digraph's neighbours only the successors count when
         the degree is in and out together. (entry avg_deg_conn_in_in)
 
-cx_cfc_as_netrankr:
-  params: {fn: reading, of: cx_cfc, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_cfc on the network as netrankr reads it: parallel edges as one,
-        and no loops
-      undefined_when: [directed, disconnected]
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_cfc, whose undefined_reason says why.
-
-cx_resistance_as_netrankr:
-  params: {fn: reading, of: cx_resistance, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  non_numbers: [inf]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_resistance on the network as netrankr reads it: parallel edges
-        as one, and no loops
-      undefined_when: [directed, disconnected]
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_resistance, whose undefined_reason says why.
-
-cx_communicability_as_netrankr:
-  params: {fn: reading, of: cx_communicability, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  tolerance: {rel: 1.0e-09, abs: 1.0e-10}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_communicability on the network as netrankr reads it: parallel
-        edges as one, and no loops
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_communicability, whose undefined_reason says why.
-
 strength_all_as_tnet:
   params: {fn: reading, of: strength_all, tool: tnet, rule: tnet_strength}
   applies_to: any

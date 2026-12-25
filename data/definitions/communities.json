@@ -421,7 +421,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity; without edges modularity is undefined (the reference reports -1, NetworkX 0)",
+       "behaviour": "Without edges modularity is undefined (the reference reports -1, NetworkX 0)",
        "source": "conventions.json leiden / leiden_quality"
       },
       "igraph": {
@@ -437,9 +437,9 @@
      "definition_gives": "Parallel edges add to \\(A_{ij}\\): a multigraph is scored with multiplicity.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity;",
-       "source": "conventions.json leiden / leiden_quality"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
@@ -1422,7 +1422,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation"
       }
@@ -1434,7 +1434,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation"
       }

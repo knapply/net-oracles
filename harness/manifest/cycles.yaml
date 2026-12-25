@@ -269,7 +269,7 @@ cyc_girth:
       call: "nx.girth(G); -2 for infinity"
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
-      witness: [cx_cfb_raw--netrankr--cbbc628d]
+      witness: [cyc_chordless_digest--networkx--3eca365a]
       expect: [{same_as: definition/cyc_girth_as_networkx}]
       differs_when: [multi_edges]
       reason: >-

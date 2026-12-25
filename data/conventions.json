@@ -1862,11 +1862,8 @@
   "scope": "any",
   "weights_required": false,
   "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed"
   ],
@@ -1874,12 +1871,10 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "ties",
    "weights"
   ],
-  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
+  "note": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -3582,7 +3577,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -7262,20 +7257,15 @@
   "tool": "netrankr",
   "scope": "undirected",
   "weights_required": false,
-  "call": "indirect_relations(g, 'walks', FUN = walks_exp)",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "call": "indirect_relations(g, 'walks', FUN = walks_exp) on the network without its parallel edges, whose adjacency matrix is 0/1",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "defaults",
-   "multi_edges",
-   "self_loops"
+   "defaults"
   ],
-  "note": "netrankr reads the simple graph (parallel edges collapsed, loops dropped); the reference value's adjacency matrix counts them. netrankr has no value for a single node.",
+  "note": "netrankr has no value for a single node. It is given the network without its parallel edges, whose adjacency matrix is the 0/1 matrix of the definition.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-10
@@ -7417,7 +7407,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-11
@@ -7584,11 +7574,8 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed",
    "disconnected"
@@ -7597,11 +7584,9 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -8287,11 +8272,8 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "indirect_relations(g, 'dist_resist')",
-  "outcome": "differs",
-  "differs_when": [
-   "loops",
-   "multi_edges"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "directed",
    "disconnected"
@@ -8300,11 +8282,9 @@
   "dimensions": [
    "defaults",
    "direction",
-   "multi_edges",
-   "self_loops",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -16017,7 +15997,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17247,7 +17227,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
+  "note": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17292,19 +17272,15 @@
   "call": "sna::infocent(m, gmode, cmode = 'weak')",
   "outcome": "differs",
   "differs_when": [
-   "disconnected",
-   "loops",
-   "multi_edges"
+   "disconnected"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
-   "multi_edges",
-   "self_loops",
    "ties"
   ],
-  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
+  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -28542,7 +28518,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G)",
+  "call": "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

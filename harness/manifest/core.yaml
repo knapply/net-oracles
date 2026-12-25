@@ -211,15 +211,9 @@ betweenness:
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
-      expect: [{same_as: networkx}]
-      differs_when: [multi_edges, loops]
-      reason: >-
-        netrankr reads the simple undirected graph (parallel edges collapsed, loops
-        dropped), while the definition counts parallel edges as distinct shortest paths. The
-        oracle halves netrankr's sum over ordered pairs.
     networkit:
       call: >-
         nk.centrality.Betweenness(G, normalized = False), halved when

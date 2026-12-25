@@ -163,7 +163,7 @@ def greedy_branching(fx, kind):
     in-arc and the underlying undirected graph has no cycle. The greedy rule
     takes the arcs by weight, then source, then target, keeping each arc that
     keeps both conditions."""
-    s = D.simple_digraph(fx)
+    s = D.simple_digraph(fx, min if kind == "min" else max)
     order = sorted(zip(s.src, s.tgt, s.weights), key=lambda e: (e[2], e[0], e[1]),
                    reverse=(kind == "max"))
     uf = UnionFind(s.n)

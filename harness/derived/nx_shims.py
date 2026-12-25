@@ -11,8 +11,9 @@ inputs from a fixture with these rules, so all three see the same graphs:
   undirected reading in that order, its nodes renumbered by discovery
   (`bfs_tree`); the nodes of other components are left out;
 - the simple digraph of a fixture has its distinct non-loop arcs sorted by
-  (source, target), each with the largest weight among its parallel arcs
-  (`simple_arcs`), which is the order NetworkX lists the edges of a DiGraph
+  (source, target), each with the weight of its parallel arcs that counts
+  (`simple_arcs`: the largest for a branching of largest weight, the least
+  for one of least weight and for lengths), which is the order NetworkX lists the edges of a DiGraph
   whose edges are added in that order;
 - the Eulerian multigraph doubles every edge (undirected) or adds the
   reverse of every arc (directed), so every degree is even (balanced);
@@ -73,21 +74,21 @@ def tree_fixture(fx, directed=False):
                 name=fx.name + "_tree")
 
 
-def simple_arcs(fx):
+def simple_arcs(fx, keep=max):
     """Distinct non-loop arcs (source, target, weight) sorted by (source, target);
-    undirected edges become one arc per direction."""
+    undirected edges become one arc per direction. Of parallel arcs `keep` picks the weight."""
     best = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a == b:
             continue
         w = fx.weights[i] if fx.weighted else 1.0
         for key in ([(a, b)] if fx.directed else [(a, b), (b, a)]):
-            best[key] = max(best.get(key, w), w)
+            best[key] = keep(best.get(key, w), w)
     return [(a, b, best[(a, b)]) for a, b in sorted(best)]
 
 
-def simple_digraph(fx):
-    arcs = simple_arcs(fx)
+def simple_digraph(fx, keep=max):
+    arcs = simple_arcs(fx, keep)
     return make(fx.n, [a for a, _, _ in arcs], [b for _, b, _ in arcs], True,
                 [w for _, _, w in arcs], name=fx.name + "_simple")
 
@@ -249,8 +250,8 @@ def weighted_dag(fx):
 
 def fw_graph(fx, negative):
     """The digraph of Floyd-Warshall tests: the simple digraph with the
-    fixture's weights (every distinct arc), or the DAG with negative lengths."""
-    return weighted_dag(fx) if negative else simple_digraph(fx)
+    fixture's weights as lengths (every distinct arc, the shortest of parallel ones), or the DAG with negative lengths."""
+    return weighted_dag(fx) if negative else simple_digraph(fx, min)
 
 
 def sort_graph(fx, limit=12):

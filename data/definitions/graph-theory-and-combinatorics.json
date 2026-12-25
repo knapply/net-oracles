@@ -2936,7 +2936,7 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json generalized_degree / generalized_degree"
       }
      }

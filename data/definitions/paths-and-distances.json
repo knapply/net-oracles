@@ -3051,7 +3051,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+       "behaviour": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
        "source": "conventions.json cx_resistance / cx_resistance"
       }
      }
@@ -3067,7 +3067,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; netrankr reads the network as undirected, unweighted and simple and has no value for a single node;",
+       "behaviour": "netrankr reads the network as undirected and unweighted and has no value for a single node;",
        "source": "conventions.json cx_resistance / cx_resistance"
       }
      }
@@ -3093,9 +3093,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all;",
-       "source": "conventions.json cx_resistance / cx_resistance"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -3109,9 +3109,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all;",
-       "source": "conventions.json cx_resistance / cx_resistance"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },

@@ -15,6 +15,11 @@ alone joins two parts); the places where it can show (`rows`: every other row mu
 defect's own arithmetic (the tool's value is the stated function of the other side's, or of the graph).
 scripts/key_teeth.py plants wrong values on graphs that carry a key's tags without its cause and holds
 that no key explains them.
+
+Where the input of a rule comes from: c.edges, the network's own edges, and what the measure and the tool's
+documentation say of parallel edges and loops. Never from a script of harness/oracles, called or copied: a rule that
+repeats what a script did to the network cannot see that the script was wrong, and puts its mistake down to the tool
+(sna's load was given the last of parallel lengths, and the rule copied that). fuzz/tests/test_tool_inputs.py holds it.
 """
 from __future__ import annotations
 
@@ -2249,37 +2254,6 @@ def zero_ties_not_tested(c) -> bool:
         if _is(c, [float(x < 0.2 - 1e-12) for x in a]) and _is(c, [float(x < 0.2 - 1e-12) for x in b], c.o):
             return True
     return False
-
-
-def _current_flow(n, edges):
-    """Current-flow betweenness (not scaled, ends left out) of a connected network of unit resistors."""
-    import numpy as np
-    g = np.zeros((n, n))
-    for u, v in edges:
-        g[u, v] += 1
-        g[v, u] += 1
-    ones = np.full((n, n), 1.0 / n)
-    inv = np.linalg.inv(np.diag(g.sum(1)) - g + ones) - ones
-    out = np.zeros(n)
-    for s in range(n):
-        for t in range(s + 1, n):
-            p = inv[:, s] - inv[:, t]
-            through = 0.5 * (g * np.abs(p[:, None] - p[None, :])).sum(1)
-            through[[s, t]] = 0
-            out += through
-    return out.tolist()
-
-
-@cause
-def parallel_edges_collapsed(c) -> bool:
-    """Current-flow betweenness: the tool's is that of the network with each pair tied once, the other side's
-    counts every parallel edge (nodes with a loop, which NetworkX treats its own way, may be above it)."""
-    if not _parallel(c) or c.n < 3 or len(c.reach(c.ties)[0]) < c.n:
-        return False
-    loops = {u for u, v, _w in c.edges if u == v}
-    want, got = _current_flow(c.n, [e[:2] for e in c.ties]), c.flat(c.o)
-    return _is(c, _current_flow(c.n, _simple(c))) and len(got) == c.n and all(
-        abs(x - y) <= 1e-9 * max(1.0, abs(y)) or v in loops and x > y for v, (x, y) in enumerate(zip(got, want)))
 
 
 def _communicability(n, edges):

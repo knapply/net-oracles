@@ -3623,7 +3623,7 @@
    ],
    "variants": {
     "max_flow": "The maximum flow value and one flow on every edge (the value is determined, the edge flows are not).",
-    "gb_maxflow": "The maximum flow value between two nodes on the simple graph with edge weights as capacities."
+    "gb_maxflow": "The maximum flow value between two nodes with edge weights as capacities, parallel edges adding."
    },
    "edge_cases": [
     {

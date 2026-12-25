@@ -20,7 +20,9 @@ uses a name it never defines, or recorded for another version than the lock inst
 `affected_if`, or whose texts speak of this repository's own runs, seeds, commits, files or earlier wordings
 (a reader outside can use none of them; INTERNAL); and a program that fills in a missing value itself with a
 number it is recorded to print, so that the wrong value could be the program's and not the tool's
-(own_fallbacks: Katz centrality of the graphblas backend was published as 0 where it returns nothing). `run` compares
+(own_fallbacks: Katz centrality of the graphblas backend was published as 0 where it returns nothing); and a program
+that takes its input from this repository (BORROWED): it writes the input out in full and hands it to the tool itself, so
+that no step of ours can have made the error (sna was once blamed for the 0/1 matrix our script gave it). `run` compares
 the printed text token by token: numbers within a relative 1e-6 (or 1e-9 absolute), anything else
 exactly. The `reproductions` workflow runs both, every environment from its lock.
 Standard library only.
@@ -55,7 +57,7 @@ PACKAGES = {"networkx": (LOCKS / "main.txt", "networkx"), "pyigraph": (ENVS / "p
             "jgrapht": (LOCKS / "downloads.txt", "jgrapht-core"), "concorr": (LOCKS / "r.txt", "concorR"),
             "graphtool": (LOCKS / "graph-tool.conda.lock", "graph-tool"),
             "boost": (LOCKS / "system-linux-64.conda.lock", "libboost-headers"),
-            "bct": (LOCKS / "downloads.txt", "BCT")}
+            "bct": (LOCKS / "downloads.txt", "BCT"), "nauty": (ENVS / "pynauty.txt", "pynauty")}
 # environment -> the jars of downloads.txt its programs run on (name without its version)
 JARS = {"gephi": ("gephi-toolkit",), "jgrapht": ("jgrapht-core", "jgrapht-io", "jheaps", "antlr4-runtime", "apfloat")}
 JAVA_FLAGS = ["-Djava.awt.headless=true"]
@@ -68,6 +70,11 @@ TEXTS = ("title", "affected_if", "observed", "expected", "evidence")
 FILLS = ("nan", "inf", "-inf", "none", "na")
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)")
 REL, ABS = 1e-6, 1e-9
+
+
+# what a program would need to take its input from this repository: its modules, its networks, its settings
+BORROWED = re.compile(r"\bharness\b|\bfixtures?\b|\bgolden\b|_oracle\b|\bsys\.path\b|\bsource\(|NETORACLES|"
+                      r"\bedges\.csv\b|\bmeta\.json\b|^\s*(?:import|from) (?:common|unit|tool_common|runner|fuzz)\b", re.M)
 
 
 def lock_version(tool: str, env: str) -> str | None:
@@ -208,6 +215,9 @@ def problems_of(f: dict) -> list[str]:
             out.append(f"the program never defines {', '.join(missing)}")
         if not any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "print" for n in ast.walk(ast.parse(code))):
             out.append("the program prints nothing")
+    borrowed = BORROWED.search(code)
+    if borrowed:
+        out.append(f"the program takes something from this repository ({borrowed.group(0).strip()}): write its input out in full")
     own = own_fallbacks(code, env, output)
     if own:
         out.append(f"the program itself writes {', '.join(own)} where the tool gives no value, and prints it")

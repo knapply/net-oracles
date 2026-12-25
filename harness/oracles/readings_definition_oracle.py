@@ -21,6 +21,10 @@ These values say what one tool computes, not what is right. They carry that tool
 (scripts/corroboration.py: a reading is never a second source) and exist to refuse a tool value
 that is neither the established one nor the reading.
 
+A reading starts from the network itself and does what the tool does, by its documentation; no script that calls a
+tool is imported or repeated here. What our own script does to the network is not the tool's reading: such a step is
+put right in the script (fuzz/tests/test_tool_inputs.py).
+
     python3 oracles/readings_definition_oracle.py
 """
 

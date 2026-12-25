@@ -69,7 +69,7 @@ Measure id: `spinglass`. Original family: Communities.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass reads the network as simple</td></tr><tr><td><a href="../../findings.html#f400">F400</a></td><td>igraph (R)</td><td>defect</td><td>cluster_spinglass reports a modularity that is not that of its partition</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass counts parallel edges once</td></tr><tr><td><a href="../../findings.html#f400">F400</a></td><td>igraph (R)</td><td>defect</td><td>cluster_spinglass reports a modularity that is not that of its partition</td></tr></tbody></table></div>
 
 **References:** [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
 

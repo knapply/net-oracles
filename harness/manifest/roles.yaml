@@ -437,12 +437,10 @@ information_centrality:
         with 'Lapack routine dgesv: system is exactly singular: U[6,6] = 0' and another returns
         rounding residue, -4.8e-16 for the six triangle nodes; on real_small_go_slim every value is
         0 or within 6e-15 of it. The script declines there.
-      differs_when: [disconnected, loops, multi_edges]
+      differs_when: [disconnected]
       reason: >-
-        On networks with more than one component sna's results differ from Stephenson and Zelen's
-        formula as evaluated exactly by the definition oracle. sna reads the network as an
-        adjacency matrix, so parallel edges collapse to one tie, while the definition counts each
-        edge.
+        On networks with more than one component sna's results differ from Stephenson and
+        Zelen's formula as evaluated exactly by the definition oracle.
     netrankr:
       call: >-
         n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives
@@ -450,7 +448,7 @@ information_centrality:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist") is defined only for
         connected graphs and raises an error otherwise.

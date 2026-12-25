@@ -255,7 +255,7 @@ st_mwm:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]"
+      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]; of parallel edges the largest weight counts, for the least total the smallest"
       partial: true
       note: >-
         The size of a maximum-weight matching is published only when every
@@ -263,7 +263,7 @@ st_mwm:
         can leave it open: edges 6-0 of weight 7 against 3-0 and 11-6 of
         weights 2 and 5).
     networkx:
-      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G)"
+      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest"
 
 st_mwm_pairs:
   params: {fn: st_mwm_pairs}

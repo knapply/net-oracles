@@ -179,17 +179,6 @@ outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
-entry = "cx_cfb_raw"
-tool = "netrankr"
-class = "convention"
-group = "C7"
-against = ["definition", "networkx"]
-within = {peak = 2.0}
-when = ["multi_edges"]
-cause = "parallel_edges_collapsed"
-what = "Parallel edges: collapsed or merged by the tool"
-
-[[key]]
 entry = "betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"

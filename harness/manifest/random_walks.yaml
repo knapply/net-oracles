@@ -112,7 +112,6 @@ rws_visits:
       call: "personalized PageRank of node 0 with restart probability 0.2 by a dense linear solve (stuck nodes return to node 0)"
     networkx:
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14)"
-      witness: [cx_cfb_raw--netrankr--cbbc628d]
       note: >-
         The function takes no multigraph: the parallel edges of a pair are handed over as one
         edge of their number, the chance of a step along any of them.

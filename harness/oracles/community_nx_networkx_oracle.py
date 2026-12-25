@@ -97,10 +97,10 @@ def _kl(fx, e):
     if fx.n < 2:
         raise unit.Refused("fewer than two nodes have no bisection")
     pairs = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
-    w = {}
+    w = dict.fromkeys(pairs, 0.0)          # the function takes no multigraph: what a cut costs adds up over parallel edges
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            w[(min(a, b), max(a, b))] = fx.weights[i] if fx.weighted else 1.0
+            w[(min(a, b), max(a, b))] += fx.weights[i] if fx.weighted else 1.0
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     for p in pairs:
