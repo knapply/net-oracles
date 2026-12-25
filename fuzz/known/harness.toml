@@ -6,7 +6,7 @@
 [[key]]
 entry = "assort_degree"
 tool = "networkx"
-against = ["definition"]
+against = ["definition", "bctpy"]
 class = "harness"
 group = "H1"
 # the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
@@ -170,7 +170,7 @@ entry = "eigenvector"
 tool = "pyigraph"
 class = "harness"
 group = "H17"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["not_strongly_connected"]
 within = {derived = "chained_root"}
 cause = "chained_root_residual"

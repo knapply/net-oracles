@@ -67,6 +67,37 @@ class Teeth(unittest.TestCase):
         self.assertIn("may only shrink", kt.loose_problems([wide], [line], 0)[0])
         self.assertIn("remove the line", kt.loose_problems([tight], [line], 1)[0])
 
+    def test_a_key_may_not_leave_out_a_tool_it_could_meet(self):
+        def out(tools, **more):
+            spec = dict(SPEC, oracles={"definition": None, "x": None, **tools}, **more)
+            return kt.left_out(dict(KEY, against=["definition"]), spec)
+        same = [{"same_as": "definition/density_as_y"}]
+        self.assertEqual(out({"y": None}), ["y"])
+        self.assertEqual(out({"y": {"differs_when": ["loops"], "expect": same}}), ["y"])
+        self.assertEqual(out({"y": {"differs_when": ["directed", "undirected"]}}), ["y"])       # held to no reading
+        self.assertEqual(out({"y": {"differs_when": ["directed", "undirected"], "expect": same}}), [])
+        self.assertEqual(out({"y": {"differs_when": ["weighted"], "expect": same}}), ["y"])
+        self.assertEqual(out({"y": {"differs_when": ["weighted"], "expect": same}}, requires_weights=True), [])
+        self.assertEqual(out({"y": {"only_on": ["pair"]}}), [])
+        self.assertEqual(kt.left_out(KEY, dict(SPEC, oracles={"definition": None, "x": None, "y": None})), [])  # any tool
+
+    def test_a_tool_no_graph_has_a_value_of_is_stood_in_for(self):
+        spec = {ENTRY: dict(SPEC, oracles={"definition": None, "x": None, "y": None})}
+        teeth = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},
+                     defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]})
+
+        def stood(**more):
+            known = {(ENTRY, "x"): [dict(KEY, against=["definition", "y"], **more)]}
+            alike, tools = kt.stood_in(known, teeth)
+            self.assertEqual(tools, {f"{ENTRY}/x/C0": ["y"]})
+            (r,) = kt.survey(known, spec, alike, "defects")
+            return r
+        tight = stood(gives=[0], other=[0.6])
+        self.assertEqual((tight["stale"], tight["explained"]), ([], []))
+        self.assertGreater(tight["plants"], 5)
+        self.assertTrue(stood(gives=[1])["stale"])          # the right value of y is not known through this key
+        self.assertTrue(stood()["explained"])               # and this one excuses any error of y
+
     def test_keys_of_one_group_explain_their_graphs_between_them(self):
         """Two keys of one entry, tool and group: a recorded graph is out of date only where neither explains it."""
         teeth = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},

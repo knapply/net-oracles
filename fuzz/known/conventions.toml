@@ -208,7 +208,7 @@ entry = "betweenness_weighted_strength"
 tool = "graphtool"
 class = "convention"
 group = "C9"
-against = ["definition", "igraph", "pyigraph", "tnet"]
+against = ["definition", "igraph", "pyigraph", "tnet", "networkx"]
 # twice the largest of 1500 random graphs (4 to 40 nodes) in NetworkX, whose floating path lengths lose the same ties
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -222,7 +222,7 @@ entry = "edge_betweenness_weighted_strength"
 tool = "graphtool"
 class = "convention"
 group = "C9"
-against = ["definition", "igraph"]
+against = ["definition", "igraph", "networkx"]
 # as for the node measure (largest seen 0.098)
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -251,7 +251,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C9"
-against = ["definition"]
+against = ["definition", "igraph"]
 within = {shape = true}
 cause = "division_of_tied_edges"
 what = "Ties broken by the tool's own order"
@@ -705,7 +705,7 @@ entry = "information_centrality_weighted"
 tool = "sna"
 class = "convention"
 group = "C29"
-against = ["definition"]
+against = ["definition", "networkx"]
 when = ["zero_weights"]
 within = {abs = 1.2, nonfinite = "other"}
 cause = "information_of_part"
@@ -786,7 +786,7 @@ entry = "gm_modularity_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["definition"]
+against = ["definition", "graphtool", "pyigraph"]
 when = ["negative_weights"]
 # no finite value on either side (`gives`)
 within = {nonfinite = "any"}
@@ -801,7 +801,7 @@ entry = "gmx_modularity_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["definition"]
+against = ["definition", "graphtool", "pyigraph"]
 when = ["negative_weights"]
 # no finite value on either side (`gives`)
 within = {nonfinite = "any"}
@@ -816,7 +816,7 @@ entry = "louvain_quality_weighted"
 tool = "networkx"
 class = "convention"
 group = "C33"
-against = ["igraph"]
+against = ["igraph", "gephi"]
 # the two alone answer this entry; the cause checks igraph's value as well
 alone = ["igraph"]
 when = ["zero_weights"]
@@ -888,7 +888,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C38"
-against = ["definition"]
+against = ["definition", "igraph"]
 within = {shape = true, nonfinite = "tool"}
 gives = [nan]
 cause = "nobody_joined"
@@ -900,7 +900,7 @@ entry = "louvain_quality_weighted"
 tool = "networkx"
 class = "convention"
 group = "C37"
-against = ["igraph"]
+against = ["igraph", "gephi"]
 # the two alone answer this entry; the cause checks igraph's value as well
 alone = ["igraph"]
 gives = [0.04375]
@@ -1033,7 +1033,7 @@ what = "Two divisions tie for the best CPM quality, for joining two groups gains
 [[key]]
 entry = "flow_min_cut_smallest"
 tool = "networkx"
-against = ["definition", "pyigraph"]
+against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
 # a node is on one side or the other
@@ -1044,7 +1044,7 @@ what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3)
 [[key]]
 entry = "flow_min_cut_largest"
 tool = "networkx"
-against = ["definition", "pyigraph"]
+against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
 # a node is on one side or the other
@@ -1055,7 +1055,7 @@ what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3)
 [[key]]
 entry = "flow_min_cut_largest_multi"
 tool = "networkx"
-against = ["definition", "pyigraph"]
+against = ["definition", "pyigraph", "graphtool"]
 class = "convention"
 group = "C9"
 # a node is on one side or the other
