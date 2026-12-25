@@ -772,7 +772,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     k["count"] += 1
                     k["status"][status] = k["status"].get(status, 0) + 1
                     seen = k["_seen"].setdefault(status, {"graphs": [], "detail": detail, "class": row["class"],
-                                                          "group": row["group"], "tags": sorted(tags)})
+                                                          "group": row["group"], "tags": sorted(tags - {"small"})})
                     if len(seen["graphs"]) < 5:
                         seen["graphs"].append(g)
                     seen["tags"] = sorted(set(seen["tags"]) & tags)

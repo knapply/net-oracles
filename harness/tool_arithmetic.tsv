@@ -325,7 +325,7 @@ r_ergm.R	as.numeric(colSums(m$predictor * m$weights))	formula	-	fitted statistic
 r_ergm.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_ergm.R	d <- as.numeric(Sys.time() - t1, units = "secs")	input	-	run time
 r_ergm.R	if (k2 > 0) 3 * stat(nw, nw ~ triangle) / k2 else	formula	-	ratio of two ergm statistics
-r_ergm.R	if (m > 0) 2 * stat(nw, nw ~ mutual) / m	formula	-	ratio of two ergm statistics
+r_ergm.R	if (m > 0) 2 * stat(nw, nw ~ mutual) / m else decline("no tie between two nodes")	formula	-	ratio of two ergm statistics
 r_ergm.R	if (max(abs(g)) < 1e-10) break	input	-	stopping rule of the exact fit
 r_ergm.R	if (max(abs(g)) > 1e-8) stop(sprintf("no maximum found (score %.3g)", max(abs(g))))	input	-	stopping rule of the exact fit
 r_ergm.R	if (sum(step * g) <= 0) step <- g	formula	-	step of the script's exact fit from the tool's statistics
