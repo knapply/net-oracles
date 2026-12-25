@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 from structure_nx_definition_oracle import block_planar, blocks, kuratowski_by_deletion  # noqa: E402
 
@@ -121,6 +122,22 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+def forced_rings(fx, from_smallest):
+    rings = forced.rings(forced.simple(fx.n, fx.src, fx.tgt), bool(_planar(fx, None)[0]), from_smallest)
+    return [NA] if rings is None else [x for r in rings for x in [len(r)] + r]
+
+
+@measure("pl_embedding")
+def _embedding_forced(fx, e):
+    return forced_rings(fx, False)
+
+
+@measure("pl_embedding_smallest")
+def _smallest_forced(fx, e):
+    return forced_rings(fx, True)
+
 
 
 def cell(variant, v, fx):

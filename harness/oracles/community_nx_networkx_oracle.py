@@ -92,6 +92,7 @@ def _kc(fx, e):
     return [tuple(sorted(c)) for c in nx.community.k_clique_communities(simple(fx, False), e["k"])]
 
 
+@measure("cnx_kernighan_lin_valid")
 @measure("cnx_kernighan_lin")
 def _kl(fx, e):
     if fx.n < 2:
@@ -294,6 +295,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
+    if e["fn"] == "cnx_kernighan_lin_valid":
+        return objects.of_fixture(spec, fx, f(fx, e))
     if (spec.get("object") or {}).get("check") == "girvan_newman":
         # a division some choice among tied edges gives (object check): true of every run of the method
         try:

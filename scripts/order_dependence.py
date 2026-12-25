@@ -12,15 +12,17 @@ stand as a reference. Such a fixture belongs in the entry's `differs_on`; the en
 check (named in its reason) judges a candidate's answer instead. A fixture where no renaming
 changes the answer is no evidence that the definition singles it out: where the definition gives
 no answer, NetworkX's is no reference on any fixture (scripts/excuses.py), and such an entry also
-declares its difference `everywhere`; its `differs_on` stays the list of the witnesses. The
+declares its difference `everywhere`; its `differs_on` stays the list of the witnesses, and of the networks on which the definition has the
+answer and NetworkX gives another. Where the method leaves no choice (`held_on`, harness/forced.py) a witness
+would refute the rule or NetworkX, and `check` fails on it. The
 renamings are the reversal and 39
 shuffles of random.Random(20261220), in that order; the first one that changes the answer is the
 witness.
 
 The comparison is on the whole encoded answer after mapping back (sets compared as sets where the
 encoding sorts them, orders and orientations as given): ap_nx_ramsey's sets and clique list,
-ap_tw_min_degree's width, bags and tree, st_hampath's path, st_chordal_order's clique sequence,
-st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' oriented pairs,
+ap_tw_min_degree's width, bags and tree, st_hampath's path, st_chordal_order's set of cliques,
+st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' sets of pairs,
 nxo_prominent_greedy's value and group in the order the greedy search added its members.
 
 The entries added on 22 December 2026 are the remaining NetworkX procedures for which the manifest
@@ -36,7 +38,7 @@ classes, st_kfactor_edges' factors as sets of unordered edges, the walks of st_t
 ap_nx_anneal and gt_tsp_christofides_tour (from node 0, its length to six decimals) read in
 either direction, the rotations of st_embedding, pl_embedding and pl_embedding_smallest as each
 node's ring from its smallest neighbour, ap_nx_random's sets, counts and cut sizes,
-nx_cliques_order's sequence of cliques (each a set), max_weight_clique_nodes' clique as a set,
+max_weight_clique_nodes' clique as a set,
 nx_kernighan_lin's bisection as a partition, the matchings of nx_hk_mates and nx_eppstein as
 sets of matched pairs.
 
@@ -52,7 +54,7 @@ fixture without one is left out of the list. A fixture the manifest declares und
 has no value and is not run.
 
     python3 scripts/order_dependence.py list [ENTRY ...]    # entry, fixture, witness renaming (or none)
-    python3 scripts/order_dependence.py check [ENTRY ...]   # the differs_on lists equal the witnessed fixtures
+    python3 scripts/order_dependence.py check [ENTRY ...]   # the differs_on lists hold the witnessed fixtures
 """
 
 from __future__ import annotations
@@ -98,7 +100,7 @@ def path(out, m):
 
 
 def cliques(out, m):
-    return tuple(frozenset(m[x] for x in c) for c in out)
+    return frozenset(frozenset(m[x] for x in c) for c in out)
 
 
 def junction(out, m):
@@ -113,15 +115,6 @@ def triple(out, m):
 
 def value_group(out, m):
     return tuple(out) if len(out) != 2 else (out[0], tuple(m[x] for x in out[1]))
-
-
-def oriented_pairs(out, m):
-    it = iter(out)
-    res = []
-    for _ in range(3):
-        k = next(it)
-        res.append(frozenset((m[next(it)], m[next(it)]) for _ in range(k)))
-    return tuple(res)
 
 
 def _flat(out):
@@ -249,7 +242,7 @@ ENTRIES = {
     "st_chordal_order": ("structure_nx_networkx_oracle", cliques),
     "st_junction": ("structure_nx_networkx_oracle", junction),
     "st_asteroidal": ("structure_nx_networkx_oracle", triple),
-    "st_mwm_pairs": ("structure_nx_networkx_oracle", oriented_pairs),
+    "st_mwm_pairs": ("structure_nx_networkx_oracle", factors),
     "nxo_prominent_greedy": ("nx_order_networkx_oracle", value_group),
     "nx_label_propagation": ("community_nx_networkx_oracle", partitions),
     "nx_greedy_modularity": ("community_nx_networkx_oracle", partitions),
@@ -267,7 +260,6 @@ ENTRIES = {
     "pl_embedding_smallest": ("planarity_networkx_oracle", rotations),
     "ap_nx_random": ("approximation_networkx_oracle", random_sets),
     "ap_nx_anneal": ("approximation_networkx_oracle", sequences),
-    "nx_cliques_order": ("combinatorial_networkx_oracle", cliques),
     "max_weight_clique_nodes": ("combinatorial_networkx_oracle", members),
     "gt_tsp_christofides_tour": ("graph_theory_networkx_oracle", tour_from_zero),
     "nx_kernighan_lin": ("community_nx_networkx_oracle", partitions),
@@ -301,7 +293,7 @@ SLOW = {"nx_naive_greedy_exact", "st_kfactor_edges"}
 BY_CELL = set(CLASSES) | SLOW | {
     "nx_label_propagation", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_seeded_labels",
     "nx_louvain_seeded", "nx_leiden_seeded", "label_prop_semisync", "st_coloring", "st_embedding",
-    "pl_embedding", "pl_embedding_smallest", "ap_nx_random", "nx_cliques_order", "gt_tsp_christofides_tour"}
+    "pl_embedding", "pl_embedding_smallest", "ap_nx_random", "gt_tsp_christofides_tour"}
 
 
 def marked(out):
@@ -387,7 +379,8 @@ def main(argv: list[str]) -> int:
             print(f"{entry}: {name} has a renaming (#{w[name]}) that changes NetworkX's answer, "
                   "but is not in differs_on")
             bad += 1
-        for name in sorted(listed - found):
+        given = set((manifest[entry]["oracles"].get("definition") or {}).get("only_on", []))
+        for name in sorted(listed - found - given):
             print(f"{entry}: {name} is in differs_on, but no renaming changes NetworkX's answer")
             bad += 1
     if argv[0] == "check":

@@ -25,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -420,6 +421,25 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+# The entries below carry NetworkX's own choices; here only where there is none to make (forced.py).
+
+@measure("ap_nx_ramsey")
+def _ramsey_forced(fx, e):
+    """One node: each of the sets and the one clique is that node, and the bound is 1."""
+    if fx.n != 1:
+        raise forced.Open("which clique and which independent set is kept is open")
+    return [1, 0] * 3 + [1, 1, 0] + [1, 0] * 2 + [1]
+
+
+@measure("ap_tw_min_degree")
+def _min_degree_forced(fx, e):
+    """A complete graph has one tree decomposition without a bag inside another: all nodes in one bag."""
+    if not forced.complete(forced.simple(fx.n, fx.src, fx.tgt)):
+        raise forced.Open("the order of the bags is open")
+    return [(fx.n - 1,), tuple(range(fx.n))]
+
 
 
 def cell(variant, v, fx):

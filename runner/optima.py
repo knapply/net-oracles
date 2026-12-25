@@ -685,3 +685,54 @@ class Pairs:
                 if cut < 0:
                     return False
         return True
+
+
+# ------------------------------------------------------------------ Hamiltonian paths
+
+def hamiltonian_paths(succ, most=2, steps=1_000_000):
+    """Up to `most` paths along the arcs (succ: the set of heads of each node 0 .. n - 1) that meet every node once, by
+    depth-first search; [] says that there is none. It turns back where a node left has no way in, two have no way
+    out, or one is out of reach. None once the steps are spent."""
+    n, out, count = len(succ), [], Steps(steps)
+    pred = [{v for v in range(n) if w in succ[v]} for w in range(n)]
+    if sum(not p for p in pred) > 1 or sum(not s for s in succ) > 1:
+        return []
+
+    def onward(last, seen):
+        """The nodes to try after `last`, or none where the rest cannot be finished."""
+        free = n - len(seen)
+        count.take(free + 1)
+        ends = 0
+        for v in range(n):
+            if v not in seen:
+                ends += not (succ[v] - seen)
+                if ends > 1 or not (last in pred[v] or pred[v] - seen):
+                    return []
+        reach, queue = {last}, [last]
+        for v in queue:
+            for w in succ[v] - seen - reach:
+                reach.add(w)
+                queue.append(w)
+        if len(reach) <= free:
+            return []
+        return sorted(succ[last] - seen, key=lambda w: (-len(succ[w] - seen), -w))      # taken from the end
+
+    try:
+        for start in [v for v in range(n) if not pred[v]] or range(n):
+            path, seen, todo = [start], {start}, [onward(start, {start})]
+            while todo:
+                if len(path) == n:
+                    out.append(tuple(path))
+                    if len(out) >= most:
+                        return out
+                if todo[-1]:
+                    w = todo[-1].pop()
+                    path.append(w)
+                    seen.add(w)
+                    todo.append(onward(w, seen))
+                else:
+                    todo.pop()
+                    seen.discard(path.pop())
+    except Spent:
+        return None
+    return out

@@ -155,6 +155,11 @@ class Right:
             return self.edgeless if check == "mis_check" or name == "nobody joins" else self.complete
         if check in ("greedy_color_valid", "st_coloring_valid"):
             return len(set(flat)) == (n if self.complete else 1 if self.edgeless else 0)
+        if check == "kernighan_lin_valid":                   # no edge between the sides: no cut is smaller
+            return all(flat[a] == flat[c] for a, c in arcs)
+        if check == "hamiltonian_path_valid":
+            ties = loose if g.directed else loose | {(c, a) for a, c in loose}
+            return all((v, v + 1) in ties for v in range(n - 1)) if name == "index order" else self.no_path(ties)
         if check == "two_colouring":
             return all(flat[a] != flat[c] for a, c in arcs) and set(flat) <= {0.0, 1.0}
         if check in ("maximal_matching", "two_matchings_valid"):
@@ -209,6 +214,23 @@ class Right:
             flow = objects.walk_flow(g)
             return n <= 8 and flat[0] <= 1e-9 + min(layers.map_equation_of(flow, list(x)) for x in partitions(n))
         return False
+
+    def no_path(self, ties):
+        """A reason a reader can follow why no path meets every node: it would pair n - 1 nodes with a next one of their
+        own, and the ties allow fewer pairs; or the network is in several parts."""
+        if self.parts > 1:
+            return True
+        before = {}
+
+        def pair(v, seen):
+            for a, c in ties:
+                if a == v and c not in seen:
+                    seen.add(c)
+                    if c not in before or pair(before[c], seen):
+                        before[c] = v
+                        return True
+            return False
+        return sum(pair(v, set()) for v in range(self.n)) < self.n - 1
 
     def reaches(self, a, b):
         seen, todo = {a}, [a]

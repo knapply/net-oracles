@@ -25,7 +25,7 @@ What counts (each has its planted mistakes in scripts/tests/test_loosening.py an
 
 - the manifest: a tolerance that grew; an oracle, an entry or an `expect` that is gone; a form added to
   an `expect`; a tag or network added to differs_when, differs_on, undefined_when, undefined_on; one
-  taken from only_on; any change of the comparison, the object check, a waiver or a size limit;
+  taken from only_on or held_on; any change of the comparison, the object check, a waiver or a size limit;
 - the known keys (fuzz/known/*.toml): a key added, a bound that grew, any other change of its scope;
 - the ranges of values, wider or gone; known answers, gone or with a wider tolerance;
 - the pins (every *pin.toml and pins.toml but the ones that name a reference pack), raised;
@@ -185,12 +185,18 @@ def manifest(path: str, text: str) -> dict[str, Fact]:
             out[q] = Fact("grows", set(), p)
             for k in SCOPES:
                 out[f"{e}/{o}: {k}"] = Fact("grows", set(map(str, b.get(k) or [])), q, why(k))
-            out[f"{e}/{o}: only_on"] = Fact("only", set(b["only_on"]) if "only_on" in b else None, q, why("only_on"))
+            nowhere = {"any": {"directed", "undirected"}}.get(v.get("applies_to"), {v.get("applies_to")}) <= set(
+                b.get("undefined_when") or [])          # no value on any network, which only_on then can only add to
+            out[f"{e}/{o}: only_on"] = Fact("only", set(b["only_on"]) if "only_on" in b else set() if nowhere else None,
+                                            q, why("only_on"))
+            if b.get("differs_when"):       # without these tags every network is held
+                out[f"{e}/{o}: tags"] = Fact("grows", set(), q)
+                out[f"{e}/{o}: held_on"] = Fact("shrinks", set(b.get("held_on") or []), f"{e}/{o}: tags")
             forms = {text_of(f) for f in b.get("expect") or []}
             tested = "every value equal" if not any(b.get(k) for k in SCOPES[:2]) else "nothing"
             out[f"{e}/{o}: expect"] = Fact("expect", (forms, tested), q, why("expect"))
             for k, x in b.items():
-                if k in PROSE or k in SCOPES or k in ("only_on", "expect"):
+                if k in PROSE or k in SCOPES or k in ("only_on", "expect", "held_on"):
                     continue
                 if isinstance(x, dict) and k in ("tolerance", "precision", "other_side", "rerun"):
                     for at, y in leaves(x):

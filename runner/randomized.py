@@ -46,7 +46,7 @@ import sys
 import tempfile
 import time
 
-from runner import candidate as candmod, cells, config, judge as judgemod, layers, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, declared, judge as judgemod, layers, objects as objmod, plan as planmod, \
     references as refs
 from runner.schema import Outcome, Status, blocked
 
@@ -129,7 +129,8 @@ def declared_away(ospec, fixture, tags):
     None."""
     for when, on, why in (("differs_when", "differs_on", "reason"),
                           ("undefined_when", "undefined_on", "undefined_reason")):
-        if fixture in (ospec.get(on) or []) or set(ospec.get(when) or []) & tags:
+        spoken = declared.difference_tags(ospec, fixture) if when == "differs_when" else set(ospec.get(when) or [])
+        if fixture in (ospec.get(on) or []) or spoken & tags:
             return str(ospec.get(why) or when).strip()
     return None
 

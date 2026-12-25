@@ -25,7 +25,7 @@ for p in (ROOT, ROOT / "scripts", ROOT / "harness"):
     sys.path.insert(0, str(p))
 import common  # noqa: E402
 import unit  # noqa: E402
-from runner import references as refs  # noqa: E402
+from runner import declared, references as refs  # noqa: E402
 from draft_edge_tools import CASE_FIX  # noqa: E402
 
 DEFINITIONS = ROOT / "data" / "definitions"
@@ -38,7 +38,7 @@ fixture = functools.lru_cache(maxsize=None)(common.load_fixture)
 
 def declared_differs(block: dict, fx) -> bool:
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
-    return fx.name in (block.get("differs_on") or []) or bool(tags & set(block.get("differs_when") or []))
+    return fx.name in (block.get("differs_on") or []) or bool(tags & declared.difference_tags(block, fx.name))
 
 
 def value(golden: Path, entry: str, side: str, block: dict, fx) -> bool:
