@@ -42,8 +42,6 @@ Traveling salesman. Entries grouped here: St tsp; Traveling salesman (exact and 
 
 ## St tsp {#st_tsp}
 
-**Not established for every form.** `st_tsp_valid`: the reference is the same on every network, so a match says nothing about the tool.
-
 Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 
 **Definition.** St tsp.
@@ -54,7 +52,7 @@ Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_tsp</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes</code></td><td></td></tr><tr><td><code>st_tsp_valid</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_tsp</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected</td><td></td><td>abs 0, rel 0</td><td><code>traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's walks are closed walks (a path for the third) that visit every node along edges.</td></tr><tr><td><code>st_tsp_valid</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes</code></td><td>senate_month: negative weights taken as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths found: negative weights?' or return values that are not shortest-path lengths (senate_month has 836 negative edges (on an undirected network each is a negative cycle)).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

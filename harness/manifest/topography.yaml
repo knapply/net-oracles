@@ -114,12 +114,7 @@ density:
         (Wasserman and Faust 1994). The same library documents loops = FALSE (python-igraph) as
         assuming "that there can't be any loops".
     sna:
-      call: "sna::gden(m, mode = 'digraph' | 'graph', diag = FALSE)"
-      expect: [{same_as: definition/density_simple}]
-      differs_when: [multi_edges]
-      reason: >-
-        sna works on adjacency matrices, so parallel edges collapse to one and self-loops
-        are ignored; the density of the simplified network (density_simple) matches it.
+      call: "sna::gden(M, mode = 'digraph' | 'graph', diag = FALSE)"
     pyigraph:
       call: "python-igraph: [g.density(loops=False)]"
       expect: [{same_as: definition/density_as_igraph}]
@@ -304,7 +299,7 @@ closeness:
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
       reason: >-
@@ -773,7 +768,7 @@ harmonic:
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple (the
+        netrankr reads the network as undirected and unweighted (the
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
     centiserve:
@@ -1115,13 +1110,8 @@ eigenvector_networkx:
         steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen at tol 1e-13 but not
         at 3e-14.
     graphblas:
-      call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
-      expect: [{same_as: definition/eigenvector_networkx_as_graphblas}]
+      call: "nx.eigenvector_centrality(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       power_tol: 1.0e-14
-      differs_when: [multi_edges]
-      reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge.
       undefined_when: [edgeless]
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
@@ -1131,6 +1121,9 @@ eigenvector_networkx:
         PowerIterationFailedConvergence at tol 1e-14. On glottolog_chibchan and go_slim
         graphblas-algorithms' power iteration does not converge within 100000 iterations
         (PowerIterationFailedConvergence).
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length (graphtool_core_oracle.py)
@@ -1324,19 +1317,20 @@ eigenvector_weighted_networkx:
         what the stopping rule leaves: a last step below n x tol = 2e-12 in L1 and an error that shrinks
         by r = 2.35440 / 2.36399 per step give at most n x tol x r / (1 - r) = 4.9e-10.
     graphblas:
-      call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
-      expect: [{same_as: definition/eigenvector_weighted_networkx_as_graphblas}, {within: {abs: 1.0e-09}}]
+      call: "nx.eigenvector_centrality(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      expect: [{within: {abs: 1.0e-09}}]
       power_tol: 1.0e-14
-      differs_when: [multi_edges]
       differs_on: [real_small_activsg200]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. On activsg200: the Perron vector
-        has components of 9.96e-14 and 9.24e-14 at nodes 74 and 76 (40-digit inverse iteration),
-        which the dense eigendecomposition of the definition oracle (0 below 1e-13) and NetworkX's
-        ARPACK vector reproduce; the power iterations of rustworkx and graphblas-algorithms (to
-        tol 1e-14 on the change per step, the second eigenvalue 2.35440 against 2.36399) stop with
-        2.77e-10 and 2.58e-10 there, above the pair tolerance.
+        On activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74 and
+        76 (40-digit inverse iteration), which the dense eigendecomposition of the definition
+        oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power iterations of
+        rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step, the second
+        eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there, above the
+        pair tolerance.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their summed weight
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length

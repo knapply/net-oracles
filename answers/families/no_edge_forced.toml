@@ -250,8 +250,8 @@ derivation = """No edge: no move can gain modularity, so the Louvain method (Blo
 each node its own community (NetworkX returns it at once for an empty graph): 1 community in node order."""
 value = [0]
 [[case.plant]]
-why = "no answer (the harness wrote -1 here until 24 December 2026)"
-value = [-1]
+why = "no value for the node (any label is the one community, -1 too)"
+value = ["NA"]
 
 [[case]]
 graph = "single_node"
@@ -261,8 +261,8 @@ derivation = """The greedy method starts from the singletons and merges while mo
 nothing rises, and NetworkX returns the singletons: 1 community in node order."""
 value = [0]
 [[case.plant]]
-why = "no answer (the harness wrote -1 here until 24 December 2026)"
-value = [-1]
+why = "no value for the node (any label is the one community, -1 too)"
+value = ["NA"]
 
 [[case]]
 graph = "single_node"

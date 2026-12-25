@@ -1202,7 +1202,7 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
 
     def object_outcome(m, gid, graph, ours, ref, tol):
         """(outcome, detail) of an object on the renamed graph `gid`, as settle_rows would say it."""
-        if all(v != v for v in ours):                       # a refusal, no object
+        if not objmod.to_check(m["object"], ours):          # a refusal, no object
             return judgemod.compare(ours, ref, [], tol)
         b.object_graphs[gid] = graph
         found = object_checks(b, dict(m, fixture=gid), ours)
@@ -2202,8 +2202,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             continue
         tol = _tol(j.tol)
         only = ""
-        if m.get("object") and not (ours and all(v != v for v in ours)):
-            # an answer of NaN only is a refusal (a declared-undefined cell), not an object
+        if m.get("object") and objmod.to_check(m["object"], ours, m["decl"] == "undefined"):
             found = object_checks(b, m, ours)
             if "refused" in found:
                 r.outcome, r.detail = Outcome.mismatch_shape, found["refused"]

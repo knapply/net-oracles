@@ -33,8 +33,11 @@ from __future__ import annotations
 
 import ast
 import collections
+import functools
 import importlib.machinery
 import math
+import multiprocessing
+import os
 import re
 import signal
 import sys
@@ -42,6 +45,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # read when numpy is loaded: met_beside fills the cores itself
 sys.path[:0] = [str(ROOT), str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
 import common  # noqa: E402
 import unit  # noqa: E402
@@ -191,10 +195,11 @@ def script_of(area: str) -> Path:
 
 
 def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS) -> tuple[dict, set]:
-    """({entry: the branches it took, and ("nan",) when it wrote one}, the entries stopped by the clock)."""
+    """({entry: the branches it took, and ("nan",) when it wrote one}, the entries stopped by the clock, which
+    counts the seconds this process computes: a busy machine stops no more of them)."""
     def late(*_):
         raise Slow
-    signal.signal(signal.SIGALRM, late)
+    signal.signal(signal.SIGPROF, late)
     nets = [common.load_fixture(n) for n in networks]
     out, slow = collections.defaultdict(set), set()
     for e, spec in manifest.items():
@@ -206,7 +211,7 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             if not common.applies(spec, fx) or unit.declared_undefined(ospec, fx):
                 continue
             HITS.clear()
-            signal.setitimer(signal.ITIMER_REAL, seconds)
+            signal.setitimer(signal.ITIMER_PROF, seconds)
             try:
                 value = UNITS[area].cell(e, spec, fx)
             except Slow:
@@ -215,13 +220,27 @@ def met(manifest: dict, areas: dict, networks=NETWORKS, seconds: float = SECONDS
             except (unit.Refused, unit.Declined, FileNotFoundError):    # no answer; a file of its own networks
                 continue
             finally:
-                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.setitimer(signal.ITIMER_PROF, 0)
             if value is None:
                 continue
             out[e] |= HITS
             if nan_in(value):
                 out[e].add(("nan",))
     return out, slow
+
+
+def met_beside(manifest: dict, areas: dict, workers: int) -> tuple[dict, set]:
+    """met() with the scripts shared out among processes, one script to one process, the longest lists first."""
+    lists = collections.defaultdict(dict)
+    for e, spec in manifest.items():
+        lists[areas[e]][e] = spec
+    todo = sorted(lists.values(), key=len, reverse=True)
+    taken, slow = {}, set()
+    with multiprocessing.get_context("fork").Pool(workers) as pool:
+        for a, b in pool.imap_unordered(functools.partial(met, areas=areas), todo, chunksize=1):
+            taken.update(a)
+            slow |= b
+    return taken, slow
 
 
 def definitions(manifest: dict) -> dict:
@@ -311,7 +330,7 @@ def main(command: str) -> int:
     areas = {e: a for a, entries in by.items() for e in entries}
     manifest = common.load_manifest()
     entries = definitions(manifest)
-    taken, slow = met(entries, areas)
+    taken, slow = met_beside(entries, areas, os.cpu_count() or 1)
     nan = written_nan()
     listed = rows()
     if command == "list":

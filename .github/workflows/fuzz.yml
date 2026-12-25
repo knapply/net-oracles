@@ -35,6 +35,9 @@ on:
       - "fuzz/**"
       - "scripts/fuzzpack.py"
       - "scripts/oracle_jobs.py"
+      - "runner/config.py"
+      - "runner/planarity.py"
+      - "runner/program.py"
       - "runner/cells.py"
       - "runner/declared.py"
       - "runner/guarded.py"
@@ -116,7 +119,7 @@ jobs:
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna r-cran-yaml
           python scripts/parts.py all fuzz
       - id: p
         env:

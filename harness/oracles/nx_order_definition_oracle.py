@@ -98,24 +98,25 @@ def directed_clustering(fx, weighted):
     if top == 0:
         return None                     # the weights are read as shares of the largest one
 
-    def wt(u, v):
-        return float(succ[u][v] / top)
+    share = [{v: float(w / top) for v, w in row.items()} for row in succ]
+    into = [{u: share[u][v] for u in row} for v, row in enumerate(pred)]     # share of the arc u -> v under into[v][u]
 
     out = []
     for i in range(n):
         P, S = set(pred[i]), set(succ[i])
+        near = P | S
         t = 0.0
         # Every directed triangle i, j, k: each ordered choice of j (as a
         # predecessor and as a successor) and k (in P or S, and adjacent to
         # j either way).
         for j, jin in [(j, True) for j in P] + [(j, False) for j in S]:
-            wij = wt(j, i) if jin else wt(i, j)
-            for k, kin in [(k, True) for k in pred[j]] + [(k, False) for k in succ[j]]:
-                wjk = wt(k, j) if kin else wt(j, k)
-                for kk, ki in ((k in P, True), (k in S, False)):
-                    if kk:
-                        wik = wt(k, i) if ki else wt(i, k)
-                        t += (wij * wik * wjk) ** (1 / 3) if weighted else 1.0
+            wij = into[i][j] if jin else share[i][j]
+            for sides in (into[j], share[j]):
+                for k, wjk in sides.items():
+                    if k in near:
+                        for ends in (into[i], share[i]):
+                            if k in ends:
+                                t += (wij * ends[k] * wjk) ** (1 / 3) if weighted else 1.0
         dt, db = len(P) + len(S), len(P & S)
         pairs = dt * (dt - 1) - 2 * db
         out.append(0.0 if pairs == 0 else t / (2 * pairs))

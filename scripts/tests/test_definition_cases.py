@@ -153,6 +153,13 @@ class SecondOrder(unittest.TestCase):
         fx = graph(5, [(0, 1), (0, 2), (0, 3), (0, 4), (1, 1)])
         close(self, cx.second_order(fx, False), [math.sqrt(12)] + [math.sqrt(132)] * 4, 1e-9)
 
+    def test_a_walk_between_two_nodes_always_returns_in_two_steps(self):
+        """One tie of any weight: the return time is 2 without fail, so its deviation is 0, not what the last digit of the
+        variance leaves (seed 20270101333, s226_star, weight 1091.36: -1e-40, and so no value)."""
+        import centrality_extra_definition_oracle as cx
+        for w in (1091.36, 1.0, 0.1, 3.0, 1e-9, 1e12):
+            self.assertEqual(cx.second_order(graph(2, [(0, 1)], weights=[w]), True), [0.0, 0.0], w)
+
 
 class ZeroDistance(unittest.TestCase):
     def test_efficiency_and_harmonic_diameter_have_no_value(self):

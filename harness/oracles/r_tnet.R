@@ -172,9 +172,18 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
-# Summed simple tie list, both directions for undirected fixtures.
-tnet_edges <- function(fx, weighted = TRUE) {
-  m <- adjacency(fx, weighted = weighted, loops = FALSE)
+# Simple tie list, both directions for undirected fixtures: tnet takes each pair once. Parallel ties are
+# one of their summed weight, or of their largest where the weight is read as the inverse of a length:
+# a shortest path runs along the strongest.
+tnet_edges <- function(fx, combine = `+`) {
+  m <- matrix(0, fx$n, fx$n)
+  for (k in seq_along(fx$from)) {
+    a <- fx$from[k] + 1L
+    b <- fx$to[k] + 1L
+    if (a == b) next
+    ends <- if (fx$directed) cbind(a, b) else rbind(c(a, b), c(b, a))
+    m[ends] <- combine(m[ends], fx$weight[k])
+  }
   idx <- which(m != 0, arr.ind = TRUE)
   if (!nrow(idx)) return(NULL)
   df <- data.frame(i = idx[, 1], j = idx[, 2], w = m[idx])
@@ -201,7 +210,7 @@ compute <- function(variant, spec, fx) {
   n <- fx$n
   if (n < 2) return(decline("fewer than two nodes"))
   w <- isTRUE(e$weighted)
-  net <- tnet_edges(fx)
+  net <- tnet_edges(fx, if (identical(e$weights_as, "strength")) pmax else `+`)
   if (is.null(net) && e$fn != "project") return(decline("no ties of a weight other than 0"))
   dir <- fx$directed
   switch(e$fn,
@@ -236,7 +245,7 @@ compute <- function(variant, spec, fx) {
       ta <- types[a]
       i <- ifelse(ta == keep, a, b)
       p <- ifelse(ta == keep, b, a)
-      tm <- data.frame(i = i, p = p)
+      tm <- unique(data.frame(i = i, p = p))    # the incidence matrix is binary, and tnet refuses a pair given twice
       method <- if (identical(e$weight, "newman")) "Newman" else "sum"
       pr <- as.data.frame(tnet::projecting_tm(tm, method = method))
       pr <- pr[pr$i < pr$j, ]

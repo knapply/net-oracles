@@ -563,13 +563,15 @@ def _euler(fx, e):
     return [1 if _planar(fx, e)[0] else NA]
 
 
-def simple_weighted(fx):
-    first = {}
+def simple_weighted(fx, keep=min):
+    """The pairs joined by an edge, and of each pair the least weight of its parallel edges, or what `keep` says."""
+    kept = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0)
-    pairs = sorted(first)
-    return pairs, [first[p] for p in pairs]
+            p, w = (min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0
+            kept[p] = keep(kept[p], w) if p in kept else w
+    pairs = sorted(kept)
+    return pairs, [kept[p] for p in pairs]
 
 
 def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
@@ -598,7 +600,9 @@ def edge_program(n, pairs, cost, node_lb, node_ub, total=None):
 
 @measure("st_mwm")
 def _mwm(fx, e):
-    pairs, w = simple_weighted(fx)
+    # Of parallel edges a matching of largest weight takes the heaviest, one of least weight the lightest.
+    pairs, w = simple_weighted(fx, max)
+    least = simple_weighted(fx, min)[1]
     # Maximum weight: edges of non-positive weight never help.
     best, size = edge_program(fx.n, pairs, [-x for x in w], 0, 1)
     best = -best
@@ -615,7 +619,7 @@ def _mwm(fx, e):
     if len(sizes) > 1:
         size = float("nan")
     hi, _ = edge_program(fx.n, pairs, [-x for x in w], 0, 1, total=card)
-    lo, _ = edge_program(fx.n, pairs, list(w), 0, 1, total=card)
+    lo, _ = edge_program(fx.n, pairs, least, 0, 1, total=card)
     return [best, size, -hi, card, lo, card]
 
 
@@ -629,6 +633,20 @@ def _kfactor(fx, e):
         r = edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
         out.append(NA if r is None else k * fx.n // 2)
     return out
+
+
+@measure("st_mwm_pairs_valid")
+def _matchings_valid(fx, e):
+    return [1, 1, 1]        # every network has such matchings, the empty one at least
+
+
+@measure("st_kfactor_edges_valid")
+def _factors_valid(fx, e):
+    pairs, _ = simple_weighted(fx)
+    # a part with an odd number of nodes has no 1-factor: every edge has two ends (the program would search for long)
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
+    return [NA if k == 1 and odd or fx.n and edge_program(fx.n, pairs, [0.0] * len(pairs), k, k) is None else 1
+            for k in (1, 2)]
 
 
 @measure("st_edge_cover")

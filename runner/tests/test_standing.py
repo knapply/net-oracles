@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from fractions import Fraction
 
+import networkx as nx
+
 from runner import candidate, config, layers, lazy, objects, references as refs, standing, verify
 from runner.tests.test_objects import HARNESS, _harness, graph_of, object_entries
 
@@ -160,6 +162,58 @@ class Right:
         if check == "hamiltonian_path_valid":
             ties = loose if g.directed else loose | {(c, a) for a, c in loose}
             return all((v, v + 1) in ties for v in range(n - 1)) if name == "index order" else self.no_path(ties)
+        if check in ("planar_rotation", "planar_darts", "kuratowski_subdivision", "kuratowski_in_the_graph",
+                     "nonplanar_part", "outerplanar_obstacle", "planar_drawing"):
+            apex = [(v, n) for v in range(n)] if check == "outerplanar_obstacle" else []
+            plane = lambda edges: nx.check_planarity(nx.Graph(list(edges) + apex))[0]  # noqa: E731
+            sound = check in ("planar_rotation", "planar_darts", "planar_drawing")
+            if name == "none":
+                return plane(loose) != sound
+            if sound:                                        # NetworkX traces the faces of the same rotations
+                return plane(loose) and (check != "planar_rotation" or self.traced(flat))
+            once = sorted({(min(e), max(e)) for e in loose})
+            return not plane(once) and all(plane(once[:i] + once[i + 1:]) for i in range(len(once)))
+        if check == "asteroidal_triple_found":
+            h = self.simple()
+            if name == "none":
+                return nx.find_asteroidal_triple(h) is None
+            return all(nx.has_path(h.subgraph(set(h) - set(h[c]) - {c}), a, x) and not h.has_edge(a, x)
+                       for a, x, c in ((0, 1, 2), (0, 2, 1), (1, 2, 0)))
+        if check in ("tree_decomposition", "junction_tree"):
+            return self.complete
+        if check == "walks_that_meet_every_node":
+            return self.parts > 1 or n < 2 if name == "none" else self.along_the_index()
+        if check == "best_cycle":
+            return name == "none" and nx.is_directed_acyclic_graph(nx.MultiDiGraph(arcs))
+        if check == "spanner":
+            return self.edgeless if name == "empty lists" else self.no_edge_can_go(params["stretch"])
+        if check == "three_bmatchings":
+            at = [sum((a == v) + (c == v) for a, c in arcs) for v in range(n)]
+            return not loose if name == "empty lists" else all(x <= 1 + v % 3 for v, x in enumerate(at))
+        if check == "three_best_matchings":
+            h = self.simple()
+            one = set() if name == "empty lists" else set(zip(*[iter(int(x) for x in flat[1:1 + 2 * int(flat[0])])] * 2))
+            much = lambda m: sum(h.edges[e]["weight"] for e in m)  # noqa: E731
+            best, most, least = nx.max_weight_matching(h), nx.max_weight_matching(h, True), nx.min_weight_matching(h)
+            near = lambda x, y: abs(x - y) <= 1e-9 * max(1, abs(y))  # noqa: E731
+            return near(much(one), much(best)) and len(one) == len(most) and near(much(one), much(most)) and near(much(one), much(least))
+        if check == "two_factors":
+            h = self.simple()
+            ring = [(v, (v + 1) % n) for v in range(n)]
+            if name == "index order":
+                return n > 2 and n % 2 == 0 and all(h.has_edge(*e) for e in ring)
+            if name == "empty lists":
+                return False
+            for k in (1, 2):
+                if min((d for _v, d in h.degree), default=0) >= k:
+                    try:
+                        nx.k_factor(h, k)
+                        return False
+                    except nx.NetworkXUnfeasible:
+                        pass
+            return True
+        if check == "random_approximations":
+            return n <= 1
         if check == "two_colouring":
             return all(flat[a] != flat[c] for a, c in arcs) and set(flat) <= {0.0, 1.0}
         if check in ("maximal_matching", "two_matchings_valid"):
@@ -214,6 +268,40 @@ class Right:
             flow = objects.walk_flow(g)
             return n <= 8 and flat[0] <= 1e-9 + min(layers.map_equation_of(flow, list(x)) for x in partitions(n))
         return False
+
+    def simple(self):
+        g = nx.Graph()
+        g.add_nodes_from(range(self.n))
+        for a, c, w in self.g.edges:
+            if a != c and not g.has_edge(a, c):
+                g.add_edge(a, c, weight=w)
+        return g
+
+    def traced(self, flat):
+        emb, i = nx.PlanarEmbedding(), 0
+        for v in range(self.n):
+            k = int(flat[i])
+            emb.add_node(v)
+            for j, w in enumerate(flat[i + 1:i + 1 + k]):
+                emb.add_half_edge(v, int(w), **({"cw": int(flat[i + j])} if j else {}))
+            i += 1 + k
+        emb.check_structure()                                # raises where the faces do not fit
+        return True
+
+    def along_the_index(self):
+        g = self.simple()
+        steps = [(v, (v + 1) % self.n) for v in range(self.n)]
+        return nx.is_connected(g) and all(g.has_edge(*e) for e in steps) and sum(g.edges[e]["weight"] for e in steps) <= (
+            2 * nx.minimum_spanning_tree(g).size("weight") + 1e-9)
+
+    def no_edge_can_go(self, stretch):
+        g = self.simple()
+        for a, c, w in list(g.edges(data="weight")):
+            g.remove_edge(a, c)
+            if nx.has_path(g, a, c) and nx.dijkstra_path_length(g, a, c) <= stretch * w:
+                return False
+            g.add_edge(a, c, weight=w)
+        return True
 
     def no_path(self, ties):
         """A reason a reader can follow why no path meets every node: it would pair n - 1 nodes with a next one of their
@@ -300,17 +388,23 @@ class LazyCandidate(unittest.TestCase):
 
     def test_the_lazy_candidate_in_the_verify_lane(self):
         """The whole lane, a candidate process included. karate has none of the graphs on which an idle object is the
-        right answer, spanning forests apart: without weights any of them is a least one."""
-        seen, entries = {}, {k: v for k, v in self.entries.items() if v["object"]["check"] != "spanning_forest"}
+        right answer, spanning forests apart (without weights any of them is a least one), and "there is none" where
+        that is so: karate is not planar and has no such embedding or drawing."""
+        seen, none_there, entries = {}, set(), {k: v for k, v in self.entries.items() if v["object"]["check"] != "spanning_forest"}
         for turn in range(4):
             d, out = tempfile.mkdtemp(), tempfile.mkdtemp()
             lazy.write_candidate(d, entries, turn)
             _v, items, summary = verify.run_verify(config.load(), candidate.load(d), HARNESS, out,
                                                    fixtures={"karate"}, canaries=False, emit=lambda s: None)
             for it in items:
+                if self.reference(it["entry"], "karate") is None and it["class"] == verify.OBJECT_CHECKED:
+                    none_there.add(it["entry"])
+                    continue
                 self.assertNotIn(it["class"], verify.AGREED, (turn, it["id"], it["detail"]))
                 seen[it["class"]] = seen.get(it["class"], 0) + 1
-            self.assertNotIn(verify.OBJECT_CHECKED, summary["classes"])
+            if turn < 2:
+                self.assertNotIn(verify.OBJECT_CHECKED, summary["classes"])
+        self.assertEqual(none_there, {"pl_embedding_darts", "pl_embedding_valid", "pl_layout_valid", "st_embedding_euler"})
         self.assertGreater(seen.get(verify.VALID_ONLY, 0), 20, seen)
         self.assertGreater(seen.get("mismatch.value", 0), 50, seen)
 

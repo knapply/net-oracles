@@ -308,7 +308,7 @@
       },
       "tnet": {
        "status": "differs",
-       "behaviour": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
+       "behaviour": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet rejects repeated pairs, so of parallel edges it is handed the strongest, the shortest at length 1 / w; where two edges of a pair are equally strong that is one path, and the reference counts two.",
        "source": "conventions.json betweenness / betweenness_weighted_strength"
       }
      }
@@ -371,10 +371,9 @@
        "measure": "betweenness"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths.",
-       "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -446,14 +445,13 @@
       },
       "tnet": {
        "status": "differs",
-       "behaviour": "tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
+       "behaviour": "tnet rejects repeated pairs, so of parallel edges it is handed the strongest, the shortest at length 1 / w; where two edges of a pair are equally strong that is one path, and the reference counts two.",
        "source": "conventions.json betweenness / betweenness_weighted_strength"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths.",
-       "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1051,7 +1049,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+       "behaviour": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
        "source": "conventions.json cx_current_flow / cx_cfb_raw"
       }
      }
@@ -1484,8 +1482,8 @@
      "tools": {
       "sna": {
        "status": "no_value",
-       "behaviour": "sna keeps one value per pair of nodes.",
-       "source": "conventions.json flow_betweenness / flow_betweenness_capacity",
+       "behaviour": "No flow passes between pairs of other nodes, so the normalized score is 0/0; the reference reports NaN.",
+       "source": "conventions.json flow_betweenness / flow_betweenness_normalized",
        "measure": "flow_betweenness"
       }
      }
@@ -1503,10 +1501,9 @@
      "definition_gives": "Capacities add: \\(k\\) parallel edges form one tie of capacity \\(k\\), the natural reading of flow capacities.",
      "tools": {
       "sna": {
-       "status": "differs",
-       "behaviour": "sna reads an adjacency matrix, so parallel edges collapse into one tie of capacity 1;",
-       "source": "conventions.json flow_betweenness / flow_betweenness",
-       "measure": "flow_betweenness"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -2536,7 +2533,7 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one, and it ignores the diagonal by default (diag = FALSE).",
+       "behaviour": "sna ignores the diagonal by default (diag = FALSE).",
        "source": "conventions.json degree / degree_all",
        "measure": "degree",
        "finding": "F042"
@@ -2575,10 +2572,8 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one, and it ignores the diagonal by default (diag = FALSE).",
-       "source": "conventions.json degree / degree_all",
-       "measure": "degree",
-       "finding": "F042"
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: degree_all; multi_loops_dir: degree_all, degree_in, degree_out).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
        "status": "agrees",
@@ -3482,7 +3477,7 @@
       },
       "netrankr": {
        "status": "differs",
-       "behaviour": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+       "behaviour": "netrankr takes 1 over the sum of the finite and infinite distances, so a node that does not reach every other node gets 0 (an isolated node too); the reference (and igraph) sum over the nodes reached, and leave a node that reaches none undefined. netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
        "source": "conventions.json closeness / closeness",
        "measure": "closeness",
        "finding": "F081"
@@ -3613,7 +3608,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+       "behaviour": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
        "source": "conventions.json closeness / closeness",
        "measure": "closeness"
       }
@@ -4316,7 +4311,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+       "behaviour": "netrankr reads the network as undirected and unweighted (the oracle writes nothing for a directed fixture) and has no value for a single node.",
        "source": "conventions.json harmonic / harmonic"
       }
      }
@@ -5866,7 +5861,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "The NetworkX oracle builds a simple graph (the last parallel weight wins), while the reference keeps every edge, so the mean edge weight that normalizes the measure counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).",
+       "behaviour": "The function takes no multigraph: of parallel edges it is handed the strongest, which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the measure leaves out the weaker ones that the reference's mean counts.",
        "source": "conventions.json cx_reaching / cx_reaching_global_weighted",
        "measure": "cx_reaching"
       }
@@ -6902,7 +6897,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; networks without them agree. netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+       "behaviour": "netrankr reads the network as undirected and unweighted and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
        "source": "conventions.json cx_current_flow_closeness / cx_cfc"
       }
      }
@@ -6917,15 +6912,14 @@
        "source": "conventions.json cx_current_flow_closeness / cx_cfc"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge.",
-       "source": "conventions.json information_centrality / information_centrality",
-       "measure": "information_centrality"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: information_centrality).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all;",
-       "source": "conventions.json cx_current_flow_closeness / cx_cfc"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -6934,15 +6928,14 @@
      "definition_gives": "A loop carries no current; the diagonal of \\(A^*\\) should not include it unless the definition says so.",
      "tools": {
       "sna": {
-       "status": "differs",
-       "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
-       "source": "conventions.json information_centrality / information_centrality",
-       "measure": "information_centrality"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: information_centrality).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all;",
-       "source": "conventions.json cx_current_flow_closeness / cx_cfc"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -6958,7 +6951,7 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the network as undirected, unweighted and simple, so parallel edges count once and self-loops not at all; netrankr reads the network as undirected, unweighted and simple and has no value for a single node;",
+       "behaviour": "netrankr reads the network as undirected and unweighted and has no value for a single node;",
        "source": "conventions.json cx_current_flow_closeness / cx_cfc"
       }
      }
@@ -7156,10 +7149,9 @@
      "definition_gives": "The diagonal of \\(A\\) enters \\(e^A\\).",
      "tools": {
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the simple graph (parallel edges collapsed, loops dropped);",
-       "source": "conventions.json cx_communicability / cx_communicability",
-       "measure": "cx_communicability"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -7173,10 +7165,9 @@
        "source": "conventions.json cx_communicability / cx_communicability"
       },
       "netrankr": {
-       "status": "differs",
-       "behaviour": "netrankr reads the simple graph (parallel edges collapsed, loops dropped);",
-       "source": "conventions.json cx_communicability / cx_communicability",
-       "measure": "cx_communicability"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -7366,10 +7357,9 @@
        "source": "conventions.json nxp_eigenvector / nxp_eigenvector"
       },
       "graphblas": {
-       "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
-       "source": "conventions.json eigenvector / eigenvector_networkx",
-       "measure": "eigenvector"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
        "status": "differs",
@@ -7544,7 +7534,7 @@
      "tools": {
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, and its hits takes no weights, so parallel edges count once;",
        "source": "conventions.json hits / hits_authorities_networkx",
        "measure": "hits"
       }
@@ -8225,9 +8215,8 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
-       "source": "conventions.json pagerank / pagerank",
-       "measure": "pagerank"
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: pagerank, pagerank_personalized; multi_loops_dir: pagerank, pagerank_personalized).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
        "status": "differs",

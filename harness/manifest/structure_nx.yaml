@@ -196,6 +196,9 @@ st_kuratowski:
   params: {fn: st_kuratowski}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: kuratowski_in_the_graph
+    lines: "one line per edge of the subdivision of K5 or K3,3, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "NA if planar (path addition), else 1"
@@ -249,6 +252,9 @@ st_embedding_euler:
   params: {fn: st_embedding_euler}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_rotation
+    lines: "per node its number of neighbours, then the neighbours in cyclic order, one number per line (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; NA if not planar"
@@ -268,7 +274,7 @@ st_mwm:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]; no value for the first size where maximum-weight matchings of different sizes exist"
+      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]; of parallel edges the largest weight counts, for the least total the smallest; no value for the first size where maximum-weight matchings of different sizes exist"
       partial: true
       note: >-
         The size of a maximum-weight matching is published only when every
@@ -276,7 +282,7 @@ st_mwm:
         can leave it open: edges 6-0 of weight 7 against 3-0 and 11-6 of
         weights 2 and 5).
     networkx:
-      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G)"
+      call: "the same totals and sizes from nx.max_weight_matching(G), (G, True), nx.min_weight_matching(G); of parallel edges G has the heaviest, for the last the lightest"
 
 st_mwm_pairs:
   params: {fn: st_mwm_pairs}
@@ -285,7 +291,8 @@ st_mwm_pairs:
   oracles:
     definition:
       call: "where each of the three matchings is the only best one (every matching weighed in whole numbers): its pairs, sorted, each smaller end first, with their count before them"
-      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
+      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
+        twomode_split]
       undefined_reason: >-
         Several matchings are equally good for one of the three, and NetworkX's search order
         chooses, or the search over them did not end within its limit (50,000 parts: gnp_dir_dense,
@@ -298,13 +305,14 @@ st_mwm_pairs:
       expect: [{property: three_matchings_valid}]
       everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
-      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
+      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
+        twomode_split]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_senate_month, southern_women, star8, two_cliques,
-        two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
         weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
@@ -314,7 +322,8 @@ st_mwm_pairs:
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
         On the fixtures not listed no renaming changed it. st_mwm judges the matchings'
-        weights and sizes, which do not depend on the order.
+        weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings
+        themselves.
 
 st_kfactor:
   non_numbers: [NA]
@@ -383,7 +392,41 @@ st_kfactor_edges:
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. What changes is the factor itself (its
         set of edges). Any answer is held to being two such factors; st_kfactor checks the
-        number of edges of each, which every answer shares.
+        number of edges of each factor, which every answer shares, and st_kfactor_edges_valid
+        the factors themselves.
+
+# the same objects checked instead of compared: judged on every network, also where several are right
+st_mwm_pairs_valid:
+  params: {fn: st_mwm_pairs_valid}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: three_best_matchings
+    lines: "for the matching of most weight, then of most weight among those with the most pairs, then of least weight among those: its number of pairs, then the two nodes of each, one number per line"
+  oracles:
+    definition:
+      call: "[1, 1, 1]: each a matching of the simple graph (a pair weighs what its first edge does), and none is better by an integer program (runner/objects.py three_best_matchings)"
+    networkx:
+      call: "the same check of max_weight_matching(G), max_weight_matching(G, True) and min_weight_matching(G)"
+
+st_kfactor_edges_valid:
+  non_numbers: [NA]
+  params: {fn: st_kfactor_edges_valid}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: two_factors
+    lines: "for k = 1, then k = 2: the number of edges of the spanning k-regular subgraph, then the two nodes of each, one number per line; NA alone for a k with none"
+  oracles:
+    definition:
+      call: "for k = 1, 2: 1 if an integer program finds a spanning k-regular subgraph, which the answered edges must then be, else NA (runner/objects.py two_factors)"
+    networkx:
+      call: "the same check of nx.k_factor(G, k), NA if NetworkX finds none"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): NetworkX's
+        k_factor did not finish within 90 s in a measured run on these networks, so it is
+        not computed here.
 
 st_edge_cover:
   non_numbers: [NA]
@@ -557,6 +600,10 @@ st_tsp_valid:
   params: {fn: st_tsp_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: walks_that_meet_every_node
+    lines: "per walk (two closed ones, then an open one) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
+    proves: "walks no longer than there and back along a lightest spanning tree, not the method that made them"
   oracles:
     definition:
       call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; NA (no walk) if disconnected or under two nodes"
@@ -613,6 +660,9 @@ st_asteroidal_valid:
   params: {fn: st_asteroidal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: asteroidal_triple_found
+    lines: "the three nodes of the triple (one line NA where the network has none)"
   oracles:
     definition:
       call: "1 if an asteroidal triple exists (checked by brute force), else NA"
@@ -748,6 +798,9 @@ st_junction_valid:
   params: {fn: st_junction_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: junction_tree
+    lines: "a line per set, 0 for a clique or 1 for a separator and then its nodes, then a line (-1, i, j) per link between sets i and j, counted from 0"
   oracles:
     definition:
       call: "[1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, and it has the running intersection property"

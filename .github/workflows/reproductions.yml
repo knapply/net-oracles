@@ -11,6 +11,7 @@ on:
       - "data/findings.json"
       - "data/findings_rule.md"
       - "scripts/reproductions.py"
+      - "harness/tools/*.py"
       - "harness/tools/locks/**"
       - "harness/oracles/envs/**"
       - ".github/workflows/reproductions.yml"

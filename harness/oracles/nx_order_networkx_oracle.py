@@ -93,7 +93,11 @@ def compute(fx, e):
             return [NA]
         return [nx.flow_hierarchy(G, weight="weight" if e.get("weighted") else None)]
     if fn == "nxo_directed_clustering":
-        c = nx.clustering(nx.DiGraph(G), weight="weight" if e.get("weighted") else None)
+        D = nx.DiGraph()             # nx.clustering takes no multigraph: the arcs of a pair as one, weights summed
+        D.add_nodes_from(G)
+        for a, b, w in G.edges(data="weight"):
+            D.add_edge(a, b, weight=w + (D[a][b]["weight"] if D.has_edge(a, b) else 0.0))
+        c = nx.clustering(D, weight="weight" if e.get("weighted") else None)
         return [float(c[v]) for v in range(fx.n)]
     if fn == "nxo_successor_transitivity":
         return [float(nx.transitivity(nx.DiGraph(G)))]

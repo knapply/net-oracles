@@ -117,14 +117,20 @@ cr_cycle_valid:
   params: {fn: cycle_ratio, extreme: minimum, times: pattern, stat: valid}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
+  object:
+    check: best_cycle
+    lines: "the least ratio of cost (7 e + 3) % 11 - 3 to time 1 + e % 3 of edge e, then the input positions of the cycle's edges in their order, one number per line (one line NA where the network has no directed cycle)"
   oracles:
     definition:
-      call: "1: the returned cycle is a simple closed walk whose cost over time is the returned ratio (or the network is acyclic and the cycle empty)"
+      call: "1: the returned cycle is a simple closed walk whose cost over time is the returned ratio, and no cycle has a smaller one (or the network is acyclic and has none)"
 
 cr_cycle_valid_karp:
   params: {fn: cycle_ratio, extreme: maximum, stat: valid}
   applies_to: directed
   tolerance: {rel: 1.0e-08, abs: 1.0e-08}
+  object:
+    check: best_cycle
+    lines: "the greatest mean cost, that of edge e being (7 e + 3) % 11 - 3, then the input positions of the cycle's edges in their order, one number per line (one line NA where the network has no directed cycle)"
   oracles:
     definition:
       call: "1: as cr_cycle_valid for Karp's cycle (unit times, maximum)"

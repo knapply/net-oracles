@@ -59,6 +59,28 @@ EPS = 2.0 ** -52
 BETWEEN_COMPONENTS = ("exp",)
 
 
+class _Known(dict):
+    """{the text of a cell: its value}, read by cells.parse_cell when first asked for."""
+
+    def __missing__(self, tok):
+        x = self[tok] = cells.parse_cell(tok)
+        return x
+
+
+def parse_values(text: str) -> list:
+    """cells.parse_text(text), a third of its time: most files repeat their numbers (a table of distances, of 0 and 1),
+    and each is read once. It stands here and not in runner/cells.py because every oracle script reads that file, so that
+    a change of it asks for all references to be made anew."""
+    known, out = _Known(), []
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for line in lines[1:]:
+        parts = line.split()
+        out.append(known[parts[0]] if len(parts) == 1 else tuple(map(known.__getitem__, parts)))
+    return out
+
+
 def read_values(path: Path | str):
     """Numbers, or tuples of numbers for lines holding several values; None when
     the file does not exist; () for an empty line. Read by runner/cells.py (the
@@ -66,7 +88,7 @@ def read_values(path: Path | str):
     if not os.path.exists(path):
         return None
     with open(path) as fh:
-        return cells.parse_text(fh.read())
+        return parse_values(fh.read())
 
 
 def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int], float] | None:

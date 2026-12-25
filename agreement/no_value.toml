@@ -23,7 +23,8 @@
 [[marker]]
 kind = "number"
 entries = ["assort_degree", "assort_degree_subset_both_ends", "assortativity_degree", "assortativity_degree_networkx",
-           "assortativity_nominal_undirected"]
+           "assortativity_nominal_undirected", "assort_degree_as_bctpy", "assortativity_degree_as_bct",
+           "assortativity_degree_as_homophily"]
 why = "a correlation of -1: on the star every edge joins degree 1 with degree 7, on the pair the two nodes differ in their attribute"
 
 [[marker]]
@@ -232,8 +233,7 @@ why = "not strongly connected: the script tests it and does not call the functio
 
 [[marker]]
 kind = "undefined"
-entries = ["nxo_prominent_greedy", "nxo_prominent_group", "nxo_prominent_group_members", "nxo_prominent_value",
-           "nxo_prominent_value_options"]
+entries = ["nxo_prominent_greedy", "nxo_prominent_group_members", "nxo_prominent_value"]
 why = "the script tests by its own rule whether NetworkX would have an answer, writes NA and does not ask it"
 
 [[marker]]

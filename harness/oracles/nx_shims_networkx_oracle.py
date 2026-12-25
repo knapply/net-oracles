@@ -84,7 +84,7 @@ def tree_lca(fx, ordered=True):
 
 
 def greedy_branching(fx, kind):
-    s = D.simple_digraph(fx)
+    s = D.simple_digraph(fx, min if kind == "min" else max)
     g = nx.DiGraph()
     g.add_nodes_from(range(s.n))
     for a, b, w in zip(s.src, s.tgt, s.weights):

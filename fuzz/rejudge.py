@@ -371,7 +371,7 @@ def judge(pack: Path, tree: str, values_commit: str | None = None, cases: Path |
         # a script that changed may no longer stop: its stops are not findings about this tree
         ran = {s: r for s, r in ran.items() if s not in moved}
         res = triage.triage(root, kept, triage.load_known(triage.KNOWN), triage.load_silences(triage.KNOWN), ran, large,
-                            areas)
+                            areas, triage.default_jobs())
     held = [c for c in res["cases"] if c["entry"] in refused]
     res["cases"] = [c for c in res["cases"] if c["entry"] not in refused]
     res.update(made_by=meta["harness_commit"], judged_by=tree, pack=meta["name"], refused=refused,

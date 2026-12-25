@@ -6,7 +6,7 @@
 # Harary 1967, `chartrand1967planar`) and the de Fraysseix, Pach and Pollack
 # straight-line drawing (`defraysseix1990draw`, `chrobak1995linear`). Every
 # entry reads the simple undirected graph underlying the fixture; runners and
-# encodings: a candidate's adapter, checkers: ../planarity_check.py.
+# encodings: a candidate's adapter, checkers: ../../runner/objects.py.
 #
 # The definition oracle decides planarity by path addition (Demoucron,
 # Malgrange and Pertuiset 1964, `demoucron1964graphes`) on each biconnected
@@ -120,6 +120,9 @@ pl_embedding_valid:
   params: {fn: pl_embedding_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_rotation
+    lines: "per node its number of neighbours, then the neighbours in cyclic order, one number per line (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1] if planar (path addition): an embedding of the simple graph lists each neighbour once at each end and satisfies V - E + F = C + C' (C components, C' with an edge); NA if not planar"
@@ -133,6 +136,9 @@ pl_embedding_darts:
   params: {fn: pl_embedding_darts}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_darts
+    lines: "per node its number of edge ends, then those ends in cyclic order, one number per line; 2 e is the source end of input edge e and 2 e + 1 its target end (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1, 1, 1] if planar: every dart (2e source end, 2e + 1 target end of input edge e, loops and parallel edges included) once at its node, V - E + F = C + C' for the multigraph, one face of length one per loop; NA if not planar"
@@ -144,6 +150,9 @@ pl_kuratowski_valid:
   params: {fn: pl_kuratowski_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: kuratowski_subdivision
+    lines: "a line of one number for the kind, 5 or 33, which may be left out, then one line per edge of the subdivision, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges forming exactly a subdivision of K5 or K3,3 (so a minimal non-planar subgraph) and the reported kind agrees; NA if planar"
@@ -158,11 +167,14 @@ pl_kuratowski_contained:
   params: {fn: pl_kuratowski_contained}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: nonplanar_part
+    lines: "one line per edge of the subgraph, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges, and the subgraph they form contains a subdivision of K5 or K3,3 (Kuratowski 1930: it is not planar), which need not be all of it; NA if planar"
     networkx:
-      call: "the two checks on the edges of nx.get_counterexample(G) (planarity_check.py; the subdivision found by deleting edges under our path addition test), NA if planar"
+      call: "the two checks on the edges of nx.get_counterexample(G) (runner/objects.py nonplanar_part), NA if planar"
     boost:
       call: "the same two checks on the kuratowski_subgraph edges of boyer_myrvold_planarity_test, NA if planar (oracles/system/boost/planarity.cpp)"
 
@@ -196,6 +208,9 @@ pl_outerplanar_valid:
   params: {fn: pl_outerplanar_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: outerplanar_obstacle
+    lines: "one line per edge of the subdivision of K4 or K2,3, its two nodes (one line NA where the network is outerplanar)"
   oracles:
     definition:
       call: "[1] if not outerplanar (apex graph not planar by path addition): the certificate edges are exactly a subdivision of K4 or K2,3; NA if outerplanar"
@@ -207,6 +222,9 @@ pl_layout_valid:
   params: {fn: pl_layout_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_drawing
+    lines: "a line per node: x, y, then its neighbours in the cyclic order of the embedding that is drawn (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1, 1, 1, 1] if planar: integer points within the (2n - 4) by (n - 2) grid, distinct, no two edges crossing or overlapping and no node on another edge (exact integer orientation tests), the angular order of each node's neighbours equals the returned embedding up to a mirror; NA if not planar"

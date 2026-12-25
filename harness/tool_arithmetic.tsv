@@ -1,6 +1,5 @@
 approximation_networkx_oracle.py	closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)	formula	-	closed pairs: the estimate times its 200 trials, a whole number
 approximation_networkx_oracle.py	g.nodes[v]["w"] = v % 4 + 1	input	-	attribute or weight given to the tool
-approximation_networkx_oracle.py	ok_d = (NA if math.isnan(d) else 0) if not connected else int(d <= nx.diameter(g))	formula	-	a check of the bounds from the procedure's estimate
 assortativity_networkx_oracle.py	g.add_node(v, label=v % 3, value=float((v * 7) % 5))	input	-	attribute or weight given to the tool
 assortativity_networkx_oracle.py	return [UNDEFINED if math.isnan(r) else r]	input	-	a nan written as nan and an infinity as an infinity: no answer is changed
 automorphisms_nauty_oracle.py	order *= sizes[orbits[node]]	formula	-	group order: product of orbit sizes

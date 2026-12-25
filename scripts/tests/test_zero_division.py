@@ -112,6 +112,19 @@ class Tree(unittest.TestCase):
         self.assertEqual(got.returncode, 0, got.stderr[-800:])
 
 
+class Beside(unittest.TestCase):
+    def test_processes_see_what_one_process_sees(self):
+        by = zd.common.load_manifest_by_area()
+        areas = {e: a for a, entries in by.items() for e in entries}
+        names = ("density", "density_simple", "modularity", "reciprocity_correlation")
+        manifest = {e: s for e, s in zd.common.load_manifest().items() if e in names}
+        taken, _slow = zd.met_beside(manifest, areas, 2)
+        self.assertEqual(set(taken), set(names))
+        self.assertTrue(all(("nan",) in hits for hits in taken.values()), taken)
+        self.assertEqual({e: {h for h in hits if h == ("nan",)} for e, hits in taken.items()},
+                         {e: {h for h in hits if h == ("nan",)} for e, hits in zd.met(manifest, areas)[0].items()})
+
+
 class Tagged(unittest.TestCase):
     def test_a_number_against_no_value_is_declared_by_the_tag_of_the_case(self):
         def tool(**block):

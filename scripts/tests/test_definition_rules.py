@@ -79,8 +79,7 @@ class DirectedClustering(Base):
         rest = [(1, 2, 4), (2, 0, 4)]
         for two in ([(0, 1, 1), (0, 1, 3)], [(0, 1, 3), (0, 1, 1)]):
             self.same(nxo.directed_clustering(net(two + rest, 3, True), True), [0.5] * 3)
-        self.same(reading("nxo_directed_clustering_weighted_as_networkx", net([(0, 1, 3), (0, 1, 1)] + rest, 3, True)),
-                  [0.25 ** (1 / 3) / 2] * 3)
+            self.same(reading("nxo_directed_clustering_weighted_as_networkx", net(two + rest, 3, True)), [0.5] * 3)
 
 
 class DegreeConnectivity(Base):

@@ -375,8 +375,7 @@
     "cnx_leiden_seeded": "Leiden with a fixed random seed.",
     "fast_greedy": "The greedy agglomeration of Clauset, Newman and Moore: returns the best level, its modularity and the merge sequence.",
     "cnx_greedy_modularity": "Greedy modularity communities by repeated best merges (the Clauset-Newman-Moore procedure).",
-    "cnx_naive_greedy": "The greedy merging written as a direct search over all pairs of communities (the same objective, compared by the modularity of the whole merged partition).",
-    "cnx_naive_greedy_nx": "The same naive greedy merging, with whole-partition modularities compared in set order.",
+    "cnx_naive_greedy_nx": "The greedy merging written as a direct search over all pairs of communities (the same objective, compared by the modularity of the whole merged partition).",
     "leading_eigen": "The leading eigenvector method: repeated modularity-matrix splits; returns the membership, its modularity and the number of splits.",
     "optimal_modularity": "A partition of maximum modularity found exactly (a Russian doll search or integer programming): the maximum value is determined, the partition need not be unique.",
     "cat_hierarchy_louvain": "Documented for scikit-network as the Louvain hierarchy (levels of aggregation); not recorded in detail.",
@@ -421,7 +420,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity; without edges modularity is undefined (the reference reports -1, NetworkX 0)",
+       "behaviour": "Without edges modularity is undefined (the reference reports -1, NetworkX 0)",
        "source": "conventions.json leiden / leiden_quality"
       },
       "igraph": {
@@ -437,9 +436,9 @@
      "definition_gives": "Parallel edges add to \\(A_{ij}\\): a multigraph is scored with multiplicity.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here, while the reference counts parallel edges with their multiplicity;",
-       "source": "conventions.json leiden / leiden_quality"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "no_value",
@@ -455,9 +454,9 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the reference compares gains and takes the first pair.",
-       "source": "conventions.json cnx_naive_greedy / nx_naive_greedy_modularity",
-       "measure": "cnx_naive_greedy"
+       "behaviour": "Merges that tie exactly go by the order of NetworkX's nodes; and since the whole partition's modularity is added up anew for every pair, rounding can make a merge of gain 0 look like a gain (F391).",
+       "source": "conventions.json cnx_naive_greedy_nx / nx_naive_greedy_exact",
+       "measure": "cnx_naive_greedy_nx"
       },
       "igraph": {
        "status": "differs",
@@ -1422,7 +1421,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation"
       }
@@ -1434,7 +1433,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
+       "behaviour": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
        "source": "conventions.json label_propagation / label_prop_semisync",
        "measure": "label_propagation"
       }

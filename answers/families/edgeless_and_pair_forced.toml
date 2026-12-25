@@ -149,8 +149,8 @@ value = [0, 0]
 why = "singletons (no merge)"
 value = [0, 1]
 [[case.plant]]
-why = "-1 (the value without edges)"
-value = [-1, -1]
+why = "no value for the nodes (one label for both is the one community, whatever the label)"
+value = ["NA", "NA"]
 
 [[case]]
 graph = "empty"

@@ -4,11 +4,9 @@ for the planarity measures, run as a black box through a small C++ driver
 (system/boost/planarity.cpp): boyer_myrvold_planarity_test (planarity, the
 rotation system, the Kuratowski subgraph) and chrobak_payne_straight_line_
 drawing after make_connected, make_biconnected_planar and make_maximal_planar.
-The driver writes raw results; the checks of ../planarity_check.py turn them
-into validity values (Boost's embeddings, certificates and drawings are
-checked, never compared coordinate by coordinate). Whether a returned
-subgraph is planar is decided by the path addition of
-structure_nx_definition_oracle.py, no other tool's test. Needs the private tool
+The driver writes raw results, which go through the runner's check of the
+entry as a candidate's answer does (runner/objects.py): Boost's embeddings,
+certificates and drawings are checked, never compared coordinate by coordinate. Needs the private tool
 prefix (tools/oracle_env.sh: Boost headers); without it the script is
 skipped and the committed goldens stay. Inputs and encodings:
 the area's definition oracle.
@@ -23,18 +21,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import planarity_check as C  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 import system_run as sr  # noqa: E402
 from common import NA, fixture_names, load_fixture  # noqa: E402
 import unit  # noqa: E402
-from structure_nx_definition_oracle import kuratowski_by_deletion  # noqa: E402
+from runner import objects, planarity as C  # noqa: E402
 
 ORACLE = "boost"
 AREA = "planarity"
 ORACLE_INPUTS = ["fixtures", "oracles/system/boost/planarity.cpp",
                  "oracles/system_run.py", "oracles/planarity_boost_oracle.py",
-                 "oracles/structure_nx_definition_oracle.py",
-                 "planarity_check.py"]
+                 "../runner/objects.py", "../runner/planarity.py"]
 
 
 def parse(text):
@@ -90,52 +87,42 @@ def version() -> str:
     return _RUN["version"]
 
 
-def drawing_values(n, pairs, res) -> list:
-    """check_drawing on Boost's points, against the embedding Boost drew: it embeds the graph again
-    after each round of added edges, so that rotation (the added edges left out), not the first one,
-    is what the drawing has to show. A rotation that is no embedding of the graph fails the last check."""
-    near = [{b if a == v else a for a, b in pairs if v in (a, b)} for v in range(n)]
-    rings = [[w for w in res["drawn"][v] if w in near[v]] for v in range(n)]
-    got = C.check_drawing(n, [res["point"][v] for v in range(n)], pairs, rings)
-    return got[:3] + [int(got[3] and C.check_simple_embedding(n, pairs, rings))]
-
-
-def contained_values(n, pairs, edges) -> list:
-    """[the returned edges are distinct input edges, the subgraph they form holds a subdivision of K5 or
-    K3,3]: the edges are deleted one by one while what is left stays non-planar."""
-    k = kuratowski_by_deletion(n, sorted({(min(a, b), max(a, b)) for a, b in edges}))
-    return [C.distinct_input_edges(pairs, edges), int(k is not None and C.certificate_kind(k) in (5, 33))]
-
-
 def _values(fx) -> dict:
-    """fn -> the values of every planarity entry on this fixture."""
+    """fn -> Boost's answer to every planarity entry on this fixture: a value, or the object. A drawing goes
+    with the embedding Boost drew (it embeds the graph again after each round of added edges), the added
+    edges left out."""
     name = fx.name
     if name in _VALUES:
         return _VALUES[name]
     res = _results()[name]
-    pairs = C.simple_pairs(fx.src, fx.tgt)
+    near = [set() for _ in range(fx.n)]
+    for a, b in C.simple_pairs(fx.src, fx.tgt):
+        near[a].add(b)
+        near[b].add(a)
     values = {}
     if res["error"] is None or "planar" in res:
         planar = res.get("planar")
         values["pl_planar"] = [planar]
         if planar == 1:
             rings = [res["ring"][v] for v in range(fx.n)]
-            values["pl_embedding_valid"] = [C.check_simple_embedding(fx.n, pairs, rings)]
+            values["pl_embedding_valid"] = [x for r in rings for x in [len(r)] + r]
             if len(res["point"]) == fx.n and fx.n >= 3:
-                values["pl_layout_valid"] = drawing_values(fx.n, pairs, res)
+                values["pl_layout_valid"] = [(*res["point"][v], *(w for w in res["drawn"][v] if w in near[v]))
+                                             for v in range(fx.n)]
             elif fx.n >= 3:
                 print(f"   {name}: no drawing ({res['error']})", file=sys.stderr)
             values["pl_kuratowski_contained"] = [NA]
         else:
             values["pl_embedding_valid"] = [NA]
             values["pl_layout_valid"] = [NA]
-            values["pl_kuratowski_contained"] = contained_values(fx.n, pairs, res["kur"])
+            values["pl_kuratowski_contained"] = res["kur"]
     _VALUES[name] = values
     return values
 
 
 def cell(variant, v, fx):
-    return _values(fx).get(v["params"]["fn"])
+    values = _values(fx).get(v["params"]["fn"])
+    return objects.of_fixture(v, fx, values) if v.get("object") and values is not None else values
 
 
 if __name__ == "__main__":

@@ -117,23 +117,33 @@ class BoostColumns(unittest.TestCase):
     def test_no_networkx_decides_about_boost(self):
         self.assertNotIn("networkx", (ROOT / "harness/oracles/planarity_boost_oracle.py").read_text().lower())
 
+    def boost(self, entry, n, pairs, **answer):
+        """What the script writes for the entry when Boost's driver answers this."""
+        o, fx = self.script(), mock.Mock(n=n, directed=False, weighted=False, weights=None, src=[a for a, _ in pairs], tgt=[b for _, b in pairs])
+        fx.name = "handed"
+        full = {"error": None, "ring": {v: [] for v in range(n)}, "point": {}, "drawn": {}, "kur": []} | answer
+        with mock.patch.object(o, "_results", return_value={"handed": full}), mock.patch.dict(o._VALUES, clear=True):
+            return o.cell(entry, MANIFEST[entry], fx)
+
     def test_the_subgraph_is_judged_by_its_edges(self):
-        f = self.script().contained_values
+        def f(pairs, kur):
+            return self.boost("pl_kuratowski_contained", 7, pairs, planar=0, kur=kur)
         pairs = self.K5 + [(4, 5), (5, 6)]
-        self.assertEqual(f(7, pairs, pairs), [1, 1])                            # a pendant path is left in
-        self.assertEqual(f(7, pairs, self.K5[1:] + [(4, 5)]), [1, 0])           # a planar subgraph
-        self.assertEqual(f(7, pairs[1:], self.K5), [0, 1])                      # an edge the graph has not
-        self.assertEqual(f(7, pairs, self.K5 + [(1, 0)]), [0, 1])               # an edge named twice
+        self.assertEqual(f(pairs, pairs), [1, 1])                            # a pendant path is left in
+        self.assertEqual(f(pairs, self.K5[1:] + [(4, 5)]), [1, 0])           # a planar subgraph
+        self.assertEqual(f(pairs[1:], self.K5), [0, 1])                      # an edge the graph has not
+        self.assertEqual(f(pairs, self.K5 + [(1, 0)]), [0, 1])               # an edge named twice
 
     def test_the_drawing_is_held_to_the_embedding_it_was_made_from(self):
-        f = self.script().drawing_values
+        def f(pts, drawn):
+            return self.boost("pl_layout_valid", 5, pairs, planar=1, point=pts, drawn=drawn)
         # the wheel of four spokes, drawn with its hub inside
         pairs = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 4), (2, 3), (3, 4)]
         pts = {0: (1, 1), 1: (0, 0), 2: (2, 0), 3: (2, 2), 4: (0, 2)}
         rings = {0: [1, 2, 3, 4], 1: [2, 0, 4], 2: [3, 0, 1], 3: [4, 0, 2], 4: [1, 0, 3]}
-        self.assertEqual(f(5, pairs, {"point": pts, "drawn": rings}), [1, 1, 1, 1])
-        self.assertEqual(f(5, pairs, {"point": pts, "drawn": rings | {0: [1, 3, 2, 4]}}), [1, 1, 1, 0])
-        self.assertEqual(f(5, pairs, {"point": pts | {0: (3, 1)}, "drawn": rings})[2], 0)
+        self.assertEqual(f(pts, rings), [1, 1, 1, 1])
+        self.assertEqual(f(pts, rings | {0: [1, 3, 2, 4]}), [1, 1, 1, 0])
+        self.assertEqual(f(pts | {0: (3, 1)}, rings)[2], 0)
 
     def test_boost_is_not_said_to_return_a_subdivision(self):
         self.assertNotIn("boost", MANIFEST["pl_kuratowski_valid"]["oracles"])

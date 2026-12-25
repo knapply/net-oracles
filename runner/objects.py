@@ -37,7 +37,7 @@ import random
 from fractions import Fraction
 from itertools import combinations, product
 
-from runner import cells, layers, optima
+from runner import cells, layers, optima, planarity, program
 
 
 class ObjectError(ValueError):
@@ -2390,6 +2390,511 @@ def _energy_of_partition(g, params, lines):
 
 
 # ------------------------------------------------------------------ evaluation
+
+# ------------------------------------------------------------------ planar graphs
+
+def absent(lines):
+    """Whether the answer is that there is no such object: one line, NA."""
+    return len(lines) == 1 and len(group(lines[0])) == 1 and cells.is_na(group(lines[0])[0])
+
+
+def _pairs(g):
+    return planarity.simple_pairs([e[0] for e in g.edges], [e[1] for e in g.edges])
+
+
+def _is_planar(g, apex=False):
+    """Whether the simple graph is planar; with `apex`, outerplanar: planar with one more node tied to every node
+    (Chartrand and Harary 1967)."""
+    key = "outerplanar" if apex else "planar"
+    if key not in g.found:
+        g.found[key] = planarity.planar(g.n + apex, _pairs(g) + [(v, g.n) for v in range(g.n) if apex])
+    if g.found[key] is None:
+        raise NotDecided(f"whether the graph is {key}: the test was cut short")
+    return g.found[key]
+
+
+def _none(there_is_none, k):
+    """The checks of the answer NA: NA where there is no such object, so that it meets a reference that says the same;
+    k zeros where there is one."""
+    return [cells.NA] if there_is_none else [0.0] * k
+
+
+def _rings(lines, n, read):
+    """Per node its list, each written as its length and then its values: `read` of every value."""
+    return [[read(x) for x in row] for row in _counted(lines, n)]
+
+
+@check("planar_rotation")
+def _planar_rotation(g, params, lines):
+    """[every node lists its neighbours once, and the faces the rotations trace meet Euler's formula, n - m + f = c + c',
+    c components and c' of them with an edge] of an embedding of the simple graph; or the answer is NA and the
+    graph is not planar. Object: per node its number of neighbours, then the neighbours in cyclic order; or NA."""
+    if absent(lines):
+        return _none(not _is_planar(g), 1)
+    return [b(planarity.check_simple_embedding(g.n, _pairs(g), _rings(lines, g.n, lambda x: node(g, x))))]
+
+
+@check("planar_darts")
+def _planar_darts(g, params, lines):
+    """[every end of an edge once, at its node; Euler's formula, loops and parallel edges counted; one face of length one
+    per loop, two for a loop that is all its node has] of an embedding of the graph as it is written; or NA and the
+    graph is not planar. Object: per node its number of edge ends, then the ends in cyclic order, 2 e for the source
+    of input edge e and 2 e + 1 for its target; or NA."""
+    if absent(lines):
+        return _none(not _is_planar(g), 3)
+    rows = _rings(lines, g.n, lambda x: index(x, 2 * len(g.edges)))
+    if any(None in r for r in rows):
+        return [0.0, 0.0, 0.0]
+    return [float(x) for x in planarity.check_dart_embedding(g.n, [e[0] for e in g.edges], [e[1] for e in g.edges], rows)]
+
+
+def _edge_lines(g, lines):
+    """The node pairs of an answer of one edge per line, None for a pair that is none; and whether each is an edge of
+    the simple graph, no edge twice."""
+    if any(len(group(ln)) != 2 for ln in lines):
+        raise ObjectError("a line of two nodes per edge is due")
+    got = [tuple(node(g, x) for x in group(ln)) for ln in lines]
+    if any(None in e for e in got):
+        return None, False
+    return got, bool(planarity.distinct_input_edges(_pairs(g), got))
+
+
+@check("kuratowski_subdivision")
+def _kuratowski_subdivision(g, params, lines):
+    """[the edges are a subdivision of K5 or K3,3 and nothing beside it, of the kind stated where one is; they are
+    distinct edges of the graph] (Kuratowski 1930); or NA and the graph is planar. Object: a line of one
+    number, 5 or 33, for the kind (it may be left out), then one line per edge, its two nodes; or NA."""
+    if absent(lines):
+        return _none(_is_planar(g), 2)
+    stated = one(lines[0]) if lines and len(group(lines[0])) == 1 else None
+    edges, held = _edge_lines(g, lines[stated is not None:])
+    kind = planarity.certificate_kind(edges) if edges else 0
+    return [b(kind and stated in (None, kind)), b(held and edges)]
+
+
+@check("kuratowski_in_the_graph")
+def _kuratowski_in_the_graph(g, params, lines):
+    """[distinct edges of the graph that are a subdivision of K5 or K3,3 and nothing beside it]; or NA and the graph is
+    planar. Object: one line per edge, its two nodes; or NA."""
+    if absent(lines):
+        return _none(_is_planar(g), 1)
+    edges, held = _edge_lines(g, lines)
+    return [b(held and edges and planarity.certificate_kind(edges))]
+
+
+@check("nonplanar_part")
+def _nonplanar_part(g, params, lines):
+    """[distinct edges of the graph; they are not planar, so that a subdivision of K5 or K3,3 is among them]; or NA and
+    the graph is planar. Object: one line per edge, its two nodes; or NA."""
+    if absent(lines):
+        return _none(_is_planar(g), 2)
+    edges, held = _edge_lines(g, lines)
+    if not edges:
+        return [0.0, 0.0]
+    flat = planarity.planar(g.n, edges)
+    if flat is None:
+        raise NotDecided("whether the edges are planar: the test was cut short")
+    return [b(held), b(not flat)]
+
+
+@check("outerplanar_obstacle")
+def _outerplanar_obstacle(g, params, lines):
+    """[distinct edges of the graph that are a subdivision of K4 or K2,3 and nothing beside it] (Chartrand and Harary 1967);
+    or NA and the graph is outerplanar. Object: one line per edge, its two nodes; or NA."""
+    if absent(lines):
+        return _none(_is_planar(g, apex=True), 1)
+    edges, held = _edge_lines(g, lines)
+    return [b(held and edges and planarity.outer_certificate_kind(edges))]
+
+
+@check("planar_drawing")
+def _planar_drawing(g, params, lines):
+    """[whole coordinates within the (2 n - 4) by (n - 2) grid; no two nodes at one place; no two edges cross or overlap
+    and no node lies on another's edge; the stated rotations are an embedding of the graph and are those of the
+    drawing, or all its component's turned over] of a straight-line drawing (de Fraysseix, Pach and Pollack
+    1990); or NA and the graph is not planar. Object: a line per node, x, y and then its neighbours in cyclic order; or NA."""
+    if absent(lines):
+        return _none(not _is_planar(g), 4)
+    rows = [group(ln) for ln in lines]
+    if len(rows) != g.n or any(len(r) < 2 for r in rows):
+        raise ObjectError(f"{g.n} lines are due, each x, y and the neighbours of a node")
+    if any(not math.isfinite(x) or x != int(x) for r in rows for x in r[:2]):
+        return [0.0] * 4
+    pairs, rings = _pairs(g), [[node(g, x) for x in r[2:]] for r in rows]
+    turned = planarity.check_simple_embedding(g.n, pairs, rings)
+    inside, apart, clear, _ = got = planarity.check_drawing(g.n, [(int(x), int(y)) for x, y, *_r in rows], pairs,
+                                                            rings if turned else [[]] * g.n)
+    return [float(inside), float(apart), float(clear), b(turned and got[3])]
+
+
+# ------------------------------------------------------------------ decompositions, walks, cycles, spanners
+
+@check("asteroidal_triple_found")
+def _asteroidal_found(g, params, lines):
+    """As asteroidal_triple_valid, but the answer NA gives NA where the graph has no such triple. Object: three nodes, or NA."""
+    got = _asteroidal(g, params, lines)
+    return _none(got == [1.0], 1) if absent(lines) else got
+
+
+def _connected_bags(bags, links):
+    """The links make no cycle, and the bags of each node hang together."""
+    return acyclic(len(bags), links, False) and all(
+        sum(v in bags[i] and v in bags[j] for i, j in links) == sum(v in x for x in bags) - 1 for v in set().union(*bags))
+
+
+def _all_inside(g, bags):
+    """Every node, and both ends of every edge, are in a bag."""
+    adj = g.simple_adj()
+    return (set().union(*bags) if bags else set()) == set(adj) and all(any({a, c} <= x for x in bags) for a in adj for c in adj[a])
+
+
+@check("tree_decomposition")
+def _tree_decomposition_parts(g, params, lines):
+    """[every node and both ends of every edge in a bag; the links make no cycle and the bags of each node hang together;
+    the stated width is the largest bag less one] of a tree decomposition (Robertson and Seymour 1986), a forest
+    where the graph is in several parts. Object: a line with the width, a line per bag, its nodes, then a
+    line (-1, i, j) per tree edge, i and j the places of two bags among the bags, from 0."""
+    if not lines or len(group(lines[0])) != 1:
+        raise ObjectError("the first line is the width")
+    got = _bags_and_links(lines[1:], 0)
+    bags = [node_set(g, r) for r in got[0]] if got is not None else [None]
+    if None in bags:
+        return [0.0, 0.0, 0.0]
+    return [b(_all_inside(g, bags)), b(_connected_bags(bags, got[1])),
+            b(group(lines[0])[0] == max(map(len, bags), default=0) - 1)]
+
+
+@check("junction_tree")
+def _junction_tree_parts(g, params, lines):
+    """[every node and both ends of every edge in a clique, and no clique inside another; every separator joins two cliques
+    or more and is what any two of them share; the links make no cycle and the sets of each node hang together]
+    (Lauritzen and Spiegelhalter 1988). Object: a line per set, 0 for a clique or 1 for a separator and then its
+    nodes, then a line (-1, i, j) per link, i and j the places of two sets among the sets, from 0."""
+    got = _bags_and_links(lines, 1)
+    if got is None:
+        return [0.0, 0.0, 0.0]
+    kind, sets = [r[0] for r in got[0]], [node_set(g, r[1:]) for r in got[0]]
+    if None in sets or not set(kind) <= {0.0, 1.0}:
+        return [0.0, 0.0, 0.0]
+    cliques, ends = [x for x, k in zip(sets, kind) if k == 0], {i: [] for i, k in enumerate(kind) if k == 1}
+    paired = True
+    for i, j in got[1]:
+        sep, other = (i, j) if kind[i] == 1 else (j, i)
+        paired &= kind[sep] == 1 and kind[other] == 0
+        if paired:
+            ends[sep].append(other)
+    nested = any(i != j and x <= y for i, x in enumerate(cliques) for j, y in enumerate(cliques))
+    return [b(_all_inside(g, cliques) and not nested),
+            b(paired and all(len(at) > 1 and all(sets[i] == sets[x] & sets[y] for x, y in combinations(at, 2))
+                             for i, at in ends.items())),
+            b(_connected_bags(sets, got[1]))]
+
+
+def _walks(g, lines):
+    """Three walks, each its number of nodes and then the nodes."""
+    return _rings(lines, 3, lambda x: node(g, x))
+
+
+@check("walks_that_meet_every_node")
+def _three_walks(g, params, lines):
+    """For each of three walks, 1 when consecutive nodes are tied and every node is met, and the first two end where they
+    start; or NA, and the graph is in several parts or has fewer than two nodes. Object: per walk its number of
+    nodes, then the nodes; or NA."""
+    adj = g.simple_adj()
+    if absent(lines):
+        return _none(g.n < 2 or len(pieces(adj)) > 1, 3)
+    if g.n < 2:
+        return [0.0, 0.0, 0.0]
+    return [b(set(w) == set(range(g.n)) and all(c in adj[a] for a, c in zip(w, w[1:])) and (k == 2 or w[0] == w[-1]))
+            for k, w in enumerate(_walks(g, lines))]
+
+
+def cycle_ratio_pattern(g, params):
+    """[(cost, time)] of the edges in input order: the pattern of the cycle ratio entries (harness/manifest/cycle_ratio.yaml),
+    whole numbers; the costs negated where the greatest ratio is asked for."""
+    sign = -1 if params.get("extreme") == "maximum" else 1
+    return [(sign * ((7 * e + 3) % 11 - 3), 1 + e % 3 if params.get("times") == "pattern" else 1) for e in range(len(g.edges))]
+
+
+def _below_zero(g, weigh):
+    """Whether a cycle has a total below zero (Bellman and Ford), in whole numbers."""
+    dist = [0] * g.n
+    for _ in range(g.n + 1):
+        moved = False
+        for (a, c, _w), x in zip(g.edges, weigh):
+            if dist[a] + x < dist[c]:
+                dist[c], moved = dist[a] + x, True
+        if not moved:
+            return False
+    return True
+
+
+@check("best_cycle")
+def _best_cycle(g, params, lines):
+    """[1] when the edges, in their order, are a cycle of the digraph that meets no node twice, its cost over its time is
+    the stated ratio, and no cycle has a better one (none has a total below zero of cost less ratio times time: Lawler
+    1967; exact); or the answer is NA and the digraph has no cycle. Costs and times: cycle_ratio_pattern. Object: the
+    ratio, then the input positions of the cycle's edges, one number per line; or NA."""
+    if absent(lines):
+        return [b(acyclic(g.n, [(a, c) for a, c, _w in g.edges], True))]
+    if len(lines) < 2:
+        raise ObjectError("the ratio and at least one edge are due")
+    stated, *at = [one(x) for x in lines]
+    at = [index(x, len(g.edges)) for x in at]
+    if None in at or not math.isfinite(stated):
+        return [0.0]
+    ends = [g.edges[i][:2] for i in at]
+    if any(x[1] != y[0] for x, y in zip(ends, ends[1:] + ends[:1])) or len({x[0] for x in ends}) != len(ends):
+        return [0.0]
+    pattern = cycle_ratio_pattern(g, params)
+    cost, time = sum(pattern[i][0] for i in at), sum(pattern[i][1] for i in at)
+    due = Fraction(-cost if params.get("extreme") == "maximum" else cost, time)
+    return [b(abs(Fraction(stated) - due) <= Fraction(1, 10**8) and not _below_zero(g, [c * time - cost * t for c, t in pattern]))]
+
+
+@check("spanner")
+def _spanner(g, params, lines):
+    """[1] when the lines are distinct edges of the simple graph and, along them, the ends of every edge of the graph are no
+    further apart than `stretch` times its weight (Peleg and Schaeffer 1989), to a relative 1e-9. A pair joined more than
+    once has its least weight. Object: one line per edge, its two nodes."""
+    edges, held = _edge_lines(g, lines)
+    return [b(held and _stretch_held(g, params, edges))]
+
+
+def _least_weights(g):
+    least = {}
+    for a, c, w in g.edges:
+        if a != c:
+            e = min(a, c), max(a, c)
+            least[e] = min(least.get(e, math.inf), w)
+    return {e: written(w) for e, w in least.items()}
+
+
+def _stretch_held(g, params, edges):
+    least, near = _least_weights(g), {v: {} for v in range(g.n)}
+    if any(w < 0 for w in least.values()):
+        raise NotDecided("a negative weight is no length")
+    for a, c in edges:
+        near[a][c] = near[c][a] = least[min(a, c), max(a, c)]
+    far = {}
+    for (a, c), w in least.items():
+        if c not in near[a]:
+            if a not in far:
+                far[a] = _distances(near, a)
+            if c not in far[a] or not no_more(far[a][c], params.get("stretch", 3) * w):
+                return False
+    return True
+
+
+def bmatching_edges(g, weighted):
+    """[(input position, ends, weight)] of the edges a b-matching may take: no loop, and none of weight zero or less where
+    weights count."""
+    return [(i, a, c, w if weighted else 1.0) for i, (a, c, w) in enumerate(g.edges)
+            if a != c and not (weighted and w <= 0)]
+
+
+def heaviest_edges(g, key, edges, least, most, count=None):
+    """runner/program.py heaviest of `edges` (ends and weight), kept with the network under `key`."""
+    if key not in g.found:
+        g.found[key] = program.heaviest(edges, least, most, count)
+    if g.found[key] is None:
+        raise NotDecided("the best set of edges: the integer program did not end")
+    return g.found[key]
+
+
+def heaviest_bmatching(g, weighted):
+    """The largest total weight a b-matching has."""
+    return heaviest_edges(g, ("bmatching", bool(weighted)), [e[1:] for e in bmatching_edges(g, weighted)], [0] * g.n,
+                          [1 + v % 3 for v in range(g.n)])
+
+
+@check("three_bmatchings")
+def _three_bmatchings(g, params, lines):
+    """For each of three b-matchings, 1 when its edges are distinct, no loop, of weight above zero where the network has
+    weights (the second and the third), with at most 1 + v % 3 of them at every node v, and: the first has as many
+    edges as any; the second weighs as much as any; the third is what taking the edges by falling weight leaves,
+    whatever the order of equal ones: every edge left out has an end that is full of edges no lighter. Object: per
+    matching its number of edges, then their input positions."""
+    out = []
+    for k, picks in enumerate(_counted(lines, 3)):
+        may = {i: (a, c, w) for i, a, c, w in bmatching_edges(g, g.weighted and k > 0)}
+        at = [index(x, len(g.edges)) for x in picks]
+        full = {v: [] for v in range(g.n)}
+        good = set(at) <= set(may) and len(set(at)) == len(at)
+        for i in at if good else ():
+            for v in may[i][:2]:
+                full[v].append(may[i][2])
+        good = good and all(len(x) <= 1 + v % 3 for v, x in full.items())
+        if good and k < 2:
+            due, have = heaviest_bmatching(g, g.weighted and k > 0), math.fsum(may[i][2] for i in at)
+            good = have >= due - 1e-9 * abs(due)
+        elif good:
+            taken = set(at)
+            good = all(any(len(full[v]) == 1 + v % 3 and min(full[v]) >= w for v in (a, c))
+                       for i, (a, c, w) in may.items() if i not in taken)
+        out.append(b(good))
+    return out
+
+
+def _simple_weights(g):
+    """[(ends, weight)] of the simple graph, each pair with the weight of its first edge in the input."""
+    first = {}
+    for a, c, w in g.edges:
+        if a != c:
+            first.setdefault((min(a, c), max(a, c)), w)
+    return [(*e, w) for e, w in first.items()]
+
+
+def _counted_pairs(g, flat, at):
+    """(the pairs, smaller end first, that the count at flat[at] announces, -1 for what is no node; the place after them)."""
+    k = _count_of(flat, at)
+    ends = [-1 if node(g, x) is None else node(g, x) for x in flat[at + 1:at + 1 + 2 * k]]
+    return [(min(e), max(e)) for e in zip(ends[::2], ends[1::2])], at + 1 + 2 * k
+
+
+def _count_of(flat, at):
+    k = flat[at] if at < len(flat) else -1
+    if cells.is_na(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
+        raise ObjectError("a list of pairs is preceded by how many it holds")
+    return int(k)
+
+
+@check("three_best_matchings")
+def _three_best_matchings(g, params, lines):
+    """For each of three matchings of the simple graph (a pair weighs what its first edge does), 1 when its pairs are
+    ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
+    any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
+    pairs, then the two nodes of each."""
+    flat, at, edges = [one(x) for x in lines], 0, _simple_weights(g)
+    weight, free, once = {(a, c): w for a, c, w in edges}, [0] * g.n, [1] * g.n
+    out = []
+    for k in range(3):
+        pairs, at = _counted_pairs(g, flat, at)
+        met = [v for e in pairs for v in e]
+        good = all(e in weight for e in pairs) and len(set(met)) == len(met)
+        if good:
+            have = math.fsum(weight[e] for e in pairs)
+            if k == 0:
+                due = heaviest_edges(g, ("matching", "weight"), edges, free, once)
+            else:
+                size = heaviest_edges(g, ("matching", "size"), [(a, c, 1.0) for a, c, _w in edges], free, once)
+                good, sign = len(pairs) == round(size), 1 if k == 1 else -1
+                have *= sign
+                due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
+                                     round(size)) if good else have
+            good = good and have >= due - 1e-9 * max(1.0, abs(due))
+        out.append(b(good))
+    if at != len(flat):
+        raise ObjectError("more numbers than three matchings announce")
+    return out
+
+
+@check("two_factors")
+def _two_factors(g, params, lines):
+    """For k = 1 and k = 2: 1 when the edges answered are ties of the simple graph, each once, with k of them at every
+    node; NA when NA is answered and no set of ties is such a k-factor (a part of the network with an odd number of nodes
+    has no 1-factor, the ends of the edges being two each; else by an integer program); 0 otherwise. Object: for each k the number of
+    edges, then the two nodes of each, or NA alone."""
+    flat, at, ties, out = [one(x) for x in lines], 0, _simple_weights(g), []
+    have = {(a, c) for a, c, _w in ties}
+    for k in (1, 2):
+        if at < len(flat) and cells.is_na(flat[at]):
+            at += 1
+            part = planarity.components(g.n, [e[:2] for e in ties])
+            none = any(k * part.count(c) % 2 for c in set(part)) or \
+                heaviest_edges(g, ("factor", k), [(a, c, 1.0) for a, c, _w in ties], [k] * g.n, [k] * g.n) == "none"
+            out.append(cells.NA if none else 0.0)
+            continue
+        pairs, at = _counted_pairs(g, flat, at)
+        ends = [v for e in pairs for v in e]
+        out.append(b(set(pairs) <= have and len(set(pairs)) == len(pairs) and all(ends.count(v) == k for v in range(g.n))))
+    if at != len(flat):
+        raise ObjectError("more numbers than two factors announce")
+    return out
+
+
+# ------------------------------------------------------------------ drawn at random
+
+def _binomial_unlikely(k, n, p, under=1e-12):
+    """Whether k or something further out, of n draws that each hit with chance p, has a chance below `under`."""
+    if p <= 0 or p >= 1:
+        return k != (n if p >= 1 else 0)
+    each = [math.exp(math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * math.log(p) + (n - i) * math.log1p(-p))
+            for i in range(n + 1)]
+    return min(math.fsum(each[:k + 1]), math.fsum(each[k:])) < under
+
+
+CLUSTERING_DRAWS = 200           # of the average clustering coefficient, as the entry asks
+
+
+@check("random_approximations")
+def _random_approximations(g, params, lines):
+    """[the set is independent and no node can join it; the count of closed pairs is one that 200 draws can give, each a
+    random node and two of its neighbours (chance below 1e-12 otherwise); the bound is at most the diameter and at
+    least half of it, as the distance to the furthest node from any start is, or NA on a network in several parts,
+    which has none; the first cut is the number of edges leaving its side; so is the second, and no node changed
+    over makes it larger]. Object: the number of nodes of the set and the set, the count of closed pairs, the
+    bound, then for each of two cuts its size, the number of nodes on one side and that side."""
+    flat, adj, i = [one(x) for x in lines], g.simple_adj(), 0
+
+    def take(k):
+        nonlocal i
+        if i + k > len(flat):
+            raise ObjectError("the answer ends early")
+        i += k
+        return flat[i - k:i]
+    chosen = take(_count(*take(1)))
+    closed, bound = take(2)
+    cuts = []
+    for _ in range(2):
+        size = take(1)[0]
+        cuts.append((size, take(_count(*take(1)))))
+    if i != len(flat):
+        raise ObjectError(f"{len(flat) - i} values after the last cut")
+    s = node_set(g, chosen)
+    out = [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj))]
+    share = sum((Fraction(sum(len(adj[a] & adj[v]) for a in adj[v]), len(adj[v]) * (len(adj[v]) - 1))
+                 for v in adj if len(adj[v]) > 1), Fraction(0)) / max(g.n, 1)
+    k = index(closed, CLUSTERING_DRAWS + 1)
+    out.append(b(k is not None and not _binomial_unlikely(k, CLUSTERING_DRAWS, float(share))))
+    if len(pieces(adj)) > 1:
+        out.append(cells.NA if cells.is_na(bound) else 0.0)
+    else:
+        if "diameter" not in g.found:
+            g.found["diameter"] = max(max(_steps(adj, v).values()) for v in adj)
+        out.append(b(bound <= g.found["diameter"] <= 2 * bound and bound == int(bound)))
+    for k, (size, side) in enumerate(cuts):
+        side = node_set(g, side)
+        good = side is not None and size == sum(w not in side for v in side for w in adj[v])
+        out.append(b(good and (k == 0 or all(2 * sum((w in side) == (v in side) for w in adj[v]) <= len(adj[v]) for v in adj))))
+    return out
+
+
+def _steps(adj, s):
+    """{node: number of edges from s}."""
+    far, todo = {s: 0}, [s]
+    for v in todo:
+        for w in adj[v]:
+            if w not in far:
+                far[w] = far[v] + 1
+                todo.append(w)
+    return far
+
+
+# Checks to which "there is none" is an answer of its own: an answer of NA alone (one for each k, for two_factors) is read by them, where elsewhere it is a
+# refusal (runner/verify.py settle_rows).
+NONE_IS_AN_ANSWER = frozenset({"hamiltonian_path_valid", "planar_rotation", "planar_darts", "kuratowski_subdivision",
+                               "kuratowski_in_the_graph", "nonplanar_part", "outerplanar_obstacle", "planar_drawing",
+                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors"})
+
+
+def to_check(spec, ours, undefined=False):
+    """Whether the answer `ours` goes to the entry's object check: every one that is an object, and NA where the check
+    reads it; `undefined`: the cell has no value by declaration, and there NA is the refusal that is due."""
+    return not (ours and all(v != v for v in ours)) or (
+        not undefined and spec.get("check") in NONE_IS_AN_ANSWER
+        and len(ours) == (2 if spec["check"] == "two_factors" else 1) and all(map(cells.is_na, ours)))
+
 
 # Checks whose object exists on every graph: a cell the manifest declares undefined lacks a reference there, never
 # an answer, so an answer that the check finds wrong is wrong (runner/verify.py settle_rows).
