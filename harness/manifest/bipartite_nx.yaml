@@ -307,17 +307,19 @@ maximal_extendability:
   oracles:
     definition:
       call: "largest k such that every matching of k edges of the double cover lies in a perfect matching (enumeration, covers of at most 20 nodes; larger covers by witnesses: an edge in no perfect matching gives 0, two disjoint edges in none after every edge passes gives 1); no value if disconnected or without a perfect matching"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_when: [bipartite, disconnected]
+      undefined_on: [gnp_und_dense, karate, les_miserables, real_small_activsg200]
       undefined_reason: >-
-        The double cover is disconnected (path10, star8, the two-mode fixtures and the others listed
-        but the two below) or has no perfect matching (karate, les_miserables, activsg200):
-        extendability is defined for a connected graph with a perfect matching (Plummer 1980).
+        The double cover of a bipartite graph is two copies of it and that of a disconnected graph
+        has more parts than one, so on both it is disconnected; on karate, les_miserables and
+        activsg200 it has no perfect matching. Extendability is defined for a connected graph with a perfect matching (Plummer 1980).
         gnp_und_dense: the double cover has 60 nodes, every edge and the first 20000 pairs of
         disjoint edges lie in a perfect matching, and enumeration runs on covers of at most 20
         nodes.
     networkx:
       call: "nx.bipartite.maximal_extendability(cover2(G))"
-      undefined_on: [davis_twomode, florentine, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, weighted_und]
+      undefined_when: [bipartite, disconnected]
+      undefined_on: [florentine, karate, kite, les_miserables, real_small_activsg200, weighted_und]
       undefined_reason: >-
         NetworkX raises where the double cover is disconnected or has no perfect matching (no value,
         as for the definition), and also where the extendability is 0 (florentine, kite,
@@ -391,7 +393,8 @@ nx_hk_mates:
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched"
       expect: [{property: bipartite_matching_maximum}]
-      differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
+      differs_on: [davis_twomode, twomode_split, real_small_senate_month, twomode_random,
+        twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -425,7 +428,8 @@ nx_eppstein:
     networkx:
       call: "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order"
       expect: [{property: bipartite_matching_maximum}]
-      differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
+      differs_on: [davis_twomode, twomode_split, real_small_senate_month, twomode_random,
+        twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and

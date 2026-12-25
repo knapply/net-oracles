@@ -287,7 +287,7 @@ structural_equivalence_correlation:
       undefined_on:
         [complete5_dir, complete6, empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
-        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        twomode_split, real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, single_node, star8,
         two_triangles_isolate, twomode_random, weighted_und]

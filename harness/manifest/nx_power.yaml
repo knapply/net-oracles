@@ -202,7 +202,9 @@ nxp_hits:
   oracles:
     definition:
       call: "hubs then authorities: the leading left and right singular vectors of A (weights not read), each summing to 1, where the leading singular value is simple (runner/hits_spectrum.py); NA (no value) without an edge"
-      undefined_on: [cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_on: [cycle7_dir, davis_twomode, path10, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: >-
         The leading singular value of A is repeated on these fixtures (every
         undirected bipartite graph has it twice; the directed cycle seven
@@ -237,11 +239,11 @@ nxp_hits_raw_weighted:
     definition:
       call: "as nxp_hits on the weighted adjacency, each vector scaled to largest element 1"
       undefined_when: [negative_weights]
-      undefined_on: [real_small_activsg200, real_small_osm_village, twomode_weighted]
+      undefined_on: [twomode_split, real_small_activsg200, real_small_osm_village, twomode_weighted]
       undefined_reason: >-
         With a negative weight A A' has no Perron vector (bea_use71,
-        senate_month). On twomode_weighted the leading singular value is
-        repeated (an undirected bipartite graph), and on activsg200 and
+        senate_month). On twomode_split and twomode_weighted the leading singular
+        value is repeated (undirected bipartite graphs), and on activsg200 and
         osm_village the two leading singular values are too close for the
         vector to be determined in double precision (runner/hits_spectrum.py:
         unresolved): no vector is the answer.

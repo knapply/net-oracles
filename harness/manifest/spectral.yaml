@@ -882,7 +882,9 @@ hits_authorities:
         scales to maximum 1 (scale: unit is Gephi's reading), and Gephi ignores self-loops
         (loops: ignore). With no edges Gephi returns 0 where the value is undefined. A
         convention check holds on every fixture with edges.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -900,7 +902,9 @@ hits_authorities:
         its vector passes that check.
     definition:
       call: "right singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -918,7 +922,9 @@ hits_authorities:
         its vector passes that check.
     igraph:
       call: "igraph::hits_scores(g, weights = NA)$authority, one call for both vectors"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -949,7 +955,9 @@ hits_authorities:
         one vector and hub_score the other, each from a solve of its own. Where the largest singular
         value is repeated the two may belong to different solutions (cycle7_dir does), so each is
         judged alone and the tool is never credited with a pair.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -990,7 +998,9 @@ hits_hubs:
         scales to maximum 1 (scale: unit is Gephi's reading), and Gephi ignores self-loops
         (loops: ignore). With no edges Gephi returns 0 where the value is undefined. A
         convention check holds on every fixture with edges.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1008,7 +1018,9 @@ hits_hubs:
         its vector passes that check.
     definition:
       call: "left singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1026,7 +1038,9 @@ hits_hubs:
         its vector passes that check.
     igraph:
       call: "igraph::hits_scores(g, weights = NA)$hub, one call for both vectors"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1057,7 +1071,9 @@ hits_hubs:
         one vector and authority_score the other, each from a solve of its own. Where the largest singular
         value is repeated the two may belong to different solutions (cycle7_dir does), so each is
         judged alone and the tool is never credited with a pair.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1089,7 +1105,9 @@ hits_authorities_networkx:
   oracles:
     definition:
       call: "right singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1108,7 +1126,9 @@ hits_authorities_networkx:
     networkx:
       call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[1] on the summed adjacency matrix"
       power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
-      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
         converge. The other fixtures: Not uniquely defined: the largest singular value of A is
@@ -1150,9 +1170,9 @@ hits_authorities_networkx:
         large_messy_und_int_200k it stops falling at 2.9e-13), so the script stops at 2 u S there; the
         same bound at that T is at most 7e-13 on the five sized networks where 2 u S exceeds 1e-13.
       undefined_when: [edgeless]
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
-        twomode_random, twomode_weighted, real_small_glottolog_chibchan,
-        real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely
         defined: the largest singular value of A is repeated on every listed fixture,
@@ -1178,7 +1198,9 @@ hits_authorities_networkx:
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
         value is repeated one fit may return the hubs of some blocks and the authorities of the
         others (F120): each vector is valid and the two are no answer together.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_when: [edgeless, one_node]
       undefined_reason: >-
         edgeless: scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -1217,7 +1239,9 @@ hits_authorities_networkx:
         harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1248,7 +1272,9 @@ hits_hubs_networkx:
   oracles:
     definition:
       call: "left singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1267,7 +1293,9 @@ hits_hubs_networkx:
     networkx:
       call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[0] on the summed adjacency matrix"
       power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
-      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
         converge. The other fixtures: Not uniquely defined: the largest singular value of A is
@@ -1309,9 +1337,9 @@ hits_hubs_networkx:
         large_messy_und_int_200k it stops falling at 2.9e-13), so the script stops at 2 u S there; the
         same bound at that T is at most 7e-13 on the five sized networks where 2 u S exceeds 1e-13.
       undefined_when: [edgeless]
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
-        twomode_random, twomode_weighted, real_small_glottolog_chibchan,
-        real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely
         defined: the largest singular value of A is repeated on every listed fixture,
@@ -1337,7 +1365,9 @@ hits_hubs_networkx:
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
         value is repeated one fit may return the hubs of some blocks and the authorities of the
         others (F120): each vector is valid and the two are no answer together.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_when: [edgeless, one_node]
       undefined_reason: >-
         edgeless: scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -1376,7 +1406,9 @@ hits_hubs_networkx:
         harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to

@@ -454,7 +454,7 @@ louvain_modularity:
   oracles:
     definition:
       call: "exact modularity of the definition's Louvain partition (Blondel et al. 2008, random.Random(1), exact gains) of the fixture's network, a loop adding 2 to its node's degree (groups_definition_oracle.py); NaN without edges"
-      only_on: &louvain_unique [complete6, kite, single_node, star8, two_triangles_isolate]
+      only_on: &louvain_unique [complete6, kite, single_node, star8, two_triangles_isolate, twomode_split]
       undefined_reason: &louvain_own_reason >-
         Not unique elsewhere: on every other network the Louvain method's outcomes have
         several modularities (100 seeds each of NetworkX 3.7 and python-igraph 1.0.0 reach
@@ -486,7 +486,7 @@ louvain_modularity_resolution:
     definition:
       call: "exact modularity (resolution 1/2) of the definition's Louvain partition at resolution 1/2 (groups_definition_oracle.py); NaN without edges"
       only_on: &louvain_unique_half [complete6, gnp_und_dense, kite, real_small_senate_month, single_node, star8,
-                                     two_triangles_isolate, twomode_random]
+                                     two_triangles_isolate, twomode_random, twomode_split]
       undefined_reason: *louvain_own_reason
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"

@@ -23,7 +23,7 @@ import groups_definition_oracle as groups  # noqa: E402
 import matching_definition_oracle as matching  # noqa: E402
 
 SMALL = ("complete6", "cut_node_multi", "florentine", "kite", "path10", "star8", "two_triangles_isolate",
-         "twomode_random", "two_cliques", "twomode_weighted")
+         "twomode_random", "twomode_split", "two_cliques", "twomode_weighted")
 TRIES = 12
 DIRECTED = ("pair", "cycle7_dir", "complete5_dir", "gnp_dir_sparse", "gnp_dir_dense", "weighted_dir",
             "multi_loops_dir", "repeated_arc_dir")

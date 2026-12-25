@@ -440,6 +440,26 @@
   "references": []
  },
  {
+  "name": "twomode_split",
+  "tier": "small",
+  "nodes": 9,
+  "edges": 9,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "bipartite",
+   "disconnected",
+   "integer_weights",
+   "multi_edges",
+   "symmetric_nodes",
+   "twomode",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "Five and four nodes of two modes in two components, no node without an edge: a repeated edge, whole-number weights",
+  "references": []
+ },
+ {
   "name": "twomode_weighted",
   "tier": "small",
   "nodes": 15,

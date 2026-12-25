@@ -166,7 +166,7 @@ color_largest_first:
       expect: [{property: greedy_color_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, pair, path10,
-        two_cliques, cut_node_multi, real_small_activsg200, real_small_bea_use71,
+        two_cliques, cut_node_multi, twomode_split, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir,
         real_weights_und, two_triangles_isolate, twomode_random, uniform_weights, weighted_dir,
@@ -221,7 +221,7 @@ color_saturation_largest_first:
       call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; a directed network is coloured as its underlying undirected graph, neighbours being the nodes joined by an arc of either direction (the paper is on undirected graphs, and a colouring gives the two ends of every edge different colours) (matching_definition_oracle.py)"
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, pair, path10, two_cliques, cut_node_multi, repeated_arc_dir,
+        multi_loops_und, pair, path10, two_cliques, cut_node_multi, repeated_arc_dir, twomode_split,
         real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und,
@@ -275,7 +275,7 @@ color_smallest_last:
     definition:
       call: "the smallest_last order, the lowest-numbered of several nodes of least degree first (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
       undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi,
+        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
         real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
@@ -297,9 +297,9 @@ color_independent_set:
     definition:
       call: "the independent_set order, the lowest-numbered of several nodes of least degree first (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
-        real_weights_und, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
-        weighted_und]
+        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
+        real_small_activsg200, real_weights_und, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         Not uniquely defined on the listed fixtures: the strategy takes a node of least degree at
         each step and does not say which of several, and another choice gives other colours there
@@ -319,7 +319,7 @@ color_connected_sequential_bfs:
     definition:
       call: "the connected_sequential_bfs order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi,
+        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
         real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
@@ -348,7 +348,7 @@ color_connected_sequential_dfs:
     definition:
       call: "the connected_sequential_dfs order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi,
+        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
         real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-

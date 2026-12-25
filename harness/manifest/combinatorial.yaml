@@ -79,9 +79,9 @@ nx_cliques_order:
       call: "list(nx.find_cliques(G)) then list(nx.find_cliques_recursive(G)), each clique in order"
       expect: [{property: maximal_cliques_twice}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
-        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
+        real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and

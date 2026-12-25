@@ -436,6 +436,7 @@ information_centrality:
         connected graphs and raises an error otherwise.
 
 information_centrality_weighted:
+  non_numbers: [nan]
   params: {fn: information_centrality, weighted: true}
   applies_to: any
   requires_weights: true
@@ -657,14 +658,12 @@ automorphic_equivalence:
     definition:
       call: "orbits found by trying every permutation of the nodes (networks of at most 8 nodes)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-                     multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, twomode_random, twomode_weighted, uniform_weights,
-                     weighted_dir, weighted_und]
+        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10,
+        twomode_split, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       undefined_reason: "Enumerating every permutation is feasible only for networks of at most 8 nodes; larger fixtures are covered by the property tests (orbits refine regular equivalence and are refined by structural equivalence)."
     nauty:
       call: 'pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group'

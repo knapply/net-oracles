@@ -19,9 +19,10 @@ nx_girvan_newman:
       call: "remove an edge of largest exact betweenness until the components multiply; first three levels, where every choice among tied edges gives it"
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
-        cut_node_multi, repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_senate_month,
-        real_small_state_migration, star8, two_triangles_isolate, twomode_random]
+        cut_node_multi, repeated_arc_dir, twomode_split, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate,
+        twomode_random]
       undefined_reason: >-
         Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
         one of them at random, and another choice ends in other groups there (every choice
@@ -32,9 +33,10 @@ nx_girvan_newman:
       call: "itertools.islice(nx.community.girvan_newman(G), 3), on the same networks"
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
-        cut_node_multi, repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_senate_month,
-        real_small_state_migration, star8, two_triangles_isolate, twomode_random]
+        cut_node_multi, repeated_arc_dir, twomode_split, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate,
+        twomode_random]
       undefined_reason: >-
         Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
         one of them at random, and another choice ends in other groups there (every choice
@@ -45,9 +47,10 @@ nx_girvan_newman:
       call: "Graph.community_edge_betweenness(directed = False) on the simple graph, the dendrogram cut at each number of groups, on the same networks"
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
-        cut_node_multi, repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_senate_month,
-        real_small_state_migration, star8, two_triangles_isolate, twomode_random]
+        cut_node_multi, repeated_arc_dir, twomode_split, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate,
+        twomode_random]
       undefined_reason: >-
         Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
         one of them at random, and another choice ends in other groups there (every choice
@@ -95,7 +98,7 @@ nx_edge_betweenness_partition:
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, path10, two_cliques, cut_node_multi,
-        repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
+        repeated_arc_dir, twomode_split, real_small_bea_use71, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_senate_month, real_small_state_migration, star8,
         twomode_random]
       undefined_reason: >-
@@ -110,7 +113,7 @@ nx_edge_betweenness_partition:
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, path10, two_cliques, cut_node_multi,
-        repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
+        repeated_arc_dir, twomode_split, real_small_bea_use71, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_senate_month, real_small_state_migration, star8,
         twomode_random]
       undefined_reason: >-
@@ -125,7 +128,7 @@ nx_edge_betweenness_partition:
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
         [complete5_dir, complete6, cycle7_dir, path10, two_cliques, cut_node_multi,
-        repeated_arc_dir, real_small_bea_use71, real_small_borders_europe,
+        repeated_arc_dir, twomode_split, real_small_bea_use71, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_senate_month, real_small_state_migration, star8,
         twomode_random]
       undefined_reason: >-
@@ -247,7 +250,7 @@ nx_label_propagation:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
       expect: [{property: label_prop_fixed_point}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate,
-        les_miserables, multi_loops_dir, multi_loops_und, path10, cut_node_multi,
+        les_miserables, multi_loops_dir, multi_loops_und, path10, cut_node_multi, twomode_split,
         real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_weights_und,
         southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
@@ -433,12 +436,12 @@ nx_edge_current_flow_partition:
     definition:
       call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one; ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
-        cut_node_multi, repeated_arc_dir, real_small_glottolog_chibchan, real_small_bea_use71,
-        real_small_state_migration]
+        cut_node_multi, repeated_arc_dir, twomode_split, real_small_glottolog_chibchan,
+        real_small_bea_use71, real_small_state_migration]
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Fewer than 3 nodes have no partition into 3 sets. Elsewhere not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir,
-        path10, star8, two_cliques, cut_node_multi, repeated_arc_dir and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
+        path10, star8, two_cliques, cut_node_multi, repeated_arc_dir, twomode_split and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
         (compared as integers) and the choices end at different partitions: the search stops at
         the second partition it reaches, so no partition is the answer of the scheme there
         (path10: the two middle edges of a path left by the first removal; glottolog_chibchan,
@@ -458,15 +461,15 @@ nx_edge_current_flow_partition:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
-        cut_node_multi, repeated_arc_dir, real_small_glottolog_chibchan, real_small_bea_use71,
-        real_small_state_migration]
+        cut_node_multi, repeated_arc_dir, twomode_split, real_small_glottolog_chibchan,
+        real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
         betweenness and the choices end at different partitions; NetworkX then removes the edge
         its floating-point rounding and dict order rank first, and its partition is one of
         several that fit the scheme. Shown exactly by the definition oracle, which follows every
         tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
-        cut_node_multi, repeated_arc_dir and glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
+        cut_node_multi, repeated_arc_dir, twomode_split and glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
         a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path
         left after the first removal has two middle edges that tie exactly again; the computed
         values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is
@@ -503,7 +506,7 @@ nx_seeded_labels:
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, path10, two_cliques, cut_node_multi, repeated_arc_dir,
-        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        twomode_split, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_senate_month, real_small_state_migration,
         real_weights_dir, real_weights_und, southern_women, star8, twomode_random, twomode_weighted,

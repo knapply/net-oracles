@@ -112,6 +112,9 @@ two_triangles_isolate	ignore	not_unique	2	2	1	0	2 of 2 blocks reach sigma_1 (res
 twomode_random	twice	not_unique	4.51484973622	2	2.52834756412	0	2 of 2 blocks reach sigma_1 (resolution 4.21e-14): block 1 transposed to block 0 up to permutation
 twomode_random	once	not_unique	4.51484973622	2	2.52834756412	0	2 of 2 blocks reach sigma_1 (resolution 4.21e-14): block 1 transposed to block 0 up to permutation
 twomode_random	ignore	not_unique	4.51484973622	2	2.52834756412	0	2 of 2 blocks reach sigma_1 (resolution 4.21e-14): block 1 transposed to block 0 up to permutation
+twomode_split	twice	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
+twomode_split	once	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
+twomode_split	ignore	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
 twomode_weighted	twice	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation
 twomode_weighted	once	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation
 twomode_weighted	ignore	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation

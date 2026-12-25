@@ -16,3 +16,8 @@ added = "2026-12-25"
 name = "repeated_arc_dir"
 why = "The one small directed network with a repeated arc and weights: tells apart readings that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
 added = "2026-12-25"
+
+[[fixture]]
+name = "twomode_split"
+why = "The one two-mode network of more than one part, with a repeated edge: tells apart measures that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-25"

@@ -11,7 +11,7 @@
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
 
-open_pairs = 124
+open_pairs = 117
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -285,6 +285,10 @@ reason = "The strong components, compared as sets in the one and in the order fo
 [[equal]]
 entries = ["pl_kuratowski_contained", "pl_kuratowski_valid"]
 reason = "Two checks of the witness of a graph that is not planar, the second the stricter: a right answer passes both, and a planar graph has none for either."
+
+[[equal]]
+entries = ["rst_valid", "rst_valid_weighted"]
+reason = "The same checks of the drawn trees, whatever law they are drawn from: every right sampler passes both, and a disconnected network has no tree for either."
 
 [[equal]]
 entries = ["cyc_basis_check", "cyc_min_basis_check"]
@@ -646,20 +650,6 @@ entries = ["clustering_onnela", "clustering_onnela_as_bctpy"]
 reason = "The reading takes an edge of weight 0 as no edge: an undirected network with such an edge at a node that has a triangle."
 
 [[open]]
-entries = ["twomode_betweenness_raw"]
-with = ["bcapprox_all", "betweenness", "cx_bc_all_distinct"]
-reason = "The two-mode networks are connected and simple: one of two parts and with a repeated tie."
-
-[[open]]
-entries = ["twomode_degree_raw"]
-with = ["degree_all", "degree_all_noloops"]
-reason = "The two-mode networks are connected and simple: one of two parts and with a repeated tie."
-
-[[open]]
-entries = ["twomode_closeness", "twomode_closeness_ignore"]
-reason = "The two-mode networks are connected and simple: one of two parts and with a repeated tie."
-
-[[open]]
 entries = ["betweenness_networkx_weighted", "betweenness_weighted_as_bctpy"]
 reason = "The reading takes a length of 0 as no connection: a weighted network with an edge of weight 0 on a shortest path."
 
@@ -694,10 +684,6 @@ reason = "The Voronoi partition has a reference only where the method meets no t
 [[open]]
 entries = ["voronoi_membership", "nx_edge_current_flow_partition"]
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
-
-[[open]]
-entries = ["could_be_iso_dt_perturbed", "could_be_iso_dtc_perturbed"]
-reason = "The network and its copy with one edge moved have the same degrees and triangles only where the numbers of maximal cliques are the same too: one where the moved edge changes these numbers alone."
 
 [[open]]
 entries = ["css_consensus_central", "css_consensus_romney_batchelder"]
