@@ -58,6 +58,14 @@ concurrency:
   group: runner-${{ github.ref }}
   cancel-in-progress: true
 
+env:              # every file of the repository a Python program opens is recorded (scripts/opened.py)
+  PYTHONPATH: ${{ github.workspace }}/scripts/trace_opens
+  OPENED: /tmp/opened
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   core:
     runs-on: ubuntu-latest
@@ -82,13 +90,23 @@ jobs:
           n=$(python -m runner selftest --count | tr -d '\r')
           grep -qx "plants $n, flagged $n  ([0-9]* s)" selftest.txt
       - name: Unit tests
-        run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
-        shell: bash -eo pipefail {0}
+        if: ${{ !cancelled() }}
+        run: |
+          # the tools whose values some tests compare with the judge's own, in their oracles' versions; an R adapter
+          python harness/tools/pip_lock.py install harness/oracles/envs/leidenalg.txt igraph leidenalg texttable
+          python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
+          python harness/tools/pip_lock.py install harness/oracles/envs/infomap.txt infomap
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-yaml
+          python scripts/parts.py all runner
       - name: Every mutation of the campaign still applies
+        if: ${{ !cancelled() }}
         run: python scripts/mutation_campaign.py --check
       - name: Known-answer catalog equals its generator
+        if: ${{ !cancelled() }}
         run: python -m runner.known check
       - name: Known answers (NetworkX and the example candidate)
+        if: ${{ !cancelled() }}
         env:
           BASE: ${{ steps.base.outputs.dir }}
           ACCEPT: ${{ steps.base.outputs.accept }}
@@ -97,6 +115,7 @@ jobs:
           python -m runner known --candidate examples/candidate-networkx --base "$BASE" $ACCEPT \
             --out known-out 2>known.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Known answers under mutation (the example candidate)
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           for m in all one; do
@@ -104,6 +123,7 @@ jobs:
               --out "known-mutation-$m" 2>"known-mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Randomized measures (the example candidate with its plants, the references, mutation)
+        if: ${{ !cancelled() }}
         env:
           BASE: ${{ steps.base.outputs.dir }}
           ACCEPT: ${{ steps.base.outputs.accept }}
@@ -118,6 +138,9 @@ jobs:
           for m in all one; do
             python -m runner randomized --candidate examples/candidate-networkx --mutate "$m" -q | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check runner.yml
 
   campaign:
     runs-on: ubuntu-latest
@@ -148,6 +171,9 @@ jobs:
           path: |
             campaign.tsv
             campaign.txt
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check runner.yml
 
   gate:
     runs-on: ubuntu-latest
@@ -263,6 +289,7 @@ jobs:
           cat tree-planted.txt
           test "$rc" = 1 && grep -q '^FAIL plan: .*degree_all/networkx' tree-planted.txt
       - name: The anchor refuses an unreviewed change
+        if: ${{ !cancelled() }}
         env:
           TAG: ${{ steps.pin.outputs.tag }}
         run: |
@@ -277,6 +304,7 @@ jobs:
           cat anchor.txt
           test "$rc" = 1 && grep -q '^FAIL anchor: expect/budget.toml changed' anchor.txt
       - name: Gate mode
+        if: ${{ !cancelled() }}
         env:
           TAG: ${{ steps.pin.outputs.tag }}
           SHA: ${{ steps.pin.outputs.refpack_sha256 }}
@@ -289,6 +317,7 @@ jobs:
             --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED \
             --out gate-out 2>gate.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Mutation runs
+        if: ${{ !cancelled() }}
         env:
           TAG: ${{ steps.pin.outputs.tag }}
           SHA: ${{ steps.pin.outputs.refpack_sha256 }}
@@ -323,6 +352,9 @@ jobs:
           d=${DIGEST#sha256:}
           if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for $NAME"; exit 0; fi
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check runner.yml
 
   tools:
     runs-on: ubuntu-24.04
@@ -349,3 +381,6 @@ jobs:
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compared with the committed ones
         run: python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check runner.yml

@@ -237,7 +237,6 @@ tool = "networkx"
 class = "convention"
 group = "C9"
 against = ["definition", "igraph", "graphtool"]
-alone = ["igraph"]
 # twice the largest of the same graphs, 0.098; the four nights gave 0.04
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -307,6 +306,8 @@ tool = "keyplayer"
 class = "convention"
 group = "C14"
 against = ["definition", "pyigraph"]
+# one node whose loops weigh 0 (graph f0eb558584c9 of teeth.json): the definition declines every weight of 0, and
+# nobody but python-igraph answers. The cause computes its value from the graph by Borgatti's equation 14: 1, the node itself
 alone = ["pyigraph"]
 when = ["isolates"]
 within = {nonfinite = "tool"}

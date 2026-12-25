@@ -143,8 +143,8 @@ class Partition(unittest.TestCase):
 
     def test_the_workflow_checks_the_jobs_and_serves_the_share(self):
         wf = (ROOT / ".github" / "workflows" / "oracles.yml").read_text()
-        plan = wf[wf.index("\n  plan:"):wf.index("\n  run:")]
-        self.assertIn("oracle_jobs.py jobs --check", plan)
+        audits = wf[wf.index("\n  audits:"):wf.index("\n  run:\n    needs:")]
+        self.assertIn("oracle_jobs.py jobs --check", audits)
         proto = wf[wf.index("- name: R units through the adapter protocol"):]
         self.assertIn("startsWith(matrix.group, 'r-')", proto[:400])
         self.assertIn('oracle_jobs.py fixtures "$GROUP"', proto)

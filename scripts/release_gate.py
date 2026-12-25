@@ -13,13 +13,13 @@ a script that stopped writing it, is packed as it is. The gate holds a release t
                  workflow_dispatch) in which every group of the small corpus
                  (scripts/oracle_jobs.py matrix, without the sized ones) and the audit of
                  reference outputs no script wrote (`unwritten`) each concluded success;
-    nightly      the last nightly fuzz on main ended green, or fuzz/nightly.tsv records the
-                 reason of its failure (scripts/nightly.py).
+    nightly      the last nightly fuzz on main, and the last run of every other schedule, ended green
+                 and is not too old, or fuzz/nightly.tsv records the reason of its failure (scripts/nightly.py).
 
 It prints the runs, for the release notes. With `--allow-unverified REASON` a
 commit on main without such a run passes, and the line says so with the reason: the release then
 states that its reference outputs were not reproduced on that commit. A commit that is not on main
-never passes, nor does one after a red nightly nobody has read. REST through `gh api` only.
+never passes, nor does one after a red nightly, or a red run of another schedule, that nobody has read. REST through `gh api` only.
 """
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def gate(api, commit: str, groups: list[str], unverified: str | None) -> tuple[b
         return False, f"{commit} is not on main: a pack is released only from main's history"
     red, night = nightly.state(api)
     if red:
-        return False, "nightly fuzz: " + "; ".join(red)
+        return False, "scheduled runs: " + "; ".join(red)
     run, notes = verifying_run(api, commit, groups)
     if run is not None:
         return True, (f"{night}\n" f"Reference outputs reproduced on this commit by oracles run {run['id']} "

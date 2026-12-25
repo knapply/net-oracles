@@ -1495,15 +1495,14 @@ def ordered_outcome(mode, ours, ref, tol, other=None):
     """ge: the candidate's value is at least the reference's within the slack; le: at most. A
     one-sided row checks a bound, not a value, so it asks more of the values it is given: both
     sides must be finite at every index (an infinity or a NaN on either side is a mismatch; a
-    relative slack of an infinity would be infinite or NaN), except that where the reference says
-    that no value exists (NA: no tour of a disconnected network) the candidate must say so too, and
-    where the manifest gives the row's
+    relative slack of an infinity would be infinite or NaN), but where the reference says that there is
+    no value (NaN or NA) the same word is the answer and no other is; and where the manifest gives the row's
     other side (`other_side: {abs, rel}`) the candidate's value must also lie within that distance
     of the reference on the side the bound leaves open."""
     if len(ours) != len(ref):
         return Outcome.mismatch_shape, f"length {len(ours)} against {len(ref)}"
     for i, (a, b) in enumerate(zip(ours, ref)):
-        if cells.is_na(a) and cells.is_na(b):
+        if a != a and b != b and cells.is_na(a) == cells.is_na(b):
             continue
         if not (math.isfinite(a) and math.isfinite(b)):
             return Outcome.mismatch_value, f"index {i}: {a!r} against {b!r} (a one-sided row needs finite values)"

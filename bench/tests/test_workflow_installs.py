@@ -56,7 +56,8 @@ def names_of(node):
 def local(module, home):
     if module == "gapbs":  # the one adapter without a tool of its name on PyPI
         home = os.path.join(BENCH, "adapters")
-    return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts")) for p in [os.path.join(d, module + ".py")] if os.path.isfile(p)), None)
+    return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts"),
+                                 *(os.path.join(ROOT, "harness", x) for x in ("", "tools", "sizes"))) for p in [os.path.join(d, module + ".py")] if os.path.isfile(p)), None)
 
 
 def branches():
@@ -115,8 +116,8 @@ def script_needs(args):
     """(python modules, R packages) of `python ARGS`, in the terms of the repository's scripts."""
     if args[0] == "-c":
         return set(names_of(ast.parse(args[1]))), set()
-    if args[:2] == ["-m", "unittest"]:
-        d, need = os.path.join(ROOT, args[args.index("-s") + 1]), set()
+    if args[:3] == ["scripts/parts.py", "all", "bench"]:
+        d, need = os.path.join(BENCH, "tests"), set()
         for f in sorted(os.listdir(d)):
             if f.startswith("test_") and f.endswith(".py"):
                 with open(os.path.join(d, f)) as h:
@@ -229,7 +230,7 @@ def missing(job, matrix):
         elif name == "Rscript" and "install.packages(" in args[-1]:
             r_have |= set(re.findall(r'"(\w+)"', args[-1])) if setup_r else set()
         elif name == "micromamba":
-            conda = "graph-tool" in args
+            conda = "harness/tools/locks/graph-tool.conda.lock" in args
         elif name in ("python", "python3") and args:
             started += 1
             need, r_need = script_needs(args)
@@ -277,7 +278,7 @@ class Installs(unittest.TestCase):
         # the runs of 24 December 2026: the references of g12, then the unit tests
         self.assertEqual(self.lacks("references", {"group": "g12"}, " networkit", " networkx"), ["bench/reference.py --group g12 --cache: networkit"])
         self.assertEqual(self.lacks("references", {"group": "d8"}, " networkit", " networkx"), [])
-        self.assertIn("-m unittest discover -s: graphblas", self.lacks("selftest", {}, " graphblas nx_parallel", ""))
+        self.assertIn("scripts/parts.py all bench: graphblas", self.lacks("selftest", {}, " graphblas nx_parallel", ""))
         self.assertTrue(self.lacks("group", {"group": "g14"} | r1, " igraph sna", " igraph"))
         self.assertTrue(self.lacks("group", {"group": "statnet"} | r1, "network ergm latentnet tergm rsiena", "networkx"))
         self.assertTrue(self.lacks("smoke", {"tool": "igraph"}, '\\"igraph\\",', ""))

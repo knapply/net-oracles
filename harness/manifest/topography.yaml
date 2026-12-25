@@ -320,7 +320,7 @@ closeness:
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs'), and the 0
         it gives a single node cannot be divided by n - 1 = 0, the step from its normalized value
-        to this one.
+        to this one. A graph without nodes is not put to it (it has an empty list of values either way).
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
@@ -382,7 +382,7 @@ closeness_normalized:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_when: [disconnected, not_strongly_connected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs').
@@ -439,7 +439,7 @@ closeness_in:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_when: [disconnected, not_strongly_connected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs').
@@ -482,7 +482,7 @@ closeness_all:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, null_graph]
+      undefined_when: [disconnected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
         closeness is not defined on disconnected graphs'), here the undirected reading.
@@ -619,7 +619,7 @@ closeness_weighted:
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs'). Lengths of 0 belong to the domain: the distance is still the shortest, 0 is

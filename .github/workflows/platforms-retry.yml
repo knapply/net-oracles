@@ -17,6 +17,10 @@ permissions:
   checks: read        # the annotations that say a job had no machine
   contents: read
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   retry:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
