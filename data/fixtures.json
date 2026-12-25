@@ -353,6 +353,21 @@
   "references": []
  },
  {
+  "name": "two_cliques",
+  "tier": "small",
+  "nodes": 8,
+  "edges": 16,
+  "directed": false,
+  "weights": "none",
+  "tags": [
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges"
+  ],
+  "description": "A clique of four nodes and a clique of five that share one node, which cuts the graph: node connectivity 1, edge connectivity 3",
+  "references": []
+ },
+ {
   "name": "two_triangles_isolate",
   "tier": "small",
   "nodes": 7,

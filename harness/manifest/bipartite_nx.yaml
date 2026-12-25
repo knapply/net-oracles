@@ -20,13 +20,23 @@ bipartite_color:
   oracles:
     definition:
       call: "parity of the distance from the smallest node with a successor in each weak component (1 at the start, 0 for isolated nodes)"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, two_cliques, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         The graph has an odd cycle (a loop counts as one): no two-colouring exists. Both scripts
         wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.color(G)"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, two_cliques, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         The graph has an odd cycle (a loop counts as one): no two-colouring exists. Both scripts
         wrote -1 here as a value until 23 December 2026.
@@ -80,13 +90,17 @@ latapy_clustering_dot:
   oracles:
     definition:
       call: "mean over nodes two steps away of |N(u) & N(v)| / |N(u) | N(v)|, exact rationals"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'dot')"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
@@ -98,13 +112,17 @@ latapy_clustering_min:
   oracles:
     definition:
       call: "as latapy_clustering_dot with min(|N(u)|, |N(v)|) as denominator"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'min')"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
@@ -116,13 +134,17 @@ latapy_clustering_max:
   oracles:
     definition:
       call: "as latapy_clustering_dot with max(|N(u)|, |N(v)|) as denominator"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'max')"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
@@ -241,14 +263,18 @@ vertex_cover:
   oracles:
     definition:
       call: "(size of a minimum vertex cover by integer programming (SciPy milp), 1): König's theorem gives the cover of a maximum matching that size"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.to_vertex_cover(G, nx.bipartite.hopcroft_karp_matching(G, top), top_nodes = top): (size, 1 if it covers every edge)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
@@ -286,14 +312,18 @@ hopcroft_karp:
   oracles:
     definition:
       call: "(size of a maximum matching by integer programming (SciPy milp), 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): (size, 1 if nx.is_matching)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
@@ -306,14 +336,18 @@ min_weight_full_matching:
   oracles:
     definition:
       call: "(least total cost of a matching covering the smaller side, by integer programming (SciPy milp), 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.minimum_weight_full_matching(G, top, weight = c): (total cost, 1 if it covers the smaller side)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
@@ -345,7 +379,9 @@ nx_hk_mates:
         fixtures not listed no renaming changed it. What changes is the matching itself
         (another maximum matching). The renamings keep each node on its side. hopcroft_karp
         checks the size of a candidate's matching and that it is a matching.
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
@@ -377,7 +413,9 @@ nx_eppstein:
         (another maximum matching). The renamings keep each node on its side.
         nx_eppstein_size checks the size of a candidate's matching and that every pair is an
         edge matched both ways.
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
@@ -390,14 +428,18 @@ nx_eppstein_size:
   oracles:
     definition:
       call: "(maximum matching size by integer programming, 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_und, two_cliques, real_small_activsg200, real_weights_und,
+        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
         bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23

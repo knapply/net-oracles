@@ -97,6 +97,9 @@ southern_women	ignore	not_unique	6.74190812491	2	4.38009829691	0	2 of 2 blocks r
 star8	twice	not_unique	2.64575131106	2	0	0	2 of 2 blocks reach sigma_1 (resolution 9.4e-15): block 1 transposed to block 0 up to permutation
 star8	once	not_unique	2.64575131106	2	0	0	2 of 2 blocks reach sigma_1 (resolution 9.4e-15): block 1 transposed to block 0 up to permutation
 star8	ignore	not_unique	2.64575131106	2	0	0	2 of 2 blocks reach sigma_1 (resolution 9.4e-15): block 1 transposed to block 0 up to permutation
+two_cliques	twice	unique	4.32088449945	1	2.35193920155	0.703717	one block reaches sigma_1 (of 1); the next singular value is 2.35193920155, 1.28e+14 times the resolution 1.54e-14 below
+two_cliques	once	unique	4.32088449945	1	2.35193920155	0.703717	one block reaches sigma_1 (of 1); the next singular value is 2.35193920155, 1.28e+14 times the resolution 1.54e-14 below
+two_cliques	ignore	unique	4.32088449945	1	2.35193920155	0.703717	one block reaches sigma_1 (of 1); the next singular value is 2.35193920155, 1.28e+14 times the resolution 1.54e-14 below
 two_triangles_isolate	twice	not_unique	2	2	1	0	2 of 2 blocks reach sigma_1 (resolution 6.22e-15): block 1 equal to block 0 up to permutation
 two_triangles_isolate	once	not_unique	2	2	1	0	2 of 2 blocks reach sigma_1 (resolution 6.22e-15): block 1 equal to block 0 up to permutation
 two_triangles_isolate	ignore	not_unique	2	2	1	0	2 of 2 blocks reach sigma_1 (resolution 6.22e-15): block 1 equal to block 0 up to permutation

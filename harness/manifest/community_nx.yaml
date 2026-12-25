@@ -298,12 +298,12 @@ nx_edge_current_flow_partition:
   oracles:
     definition:
       call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one; ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
-        real_small_bea_use71, real_small_state_migration]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
+        real_small_glottolog_chibchan, real_small_bea_use71, real_small_state_migration]
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        Fewer than 3 nodes have no partition into 3 sets. Elsewhere not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir, path10, star8
-        and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
+        Fewer than 3 nodes have no partition into 3 sets. Elsewhere not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir,
+        path10, star8, two_cliques and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
         (compared as integers) and the choices end at different partitions: the search stops at
         the second partition it reaches, so no partition is the answer of the scheme there
         (path10: the two middle edges of a path left by the first removal; glottolog_chibchan,
@@ -322,15 +322,15 @@ nx_edge_current_flow_partition:
     networkx:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
-        real_small_state_migration]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
+        real_small_glottolog_chibchan, real_small_state_migration]
       undefined_reason: >-
         There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
         betweenness and the choices end at different partitions; NetworkX then removes the edge
         its floating-point rounding and dict order rank first, and its partition is one of
         several that fit the scheme. Shown exactly by the definition oracle, which follows every
-        tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8 and
-        glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
+        tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques
+        and glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
         a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path
         left after the first removal has two middle edges that tie exactly again; the computed
         values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is
@@ -362,9 +362,9 @@ nx_seeded_labels:
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)"
       expect: [{property: seeded_labels_fixed}]
-      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
-        gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, path10, two_cliques, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,

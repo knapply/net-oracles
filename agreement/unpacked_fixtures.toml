@@ -1,0 +1,8 @@
+# The networks of harness/fixtures that the pinned reference pack does not hold, so that no agreement
+# state says anything about them yet (scripts/pins.py). Cutting a pack and moving the pins
+# (packs/LOCK_PACK.md) empties the list; the lock refuses it while it has a line.
+
+[[fixture]]
+name = "two_cliques"
+why = "Tells apart measures that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-24"

@@ -103,11 +103,13 @@ steiner_kou:
     definition:
       call: "Kou, Markowsky and Berman's four steps with every open choice followed (equal closure trees, equal shortest paths, equal spanning trees; exact path lengths): the edge positions of the tree when every choice gives the same one"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
+      undefined_on: [davis_twomode, two_cliques, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
       undefined_reason: &kou_ties >-
         Kou's construction leaves ties open, and on these networks the choices give different
         trees (unweighted: 48 on davis_twomode and southern_women, 2 on real_weights_und and
-        twomode_weighted, 13 on twomode_random, 31 on uniform_weights, 2 on real_small_activsg200,
+        twomode_weighted, 13 on twomode_random, 2 on two_cliques,
+        31 on uniform_weights, 2 on real_small_activsg200,
         2296 on real_small_senate_month; weighted: 31 on uniform_weights, 5 on weighted_und),
         every one a tree of the construction; the tree is then fixed only by a tie rule
         (NetworkX's here), which the definition does not choose. NetworkX's tree is among them on

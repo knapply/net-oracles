@@ -417,13 +417,14 @@ concor_missing:
   oracles:
     definition:
       call: "isolates apart; pairwise complete correlations of the profiles (diagonal missing), correlated again until every entry that exists is within 1e-7 of +1 or -1 (at most 50 times); split by the sign of the correlation with the block's first node (positions_definition_oracle.py, concor_missing)"
-      undefined_on: [cycle7_dir, pair, star8]
+      undefined_on: [cycle7_dir, pair, star8, two_cliques]
       undefined_reason: &concor_missing_none >-
         The rule gives no partition. cycle7_dir: the iteration has no limit
-        of +1 and -1 entries (see concor). pair, star8: the correlation of
-        some node with the block's first node is missing while other
+        of +1 and -1 entries (see concor). pair, star8, two_cliques: the correlation
+        of some node with the block's first node is missing while other
         correlations exist (pair: the two nodes share no entry once their own
-        are left out; star8: the hub's profile is constant), and the rule
+        are left out; star8 and two_cliques: the profile of the node tied to
+        all others is constant), and the rule
         does not say which side such a node falls on. kite at depth 2: a
         correlation with the first node comes within 1e-6 of zero on the way,
         so rounding decides the split.
@@ -454,7 +455,7 @@ concor_missing_depth2:
   oracles:
     definition:
       call: "as concor_missing, each block of the first split split again from the columns of its nodes over all rows; a block whose correlations are all missing is left whole"
-      undefined_on: [cycle7_dir, kite, pair, star8]
+      undefined_on: [cycle7_dir, kite, pair, star8, two_cliques]
       undefined_reason: *concor_missing_none
     concorr:
       call: "concorR::concor(list(m), nsplit = 2), m the 0/1 matrix without loops (self_ties = FALSE, cutoff and max_iter at their defaults)"

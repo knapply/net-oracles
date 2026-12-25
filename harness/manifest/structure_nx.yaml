@@ -277,7 +277,7 @@ st_mwm_pairs:
       call: "sorted oriented pairs of max_weight_matching(G), then of (G, True), then of min_weight_matching(G), each list with its length first"
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
+        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
@@ -336,7 +336,7 @@ st_kfactor_edges:
         size), and it did not finish within 90 s in a measured run on these networks, so it
         is not computed here.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, kite,
-        multi_loops_dir, uniform_weights, weighted_dir, weighted_und]
+        multi_loops_dir, uniform_weights, weighted_dir, weighted_und, two_cliques]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -380,11 +380,11 @@ st_coloring:
       expect: [{property: st_coloring_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        multi_loops_und, path10, two_cliques, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
-        real_weights_und, southern_women, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+        real_weights_und, southern_women, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -452,7 +452,10 @@ st_polynomials:
         twomode_weighted). Not a refusal of a tool and not a property of these networks.
     networkx:
       call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+        multi_loops_und, two_cliques, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
+        weighted_und]
       undefined_reason: >-
         A limit of our script: NetworkX is not asked above 20 edges, because its recursion too
         grows exponentially with the edges and nothing would check the answer (the definition
@@ -485,7 +488,7 @@ st_tsp:
         cycle)).
       expect: [{property: tour_walks_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
-        les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
+        les_miserables, two_cliques, real_small_activsg200, real_weights_und, southern_women, star8,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
@@ -599,9 +602,9 @@ st_chordal_order:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
       expect: [{property: chordal_cliques_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
-        real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        les_miserables, multi_loops_und, path10, two_cliques, real_small_activsg200,
+        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         completion the maximum cardinality search makes and the order of the cliques, set by
@@ -627,9 +630,9 @@ st_junction:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
       expect: [{property: junction_tree_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
-        real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        les_miserables, multi_loops_und, path10, two_cliques, real_small_activsg200,
+        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         maximum-weight clique tree is returned and the order of its nodes, set by the order
