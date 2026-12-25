@@ -923,7 +923,6 @@ why = "The unknown pairs of the deep fuzz of seed 20261230828. - bipartite_color
 commits = ["02e13b18c"]
 items = [
   "classical_mds_points: conditioned: none -> classical_scaling",
-  "tests of fuzz/tests that may be skipped: + ClassicalScaling.test_random_graphs_stay_within_it, ClassicalScaling.test_the_path, Determined.test_a_nearly_defective_leading_pair_declines, Determined.test_a_well_conditioned_graph_answers, Determined.test_the_rule_on_a_symmetric_matrix_is_the_gap, LoopInCurrentFlowBetweenness.test_the_most_a_loop_adds",
 ]
 
 [[loosened]]
@@ -1922,8 +1921,6 @@ why = "Every value leads to its run and machine, and a value, input or generated
 commits = ["3b26f0eee"]
 items = [
   "oracles.yml: job run if: always -> needs.plan.result == 'success' && (needs.r-lock.result == 'success' ||... (fb5a23f3ce)",
-  "oracles.yml: job update if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode =... (7ea9e1d2ff) -> github.event_name == 'workflow_dispatch' && github.event.inputs.mode =... (722254c66b)",
-  "tests of scripts/tests that may be skipped: + CutsAndPaths.test_igraph_has_no_cut_of_a_complete_network, FlowCheck.test_a_wrong_flow_of_networkx_is_seen, FlowCheck.test_igraphs_flows_are_read, GraphblasWeighted.test_the_tool_gives_these_values, Igraph.test_nan_stays_nan, Igraph.test_the_flow_says_that_no_nodes_separate_the_terminals and 24 more (3a8a24edd7)",
 ]
 
 [[loosened]]
@@ -2013,24 +2010,10 @@ items = [
 ]
 
 [[loosened]]
-why = "Bench: the error of a ratio holds every replicate, d8 makes no speed claim, R collects before each timed call. - The published interval runs from the lowest end of any replicate's interval to the highest, and the ratio of each replicate stands beside it with its processor model. Faster and slower are said only where every replicate and the joint interval agree; the row says where the models differ. - d8 is a check of the instrument:"
-commits = ["8794fd360"]
-items = [
-  "tests of bench/tests that may be skipped: + Collected.test_r_collects_when_it_is_asked, Collected.test_the_runner_has_it_collected_before_every_timed_call, Installs.test_each_kind_of_gap_is_found, Installs.test_every_job_installs_what_its_steps_import, Installs.test_the_default_groups_are_those_checked, Kept.test_only_the_derived_part_is_dropped and 11 more (b700c3ca31)",
-]
-
-[[loosened]]
 why = "Every known fuzz key carries a bound on what it explains, silences and script stops are judged, the sized tiers block. Keys: the ones this branch added get a bound from their cause or measured gap (tree_minimal_branching 3.8 per unit weight, leiden_seeds 2.0, leading_eigen 1/8, assort_numeric_subset 2.0, the weighted betweenness on 1/w lengths by share of the largest value); `gives` and `within` hold together on one key. Sized packs:"
 commits = ["a4c78b817"]
 items = [
   "tests of fuzz/tests: - ZeroLengthShortestPaths.test_zero_loop_precedes_its_node",
-]
-
-[[loosened]]
-why = "Object checks: names held to their methods where a rule can, and worded where none can. Largest first and DSATUR are held to their own order, exactly, whatever the ties. Random spanning trees must be as many different ones as chance allows. A greedy matching given again as the path-growing one, and a tour given again as the annealing or Christofides one, are valid only unless shown right."
-commits = ["368843d65"]
-items = [
-  "tests of runner/tests that may be skipped: + CheckFailed.test_a_process_that_cannot_be_started, Labels.test_networkx_on_weights_in_tenths, LeidenWithLoops.test_igraph_on_graphs_with_loops_and_copies, Limits.test_a_check_that_dies_is_a_fault, Limits.test_time_and_memory_have_an_end, Orders.test_networkx_with_ties and 7 more (782eea0ff0)",
 ]
 
 [[loosened]]
@@ -2091,4 +2074,94 @@ items = [
 why = "Renamed, not removed: the test is CarryOver.test_declined_values_of_a_kept_area_are_kept, with the same two packs and the same assertions, since the rule holds for every tool and not for the definition alone."
 items = [
   "tests of scripts/tests: - CarryOver.test_definition_subgroups_declined_are_kept",
+]
+
+[[loosened]]
+why = "Tests added since that need a tool or a package (R, igraph, NetworKit, a compiler, NumPy) and say so instead of failing where it is not installed. None of them ran before in another form: the suites only grew. How many a hosted job skips is not held to a number yet."
+items = [
+  "tests of bench/tests that may be skipped: + Collected.test_r_collects_when_it_is_asked",
+  "tests of bench/tests that may be skipped: + Collected.test_the_runner_has_it_collected_before_every_timed_call",
+  "tests of bench/tests that may be skipped: + Installs.test_each_kind_of_gap_is_found",
+  "tests of bench/tests that may be skipped: + Installs.test_every_job_installs_what_its_steps_import",
+  "tests of bench/tests that may be skipped: + Installs.test_the_default_groups_are_those_checked",
+  "tests of bench/tests that may be skipped: + Kept.test_only_the_derived_part_is_dropped",
+  "tests of bench/tests that may be skipped: + Memory.test_a_kernel_process_is_held_to_what_it_takes_on_the_small_graph",
+  "tests of bench/tests that may be skipped: + Memory.test_a_short_kernel_process_is_measured_over_a_batch",
+  "tests of bench/tests that may be skipped: + Memory.test_imports_are_in_no_figure",
+  "tests of bench/tests that may be skipped: + Memory.test_no_figure_unless_primed_and_the_kernel_was_seen",
+  "tests of bench/tests that may be skipped: + Memory.test_the_kernels_own_process_is_in_no_figure",
+  "tests of bench/tests that may be skipped: + Memory.test_the_loader_is_not_in_the_memory_of_load",
+  "tests of bench/tests that may be skipped: + Memory.test_the_sampler_says_whether_it_saw_the_kernels_process",
+  "tests of bench/tests that may be skipped: + Memory.test_what_an_earlier_measure_left_is_in_no_figure",
+  "tests of bench/tests that may be skipped: + Session.test_the_planted_faults_in_a_run",
+  "tests of bench/tests that may be skipped: + TimedAnswers.test_a_subject_that_works_only_when_it_is_checked",
+  "tests of bench/tests that may be skipped: + Tools.test_networkx",
+  "tests of fuzz/tests that may be skipped: + ClassicalScaling.test_random_graphs_stay_within_it",
+  "tests of fuzz/tests that may be skipped: + ClassicalScaling.test_the_path",
+  "tests of fuzz/tests that may be skipped: + Determined.test_a_nearly_defective_leading_pair_declines",
+  "tests of fuzz/tests that may be skipped: + Determined.test_a_well_conditioned_graph_answers",
+  "tests of fuzz/tests that may be skipped: + Determined.test_the_rule_on_a_symmetric_matrix_is_the_gap",
+  "tests of fuzz/tests that may be skipped: + LoopInCurrentFlowBetweenness.test_the_most_a_loop_adds",
+  "tests of runner/tests that may be skipped: + CheckFailed.test_a_process_that_cannot_be_started",
+  "tests of runner/tests that may be skipped: + Labels.test_networkx_on_weights_in_tenths",
+  "tests of runner/tests that may be skipped: + LeidenWithLoops.test_igraph_on_graphs_with_loops_and_copies",
+  "tests of runner/tests that may be skipped: + Limits.test_a_check_that_dies_is_a_fault",
+  "tests of runner/tests that may be skipped: + Limits.test_time_and_memory_have_an_end",
+  "tests of runner/tests that may be skipped: + Orders.test_networkx_with_ties",
+  "tests of runner/tests that may be skipped: + Orders.test_the_degree_may_count_arcs",
+  "tests of runner/tests that may be skipped: + OtherLineages.test_networkx_trees_give_the_reference_and_planted_trees_fail",
+  "tests of runner/tests that may be skipped: + Page.test_the_exit_codes_printed_are_those_of_verify",
+  "tests of runner/tests that may be skipped: + RenamedObjects.test_every_object_check_is_asked_again_or_left_out_by_name",
+  "tests of runner/tests that may be skipped: + RenamedObjects.test_the_groups_of_the_edges_follow_the_renaming",
+  "tests of runner/tests that may be skipped: + RenamedObjects.test_the_reference_of_a_fixture_judges_the_answer_on_the_renamed_graph",
+  "tests of runner/tests that may be skipped: + SelftestTests.test_selftest_passes",
+  "tests of scripts/tests that may be skipped: + CutsAndPaths.test_igraph_has_no_cut_of_a_complete_network",
+  "tests of scripts/tests that may be skipped: + Filter.test_the_line_reader_reads_as_yaml_does",
+  "tests of scripts/tests that may be skipped: + FlowCheck.test_a_wrong_flow_of_networkx_is_seen",
+  "tests of scripts/tests that may be skipped: + FlowCheck.test_igraphs_flows_are_read",
+  "tests of scripts/tests that may be skipped: + GraphblasWeighted.test_the_tool_gives_these_values",
+  "tests of scripts/tests that may be skipped: + Igraph.test_nan_stays_nan",
+  "tests of scripts/tests that may be skipped: + Igraph.test_the_flow_says_that_no_nodes_separate_the_terminals",
+  "tests of scripts/tests that may be skipped: + LeadingDivision.test_a_repeated_or_close_eigenvalue_gives_a_reason_and... (edd86e610f)",
+  "tests of scripts/tests that may be skipped: + NetworKit.test_one_node_is_networkits_answer",
+  "tests of scripts/tests that may be skipped: + NetworkX.test_a_case_that_is_not_run_is_refused_and_declared",
+  "tests of scripts/tests that may be skipped: + NetworkX.test_na_is_written_after_networkx_has_answered",
+  "tests of scripts/tests that may be skipped: + NetworkX.test_steiner_scripts_take_the_domain_from_the_manifest",
+  "tests of scripts/tests that may be skipped: + OnePathEntry.test_another_matrix_of_another_search_stops_the_cell",
+  "tests of scripts/tests that may be skipped: + PairsStayWhole.test_the_rule_gives_igraphs_modularity_with_loops_and_parallel_edges",
+  "tests of scripts/tests that may be skipped: + Plan.test_a_refusal_printed_by_a_python_unit_is_read_as_the_tools",
+  "tests of scripts/tests that may be skipped: + Plan.test_silence_of_one_script_never_replaces_anothers_reason",
+  "tests of scripts/tests that may be skipped: + Planted.test_a_rejection_the_script_reports_is_recorded_as_the_tools_a... (894eecbb40)",
+  "tests of scripts/tests that may be skipped: + RLock.test_the_installer_refuses_other_bytes",
+  "tests of scripts/tests that may be skipped: + Realizations.test_both_sources_meet_the_property_and_the_check_sees_a_fault",
+  "tests of scripts/tests that may be skipped: + Refusals.test_networkx_s_exception_is_a_refusal_in_its_words",
+  "tests of scripts/tests that may be skipped: + Refusals.test_no_empty_set_stands_for_a_refusal",
+  "tests of scripts/tests that may be skipped: + Refusals.test_no_tour_is_a_refusal",
+  "tests of scripts/tests that may be skipped: + Retired.test_networkx_leiden",
+  "tests of scripts/tests that may be skipped: + SnaColumns.test_a_draw_equal_up_to_rounding_makes_the_reported_number_... (2787d96e23)",
+  "tests of scripts/tests that may be skipped: + Start.test_a_network_without_weight_has_no_modularity",
+  "tests of scripts/tests that may be skipped: + Start.test_on_a_connected_network_the_two_starts_are_one",
+  "tests of scripts/tests that may be skipped: + Start.test_the_default_puts_each_node_without_ties_in_a_group_of_its_own",
+  "tests of scripts/tests that may be skipped: + Start.test_the_script_divides_the_whole_network_and_the_default_does_not",
+  "tests of scripts/tests that may be skipped: + Steps.test_parallel_two_mode_edges_add",
+  "tests of scripts/tests that may be skipped: + StoppingRuleBounds.test_networkx_run_here_is_inside_the_bound_of_the_exact_value",
+  "tests of scripts/tests that may be skipped: + Tolerance.test_every_monte_carlo_fit_is_held_to_three_standard_errors",
+]
+
+[[loosened]]
+why = "The step moved to checks.yml, which runs on every push of every branch; in agreement.yml it ran only when a file of agreement/, data/, runner/ or scripts/ had changed, so a page edited by hand passed."
+items = [
+  "agreement.yml: commands: - python3 scripts/build.py --check",
+]
+
+[[loosened]]
+why = "The result of the reproduction now also fails when the sized fixtures were not made: the condition of the same step holds one outcome more."
+items = [
+  "oracles.yml: commands: - exit 1 [if steps.release.outcome != 'success' || steps.here.outcome != 'success']",
+]
+
+[[loosened]]
+why = "An update runs on fewer occasions, not more: only in the mode update of a dispatch, only when a run gave results, and only when the audits of the tree, now a job beside the runs, are green."
+items = [
+  "oracles.yml: job update if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode =... (7ea9e1d2ff) -> needs.audits.result == 'success' && github.event_name == 'workflow_dis... (3162b2d759)",
 ]
