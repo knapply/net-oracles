@@ -49,10 +49,13 @@ checks.yml	checks	push,workflow_dispatch	python -m unittest discover -s scripts/
 checks.yml	checks	push,workflow_dispatch	python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
 checks.yml	checks	push,workflow_dispatch	python harness/tools/conda_lock.py check
 checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py check
+checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
 checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	checks	push,workflow_dispatch	python scripts/build.py --check
 checks.yml	checks	push,workflow_dispatch	python scripts/declared.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/edge_agreements.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/excuses.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/file_facts.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py constant
 checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py nonnumbers
@@ -110,11 +113,11 @@ mistakes.yml	mistakes	schedule,workflow_dispatch	python scripts/mistakes.py | te
 oracles.yml	-	schedule	cron 23 9 * * 0
 oracles.yml	audits	push,schedule,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
 oracles.yml	audits	push,schedule,workflow_dispatch	python check_manifest.py
+oracles.yml	audits	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
 oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py missing
 oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py nonnumbers
 oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py orphans
 oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/version_lock.py check
-oracles.yml	audits	push,schedule,workflow_dispatch	python tools/pip_lock.py install tools/locks/main.txt PyYAML
 oracles.yml	audits	push,schedule,workflow_dispatch	python3 scripts/oracle_jobs.py jobs --check
 oracles.yml	plan	push,schedule,workflow_dispatch	echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
 oracles.yml	plan	push,schedule,workflow_dispatch	else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
@@ -148,6 +151,8 @@ oracles.yml	update	workflow_dispatch	python harness/tools/pip_lock.py install ha
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt" --applied "$RUNNER_TEMP/outputs-applied.json"
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
 oracles.yml	update	workflow_dispatch	python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
+oracles.yml	update	workflow_dispatch	python scripts/update_audits.py after --before "$RUNNER_TEMP/audits-before.json" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt"
+oracles.yml	update	workflow_dispatch	python scripts/update_audits.py before --out "$RUNNER_TEMP/audits-before.json"
 oracles.yml	update	workflow_dispatch	python3 scripts/oracle_jobs.py guard-sized $([ "$ALLOW" = true ] && echo --allow-fewer)
 packs.yml	pack	push,workflow_dispatch	c=$(python3 scripts/refpack.py source "$tag" 2>/dev/null) || c=$GITHUB_SHA
 packs.yml	pack	push,workflow_dispatch	echo 'Check: `sha256sum -c refpack-'"$TAG"'.tar.zst.sha256`, then `python3 scripts/refpack.py verify refpack-'"$TAG"'.tar.zst`.'

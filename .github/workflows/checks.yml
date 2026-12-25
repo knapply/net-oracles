@@ -110,6 +110,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/declared.py check
       - name: No form takes every value, a limit is not "undefined", no tool is the reference where the definition gives none, and the table of excused cells is current (plants in scripts/tests/test_excuses.py)
+        if: ${{ !cancelled() }}
         run: python scripts/excuses.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
         if: ${{ !cancelled() }}

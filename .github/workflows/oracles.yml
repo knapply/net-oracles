@@ -182,11 +182,14 @@ jobs:
           python-version: "3.12"
       - name: Pinned downloads refuse other bytes (planted faults of harness/tools/pinned_fetch.py)
         run: python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+        if: ${{ !cancelled() }}
+      # The manifest's check and the versions read reference outputs, which an update is there to renew: in mode
+      # update they are judged on the tree the update would commit (scripts/update_audits.py, job update).
       - name: Check the manifest
+        if: ${{ !cancelled() && env.MODE != 'update' }}
         working-directory: harness
-        run: |
-          python tools/pip_lock.py install tools/locks/main.txt PyYAML
-          python check_manifest.py
+        run: python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py orphans
@@ -195,7 +198,7 @@ jobs:
         if: ${{ !cancelled() && env.MODE == 'verify' }}
         run: python scripts/golden_audit.py nonnumbers
       - name: Every recorded tool version is the version its lock installs
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.MODE != 'update' }}
         run: python scripts/version_lock.py check
       - name: The hosted jobs run every script on every fixture once
         if: ${{ !cancelled() }}
@@ -639,6 +642,8 @@ jobs:
         with:
           name: r-lock
           path: r-lock
+      - name: What the audits say of the tree without the new outputs
+        run: python scripts/update_audits.py before --out "$RUNNER_TEMP/audits-before.json"
       # Every group of the run or nothing: a group that uploaded no outputs, an archive that is not
       # its manifest, two groups that disagree on a file, or a deletion of a file that is not tracked
       # refuses before any file changes (scripts/oracle_outputs.py). A group whose run failed is named
@@ -662,13 +667,18 @@ jobs:
           rm -rf r-lock
           python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
           tail -n 1 provenance.log >> "$GITHUB_STEP_SUMMARY"
+      # A problem of the tree stops the commit; what the new values ask of the manifest goes into its message
+      - name: The audits, on the tree that would be committed
+        run: |
+          python scripts/update_audits.py after --before "$RUNNER_TEMP/audits-before.json" \
+            --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt"
       - name: Commit to a review branch
         run: |
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
           # every path apply wrote or removed must be staged, or this fails (never "no change")
           python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
-          git add -A -- harness/provenance harness/tools/locks/r-packages.txt
+          git add -A -- harness/provenance harness/tools/locks/r-packages.txt harness/version_stale.tsv
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"
