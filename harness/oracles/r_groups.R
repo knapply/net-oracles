@@ -501,17 +501,17 @@ psych_minres <- function(spec, g, meta) {
     diag(s) <- 1
     fit <- tryCatch(suppressWarnings(suppressMessages(psych::fa(
       s, nfactors = 1, fm = "minres", rotate = "none", smooth = FALSE, SMC = FALSE,
-      warnings = FALSE, max.iter = 10000, n.obs = 1000))), error = function(err) NULL)
-    if (is.null(fit)) next
+      warnings = FALSE, max.iter = 10000, n.obs = 1000))), error = function(err)
+      stop(sprintf("psych::fa on the ties over %d: %s", k, conditionMessage(err))))
     c <- abs(as.numeric(fit$loadings)) * sqrt(k)
-    if (length(c) != n || !all(is.finite(c))) next
+    # the value is the best of the seven: a scaling passed over would leave the best of fewer under its name
+    if (length(c) != n || !all(is.finite(c))) stop(sprintf("psych::fa on the ties over %d gave no loadings", k))
     r <- sum((a - outer(c, c))[keep]^2)
     if (r < best) {
       best <- r
       coreness <- c
     }
   }
-  if (is.null(coreness)) stop("psych::fa gave no loadings at any scaling")
   if (identical(e$output, "coreness")) coreness / sqrt(sum(coreness^2)) else best
 }
 

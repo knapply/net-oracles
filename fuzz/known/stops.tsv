@@ -501,7 +501,6 @@ r_ergm.R	^refused: the term .*(time limit|elapsed)		201	time limit of the script
 temporal_definition_oracle.py	time limit		801	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 bctpy_oracle.py	^declined: no weight above 0 to scale the matrix by$	negative_weights	0	the toolbox asks for weights scaled to at most 1, and the largest entry of its matrix is 0
 r_ergm.R	^declined: more than 12 nodes$		13	size limit of the script: every cycle is counted, whose number grows exponentially
-readings_definition_oracle.py	^declined: more than 12 nodes$		13	size limit of the definition: every cycle is listed
 traversal_b_networkx_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: every cycle is listed
 traversal_b_networkx_oracle.py	^declined: fractional weights: NetworkX's network simplex need not end on them$	fractional_weights	0	NetworkX documents its network simplex for whole numbers
 traversal_b_networkx_oracle.py	^declined: parallel edges: NetworkX's function takes no multigraph$	multi_edges	0	the function is not implemented for multigraphs

@@ -1819,6 +1819,25 @@ class AFailureIsNoValue(unittest.TestCase):
         self.assertEqual([x.strip() for x in out.stdout.splitlines()],
                          ["1 2 3 3 3 3 3 3", "planted", "latentnet's gradient lacks the intercept or the positions"])
 
+    def test_every_scaling_of_psych_counts(self):
+        code = """
+        for (e in parse("harness/oracles/r_groups.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("psych_minres"))) eval(e)
+        calls <- 0
+        stand_ins <- list(simplify = identity, as_adjacency_matrix = function(g, ...) g,
+                          fa = function(...) { calls <<- calls + 1; planted(calls) })
+        `::` <- function(package, name) stand_ins[[as.character(substitute(name))]]
+        ask <- function(f) { planted <<- f; calls <<- 0
+          tryCatch(psych_minres(list(params = list(fit = "minres", output = "residual")), matrix(c(0, 1, 1, 0), 2), list(n = 2, directed = FALSE)),
+                   error = conditionMessage) }
+        fine <- list(loadings = c(1, 1))
+        cat(is.numeric(ask(function(k) fine)), ask(function(k) if (k == 3) stop("planted") else fine),
+            ask(function(k) if (k == 3) list(loadings = c(1, NaN)) else fine), sep = "\n")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(),
+                         ["TRUE", "psych::fa on the ties over 4: planted", "psych::fa on the ties over 4 gave no loadings"])
+
     def test_the_mean_of_gephis_runs_is_of_all_of_them(self):
         """louvainRuns as it stands in Oracle.java, with a Louvain20 that hangs or ends at its third run."""
         source = (ROOT / "harness" / "oracles" / "system" / "gephi" / "Oracle.java").read_text()

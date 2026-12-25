@@ -514,7 +514,7 @@ compute <- function(variant, spec, fx) {
         if (identical(e$undefined, "zero")) 0 else decline("no two-path")
     } else decline("the triangles of an undirected network"),
     # Counted only up to max_nodes nodes: counting cycles is exponential.
-    gb_cycle_count = if (n > e$max_nodes) decline(sprintf("more than %d nodes", as.integer(e$max_nodes))) else if (n < 2) 0 else {
+    gb_cycle_count = if (n > e$max_nodes) decline("more than 12 nodes") else if (n < 2) 0 else {
       ks <- if (fx$directed) 2:n else if (n >= 3) 3:n else integer()
       if (length(ks)) sum(stat(nw, nw ~ cycle(ks))) else 0
     },
