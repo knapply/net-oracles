@@ -163,13 +163,15 @@ def min_cut_side(fx, multi, side):
         src, snk, total = 0, n - 1, n
     g = ig.Graph(n=total, edges=arcs, directed=True)
     flow = g.maxflow(src, snk, capacity=arc_caps).flow
-    # A flow is a sum of at most a few terms per arc, each rounded within 2^-53 of the largest
-    # capacity: what is below that is rounding, what is above it is flow or room (capacities of one
-    # network may lie ten orders apart).
-    eps = 16 * len(arcs) * 2.0 ** -53 * max(arc_caps, default=0.0)
+    # A flow is a sum of at most a few terms per arc, each rounded within 2^-53 of the largest flow or of the
+    # arc's own capacity: what is below that is rounding, what is above it is flow or room (capacities of one
+    # network may lie ten orders apart, so the largest of them is no measure for the others).
+    unit_ = 16 * len(arcs) * 2.0 ** -53
+    largest = max((abs(f) for f in flow), default=0.0)
     fwd = [[] for _ in range(total)]
     back = [[] for _ in range(total)]
     for (a, b), c, f in zip(arcs, arc_caps, flow):
+        eps = unit_ * max(c, largest)
         if f < c - eps:  # residual a -> b
             fwd[a].append(b)
             back[b].append(a)

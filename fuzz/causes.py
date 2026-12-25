@@ -960,6 +960,33 @@ def reach_over_largest(c) -> bool:
     return _is(c, [(1 + light * math.fsum(1 / x for j, x in enumerate(row) if j != i)) / c.n for i, row in enumerate(d)])
 
 
+@cause
+def gap_at_degrees_missed(c) -> bool:
+    """The tool's Kolmogorov-Smirnov distance of the power law fitted to the degrees of 2 and more is the largest gap
+    between the two distribution functions just below each such degree; the other side's also counts the gap at it."""
+    deg = Counter(x for u, v, _w in c.edges for x in (u, v))
+    xs = sorted(x for x in deg.values() if x >= 2)
+    if not xs or xs[-1] == 2:
+        return False
+    mean, lo, hi, h = math.fsum(map(math.log, xs)) / len(xs), 1.0001, 50.0, 1e-5
+    for _ in range(60):                     # the slope of the log-likelihood falls: -mean - (ln zeta)'
+        mid = (lo + hi) / 2
+        rises = (math.log(_zeta(mid - h, 2)) - math.log(_zeta(mid + h, 2))) / (2 * h) > mean
+        lo, hi = (mid, hi) if rises else (lo, mid)
+    whole = _zeta(lo, 2)
+    below = max(abs(sum(y < x for y in xs) / len(xs) - 1 + _zeta(lo, x) / whole) for x in set(xs))
+    at = max(abs(sum(y <= x for y in xs) / len(xs) - 1 + _zeta(lo, x + 1) / whole) for x in set(xs))
+    t, o = c.flat(c.t), c.flat(c.o)
+    return len(t) == len(o) == 1 and at > below and c.same(t[0], below) and c.same(o[0], at)
+
+
+def _zeta(s, a) -> float:
+    """The sum of (a + k)^-s over k = 0, 1, ...: 30 terms, and Euler and Maclaurin's formula for the rest."""
+    b = a + 30
+    return (math.fsum((a + k) ** -s for k in range(30)) + b ** (1 - s) / (s - 1) + b ** -s / 2 + s * b ** (-s - 1) / 12
+            - s * (s + 1) * (s + 2) * b ** (-s - 3) / 720)
+
+
 def _simple(c) -> set:
     return {(min(u, v), max(u, v)) for u, v, _w in c.ties}
 

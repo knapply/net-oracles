@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "gt_plfit_distance",
+ "group": "O43",
+ "tool": "pyigraph"
+}

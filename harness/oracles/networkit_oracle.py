@@ -184,7 +184,7 @@ def compute(variant: str, spec: dict, fx):
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         raise unit.Declined("edge ids are ambiguous with parallel edges or loops")
-    if fn in ("betweenness", "edge_betweenness") and n == 0:
+    if fn in ("betweenness", "edge_betweenness", "eigenvector", "katz") and n == 0:
         raise unit.Declined("no nodes")  # NetworKit stops the process ("node not in the graph")
     if fn == "degree":
         g = build(fx)
@@ -242,7 +242,7 @@ def compute(variant: str, spec: dict, fx):
         c = scores(nk.centrality.Closeness(g, True, variant_))
         if unreach == "ignore" and not e["normalized"]:
             if n < 2:
-                return None  # the 0 NetworKit gives cannot be divided by n - 1 = 0
+                raise unit.Declined("fewer than two nodes")  # its 0 cannot be divided by n - 1 = 0
             c = [x / (n - 1) for x in c]
         return c
     if fn == "eigenvector":
@@ -270,7 +270,7 @@ def compute(variant: str, spec: dict, fx):
         pr.maxIterations = 100000
         return scores(pr)
     if fn == "katz":
-        if e.get("mode", "in") != "in" or e.get("beta") or n == 0:
+        if e.get("mode", "in") != "in" or e.get("beta"):
             return None
         a = adjacency(fx, weighted=wt, loops="once" if e.get("loops") == "once" else "ignore")
         top = lambda_max(a)

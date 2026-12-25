@@ -84,7 +84,7 @@ def spectral_pairs(e: dict, fx):
     a = matrix(fx, weighted=bool(e.get("weighted")))
     d = np.asarray(a.sum(axis=1)).ravel()
     if n < 3 or (d == 0).any():
-        return None
+        raise unit.Declined("fewer than three nodes, or one without ties")
     k = int(e.get("count", 3)) - int(e.get("skip", 0))
     s = Spectral(n_components=k, regularization=0, normalized=False)
     emb = s.fit_transform(a)
@@ -115,7 +115,7 @@ def fiedler_vector(fx, weighted):
     from sknetwork.embedding import Spectral
     from sknetwork.topology import get_connected_components
     if fx.n < 3:
-        return None
+        raise unit.Declined("fewer than three nodes")
     a = np.zeros((fx.n, fx.n))
     edges = fiedler_edges(fx, weighted)
     if not edges:
@@ -140,7 +140,7 @@ def compute(variant: str, spec: dict, fx):
     n = fx.n
     wt = bool(e.get("weighted"))
     if n == 0:
-        return None
+        raise unit.Declined("no nodes")
     if fn == "gm_fiedler":
         return fiedler_vector(fx, wt) if e.get("output") == "vector" and e.get("normalized") else None
     if fn == "wl_subgraph" and e.get("output") == "classes":

@@ -1223,6 +1223,68 @@ class SearchesWithoutALimit(unittest.TestCase):
         self.assertRegex(sets.split("best_set <- function", 1)[1].split("utils::combn", 1)[0], r"choose\(n, k\) > ")
 
 
+class FactionsOfTwoNodes(unittest.TestCase):
+    """stats_factions of r_groups.R asked the variance of the one tie of two nodes, which is NA, and stopped on
+    `if (NA > 0)`; one tie correlates with nothing, so the answer is that there is none."""
+
+    def test_no_answer_and_no_error(self):
+        code = textwrap.dedent(f"""
+            if (!requireNamespace("igraph", quietly = TRUE)) quit(status = 9)
+            for (x in parse("{ROOT}/harness/oracles/r_groups.R"))
+              if (length(x) == 3 && identical(x[[2]], as.name("stats_factions"))) eval(x)
+            ask <- function(fn, ...) stats_factions(list(params = list(fn = fn, k = 2)),
+                                                    igraph::make_graph(c(...), n = 2, directed = FALSE),
+                                                    list(n = 2, directed = FALSE))
+            cat(ask("factions_correlation", 1, 2), ask("factions_correlation"),
+                ask("factions_errors", 1, 2), ask("factions_errors"))
+        """)
+        try:
+            r = subprocess.run(["Rscript", "-e", code], capture_output=True, text=True)
+        except FileNotFoundError:
+            self.skipTest("R")
+        if r.returncode == 9:
+            self.skipTest("igraph for R")
+        self.assertEqual((r.returncode, r.stdout), (0, "NaN NaN 1 0"), r.stderr)
+
+
+class NetworKitWithoutNodes(unittest.TestCase):
+    """On the graph without nodes NetworKit's edge betweenness ends the process, and with it every entry after
+    it, and its average clustering and eigenvector scores are an error. The script must say so without a call:
+    the NetworKit that stands in here fails the test when it is asked."""
+
+    def test_declined_before_networkit_is_asked(self):
+        import importlib.util
+        from unittest import mock
+
+        import unit
+
+        class Asked:
+            def __getattr__(self, name):
+                if name.startswith("__"):
+                    raise AttributeError(name)
+                return self if name in ("engineering", "setNumberOfThreads") else self.fail(name)
+
+            def __call__(self, *a):
+                return self
+
+            @staticmethod
+            def fail(name):
+                raise AssertionError(f"NetworKit was asked: {name}")
+        spec = importlib.util.spec_from_file_location("nk_without_nodes",
+                                                      ROOT / "harness" / "oracles" / "networkit_oracle.py")
+        nko = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"networkit": Asked()}):
+            spec.loader.exec_module(nko)
+        nobody = graph(0, [], False)
+        nobody.weights = []
+        for params in ({"fn": "betweenness"}, {"fn": "edge_betweenness"}, {"fn": "eigenvector"}, {"fn": "katz"},
+                       {"fn": "average_clustering", "weighting": "none", "undefined": "zero"}):
+            with self.assertRaisesRegex(unit.Declined, "no nodes", msg=str(params)):
+                nko.compute("e", {"params": params}, nobody)
+        with self.assertRaises(AssertionError):      # a graph with nodes reaches the tool
+            nko.compute("e", {"params": {"fn": "betweenness"}}, graph(2, [(0, 1)], False))
+
+
 class NetworKitOnANegativeCycle(unittest.TestCase):
     """NetworKit's all-pairs search does not end on a cycle of negative length, and the entries after it had no
     value on any graph with one."""

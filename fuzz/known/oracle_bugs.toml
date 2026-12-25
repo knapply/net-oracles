@@ -567,6 +567,28 @@ within = {rel = 0.75}
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
 [[key]]
+entry = "gt_plfit_distance"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+cause = "gap_at_degrees_missed"
+# the cause holds the value itself, computed from the degrees; a distance lies between 0 and 1
+within = {abs = 1}
+what = "igraph's distance of a power-law fit misses the gap at the observed degrees: it compares the two distribution functions just below each of them only (F108): for the degrees 2, 2, 2, 3, 4 it gives 0.0774, where the gap at 4 is 0.0832"
+
+[[key]]
+entry = "gt_plfit_distance"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+cause = "gap_at_degrees_missed"
+# the cause holds the value itself, computed from the degrees; a distance lies between 0 and 1
+within = {abs = 1}
+what = "powerlaw's distance of a fit (law.D) misses the gap at the observed degrees: it compares the two distribution functions just below each of them only, on the left of each step of the data's: for the degrees 2, 2, 2, 3, 4 it gives 0.0774, where the gap at 4 is 0.0832"
+
+[[key]]
 entry = "conn_k_components"
 tool = "pyigraph"
 class = "oracle_bug"

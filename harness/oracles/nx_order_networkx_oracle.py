@@ -148,7 +148,7 @@ def version() -> str:
 def cell(variant, spec, fx):
     e = spec["params"]
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     if e["fn"] == "oracle_only":
         # the group as a set: where several groups tie (declared undefined in the manifest) the one
         # NetworkX's search stops at is not written

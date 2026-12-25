@@ -96,13 +96,14 @@ sna_values <- function(spec, binary, valued, meta) {
 # no correlation: NaN under `undefined: missing`, and no value at all for the entry that puts 0 there.
 stats_values <- function(spec, binary, meta) {
   e <- spec$params
-  if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation") || meta$n < 1) {
+  if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation")) {
     return(NULL)
   }
+  if (meta$n < 1) return(decline("no nodes"))
   m <- binary
   diag(m) <- NA
   r <- unname(suppressWarnings(stats::cor(rbind(t(m), m), use = "pairwise.complete.obs")))
-  if (!identical(e$undefined, "missing") && anyNA(r)) return(NULL)
+  if (!identical(e$undefined, "missing") && anyNA(r)) return(decline("a profile that does not vary: a correlation of 0 / 0"))
   r[is.na(r)] <- NaN
   r
 }

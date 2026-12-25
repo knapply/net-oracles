@@ -133,12 +133,16 @@ dyad_rule <- function(rule, n) {
   m
 }
 
-# A call under the per-fit time limit of 300 seconds.
+# A call under the per-fit time limit of 300 seconds. The refusal names the function that ran into
+# it, so that fuzz/known/stops.tsv can say for each from which size on that is expected.
 FIT_LIMIT <- 300
-limited <- function(expr) {
+limited <- function(what, expr) {
   setTimeLimit(elapsed = FIT_LIMIT, transient = TRUE)
   on.exit(setTimeLimit(elapsed = Inf))
-  expr
+  tryCatch(expr, error = function(e) {
+    if (!grepl("time limit", conditionMessage(e), fixed = TRUE)) stop(e)
+    stop(what, " reached the limit of ", FIT_LIMIT, " s", call. = FALSE)
+  })
 }
 
 # ---- end of shared plumbing ---------------------------------------------
@@ -162,7 +166,7 @@ compute <- function(variant, spec, fx) {
       x2 <- dyad_rule("adiff", n)
       nullhyp <- if (method_of(e) == "y") "qapy" else "qapspp"
       set.seed(as.integer(e$seed))
-      fit <- limited(sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
+      fit <- limited("netlogit", sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
       if (identical(e$part, "p")) {
         # The tails from netlogit's own draws (fit$dist) and observed statistics, counting a draw
@@ -189,8 +193,8 @@ compute <- function(variant, spec, fx) {
       w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]
       y <- num7(n)
       x <- cbind(1, (3 * (seq_len(n) - 1)) %% 5)
-      fit <- if (identical(e$model, "error")) limited(sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
-             else limited(sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
+      fit <- if (identical(e$model, "error")) limited("lnam", sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
+             else limited("lnam", sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
       rho <- if (identical(e$model, "error")) fit$rho2 else fit$rho1
       list(as.numeric(fit$beta), c(rho, fit$sigma, fit$lnlik.model))
     },
@@ -208,7 +212,7 @@ compute <- function(variant, spec, fx) {
         s / s[1L]
       }
       if (!isTRUE(e$exhaustive)) {
-        out <- limited(ac(y))
+        out <- limited("nacf", ac(y))
         # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,
         # so such a lag is written NaN. The pairs are nacf's own: sna::neighborhood, as nacf
         # builds them (partial, the same neighborhood type and mode).
@@ -223,7 +227,7 @@ compute <- function(variant, spec, fx) {
       # distance has no value (nacf reports 0 there), so its tails are NaN.
       gd <- sna::geodist(m, inf.replace = Inf)$gdist
       observed <- ac(y)
-      draws <- limited(vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
+      draws <- limited("nacf", vapply(permutations(n), function(p) ac(y[p]), numeric(lag_max + 1L)))
       lapply(seq_len(lag_max + 1L), function(l) {
         if (!any(gd == l - 1L)) return(c(NaN, NaN))
         tails(draws[l, ], observed[l])[1:2]

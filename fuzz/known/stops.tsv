@@ -101,7 +101,7 @@ trees_random_definition_oracle.py	LinAlgError: Singular matrix	zero_weights	0	an
 trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	an entry of the script divides by zero with weights of 0
 twomode_definition_oracle.py	LinAlgError: .*\-dimensional array given\. Array must be at least two\-dimensional	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 twomode_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	one_node	0	an entry of the script divides by zero on one node
-twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX's normalization of bipartite betweenness is 0 with one node on each side
+twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	twomode	0	NetworkX's normalization of bipartite betweenness is 0 where the other side has a single node
 twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	NetworkX divides by the size of a side, 0 without nodes
 walks_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 *	time limit		1000	the time limit of one graph or the budget of the script, on a graph of the large tier
@@ -379,3 +379,32 @@ traversal_b_definition_oracle.py	^declined: parallel edges: the basis is taken o
 trees_definition_oracle.py	^declined: a pair of nodes with several lowest common ancestors$		0	the definition leaves several answers, and the tools choose by their own order
 twomode_definition_oracle.py	^declined: a network of one node set$		0	the entry is of networks with two node sets, and most graphs of the lane have one
 twomode_definition_oracle.py	^declined: more than 600 nodes$		601	size limit of the script: a value for each pair of nodes, each a sum over all the others
+bipartite_nx_networkx_oracle.py	^refused: NetworkXError: Graph (is not bipartite|G is not connected|G does not contain a perfect matching)		0	NetworkX refuses a graph outside the measure's domain (two sides, a perfect matching)
+bipartite_nx_networkx_oracle.py	^refused: NetworkXError: The residual graph of G is not strongly connected$	undirected	0	NetworkX's maximal extendability is for graphs whose residual graph is strongly connected
+bipartite_nx_networkx_oracle.py	^refused: ValueError: cost matrix is infeasible$	disconnected	0	no matching covers the smaller side
+bipartite_nx_networkx_oracle.py	^refused: an edge joins two nodes of one side of the split: not a bipartition$		0	the graph is not bipartite by the entry's split of its nodes
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: Size of G must be positive$	edgeless	0	NetworkX divides by the total weight, 0 without ties
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXError: local_reaching_centrality of a single node with self-loop not well-defined$	one_node	0	NetworkX refuses a single node with a loop
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises NetworkXPointlessConcept: (Connectivity is undefined for the null graph\.|null graph has no centrality defined)$	null_graph	0	NetworkX refuses a graph without nodes
+centrality_extra_networkx_oracle.py	^refused: NetworkX raises ZeroDivisionError: graph with no edges has zero full energy$	weighted	0	NetworkX refuses a Laplacian energy of 0: no ties, or weights that sum to 0
+cut_measures_networkx_oracle.py	^refused: ZeroDivisionError: (float )?division by zero$		0	NetworkX divides by the size, volume or boundary of a side of the cut, which is 0
+flow_networkx_oracle.py	^refused: adjacent terminals: NetworkX answers the empty set, which is no cut$		0	no set of nodes parts two neighbours
+graph_theory_networkx_oracle.py	^refused: fewer than three nodes: a tour is a cycle	null_graph	0	the measure is of what the graph lacks
+graph_theory_powerlaw_oracle.py	^refused: (no cut-off with two distinct degrees in its tail|no degree above the cut-off: the likelihood has no maximum)$		0	too few distinct degrees for a power law: its likelihood has no maximum
+graph_theory_powerlaw_oracle.py	^refused: (powerlaw flags that no fit is in its range \(noise_flag\)|the package returns nan)$		0	the tool says itself that its fit failed
+nx_order_networkx_oracle.py	^refused: NetworkX raises (KeyError: \d+|IndexError: list index out of range|ZeroDivisionError: division by zero)$		0	nx.prominent_group fails on a pair out of reach (directed), on one node and where no pair is left outside the group
+planarity_networkx_oracle.py	^refused: the grid of the theorem exists from three nodes on$	null_graph	0	the measure is of what the graph lacks
+resilience_networkx_oracle.py	^refused: ZeroDivisionError: (float )?division by zero$	no_two_paths	0	NetworkX divides by the nodes, or the pairs of nodes, outside the group, of which there are none
+steiner_networkx_oracle.py	^refused: no node: no terminals to join$	null_graph	0	the measure is of what the graph lacks
+structure_nx_networkx_oracle.py	^refused: a limit of this script, not of NetworkX: not asked above 20 edges$		0	the polynomials take twice as long for each edge more
+approximation_networkx_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+bctpy_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+bctpy_oracle.py	^declined: no ties, or parallel ones, loops or a strength that is not positive$		0	the tool takes no such input
+construct_networkx_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+groups_networkx_oracle.py	^declined: no ties: no level of removals$		0	the measure is of what the graph lacks
+nx_order_networkx_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+r_positions.R	^declined: no nodes$		0	the measure is of what the graph lacks
+r_positions.R	^declined: a profile that does not vary: a correlation of 0 / 0$		0	a quotient 0 / 0
+sknetwork_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+sknetwork_oracle.py	^declined: fewer than three nodes$		0	the measure is of what the graph lacks
+sknetwork_oracle.py	^declined: fewer than three nodes, or one without ties$		0	the measure is of what the graph lacks
