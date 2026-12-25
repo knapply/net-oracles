@@ -160,6 +160,7 @@ gt_fas_eades_valid:
       call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), every loop and at most half of the other arcs, m - n + c when undirected; the arcs of one direction of the index order, which can meet that without a search, are valid only (runner/standing.py) unless there is no smaller set; the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
+      note: with self-loops igraph's set can hold more than half of the other arcs, which the method never takes (F350); on none of these networks
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}

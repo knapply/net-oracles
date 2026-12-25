@@ -3634,5 +3634,25 @@
    "version": "941462c7c42e",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F350",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "feedback_sets",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop",
+  "reproduction": "import igraph as ig\nfor loop in ([], [(1, 1)]):\n    g = ig.Graph(n=2, edges=[(1, 0)] * 4 + [(0, 1)] + loop, directed=True)\n    s = g.feedback_arc_set(method=\"eades\")\n    print(g.ecount(), \"edges, removed\", s)",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "5 edges, removed [4]\n6 edges, removed [0, 1, 2, 3, 5]",
+  "observed": "With four arcs from node 1 to node 0 and one back, it removes the one arc back. With a self-loop at node 1 added it removes the loop and the four arcs, 5 of 6 edges, and keeps the one. On random directed graphs of 2 to 5 nodes and up to 8 edges with a loop it removes more than half of the other arcs on 1139 of 19,063 with parallel arcs and 7 of 46,114 without; on 221,219 without a loop, never.",
+  "expected": "The loop and the one arc back. The documentation gives the method of Eades, Lin and Smyth (Information Processing Letters 47, 1993, 319-323) and guarantees fewer than |E|/2 - |V|/6 edges removed. The method takes the node whose outgoing arcs outnumber its incoming ones the most, node 1 here, with or without the loop, so it never removes more than half of the arcs that are no loops.",
+  "evidence": "igraph was run as a black box; the only change between the two calls is the loop, which no order of the nodes can keep and which must not move the choice between them. The set it returns does leave no cycle. No network of the corpus shows it: on multi_loops_dir, the directed one with loops, igraph's set is within half. The runner's check of the entry gt_fas_eades_valid (runner/objects.py feedback_arc_set) refuses the second answer.",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-25"
+  }
  }
 ]

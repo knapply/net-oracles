@@ -331,6 +331,7 @@ ergm_sim_mean,ergm,checked-agrees,45,0,0,0,0,0,0,0,0,0,0,29,0,0,0
 ergm_statistics,ergm,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 fast_greedy,igraph,checked-defect,14,0,0,14,0,0,0,0,0,0,0,14,0,0,0
 fast_greedy,networkx,checked-convention,55,2,0,15,0,0,0,0,0,0,0,13,0,0,0
+feedback_sets,pyigraph,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 find_cycle,networkx,checked-agrees,55,0,0,0,0,0,0,0,14,0,0,0,0,0,0
 flow_betweenness,pyigraph,checked-agrees,177,0,0,0,2,0,0,18,0,0,0,0,0,0,0
 flow_betweenness,sna,checked-convention,160,12,0,3,0,0,0,0,0,0,0,25,0,0,0

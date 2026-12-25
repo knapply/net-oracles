@@ -884,6 +884,9 @@ class HoldsWhatItSays(unittest.TestCase):
         heuristic = {"fn": "gt_fas_eades_valid"}
         self.assertEqual(flags("feedback_arc_set", ring, [2.0, 4.0], heuristic), [1.0])     # as a heuristic may
         self.assertEqual(flags("feedback_arc_set", ring, [0.0, 1.0, 3.0], heuristic), [0.0])    # above half the arcs
+        loop = objects.Graph(2, True, [(1, 0, 1)] * 4 + [(0, 1, 1), (1, 1, 1)])      # python-igraph's answer (F350)
+        self.assertEqual(flags("feedback_arc_set", loop, [0.0, 1.0, 2.0, 3.0, 5.0], heuristic), [0.0])
+        self.assertEqual(flags("feedback_arc_set", loop, [4.0, 5.0], heuristic), [1.0])
         two = objects.Graph(5, False, [(0, 1, 1), (1, 2, 1), (2, 0, 1), (2, 3, 1), (3, 4, 1), (4, 2, 1)])
         self.assertEqual(flags("feedback_vertex_set", two, [2.0]), [1.0])
         self.assertEqual(flags("feedback_vertex_set", two, [0.0, 3.0]), [0.0])
