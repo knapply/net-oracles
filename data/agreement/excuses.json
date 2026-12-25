@@ -25,11 +25,11 @@
    "value": 96473,
    "bound": 1050,
    "tested": 3732,
-   "untested": 765,
+   "untested": 763,
    "missing": 7861,
    "not_computed": 2560,
    "outside": 303,
-   "undefined": 7543,
+   "undefined": 7545,
    "elsewhere": 8184
   }
  },

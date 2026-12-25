@@ -278,7 +278,8 @@ SIZE_LIMIT = re.compile(r"^declined: more than (\d+) nodes$")
 REASON = re.compile(r"^\^?(declined|refused): ")       # a reason a script gives, not an error it ended in
 STOP_COLS = ("script", "output", "when", "min_n", "reason")
 SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
-TIME_LIMIT = "time limit"       # the `output` of a script that ran out of time
+TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
+OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -603,6 +604,7 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
     for s, rec in sorted(ran.items()):
         ends = [(e["graph"], e.get("entry", "-"), e["tail"]) for e in rec.get("errors", [])]
         ends += [(g, "-", TIME_LIMIT) for g in rec.get("timeouts", [])]
+        ends += [(g, "-", OVER_BUDGET) for g in rec.get("over_budget", [])]
         for g, entry, tail in ends:
             if g not in metas:
                 continue
@@ -616,7 +618,7 @@ def listed(stops: list[dict], script: str, tail: str, tags: set, n: int) -> bool
     """Whether a line of stops.tsv lists this output of the script on such a graph. A line speaks of a reason
     the script gave itself only where its pattern names one (REASON), so none lists it by accident."""
     return any(r["script"] in (script, ANY) and meets(r, tags, n) and r["output"].search(tail)
-               and (r["output"].pattern == TIME_LIMIT) == (tail == TIME_LIMIT)
+               and (r["output"].pattern == TIME_LIMIT) == (tail in (TIME_LIMIT, OVER_BUDGET))
                and bool(REASON.match(r["output"].pattern)) == bool(REASON.match(tail)) for r in stops)
 
 
@@ -683,6 +685,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     rows: list[dict] = []
     per_graph: dict[str, list[dict]] = defaultdict(list)
     states: dict[tuple[str, str], dict] = {}
+    asked = asked_of(graphs, manifest)      # every value of every case graph took over 5 GB (run 51696132126)
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
     quiet, wrote = [], set()
@@ -705,7 +708,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
             if spec.get("uniqueness"):
                 sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
             other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
-            if g.startswith("case-"):
+            if (g, entry) in asked:
                 states[(g, entry)] = dict(st)
             for o, s in st.items():
                 sides["values" if isinstance(s, list) else s] += 1
@@ -1154,6 +1157,20 @@ def witnesses(manifest: dict) -> dict[str, list[tuple[str, str]]]:
     return out
 
 
+def asked_of(graphs, manifest: dict) -> set[tuple[str, str]]:
+    """The (graph, entry) pairs whose values check_cases and check_witnesses read after the last graph."""
+    wit, out = witnesses(manifest), set()
+    for g in graphs:
+        if not g.startswith("case-"):
+            continue
+        out |= {(g, entry) for entry, _o in wit.get(g[len("case-"):], [])}
+        cpath = CASES / g[len("case-"):] / "case.json"
+        if cpath.exists():
+            case = load_case(cpath)
+            out |= {(g, entry) for entry in [case["entry"], *case.get("also", [])]}
+    return out
+
+
 def check_witnesses(graphs, per_graph, manifest: dict, states=None) -> list[dict]:
     """One case line per witness of the manifest whose graph is in the run: reproduced when the
     oracle differs there from another side, documented by its own block (and as its `expect`
@@ -1236,6 +1253,14 @@ def summary(res: dict) -> str:
     return "\n".join(lines)
 
 
+def failing(res: dict, on: set) -> bool:
+    """Whether the triage holds something of the kinds `on` (unknown, changed, cases)."""
+    return (("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
+            or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
+            or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
+            or ("cases" in on and not all(passed(c) for c in res["cases"])))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("dir")
@@ -1259,11 +1284,7 @@ def main(argv=None) -> int:
         with open(a.summary, "a") as f:
             f.write("```\n" + text + "\n```\n")
     fail = set(a.fail_on.split(",")) if a.fail_on else set()
-    bad = (("unknown" in fail and any(k["key_status"] == "unknown" for k in res["keys"]))
-           or ("changed" in fail and any(k["key_status"] == "changed" for k in res["keys"]))
-           or ("unknown" in fail and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
-           or ("cases" in fail and not all(passed(c) for c in res["cases"])))
-    return 1 if bad else 0
+    return 1 if failing(res, fail) else 0
 
 
 if __name__ == "__main__":

@@ -120,9 +120,9 @@ def numpy_projection(g, first, second, onto_second, weight, loops=False):
             norm = np.sqrt(a.sum(axis=1))
             m = shared / np.outer(norm, norm)
         elif weight == "covariance":
-            m = np.cov(a)
+            m = np.atleast_2d(np.cov(a))        # of one row numpy gives a number, not a matrix
         else:
-            m = np.corrcoef(a)
+            m = np.atleast_2d(np.corrcoef(a))
     out = []
     for i in range(len(rows)):
         for j in range(i if loops else i + 1, len(rows)):
@@ -184,7 +184,11 @@ def twomode_values(fx, types, e):
             g, first, normalized=e.get("unreachable") == "wasserman_faust")
     elif measure == "betweenness":
         if e.get("normalized", True):
-            d = bipartite.betweenness_centrality(g, first)
+            try:
+                d = bipartite.betweenness_centrality(g, first)
+            except ZeroDivisionError:
+                raise unit.Refused("the normalization divides by the largest betweenness a node of the mode "
+                                   "can have, which is 0 when the other mode has one node or none") from None
         else:
             d = nx.betweenness_centrality(g, normalized=False)
     else:

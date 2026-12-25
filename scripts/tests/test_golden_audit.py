@@ -68,6 +68,19 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    def test_an_update_run_is_audited_less_the_scripts_it_left_out(self):
+        """The plant: of two scripts one is unchanged and one ran and wrote nothing; only the
+        unchanged one's pairs are excused."""
+        import json
+        d = self.root / "artifacts" / "oracles-x"
+        d.mkdir(parents=True)
+        (d / "report-x.json").write_text(json.dumps({"results": [
+            {"script": "a.py", "status": "unchanged"}, {"script": "b.py", "status": "ran (1s)"},
+            {"script": "c.py", "status": "unchanged"}]}))
+        serves = {"a.py": (["networkx"], {"core"}), "b.py": (["igraph"], {"core"}), "c.py": (["rustworkx"], None)}
+        self.assertEqual(ga.unchanged_serves(d.parent, ["core", "paths"], serves.__getitem__),
+                         {("networkx", "core"), ("rustworkx", "core"), ("rustworkx", "paths")})
+
     METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
              "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
 
