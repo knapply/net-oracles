@@ -1577,5 +1577,16 @@ class HitsPair(unittest.TestCase):
                          {"differs": 1, "subspace": 1})
 
 
+class RangeOfAWeightedMean(unittest.TestCase):
+    """clustering_barrat is a mean of 0s and 1s by weight: within 0 and 1, unless a weight is negative (seed 20270103555:
+    1.25 and 1.5 in both sides). Then neither end holds, and with weights of 0 or more both do."""
+    def test_the_ends(self):
+        from runner import ranges
+        for m in ("clustering_barrat", "clustering_onnela", "average_clustering_onnela", "nxo_directed_clustering_weighted"):
+            rng = ranges.live()[m]
+            self.assertEqual(ranges.outside(rng, [1.5, -0.5, 1.0], ranges.size_of(4, [1.0, 0.0, 3.0])), [1.5, -0.5], m)
+            self.assertEqual(ranges.outside(rng, [1.5, -0.5], ranges.size_of(4, [1.0, -0.25, 3.0])), [], m)
+
+
 if __name__ == "__main__":
     unittest.main()

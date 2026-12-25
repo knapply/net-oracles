@@ -1636,13 +1636,9 @@ def _two_matchings(g, params, lines):
     return [b(greedy is not None), b(led), b(half)]
 
 
-def _first_of_pairs(g):
-    """{(a, c): the weight of the first edge between a and c}, a < c, loops dropped."""
-    out = {}
-    for a, c, w in g.edges:
-        if a != c:
-            out.setdefault((min(a, c), max(a, c)), w)
-    return out
+def _heaviest_of_pairs(g):
+    """{(a, c): the weight of the heaviest edge between a and c}, a < c, loops dropped."""
+    return {(a, c): w for a, c, w in _simple_weights(g)}
 
 
 def _pairs_of(g, values):
@@ -1652,7 +1648,7 @@ def _pairs_of(g, values):
     if None in ends or len(ends) % 2:
         return None
     pairs = [(min(e), max(e)) for e in zip(ends[::2], ends[1::2])]
-    return pairs if len(set(pairs)) == len(pairs) and set(pairs) <= set(_first_of_pairs(g)) else None
+    return pairs if len(set(pairs)) == len(pairs) and set(pairs) <= set(_heaviest_of_pairs(g)) else None
 
 
 @check("three_matchings_valid")
@@ -1674,7 +1670,7 @@ def _three_matchings(g, params, lines):
     used = [None if x is None else {v for e in x for v in e} for x in out]
     good = all(u is not None and len(u) == 2 * len(x) for u, x in zip(used, out))
     full = good and all(a in u or c in u for k, u in enumerate(used)
-                        for (a, c), w in _first_of_pairs(g).items() if k or w > 0)
+                        for (a, c), w in _heaviest_of_pairs(g).items() if k or w > 0)
     return [b(good), b(full), b(good and len(out[0]) <= len(out[1]) == len(out[2]))]
 
 
@@ -2795,13 +2791,14 @@ def _three_bmatchings(g, params, lines):
     return out
 
 
-def _simple_weights(g):
-    """[(ends, weight)] of the simple graph, each pair with the weight of its first edge in the input."""
-    first = {}
+def _simple_weights(g, keep=max):
+    """[(ends, weight)] of the simple graph, each pair with the weight of its heaviest edge, or of the one `keep` says."""
+    kept = {}
     for a, c, w in g.edges:
         if a != c:
-            first.setdefault((min(a, c), max(a, c)), w)
-    return [(*e, w) for e, w in first.items()]
+            e = (min(a, c), max(a, c))
+            kept[e] = keep(kept.get(e, w), w)
+    return [(*e, w) for e, w in kept.items()]
 
 
 def _counted_pairs(g, flat, at):
@@ -2820,14 +2817,16 @@ def _count_of(flat, at):
 
 @check("three_best_matchings")
 def _three_best_matchings(g, params, lines):
-    """For each of three matchings of the simple graph (a pair weighs what its first edge does), 1 when its pairs are
+    """For each of three matchings of the simple graph (a pair weighs what its heaviest edge does, for the third its
+    lightest), 1 when its pairs are
     ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
     any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
     pairs, then the two nodes of each."""
-    flat, at, edges = [one(x) for x in lines], 0, _simple_weights(g)
-    weight, free, once = {(a, c): w for a, c, w in edges}, [0] * g.n, [1] * g.n
+    flat, at, free, once = [one(x) for x in lines], 0, [0] * g.n, [1] * g.n
     out = []
     for k in range(3):
+        edges = _simple_weights(g, min if k == 2 else max)
+        weight = {(a, c): w for a, c, w in edges}
         pairs, at = _counted_pairs(g, flat, at)
         met = [v for e in pairs for v in e]
         good = all(e in weight for e in pairs) and len(set(met)) == len(met)

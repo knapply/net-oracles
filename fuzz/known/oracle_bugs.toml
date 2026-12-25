@@ -129,6 +129,17 @@ cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
 
 [[key]]
+entry = "eig_adjacency_largest"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["loops"]
+# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
+
+[[key]]
 entry = "assort_degree_subset"
 tool = "networkx"
 class = "oracle_bug"
@@ -239,6 +250,17 @@ when = ["symmetric_nodes"]
 within = {abs = 0.23}
 cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place (a 60-node cycle: 2, 1.989, 1.989 in 38 of 40 calls, 2, 1.989, 1.956 in 2)"
+
+[[key]]
+entry = "eig_adjacency_largest_lanczos"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["loops"]
+# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
 
 # Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
 # Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
@@ -649,9 +671,10 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O40"
 against = ["definition"]
-# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month)
+# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month, 2 for 16
+# on 27 nodes)
 same_as = "definition/gt_plfit_xmin_as_igraph"
-within = {rel = 0.75}
+within = {derived = "degree_span"}
 cause = "other_is_best_cutoff"
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
@@ -869,6 +892,17 @@ against = ["definition", "pyigraph"]
 within = {abs = 0.5}
 cause = "gap_below_the_degrees"
 what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"
+
+[[key]]
+entry = "gt_plfit_xmin_bounded"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O44"
+against = ["definition"]
+# both cut-offs are computed; each is one of the degrees
+within = {derived = "degree_span"}
+cause = "cutoff_by_gap_below"
+what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point (F371), so its search can take another cut-off: 4 (its D 0.1405, the distance 0.1659) for 3 (0.1406) on 49 degrees of which 41 are 1 to 6 and eight 18 to 27"
 
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, O45.
 [[key]]

@@ -1,0 +1,14 @@
+{
+  "n": 180,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "complete",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "the complete graph with a few doubled edges and loops, after seed 20270103555, m004_clique"
+}

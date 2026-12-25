@@ -25,4 +25,4 @@ toothless_keys = 3
 # (O9 for both tools, O47, O50, C53)
 # 24 to 23 (fuzz-last6): sna's loads are worked out (O12)
 # 23 to 23 (gt-46): one went with its key (O50: repaired in graph-tool 4.6), eigenvector's key of C53 came
-loose_keys = 23
+loose_keys = 22

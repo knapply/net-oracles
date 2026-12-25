@@ -405,7 +405,7 @@ st_mwm_pairs_valid:
     lines: "for the matching of most weight, then of most weight among those with the most pairs, then of least weight among those: its number of pairs, then the two nodes of each, one number per line"
   oracles:
     definition:
-      call: "[1, 1, 1]: each a matching of the simple graph (a pair weighs what its first edge does), and none is better by an integer program (runner/objects.py three_best_matchings)"
+      call: "[1, 1, 1]: each a matching of the simple graph (a pair weighs what its heaviest edge does, for the third its lightest), and none is better by an integer program (runner/objects.py three_best_matchings)"
     networkx:
       call: "the same check of max_weight_matching(G), max_weight_matching(G, True) and min_weight_matching(G)"
 

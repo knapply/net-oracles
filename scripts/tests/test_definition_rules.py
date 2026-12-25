@@ -249,6 +249,9 @@ class NothingToDivide(Base):
         path = net([(0, 1, 1), (1, 2, 1)], 3)
         self.same(value("matching", "square_clustering", path), [NAN] * 3)
         self.same(reading("square_clustering_as_networkx", path), [0] * 3)
+        # loops at both ends of a tie: graphblas-algorithms counts a square at each, and node 1 has 1 of 0
+        loops = net([(0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 1, 1)], 3)
+        self.same(reading("square_clustering_as_graphblas", loops), [1 / 2, math.inf, 0])
 
     def test_normalized_centralities_below_three_nodes(self):
         """On a path of 3 the middle lies between the one pair of others: 1. Two nodes have no such pair: 0/0."""

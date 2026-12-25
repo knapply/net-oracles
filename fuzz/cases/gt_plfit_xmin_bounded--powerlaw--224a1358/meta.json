@@ -1,0 +1,10 @@
+{
+  "n": 25,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "a preferential attachment graph"
+}

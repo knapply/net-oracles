@@ -2249,3 +2249,30 @@ items = [
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
   "worlds_closeness/networkx: differs_when: + directed, undirected",
 ]
+
+[[loosened]]
+from = "item"
+why = "Each key computes the tool's own number, or the three eigenvalues it returned and their vectors, from the graph, and fails on another (fuzz/tests/test_computed_causes.py): the rounding of NetworkX's degree sums on a nearly regular network, one eigendecomposition for parts of very different size, an eigenvalue 0 left out by eigsh, and a cut-off chosen by the gap just below the degrees."
+items = [
+  "known key assort_degree_subset/networkx/H1: + known",
+  "known key assort_degree_subset_both_ends/networkx/H1: + known",
+  "known key cx_communicability/netrankr/H21: + known",
+  "known key cx_communicability/networkx/H21: + known",
+  "known key eig_adjacency_largest/networkit/O10 (2): + known",
+  "known key eig_adjacency_largest_lanczos/networkit/O10 (2): + known",
+  "known key gt_plfit_xmin_bounded/powerlaw/O44: + known",
+]
+
+[[loosened]]
+from = "item"
+why = "The stress of a path is 0, and the tolerance asked for 1e-14 of it whatever the size of the network; the bound is derived from the graph (Weyl, Davis and Kahan) and is 5.2e-10 on a path of 169 nodes, where the axes themselves are held to the same bound of their eigenvalues."
+items = [
+  "classical_mds_stress: conditioned: none -> classical_scaling",
+]
+
+[[loosened]]
+from = "item"
+why = "A convention key for NetworkX's Leiden sample where its one iteration, computed seed by seed, ends in stable divisions only; one seed off, or another sample of the same divisions, stays unknown (fuzz/tests/test_triage.py, test_computed_causes.py)."
+items = [
+  "known key leiden_seeds_cpm/*/C34 (4): + known",
+]

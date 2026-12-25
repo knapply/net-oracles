@@ -62,6 +62,28 @@ cause = "igraph_cancellation_both_ends"
 what = "igraph sums in floating point: on a coefficient near 0 over many arcs the cancellation shows (127 nodes, 16,004 arcs: -0.00049603177284 for -0.00049603174603)"
 
 [[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives NetworkX's value to a hundredth of the difference
+within = {abs = 1.0e-9}
+cause = "degree_cancellation_both_ends"
+what = "NetworkX sums in floating point: on the degrees of a nearly regular network (180 nodes, 16,115 edges, degrees of 179 to 181) the cancellation leaves -0.00179371128398 for -0.00179371121988, 3.6e-8 of the value, over its tolerance of 1e-8"
+
+[[key]]
+entry = "assort_degree_subset"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "harness"
+group = "H1"
+# another set of arcs (F133), so another coefficient: the two are at most 2 apart, and the cause computes both
+within = {abs = 2.0}
+cause = "degree_cancellation_even"
+what = "As assort_degree_subset_both_ends, the declared value of NetworkX here (F133): the same cancellation leaves it 3.6e-8 of the value from that, over the tolerance of 1e-8"
+
+[[key]]
 entry = "average_clustering_zero"
 tool = "pyigraph"
 class = "harness"
@@ -306,3 +328,31 @@ group = "H20"
 against = ["definition", "pyigraph"]
 within = {derived = "smallest_tie_digits"}
 what = "keyplayer gives 1 - w x, w the smallest length of the network (F012), and the script takes x from it: with w = 4.6e-6 the spacing of the doubles below 1, divided by w, is 2.4e-11"
+
+[[key]]
+entry = "cx_communicability"
+tool = "networkx"
+class = "harness"
+group = "H21"
+against = ["definition", "netrankr"]
+when = ["disconnected"]
+# the tolerance of the entry in the largest part; in the others no more than the 1 an isolated node has, and the cause holds
+# each to what a symmetric eigensolver leaves there, from the graph
+within = {rel = 1.0e-9, abs = 1.0}
+cause = "communicability_leaks"
+# the products of the parts, exactly 0, come out below 0 too, each judged against its own bound
+outside = true
+what = "One eigendecomposition of the whole network: rounding gives an eigenvector of the largest part a length of about 1e-15 on the others, and its e^67 = 1.4e27 makes 1.0063 of the 1 that an isolated node has with itself (182 nodes); the definition's exponential keeps the parts apart"
+
+[[key]]
+entry = "cx_communicability"
+tool = "netrankr"
+class = "harness"
+group = "H21"
+against = ["definition", "networkx"]
+when = ["disconnected"]
+# as for NetworkX
+within = {rel = 1.0e-9, abs = 1.0}
+cause = "communicability_leaks"
+outside = true
+what = "As NetworkX: netrankr's walks_exp of the whole network gives an isolated node 1.0000005972797 for 1 beside a dense part of 59 nodes and 1,638 edges"

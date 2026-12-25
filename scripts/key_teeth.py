@@ -224,10 +224,16 @@ class Graph:
         return ranges.of(entry, self.meta["n"], [w for *_e, w in self.edges()[0]])
 
 
+def between_of(spec, g: Graph):
+    """The components and the bound for the elements between them, where the entry has one."""
+    if not spec.get("between_components"):
+        return None
+    return triage.between_of(spec, g.meta["n"], [e[:2] for e in g.edges()[0]], g.meta["directed"])
+
+
 def outcome(spec, g: Graph, sides: dict, a: str, b: str) -> tuple:
     """The triage's outcome of the pair a, b (in name order)."""
-    n, directed = g.meta["n"], g.meta["directed"]
-    between = triage.between_of(spec, n, [e[:2] for e in g.edges()[0]], directed) if spec.get("between_components") else None
+    between = between_of(spec, g)
     return triage.pair_outcome(
         spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, sides[a], sides[b], g.name, g.tags, a, b, between,
         triage.cond_of(g.path, g.meta, spec, g.cache), lambda name: sides.get(name, g.named.get(name)),
@@ -249,7 +255,7 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
     def fits(p, q):
         op, oq = spec["oracles"][p] or {}, spec["oracles"][q] or {}
         return triage.within_fn((p, q), sides[p], sides[q], spec.get("compare", "values"), bool(op.get("partial")),
-                                bool(oq.get("partial")), None, triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
+                                bool(oq.get("partial")), between_of(spec, g), triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
                                 g.edges, triage.pair_tolerance(spec, op, oq), triage.equals_fn(g.named.get, spec))
     return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
 

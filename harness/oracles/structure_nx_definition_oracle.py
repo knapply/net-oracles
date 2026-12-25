@@ -872,10 +872,11 @@ def _factor_forced(fx, e):
 
 @measure("st_mwm_pairs")
 def _matchings_forced(fx, e):
-    pairs, weights = simple_weighted(fx)
-    w = dict(zip(pairs, forced.whole(weights)))
     out = []
-    for key in (lambda x: (x,), lambda x: (1, x), lambda x: (1, -x)):   # of most weight; of most pairs, then either way
+    # of most weight; of most pairs, then either way: of parallel edges the heaviest counts, and for the least weight the lightest
+    for key, keep in ((lambda x: (x,), max), (lambda x: (1, x), max), (lambda x: (1, -x), min)):
+        pairs, weights = simple_weighted(fx, keep)
+        w = dict(zip(pairs, forced.whole(weights)))
         m = forced.only_best_matching(neighbours(fx), w, key)
         out += [len(m)] + [x for p in m for x in p]
     return out

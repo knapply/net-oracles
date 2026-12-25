@@ -448,7 +448,7 @@ def paths_counted_again(c) -> bool:
 
 
 @lru_cache(maxsize=64)
-def _paths_listed(n, directed, edges, steps=200_000):
+def _paths_listed(n, directed, edges, steps=2_000_000):
     """For every node, (its shortest paths from node 0, the entries of the list of NetworkX's all_shortest_paths).
     That list is built from the node back along predecessors not on the path so far; at node 0 the path is given,
     and given again each time the search comes back from a predecessor of node 0. None past `steps`, or where a
@@ -1098,27 +1098,33 @@ def _residue_over_nothing(c, arcs, values) -> bool:
     return got == want if math.isinf(want) else math.isfinite(want) and math.isfinite(got)
 
 
-def _cancellation(c, arcs, values) -> bool:
-    """The other side is the coefficient from integer sums (_correlation), the tool's what NetworkX's sums of shares in
-    double precision leave of it: that formula reproduces the difference to a hundredth."""
+def _cancellation(c, arcs, values, counted=None) -> bool:
+    """The other side is the coefficient from integer sums (_correlation) or igraph's (_igraph_sums), the tool's what
+    NetworkX's sums of shares in double precision leave of it: that formula reproduces the difference to a hundredth.
+    `counted`: the arcs of the other side, where they are not the tool's."""
     if len(c.t) != 1 or len(c.o) != 1 or not arcs:
         return False
-    t, o, right = c.t[0][0], c.o[0][0], _correlation(arcs)
-    return math.isfinite(right) and abs(o - right) <= 1e-14 and abs(t - _networkx_mixing(arcs, values)) <= 0.01 * abs(t - o)
+    t, o, right, other = c.t[0][0], c.o[0][0], _correlation(arcs), counted or arcs
+    return math.isfinite(right) and (abs(o - _correlation(other)) <= 1e-14 or abs(o - _igraph_sums(other)) <= 1e-15) \
+        and abs(t - _networkx_mixing(arcs, values)) <= 0.01 * abs(t - right)
+
+
+def _igraph_sums(arcs) -> float:
+    """igraph's quotient of five running sums over the arcs in double precision (finding F361: its output, to the last bit)."""
+    xy, x, y, xx, yy = (sum(float(p) for p in s) for s in zip(*((a * b, a, b, a * a, b * b) for a, b in arcs)))
+    m = len(arcs)
+    vx, vy = xx - x * x / m, yy - y * y / m
+    return (xy - x * y / m) / (math.sqrt(vx) * math.sqrt(vy)) if vx > 0 and vy > 0 else math.nan
 
 
 def _igraph_cancellation(c, arcs) -> bool:
-    """The tool's value is igraph's quotient of five running sums over the arcs in double precision (finding F361: its output,
-    to the last bit), the other side's the coefficient from integer sums, or NetworkX's within its tolerance."""
+    """The tool's value is igraph's quotient (_igraph_sums), the other side's the coefficient from integer sums, or NetworkX's
+    within its tolerance."""
     if len(c.t) != 1 or len(c.o) != 1 or not arcs:
         return False
-    xy, x, y, xx, yy = (sum(float(p) for p in s) for s in zip(*((a * b, a, b, a * a, b * b) for a, b in arcs)))
-    m, right = len(arcs), _correlation(arcs)
-    vx, vy = xx - x * x / m, yy - y * y / m
-    if not (math.isfinite(right) and vx > 0 and vy > 0):
-        return False
-    return abs(c.o[0][0] - right) <= 2e-8 * abs(right) + 2e-12 \
-        and abs(c.t[0][0] - (xy - x * y / m) / (math.sqrt(vx) * math.sqrt(vy))) <= 1e-15
+    right = _correlation(arcs)
+    return math.isfinite(right) and abs(c.o[0][0] - right) <= 2e-8 * abs(right) + 2e-12 \
+        and abs(c.t[0][0] - _igraph_sums(arcs)) <= 1e-15
 
 
 @cause
@@ -1167,6 +1173,18 @@ def degree_cancellation_in_in(c) -> bool:
 def degree_cancellation_out_out(c) -> bool:
     """As degree_cancellation, out-degree against out-degree."""
     return _cancellation(c, *_degree_arcs(c, "out", "out"))
+
+
+@cause
+def degree_cancellation_both_ends(c) -> bool:
+    """As degree_cancellation, for the arcs between even nodes."""
+    return _cancellation(c, *_degree_arcs(c, step=2))
+
+
+@cause
+def degree_cancellation_even(c) -> bool:
+    """As degree_cancellation_both_ends, where the other side counts every arc that leaves an even node (F133)."""
+    return _cancellation(c, *_degree_arcs(c, step=2), _even_pairs(c))
 
 
 @cause
@@ -1415,6 +1433,25 @@ def adjacency_eigenvalue_repeated(c) -> bool:
     matrix (it returned the next one in place of a copy)."""
     a = _matrix(c, False)
     return _eigenvalue_skipped(c, a, min(3, c.n), True)
+
+
+@cause
+def adjacency_eigenvalue_zero_missed(c) -> bool:
+    """0 is one of the three largest eigenvalues of the network without its parallel edges, once, and the tool gives the
+    three that follow with 0 left out, each with its eigenvector; the other side gives the three largest of the network with them
+    or without."""
+    import numpy as np
+    many, one = _matrix(c, False), np.minimum(_matrix(c, False), 1.0)
+    t, o = c.flat(c.t), c.flat(c.o)
+    v = np.linalg.eigvalsh(one)[::-1]
+    zero = [i for i, x in enumerate(v) if abs(x) <= 1e-9 * max(1.0, v[0])]
+    if c.n < 5 or len(zero) != 1 or zero[0] > 2 or len(t) != 6 + 3 * c.n or len(o) != len(t):
+        return False
+    near = lambda x, y: all(abs(p - q) <= 1e-6 * max(1.0, abs(q)) for p, q in zip(x, y))    # noqa: E731
+    rows = [np.array(t[6 + i * c.n:6 + (i + 1) * c.n]) for i in range(3)]
+    return near(t[:3], np.delete(v, zero[0])[:3]) \
+        and all(np.isnan(x).all() or _eigen_equation(one, x, y) for x, y in zip(rows, t)) \
+        and any(near(o[:3], np.linalg.eigvalsh(a)[::-1][:3]) for a in (many, one))
 
 
 @cause
@@ -2402,24 +2439,21 @@ def _on_simple_paths(c, budget=2_000_000):
             adj[v][u] = w
     d = _shortest(Case(c.n, [(u, v, w) for u in range(c.n) for v, w in adj[u].items()], True, [], []))
     on, steps = defaultdict(float), 0
-    for s in range(c.n):
-        for t in range(c.n):
-            if s == t or d[s][t] == math.inf:
-                continue
-            count, total, stack = Counter(), 0, [(s, (s,))]
-            while stack:
-                v, path = stack.pop()
-                steps += 1
-                if steps > budget:
-                    return None
-                if v == t:
-                    total += 1
-                    count.update(zip(path, path[1:]))
-                    continue
-                stack += [(x, (*path, x)) for x, w in adj[v].items()
-                          if x not in path and abs(w + d[x][t] - d[v][t]) <= 1e-9 * max(1.0, d[v][t])]
-            for (u, v), k in count.items():
-                on[(u, v) if c.directed else (min(u, v), max(u, v))] += k / total
+    for s in range(c.n):          # every start of a shortest path is one itself: all targets in one listing
+        total, count, stack = Counter(), defaultdict(Counter), [(s, (s,))]
+        while stack:
+            v, path = stack.pop()
+            steps += 1
+            if steps > budget:
+                return None
+            if v != s:
+                total[v] += 1
+                count[v].update(zip(path, path[1:]))
+            stack += [(x, (*path, x)) for x, w in adj[v].items()
+                      if x not in path and abs(d[s][v] + w - d[s][x]) <= 1e-9 * max(1.0, d[s][x])]
+        for t, arcs in count.items():
+            for (u, v), k in arcs.items():
+                on[(u, v) if c.directed else (min(u, v), max(u, v))] += k / total[t]
     return [on[(u, v) if c.directed else (min(u, v), max(u, v))] / (1 if c.directed else 2) for u, v, _w in c.edges]
 
 
@@ -3387,6 +3421,15 @@ def stable_divisions_cpm(c) -> bool:
 
 
 @cause
+def one_iteration_among_stable(c) -> bool:
+    """As one_iteration_of_leiden with NetworkX on either side, where that iteration ends in stable divisions only: every
+    row of both samples is that of a division with each guarantee (_stable_rows). The two sides differ in no more than how
+    often each stops at which, so no third sample can say which of them is wrong."""
+    return any(one_iteration_of_leiden(Case(c.n, c.edges, c.directed, t, o, c.rel, c.abs)) for t, o in ((c.t, c.o), (c.o, c.t))) \
+        and _stable_rows(c, ("cpm", 0.1))
+
+
+@cause
 def one_best_quality(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups) of two libraries in which every row of both has one and the
     same quality, but not one and the same number of groups: joining two of the groups gains nothing, so the divisions tie
@@ -3931,8 +3974,8 @@ def blocks_not_maximal(c) -> bool:
         any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
-def _power_law_distances(values, low) -> tuple[float, float]:
-    """The largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
+def _power_law_fit(values, low) -> tuple[float, float, float]:
+    """The exponent, and the largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
     them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
     import numpy as np
     steps = np.arange(4000.0)
@@ -3969,7 +4012,11 @@ def _power_law_distances(values, low) -> tuple[float, float]:
         below = max(below, abs(seen / n - 1 + share(x)))
         seen += k
         at = max(at, abs(seen / n - 1 + share(x + 1)))
-    return below, max(below, at)
+    return a, below, max(below, at)
+
+
+def _power_law_distances(values, low) -> tuple[float, float]:
+    return _power_law_fit(values, low)[1:]
 
 
 def _degrees(c) -> list[int]:
@@ -3987,6 +4034,19 @@ def other_is_best_cutoff(c) -> bool:
 
 
 @cause
+def cutoff_by_gap_below(c) -> bool:
+    """Among the cut-offs whose fitted exponent is at most 3, the tool's has the smallest gap just below the degrees and the
+    other side's the smallest gap below or at them (F371). The tool stops its fit 1e-5 from the best exponent."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    fits = {float(low): _power_law_fit(values, low) for low in sorted(set(values))[:-1]}
+    if len(t) != 1 or len(o) != 1 or t[0] not in fits or o[0] not in fits:
+        return False
+    sure = [f for f in fits.values() if f[0] <= 3 - 1e-4]
+    return all(fits[x][0] <= 3 + 1e-4 and fits[x][k] <= min((f[k] for f in sure), default=1.0) + slack
+               for x, k, slack in ((t[0], 1, 1e-5), (o[0], 2, 1e-7)))
+
+
+@cause
 def gap_below_the_degrees(c) -> bool:
     """The tool's distance of the power law fitted to the degrees from 2 on is the largest gap just below an observed
     degree, and the other side's the largest one below or at them (F108), each to 1e-5."""
@@ -3998,6 +4058,66 @@ def gap_below_the_degrees(c) -> bool:
 
 
 # ------------------------------------------------------------ bounds computed from the graph
+
+def _leak_bounds(n, edges):
+    """(labels of the components, [the bound for a node of each], the component of the largest eigenvalue) of communicability from one eigendecomposition of the
+    whole matrix in double precision. The symmetric eigensolver is exact for A + E, ||E||_2 <= n u ||A||_2, so a unit
+    eigenvector of eigenvalue w of one component has at most sin(t) <= min(1, 2 n u ||A||_2 / |w - m|) of its length on a
+    component whose nearest eigenvalue is m (Davis and Kahan 1970), and an element of e^A between two nodes of that
+    component gains at most |e^w - e^m| sin(t)^2 from it, besides what rounding leaves of its own part."""
+    import numpy as np
+    a = np.zeros((n, n))
+    for u, v, _w in edges:
+        if u != v:
+            a[u, v] = a[v, u] = 1.0
+    lab, spectra = [-1] * n, []
+    for s in range(n):
+        if lab[s] < 0:
+            lab[s], todo, part = len(spectra), [s], [s]
+            while todo:
+                for x in np.nonzero(a[todo.pop()])[0]:
+                    if lab[x] < 0:
+                        lab[x] = lab[s]
+                        todo.append(x)
+                        part.append(x)
+            spectra.append(np.linalg.eigvalsh(a[np.ix_(part, part)]))
+    e = 2 * n * 2.0 ** -53 * max(1.0, max((abs(x).max() for x in spectra), default=0.0))
+    out = []
+    for i, own in enumerate(spectra):
+        far = 0.0
+        for j, w in enumerate(spectra):
+            if j != i:
+                gap = np.abs(w[:, None] - own[None, :])
+                near = own[gap.argmin(axis=1)]
+                gap = gap.min(axis=1)
+                sin = np.where(gap > e, e / np.maximum(gap, e), 1.0)
+                far += float((np.abs(np.exp(w) - np.exp(near)) * sin ** 2).sum())
+        out.append(far + e * math.exp(min(700.0, own.max())))
+    return lab, out, max(range(len(spectra)), key=lambda i: spectra[i].max(), default=0)
+
+
+@cause
+def communicability_leaks(c) -> bool:
+    """The other side is e^A, and the tool differs from it only between two nodes of one component that is not the one with
+    the largest eigenvalue, by no more than an eigendecomposition of the whole matrix leaves there (_leak_bounds)."""
+    import numpy as np
+    if len(c.t) != c.n or len(c.o) != c.n or any(len(r) != c.n for r in c.t + c.o):
+        return False
+    a = np.minimum(_matrix(c, False, False), 1.0)
+    lab, most, lead = _leak_bounds(c.n, c.edges)
+    t, o = np.array(c.t), np.array(c.o)
+    if not (np.isfinite(t).all() and np.isfinite(o).all()):
+        return False
+    for i in range(max(lab) + 1):
+        at = np.ix_(*[[x for x in range(c.n) if lab[x] == i]] * 2)
+        far = np.abs(t[at] - o[at]) > c.abs + c.rel * np.maximum(np.abs(t[at]), np.abs(o[at]))
+        if far.any():
+            w, v = np.linalg.eigh(a[at])
+            right = (v * np.exp(w)) @ v.T
+            if i == lead or (np.abs(t[at] - right) > most[i]).any() or (np.abs(o[at] - right) > 1e-9 * right.max()).any():
+                return False
+    return True
+
 
 def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> float:
     """How far communicability betweenness computed from two matrix exponentials in double precision may lie
@@ -4311,7 +4431,13 @@ def leading_parts_spread(n: int, directed: bool, edges) -> float:
 
 
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
-DERIVED = {"paths_listed_again": paths_listed_again,
+def degree_span(n: int, directed: bool, edges) -> float:
+    """Half the span of the degrees, one of which every cut-off is (`within` allows twice the bound)."""
+    values = _degrees(Case(n, edges, directed, [], []))
+    return (values[-1] - values[0]) / 2 if values else 0.0
+
+
+DERIVED = {"degree_span": degree_span, "paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
            "chained_root": chained_root, "leading_parts_spread": leading_parts_spread, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,

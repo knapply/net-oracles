@@ -23,7 +23,7 @@ assortativity_values	-1	1	a correlation coefficient
 assortativity_values_in	-1	1	a correlation coefficient
 assortativity_values_networkx	-1	1	a correlation coefficient
 average_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-average_clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+average_clustering_onnela	0/0**neg	1/0**neg	triangles over the possible ones, or their mean, with weights scaled to at most 1; a negative weight leaves no end (0**neg is then 0)
 average_clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
 avg_deg_conn_in_in	0	2*m	a mean of degrees
 avg_deg_conn_out_out	0	2*m	a mean of degrees
@@ -54,8 +54,8 @@ clique_number	0	n	nodes of a clique
 closeness_normalized	0	1	normalized by its largest possible value
 closeness_weighted_strength	0	inf	a sum of lengths or its reciprocal
 clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-clustering_barrat	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_barrat	0/0**neg	1/0**neg	triangles over the possible ones, or their mean, with weights scaled to at most 1; a negative weight leaves no end (0**neg is then 0)
+clustering_onnela	0/0**neg	1/0**neg	triangles over the possible ones, or their mean, with weights scaled to at most 1; a negative weight leaves no end (0**neg is then 0)
 clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
 compactness	0	1	a share of the node pairs, or their mean reciprocal hop distance
 compare_adjusted_rand	-1	1	the Rand index less its expectation over the largest such difference
@@ -182,7 +182,7 @@ network_autocorrelation_moran_exact	0	1	p-values: shares of the relabelings
 nx_edge_betweenness_partition	-1	n	numbers of groups; -1 is written where the network has too few nodes
 nx_girvan_newman	0	n	numbers of groups
 nxo_directed_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
-nxo_directed_clustering_weighted	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+nxo_directed_clustering_weighted	0/0**neg	1/0**neg	triangles over the possible ones, or their mean, with weights scaled to at most 1; a negative weight leaves no end (0**neg is then 0)
 nxo_flow_hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
 nxo_flow_hierarchy_weighted	0	1	a share of the arcs (of their weight) or of the reachable pairs
 nxo_node_reciprocity	0	1	a share of the arcs or of the dyads

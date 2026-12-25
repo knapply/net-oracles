@@ -8,7 +8,7 @@ expression in the size of the graph the value is of:
     m     edges                     neg   the sum of the |weights| below 0
     net   |the sum of the weights|
 
-An end whose size is not at hand, or that divides by 0, is open. SLACK is the rounding allowed at the ends;
+An end whose size is not at hand, or that divides by 0, is open: 1/0**neg is 1 without a negative weight and open with one (0**0 is 1). SLACK is the rounding allowed at the ends;
 nothing a wrong domain gives is that close.
 """
 from __future__ import annotations
@@ -34,7 +34,10 @@ def _end(text: str):
         names = set(re.findall(r"[a-z]+", text))
         if not names or names - set(SYMBOLS) or not re.fullmatch(r"[a-z0-9.+\-*/() ]+", text):
             raise ValueError(f"an end is a number or an expression in {', '.join(SYMBOLS)}: {text!r}") from None
-        eval(text, {"__builtins__": {}}, dict.fromkeys(SYMBOLS, 2.0))   # parses
+        try:
+            eval(text, {"__builtins__": {}}, dict.fromkeys(SYMBOLS, 2.0))   # parses
+        except ZeroDivisionError:
+            pass
         return text
 
 

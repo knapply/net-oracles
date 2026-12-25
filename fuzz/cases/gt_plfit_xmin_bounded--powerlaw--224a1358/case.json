@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "gt_plfit_xmin_bounded",
+ "group": "O44",
+ "tool": "powerlaw"
+}
