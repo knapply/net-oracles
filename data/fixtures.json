@@ -28,6 +28,25 @@
   "references": []
  },
  {
+  "name": "cut_node_multi",
+  "tier": "small",
+  "nodes": 6,
+  "edges": 11,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "loops",
+   "multi_edges",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "A block of four nodes and a triangle that share node 0, which cuts the graph: a repeated edge, two loops at one node, whole-number weights; node connectivity 1, edge connectivity 2",
+  "references": []
+ },
+ {
   "name": "cycle7_dir",
   "tier": "small",
   "nodes": 7,
@@ -302,6 +321,25 @@
   "references": []
  },
  {
+  "name": "repeated_arc_dir",
+  "tier": "small",
+  "nodes": 5,
+  "edges": 8,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "multi_edges",
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "Five nodes whose only cycle joins two of them: a repeated arc with two weights, whole-number weights",
+  "references": []
+ },
+ {
   "name": "single_node",
   "tier": "small",
   "nodes": 1,
@@ -353,6 +391,21 @@
   "references": []
  },
  {
+  "name": "two_cliques",
+  "tier": "small",
+  "nodes": 8,
+  "edges": 16,
+  "directed": false,
+  "weights": "none",
+  "tags": [
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges"
+  ],
+  "description": "A clique of four nodes and a clique of five that share one node, which cuts the graph: node connectivity 1, edge connectivity 3",
+  "references": []
+ },
+ {
   "name": "two_triangles_isolate",
   "tier": "small",
   "nodes": 7,
@@ -384,6 +437,26 @@
    "unsorted_edges"
   ],
   "description": "random bipartite graph, 12 + 9 nodes, p=0.3, seed 32",
+  "references": []
+ },
+ {
+  "name": "twomode_split",
+  "tier": "small",
+  "nodes": 9,
+  "edges": 9,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "bipartite",
+   "disconnected",
+   "integer_weights",
+   "multi_edges",
+   "symmetric_nodes",
+   "twomode",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "Five and four nodes of two modes in two components, no node without an edge: a repeated edge, whole-number weights",
   "references": []
  },
  {

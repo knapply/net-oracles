@@ -194,7 +194,8 @@ class CutsAndPaths(unittest.TestCase):
         self.assertEqual(script.cell("conn_node_cut", MANIFEST["conn_node_cut"], bow), [1, 1])
 
     def test_node_and_edge_connectivity_part(self):
-        """Equal on every small network of the harness; 1 and 2 where two triangles share a node."""
+        """Equal on every small network of the harness but two_cliques and
+        cut_node_multi; 1 and 2 where two triangles share a node."""
         fx = graph(5, self.BOWTIE)
         for script in ("connectivity_definition_oracle", "connectivity_networkx_oracle"):
             self.assertEqual([cell(script, e, fx) for e in ("conn_node", "conn_edge")], [[1], [2]])

@@ -21,7 +21,9 @@ Families (undirected unless said, simple, unweighted, nodes 0..n-1):
   two_complete  K_n + K_n            nodes 0..n-1 and n..2n-1, no edge between
   windmill      k triangles         2k + 1 nodes: hub 0, triangles 0, 2i-1, 2i. One node cuts it, one edge
                                     does not: node connectivity 1, edge connectivity 2, the two equal in
-                                    every other family and on every small network of the harness
+                                    every other family; of the small networks of the harness
+                                    two_cliques (1 and 3) and cut_node_multi (1 and 2)
+                                    part them
   stale_link    directed             three directed k-cycles A, B, C with the arcs A -> B, A -> C, C -> B, once
                                     for each of the six orders in which A, B and C can be numbered: 18k
                                     nodes. No arc leads back, so every cycle is a strong component. For a

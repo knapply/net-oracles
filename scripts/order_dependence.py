@@ -63,10 +63,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
 import unit  # noqa: E402
+from runner import cells  # noqa: E402
 
 SEED = 20261220
 TRIES = 40
@@ -302,6 +304,14 @@ BY_CELL = set(CLASSES) | SLOW | {
     "pl_embedding", "pl_embedding_smallest", "ap_nx_random", "nx_cliques_order", "gt_tsp_christofides_tour"}
 
 
+def marked(out):
+    """The answer with the marker -1 where the oracle script writes NA (no such object), the form
+    the readers above take."""
+    if isinstance(out, (tuple, list)):
+        return [marked(x) for x in out]
+    return -1 if cells.is_na(out) else out
+
+
 def renamings(n, classes=None):
     rng = random.Random(SEED)
     for t in range(TRIES):
@@ -322,13 +332,6 @@ def renamings(n, classes=None):
         yield t, perm
 
 
-def plain(out):
-    """An answer with -1 where the script writes NA (no value): the forms above are written for it."""
-    if isinstance(out, (list, tuple)):
-        return type(out)(plain(x) for x in out)
-    return -1 if isinstance(out, float) and out != out else out
-
-
 def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
     """{fixture: index of the first renaming that changes the answer, or None}."""
     modname, canon = ENTRIES[entry]
@@ -345,12 +348,12 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
         if not common.applies(spec, fx) or name in no_value:
             continue
         try:
-            first = plain(f(fx, spec["params"]))
-        except unit.Refused:
+            first = f(fx, spec["params"])
+        except unit.Refused:                    # an input the procedure rejects has no answer
             continue
         if first is None:
             continue
-        base = canon(first, list(range(fx.n)))
+        base = canon(marked(first), list(range(fx.n)))
         out[name] = None
         classes = CLASSES[entry](fx) if entry in CLASSES else None
         for t, perm in renamings(fx.n, classes):
@@ -360,7 +363,7 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
             for i, p in enumerate(perm):
                 back[p] = i
             g = dataclasses.replace(fx, src=[perm[x] for x in fx.src], tgt=[perm[x] for x in fx.tgt])
-            if canon(plain(f(g, spec["params"])), back) != base:
+            if canon(marked(f(g, spec["params"])), back) != base:
                 out[name] = t
                 break
     return out

@@ -1,0 +1,23 @@
+# The networks of harness/fixtures that the pinned reference pack does not hold, so that no agreement
+# state says anything about them yet (scripts/pins.py). Cutting a pack and moving the pins
+# (packs/LOCK_PACK.md) empties the list; the lock refuses it while it has a line.
+
+[[fixture]]
+name = "two_cliques"
+why = "Tells apart measures that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-24"
+
+[[fixture]]
+name = "cut_node_multi"
+why = "Has a repeated edge, loops and weights together, and tells apart readings that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-25"
+
+[[fixture]]
+name = "repeated_arc_dir"
+why = "The one small directed network with a repeated arc and weights: tells apart readings that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-25"
+
+[[fixture]]
+name = "twomode_split"
+why = "The one two-mode network of more than one part, with a repeated edge: tells apart measures that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-25"

@@ -87,6 +87,7 @@ eig_laplacian_smallest_lanczos:
         definition's dense eigendecomposition finds every copy.
 
 eig_laplacian_weighted:
+  non_numbers: [NA]
   params: {fn: graph_eigenvectors, kind: laplacian, weighted: true, count: 3, end: smallest, method: dense}
   applies_to: undirected
   requires_weights: true

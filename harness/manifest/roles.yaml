@@ -453,6 +453,7 @@ information_centrality:
         connected graphs and raises an error otherwise.
 
 information_centrality_weighted:
+  non_numbers: [nan]
   params: {fn: information_centrality, weighted: true}
   applies_to: any
   requires_weights: true
@@ -676,14 +677,12 @@ automorphic_equivalence:
     definition:
       call: "orbits found by trying every permutation of the nodes (networks of at most 8 nodes)"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
-                     gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-                     multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, twomode_random, twomode_weighted, uniform_weights,
-                     weighted_dir, weighted_und]
+        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10,
+        twomode_split, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       undefined_reason: "Enumerating every permutation is feasible only for networks of at most 8 nodes; larger fixtures are covered by the property tests (orbits refine regular equivalence and are refined by structural equivalence)."
     nauty:
       call: 'pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group'
@@ -740,6 +739,7 @@ block_density_loops:
         is no pair.
 
 block_density_weighted:
+  non_numbers: [nan]
   params: {fn: block_density, partition: mod3, weighted: true, loops: false}
   applies_to: any
   requires_weights: true
@@ -813,10 +813,11 @@ classical_mds_points:
     pyigraph:
       call: "the same two checks of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
+        repeated_arc_dir, real_small_state_migration, star8]
       undefined_reason: >-
-        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
-        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two;
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
         the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
@@ -872,10 +873,13 @@ classical_mds_stress:
     definition:
       call: "Kruskal's stress-1 of the two-dimensional configuration against D"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_state_migration, star8]
       undefined_reason: &mds_cut >-
         The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (complete5_dir,
-        complete6 and empty 0.5 four times; star8 2 four times; state_migration 0.5 fifty-one
+        complete6 and empty 0.5 four times; star8 2 four times; two_cliques 5.6547 once, then 0.5
+        five times; cut_node_multi 7.0371 and repeated_arc_dir 3.5
+        once, then 0.5 twice; state_migration 0.5 fifty-one
         times), so which part of its space is kept, and with it the stress, is not unique
         (state_migration: 4.4488 and 4.3556 in two runs of R). cycle7_dir keeps the whole space
         of its first eigenvalue (8.3753137451 twice), where the stress is unique.
@@ -884,15 +888,17 @@ classical_mds_stress:
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_state_migration, star8]
       undefined_reason: *mds_cut
     pyigraph:
       call: "the same ratio for the points of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
+        repeated_arc_dir, real_small_state_migration, star8]
       undefined_reason: >-
-        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
-        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two;
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
         the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).

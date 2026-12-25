@@ -397,18 +397,19 @@ dichotomize_density:
     sna:
       call: "sna::event2dichot(W, method = 'quantile', thresh = 0.7, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
       expect: [{same_as: definition/dichotomize_density_as_sna}]
-      differs_on: [multi_loops_dir, multi_loops_und, pair, real_small_bea_use71, real_small_senate_month,
-                   real_small_state_migration]
+      differs_on: [multi_loops_dir, multi_loops_und, pair, cut_node_multi, repeated_arc_dir,
+        real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       reason: >-
         sna takes a quantile of all the cells of the matrix (the diagonal and the absent
         ties included) and keeps those strictly above it; the definition keeps whole weight
         levels from the largest down while the ties (loops excluded) stay within floor(0.3 x
         possible ties). The two give the same ties when the quantile falls on a weight level
         and no loop or tie of weight equal to the cut is in play; they differ on the loops
-        of multi_loops_dir and multi_loops_und and on the single tie of pair, and on the
-        three real networks listed, where re-running that reading (the 0.7 quantile of every
+        of multi_loops_dir and multi_loops_und and on the single tie of pair, and on
+        cut_node_multi, repeated_arc_dir and the three real networks listed, where re-running that reading (the 0.7 quantile of every
         cell of the summed weight matrix, numpy's linear interpolation, which is R's
-        default, cells strictly above it) gives sna's cells exactly: bea_use71 1512 cells
+        default, cells strictly above it) gives sna's cells exactly: cut_node_multi 6 ties, one of them a
+        loop (the quantile is 1.5), against 1 (the ties of the next weight would pass the cap of 4), repeated_arc_dir all 7 (the quantile is 0) against 5 (the cap is 6), bea_use71 1512 cells
         (50 on the diagonal) against the definition's cap of 1491 ties, senate_month 1885
         (the quantile is 0, so every positive tie) against 2515, state_migration 810 (52 on
         the diagonal) against 795.

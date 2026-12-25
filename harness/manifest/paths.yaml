@@ -226,6 +226,7 @@ paths_multi_source_unweighted:
         (graphtool_more_oracle.py)
 
 paths_multi_source_weighted:
+  non_numbers: [inf]
   params: {fn: paths_multi_source, lengths: weights}
   applies_to: any
   requires_weights: true

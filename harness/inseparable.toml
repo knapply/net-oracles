@@ -1,0 +1,691 @@
+# Pairs of entries whose references are the same on every network of harness/fixtures that both cover,
+# so that a tool returning one in place of the other would pass (scripts/separation.py, which reads
+# this file and refuses a pair that is not in it and a line that no longer holds).
+#
+# [[equal]]  the two are the same answer on every network they are both defined on: a theorem, or one
+#            quantity under two names. No network can part them; `reason` says why in a sentence.
+# [[open]]   the two differ on some network, none of which is in harness/fixtures; `reason` says what
+#            a network needs to part them. The number of pairs under [[open]] is pinned below and may
+#            only fall: a new pair needs a network, not a line here.
+#
+# A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
+# `entries` and one of `with`.
+
+open_pairs = 71
+
+# ------------------------------------------------------------------ one matrix, distance or path
+
+[[equal]]
+entries = ["distances", "paths_sssp_unweighted"]
+reason = "The shortest distance between every two nodes, from two searches."
+
+[[equal]]
+entries = ["distances_weighted", "paths_sssp_weighted"]
+reason = "The shortest weighted distance between every two nodes, from two searches."
+
+[[equal]]
+entries = ["distances_all", "paths_sssp_unweighted_all"]
+reason = "The shortest distance between every two nodes with directions ignored, from two searches."
+
+[[equal]]
+entries = ["distances_in", "paths_sssp_unweighted_in"]
+reason = "The shortest distance between every two nodes against the arcs, from two searches."
+
+[[equal]]
+entries = ["distances_weighted_strength", "paths_sssp_strength"]
+reason = "The shortest distance with lengths 1 / w between every two nodes, from two searches."
+
+[[equal]]
+entries = ["paths_bellman_ford_potential", "paths_goldberg_radzik_potential"]
+reason = "The same distances with lengths of either sign, from two methods."
+
+[[equal]]
+entries = ["paths_bellman_ford_shift", "paths_goldberg_radzik_shift"]
+reason = "The same distances with lengths of either sign, from two methods."
+
+[[equal]]
+entries = ["paths_floyd_warshall_potential", "paths_johnson_potential"]
+reason = "The same distances with lengths of either sign, from two methods."
+
+[[equal]]
+entries = ["paths_floyd_warshall_shift", "paths_johnson_shift"]
+reason = "The same distances with lengths of either sign, from two methods."
+
+[[equal]]
+entries = ["diameter", "diameter_in"]
+reason = "Reversing every arc transposes the matrix of distances, and the largest finite one stays."
+
+[[equal]]
+entries = ["mean_distance", "mean_distance_in"]
+reason = "Reversing every arc transposes the matrix of distances, and their mean stays."
+
+[[equal]]
+entries = ["network_autocorrelation_moran", "network_autocorrelation_moran_in"]
+reason = "Moran's I sums z_i z_j over the pairs at a lag, a product that does not change when every pair is reversed."
+
+[[equal]]
+entries = ["compactness_weighted", "dm_global_efficiency_weighted"]
+reason = "Both are the mean of 1 / d over the ordered pairs of nodes, d the weighted distance."
+
+[[equal]]
+entries = ["eccentricity_as_boost", "eccentricity_as_jgrapht"]
+reason = "The readings of two tools that take the same rule: distances along the arcs, infinite where a node is not reached."
+
+[[equal]]
+entries = ["radius_as_boost", "radius_as_jgrapht"]
+reason = "The readings of two tools that take the same rule: distances along the arcs, infinite where a node is not reached."
+
+[[equal]]
+entries = ["reach_inf", "reachability"]
+reason = "Both count the other nodes a node can reach."
+
+[[equal]]
+entries = ["kpp_m_reach_single", "reach_2"]
+reason = "The key player measure of one node with m = 2 (Borgatti 2006, eq. 12) is the number of nodes within two steps."
+
+[[equal]]
+entries = ["gm_adjacency", "gmx_adjacency"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_adjacency_weighted", "gmx_adjacency_weighted"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_incidence", "gmx_incidence"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_incidence_oriented_weighted", "gmx_incidence_oriented_weighted"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_laplacian", "gmx_laplacian"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_laplacian_weighted", "gmx_laplacian_weighted"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_modularity", "gmx_modularity"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_modularity_weighted", "gmx_modularity_weighted"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_normalized_laplacian", "gmx_normalized_laplacian"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["gm_normalized_laplacian_weighted", "gmx_normalized_laplacian_weighted"]
+reason = "One matrix from two functions."
+
+[[equal]]
+entries = ["eig_adjacency_largest", "eig_adjacency_largest_lanczos"]
+reason = "The same eigenpairs from a dense and from a Lanczos solver."
+
+[[equal]]
+entries = ["eig_adjacency_largest_as_networkit", "eig_adjacency_largest_lanczos_as_networkit"]
+reason = "The same eigenpairs from a dense and from a Lanczos solver."
+
+[[equal]]
+entries = ["eig_laplacian_smallest", "eig_laplacian_smallest_lanczos"]
+reason = "The same eigenpairs from a dense and from a Lanczos solver."
+
+[[equal]]
+entries = ["eig_modularity_largest", "eig_modularity_largest_lanczos"]
+reason = "The same eigenpairs from a dense and from a Lanczos solver."
+
+[[equal]]
+entries = ["eig_normalized_laplacian", "eig_normalized_laplacian_lanczos"]
+reason = "The same eigenpairs from a dense and from a Lanczos solver."
+
+# ------------------------------------------------------------------ centrality
+
+[[equal]]
+entries = ["bcapprox_all", "betweenness", "cx_bc_all_distinct"]
+reason = "Betweenness; the estimate and the subset form are asked for with every node as a source and a target."
+
+[[equal]]
+entries = ["betweenness_networkx", "twomode_betweenness_raw"]
+reason = "Betweenness of the simple network; the two-mode entry takes it from the incidence matrix."
+
+[[equal]]
+entries = ["bcapprox_all_weighted", "betweenness_weighted", "cx_bc_all_distinct_weighted"]
+reason = "Weighted betweenness; the estimate and the subset form are asked for with every node as a source and a target."
+
+[[equal]]
+entries = ["cx_ebc_all_distinct", "edge_betweenness"]
+reason = "Edge betweenness; the subset form is asked for with every node as a source and a target."
+
+[[equal]]
+entries = ["closeness", "twomode_closeness_raw"]
+reason = "Closeness, 1 / the sum of the distances; the two-mode entry takes it from the incidence matrix, and the partition into modes is not read."
+
+[[equal]]
+entries = ["closeness_wf", "proximity_prestige"]
+reason = "Lin's proximity prestige, the reached share over the mean distance, is Wasserman and Faust's closeness by a rearrangement of the fraction."
+
+[[equal]]
+entries = ["closeness_wf_weighted", "proximity_prestige_weighted"]
+reason = "Lin's proximity prestige, the reached share over the mean distance, is Wasserman and Faust's closeness by a rearrangement of the fraction."
+
+[[equal]]
+entries = ["harmonic", "harmonic_all_undirected"]
+reason = "On an undirected network, the only kind the second covers, distances out of a node and in both directions are the same."
+
+[[equal]]
+entries = ["eigenvector_weighted_networkx", "nxp_eigenvector_weighted_capped"]
+reason = "The leading eigenvector of the weighted adjacency matrix with unit norm; the cap on the iterations is not part of the answer."
+
+[[equal]]
+entries = ["nxp_pagerank", "pagerank_networkx"]
+reason = "PageRank with damping 0.85 from two functions."
+
+[[equal]]
+entries = ["pagerank_as_graphblas", "pagerank_networkx_as_graphblas"]
+reason = "The two entries differ in how often an undirected loop counts, and the tool counts it once whichever is asked for."
+
+[[equal]]
+entries = ["pagerank_personalized_as_graphblas", "pagerank_personalized_networkx_as_graphblas"]
+reason = "The two entries differ in how often an undirected loop counts, and the tool counts it once whichever is asked for."
+
+[[equal]]
+entries = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+reason = "The readings of two tools that take the same rule: an undirected loop counted once."
+
+[[equal]]
+entries = ["walks_ppr_exact", "walks_ppr_push"]
+reason = "Personalized PageRank by a solve and by the push method run to a residual of 1e-13."
+
+[[equal]]
+entries = ["simrank", "simrank_converged", "simrank_pairwise"]
+reason = "The fixed point of Jeh and Widom's equations, reached with three stopping rules."
+
+# ------------------------------------------------------------------ degree, ego networks, triangles
+
+[[equal]]
+entries = ["degree_all_noloops_as_bct", "degree_sna"]
+reason = "The degree in the binary matrix without its diagonal: one per ordered pair that has an arc."
+
+[[equal]]
+entries = ["effective_size", "effective_size_as_networkx", "ego_components"]
+with = ["twomode_degree_raw"]
+reason = "In a two-mode network no two partners of a node are tied, so none is redundant and each is a component of its own: Burt's effective size and the number of components are the number of partners."
+
+[[equal]]
+entries = ["effective_size_weighted", "effective_size_weighted_as_networkx"]
+with = ["twomode_degree_raw"]
+reason = "In a two-mode network no two partners of a node are tied, so none is redundant whatever the weights: Burt's effective size is the number of partners."
+
+[[equal]]
+entries = ["ego_ties", "nxo_triangles", "nxo_triangles_sorted"]
+reason = "On an undirected network a tie between two alters closes a triangle with ego; the last is the second in order of size."
+
+[[equal]]
+entries = ["assort_degree", "assort_degree_pearson", "assortativity_degree_networkx"]
+reason = "Newman's degree assortativity is the Pearson correlation of the degrees at the two ends of an edge."
+
+[[equal]]
+entries = ["assort_degree_weighted", "assortativity_degree_weighted"]
+reason = "The Pearson correlation of the strengths at the two ends of an edge from two functions."
+
+[[equal]]
+entries = ["square_clustering", "square_clustering_as_networkx"]
+reason = "NetworkX's closed form is the published sum over pairs of neighbours rearranged; only its use on a directed network differs, where the measure has no definition."
+
+# ------------------------------------------------------------------ connectivity, cuts, flows
+
+[[equal]]
+entries = ["components_strong", "conn_strong_partition"]
+reason = "The strongly connected components from two functions."
+
+[[equal]]
+entries = ["components_strong", "conn_strong_partition"]
+with = ["conn_condensation_input", "conn_condensation_sorted"]
+reason = "The condensation numbers the strongly connected components, and a partition is read whatever its numbers."
+
+[[equal]]
+entries = ["conn_k_edge_components_2", "gb_k_edge_subgraphs"]
+reason = "For k = 2 on an undirected network both are what is left when the bridges are taken out; they part from k = 3 on."
+
+[[equal]]
+entries = ["conn_local_edge", "gb_edge_disjoint"]
+reason = "Menger's theorem: the smallest edge cut between two nodes is the largest number of paths that share no edge."
+
+[[equal]]
+entries = ["conn_local_node", "gb_node_disjoint"]
+reason = "Menger's theorem: the smallest node cut between two nodes, one more where they are joined, is the largest number of paths that share no inner node."
+
+[[equal]]
+entries = ["flow_max_value", "gb_maxflow"]
+reason = "The value of a maximum flow from two functions."
+
+[[equal]]
+entries = ["conn_node_cut", "conn_node_cut_networkx"]
+reason = "The size of a smallest node cut where one exists; the two conventions part only on a network without an answer, which holds no value."
+
+# ------------------------------------------------------------------ cycles, trees, orders
+
+[[equal]]
+entries = ["nxs_cycle_basis", "nxs_cycle_basis_check"]
+reason = "The checks of one returned basis under two names: its size, which is m - n + c, that every row is a cycle of the graph, and the rank."
+
+[[equal]]
+entries = ["nxo_kosaraju", "nxo_kosaraju_order"]
+reason = "The strong components, compared as sets in the one and in the order found in the other: the right ordered list holds the right sets."
+
+[[equal]]
+entries = ["cyc_basis_check", "cyc_min_basis_check"]
+reason = "Every cycle basis, a minimum one too, has m - n + c cycles, and the checks hold for every right answer."
+
+[[equal]]
+entries = ["cyc_simple", "nxs_recursive_cycles", "nxs_recursive_cycles_set"]
+reason = "Every simple cycle of a directed network, from two functions, the last two in the order found and in order of size."
+
+[[equal]]
+entries = ["gb_aperiodic", "gm_aperiodic"]
+reason = "A strongly connected network is aperiodic exactly when some power of its matrix is positive."
+
+[[equal]]
+entries = ["gb_branching_weight", "tree_max_branching"]
+reason = "The weight of a maximum branching from two functions."
+
+[[equal]]
+entries = ["gb_mst_weight", "tree_mst_weight_weighted"]
+reason = "The weight of a minimum spanning forest from two functions."
+
+[[equal]]
+entries = ["nxs_find_cycle_check_none", "nxs_find_cycle_check_original", "nxs_find_cycle_check_reverse"]
+reason = "A directed network has a cycle exactly when it has one with every arc reversed; `none` follows the arcs as `original` does, and the checks of the walk hold for every right answer."
+
+[[equal]]
+entries = ["nxs_find_cycle_none", "nxs_find_cycle_original"]
+reason = "On a directed network, the only kind the second covers, `none` follows the arcs as `original` does."
+
+[[equal]]
+entries = ["nxs_graphical_eg", "nxs_graphical_hh"]
+reason = "The Erdos-Gallai inequalities and the Havel-Hakimi elimination decide the same question."
+
+[[equal]]
+entries = ["nxs_topological_sorts", "nxs_topological_sorts_set"]
+reason = "Every topological order of the network, in the order found and as a collection."
+
+[[equal]]
+entries = ["construct_path", "construct_path_dir"]
+reason = "The list of edges of the path; whether they are arcs is not in the output."
+
+[[equal]]
+entries = ["construct_star", "construct_star_dir"]
+reason = "The list of edges of the star; whether they are arcs is not in the output."
+
+[[equal]]
+entries = ["pl_planar", "st_planar"]
+reason = "Whether the network is planar, from two functions."
+
+# ------------------------------------------------------------------ matchings, covers, bounds
+
+[[equal]]
+entries = ["bmatching_greedy_half", "bmatching_greedy_upper", "bmatching_weight"]
+reason = "The reference of all three is the optimum of the b-matching; the first two hold a heuristic to a bound of it."
+
+[[equal]]
+entries = ["gt_match_half_bound", "gt_match_upper_bound"]
+reason = "The reference of both is the optimum of the matching; they hold a heuristic to its two bounds."
+
+[[equal]]
+entries = ["hopcroft_karp", "nx_eppstein_size", "vertex_cover"]
+reason = "König's theorem: in a bipartite network a smallest node cover is as large as a largest matching."
+
+[[equal]]
+entries = ["steiner_bounds_kou", "steiner_bounds_mehlhorn"]
+reason = "The reference of both is the bound 2 (1 - 1 / t) of the optimum, which the two methods share."
+
+[[equal]]
+entries = ["steiner_bounds_kou_weighted", "steiner_bounds_mehlhorn_weighted"]
+reason = "The reference of both is the bound 2 (1 - 1 / t) of the optimum, which the two methods share."
+
+# ------------------------------------------------------------------ groups
+
+[[equal]]
+entries = ["girvan_newman_cut3", "nx_edge_betweenness_partition"]
+reason = "Girvan and Newman's division stopped at three components, from two functions."
+
+[[equal]]
+entries = ["infomap_codelength", "infomap_native"]
+reason = "The code length of the best of ten searches; the second holds a tool to it as a bound."
+
+[[equal]]
+entries = ["infomap_native", "infomap_partition"]
+reason = "The code length of the best of ten searches, held as a bound twice: against the length and against the partition's own length."
+
+[[equal]]
+entries = ["infomap_native_weighted", "infomap_partition_weighted"]
+reason = "The code length of the best of ten searches, held as a bound twice: against the length and against the partition's own length."
+
+[[equal]]
+entries = ["sbm_fit_dc_optimum", "sbm_fit_dc_vs_graphtool"]
+reason = "The least description length; the second holds a tool to the one graph-tool reaches as a bound."
+
+[[equal]]
+entries = ["sbm_fit_optimum", "sbm_fit_vs_graphtool"]
+reason = "The least description length; the second holds a tool to the one graph-tool reaches as a bound."
+
+[[equal]]
+entries = ["automorphic_equivalence", "automorphism_orbits_multi"]
+reason = "The orbits of the automorphism group, parallel edges counted, from two functions."
+
+[[equal]]
+entries = ["automorphism_count", "automorphism_generators", "automorphism_order"]
+reason = "The order of the automorphism group: asked for as a count, as an order and as the order of the group that the generators span."
+
+[[equal]]
+entries = ["automorphism_count_colored", "automorphism_order_colored"]
+reason = "The order of the automorphism group from two functions."
+
+[[equal]]
+entries = ["automorphism_count_multi", "automorphism_order_multi"]
+reason = "The order of the automorphism group from two functions."
+
+# ------------------------------------------------------------------ models, samples, tests
+
+[[equal]]
+entries = ["ergm_fit_mcmle_gwesp", "ergm_mcmle_gwesp"]
+reason = "The same fit of the same terms from two functions."
+
+[[equal]]
+entries = ["ergm_fit_mple", "ergm_mple_undirected"]
+reason = "The same fit of the same terms from two functions."
+
+[[equal]]
+entries = ["ergm_fit_mple_directed", "ergm_mple_directed"]
+reason = "The same fit of the same terms from two functions."
+
+[[equal]]
+entries = ["latent_loglik_case_control_all", "latent_loglik_d2"]
+reason = "The case-control likelihood with every control taken is the full likelihood."
+
+[[equal]]
+entries = ["lr_qap_exact", "lr_qap_p", "lr_qap_p_netlogit"]
+reason = "The second and the third estimate the first from 1000 relabelings each, the third with netlogit's own count of the tails, with a tolerance for the draws."
+
+[[equal]]
+entries = ["lr_qap_y_exact", "lr_qap_y_p", "lr_qap_y_p_netlogit"]
+reason = "The second and the third estimate the first from 1000 relabelings each, the third with netlogit's own count of the tails, with a tolerance for the draws."
+
+[[equal]]
+entries = ["reference_lattice", "reference_random"]
+reason = "Both check the contract the two procedures share: the degrees kept, connected if the input is, as many edges."
+
+[[equal]]
+entries = ["rem_shared_in_binary", "rem_shared_in_binary_decay"]
+reason = "The binary statistic counts the shared partners with any past event, and decay never brings the weight of one to zero."
+
+[[equal]]
+entries = ["rst_edge_freq", "rst_edge_freq_nx"]
+reason = "The share of the uniform spanning trees that hold each edge, from two functions."
+
+[[equal]]
+entries = ["rst_edge_freq_nx_weighted", "rst_edge_freq_weighted"]
+reason = "The share of the weighted spanning trees that hold each edge, from two functions."
+
+[[equal]]
+entries = ["symmetrize_strong_as_igraph", "symmetrize_strong_as_networkx"]
+reason = "The readings of two tools that take the same rule: every edge with weight 1."
+
+[[equal]]
+entries = ["symmetrize_weak_as_igraph", "symmetrize_weak_as_networkx"]
+reason = "The readings of two tools that take the same rule: every edge with weight 1."
+
+[[equal]]
+entries = ["temporal_earliest_arrival", "temporal_earliest_arrival_in", "temporal_earliest_arrival_instantaneous"]
+reason = "The matrix of earliest arrivals is the same asked for by origin or by destination, and with traversal zero no walk reads the end of a contact."
+
+[[equal]]
+entries = ["temporal_earliest_arrival_delay", "temporal_earliest_arrival_instantaneous_traversal1"]
+reason = "With a traversal time that is given, no walk reads the end of a contact."
+
+[[equal]]
+entries = ["temporal_fastest", "temporal_fastest_in"]
+reason = "The matrix is the same asked for by origin or by destination."
+
+[[equal]]
+entries = ["temporal_latest_departure", "temporal_latest_departure_out"]
+reason = "The matrix is the same asked for by origin or by destination."
+
+[[equal]]
+entries = ["temporal_shortest", "temporal_shortest_in"]
+reason = "The matrix is the same asked for by origin or by destination."
+
+[[equal]]
+entries = ["temporal_reach_in", "temporal_reach_in_instantaneous"]
+reason = "With traversal zero no walk reads the end of a contact."
+
+[[equal]]
+entries = ["temporal_reach_out", "temporal_reach_out_instantaneous"]
+reason = "With traversal zero no walk reads the end of a contact."
+
+[[equal]]
+entries = ["ap_large_clique_size"]
+with = ["clique_number"]
+reason = "The reference of the first is the clique number itself, the bound that the answer of the greedy search may not pass."
+
+[[equal]]
+entries = ["modularity_weighted"]
+with = ["nx_modularity_nx"]
+reason = "Newman's modularity of one partition with parallel edges added and a loop counted at both its ends, from two functions of NetworkX's."
+
+[[equal]]
+entries = ["twomode_degree_raw"]
+with = ["degree_all_noloops_as_bct", "degree_sna"]
+reason = "The number of distinct partners: the first is asked on two-mode networks alone, which are undirected and have no loops, and there the others count the same."
+
+[[equal]]
+entries = ["compactness", "dm_global_efficiency"]
+reason = "The mean of 1 / d over the ordered pairs of distinct nodes, under two names."
+
+[[equal]]
+entries = ["eigenvector_networkx", "nxp_eigenvector"]
+reason = "The nonnegative eigenvector of the largest eigenvalue of the transposed adjacency matrix, loops counted once, of unit length, in two entries with the domains and tolerances of two functions of NetworkX."
+
+[[equal]]
+entries = ["assort_degree_weighted_as_pyigraph", "assortativity_degree_weighted_as_pyigraph"]
+reason = "One rule, igraph's coefficient of the strengths, read under the names of two entries."
+
+# ------------------------------------------------------------------ open: a network can part them
+
+[[open]]
+entries = ["voronoi_membership"]
+with = ["label_prop_semisync"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["group_closeness_weighted", "louvain_modularity_resolution"]
+reason = "Two unrelated numbers that are both one half on the one network both cover: a further weighted undirected network on which every Louvain run ends at one modularity and the group reaches every node."
+
+[[open]]
+entries = ["voronoi_modularity"]
+with = ["leiden_quality", "louvain_quality", "small_world_omega"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["label_prop_semisync"]
+with = ["fast_greedy_membership"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["conn_edge_cut", "conn_node_cut_networkx"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["betweenness_networkx_weighted"]
+with = ["bcapprox_all_weighted", "betweenness_weighted", "cx_bc_all_distinct_weighted"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["leiden_modularity_weighted"]
+with = ["louvain_quality_weighted", "optimal_modularity_weighted"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["diameter_weighted_as_networkit", "small_world_sigma"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["leiden_modularity", "optimal_modularity"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["bcapprox_all_weighted", "betweenness_weighted_as_bctpy"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["ap_node_connectivity_any", "conn_node"]
+reason = "The approximation is exact on every network of the harness: one where its bound stays above the connectivity."
+
+[[open]]
+entries = ["rws_nodes", "rws_nodes_weighted"]
+reason = "The weighted walk follows arcs of positive weight alone: a network where an edge of weight 0 is the only way to a node, with fewer than five nodes within reach."
+
+[[open]]
+entries = ["cx_cbc", "automorphism_orbits"]
+reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
+
+[[open]]
+entries = ["cx_second_order_as_networkx"]
+with = ["automorphic_equivalence", "automorphism_orbits_multi"]
+reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
+
+[[open]]
+entries = ["nx_edge_betweenness_partition"]
+with = ["voronoi_membership"]
+reason = "Each has a reference only on the few networks where every choice among ties ends at one partition, and the one network where both have one falls into its components: a network without a tie at any removal, on which the other is forced too."
+
+[[open]]
+entries = ["label_prop_semisync"]
+with = ["clustering_onnela", "clustering_onnela_as_bctpy", "clustering_onnela_as_networkx"]
+reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
+
+[[open]]
+entries = ["average_clustering_onnela", "average_clustering_onnela_as_bctpy"]
+reason = "The reading takes an edge of weight 0 as no edge: an undirected network with such an edge at a node that has a triangle."
+
+[[open]]
+entries = ["clustering_onnela", "clustering_onnela_as_bctpy"]
+reason = "The reading takes an edge of weight 0 as no edge: an undirected network with such an edge at a node that has a triangle."
+
+[[open]]
+entries = ["betweenness_networkx_weighted", "betweenness_weighted_as_bctpy"]
+reason = "The reading takes a length of 0 as no connection: a weighted network with an edge of weight 0 on a shortest path."
+
+[[open]]
+entries = ["canonical_pairs", "canonical_pairs_colored"]
+reason = "A network that is isomorphic to its copy with one edge moved, but only by maps that mix the even with the odd nodes."
+
+[[open]]
+entries = ["color_saturation_largest_first"]
+with = ["color_largest_first", "color_saturation_whole_degree", "concor_missing"]
+reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
+
+[[open]]
+entries = ["color_independent_set"]
+with = ["concor", "concor_missing"]
+reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
+
+[[open]]
+entries = ["color_saturation_largest_first", "concor"]
+reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
+
+[[open]]
+entries = ["voronoi_membership_all"]
+with = ["components_weak", "voronoi_all_radius1"]
+reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
+
+[[open]]
+entries = ["voronoi_modularity", "spinglass_quality"]
+reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
+
+[[open]]
+entries = ["voronoi_membership", "nx_edge_current_flow_partition"]
+reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
+
+[[open]]
+entries = ["css_consensus_central", "css_consensus_romney_batchelder"]
+reason = "The majority of the informants and the fitted model name the same ties on every planted set of reports: one with informants who report far too many or too few ties."
+
+[[open]]
+entries = ["cx_reaching_local_weighted", "regular_equivalence_weighted"]
+reason = "Compared as a partition the two are alike where every node has its own class: a network with weights that are not whole numbers (the centrality has no reference on others) and two regularly equivalent nodes, one with more nodes to reach."
+
+[[open]]
+entries = ["spinglass_quality"]
+with = ["leiden_modularity", "leiden_quality", "louvain_modularity", "optimal_modularity"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["louvain_modularity"]
+with = ["leiden_modularity", "leiden_quality", "optimal_modularity"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["leiden_quality"]
+with = ["leiden_modularity", "optimal_modularity"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["optimal_modularity_weighted"]
+with = ["fast_greedy_weighted", "louvain_quality_weighted"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["louvain_modularity"]
+with = ["fast_greedy", "louvain_quality"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["leiden_quality", "louvain_quality"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["leiden_cpm", "leiden_cpm_quality"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["ged", "ged_node_labels"]
+reason = "The distance has a reference only up to ten nodes, and there the edits cost no node its label: a small network where the cheapest map takes an even node to an odd one."
+
+[[open]]
+entries = ["gt_is_clique_even", "gt_is_clique_even_mutual"]
+reason = "On a directed network the first takes an arc either way and the second asks for both: one where the even nodes are all tied and some pair in one direction alone."
+
+[[open]]
+entries = ["nxs_find_cycle_check_none", "nxs_find_cycle_check_original", "nxs_find_cycle_check_reverse"]
+with = ["nxs_find_cycle_check_ignore_source"]
+reason = "The search meets the same cycle whichever way the arcs are read and wherever it starts: a directed network whose cycle is not reached from every node, with a repeated arc or a cycle only of its undirected edges."
+
+[[open]]
+entries = ["pagerank_weighted_as_networkit"]
+with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+reason = "They part where a node without edges loses its rank: a weighted undirected network with such a node."
+
+[[open]]
+entries = ["small_world_omega", "twomode_density"]
+reason = "Two unrelated numbers that lie within the wide tolerance of a mean over random draws on the one network both cover: a further connected two-mode network on which the first has a reference."
+
+[[open]]
+entries = ["assort_degree_weighted_as_pyigraph", "assortativity_degree_weighted_as_pyigraph"]
+with = ["assort_degree_weighted", "assortativity_degree_weighted"]
+reason = "The reading differs where every arc starts or ends at one strength, 0 / 0 in the definition and a quotient of rounding errors in igraph: a weighted network without loops where all nodes have one strength in rounded sums."
+
+[[open]]
+entries = ["leiden_modularity_weighted"]
+with = ["fast_greedy_weighted", "walktrap_weighted"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["tree_minimal_branching_as_networkx"]
+with = ["tree_min_arborescence", "tree_minimal_branching"]
+reason = "NetworkX shifts the weights, and the heaviest branching under the shifted ones need not have the most arcs: a directed weighted network where a branching with fewer arcs wins."

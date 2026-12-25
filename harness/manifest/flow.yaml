@@ -271,7 +271,8 @@ flow_min_node_cut:
         other nodes separates the two; NetworkX documents its answer there,
         the empty set, for adjacent terminals and for terminals that no path
         joins alike, so the size of its answer says nothing.
-      undefined_on: [complete5_dir, complete6, gnp_dir_dense, pair, real_small_senate_month, real_small_state_migration, real_weights_und, star8]
+      undefined_on: [complete5_dir, complete6, gnp_dir_dense, pair, cut_node_multi,
+        real_small_senate_month, real_small_state_migration, real_weights_und, star8]
     pyigraph:
       call: >-
         g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph

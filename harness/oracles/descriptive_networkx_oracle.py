@@ -63,7 +63,7 @@ def weighted_undirected(fx):
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if g.has_edge(a, b):
-            raise ValueError("weighted clustering fixtures must not have parallel edges")
+            raise unit.Refused("nx.clustering refuses a multigraph, and a Graph keeps one weight per pair of nodes")
         g.add_edge(a, b, weight=fx.weights[i])
     return g
 

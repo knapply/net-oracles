@@ -375,8 +375,6 @@ def compute(variant: str, spec: dict, fx):
         # The documented formula is the undirected one (volumes over 2 m), whatever the graph (F233).
         if e.get("resolution", 1.0) != 1.0:
             return None
-        if fx.directed:
-            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt)
         labels = node_rule(e["partition"], n)
         part = nk.Partition(n)

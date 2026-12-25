@@ -339,9 +339,8 @@ group_closeness:
     definition:
       call: "(n - k) / sum over the non-members of the distance from the nearest member (Everett and Borgatti 1999); no value unless the group reaches every non-member"
       undefined_on: &group_unreached [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir,
-                                      real_small_borders_africa, real_small_borders_europe,
-                                      real_small_glottolog_chibchan, real_small_go_slim,
-                                      single_node, two_triangles_isolate]
+        repeated_arc_dir, twomode_split, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, single_node, two_triangles_isolate]
       undefined_reason: &group_unreached_reason >-
         Everett and Borgatti (1999) define group closeness from the distance of every
         non-member to the group, so it needs each of them reached (and at least one
@@ -392,7 +391,9 @@ group_closeness_weighted:
     definition:
       call: "as group_closeness with weights as path lengths (no value unless the group reaches every non-member and the distances do not all vanish)"
       undefined_when: [negative_weights]
+      undefined_on: [repeated_arc_dir, twomode_split]
       undefined_reason: >-
+        repeated_arc_dir, twomode_split: the group {0, 1, 2} does not reach every other node (see group_closeness).
         Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
         the sum of the distances from the group is 0). A negative length does not: a negative cycle
         leaves no shortest distance (senate_month), and without one the sum can be negative and is
@@ -400,7 +401,9 @@ group_closeness_weighted:
     networkx:
       call: "nx.group_closeness_centrality(G (reversed if directed), C, weight = 'weight')"
       undefined_when: [negative_weights]
+      undefined_on: [repeated_arc_dir, twomode_split]
       undefined_reason: >-
+        repeated_arc_dir, twomode_split: the group {0, 1, 2} does not reach every other node (see group_closeness).
         Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
         the sum of the distances from the group is 0). A negative length does not: a negative cycle
         leaves no shortest distance (senate_month), and without one the sum can be negative and is
@@ -408,7 +411,9 @@ group_closeness_weighted:
     networkit:
       call: "nk.centrality.GroupCloseness(G_weighted, k = 3).scoreOfGroup(S)"
       undefined_when: [negative_weights]
+      undefined_on: [repeated_arc_dir, twomode_split]
       undefined_reason: >-
+        repeated_arc_dir, twomode_split: the group {0, 1, 2} does not reach every other node (see group_closeness).
         Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
         the sum of the distances from the group is 0). A negative length does not: a negative cycle
         leaves no shortest distance (senate_month), and without one the sum can be negative and is

@@ -223,12 +223,13 @@ ap_nx_ramsey:
       differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
-        southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
-        uniform_weights, weighted_dir, weighted_und]
+        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
+        repeated_arc_dir, twomode_split, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_small_senate_month,
+        real_small_state_migration, real_weights_dir, real_weights_und, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which node
         ramsey_R2, clique_removal and the routines built on them take first, set by the
@@ -275,9 +276,9 @@ ap_nx_random:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
-        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, twomode_split,
+        real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
@@ -324,8 +325,9 @@ ap_nx_anneal:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
-        les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
-        southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        les_miserables, two_cliques, cut_node_multi, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, star8, twomode_random, twomode_weighted, uniform_weights,
+        weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
@@ -372,11 +374,12 @@ ap_tw_min_degree:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
-        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
-        real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, two_cliques, cut_node_multi,
+        repeated_arc_dir, twomode_split, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+        southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of
         least degree is eliminated first among ties, set by the order in which Python

@@ -192,11 +192,13 @@ class ZeroLengths(Base):
 
     def test_too_many_paths_give_no_value(self):
         clique = net([(i, j, 0) for i in range(12) for j in range(i)], 12)
-        self.assertIsNone(value("core", "betweenness_weighted", clique))
+        with self.assertRaisesRegex(unit.Declined, "more shortest paths"):
+            value("core", "betweenness_weighted", clique)
 
     def test_load_round_a_cycle_of_length_zero(self):
         e = "centrality_extra", "cx_load_weighted_definition"
-        self.assertIsNone(value(*e, net([(0, 1, 2), (0, 2, 0)], 3)))
+        with self.assertRaisesRegex(unit.Declined, "a cycle of length 0"):
+            value(*e, net([(0, 1, 2), (0, 2, 0)], 3))
         self.same(value(*e, net([(0, 1, 2), (1, 2, 0)], 3, True)), [0, 1, 0])
 
 
