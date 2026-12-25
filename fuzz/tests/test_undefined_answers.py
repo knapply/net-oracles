@@ -251,5 +251,50 @@ class LoopInCurrentFlowBetweenness(unittest.TestCase):
         self.assertTrue(all(abs(loop[v] - plain[v]) < 1e-9 for v in range(n - 1)))
 
 
+
+class ScriptsThatStopped(NeedsNumpy):
+    """Stops of fuzz run 51722706999 (seed 20261225000) that were faults of the scripts."""
+
+    def test_a_depth_first_order_longer_than_the_recursion_limit(self):
+        import matching_definition_oracle as mo
+        n = 3 * sys.getrecursionlimit()
+        path = graph(n, [(i, i + 1) for i in range(n - 1)])
+        self.assertEqual(mo.order_for(path, "connected_sequential_dfs"), list(range(n)))
+        # a branch is left at its end and the next neighbour of the last open node is taken
+        g = graph(6, [(0, 2), (0, 1), (1, 3), (3, 2), (1, 4)])
+        self.assertEqual(mo.order_for(g, "connected_sequential_dfs"), [0, 1, 3, 2, 4, 5])
+
+    def two_mode(self):
+        try:
+            import twomode_networkx_oracle as nxo
+        except ImportError:
+            self.skipTest("networkx")
+        import twomode_definition_oracle as de
+        return nxo, de, graph(5, [(1, 4), (2, 4)]), [0, 0, 0, 0, 1]
+
+    def test_the_covariance_of_a_mode_of_one_node_is_a_number(self):
+        nxo, de, g, types = self.two_mode()
+        e = {"fn": "project", "second": True, "weight": "covariance", "loops": True}
+        self.assertEqual(nxo.twomode_values(g, types, e), [(4.0, 4.0, 1 / 3)])
+        self.assertEqual(de.projection(g, types, e), [(4, 4, 1 / 3)])
+
+    def test_networkx_has_no_betweenness_where_none_is_possible(self):
+        import unit
+        nxo, de, g, types = self.two_mode()
+        e = {"fn": "twomode", "measure": "betweenness"}
+        with self.assertRaises(unit.Refused):
+            nxo.twomode_values(g, types, e)
+        self.assertTrue(all(math.isnan(x) for x in de.twomode_measure(g, types, e)[:4]))
+
+    def test_the_consistency_scores_of_254_nodes_are_solved_to_1e_9(self):
+        import nx_order_definition_oracle as no
+        n = 300
+        g = graph(n, [(i, (i + k) % n) for i in range(n) for k in (1, 2, 5)], weights=[1.0 + i % 9 for i in range(3 * n)])
+        try:
+            got = no.label_spreading(g, {"method": "consistency", "weighted": True})
+        except TypeError as exc:
+            self.fail(exc)
+        self.assertEqual(len(got), n)
+
 if __name__ == "__main__":
     unittest.main()

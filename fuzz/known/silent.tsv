@@ -1350,6 +1350,7 @@ networkx	rws_nodes_weighted	zero_weights	0	the script or the tool gives no value
 networkx	st_kl		13	the script answers small graphs only: a cap on its size
 networkx	st_polynomials	null_graph	0	NetworkX refuses a graph without nodes
 networkx	twomode_betweenness	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	twomode_betweenness	isolates,twomode	0	NetworkX divides by the largest betweenness a node of the mode can have, which is 0 when the other mode has one node or none (ZeroDivisionError, which the script takes for a refusal)
 networkx	twomode_betweenness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
 networkx	twomode_closeness	onemode	0	the measure needs two node sets, and the graph has no node types
 networkx	twomode_degree	onemode	0	the measure needs two node sets, and the graph has no node types

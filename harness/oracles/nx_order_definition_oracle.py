@@ -474,7 +474,10 @@ def label_spreading(fx, e, rel=1e-9):
         if e.get("weighted") and fx.weights and any(w < 0 for w in fx.weights):
             return None
         alpha = e.get("alpha", 0.99)
-        W = np.zeros((n, n))
+        # In extended precision (x86: 64 bits against 53), so that the rounding term of the bound below,
+        # which grows with n, does not alone exceed what is asked from about 250 nodes on.
+        long = np.longdouble
+        W = np.zeros((n, n), dtype=long)
         for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             if a != b:
                 w = float(fx.weights[i]) if e.get("weighted") and fx.weights else 1.0
@@ -482,13 +485,16 @@ def label_spreading(fx, e, rel=1e-9):
                 W[b, a] += w
         deg = W.sum(axis=1)
         scale = np.where(deg > 0, 1.0 / np.sqrt(np.where(deg > 0, deg, 1.0)), 0.0)
-        system = np.eye(n) - alpha * (W * scale[:, None] * scale[None, :])
+        system = np.eye(n, dtype=long) - long(alpha) * (W * scale[:, None] * scale[None, :])
         Y = np.zeros((n, k))
         for v, c in seeds.items():
             Y[v, classes.index(c)] = 1.0
-        X = np.linalg.solve(system, Y)
-        X = X + np.linalg.solve(system, Y - system @ X)
-        resid = float(np.linalg.norm(Y - system @ X)) + 4 * n * 2.0 ** -52 * (
+        near = system.astype(float)
+        X = np.linalg.solve(near, Y).astype(long)
+        for _step in range(2):          # iterative refinement: the residuals in extended precision
+            X = X + np.linalg.solve(near, (Y - system @ X).astype(float))
+        eps = float(np.finfo(long).eps) if np.finfo(long).nmant in (63, 112) else 2.0 ** -52
+        resid = float(np.linalg.norm(Y - system @ X)) + 4 * n * eps * (
             float(np.linalg.norm(X)) * float(np.linalg.norm(system)) + float(np.linalg.norm(Y)))
         err = resid / (1 - alpha)
         if not err <= 1e-9:

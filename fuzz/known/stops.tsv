@@ -221,3 +221,4 @@ roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: m
 twomode_networkx_oracle.py	IndexError: too many indices for array: array is 0-dimensional	two_nodes	0	numpy's covariance of a single node is a number, not a matrix, and the script reads its diagonal
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
 flow_networkx_oracle.py	^ValueError: min\(\) iterable argument is empty|^IndexError: list index out of range	directed,fractional_weights	5	NetworkX's preflow_push is left with an excess that is rounding alone and has no arc to push it on (F351)
+flow_networkx_oracle.py	NetworkXUnfeasible: no flow satisfies all node demands	directed,fractional_weights	0	NetworkX's network simplex finds no flow of the value its own maximum flow has, on capacities that are not whole numbers; its documentation asks for integers there
