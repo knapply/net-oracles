@@ -2091,13 +2091,13 @@
      "definition_gives": "Each loop is a cycle of length 1.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2107,13 +2107,13 @@
      "definition_gives": "Each pair of parallel edges is a cycle of length 2 in a multigraph; a simple graph has none.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2139,13 +2139,13 @@
      "definition_gives": "In a digraph each directed cycle is counted once; in an undirected graph the two orientations are the same cycle.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

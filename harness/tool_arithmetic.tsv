@@ -57,7 +57,7 @@ connectivity_pyigraph_oracle.py	return h.vertex_connectivity(source=s, target=t,
 connectivity_pyigraph_oracle.py	return {aux[i][0] // 2 for i in cut.cut}	input	-	numbering of nodes, edges or pairs
 construct_networkx_oracle.py	relabel = lambda v: v if isinstance(v, int) else sum(bit << (d - 1 - i) for i, bit in enumerate(v)) # noqa: E731	input	-	numbering of nodes, edges or pairs
 core_networkx_oracle.py	d["length"] = 1.0 / d["weight"]	input	-	edge lengths given to the tool: reciprocal weights
-cpnet_oracle.py	if np.all(np.isfinite(c)) and np.all(c >= 0):	input	-	a coreness that is no number or negative is not compared
+cpnet_oracle.py	if np.all(np.isfinite(c)) and np.all(c >= 0): # the entry bounds coreness vectors without a negative element	input	-	a coreness that is no number or negative is not compared
 cpnet_oracle.py	r = a[mask] - np.outer(c, c)[mask]	formula	-	residual of the ties from the tool's coreness
 cycle_ratio_networkx_oracle.py	values.append(sum(g[a][b]["c"] for a, b in pairs) / sum(g[a][b]["t"] for a, b in pairs))	formula	-	cost over time of the cycle
 cycles_networkx_oracle.py	return [-2.0 if gi == float("inf") else float(gi)]	scale	cyc_girth	-2 for
@@ -376,7 +376,6 @@ r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
 r_inference.R	w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]	input	-	input, numbering or bound: no answer is changed
 r_latentnet.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
-r_latentnet.R	gz <- rep(NA_real_, n * d)	input	-	input, numbering or bound: no answer is changed
 r_latentnet.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	start <- list(Z = matrix(sin(seq_len(fx$n * d)^2), fx$n, d), beta = 0)	input	-	the start of the fit, whose estimates are replaced before anything is read
 r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn = FALSE)) - 1	input	-	size, count or bound
@@ -542,7 +541,7 @@ system/bct/oracle.m	[varargout{1:max(nargout, 1)}] = min(varargin{:});	input	-	i
 system/boost/oracle.cpp	double c = fixture_costs ? f.w[i] : (double)((7 * (long)i + 3) % 11) - 3;	input	-	attribute or weight given to the tool
 system/boost/oracle.cpp	for (auto& r : D) { std::vector<double> x; for (double d : r) x.push_back(d >= std::numeric_limits<double>::max() / 2 ? INFV : d); rows.push_back(x); }	scale	distances,distances_weighted	written inf
 system/boost/oracle.cpp	fs::path d = outdir / f.name; fs::create_directories(d);	input	-	count, numbering or bound: no answer is changed
-system/boost/oracle.cpp	put1(f, v, {std::isinf(r) || std::isnan(r) ? NAV : r});	scale	cr_mean_min,cr_mean_max,cr_ratio_min,cr_ratio_max,cr_mean_weighted_min,cr_mean_weighted_max	NA (no value) if acyclic
+system/boost/oracle.cpp	put1(f, v, {std::isinf(r) ? NAV : r});	scale	cr_mean_min,cr_mean_max,cr_ratio_min,cr_ratio_max,cr_mean_weighted_min,cr_mean_weighted_max	NA (no value) if acyclic
 system/boost/oracle.cpp	static const double INFV = std::numeric_limits<double>::infinity();	input	-	infinity given to the tool
 system/boost/oracle.cpp	static double mark(double x) { return (!std::isinf(x) && x >= std::numeric_limits<double>::max() / 2) ? INFV : x; }	scale	eccentricity,eccentricity_out,radius,diameter	written inf
 system/boost/oracle.cpp	std::vector<double> r; for (int v = 0; v < n; v++) r.push_back(c[v] < std::numeric_limits<double>::min() ? 0.0 : c[v]); put1(f, "closeness", r); // 1 / DBL_MAX: an unreachable node	scale	closeness	written 0
@@ -570,7 +569,7 @@ temporal_reticula_oracle.py	span = hi - lo	formula	-	temporal closeness: length 
 temporal_reticula_oracle.py	total += span / area	formula	-	temporal distance, integrated over the departure times
 temporal_reticula_oracle.py	val = {"earliest_arrival": arr, "fastest": arr - dep,	formula	-	duration: arrival less departure
 topography_networkx_oracle.py	values = [v / top for v in values]	formula	-	scaled to largest 1 (no entry of NetworkX asks for it)
-traversal_b_networkx_oracle.py	return _try(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])	scale	gb_longest_path_len	- 1
+traversal_b_networkx_oracle.py	return answered(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])	scale	gb_longest_path_len	- 1
 traversal_b_pyigraph_oracle.py	aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * a + 1, 2 * b) for a, b in arcs]	input	-	numbering of nodes, edges or pairs
 traversal_b_pyigraph_oracle.py	return [float(n - len(b.maximum_bipartite_matching()))]	formula	-	path cover: nodes less the matching
 traversal_b_pyigraph_oracle.py	return [flow_value(2 * n, aux, [1.0] * len(aux), 1, 2 * (n - 1))]	input	-	input, numbering or bound: no answer is changed

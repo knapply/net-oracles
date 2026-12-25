@@ -11,23 +11,23 @@
  },
  "measures": {
   "cells": {
-   "value": 41630,
+   "value": 41603,
    "bound": 907,
    "tested": 808,
    "untested": 196,
    "missing": 125,
-   "not_computed": 660,
+   "not_computed": 687,
    "outside": 179,
    "undefined": 1975,
    "elsewhere": 3594
   },
   "sides": {
-   "value": 103490,
+   "value": 103414,
    "bound": 1143,
-   "tested": 4405,
+   "tested": 4400,
    "untested": 776,
    "missing": 502,
-   "not_computed": 2560,
+   "not_computed": 2641,
    "outside": 303,
    "undefined": 6704,
    "elsewhere": 8752
@@ -39,8 +39,8 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 135,
-   "not_computed": 3,
+   "missing": 108,
+   "not_computed": 30,
    "outside": 47,
    "undefined": 284,
    "elsewhere": 71
@@ -50,8 +50,8 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 135,
-   "not_computed": 3,
+   "missing": 108,
+   "not_computed": 30,
    "outside": 47,
    "undefined": 284,
    "elsewhere": 71

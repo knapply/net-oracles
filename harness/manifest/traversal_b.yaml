@@ -239,7 +239,6 @@ gb_cycle_count:
       undefined_reason: As for the definition, counted up to 12 nodes.
       expect: [{same_as: definition/gb_cycle_count_as_ergm}]
       differs_when: [loops, multi_edges]
-      witness: [gb_cycle_count--ergm--a2bdc7e8]
       reason: >-
         A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
         edges are none; every longer cycle is counted alike.
@@ -290,7 +289,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
-      witness: [cx_cfb_raw--netrankr--3bf32bfd]
+      witness: [gb_edge_disjoint--networkx--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
