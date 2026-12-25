@@ -96,6 +96,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: What scripts/tests/test_tool_or_script.py asks beside the runner's packages (igraph; pandas, which NetworkX's prominent_group imports)
+        run: |
+          python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
+          python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)
         run: |
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
