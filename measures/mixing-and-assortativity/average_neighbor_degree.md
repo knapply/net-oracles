@@ -28,7 +28,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#avg_deg_conn">Avg deg conn</a></td><td><code>avg_deg_conn</code></td><td>1</td><td>The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</td></tr><tr><td><a href="#avg_nbr_deg">Avg nbr deg</a></td><td><code>avg_nbr_deg</code></td><td>1</td><td>The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</td></tr><tr><td><a href="#cat_knn">Knn</a></td><td><code>cat_knn</code></td><td>1</td><td>The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#avg_deg_conn">Average degree connectivity</a></td><td><code>avg_deg_conn</code></td><td>1</td><td>The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</td></tr><tr><td><a href="#avg_nbr_deg">Average neighbor degree</a></td><td><code>avg_nbr_deg</code></td><td>1</td><td>The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</td></tr><tr><td><a href="#cat_knn">Knn</a></td><td><code>cat_knn</code></td><td>1</td><td>The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -43,7 +43,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 - [pastorsatorras2001dynamical](../../references.html#pastorsatorras2001dynamical) Pastor-Satorras, R.; Vázquez, A.; Vespignani, A. (2001) Dynamical and Correlation Properties of the Internet. *Physical Review Letters*, 87(25), 258701. doi:10.1103/PhysRevLett.87.258701
 - [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
 
-## Avg deg conn {#avg_deg_conn}
+## Average degree connectivity {#avg_deg_conn}
 
 Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
@@ -69,7 +69,7 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Avg nbr deg {#avg_nbr_deg}
+## Average neighbor degree {#avg_nbr_deg}
 
 Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 

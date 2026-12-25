@@ -26,7 +26,7 @@ Communities found by removing the edge of highest betweenness again and again, s
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#girvan_newman">Girvan newman</a></td><td><code>girvan_newman</code></td><td>4</td><td>Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</td></tr><tr><td><a href="#cnx_current_flow">Cnx current flow</a></td><td><code>cnx_current_flow</code></td><td>1</td><td>Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_edge_betweenness">Cnx edge betweenness</a></td><td><code>cnx_edge_betweenness</code></td><td>1</td><td>Component labels after removing the most central edges one at a time until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_girvan_newman">Cnx girvan newman</a></td><td><code>cnx_girvan_newman</code></td><td>1</td><td>The sequence of partitions as edges are removed (each level of the dendrogram).</td></tr><tr><td><a href="#girvan_newman_cut">Girvan newman cut</a></td><td><code>girvan_newman_cut</code></td><td>2</td><td>The same dendrogram cut at a requested number of groups.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#girvan_newman">Girvan newman</a></td><td><code>girvan_newman</code></td><td>4</td><td>Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</td></tr><tr><td><a href="#girvan_newman_cut">Girvan newman cut</a></td><td><code>girvan_newman_cut</code></td><td>2</td><td>The same dendrogram cut at a requested number of groups.</td></tr><tr><td><a href="#cnx_girvan_newman">Levels of the Girvan-Newman method</a></td><td><code>cnx_girvan_newman</code></td><td>1</td><td>The sequence of partitions as edges are removed (each level of the dendrogram).</td></tr><tr><td><a href="#cnx_edge_betweenness">Partition by edge betweenness</a></td><td><code>cnx_edge_betweenness</code></td><td>1</td><td>Component labels after removing the most central edges one at a time until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_current_flow">Partition by edge current-flow betweenness</a></td><td><code>cnx_current_flow</code></td><td>1</td><td>Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -73,7 +73,69 @@ Measure id: `girvan_newman`. Original family: Communities.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
-## Cnx current flow {#cnx_current_flow}
+## Girvan newman cut {#girvan_newman_cut}
+
+Measure id: `girvan_newman_cut`. Original family: Communities.
+
+<p><strong>Definition.</strong> The same dendrogram cut at a requested number of groups.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>other tools only</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girvan_newman_cut-igraph">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-girvan_newman_cut-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on gnp\_und\_sparse, multi\_loops\_und and two\_triangles\_isolate, and no other source can confirm its value there. Of 17 comparisons with the reference value 17 agree and 0 differ.
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>girvan_newman_cut3</code></td><td>igraph (R)</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) edge_case, (no value) loops, (no value) multi_edges</td><td>defaults, multi_edges, self_loops</td><td>abs 0, rel 0</td><td><code>cut_at(cluster_edge_betweenness(simplify(g), weights = NULL), no = 3)</code></td><td>the R oracle simplifies the network, so multigraphs and networks with loops are not comparable; disconnected and trivial networks give dendrograms that cannot be cut at 3 groups in one tool or the other</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/communities.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/communities.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
+
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Levels of the Girvan-Newman method {#cnx_girvan_newman}
+
+Measure id: `cnx_girvan_newman`. Original family: Communities.
+
+<p><strong>Definition.</strong> The sequence of partitions as edges are removed (each level of the dendrogram).</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_girvan_newman</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>itertools.islice(nx.community.girvan_newman(G), 3), on the same networks</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Partition by edge betweenness {#cnx_edge_betweenness}
+
+Measure id: `cnx_edge_betweenness`. Original family: Communities.
+
+**Definition.** Component labels after removing the most central edges one at a time until at least k components exist (NetworkX's edge betweenness partition).
+
+<p><strong>What is computed.</strong> Component labels after removing the most central edges one at a time until at least \(k\) components exist.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_edge_betweenness_partition</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**References:** [brandes2001faster](../../references.html#brandes2001faster), [girvan2002community](../../references.html#girvan2002community)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Partition by edge current-flow betweenness {#cnx_current_flow}
 
 Measure id: `cnx_current_flow`. Original family: Communities.
 
@@ -98,66 +160,4 @@ Measure id: `cnx_current_flow`. Original family: Communities.
 **References:** [brandes2005centrality](../../references.html#brandes2005centrality)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Cnx edge betweenness {#cnx_edge_betweenness}
-
-Measure id: `cnx_edge_betweenness`. Original family: Communities.
-
-**Definition.** Component labels after removing the most central edges one at a time until at least k components exist (NetworkX's edge betweenness partition).
-
-<p><strong>What is computed.</strong> Component labels after removing the most central edges one at a time until at least \(k\) components exist.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_edge_betweenness_partition</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [girvan2002community](../../references.html#girvan2002community)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Cnx girvan newman {#cnx_girvan_newman}
-
-Measure id: `cnx_girvan_newman`. Original family: Communities.
-
-<p><strong>Definition.</strong> The sequence of partitions as edges are removed (each level of the dendrogram).</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_girvan_newman</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>itertools.islice(nx.community.girvan_newman(G), 3), on the same networks</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Girvan newman cut {#girvan_newman_cut}
-
-Measure id: `girvan_newman_cut`. Original family: Communities.
-
-<p><strong>Definition.</strong> The same dendrogram cut at a requested number of groups.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>other tools only</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girvan_newman_cut-igraph">details</a></td><td></td><td></td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-girvan_newman_cut-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. It is documented to differ on gnp\_und\_sparse, multi\_loops\_und and two\_triangles\_isolate, and no other source can confirm its value there. Of 17 comparisons with the reference value 17 agree and 0 differ.
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>girvan_newman_cut3</code></td><td>igraph (R)</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) edge_case, (no value) loops, (no value) multi_edges</td><td>defaults, multi_edges, self_loops</td><td>abs 0, rel 0</td><td><code>cut_at(cluster_edge_betweenness(simplify(g), weights = NULL), no = 3)</code></td><td>the R oracle simplifies the network, so multigraphs and networks with loops are not comparable; disconnected and trivial networks give dendrograms that cannot be cut at 3 groups in one tool or the other</td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/communities.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/communities.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
-
-**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

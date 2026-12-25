@@ -28,7 +28,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_move_delta">Sbm move delta</a></td><td><code>sbm_move_delta</code></td><td>1</td><td>Description length after the move minus before it.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_move_delta">Change of description length by moving a node</a></td><td><code>sbm_move_delta</code></td><td>1</td><td>Description length after the move minus before it.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -44,7 +44,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 - [peixoto2014efficient](../../references.html#peixoto2014efficient) Peixoto, T.P. (2014) Efficient Monte Carlo and greedy heuristic for the inference of stochastic block models. *Physical Review E*, 89(1), 012804. doi:10.1103/PhysRevE.89.012804
 - [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
 
-## Sbm move delta {#sbm_move_delta}
+## Change of description length by moving a node {#sbm_move_delta}
 
 Measure id: `sbm_move_delta`. Original family: Statistical fitting.
 

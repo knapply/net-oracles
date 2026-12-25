@@ -28,13 +28,13 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_compose">Op compose</a></td><td><code>op_compose</code></td><td>2</td><td>Either of the two operations above, depending on the tool; the entries of documented-only tools are not specified further in the sources.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_compose">Composition of graphs</a></td><td><code>op_compose</code></td><td>2</td><td>Either of the two operations above, depending on the tool; the entries of documented-only tools are not specified further in the sources.</td></tr></tbody></table></div>
 
 ## References {#concept-references}
 
 - [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
 
-## Op compose {#op_compose}
+## Composition of graphs {#op_compose}
 
 Measure id: `op_compose`. Original family: Data transforms.
 

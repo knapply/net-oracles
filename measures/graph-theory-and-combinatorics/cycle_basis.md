@@ -24,7 +24,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cycle_basis">Cycle basis</a></td><td><code>cycle_basis</code></td><td>3</td><td>The cycles themselves, in order, for one spanning forest.</td></tr><tr><td><a href="#basis">Basis</a></td><td><code>basis</code></td><td>1</td><td>Check of the size and the independence of a returned basis (count \(m-n+c\) and independence over GF(2)).</td></tr><tr><td><a href="#nxs_cycle_basis">Nxs cycle basis</a></td><td><code>nxs_cycle_basis</code></td><td>1</td><td>The cycles of a simple graph, in the order of the search.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cycle_basis">Cycle basis</a></td><td><code>cycle_basis</code></td><td>3</td><td>The cycles themselves, in order, for one spanning forest.</td></tr><tr><td><a href="#basis">Basis</a></td><td><code>basis</code></td><td>1</td><td>Check of the size and the independence of a returned basis (count \(m-n+c\) and independence over GF(2)).</td></tr><tr><td><a href="#nxs_cycle_basis">Cycle basis by NetworkX's method</a></td><td><code>nxs_cycle_basis</code></td><td>1</td><td>The cycles of a simple graph, in the order of the search.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -85,7 +85,7 @@ Measure id: `basis`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nxs cycle basis {#nxs_cycle_basis}
+## Cycle basis by NetworkX's method {#nxs_cycle_basis}
 
 Measure id: `nxs_cycle_basis`. Original family: Graph theory and combinatorics.
 

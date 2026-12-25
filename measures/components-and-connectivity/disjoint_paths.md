@@ -24,7 +24,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connectivity numbe
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#disjoint_paths">Disjoint paths</a></td><td><code>disjoint_paths</code></td><td>3</td><td>A maximum set of node-disjoint or edge-disjoint paths from node 0 to node \(n-1\) (the number of paths is compared; none when no path exists).</td></tr><tr><td><a href="#gb_disjoint_paths">Gb disjoint paths</a></td><td><code>gb_disjoint_paths</code></td><td>2</td><td>The same quantity: the number of node-disjoint or edge-disjoint paths between a fixed pair of nodes.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#disjoint_paths">Disjoint paths</a></td><td><code>disjoint_paths</code></td><td>3</td><td>A maximum set of node-disjoint or edge-disjoint paths from node 0 to node \(n-1\) (the number of paths is compared; none when no path exists).</td></tr><tr><td><a href="#gb_disjoint_paths">Disjoint paths between two nodes</a></td><td><code>gb_disjoint_paths</code></td><td>2</td><td>The same quantity: the number of node-disjoint or edge-disjoint paths between a fixed pair of nodes.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -62,7 +62,7 @@ Measure id: `disjoint_paths`. Original family: Components and connectivity.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
-## Gb disjoint paths {#gb_disjoint_paths}
+## Disjoint paths between two nodes {#gb_disjoint_paths}
 
 Measure id: `gb_disjoint_paths`. Original family: Traversal, trees and DAGs.
 

@@ -24,7 +24,7 @@ A set of cycles of least total weight from which every cycle of the network can 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_mcb_weight">Mcb weight</a></td><td><code>gb_mcb_weight</code></td><td>2</td><td>The total weight of a minimum cycle basis.</td></tr><tr><td><a href="#min_basis">Min basis</a></td><td><code>min_basis</code></td><td>1</td><td>A minimum cycle basis, as cycles; which basis is returned is a tie rule.</td></tr><tr><td><a href="#min_basis_weights">Min basis weights</a></td><td><code>min_basis_weights</code></td><td>1</td><td>The weight of each cycle of a minimum basis (unique as a multiset).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_basis">Min basis</a></td><td><code>min_basis</code></td><td>1</td><td>A minimum cycle basis, as cycles; which basis is returned is a tie rule.</td></tr><tr><td><a href="#min_basis_weights">Min basis weights</a></td><td><code>min_basis_weights</code></td><td>1</td><td>The weight of each cycle of a minimum basis (unique as a multiset).</td></tr><tr><td><a href="#gb_mcb_weight">Weight of a minimum cycle basis</a></td><td><code>gb_mcb_weight</code></td><td>2</td><td>The total weight of a minimum cycle basis.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,24 +38,6 @@ A set of cycles of least total weight from which every cycle of the network can 
 
 - [depina1995applications](../../references.html#depina1995applications) de Pina, J.C. (1995) Applications of Shortest Path Methods.
 - [kavitha2009cycle](../../references.html#kavitha2009cycle) Kavitha, T.; Liebchen, C.; Mehlhorn, K.; Michail, D.; Rizzi, R.; Ueckerdt, T. et al. (2009) Cycle Bases in Graphs: Characterization, Algorithms, Complexity, and Applications. *Computer Science Review*, 3(4), 199–243. doi:10.1016/j.cosrev.2009.08.001
-
-## Mcb weight {#gb_mcb_weight}
-
-Measure id: `gb_mcb_weight`. Original family: Traversal, trees and DAGs.
-
-<p><strong>Definition.</strong> The total weight of a minimum cycle basis.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_mcb_weight</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 1e-09, rel 1e-09</td><td><code>total weight of nx.minimum_cycle_basis(G, weight)</code></td><td>NetworkX's minimum_cycle_basis rejects multigraphs.</td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Min basis {#min_basis}
 
@@ -108,4 +90,22 @@ Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics
 **References:** [depina1995applications](../../references.html#depina1995applications), [kavitha2009cycle](../../references.html#kavitha2009cycle)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Weight of a minimum cycle basis {#gb_mcb_weight}
+
+Measure id: `gb_mcb_weight`. Original family: Traversal, trees and DAGs.
+
+<p><strong>Definition.</strong> The total weight of a minimum cycle basis.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_mcb_weight</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 1e-09, rel 1e-09</td><td><code>total weight of nx.minimum_cycle_basis(G, weight)</code></td><td>NetworkX's minimum_cycle_basis rejects multigraphs.</td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

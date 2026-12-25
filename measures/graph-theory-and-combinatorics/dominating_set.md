@@ -26,7 +26,7 @@ A set of nodes such that every other node has a neighbor in it.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dominating_set">Dominating sets</a></td><td><code>dominating_set</code></td><td>1</td><td>Collective entry for dominating-set tests and constructions.</td></tr><tr><td><a href="#ap_dominating_set">Ap dominating set</a></td><td><code>ap_dominating_set</code></td><td>1</td><td>The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</td></tr><tr><td><a href="#st_dominating">Dominating</a></td><td><code>st_dominating</code></td><td>1</td><td>The test that a given set dominates every node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dominating_set">Dominating sets</a></td><td><code>dominating_set</code></td><td>1</td><td>Collective entry for dominating-set tests and constructions.</td></tr><tr><td><a href="#st_dominating">Dominating</a></td><td><code>st_dominating</code></td><td>1</td><td>The test that a given set dominates every node.</td></tr><tr><td><a href="#ap_dominating_set">Dominating set (approximate)</a></td><td><code>ap_dominating_set</code></td><td>1</td><td>The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -57,7 +57,25 @@ Measure id: `dominating_set`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Ap dominating set {#ap_dominating_set}
+## Dominating {#st_dominating}
+
+Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
+
+<p><strong>Definition.</strong> The test that a given set dominates every node.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Dominating set (approximate) {#ap_dominating_set}
 
 Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics.
 
@@ -76,24 +94,6 @@ Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **References:** [vazirani2001approximation](../../references.html#vazirani2001approximation)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Dominating {#st_dominating}
-
-Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
-
-<p><strong>Definition.</strong> The test that a given set dominates every node.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_dominating</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

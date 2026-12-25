@@ -26,7 +26,7 @@ The fewest nodes whose removal separates two given nodes that are not adjacent; 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_pairs_node">All pairs node</a></td><td><code>all_pairs_node</code></td><td>2</td><td>\(\kappa(s,t)\) for every ordered pair as an \(n\times n\) matrix (0 on the diagonal).</td></tr><tr><td><a href="#ap_local_connectivity">Ap local connectivity</a></td><td><code>ap_local_connectivity</code></td><td>1</td><td>The greedy approximation of \(\kappa(s,t)\) by successive node-disjoint shortest paths, with an optional cutoff on the number of paths.</td></tr><tr><td><a href="#average_node">Average node</a></td><td><code>average_node</code></td><td>3</td><td>The mean \(\bar\kappa(G)\) over ordered pairs.</td></tr><tr><td><a href="#local_connectivity">Local connectivity</a></td><td><code>local_connectivity</code></td><td>2</td><td>\(\kappa(s,t)\) or \(\lambda(s,t)\) for one pair (node 0 to node \(n-1\)).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_pairs_node">All pairs node</a></td><td><code>all_pairs_node</code></td><td>2</td><td>\(\kappa(s,t)\) for every ordered pair as an \(n\times n\) matrix (0 on the diagonal).</td></tr><tr><td><a href="#average_node">Average node</a></td><td><code>average_node</code></td><td>3</td><td>The mean \(\bar\kappa(G)\) over ordered pairs.</td></tr><tr><td><a href="#local_connectivity">Local connectivity</a></td><td><code>local_connectivity</code></td><td>2</td><td>\(\kappa(s,t)\) or \(\lambda(s,t)\) for one pair (node 0 to node \(n-1\)).</td></tr><tr><td><a href="#ap_local_connectivity">Local connectivity (approximate)</a></td><td><code>ap_local_connectivity</code></td><td>1</td><td>The greedy approximation of \(\kappa(s,t)\) by successive node-disjoint shortest paths, with an optional cutoff on the number of paths.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -63,24 +63,6 @@ Measure id: `all_pairs_node`. Original family: Components and connectivity.
 **References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975network](../../references.html#even1975network), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Ap local connectivity {#ap_local_connectivity}
-
-Measure id: `ap_local_connectivity`. Original family: Graph theory and combinatorics.
-
-<p><strong>Definition.</strong> The greedy approximation of \(\kappa(s,t)\) by successive node-disjoint shortest paths, with an optional cutoff on the number of paths.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_local_connectivity</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Average node {#average_node}
 
@@ -125,4 +107,22 @@ Measure id: `local_connectivity`. Original family: Components and connectivity.
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Local connectivity (approximate) {#ap_local_connectivity}
+
+Measure id: `ap_local_connectivity`. Original family: Graph theory and combinatorics.
+
+<p><strong>Definition.</strong> The greedy approximation of \(\kappa(s,t)\) by successive node-disjoint shortest paths, with an optional cutoff on the number of paths.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_local_connectivity</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

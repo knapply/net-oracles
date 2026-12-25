@@ -26,7 +26,7 @@ Communities found by giving every node its own label and letting it take, repeat
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#label_propagation">Label propagation</a></td><td><code>label_propagation</code></td><td>6</td><td>Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).</td></tr><tr><td><a href="#cnx_label_propagation">Cnx label propagation</a></td><td><code>cnx_label_propagation</code></td><td>1</td><td>Label propagation communities by the asynchronous procedure.</td></tr><tr><td><a href="#cnx_seeded_labels">Seeded labels</a></td><td><code>cnx_seeded_labels</code></td><td>1</td><td>Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#label_propagation">Label propagation</a></td><td><code>label_propagation</code></td><td>6</td><td>Every node repeatedly takes the dominant label among the nodes it reads (asynchronous, random order, random tie-breaking).</td></tr><tr><td><a href="#cnx_label_propagation">Label propagation in NetworkX</a></td><td><code>cnx_label_propagation</code></td><td>1</td><td>Label propagation communities by the asynchronous procedure.</td></tr><tr><td><a href="#cnx_seeded_labels">Seeded labels</a></td><td><code>cnx_seeded_labels</code></td><td>1</td><td>Per node, the community index produced by asynchronous label propagation, fast label propagation and asynchronous fluid communities (\(k=\min(3,n)\)) with a fixed seed (random procedures run once).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -78,7 +78,7 @@ Measure id: `label_propagation`. Original family: Communities.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Cnx label propagation {#cnx_label_propagation}
+## Label propagation in NetworkX {#cnx_label_propagation}
 
 Measure id: `cnx_label_propagation`. Original family: Communities.
 

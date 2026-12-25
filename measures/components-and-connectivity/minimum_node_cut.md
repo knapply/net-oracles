@@ -24,7 +24,7 @@ A smallest set of nodes whose removal disconnects the network.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_node_cut">Min node cut</a></td><td><code>min_node_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) node cut for non-adjacent \(s,t\), in a weighted form where node capacities are given by node weights.</td></tr><tr><td><a href="#node_cut">Node cut</a></td><td><code>node_cut</code></td><td>2</td><td>A minimum node cut of the whole graph (its size is \(\kappa(G)\); the set is one of several).</td></tr><tr><td><a href="#st_node_cut">St node cut</a></td><td><code>st_node_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) node cut between node 0 and node \(n-1\); none exists when they are adjacent.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_node_cut">Min node cut</a></td><td><code>min_node_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) node cut for non-adjacent \(s,t\), in a weighted form where node capacities are given by node weights.</td></tr><tr><td><a href="#st_node_cut">Minimum node cut between two nodes</a></td><td><code>st_node_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) node cut between node 0 and node \(n-1\); none exists when they are adjacent.</td></tr><tr><td><a href="#node_cut">Node cut</a></td><td><code>node_cut</code></td><td>2</td><td>A minimum node cut of the whole graph (its size is \(\kappa(G)\); the set is one of several).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -58,6 +58,24 @@ Measure id: `min_node_cut`. Original family: Components and connectivity.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
+## Minimum node cut between two nodes {#st_node_cut}
+
+Measure id: `st_node_cut`. Original family: Components and connectivity.
+
+<p><strong>Definition.</strong> A minimum \(s\)-\(t\) node cut between node 0 and node \(n-1\); none exists when they are adjacent.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (1 of 2 entries); other tools only (1 of 2 entries)</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (1 of 2 entries); other tools only (1 of 2 entries)</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_st_node_cut</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[len(C), check] with C = nx.connectivity.minimum_st_node_cut(G, 0, n - 1); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them no path leads from 0 to n - 1; NA if G.has_edge(0, n - 1)</code></td><td></td></tr><tr><td><code>conn_st_node_cut_networkx</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sorted(nx.connectivity.minimum_st_node_cut(G, 0, n - 1))</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
 ## Node cut {#node_cut}
 
 Measure id: `node_cut`. Original family: Components and connectivity.
@@ -81,24 +99,6 @@ Measure id: `node_cut`. Original family: Components and connectivity.
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **References:** [even1975network](../../references.html#even1975network), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
-
-**Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## St node cut {#st_node_cut}
-
-Measure id: `st_node_cut`. Original family: Components and connectivity.
-
-<p><strong>Definition.</strong> A minimum \(s\)-\(t\) node cut between node 0 and node \(n-1\); none exists when they are adjacent.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (1 of 2 entries); other tools only (1 of 2 entries)</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (1 of 2 entries); other tools only (1 of 2 entries)</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_st_node_cut</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[len(C), check] with C = nx.connectivity.minimum_st_node_cut(G, 0, n - 1); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them no path leads from 0 to n - 1; NA if G.has_edge(0, n - 1)</code></td><td></td></tr><tr><td><code>conn_st_node_cut_networkx</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sorted(nx.connectivity.minimum_st_node_cut(G, 0, n - 1))</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

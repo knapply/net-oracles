@@ -24,7 +24,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_intersection">Op intersection</a></td><td><code>op_intersection</code></td><td>3</td><td>Intersection of the edge sets (and node sets) of the graphs; the all-graphs form intersects several graphs in turn.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_intersection">Intersection of graphs</a></td><td><code>op_intersection</code></td><td>3</td><td>Intersection of the edge sets (and node sets) of the graphs; the all-graphs form intersects several graphs in turn.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 - [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
 
-## Op intersection {#op_intersection}
+## Intersection of graphs {#op_intersection}
 
 Measure id: `op_intersection`. Original family: Data transforms.
 

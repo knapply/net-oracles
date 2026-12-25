@@ -24,7 +24,7 @@ A smallest set of edges whose removal disconnects the network.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cut">Edge cut</a></td><td><code>edge_cut</code></td><td>3</td><td>A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</td></tr><tr><td><a href="#st_edge_cut">St edge cut</a></td><td><code>st_edge_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cut">Edge cut</a></td><td><code>edge_cut</code></td><td>3</td><td>A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</td></tr><tr><td><a href="#st_edge_cut">Minimum edge cut between two nodes</a></td><td><code>st_edge_cut</code></td><td>2</td><td>A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -67,7 +67,7 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit)
 
-## St edge cut {#st_edge_cut}
+## Minimum edge cut between two nodes {#st_edge_cut}
 
 Measure id: `st_edge_cut`. Original family: Components and connectivity.
 

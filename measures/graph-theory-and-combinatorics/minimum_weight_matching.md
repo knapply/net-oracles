@@ -26,7 +26,7 @@ The set of edges of least total weight among the largest sets in which no two ed
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_weight_full_matching">Min weight full matching</a></td><td><code>min_weight_full_matching</code></td><td>1</td><td>A full matching of least total cost of a bipartite graph, as each node's mate (none if unmatched).</td></tr><tr><td><a href="#min_weight_matching">Min weight matching</a></td><td><code>min_weight_matching</code></td><td>2</td><td>The matching of least weight among maximum-cardinality matchings, as input edge positions.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#min_weight_full_matching">Minimum-weight full matching</a></td><td><code>min_weight_full_matching</code></td><td>1</td><td>A full matching of least total cost of a bipartite graph, as each node's mate (none if unmatched).</td></tr><tr><td><a href="#min_weight_matching">Minimum-weight matching</a></td><td><code>min_weight_matching</code></td><td>2</td><td>The matching of least weight among maximum-cardinality matchings, as input edge positions.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -42,7 +42,7 @@ The set of edges of least total weight among the largest sets in which no two ed
 - [jonker1987shortest](../../references.html#jonker1987shortest) Jonker, R.; Volgenant, A. (1987) A Shortest Augmenting Path Algorithm for Dense and Sparse Linear Assignment Problems. *Computing*, 38(4), 325–340. doi:10.1007/BF02278710
 - [edmonds1965paths](../../references.html#edmonds1965paths) Edmonds, J. (1965) Paths, Trees, and Flowers. *Canadian Journal of Mathematics*, 17, 449–467. doi:10.4153/CJM-1965-045-4
 
-## Min weight full matching {#min_weight_full_matching}
+## Minimum-weight full matching {#min_weight_full_matching}
 
 Measure id: `min_weight_full_matching`. Original family: Two-mode and bipartite.
 
@@ -64,7 +64,7 @@ Measure id: `min_weight_full_matching`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Min weight matching {#min_weight_matching}
+## Minimum-weight matching {#min_weight_matching}
 
 Measure id: `min_weight_matching`. Original family: Graph theory and combinatorics.
 

@@ -330,11 +330,11 @@
  },
  {
   "id": "centrality_table",
-  "name": "Net_centrality_table() (raw and normalised columns)",
+  "name": "Table of the usual centralities, raw and normalized",
   "family": "Centrality",
   "concept": "centrality_table",
-  "variant": "Net_centrality_table() (raw and normalised columns)",
-  "definition": "Net_centrality_table() (raw and normalised columns).",
+  "variant": "Table of the usual centralities, raw and normalized",
+  "definition": "Table of the usual centralities, raw and normalized.",
   "references": []
  },
  {
@@ -406,10 +406,10 @@
  },
  {
   "id": "cx_current_flow",
-  "name": "Cx current flow",
+  "name": "Current-flow betweenness of nodes and edges",
   "family": "Centrality",
   "concept": "current_flow_betweenness",
-  "variant": "Cx current flow",
+  "variant": "Current-flow betweenness of nodes and edges",
   "definition": "Current-flow (random-walk) betweenness of every node and edge, over all pairs of a source and a target.",
   "references": [
    "brandes2005centrality",
@@ -479,11 +479,11 @@
  },
  {
   "id": "cx_laplacian",
-  "name": "Cx laplacian",
+  "name": "Laplacian centrality",
   "family": "Centrality",
   "concept": "laplacian_centrality",
-  "variant": "Cx laplacian",
-  "definition": "Cx laplacian.",
+  "variant": "Laplacian centrality",
+  "definition": "Laplacian centrality.",
   "references": []
  },
  {
@@ -715,10 +715,10 @@
  },
  {
   "id": "kpp_optimum:distance_fragmentation",
-  "name": "Kpp_optimum / distance_fragmentation",
+  "name": "Best key player set by distance-weighted fragmentation",
   "family": "Centrality",
   "concept": "key_player_set",
-  "variant": "Kpp_optimum / distance_fragmentation",
+  "variant": "Best key player set by distance-weighted fragmentation",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
    "borgatti2006identifying"
@@ -726,10 +726,10 @@
  },
  {
   "id": "kpp_optimum:distance_reach",
-  "name": "Kpp_optimum / distance_reach",
+  "name": "Best key player set by distance-weighted reach",
   "family": "Centrality",
   "concept": "key_player_set",
-  "variant": "Kpp_optimum / distance_reach",
+  "variant": "Best key player set by distance-weighted reach",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
    "borgatti2006identifying"
@@ -737,10 +737,10 @@
  },
  {
   "id": "kpp_optimum:fragmentation",
-  "name": "Kpp_optimum / fragmentation",
+  "name": "Best key player set by fragmentation",
   "family": "Centrality",
   "concept": "key_player_set",
-  "variant": "Kpp_optimum / fragmentation",
+  "variant": "Best key player set by fragmentation",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
    "borgatti2006identifying"
@@ -748,10 +748,10 @@
  },
  {
   "id": "kpp_optimum:m_reach",
-  "name": "Kpp_optimum / m_reach",
+  "name": "Best key player set by reach within m steps",
   "family": "Centrality",
   "concept": "key_player_set",
-  "variant": "Kpp_optimum / m_reach",
+  "variant": "Best key player set by reach within m steps",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
    "borgatti2006identifying"
@@ -759,10 +759,10 @@
  },
  {
   "id": "kpp_single:distance_fragmentation",
-  "name": "Kpp_single / distance_fragmentation",
+  "name": "Distance-weighted fragmentation of a given set",
   "family": "Centrality",
   "concept": "key_player_single",
-  "variant": "Kpp_single / distance_fragmentation",
+  "variant": "Distance-weighted fragmentation of a given set",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
    "borgatti2006identifying"
@@ -770,10 +770,10 @@
  },
  {
   "id": "kpp_single:distance_reach",
-  "name": "Kpp_single / distance_reach",
+  "name": "Distance-weighted reach of a given set",
   "family": "Centrality",
   "concept": "key_player_single",
-  "variant": "Kpp_single / distance_reach",
+  "variant": "Distance-weighted reach of a given set",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
    "borgatti2006identifying"
@@ -781,10 +781,10 @@
  },
  {
   "id": "kpp_single:fragmentation",
-  "name": "Kpp_single / fragmentation",
+  "name": "Fragmentation of a given set",
   "family": "Centrality",
   "concept": "key_player_single",
-  "variant": "Kpp_single / fragmentation",
+  "variant": "Fragmentation of a given set",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
    "borgatti2006identifying"
@@ -792,10 +792,10 @@
  },
  {
   "id": "kpp_single:m_reach",
-  "name": "Kpp_single / m_reach",
+  "name": "Reach of a given set within m steps",
   "family": "Centrality",
   "concept": "key_player_single",
-  "variant": "Kpp_single / m_reach",
+  "variant": "Reach of a given set within m steps",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
    "borgatti2006identifying"
@@ -812,10 +812,10 @@
  },
  {
   "id": "nxp_eigenvector",
-  "name": "Nxp eigenvector",
+  "name": "Eigenvector centrality by NetworkX's iteration",
   "family": "Centrality",
   "concept": "eigenvector_centrality",
-  "variant": "Nxp eigenvector",
+  "variant": "Eigenvector centrality by NetworkX's iteration",
   "definition": "Eigenvector centrality as the power iteration in NetworkX computes it, with its starting vector and stopping rule.",
   "references": []
  },
@@ -830,28 +830,28 @@
  },
  {
   "id": "nxp_hits",
-  "name": "Nxp hits",
+  "name": "HITS by NetworkX's method",
   "family": "Centrality",
   "concept": "hits",
-  "variant": "Nxp hits",
+  "variant": "HITS by NetworkX's method",
   "definition": "Hubs and authorities as NetworkX computes them, scaled to sum 1.",
   "references": []
  },
  {
   "id": "nxp_katz",
-  "name": "Nxp katz",
+  "name": "Katz centrality by NetworkX's iteration",
   "family": "Centrality",
   "concept": "katz_centrality",
-  "variant": "Nxp katz",
+  "variant": "Katz centrality by NetworkX's iteration",
   "definition": "Katz centrality as the fixed-point iteration in NetworkX computes it, with its stopping rule.",
   "references": []
  },
  {
   "id": "nxp_pagerank",
-  "name": "Nxp pagerank",
+  "name": "PageRank by NetworkX's iteration",
   "family": "Centrality",
   "concept": "pagerank",
-  "variant": "Nxp pagerank",
+  "variant": "PageRank by NetworkX's iteration",
   "definition": "PageRank as the power iteration in NetworkX computes it, with its stopping rule.",
   "references": []
  },
@@ -935,10 +935,10 @@
  },
  {
   "id": "walks_ppr",
-  "name": "Walks ppr",
+  "name": "Personalized PageRank by local push",
   "family": "Centrality",
   "concept": "pagerank",
-  "variant": "Walks ppr",
+  "variant": "Personalized PageRank by local push",
   "definition": "Personalized PageRank by the local push of Andersen, Chung and Lang: estimates below the exact value by at most the residual.",
   "references": [
    "andersen2006local",
@@ -1337,11 +1337,11 @@
  },
  {
   "id": "nx_cliques_order",
-  "name": "Nx cliques order",
+  "name": "All cliques in NetworkX's order",
   "family": "Cohesion and subgroups",
   "concept": "all_cliques",
-  "variant": "Nx cliques order",
-  "definition": "Nx cliques order.",
+  "variant": "All cliques in NetworkX's order",
+  "definition": "All cliques in NetworkX's order.",
   "references": []
  },
  {
@@ -1657,10 +1657,10 @@
  },
  {
   "id": "cnx_current_flow",
-  "name": "Cnx current flow",
+  "name": "Partition by edge current-flow betweenness",
   "family": "Communities",
   "concept": "girvan_newman",
-  "variant": "Cnx current flow",
+  "variant": "Partition by edge current-flow betweenness",
   "definition": "Component labels after removing the edges of largest current-flow betweenness until at least k components exist (NetworkX's edge current-flow partition).",
   "references": [
    "brandes2005centrality"
@@ -1668,10 +1668,10 @@
  },
  {
   "id": "cnx_edge_betweenness",
-  "name": "Cnx edge betweenness",
+  "name": "Partition by edge betweenness",
   "family": "Communities",
   "concept": "girvan_newman",
-  "variant": "Cnx edge betweenness",
+  "variant": "Partition by edge betweenness",
   "definition": "Component labels after removing the most central edges one at a time until at least k components exist (NetworkX's edge betweenness partition).",
   "references": [
    "brandes2001faster",
@@ -1680,11 +1680,11 @@
  },
  {
   "id": "cnx_girvan_newman",
-  "name": "Cnx girvan newman",
+  "name": "Levels of the Girvan-Newman method",
   "family": "Communities",
   "concept": "girvan_newman",
-  "variant": "Cnx girvan newman",
-  "definition": "Cnx girvan newman.",
+  "variant": "Levels of the Girvan-Newman method",
+  "definition": "Levels of the Girvan-Newman method.",
   "references": []
  },
  {
@@ -1698,10 +1698,10 @@
  },
  {
   "id": "cnx_k_clique",
-  "name": "K clique",
+  "name": "Clique percolation communities",
   "family": "Communities",
   "concept": "clique_percolation",
-  "variant": "K clique",
+  "variant": "Clique percolation communities",
   "definition": "Clique percolation communities: unions of maximal cliques of at least k nodes that share k - 1 nodes.",
   "references": []
  },
@@ -1716,11 +1716,11 @@
  },
  {
   "id": "cnx_label_propagation",
-  "name": "Cnx label propagation",
+  "name": "Label propagation in NetworkX",
   "family": "Communities",
   "concept": "label_propagation",
-  "variant": "Cnx label propagation",
-  "definition": "Cnx label propagation.",
+  "variant": "Label propagation in NetworkX",
+  "definition": "Label propagation in NetworkX.",
   "references": []
  },
  {
@@ -2268,11 +2268,11 @@
  },
  {
   "id": "cat_mincuts_st",
-  "name": "St Mincuts",
+  "name": "All minimum cuts between two nodes",
   "family": "Components and connectivity",
   "concept": "st_min_cuts",
-  "variant": "St Mincuts",
-  "definition": "St Mincuts.",
+  "variant": "All minimum cuts between two nodes",
+  "definition": "All minimum cuts between two nodes.",
   "references": []
  },
  {
@@ -2497,20 +2497,20 @@
  },
  {
   "id": "st_edge_cut",
-  "name": "St edge cut",
+  "name": "Minimum edge cut between two nodes",
   "family": "Components and connectivity",
   "concept": "minimum_edge_cut",
-  "variant": "St edge cut",
-  "definition": "St edge cut.",
+  "variant": "Minimum edge cut between two nodes",
+  "definition": "Minimum edge cut between two nodes.",
   "references": []
  },
  {
   "id": "st_node_cut",
-  "name": "St node cut",
+  "name": "Minimum node cut between two nodes",
   "family": "Components and connectivity",
   "concept": "minimum_node_cut",
-  "variant": "St node cut",
-  "definition": "St node cut.",
+  "variant": "Minimum node cut between two nodes",
+  "definition": "Minimum node cut between two nodes.",
   "references": []
  },
  {
@@ -2641,20 +2641,20 @@
  },
  {
   "id": "op_compose",
-  "name": "Op compose",
+  "name": "Composition of graphs",
   "family": "Data transforms",
   "concept": "graph_composition",
-  "variant": "Op compose",
-  "definition": "Op compose.",
+  "variant": "Composition of graphs",
+  "definition": "Composition of graphs.",
   "references": []
  },
  {
   "id": "op_difference",
-  "name": "Op difference",
+  "name": "Difference of graphs",
   "family": "Data transforms",
   "concept": "graph_difference",
-  "variant": "Op difference",
-  "definition": "Op difference.",
+  "variant": "Difference of graphs",
+  "definition": "Difference of graphs.",
   "references": []
  },
  {
@@ -2668,20 +2668,20 @@
  },
  {
   "id": "op_intersection",
-  "name": "Op intersection",
+  "name": "Intersection of graphs",
   "family": "Data transforms",
   "concept": "graph_intersection",
-  "variant": "Op intersection",
-  "definition": "Op intersection.",
+  "variant": "Intersection of graphs",
+  "definition": "Intersection of graphs.",
   "references": []
  },
  {
   "id": "op_union",
-  "name": "Op union",
+  "name": "Union of graphs",
   "family": "Data transforms",
   "concept": "graph_union",
-  "variant": "Op union",
-  "definition": "Op union.",
+  "variant": "Union of graphs",
+  "definition": "Union of graphs.",
   "references": []
  },
  {
@@ -4396,10 +4396,10 @@
  },
  {
   "id": "ap_dominating_set",
-  "name": "Ap dominating set",
+  "name": "Dominating set (approximate)",
   "family": "Graph theory and combinatorics",
   "concept": "dominating_set",
-  "variant": "Ap dominating set",
+  "variant": "Dominating set (approximate)",
   "definition": "Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.",
   "references": [
    "vazirani2001approximation"
@@ -4416,11 +4416,11 @@
  },
  {
   "id": "ap_local_connectivity",
-  "name": "Ap local connectivity",
+  "name": "Local connectivity (approximate)",
   "family": "Graph theory and combinatorics",
   "concept": "local_node_connectivity",
-  "variant": "Ap local connectivity",
-  "definition": "Ap local connectivity.",
+  "variant": "Local connectivity (approximate)",
+  "definition": "Local connectivity (approximate).",
   "references": []
  },
  {
@@ -4436,29 +4436,29 @@
  },
  {
   "id": "ap_nx_anneal",
-  "name": "Nx anneal",
+  "name": "Traveling salesman by simulated annealing",
   "family": "Graph theory and combinatorics",
   "concept": "approx_misc",
-  "variant": "Nx anneal",
-  "definition": "Nx anneal.",
+  "variant": "Traveling salesman by simulated annealing",
+  "definition": "Traveling salesman by simulated annealing.",
   "references": []
  },
  {
   "id": "ap_nx_ramsey",
-  "name": "Nx ramsey",
+  "name": "Ramsey clique and independent set",
   "family": "Graph theory and combinatorics",
   "concept": "approx_clique_independent_set",
-  "variant": "Nx ramsey",
-  "definition": "Nx ramsey.",
+  "variant": "Ramsey clique and independent set",
+  "definition": "Ramsey clique and independent set.",
   "references": []
  },
  {
   "id": "ap_nx_random",
-  "name": "Nx random",
+  "name": "Random procedures of NetworkX",
   "family": "Graph theory and combinatorics",
   "concept": "approx_misc",
-  "variant": "Nx random",
-  "definition": "Nx random.",
+  "variant": "Random procedures of NetworkX",
+  "definition": "Random procedures of NetworkX.",
   "references": []
  },
  {
@@ -4474,10 +4474,10 @@
  },
  {
   "id": "ap_tw_min_degree",
-  "name": "Tw min degree",
+  "name": "Tree decomposition by minimum degree",
   "family": "Graph theory and combinatorics",
   "concept": "tree_decomposition",
-  "variant": "Tw min degree",
+  "variant": "Tree decomposition by minimum degree",
   "definition": "Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.",
   "references": [
    "bodlaender2010treewidth"
@@ -4485,10 +4485,10 @@
  },
  {
   "id": "ap_vertex_cover",
-  "name": "Ap vertex cover",
+  "name": "Vertex cover (approximate)",
   "family": "Graph theory and combinatorics",
   "concept": "vertex_cover",
-  "variant": "Ap vertex cover",
+  "variant": "Vertex cover (approximate)",
   "definition": "Local-ratio vertex cover of least node cost (2-approximation), as node ids.",
   "references": [
    "baryehuda1985local",
@@ -10514,10 +10514,10 @@
  },
  {
   "id": "max_weight_matching",
-  "name": "Max weight matching",
+  "name": "Maximum-weight matching",
   "family": "Graph theory and combinatorics",
   "concept": "maximum_weight_matching",
-  "variant": "Max weight matching",
+  "variant": "Maximum-weight matching",
   "definition": "A maximum-weight matching of an undirected network (blossom algorithm).",
   "references": [
    "edmonds1965maximum",
@@ -10560,10 +10560,10 @@
  },
  {
   "id": "min_weight_matching",
-  "name": "Min weight matching",
+  "name": "Minimum-weight matching",
   "family": "Graph theory and combinatorics",
   "concept": "minimum_weight_matching",
-  "variant": "Min weight matching",
+  "variant": "Minimum-weight matching",
   "definition": "A matching of least total weight among the matchings of largest size.",
   "references": [
    "edmonds1965paths"
@@ -10645,20 +10645,20 @@
  },
  {
   "id": "nxs_cycle_basis",
-  "name": "Nxs cycle basis",
+  "name": "Cycle basis by NetworkX's method",
   "family": "Graph theory and combinatorics",
   "concept": "cycle_basis",
-  "variant": "Nxs cycle basis",
-  "definition": "Nxs cycle basis.",
+  "variant": "Cycle basis by NetworkX's method",
+  "definition": "Cycle basis by NetworkX's method.",
   "references": []
  },
  {
   "id": "nxs_dag_reachability",
-  "name": "Dag reachability",
+  "name": "Descendants in a DAG",
   "family": "Graph theory and combinatorics",
   "concept": "dag_reachability",
-  "variant": "Dag reachability",
-  "definition": "Dag reachability.",
+  "variant": "Descendants in a DAG",
+  "definition": "Descendants in a DAG.",
   "references": []
  },
  {
@@ -10690,11 +10690,11 @@
  },
  {
   "id": "nxs_find_cycle",
-  "name": "Nxs find cycle",
+  "name": "Find one cycle",
   "family": "Graph theory and combinatorics",
   "concept": "find_cycle",
-  "variant": "Nxs find cycle",
-  "definition": "Nxs find cycle.",
+  "variant": "Find one cycle",
+  "definition": "Find one cycle.",
   "references": []
  },
  {
@@ -10717,11 +10717,11 @@
  },
  {
   "id": "nxs_fw_tree",
-  "name": "Fw tree",
+  "name": "Floyd-Warshall predecessor tree",
   "family": "Graph theory and combinatorics",
   "concept": "geodesic_distances",
-  "variant": "Fw tree",
-  "definition": "Fw tree.",
+  "variant": "Floyd-Warshall predecessor tree",
+  "definition": "Floyd-Warshall predecessor tree.",
   "references": []
  },
  {
@@ -10780,11 +10780,11 @@
  },
  {
   "id": "nxs_tree_lca",
-  "name": "Nxs tree lca",
+  "name": "Lowest common ancestor in a tree",
   "family": "Graph theory and combinatorics",
   "concept": "tree_lca",
-  "variant": "Nxs tree lca",
-  "definition": "Nxs tree lca.",
+  "variant": "Lowest common ancestor in a tree",
+  "definition": "Lowest common ancestor in a tree.",
   "references": []
  },
  {
@@ -10858,11 +10858,11 @@
  },
  {
   "id": "st_at_free",
-  "name": "At free",
+  "name": "Test for no asteroidal triple",
   "family": "Graph theory and combinatorics",
   "concept": "asteroidal_triples",
-  "variant": "At free",
-  "definition": "At free.",
+  "variant": "Test for no asteroidal triple",
+  "definition": "Test for no asteroidal triple.",
   "references": []
  },
  {
@@ -10876,11 +10876,11 @@
  },
  {
   "id": "st_chordal",
-  "name": "St chordal",
+  "name": "Chordal graph tests",
   "family": "Graph theory and combinatorics",
   "concept": "chordal_graphs",
-  "variant": "St chordal",
-  "definition": "St chordal.",
+  "variant": "Chordal graph tests",
+  "definition": "Chordal graph tests.",
   "references": []
  },
  {
@@ -10921,11 +10921,11 @@
  },
  {
   "id": "st_edge_cover",
-  "name": "St edge cover",
+  "name": "Minimum edge cover",
   "family": "Graph theory and combinatorics",
   "concept": "edge_cover",
-  "variant": "St edge cover",
-  "definition": "St edge cover.",
+  "variant": "Minimum edge cover",
+  "definition": "Minimum edge cover.",
   "references": []
  },
  {
@@ -11029,11 +11029,11 @@
  },
  {
   "id": "st_mwm_pairs",
-  "name": "Mwm pairs",
+  "name": "Maximum-weight matching as pairs",
   "family": "Graph theory and combinatorics",
   "concept": "maximum_weight_matching",
-  "variant": "Mwm pairs",
-  "definition": "Mwm pairs.",
+  "variant": "Maximum-weight matching as pairs",
+  "definition": "Maximum-weight matching as pairs.",
   "references": []
  },
  {
@@ -11092,11 +11092,11 @@
  },
  {
   "id": "st_tsp",
-  "name": "St tsp",
+  "name": "Traveling salesman tour",
   "family": "Graph theory and combinatorics",
   "concept": "traveling_salesman",
-  "variant": "St tsp",
-  "definition": "St tsp.",
+  "variant": "Traveling salesman tour",
+  "definition": "Traveling salesman tour.",
   "references": []
  },
  {
@@ -11137,20 +11137,20 @@
  },
  {
   "id": "wl_hash",
-  "name": "Wl hash",
+  "name": "Weisfeiler-Lehman graph hash",
   "family": "Graph theory and combinatorics",
   "concept": "isomorphism_hash",
-  "variant": "Wl hash",
-  "definition": "Wl hash.",
+  "variant": "Weisfeiler-Lehman graph hash",
+  "definition": "Weisfeiler-Lehman graph hash.",
   "references": []
  },
  {
   "id": "wl_subgraph",
-  "name": "Wl subgraph",
+  "name": "Weisfeiler-Lehman subgraph hashes",
   "family": "Graph theory and combinatorics",
   "concept": "isomorphism_hash",
-  "variant": "Wl subgraph",
-  "definition": "Wl subgraph.",
+  "variant": "Weisfeiler-Lehman subgraph hashes",
+  "definition": "Weisfeiler-Lehman subgraph hashes.",
   "references": []
  },
  {
@@ -12198,20 +12198,20 @@
  },
  {
   "id": "gm_laplacian",
-  "name": "Gm laplacian",
+  "name": "Laplacian matrix",
   "family": "Matrices and spectra",
   "concept": "laplacian_matrix",
-  "variant": "Gm laplacian",
-  "definition": "Gm laplacian.",
+  "variant": "Laplacian matrix",
+  "definition": "Laplacian matrix.",
   "references": []
  },
  {
   "id": "gm_modularity",
-  "name": "Gm modularity",
+  "name": "Modularity matrix",
   "family": "Matrices and spectra",
   "concept": "modularity_matrix",
-  "variant": "Gm modularity",
-  "definition": "Gm modularity.",
+  "variant": "Modularity matrix",
+  "definition": "Modularity matrix.",
   "references": []
  },
  {
@@ -12288,20 +12288,20 @@
  },
  {
   "id": "avg_deg_conn",
-  "name": "Avg deg conn",
+  "name": "Average degree connectivity",
   "family": "Mixing and assortativity",
   "concept": "average_neighbor_degree",
-  "variant": "Avg deg conn",
-  "definition": "Avg deg conn.",
+  "variant": "Average degree connectivity",
+  "definition": "Average degree connectivity.",
   "references": []
  },
  {
   "id": "avg_nbr_deg",
-  "name": "Avg nbr deg",
+  "name": "Average neighbor degree",
   "family": "Mixing and assortativity",
   "concept": "average_neighbor_degree",
-  "variant": "Avg nbr deg",
-  "definition": "Avg nbr deg.",
+  "variant": "Average neighbor degree",
+  "definition": "Average neighbor degree.",
   "references": []
  },
  {
@@ -13874,19 +13874,19 @@
  },
  {
   "id": "sbm_description_length",
-  "name": "Sbm description length",
+  "name": "Description length of a block model",
   "family": "Statistical fitting",
   "concept": "sbm_description_length",
-  "variant": "Sbm description length",
-  "definition": "Sbm description length.",
+  "variant": "Description length of a block model",
+  "definition": "Description length of a block model.",
   "references": []
  },
  {
   "id": "sbm_fit",
-  "name": "Sbm fit",
+  "name": "Stochastic block model fit",
   "family": "Statistical fitting",
   "concept": "sbm_fit",
-  "variant": "Sbm fit",
+  "variant": "Stochastic block model fit",
   "definition": "Stochastic block model fit by minimum description length: agglomerative start, annealed and Markov chain refinement, best of several restarts; returns the blocks, their number and the description length with its parts.",
   "references": []
  },
@@ -13901,11 +13901,11 @@
  },
  {
   "id": "sbm_move_delta",
-  "name": "Sbm move delta",
+  "name": "Change of description length by moving a node",
   "family": "Statistical fitting",
   "concept": "sbm_move_delta",
-  "variant": "Sbm move delta",
-  "definition": "Sbm move delta.",
+  "variant": "Change of description length by moving a node",
+  "definition": "Change of description length by moving a node.",
   "references": []
  },
  {
@@ -13982,20 +13982,20 @@
  },
  {
   "id": "rem_fit",
-  "name": "Rem fit",
+  "name": "Relational event model fit",
   "family": "Temporal and events",
   "concept": "rem_fit",
-  "variant": "Rem fit",
-  "definition": "Rem fit.",
+  "variant": "Relational event model fit",
+  "definition": "Relational event model fit.",
   "references": []
  },
  {
   "id": "rem_statistic",
-  "name": "Rem statistic",
+  "name": "Relational event statistics",
   "family": "Temporal and events",
   "concept": "rem_statistic",
-  "variant": "Rem statistic",
-  "definition": "Rem statistic.",
+  "variant": "Relational event statistics",
+  "definition": "Relational event statistics.",
   "references": []
  },
  {
@@ -14252,10 +14252,10 @@
  },
  {
   "id": "dag_lca",
-  "name": "Dag lca",
+  "name": "Lowest common ancestor in a DAG",
   "family": "Traversal, trees and DAGs",
   "concept": "dag_lca",
-  "variant": "Dag lca",
+  "variant": "Lowest common ancestor in a DAG",
   "definition": "One lowest common ancestor of each given pair of nodes; none where the pair has no common ancestor.",
   "references": [
    "aho1976finding",
@@ -14357,11 +14357,11 @@
  },
  {
   "id": "gb_disjoint_paths",
-  "name": "Gb disjoint paths",
+  "name": "Disjoint paths between two nodes",
   "family": "Traversal, trees and DAGs",
   "concept": "disjoint_paths",
-  "variant": "Gb disjoint paths",
-  "definition": "Gb disjoint paths.",
+  "variant": "Disjoint paths between two nodes",
+  "definition": "Disjoint paths between two nodes.",
   "references": []
  },
  {
@@ -14393,11 +14393,11 @@
  },
  {
   "id": "gb_lex_topo",
-  "name": "Lex topo",
+  "name": "Lexicographic topological order",
   "family": "Traversal, trees and DAGs",
   "concept": "lexicographic_topological_sort",
-  "variant": "Lex topo",
-  "definition": "Lex topo.",
+  "variant": "Lexicographic topological order",
+  "definition": "Lexicographic topological order.",
   "references": []
  },
  {
@@ -14420,11 +14420,11 @@
  },
  {
   "id": "gb_mcb_weight",
-  "name": "Mcb weight",
+  "name": "Weight of a minimum cycle basis",
   "family": "Traversal, trees and DAGs",
   "concept": "minimum_cycle_basis",
-  "variant": "Mcb weight",
-  "definition": "Mcb weight.",
+  "variant": "Weight of a minimum cycle basis",
+  "definition": "Weight of a minimum cycle basis.",
   "references": []
  },
  {
@@ -14447,11 +14447,11 @@
  },
  {
   "id": "gb_mst_weight",
-  "name": "Mst weight",
+  "name": "Weight of a minimum spanning tree",
   "family": "Traversal, trees and DAGs",
   "concept": "minimum_spanning_tree",
-  "variant": "Mst weight",
-  "definition": "Mst weight.",
+  "variant": "Weight of a minimum spanning tree",
+  "definition": "Weight of a minimum spanning tree.",
   "references": []
  },
  {
@@ -14672,10 +14672,10 @@
  },
  {
   "id": "rst_edge_freq",
-  "name": "Rst edge freq",
+  "name": "Edge frequencies of random spanning trees",
   "family": "Traversal, trees and DAGs",
   "concept": "random_spanning_tree",
-  "variant": "Rst edge freq",
+  "variant": "Edge frequencies of random spanning trees",
   "definition": "A random spanning tree of a connected undirected network by Wilson's algorithm.",
   "references": [
    "wilson1996generating"
@@ -14900,38 +14900,38 @@
  },
  {
   "id": "ego_summary:betweenness",
-  "name": "Ego_summary / betweenness",
+  "name": "Ego betweenness",
   "family": "Two-mode and bipartite",
   "concept": "ego_betweenness",
-  "variant": "Ego_summary / betweenness",
-  "definition": "Ego_summary / betweenness.",
+  "variant": "Ego betweenness",
+  "definition": "Ego betweenness.",
   "references": []
  },
  {
   "id": "ego_summary:components",
-  "name": "Ego_summary / components",
+  "name": "Components of the ego network",
   "family": "Two-mode and bipartite",
   "concept": "ego_components",
-  "variant": "Ego_summary / components",
-  "definition": "Ego_summary / components.",
+  "variant": "Components of the ego network",
+  "definition": "Components of the ego network.",
   "references": []
  },
  {
   "id": "ego_summary:density",
-  "name": "Ego_summary / density",
+  "name": "Density of the ego network",
   "family": "Two-mode and bipartite",
   "concept": "ego_density",
-  "variant": "Ego_summary / density",
-  "definition": "Ego_summary / density.",
+  "variant": "Density of the ego network",
+  "definition": "Density of the ego network.",
   "references": []
  },
  {
   "id": "ego_summary:ties",
-  "name": "Ego_summary / ties",
+  "name": "Ties in the ego network",
   "family": "Two-mode and bipartite",
   "concept": "ego_ties",
-  "variant": "Ego_summary / ties",
-  "definition": "Ego_summary / ties.",
+  "variant": "Ties in the ego network",
+  "definition": "Ties in the ego network.",
   "references": []
  },
  {
@@ -14966,10 +14966,10 @@
  },
  {
   "id": "min_weight_full_matching",
-  "name": "Min weight full matching",
+  "name": "Minimum-weight full matching",
   "family": "Two-mode and bipartite",
   "concept": "minimum_weight_matching",
-  "variant": "Min weight full matching",
+  "variant": "Minimum-weight full matching",
   "definition": "A full matching of least total cost of a bipartite graph, as each node's mate (-1 if unmatched).",
   "references": [
    "jonker1987shortest",
@@ -14987,29 +14987,29 @@
  },
  {
   "id": "nx_eppstein",
-  "name": "Nx eppstein",
+  "name": "Maximum matching by Eppstein's algorithm",
   "family": "Two-mode and bipartite",
   "concept": "bipartite_maximum_matching",
-  "variant": "Nx eppstein",
-  "definition": "Nx eppstein.",
+  "variant": "Maximum matching by Eppstein's algorithm",
+  "definition": "Maximum matching by Eppstein's algorithm.",
   "references": []
  },
  {
   "id": "nx_eppstein_size",
-  "name": "Nx eppstein size",
+  "name": "Size of the matching by Eppstein's algorithm",
   "family": "Two-mode and bipartite",
   "concept": "bipartite_maximum_matching",
-  "variant": "Nx eppstein size",
-  "definition": "Nx eppstein size.",
+  "variant": "Size of the matching by Eppstein's algorithm",
+  "definition": "Size of the matching by Eppstein's algorithm.",
   "references": []
  },
  {
   "id": "nx_hk_mates",
-  "name": "Nx hk mates",
+  "name": "Maximum matching by Hopcroft and Karp's algorithm",
   "family": "Two-mode and bipartite",
   "concept": "bipartite_maximum_matching",
-  "variant": "Nx hk mates",
-  "definition": "Nx hk mates.",
+  "variant": "Maximum matching by Hopcroft and Karp's algorithm",
+  "definition": "Maximum matching by Hopcroft and Karp's algorithm.",
   "references": []
  },
  {

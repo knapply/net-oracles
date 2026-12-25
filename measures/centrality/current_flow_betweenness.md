@@ -28,7 +28,7 @@ Betweenness for a flow that spreads over all paths as an electric current does: 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_current_flow_approx">Current flow approx</a></td><td><code>cx_current_flow_approx</code></td><td>1</td><td>The sampled-pairs estimate; random, compared as an estimate within its error.</td></tr><tr><td><a href="#cx_current_flow_subset">Current flow subset</a></td><td><code>cx_current_flow_subset</code></td><td>1</td><td>Pairs restricted to a source set and a target set instead of all pairs.</td></tr><tr><td><a href="#cx_current_flow">Cx current flow</a></td><td><code>cx_current_flow</code></td><td>2</td><td>Node and edge current-flow betweenness over all pairs (raw or normalized).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_current_flow_approx">Current flow approx</a></td><td><code>cx_current_flow_approx</code></td><td>1</td><td>The sampled-pairs estimate; random, compared as an estimate within its error.</td></tr><tr><td><a href="#cx_current_flow_subset">Current flow subset</a></td><td><code>cx_current_flow_subset</code></td><td>1</td><td>Pairs restricted to a source set and a target set instead of all pairs.</td></tr><tr><td><a href="#cx_current_flow">Current-flow betweenness of nodes and edges</a></td><td><code>cx_current_flow</code></td><td>2</td><td>Node and edge current-flow betweenness over all pairs (raw or normalized).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -100,7 +100,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Cx current flow {#cx_current_flow}
+## Current-flow betweenness of nodes and edges {#cx_current_flow}
 
 Measure id: `cx_current_flow`. Original family: Centrality.
 

@@ -24,7 +24,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_ti
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-ties">Ego_summary / ties</a></td><td><code>ego_summary:ties</code></td><td>3</td><td>Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-ties">Ties in the ego network</a></td><td><code>ego_summary:ties</code></td><td>3</td><td>Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,7 +39,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_ti
 - [everett2005ego](../../references.html#everett2005ego) Everett, M.; Borgatti, S.P. (2005) Ego Network Betweenness. *Social Networks*, 27(1), 31–38. doi:10.1016/j.socnet.2004.11.007
 - [perry2018egocentric](../../references.html#perry2018egocentric) Perry, B.L.; Pescosolido, B.A.; Borgatti, S.P. (2018) Egocentric Network Analysis: Foundations, Methods, and Models. doi:10.1017/9781316443255
 
-## Ego\_summary / ties {#ego_summary-ties}
+## Ties in the ego network {#ego_summary-ties}
 
 Measure id: `ego_summary:ties`. Original family: Two-mode and bipartite.
 

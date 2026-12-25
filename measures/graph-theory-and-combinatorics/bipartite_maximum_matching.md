@@ -24,7 +24,7 @@ The largest set of edges of a two-mode network no two of which share a node.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hopcroft_karp">Hopcroft karp</a></td><td><code>hopcroft_karp</code></td><td>4</td><td>The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</td></tr><tr><td><a href="#nx_eppstein">Nx eppstein</a></td><td><code>nx_eppstein</code></td><td>1</td><td>The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</td></tr><tr><td><a href="#nx_eppstein_size">Nx eppstein size</a></td><td><code>nx_eppstein_size</code></td><td>1</td><td>The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</td></tr><tr><td><a href="#nx_hk_mates">Nx hk mates</a></td><td><code>nx_hk_mates</code></td><td>1</td><td>The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hopcroft_karp">Hopcroft karp</a></td><td><code>hopcroft_karp</code></td><td>4</td><td>The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</td></tr><tr><td><a href="#nx_eppstein">Maximum matching by Eppstein's algorithm</a></td><td><code>nx_eppstein</code></td><td>1</td><td>The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</td></tr><tr><td><a href="#nx_hk_mates">Maximum matching by Hopcroft and Karp's algorithm</a></td><td><code>nx_hk_mates</code></td><td>1</td><td>The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</td></tr><tr><td><a href="#nx_eppstein_size">Size of the matching by Eppstein's algorithm</a></td><td><code>nx_eppstein_size</code></td><td>1</td><td>The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -68,7 +68,7 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost)
 
-## Nx eppstein {#nx_eppstein}
+## Maximum matching by Eppstein's algorithm {#nx_eppstein}
 
 Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
@@ -90,25 +90,7 @@ Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx eppstein size {#nx_eppstein_size}
-
-Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
-
-<p><strong>Definition.</strong> The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>nx_eppstein_size</code>): the number of entries halved. NetworkX itself returns a matching that lists each matched pair twice, once from either end.</td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td>undirected</td><td>agrees, after a step: the number of entries halved</td><td></td><td></td><td>abs 0, rel 0</td><td><code>(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Nx hk mates {#nx_hk_mates}
+## Maximum matching by Hopcroft and Karp's algorithm {#nx_hk_mates}
 
 Measure id: `nx_hk_mates`. Original family: Two-mode and bipartite.
 
@@ -125,6 +107,24 @@ Measure id: `nx_hk_mates`. Original family: Two-mode and bipartite.
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_hk_mates</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Size of the matching by Eppstein's algorithm {#nx_eppstein_size}
+
+Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
+
+<p><strong>Definition.</strong> The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>nx_eppstein_size</code>): the number of entries halved. NetworkX itself returns a matching that lists each matched pair twice, once from either end.</td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nx_eppstein_size</code></td><td>NetworkX</td><td>undirected</td><td>agrees, after a step: the number of entries halved</td><td></td><td></td><td>abs 0, rel 0</td><td><code>(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

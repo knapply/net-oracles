@@ -24,7 +24,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#tree_lca">Tree lca</a></td><td><code>tree_lca</code></td><td>2</td><td>The ancestor of a requested pair.</td></tr><tr><td><a href="#nxs_tree_lca">Nxs tree lca</a></td><td><code>nxs_tree_lca</code></td><td>1</td><td>All pairs \((u,v,a)\) in the order of the traversal of the tree.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#tree_lca">Tree lca</a></td><td><code>tree_lca</code></td><td>2</td><td>The ancestor of a requested pair.</td></tr><tr><td><a href="#nxs_tree_lca">Lowest common ancestor in a tree</a></td><td><code>nxs_tree_lca</code></td><td>1</td><td>All pairs \((u,v,a)\) in the order of the traversal of the tree.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -61,7 +61,7 @@ Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
-## Nxs tree lca {#nxs_tree_lca}
+## Lowest common ancestor in a tree {#nxs_tree_lca}
 
 Measure id: `nxs_tree_lca`. Original family: Graph theory and combinatorics.
 

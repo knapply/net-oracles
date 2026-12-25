@@ -24,7 +24,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_dag_reachability">Dag reachability</a></td><td><code>nxs_dag_reachability</code></td><td>1</td><td>For each node, the set of descendants (nodes reachable from it).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxs_dag_reachability">Descendants in a DAG</a></td><td><code>nxs_dag_reachability</code></td><td>1</td><td>For each node, the set of descendants (nodes reachable from it).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 - [warshall1962theorem](../../references.html#warshall1962theorem) Warshall, S. (1962) A Theorem on Boolean Matrices. *Journal of the ACM*, 9(1), 11–12. doi:10.1145/321105.321107
 
-## Dag reachability {#nxs_dag_reachability}
+## Descendants in a DAG {#nxs_dag_reachability}
 
 Measure id: `nxs_dag_reachability`. Original family: Graph theory and combinatorics.
 

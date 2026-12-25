@@ -26,7 +26,7 @@ Clique percolation communities: unions of maximal cliques of at least k nodes th
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_clique_community">Clique communities</a></td><td><code>cat_clique_community</code></td><td>1</td><td>Documented for BCT as clique communities; not recorded in detail.</td></tr><tr><td><a href="#cnx_k_clique">K clique</a></td><td><code>cnx_k_clique</code></td><td>1</td><td>The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_clique_community">Clique communities</a></td><td><code>cat_clique_community</code></td><td>1</td><td>Documented for BCT as clique communities; not recorded in detail.</td></tr><tr><td><a href="#cnx_k_clique">Clique percolation communities</a></td><td><code>cnx_k_clique</code></td><td>1</td><td>The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -58,7 +58,7 @@ Measure id: `cat_clique_community`. Original family: Communities.
 
 **Tools cited:** [rubinov2010complex](../../references.html#rubinov2010complex)
 
-## K clique {#cnx_k_clique}
+## Clique percolation communities {#cnx_k_clique}
 
 Measure id: `cnx_k_clique`. Original family: Communities.
 

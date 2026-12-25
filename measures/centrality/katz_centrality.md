@@ -26,7 +26,7 @@ Number of walks of every length that end at a node, each step of a walk discount
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#katz">Katz</a></td><td><code>katz</code></td><td>10</td><td>The fixed-point form, with options for \(\alpha\), \(\beta\), weights and normalization.</td></tr><tr><td><a href="#nxp_katz">Nxp katz</a></td><td><code>nxp_katz</code></td><td>1</td><td>The fixed-point iteration as implemented step for step in one tool, with a stopping rule on a tolerance; reports when it does not converge.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#katz">Katz</a></td><td><code>katz</code></td><td>10</td><td>The fixed-point form, with options for \(\alpha\), \(\beta\), weights and normalization.</td></tr><tr><td><a href="#nxp_katz">Katz centrality by NetworkX's iteration</a></td><td><code>nxp_katz</code></td><td>1</td><td>The fixed-point iteration as implemented step for step in one tool, with a stopping rule on a tolerance; reports when it does not converge.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -77,7 +77,7 @@ Measure id: `katz`. Original family: Centrality.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Nxp katz {#nxp_katz}
+## Katz centrality by NetworkX's iteration {#nxp_katz}
 
 Measure id: `nxp_katz`. Original family: Centrality.
 

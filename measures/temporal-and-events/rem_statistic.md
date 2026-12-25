@@ -30,7 +30,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#rem_statistic">Rem statistic</a></td><td><code>rem_statistic</code></td><td>1</td><td>One statistic per call: the dyad statistic of every event's own dyad and its sum over the risk set; the memory weights \(g\) and the combination \(\phi\) change the value. remstats: the first event has an empty history.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#rem_statistic">Relational event statistics</a></td><td><code>rem_statistic</code></td><td>1</td><td>One statistic per call: the dyad statistic of every event's own dyad and its sum over the risk set; the memory weights \(g\) and the combination \(\phi\) change the value. remstats: the first event has an empty history.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -47,7 +47,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 - [brandes2009networks](../../references.html#brandes2009networks) Brandes, U.; Lerner, J.; Snijders, T.A.B. (2009) Networks Evolving Step by Step: Statistical Analysis of Dyadic Event Data. *2009 International Conference on Advances in Social Network Analysis and Mining*, 200–205. doi:10.1109/ASONAM.2009.28
 - [arena2026remstats](../../references.html#arena2026remstats) Arena, G.; Meijerink-Bosman, M.; Mulder, J. (2026) remstats: Computes Statistics for Relational Event History Data. doi:10.32614/CRAN.package.remstats
 
-## Rem statistic {#rem_statistic}
+## Relational event statistics {#rem_statistic}
 
 Measure id: `rem_statistic`. Original family: Temporal and events.
 

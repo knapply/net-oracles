@@ -30,7 +30,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_tsp">St tsp</a></td><td><code>st_tsp</code></td><td>1</td><td>Tours from Christofides, from the greedy heuristic and an open path, each with its length.</td></tr><tr><td><a href="#tsp">Traveling salesman (exact and heuristic)</a></td><td><code>tsp</code></td><td>4</td><td>Collective entry: exact and heuristic travelling salesman.</td></tr><tr><td><a href="#cat_tour_tsp">Tsp tour</a></td><td><code>cat_tour_tsp</code></td><td>1</td><td>A tour by a documented tool's method; not specified in the sources.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#tsp">Traveling salesman (exact and heuristic)</a></td><td><code>tsp</code></td><td>4</td><td>Collective entry: exact and heuristic travelling salesman.</td></tr><tr><td><a href="#st_tsp">Traveling salesman tour</a></td><td><code>st_tsp</code></td><td>1</td><td>Tours from Christofides, from the greedy heuristic and an open path, each with its length.</td></tr><tr><td><a href="#cat_tour_tsp">Tsp tour</a></td><td><code>cat_tour_tsp</code></td><td>1</td><td>A tour by a documented tool's method; not specified in the sources.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -44,24 +44,6 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 - [christofides1976worst](../../references.html#christofides1976worst) Christofides, N. (1976) Worst-Case Analysis of a New Heuristic for the Travelling Salesman Problem.
 - [rosenkrantz1977analysis](../../references.html#rosenkrantz1977analysis) Rosenkrantz, D.J.; Stearns, R.E.; Lewis, P.M., II (1977) An Analysis of Several Heuristics for the Traveling Salesman Problem. *SIAM Journal on Computing*, 6(3), 563–581. doi:10.1137/0206041
-
-## St tsp {#st_tsp}
-
-Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
-
-<p><strong>Definition.</strong> Tours from Christofides, from the greedy heuristic and an open path, each with its length.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>traveling_salesman_problem</code></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_tsp</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes</code></td><td></td></tr><tr><td><code>st_tsp_valid</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Traveling salesman (exact and heuristic) {#tsp}
 
@@ -81,6 +63,24 @@ Measure id: `tsp`. Original family: Graph theory and combinatorics.
 - <a id="why-tsp-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
+
+## Traveling salesman tour {#st_tsp}
+
+Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
+
+<p><strong>Definition.</strong> Tours from Christofides, from the greedy heuristic and an open path, each with its length.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>traveling_salesman_problem</code></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>st_tsp</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes</code></td><td></td></tr><tr><td><code>st_tsp_valid</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/structure_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/structure_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Tsp tour {#cat_tour_tsp}
 

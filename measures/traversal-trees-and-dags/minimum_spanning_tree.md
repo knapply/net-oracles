@@ -24,7 +24,7 @@ Minimum or maximum spanning forest of an undirected network.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_mst_weight">Mst weight</a></td><td><code>gb_mst_weight</code></td><td>1</td><td>The total weight \(W\) (computed by Prim's algorithm on every component).</td></tr><tr><td><a href="#spanning_tree">Spanning tree</a></td><td><code>spanning_tree</code></td><td>7</td><td>The edge set of a minimum or maximum spanning forest, by input edge positions.</td></tr><tr><td><a href="#spanning_weight">Spanning weight</a></td><td><code>spanning_weight</code></td><td>5</td><td>The total weight of the minimum (or maximum) spanning forest.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#spanning_tree">Spanning tree</a></td><td><code>spanning_tree</code></td><td>7</td><td>The edge set of a minimum or maximum spanning forest, by input edge positions.</td></tr><tr><td><a href="#spanning_weight">Spanning weight</a></td><td><code>spanning_weight</code></td><td>5</td><td>The total weight of the minimum (or maximum) spanning forest.</td></tr><tr><td><a href="#gb_mst_weight">Weight of a minimum spanning tree</a></td><td><code>gb_mst_weight</code></td><td>1</td><td>The total weight \(W\) (computed by Prim's algorithm on every component).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,24 +39,6 @@ Minimum or maximum spanning forest of an undirected network.
 - [boruvka1926jistem](../../references.html#boruvka1926jistem) Borůvka, O. (1926) O jistém problému minimálním. *Práce Moravské Přírodovědecké Společnosti*, 3, 37–58.
 - [kruskal1956shortest](../../references.html#kruskal1956shortest) Kruskal, J.B. (1956) On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem. *Proceedings of the American Mathematical Society*, 7(1), 48–50. doi:10.1090/S0002-9939-1956-0078686-7
 - [prim1957shortest](../../references.html#prim1957shortest) Prim, R.C. (1957) Shortest Connection Networks and Some Generalizations. *Bell System Technical Journal*, 36(6), 1389–1401. doi:10.1002/j.1538-7305.1957.tb01515.x
-
-## Mst weight {#gb_mst_weight}
-
-Measure id: `gb_mst_weight`. Original family: Traversal, trees and DAGs.
-
-<p><strong>Definition.</strong> The total weight \(W\) (computed by Prim's algorithm on every component).</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_mst_weight</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>sum of weights over nx.minimum_spanning_edges(M)</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Spanning tree {#spanning_tree}
 
@@ -111,4 +93,22 @@ Measure id: `spanning_weight`. Original family: Traversal, trees and DAGs.
 **References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
+
+## Weight of a minimum spanning tree {#gb_mst_weight}
+
+Measure id: `gb_mst_weight`. Original family: Traversal, trees and DAGs.
+
+<p><strong>Definition.</strong> The total weight \(W\) (computed by Prim's algorithm on every component).</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_mst_weight</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>sum of weights over nx.minimum_spanning_edges(M)</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

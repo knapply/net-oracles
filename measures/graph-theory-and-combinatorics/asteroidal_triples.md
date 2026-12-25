@@ -26,7 +26,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_asteroidal">Asteroidal</a></td><td><code>st_asteroidal</code></td><td>1</td><td>A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</td></tr><tr><td><a href="#st_at_free">At free</a></td><td><code>st_at_free</code></td><td>1</td><td>The yes/no test: no asteroidal triple.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_asteroidal">Asteroidal</a></td><td><code>st_asteroidal</code></td><td>1</td><td>A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</td></tr><tr><td><a href="#st_at_free">Test for no asteroidal triple</a></td><td><code>st_at_free</code></td><td>1</td><td>The yes/no test: no asteroidal triple.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -62,7 +62,7 @@ Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## At free {#st_at_free}
+## Test for no asteroidal triple {#st_at_free}
 
 Measure id: `st_at_free`. Original family: Graph theory and combinatorics.
 

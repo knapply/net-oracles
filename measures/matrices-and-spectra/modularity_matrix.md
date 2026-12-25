@@ -26,7 +26,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_modularity">Gm modularity</a></td><td><code>gm_modularity</code></td><td>3</td><td>Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_modularity">Modularity matrix</a></td><td><code>gm_modularity</code></td><td>3</td><td>Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -41,7 +41,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 - [newman2006modularity](../../references.html#newman2006modularity) Newman, M.E.J. (2006) Modularity and Community Structure in Networks. *Proceedings of the National Academy of Sciences*, 103(23), 8577–8582. doi:10.1073/pnas.0601602103
 - [leicht2008community](../../references.html#leicht2008community) Leicht, E.A.; Newman, M.E.J. (2008) Community Structure in Directed Networks. *Physical Review Letters*, 100(11), 118703. doi:10.1103/PhysRevLett.100.118703
 
-## Gm modularity {#gm_modularity}
+## Modularity matrix {#gm_modularity}
 
 Measure id: `gm_modularity`. Original family: Matrices and spectra.
 

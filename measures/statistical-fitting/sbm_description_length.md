@@ -26,7 +26,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_description_length">Sbm description length</a></td><td><code>sbm_description_length</code></td><td>1</td><td>Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_description_length">Description length of a block model</a></td><td><code>sbm_description_length</code></td><td>1</td><td>Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -42,7 +42,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 - [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
 - [peixoto2014hierarchical](../../references.html#peixoto2014hierarchical) Peixoto, T.P. (2014) Hierarchical Block Structures and High-Resolution Model Selection in Large Networks. *Physical Review X*, 4(1), 011047. doi:10.1103/PhysRevX.4.011047
 
-## Sbm description length {#sbm_description_length}
+## Description length of a block model {#sbm_description_length}
 
 Measure id: `sbm_description_length`. Original family: Statistical fitting.
 

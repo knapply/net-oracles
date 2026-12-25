@@ -30,7 +30,7 @@ The key player criteria of Borgatti (2006) for given nodes: how much the network
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_single-distance_fragmentation">Kpp_single / distance_fragmentation</a></td><td><code>kpp_single:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation of a given set.</td></tr><tr><td><a href="#kpp_single-distance_reach">Kpp_single / distance_reach</a></td><td><code>kpp_single:distance_reach</code></td><td>2</td><td>Distance-weighted reach of a given set.</td></tr><tr><td><a href="#kpp_single-fragmentation">Kpp_single / fragmentation</a></td><td><code>kpp_single:fragmentation</code></td><td>2</td><td>Fragmentation of a given set (documented in the tool; not run).</td></tr><tr><td><a href="#kpp_single-m_reach">Kpp_single / m_reach</a></td><td><code>kpp_single:m_reach</code></td><td>1</td><td>m-reach of a given set.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_single-distance_fragmentation">Distance-weighted fragmentation of a given set</a></td><td><code>kpp_single:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation of a given set.</td></tr><tr><td><a href="#kpp_single-distance_reach">Distance-weighted reach of a given set</a></td><td><code>kpp_single:distance_reach</code></td><td>2</td><td>Distance-weighted reach of a given set.</td></tr><tr><td><a href="#kpp_single-fragmentation">Fragmentation of a given set</a></td><td><code>kpp_single:fragmentation</code></td><td>2</td><td>Fragmentation of a given set (documented in the tool; not run).</td></tr><tr><td><a href="#kpp_single-m_reach">Reach of a given set within m steps</a></td><td><code>kpp_single:m_reach</code></td><td>1</td><td>m-reach of a given set.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -45,7 +45,7 @@ The key player criteria of Borgatti (2006) for given nodes: how much the network
 - [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
 - [an2016keyplayer](../../references.html#an2016keyplayer) An, W.; Liu, Y.H. (2016) keyplayer: An R Package for Locating Key Players in Social Networks. *The R Journal*, 8(1), 257–268. doi:10.32614/RJ-2016-018
 
-## Kpp\_single / distance\_fragmentation {#kpp_single-distance_fragmentation}
+## Distance-weighted fragmentation of a given set {#kpp_single-distance_fragmentation}
 
 Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
@@ -71,7 +71,7 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
-## Kpp\_single / distance\_reach {#kpp_single-distance_reach}
+## Distance-weighted reach of a given set {#kpp_single-distance_reach}
 
 Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
@@ -101,7 +101,7 @@ Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
-## Kpp\_single / fragmentation {#kpp_single-fragmentation}
+## Fragmentation of a given set {#kpp_single-fragmentation}
 
 Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 
@@ -121,7 +121,7 @@ Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna)
 
-## Kpp\_single / m\_reach {#kpp_single-m_reach}
+## Reach of a given set within m steps {#kpp_single-m_reach}
 
 Measure id: `kpp_single:m_reach`. Original family: Centrality.
 

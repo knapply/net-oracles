@@ -30,7 +30,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_laplacian">Gm laplacian</a></td><td><code>gm_laplacian</code></td><td>7</td><td>The Laplacian family: combinatorial \(D-A\), normalized \(I-D^{-1/2}AD^{-1/2}\) and random-walk \(I-D^{-1}A\) forms, each with unit or edge weights in \(A\); for directed input the degree is the out-degree (row sum) in the combinatorial form, and other directed normalizations (symmetrized by the stationary distribution) are different matrices.</td></tr><tr><td><a href="#cat_laplacian_magnetic_matrix">Magnetic laplacian matrix</a></td><td><code>cat_laplacian_magnetic_matrix</code></td><td>1</td><td>Magnetic Laplacian of a directed graph. The sources know it by name only (a documented-only tool entry) and give no formula.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gm_laplacian">Laplacian matrix</a></td><td><code>gm_laplacian</code></td><td>7</td><td>The Laplacian family: combinatorial \(D-A\), normalized \(I-D^{-1/2}AD^{-1/2}\) and random-walk \(I-D^{-1}A\) forms, each with unit or edge weights in \(A\); for directed input the degree is the out-degree (row sum) in the combinatorial form, and other directed normalizations (symmetrized by the stationary distribution) are different matrices.</td></tr><tr><td><a href="#cat_laplacian_magnetic_matrix">Magnetic laplacian matrix</a></td><td><code>cat_laplacian_magnetic_matrix</code></td><td>1</td><td>Magnetic Laplacian of a directed graph. The sources know it by name only (a documented-only tool entry) and give no formula.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -46,7 +46,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 - [chung1997spectral](../../references.html#chung1997spectral) Chung, F.R.K. (1997) Spectral Graph Theory. doi:10.1090/cbms/092
 - [chung2005laplacians](../../references.html#chung2005laplacians) Chung, F. (2005) Laplacians and the Cheeger Inequality for Directed Graphs. *Annals of Combinatorics*, 9(1), 1–19.
 
-## Gm laplacian {#gm_laplacian}
+## Laplacian matrix {#gm_laplacian}
 
 Measure id: `gm_laplacian`. Original family: Matrices and spectra.
 

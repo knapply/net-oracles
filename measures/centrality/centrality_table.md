@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Centralization and tables. Concept 
 
 *Definition not yet written.* The entry is a table procedure of a documented-only tool that lists several centralities in raw and normalized columns. The sources record no formula for it; each column is defined on the page of its own concept (degree, closeness, betweenness, eigenvector centrality).
 
-## Net\_centrality\_table() (raw and normalised columns) {#centrality_table}
+## Table of the usual centralities, raw and normalized {#centrality_table}
 
 Measure id: `centrality_table`. Original family: Centrality.
 

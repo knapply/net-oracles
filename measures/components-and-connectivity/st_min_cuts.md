@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 *Definition not yet written.* Documented only (igraph all minimum s-t cuts), never run; the sources give the name and the tool's function, not a formula.
 
-## St Mincuts {#cat_mincuts_st}
+## All minimum cuts between two nodes {#cat_mincuts_st}
 
 Measure id: `cat_mincuts_st`. Original family: Components and connectivity.
 

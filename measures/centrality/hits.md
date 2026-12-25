@@ -24,7 +24,7 @@ Two scores for every node of a directed network: a good hub points to good autho
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hits">Hits</a></td><td><code>hits</code></td><td>8</td><td>The singular-vector definition above, with scaling options.</td></tr><tr><td><a href="#nxp_hits">Nxp hits</a></td><td><code>nxp_hits</code></td><td>1</td><td>The alternating iteration \(a\leftarrow A^{\mathsf T}h,\ h\leftarrow Aa\) as implemented step for step in one tool, with a tolerance and an iteration limit; reports when it does not converge.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hits">Hits</a></td><td><code>hits</code></td><td>8</td><td>The singular-vector definition above, with scaling options.</td></tr><tr><td><a href="#nxp_hits">HITS by NetworkX's method</a></td><td><code>nxp_hits</code></td><td>1</td><td>The alternating iteration \(a\leftarrow A^{\mathsf T}h,\ h\leftarrow Aa\) as implemented step for step in one tool, with a tolerance and an iteration limit; reports when it does not converge.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -77,7 +77,7 @@ Measure id: `hits`. Original family: Centrality.
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Nxp hits {#nxp_hits}
+## HITS by NetworkX's method {#nxp_hits}
 
 Measure id: `nxp_hits`. Original family: Centrality.
 

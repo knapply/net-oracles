@@ -26,7 +26,7 @@ A tree of overlapping groups of nodes that covers every edge; the treewidth is t
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_treewidth">Treewidth</a></td><td><code>ap_treewidth</code></td><td>1</td><td>Width and bags from the min-fill-in heuristic, as bags and edges between bags.</td></tr><tr><td><a href="#ap_tw_min_degree">Tw min degree</a></td><td><code>ap_tw_min_degree</code></td><td>1</td><td>Width and bags from the min-degree heuristic; the bags and their order depend on tie rules.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_tw_min_degree">Tree decomposition by minimum degree</a></td><td><code>ap_tw_min_degree</code></td><td>1</td><td>Width and bags from the min-degree heuristic; the bags and their order depend on tie rules.</td></tr><tr><td><a href="#ap_treewidth">Treewidth</a></td><td><code>ap_treewidth</code></td><td>1</td><td>Width and bags from the min-fill-in heuristic, as bags and edges between bags.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,29 +40,7 @@ A tree of overlapping groups of nodes that covers every edge; the treewidth is t
 
 - [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth) Bodlaender, H.L.; Koster, A.M.C.A. (2010) Treewidth Computations I. Upper Bounds. *Information and Computation*, 208(3), 259–275. doi:10.1016/j.ic.2009.03.008
 
-## Treewidth {#ap_treewidth}
-
-Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
-
-**Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
-
-<p><strong>What is computed.</strong> Width and bags from the min-fill-in heuristic, as bags and edges between bags.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>treewidth_min_fill_in</code></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_treewidth</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>(width, bags) of nx.approximation.treewidth_min_fill_in(G_sorted)</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**References:** [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
-
-## Tw min degree {#ap_tw_min_degree}
+## Tree decomposition by minimum degree {#ap_tw_min_degree}
 
 Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
@@ -81,6 +59,28 @@ Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_tw_min_degree</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge</code></td><td></td></tr><tr><td><code>ap_tw_min_degree_valid</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's decomposition</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**References:** [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Treewidth {#ap_treewidth}
+
+Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
+
+**Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
+
+<p><strong>What is computed.</strong> Width and bags from the min-fill-in heuristic, as bags and edges between bags.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>treewidth_min_fill_in</code></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_treewidth</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>(width, bags) of nx.approximation.treewidth_min_fill_in(G_sorted)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

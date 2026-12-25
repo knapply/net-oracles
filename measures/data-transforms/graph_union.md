@@ -26,7 +26,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_union">Op union</a></td><td><code>op_union</code></td><td>4</td><td>Either the union (common nodes identified) or the disjoint union (nodes relabelled apart), and the all-graphs forms that fold several graphs; which of the two a function computes is part of its definition.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#op_union">Union of graphs</a></td><td><code>op_union</code></td><td>4</td><td>Either the union (common nodes identified) or the disjoint union (nodes relabelled apart), and the all-graphs forms that fold several graphs; which of the two a function computes is part of its definition.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,7 +40,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 - [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
 
-## Op union {#op_union}
+## Union of graphs {#op_union}
 
 Measure id: `op_union`. Original family: Data transforms.
 

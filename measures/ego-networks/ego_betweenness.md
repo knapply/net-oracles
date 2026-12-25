@@ -24,7 +24,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_be
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-betweenness">Ego_summary / betweenness</a></td><td><code>ego_summary:betweenness</code></td><td>3</td><td>Betweenness of the ego in the subgraph induced by the ego and its alters within k steps: k=1 undirected (ego_betweenness), k=1 over successors with directed paths (ego_betweenness_out), k=2 (ego_betweenness_order2, ordinary shortest-path betweenness of the ego in a larger induced subgraph, no longer the matrix form).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-betweenness">Ego betweenness</a></td><td><code>ego_summary:betweenness</code></td><td>3</td><td>Betweenness of the ego in the subgraph induced by the ego and its alters within k steps: k=1 undirected (ego_betweenness), k=1 over successors with directed paths (ego_betweenness_out), k=2 (ego_betweenness_order2, ordinary shortest-path betweenness of the ego in a larger induced subgraph, no longer the matrix form).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_be
 
 - [everett2005ego](../../references.html#everett2005ego) Everett, M.; Borgatti, S.P. (2005) Ego Network Betweenness. *Social Networks*, 27(1), 31–38. doi:10.1016/j.socnet.2004.11.007
 
-## Ego\_summary / betweenness {#ego_summary-betweenness}
+## Ego betweenness {#ego_summary-betweenness}
 
 Measure id: `ego_summary:betweenness`. Original family: Two-mode and bipartite.
 

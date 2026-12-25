@@ -28,7 +28,7 @@ Heuristics for a large clique or a large independent set, both hard to find exac
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_clique_removal">Clique removal</a></td><td><code>ap_clique_removal</code></td><td>1</td><td>The size of the independent set and the number of cliques removed by clique removal.</td></tr><tr><td><a href="#ap_large_clique_size">Large clique size</a></td><td><code>ap_large_clique_size</code></td><td>1</td><td>The size of the clique found by the greedy bound.</td></tr><tr><td><a href="#ap_nx_ramsey">Nx ramsey</a></td><td><code>ap_nx_ramsey</code></td><td>1</td><td>The Ramsey procedure's clique and independent set, each set sorted with its size first.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ap_clique_removal">Clique removal</a></td><td><code>ap_clique_removal</code></td><td>1</td><td>The size of the independent set and the number of cliques removed by clique removal.</td></tr><tr><td><a href="#ap_large_clique_size">Large clique size</a></td><td><code>ap_large_clique_size</code></td><td>1</td><td>The size of the clique found by the greedy bound.</td></tr><tr><td><a href="#ap_nx_ramsey">Ramsey clique and independent set</a></td><td><code>ap_nx_ramsey</code></td><td>1</td><td>The Ramsey procedure's clique and independent set, each set sorted with its size first.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -90,7 +90,7 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx ramsey {#ap_nx_ramsey}
+## Ramsey clique and independent set {#ap_nx_ramsey}
 
 Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 

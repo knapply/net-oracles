@@ -26,7 +26,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Wl hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Wl subgraph</a></td><td><code>wl_subgraph</code></td><td>1</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#wl_hash">Weisfeiler-Lehman graph hash</a></td><td><code>wl_hash</code></td><td>3</td><td>The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</td></tr><tr><td><a href="#wl_subgraph">Weisfeiler-Lehman subgraph hashes</a></td><td><code>wl_subgraph</code></td><td>1</td><td>Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,7 +40,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 - [shervashidze2011weisfeiler](../../references.html#shervashidze2011weisfeiler) Shervashidze, N.; Schweitzer, P.; van Leeuwen, E.J.; Mehlhorn, K.; Borgwardt, K.M. (2011) Weisfeiler-Lehman Graph Kernels. *Journal of Machine Learning Research*, 12, 2539–2561.
 
-## Wl hash {#wl_hash}
+## Weisfeiler-Lehman graph hash {#wl_hash}
 
 Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
@@ -63,7 +63,7 @@ Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Wl subgraph {#wl_subgraph}
+## Weisfeiler-Lehman subgraph hashes {#wl_subgraph}
 
 Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 

@@ -24,7 +24,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gb_lex_topo">Lex topo</a></td><td><code>gb_lex_topo</code></td><td>1</td><td>The order obtained with the labels as keys.</td></tr><tr><td><a href="#lexicographic">Lexicographic</a></td><td><code>lexicographic</code></td><td>2</td><td>The order obtained with a key function; equal keys are broken by a convention not fixed by the definition.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#lexicographic">Lexicographic</a></td><td><code>lexicographic</code></td><td>2</td><td>The order obtained with a key function; equal keys are broken by a convention not fixed by the definition.</td></tr><tr><td><a href="#gb_lex_topo">Lexicographic topological order</a></td><td><code>gb_lex_topo</code></td><td>1</td><td>The order obtained with the labels as keys.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -37,24 +37,6 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 ## References {#concept-references}
 
 - [kahn1962topological](../../references.html#kahn1962topological) Kahn, A.B. (1962) Topological Sorting of Large Networks. *Communications of the ACM*, 5(11), 558–562. doi:10.1145/368996.369025
-
-## Lex topo {#gb_lex_topo}
-
-Measure id: `gb_lex_topo`. Original family: Traversal, trees and DAGs.
-
-<p><strong>Definition.</strong> The order obtained with the labels as keys.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
-
-**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
-
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_lex_topo</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.lexicographical_topological_sort(M)</code></td><td></td></tr></tbody></table></div>
-
-**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Lexicographic {#lexicographic}
 
@@ -73,4 +55,22 @@ Measure id: `lexicographic`. Original family: Traversal, trees and DAGs.
 **Harness files:** [harness/manifest/trees.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_rustworkx](../../references.html#tool_rustworkx)
+
+## Lexicographic topological order {#gb_lex_topo}
+
+Measure id: `gb_lex_topo`. Original family: Traversal, trees and DAGs.
+
+<p><strong>Definition.</strong> The order obtained with the labels as keys.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
+
+**Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gb_lex_topo</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.lexicographical_topological_sort(M)</code></td><td></td></tr></tbody></table></div>
+
+**Harness files:** [harness/manifest/traversal_b.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal_b.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

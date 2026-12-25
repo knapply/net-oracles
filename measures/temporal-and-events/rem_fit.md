@@ -26,7 +26,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#rem_fit">Rem fit</a></td><td><code>rem_fit</code></td><td>2</td><td>Coefficients and standard errors of the model above for a chosen statistic list; the statistics (and their memory) are those of rem_statistic. Which optimizer converges is not part of the definition.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#rem_fit">Relational event model fit</a></td><td><code>rem_fit</code></td><td>2</td><td>Coefficients and standard errors of the model above for a chosen statistic list; the statistics (and their memory) are those of rem_statistic. Which optimizer converges is not part of the definition.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -43,7 +43,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 - [brandes2009networks](../../references.html#brandes2009networks) Brandes, U.; Lerner, J.; Snijders, T.A.B. (2009) Networks Evolving Step by Step: Statistical Analysis of Dyadic Event Data. *2009 International Conference on Advances in Social Network Analysis and Mining*, 200–205. doi:10.1109/ASONAM.2009.28
 - [arena2026remstats](../../references.html#arena2026remstats) Arena, G.; Meijerink-Bosman, M.; Mulder, J. (2026) remstats: Computes Statistics for Relational Event History Data. doi:10.32614/CRAN.package.remstats
 
-## Rem fit {#rem_fit}
+## Relational event model fit {#rem_fit}
 
 Measure id: `rem_fit`. Original family: Temporal and events.
 

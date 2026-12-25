@@ -28,7 +28,7 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Sbm fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#sbm_fit">Stochastic block model fit</a></td><td><code>sbm_fit</code></td><td>1</td><td>Blocks, their number and the description length of the best partition found over several restarts.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -45,7 +45,7 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 - [peixoto2020mergesplit](../../references.html#peixoto2020mergesplit) Peixoto, T.P. (2020) Merge-split Markov chain Monte Carlo for community detection. *Physical Review E*, 102(1), 012305. doi:10.1103/PhysRevE.102.012305
 - [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
 
-## Sbm fit {#sbm_fit}
+## Stochastic block model fit {#sbm_fit}
 
 Measure id: `sbm_fit`. Original family: Statistical fitting.
 

@@ -28,7 +28,7 @@ A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#random_spanning_tree">Random spanning tree</a></td><td><code>random_spanning_tree</code></td><td>4</td><td>One tree drawn from the distribution above (the result depends on the random seed).</td></tr><tr><td><a href="#cat_forest_maximum_random_spanning">Random Maximum Spanning Forest</a></td><td><code>cat_forest_maximum_random_spanning</code></td><td>1</td><td>A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</td></tr><tr><td><a href="#rst_edge_freq">Rst edge freq</a></td><td><code>rst_edge_freq</code></td><td>1</td><td>The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#random_spanning_tree">Random spanning tree</a></td><td><code>random_spanning_tree</code></td><td>4</td><td>One tree drawn from the distribution above (the result depends on the random seed).</td></tr><tr><td><a href="#rst_edge_freq">Edge frequencies of random spanning trees</a></td><td><code>rst_edge_freq</code></td><td>1</td><td>The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</td></tr><tr><td><a href="#cat_forest_maximum_random_spanning">Random Maximum Spanning Forest</a></td><td><code>cat_forest_maximum_random_spanning</code></td><td>1</td><td>A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -61,23 +61,7 @@ Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost)
 
-## Random Maximum Spanning Forest {#cat_forest_maximum_random_spanning}
-
-Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, trees and DAGs.
-
-<p><strong>Definition.</strong> A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</p>
-
-**Implementations**
-
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_forest_maximum_random_spanning-networkit">details</a></td><td><code>RandomMaximumSpanningForest</code></td><td>API listing</td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-cat_forest_maximum_random_spanning-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
-
-**Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
-
-## Rst edge freq {#rst_edge_freq}
+## Edge frequencies of random spanning trees {#rst_edge_freq}
 
 Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 
@@ -98,4 +82,20 @@ Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 **References:** [wilson1996generating](../../references.html#wilson1996generating)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+
+## Random Maximum Spanning Forest {#cat_forest_maximum_random_spanning}
+
+Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, trees and DAGs.
+
+<p><strong>Definition.</strong> A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</p>
+
+**Implementations**
+
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_forest_maximum_random_spanning-networkit">details</a></td><td><code>RandomMaximumSpanningForest</code></td><td>API listing</td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cat_forest_maximum_random_spanning-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
+
+**Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

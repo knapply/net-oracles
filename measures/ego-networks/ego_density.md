@@ -24,7 +24,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_de
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-density">Ego_summary / density</a></td><td><code>ego_summary:density</code></td><td>4</td><td>The density of the ego network of alters (ego excluded), k=1; the checked forms are direction-ignoring (ego_density) and out-neighbours with directed ties (ego_density_out).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-density">Density of the ego network</a></td><td><code>ego_summary:density</code></td><td>4</td><td>The density of the ego network of alters (ego excluded), k=1; the checked forms are direction-ignoring (ego_density) and out-neighbours with directed ties (ego_density_out).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,7 +39,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_de
 - [everett2005ego](../../references.html#everett2005ego) Everett, M.; Borgatti, S.P. (2005) Ego Network Betweenness. *Social Networks*, 27(1), 31–38. doi:10.1016/j.socnet.2004.11.007
 - [perry2018egocentric](../../references.html#perry2018egocentric) Perry, B.L.; Pescosolido, B.A.; Borgatti, S.P. (2018) Egocentric Network Analysis: Foundations, Methods, and Models. doi:10.1017/9781316443255
 
-## Ego\_summary / density {#ego_summary-density}
+## Density of the ego network {#ego_summary-density}
 
 Measure id: `ego_summary:density`. Original family: Two-mode and bipartite.
 

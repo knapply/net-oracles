@@ -24,7 +24,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_co
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-components">Ego_summary / components</a></td><td><code>ego_summary:components</code></td><td>2</td><td>The count of weakly connected components of the ego network with the ego removed, k=1 with direction ignored (ego_components) and among in-neighbours (ego_components_in).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_summary-components">Components of the ego network</a></td><td><code>ego_summary:components</code></td><td>2</td><td>The count of weakly connected components of the ego network with the ego removed, k=1 with direction ignored (ego_components) and among in-neighbours (ego_components_in).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,7 +39,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_co
 - [everett2005ego](../../references.html#everett2005ego) Everett, M.; Borgatti, S.P. (2005) Ego Network Betweenness. *Social Networks*, 27(1), 31–38. doi:10.1016/j.socnet.2004.11.007
 - [perry2018egocentric](../../references.html#perry2018egocentric) Perry, B.L.; Pescosolido, B.A.; Borgatti, S.P. (2018) Egocentric Network Analysis: Foundations, Methods, and Models. doi:10.1017/9781316443255
 
-## Ego\_summary / components {#ego_summary-components}
+## Components of the ego network {#ego_summary-components}
 
 Measure id: `ego_summary:components`. Original family: Two-mode and bipartite.
 

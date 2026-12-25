@@ -24,7 +24,7 @@ The set of k key players that best satisfies a key player criterion (Borgatti's 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_optimum-distance_fragmentation">Kpp_optimum / distance_fragmentation</a></td><td><code>kpp_optimum:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation criterion.</td></tr><tr><td><a href="#kpp_optimum-distance_reach">Kpp_optimum / distance_reach</a></td><td><code>kpp_optimum:distance_reach</code></td><td>2</td><td>Distance-weighted reach criterion.</td></tr><tr><td><a href="#kpp_optimum-fragmentation">Kpp_optimum / fragmentation</a></td><td><code>kpp_optimum:fragmentation</code></td><td>2</td><td>Fragmentation criterion (documented in the tool; not run).</td></tr><tr><td><a href="#kpp_optimum-m_reach">Kpp_optimum / m_reach</a></td><td><code>kpp_optimum:m_reach</code></td><td>2</td><td>m-reach criterion.</td></tr><tr><td><a href="#cat_kpset">Kpset</a></td><td><code>cat_kpset</code></td><td>1</td><td>The search procedure of one tool with a choice of criteria (degree, closeness, betweenness, eigenvector, m-reach, fragmentation, diffusion).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#kpp_optimum-distance_fragmentation">Best key player set by distance-weighted fragmentation</a></td><td><code>kpp_optimum:distance_fragmentation</code></td><td>2</td><td>Distance-weighted fragmentation criterion.</td></tr><tr><td><a href="#kpp_optimum-distance_reach">Best key player set by distance-weighted reach</a></td><td><code>kpp_optimum:distance_reach</code></td><td>2</td><td>Distance-weighted reach criterion.</td></tr><tr><td><a href="#kpp_optimum-fragmentation">Best key player set by fragmentation</a></td><td><code>kpp_optimum:fragmentation</code></td><td>2</td><td>Fragmentation criterion (documented in the tool; not run).</td></tr><tr><td><a href="#kpp_optimum-m_reach">Best key player set by reach within m steps</a></td><td><code>kpp_optimum:m_reach</code></td><td>2</td><td>m-reach criterion.</td></tr><tr><td><a href="#cat_kpset">Kpset</a></td><td><code>cat_kpset</code></td><td>1</td><td>The search procedure of one tool with a choice of criteria (degree, closeness, betweenness, eigenvector, m-reach, fragmentation, diffusion).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,7 +39,7 @@ The set of k key players that best satisfies a key player criterion (Borgatti's 
 - [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
 - [an2016keyplayer](../../references.html#an2016keyplayer) An, W.; Liu, Y.H. (2016) keyplayer: An R Package for Locating Key Players in Social Networks. *The R Journal*, 8(1), 257–268. doi:10.32614/RJ-2016-018
 
-## Kpp\_optimum / distance\_fragmentation {#kpp_optimum-distance_fragmentation}
+## Best key player set by distance-weighted fragmentation {#kpp_optimum-distance_fragmentation}
 
 Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 
@@ -61,7 +61,7 @@ Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
-## Kpp\_optimum / distance\_reach {#kpp_optimum-distance_reach}
+## Best key player set by distance-weighted reach {#kpp_optimum-distance_reach}
 
 Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
@@ -87,7 +87,7 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
-## Kpp\_optimum / fragmentation {#kpp_optimum-fragmentation}
+## Best key player set by fragmentation {#kpp_optimum-fragmentation}
 
 Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
@@ -107,7 +107,7 @@ Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna)
 
-## Kpp\_optimum / m\_reach {#kpp_optimum-m_reach}
+## Best key player set by reach within m steps {#kpp_optimum-m_reach}
 
 Measure id: `kpp_optimum:m_reach`. Original family: Centrality.
 

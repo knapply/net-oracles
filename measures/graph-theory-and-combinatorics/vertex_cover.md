@@ -28,7 +28,7 @@ A set of nodes that contains at least one end of every edge.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#vertex_cover">Vertex cover</a></td><td><code>vertex_cover</code></td><td>1</td><td>Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</td></tr><tr><td><a href="#ap_vertex_cover">Ap vertex cover</a></td><td><code>ap_vertex_cover</code></td><td>2</td><td>A local-ratio vertex cover of least node cost (2-approximation), as node ids.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#vertex_cover">Vertex cover</a></td><td><code>vertex_cover</code></td><td>1</td><td>Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</td></tr><tr><td><a href="#ap_vertex_cover">Vertex cover (approximate)</a></td><td><code>ap_vertex_cover</code></td><td>2</td><td>A local-ratio vertex cover of least node cost (2-approximation), as node ids.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -61,7 +61,7 @@ Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Ap vertex cover {#ap_vertex_cover}
+## Vertex cover (approximate) {#ap_vertex_cover}
 
 Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 

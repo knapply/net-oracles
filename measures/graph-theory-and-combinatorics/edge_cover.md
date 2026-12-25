@@ -24,7 +24,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cover">Edge cover</a></td><td><code>edge_cover</code></td><td>1</td><td>Collective entry for edge-cover tests and constructions.</td></tr><tr><td><a href="#st_edge_cover">St edge cover</a></td><td><code>st_edge_cover</code></td><td>1</td><td>The least number of edges covering every node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_cover">Edge cover</a></td><td><code>edge_cover</code></td><td>1</td><td>Collective entry for edge-cover tests and constructions.</td></tr><tr><td><a href="#st_edge_cover">Minimum edge cover</a></td><td><code>st_edge_cover</code></td><td>1</td><td>The least number of edges covering every node.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -54,7 +54,7 @@ Measure id: `edge_cover`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## St edge cover {#st_edge_cover}
+## Minimum edge cover {#st_edge_cover}
 
 Measure id: `st_edge_cover`. Original family: Graph theory and combinatorics.
 

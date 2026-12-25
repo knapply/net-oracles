@@ -24,7 +24,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#find_cycle">Find cycle</a></td><td><code>find_cycle</code></td><td>5</td><td>One cycle (edge list) from given start nodes, with an orientation option.</td></tr><tr><td><a href="#nxs_find_cycle">Nxs find cycle</a></td><td><code>nxs_find_cycle</code></td><td>1</td><td>The same procedure checked on every orientation mode (original, reverse, ignore) and start node.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#find_cycle">Find cycle</a></td><td><code>find_cycle</code></td><td>5</td><td>One cycle (edge list) from given start nodes, with an orientation option.</td></tr><tr><td><a href="#nxs_find_cycle">Find one cycle</a></td><td><code>nxs_find_cycle</code></td><td>1</td><td>The same procedure checked on every orientation mode (original, reverse, ignore) and start node.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -63,7 +63,7 @@ Measure id: `find_cycle`. Original family: Graph theory and combinatorics.
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
-## Nxs find cycle {#nxs_find_cycle}
+## Find one cycle {#nxs_find_cycle}
 
 Measure id: `nxs_find_cycle`. Original family: Graph theory and combinatorics.
 

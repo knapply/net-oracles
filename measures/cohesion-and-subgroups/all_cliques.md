@@ -24,7 +24,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `a
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_cliques">All cliques</a></td><td><code>all_cliques</code></td><td>1</td><td>The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</td></tr><tr><td><a href="#nx_cliques_order">Nx cliques order</a></td><td><code>nx_cliques_order</code></td><td>1</td><td>The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#all_cliques">All cliques</a></td><td><code>all_cliques</code></td><td>1</td><td>The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</td></tr><tr><td><a href="#nx_cliques_order">All cliques in NetworkX's order</a></td><td><code>nx_cliques_order</code></td><td>1</td><td>The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -56,7 +56,7 @@ Measure id: `all_cliques`. Original family: Cohesion and subgroups.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
-## Nx cliques order {#nx_cliques_order}
+## All cliques in NetworkX's order {#nx_cliques_order}
 
 Measure id: `nx_cliques_order`. Original family: Cohesion and subgroups.
 

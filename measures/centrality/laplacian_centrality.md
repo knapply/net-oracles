@@ -24,7 +24,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_laplacian">Cx laplacian</a></td><td><code>cx_laplacian</code></td><td>2</td><td>The formula above, raw or normalized by the energy of the whole graph.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_laplacian">Laplacian centrality</a></td><td><code>cx_laplacian</code></td><td>2</td><td>The formula above, raw or normalized by the energy of the whole graph.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -38,7 +38,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 - [qi2012laplacian](../../references.html#qi2012laplacian) Qi, X.; Fuller, E.; Wu, Q.; Wu, Y.; Zhang, C.Q. (2012) Laplacian Centrality: A New Centrality Measure for Weighted Networks. *Information Sciences*, 194, 240–253. doi:10.1016/j.ins.2011.12.027
 
-## Cx laplacian {#cx_laplacian}
+## Laplacian centrality {#cx_laplacian}
 
 Measure id: `cx_laplacian`. Original family: Centrality.
 

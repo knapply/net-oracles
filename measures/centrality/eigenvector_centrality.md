@@ -28,7 +28,7 @@ A node is central when its neighbors are: its score is proportional to the sum o
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eigenvector">Eigenvector</a></td><td><code>eigenvector</code></td><td>11</td><td>The principal eigenvector and its eigenvalue; scaling and direction are options.</td></tr><tr><td><a href="#nxp_eigenvector">Nxp eigenvector</a></td><td><code>nxp_eigenvector</code></td><td>1</td><td>The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</td></tr><tr><td><a href="#twomode-eigenvector">Twomode / eigenvector</a></td><td><code>twomode:eigenvector</code></td><td>2</td><td>The singular-vector version for the two modes.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eigenvector">Eigenvector</a></td><td><code>eigenvector</code></td><td>11</td><td>The principal eigenvector and its eigenvalue; scaling and direction are options.</td></tr><tr><td><a href="#nxp_eigenvector">Eigenvector centrality by NetworkX's iteration</a></td><td><code>nxp_eigenvector</code></td><td>1</td><td>The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</td></tr><tr><td><a href="#twomode-eigenvector">Twomode / eigenvector</a></td><td><code>twomode:eigenvector</code></td><td>2</td><td>The singular-vector version for the two modes.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -87,7 +87,7 @@ Measure id: `eigenvector`. Original family: Centrality.
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 
-## Nxp eigenvector {#nxp_eigenvector}
+## Eigenvector centrality by NetworkX's iteration {#nxp_eigenvector}
 
 Measure id: `nxp_eigenvector`. Original family: Centrality.
 

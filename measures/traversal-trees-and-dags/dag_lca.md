@@ -24,7 +24,7 @@ For two nodes of a directed network without cycles, a common ancestor none of wh
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dag_lca">Dag lca</a></td><td><code>dag_lca</code></td><td>1</td><td>One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dag_lca">Lowest common ancestor in a DAG</a></td><td><code>dag_lca</code></td><td>1</td><td>One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -39,7 +39,7 @@ For two nodes of a directed network without cycles, a common ancestor none of wh
 - [aho1976finding](../../references.html#aho1976finding) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1976) On Finding Lowest Common Ancestors in Trees. *SIAM Journal on Computing*, 5(1), 115–132. doi:10.1137/0205011
 - [bender2005lowest](../../references.html#bender2005lowest) Bender, M.A.; Farach-Colton, M.; Pemmasani, G.; Skiena, S.; Sumazin, P. (2005) Lowest Common Ancestors in Trees and Directed Acyclic Graphs. *Journal of Algorithms*, 57(2), 75–94. doi:10.1016/j.jalgor.2005.08.001
 
-## Dag lca {#dag_lca}
+## Lowest common ancestor in a DAG {#dag_lca}
 
 Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
