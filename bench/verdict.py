@@ -148,14 +148,17 @@ def read(paths):
 
 
 def declared_class(meas, cell):
-    """The work class: the subject's own declaration, else measures.yaml for its adapter, else the default."""
+    """The work class: the subject's own declaration, else measures.yaml for its adapter,
+    else the one a key of its digest marks, else the default."""
     if cell.get("work"):
         return cell["work"]
     w = (meas["measures"].get(cell["entry"], {}) or {}).get("work") or {}
+    if cell["subject"]["adapter"] in (w.get("tools") or {}):
+        return w["tools"][cell["subject"]["adapter"]]
     for key, cls in (w.get("marks") or {}).items():
         if key in (cell.get("digest") or {}):
             return cls
-    return (w.get("tools") or {}).get(cell["subject"]["adapter"], w.get("default", ""))
+    return w.get("default", "")
 
 
 def per_second(cell, key):

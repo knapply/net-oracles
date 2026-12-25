@@ -89,6 +89,7 @@ class Replicates(unittest.TestCase):
                  other_digests=[{"sum_sampled": 71360.0}, {"sum_sampled": 71136.0}])
         V.analyse({}, [c], MEAS)
         self.assertEqual([f.partition(" (")[0] for f in c["flags"] if "work" in f], ["work-unproven"], c["flags"])
+        self.assertTrue(V.declared_class(MEAS, c).startswith("17 sampled sources"))  # one more than asked for: F380
         c = three("networkx")[0]  # an answer after a timed call that lacks what the first one showed
         c.update(answers_checked=7, other_digests=[{"reached": 4}])
         V.analyse({}, [c], MEAS)
