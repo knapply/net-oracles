@@ -42,14 +42,18 @@ eigenvector_networkx	undefined	two_triangles_isolate
 eigenvector_sna	pinned	single_node, two_triangles_isolate
 eigenvector_sna	undefined	empty, pair, real_small_glottolog_chibchan
 eigenvector_undirected	untested	empty
+ergm_terms_change_sums_bipartite	only_on	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_split, uniform_weights, weighted_und
+ergm_terms_change_sums_directed	undefined	pair
+ergm_terms_change_sums_directed	untested	gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
 ergm_terms_change_sums_directed_contested	pinned	gnp_dir_dense, gnp_dir_sparse, pair, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, repeated_arc_dir, weighted_dir
-ergm_terms_change_sums_undirected	untested	cut_node_multi, davis_twomode, gnp_und_dense, karate, real_weights_und, single_node, southern_women, two_cliques, twomode_random, twomode_split, uniform_weights, weighted_und
+ergm_terms_change_sums_undirected	undefined	single_node
+ergm_terms_change_sums_undirected	untested	cut_node_multi, davis_twomode, gnp_und_dense, karate, real_weights_und, southern_women, two_cliques, twomode_random, twomode_split, uniform_weights, weighted_und
 ergm_terms_change_sums_undirected_contested	pinned	cut_node_multi, davis_twomode, gnp_und_dense, karate, real_weights_und, single_node, southern_women, two_cliques, twomode_random, twomode_split, uniform_weights, weighted_und
+ergm_terms_stats_bipartite	only_on	complete6, cut_node_multi, florentine, gnp_und_dense, karate, kite, multi_loops_und, path10, real_weights_und, single_node, southern_women, star8, two_cliques, two_triangles_isolate, twomode_split, uniform_weights, weighted_und
+ergm_terms_stats_directed	undefined	pair
 ergm_terms_stats_undirected	undefined	single_node
 fast_greedy_membership	undefined	davis_twomode, gnp_und_dense, kite, path10, real_weights_und, southern_women, twomode_weighted, uniform_weights, weighted_und
-gb_edge_disjoint	untested	multi_loops_dir, multi_loops_und
-gb_maxflow	untested	multi_loops_dir, multi_loops_und
-gb_stoer_wagner	untested	multi_loops_und
+gb_cycle_count	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged_labels	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und
 ged_node_labels	not_computed	davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, multi_loops_dir, multi_loops_und, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und

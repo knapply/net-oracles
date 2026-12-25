@@ -63,10 +63,11 @@ class Disparity(unittest.TestCase):
 class SwapsOfLoops(unittest.TestCase):
     def test_two_loops_become_one_edge(self):
         # Loops at 0 and 1 and two single nodes: the one swap there is would make the edge 0 - 1 twice, so the
-        # definition has none; NetworkX makes it once, and then finds no other swap for its ten.
+        # definition has none; NetworkX makes it once, and then refuses, for it finds no other swap for its ten.
         fx = graph(4, [(0, 0), (1, 1)])
         self.assertEqual(cell("rewiring_definition_oracle", "swap_double", fx), [common.NA])
-        self.assertEqual(cell("readings_definition_oracle", "swap_double_as_networkx", fx), [common.NA])
+        with self.assertRaises(unit.Declined):
+            cell("readings_definition_oracle", "swap_double_as_networkx", fx)
         reading = importlib.import_module("readings_definition_oracle").networkx_double_swap
         self.assertEqual(reading(fx, {}, nswap=1), [(0, 1, 1)])
         # without a loop every swap keeps the degrees and the number of edges

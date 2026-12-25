@@ -260,7 +260,7 @@ runner.yml	gate	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py
 runner.yml	gate	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
 runner.yml	gate	push,schedule,workflow_dispatch	python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
 runner.yml	gate	push,schedule,workflow_dispatch	python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist --sources sources > /dev/null
-runner.yml	tools	push,schedule,workflow_dispatch	python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --wall-s 1800 --report "emit-$TOOL.json" | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	tools	push,schedule,workflow_dispatch	python -m runner emit --tool "$TOOL" --entries "$ENTRIES" --out harness/golden --jobs 4 --wall-s 3600 --print-slowest 10 --report "emit-$TOOL.json" | tee -a "$GITHUB_STEP_SUMMARY"
 runner.yml	tools	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
 runner.yml	tools	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
 runner.yml	tools	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"
