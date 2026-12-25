@@ -1,0 +1,12 @@
+{
+  "n": 70,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "multi_edges",
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "made for C39: a path of 70 nodes with two doubled edges, 20-21 and 48-49, and a loop at 3"
+}

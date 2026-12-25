@@ -446,46 +446,6 @@ cause = "zero_ties_in_effective_size"
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
-entry = "cyc_chordless"
-tool = "networkx"
-class = "convention"
-group = "C23"
-when = ["multi_edges"]
-within = {shape = true}
-cause = "parallel_chords"
-what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
-
-[[key]]
-entry = "cyc_chordless_bound5"
-tool = "networkx"
-class = "convention"
-group = "C23"
-when = ["multi_edges"]
-within = {shape = true}
-cause = "parallel_chords"
-what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
-
-[[key]]
-entry = "cyc_chordless_digest"
-tool = "networkx"
-class = "convention"
-group = "C23"
-when = ["multi_edges"]
-within = {peak = 1.7}
-cause = "parallel_pairs_unjoined"
-what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
-
-[[key]]
-entry = "cyc_chordless_bound5_digest"
-tool = "networkx"
-class = "convention"
-group = "C23"
-when = ["multi_edges"]
-within = {peak = 1.7}
-cause = "parallel_pairs_unjoined_five"
-what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
-
-[[key]]
 entry = "girvan_newman"
 tool = "networkx"
 class = "convention"
@@ -955,6 +915,18 @@ within = {abs = 1.0}
 cause = "hits_stopped_between"
 what = "NetworkX's hits stops when a step is below 1e-8 (1-norm), which leaves the vector undetermined where the squares of the two leading singular values lie closer than twice the residual that rule allows: any mixture of the two vectors may meet it (7.06235560 and 7.06235557 on a 101-node tree); the definition solves for the leading one"
 
+# Triaged from the deep fuzz of seed 20261231030 (case eigenvector_networkx--any--410db386); fuzz.md, C39.
+[[key]]
+entry = "nxp_hits"
+tool = "networkx"
+class = "convention"
+group = "C39"
+against = ["definition"]
+# two vectors of sum 1 without a negative element
+within = {abs = 1.0}
+cause = "hits_stopped_between_sums"
+what = "NetworkX's hits stops when a step is below 1e-8 (1-norm), as for nxp_hits_raw_weighted: on a path of 165 nodes with two doubled edges far apart four singular values lie within 1e-15 of 2.5, and the iteration stops at a mixture that the uniform start gives, 0.125 from the leading vector the definition finds in exact arithmetic"
+
 # Triaged when communities_pyigraph_oracle.py joined the fuzz (seed 20261224050, 40 graphs; fuzz.md C51, C52).
 # C51, `within`: the modularity and the number of groups seed by seed; over the corpus and 29 lane graphs
 # they differ by at most 0.075 and 4.
@@ -1108,3 +1080,38 @@ group = "C9"
 within = {abs = 1.0}
 cause = ["capacities_rounded", "cut_tie_lost_multi"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
+
+# Triaged from the deep fuzz of seed 20261231131 (s026_gnm); fuzz.md, C24.
+[[key]]
+entry = "girvan_newman"
+tool = "networkx"
+against = ["definition", "igraph"]
+class = "convention"
+group = "C24"
+# the most two runs of the division can be apart on this graph, by which tied edge goes first
+within = {derived = "tied_division_spread"}
+cause = "division_of_tied_edges"
+what = "Edges of equal betweenness are removed in NetworkX's order: on 8 nodes and 18 edges every run of the division ends at modularity 0 or at 1/81, by which of the tied edges goes first; the definition's run finds 1/81 and NetworkX's 0"
+
+# Triaged from the deep fuzz of seed 20261231131 (s053_isolates); fuzz.md, C34.
+[[key]]
+entry = "leiden_seeds"
+# any side: each library's law is its own, and none is the right one
+tool = "*"
+class = "convention"
+group = "C34"
+# no more than that two divisions of n nodes have at most n - 1 groups more or less; the cause judges every row
+within = {derived = "group_number_span"}
+cause = "stable_divisions"
+what = "Each library stops at one of the stable divisions, and at each at its own rate: on 5 joined nodes and 5 isolates the two groups 2 8 9 and 3 7 have modularity 1/9 and the 5 nodes as one group 0, no node gains by leaving either, and in 1,000 seeds python-igraph returns the one group in 208, leidenalg in 149, NetworKit in 12 and NetworkX in none"
+
+# Triaged from the deep fuzz of seed 20261231131 (m011_bipartite); fuzz.md, C34.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "*"
+against = ["leidenalg", "pyigraph"]
+class = "convention"
+group = "C34"
+within = {derived = "group_number_span"}
+cause = "stable_divisions_cpm"
+what = "Each library stops at one of the stable divisions, and at each at its own rate: on a two-mode network of 58 nodes and 133 edges the best division (CPM quality 0.2924, one group of 30) is leidenalg's in 125 of 200 seeds and python-igraph's in 37, whose most frequent one has 0.2545 (138 seeds)"

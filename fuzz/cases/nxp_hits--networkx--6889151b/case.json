@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "nxp_hits",
+ "group": "C39",
+ "tool": "networkx"
+}

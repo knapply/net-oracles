@@ -210,24 +210,20 @@ def modularity_over_zero(c) -> bool:
     return True
 
 
-@cause
-def hits_stopped_between(c) -> bool:
-    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8 in the 1-norm) stops within sigma_1^2 1e-8 of an
-    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it returns is
-    still a mixture of the two. The tool's vectors are where that iteration, run here from the uniform vector, stops; the
-    other side's are eigenvectors of sigma_1^2."""
+def _hits_stopped(c, weights, scale) -> bool:
+    """`scale`: what a vector is divided by, its largest element or its sum."""
     import numpy as np
     from runner import hits_spectrum
     if len(c.t) != 2 * c.n or len(c.o) != 2 * c.n or c.n < 2:
         return False
-    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", [w for *_e, w in c.edges])
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", weights)
     s = np.linalg.svd(a, compute_uv=False)
     r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
     if not s[0] ** 2 - s[1] ** 2 <= 2 * r:
         return False
     o = np.array(c.flat(c.o))
     for m, y in ((a @ a.T, o[:c.n]), (a.T @ a, o[c.n:])):
-        if not np.isfinite(y).all() or abs(y.max() - 1) > 1e-12 or np.abs(m @ y - s[0] ** 2 * y).max() > 1e-14 * c.n * s[0] ** 2:
+        if not np.isfinite(y).all() or abs(scale(y) - 1) > 1e-12 or np.abs(m @ y - s[0] ** 2 * y).max() > 1e-14 * c.n * s[0] ** 2 * y.max():
             return False
     h = np.full(c.n, 1 / c.n)
     for _step in range(100):
@@ -237,8 +233,24 @@ def hits_stopped_between(c) -> bool:
             return False
         h = h / h.max()
         if np.abs(h - last).sum() < 1e-8:
-            return bool(np.abs(np.concatenate([h, x / x.max()]) - np.array(c.flat(c.t))).max() <= 1e-10)
+            got, t = np.concatenate([h / scale(h), x / scale(x)]), np.array(c.flat(c.t))
+            return bool(np.abs(got - t).max() <= 1e-10 * got.max())
     return False
+
+
+@cause
+def hits_stopped_between(c) -> bool:
+    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8 in the 1-norm) stops within sigma_1^2 1e-8 of an
+    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it returns is
+    still a mixture of the two. The tool's vectors are where that iteration, run here from the uniform vector, stops; the
+    other side's are eigenvectors of sigma_1^2."""
+    return _hits_stopped(c, [w for *_e, w in c.edges], lambda x: x.max())
+
+
+@cause
+def hits_stopped_between_sums(c) -> bool:
+    """As hits_stopped_between, without the weights, each vector divided by its sum."""
+    return _hits_stopped(c, None, lambda x: x.sum())
 
 
 # ------------------------------------------------------------ ties of weight 0
@@ -749,14 +761,6 @@ def parallel_arcs_merged(c) -> bool:
     end = lambda u, v: (u, v) if c.directed or u < v else (v, u)  # noqa: E731
     return bool(_parallel(c)) and _is(c, [by.get(end(u, v), math.nan) for u, v, _w in c.edges]) \
         and _is(c, [every.get(e, math.nan) for e in c.edges], c.o)
-
-
-@cause
-def parallel_chords(c) -> bool:
-    """The tool lists every cycle of the other side and more: cycles with a chord that is a pair of parallel edges."""
-    p, more = _parallel(c), set(c.t) - set(c.o)
-    return bool(more) and set(c.o) <= set(c.t) and all(
-        any(u in r and v in r and abs(r.index(u) - r.index(v)) not in (1, len(r) - 1) for u, v in p) for r in more)
 
 
 def parallel_on_cycle(c) -> bool:
@@ -2668,28 +2672,80 @@ def _induced_cycles(c, bound, dropped, budget=300_000):
     return out
 
 
-def _chordless_digests(c, bound) -> bool:
+@per_graph
+def _chords_unseen(c, bound):
+    """(the chordless cycles, those cycles whose only chord is a pair of parallel edges that NetworkX's search can miss,
+    the ones of them it misses when it takes up the nodes in ascending order); None past the budget of _induced_cycles.
+    chordless_cycles starts at a node v with every pair of its neighbours u, w on a cycle u - v - w. It asks there
+    whether u and w are joined, but of the graph from which it has removed the parallel edges; every later chord
+    it asks of the whole graph. So it misses a chord only where it joins the two neighbours of the node the search
+    starts from (in a digraph the arcs from w to u: those from u to w it does ask for)."""
+    pairs = {(min(p), max(p)) for p in _parallel(c)}
+    right, loose = _induced_cycles(c, bound, frozenset()), _induced_cycles(c, bound, frozenset(pairs))
+    if right is None or loose is None:
+        return None
+    arcs, may, does = {(u, v) for u, v, _w in c.ties}, [], []
+    for r in loose:
+        k, at = len(r), {v: i for i, v in enumerate(r)}
+        chords = [p for p in pairs if p[0] in at and p[1] in at]
+        if k < 4 or len(chords) != 1:
+            continue
+        starts = [v for i, v in enumerate(r) if {r[i - 1], r[(i + 1) % k]} == set(chords[0])
+                  and not (c.directed and (r[i - 1], r[(i + 1) % k]) in arcs)]
+        if starts:
+            may.append(r)
+            does += [r] if min(r) in starts else []
+    return right, may, does
+
+
+def _chordless_of_networkx(c, bound, digest) -> bool:
+    """The other side has the chordless cycles, the tool these and cycles with a chord it missed (_chords_unseen): those
+    of an ascending search; with a node above 7, which a Python set may hand out before a smaller one, some of those it can miss."""
     if not _parallel(c):
         return False
-    a = _induced_cycles(c, bound, frozenset((min(p), max(p)) for p in _parallel(c)))
-    b = _induced_cycles(c, bound, frozenset())
-    if a is None or b is None:
-        return parallel_on_cycle(c)
-    return _is(c, _digest(a)) and _is(c, _digest(b), c.o)
+    got = _chords_unseen(c, bound)
+    if got is None:
+        return parallel_on_cycle(c) and (not digest or c.flat(c.t)[0] > c.flat(c.o)[0])
+    right, may, does = got
+    if not digest:
+        def sets(rows):
+            return Counter(tuple(sorted(map(int, r))) for r in rows)
+        t, o = sets(c.t), sets(c.o)
+        more = t - o
+        return o == sets(right) and bool(more) and not o - t and (more == sets(does) or c.n > 8 and not more - sets(may))
+    if not _is(c, _digest(right), c.o) or not c.flat(c.t):
+        return False
+    if does and _is(c, _digest(right + does)):
+        return True
+    k = c.flat(c.t)[0] - len(right)
+    if c.n <= 8 or k != k // 1 or not 1 <= k <= len(may) or math.comb(len(may), int(k)) > 5000:
+        return False
+    return any(_is(c, _digest(right + list(x))) for x in itertools.combinations(may, int(k)))
 
 
 @cause
-def parallel_pairs_unjoined(c) -> bool:
-    """The tool's digest is that of the chordless cycles where a pair of parallel edges is neither on a cycle (of
-    three nodes or more) nor a chord, the other side's where each is an edge like any other (not computed where the
-    search is long)."""
-    return _chordless_digests(c, None)
+def chord_beside_start(c) -> bool:
+    """The tool lists every chordless cycle, and more: cycles whose one chord is a pair of parallel edges between the two
+    neighbours of the node its search starts from (F352)."""
+    return _chordless_of_networkx(c, None, False)
 
 
 @cause
-def parallel_pairs_unjoined_five(c) -> bool:
-    """As parallel_pairs_unjoined, cycles of five nodes or fewer."""
-    return _chordless_digests(c, 5)
+def chord_beside_start_five(c) -> bool:
+    """As chord_beside_start, cycles of five nodes or fewer."""
+    return _chordless_of_networkx(c, 5, False)
+
+
+@cause
+def chord_beside_start_digest(c) -> bool:
+    """As chord_beside_start, of the digests: the tool's is the digest of the chordless cycles and those it adds."""
+    return _chordless_of_networkx(c, None, True)
+
+
+@cause
+def chord_beside_start_digest_five(c) -> bool:
+    """As chord_beside_start_digest, cycles of five nodes or fewer."""
+    return _chordless_of_networkx(c, 5, True)
 
 
 def _arborescence(n, arcs):
@@ -3008,19 +3064,61 @@ def cut_tie_lost_multi(c) -> bool:
     return c.n >= 4 and _cut_tie_lost(c, (0, 1), (c.n - 2, c.n - 1))
 
 
+def _plain_edges(c):
+    """The edges in their order, each of weight 1, None where the network is no plain one with an edge: loops, parallel
+    edges, or arcs."""
+    if c.directed or not c.edges or len(_simple(c)) != len(c.edges):
+        return None
+    return tuple((u, v, 1) for u, v, _w in c.edges)
+
+
+def _samples(c) -> bool:
+    """Whether both sides are seed samples of (quality, number of groups), one row a seed, of one size."""
+    return bool(c.t) and len(c.t) == len(c.o) and all(
+        len(r) == 2 and all(map(math.isfinite, r)) and r[1] == r[1] // 1 and 1 <= r[1] <= c.n for r in c.t + c.o)
+
+
 @cause
 def one_iteration_of_leiden(c) -> bool:
-    """Seed samples of (CPM quality at 0.1, number of groups), the tool's of one iteration of the Leiden method and the
-    other's of iterations until nothing changes. Every row of both is what some division of this graph into that many
-    connected groups can give (_cpm_of_connected). One iteration falls short: the tool's mean quality is the lower one, by
-    at most 0.06, twice the largest on the corpus (0.030, harness/randomized.md; 0.022 on 82 graphs of two fuzz seeds), and at
-    equal ranks the numbers of groups are at most 11 apart, the largest on those."""
-    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
-            or not c.edges or c.directed:
+    """Seed samples of (CPM quality at 0.1, number of groups). The tool's row for every seed is the one of a single
+    iteration of the Leiden method as NetworkX makes it, run here for that seed (fuzz/leiden_runs.py networkx_rows); every
+    row of the other side is what some division of this graph into that many connected groups can give
+    (_cpm_of_connected), and the other side's mean quality is the higher one, for it iterates until nothing changes."""
+    from fuzz import leiden_runs
+    e = _plain_edges(c)
+    if e is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
         return False
-    short = (sum(r[0] for r in c.o) - sum(r[0] for r in c.t)) / len(c.t)
-    return 1e-9 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
-        and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+    return all(_cpm_of_connected(c, *r) for r in set(c.o)) and all(
+        abs(x[0] - y[0]) <= 1e-9 and x[1] == y[1]
+        for x, y in zip(c.t, leiden_runs.networkx_rows(c.n, e, ("cpm", 0.1), len(c.t))))
+
+
+def _stable_rows(c, objective) -> bool:
+    """Every (quality, number of groups) of either side is that of a division found here (fuzz/leiden_runs.py unseen) that
+    has each guarantee of a stable iteration of the Leiden method. Of a method without them hardly a row is."""
+    from fuzz import leiden_runs
+    e = _plain_edges(c)
+    if e is None or not _samples(c):
+        return False
+    rows = {(round(q, 10), k) for q, k in c.t + c.o}
+    if objective[0] == "cpm":
+        may = all(_cpm_of_connected(c, *r) for r in rows)
+    else:                                   # (4 m e - the sum of the squared degrees of the groups) / 4 m^2
+        may = all(abs(x - round(x)) <= 1e-3 for x in (4 * len(e) ** 2 * q for q, _k in rows))
+    return may and len(rows) > 1 and not leiden_runs.unseen(c.n, e, objective, frozenset(rows))
+
+
+@cause
+def stable_divisions(c) -> bool:
+    """Two samples of (modularity, number of groups), each row that of a stable division (_stable_rows): the two sides
+    differ only in how often they stop at which."""
+    return _stable_rows(c, ("modularity", 1.0))
+
+
+@cause
+def stable_divisions_cpm(c) -> bool:
+    """As stable_divisions, of (CPM quality at 0.1, number of groups)."""
+    return _stable_rows(c, ("cpm", 0.1))
 
 
 @cause
@@ -3650,6 +3748,20 @@ def shifted_weight_digits(n: int, directed: bool, edges) -> float:
     return 3 * (n - 1) * 2.0 ** -53 * (2 * (max(ws) - min(ws)) + 1 + max(map(abs, ws)))
 
 
+def tied_division_spread(n: int, directed: bool, edges) -> float:
+    """Half the distance between the largest and the least modularity that runs of Girvan and Newman's division end at, by
+    which of the edges that tie is removed (_divisions); 0, no bound, where the runs are too many to follow."""
+    runs = _divisions(n, tuple(sorted({(min(u, v), max(u, v)) for u, v, _w in edges if u != v})), 0)
+    best = [q for q, _p in runs or ()]
+    return float(max(best) - min(best)) / 2 * (1 + 1e-9) if best else 0.0
+
+
+def group_number_span(n: int, directed: bool, edges) -> float:
+    """Half the most by which the numbers of groups of two divisions of n nodes can differ, n - 1 (their qualities differ
+    by less than 1.5). It says no more than that: for a key whose cause judges every row of both samples."""
+    return max(n - 1, 2) / 2
+
+
 def zero_length_paths(n: int, directed: bool, edges) -> float:
     """How far Brandes's count with lengths 0 lies from the share of the listed paths (zero_length_edges_both_ways),
     halved (`within` allows twice the bound); 0 where the paths are too many to list."""
@@ -3755,6 +3867,7 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
            "chained_root": chained_root, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,
+           "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
            "shifted_weight_digits": shifted_weight_digits,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
