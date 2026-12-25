@@ -476,7 +476,7 @@ def listing_ok(d: Path) -> bool:
 
 
 def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
-    """Copies into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
+    """Moves into dest/GROUP every group that src/*/fuzz-values-GROUP/GROUP holds
     complete (listing_ok) and dest does not hold yet. Prints, for the workflow,
     `pattern=` the download pattern of the groups still missing (empty when none);
     with --final a missing group is an error."""
@@ -488,7 +488,7 @@ def receive(groups_json: str, src: Path, dest: Path, final: bool) -> int:
             continue
         for d in sorted(src.glob(f"*/fuzz-values-{g}/{g}")) + sorted(src.glob(f"*/{g}")):
             if listing_ok(d):
-                shutil.copytree(d, dest / g)
+                shutil.move(d, dest / g)       # not a copy: a plan's values fill gigabytes of the disk
                 break
             log(f"{g}: {d} differs from its {LISTING} (an incomplete download)")
         else:

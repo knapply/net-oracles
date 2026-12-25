@@ -113,60 +113,120 @@ def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def files_sha256(files: dict[str, bytes]) -> bytes:
+def files_sha256(files: Files) -> bytes:
     return "".join(f"{sha(files[p])}  {p}\n" for p in sorted(files)).encode()
 
 
-def write_tar_zst(path: Path, files: dict[str, bytes], mtime: int) -> str:
+class Files(dict):
+    """{path in the pack: its bytes}. A file on disk is held by its place and read each time it is
+    asked for: a plan's values are up to about 9 GB, and holding them all, and the tar of them all
+    beside them, took more memory than a hosted machine has (run 51696132126, 4.07 GB of values)."""
+
+    def __getitem__(self, k) -> bytes:
+        v = super().__getitem__(k)
+        return v.read_bytes() if isinstance(v, Path) else v
+
+    def get(self, k, default=None):
+        return self[k] if k in self else default
+
+    def items(self):
+        return ((k, self[k]) for k in self)
+
+    def values(self):
+        return (self[k] for k in self)
+
+    def size(self, k) -> int:
+        v = super().__getitem__(k)
+        return v.stat().st_size if isinstance(v, Path) else len(v)
+
+    def held(self, tops=None):
+        """(path, bytes or place on disk) of the files under the top directories `tops`."""
+        return [(k, v) for k, v in super().items() if tops is None or k.split("/")[0] in tops]
+
+
+class _Hashed:
+    """A file being written, with the sha256 of what was written."""
+
+    def __init__(self, f):
+        self.f, self.h = f, hashlib.sha256()
+
+    def write(self, b) -> int:
+        self.h.update(b)
+        return self.f.write(b)
+
+    def flush(self):
+        self.f.flush()
+
+
+def write_tar_zst(path: Path, files: Files, mtime: int) -> str:
+    """The archive, one file in memory at a time."""
     import zstandard
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
-        for rel in sorted(files):
-            ti = tarfile.TarInfo(rel)
-            ti.size = len(files[rel])
-            ti.mtime = mtime
-            ti.mode = 0o644
-            ti.uid = ti.gid = 0
-            ti.uname = ti.gname = ""
-            t.addfile(ti, io.BytesIO(files[rel]))
-    data = zstandard.ZstdCompressor(level=ZSTD_LEVEL, threads=0, write_checksum=True,
-                                    write_content_size=True).compress(buf.getvalue())
-    path.write_bytes(data)
-    digest = sha(data)
+    infos, size = [], 0
+    for rel in sorted(files):
+        ti = tarfile.TarInfo(rel)
+        ti.size = files.size(rel)
+        ti.mtime = mtime
+        ti.mode = 0o644
+        ti.uid = ti.gid = 0
+        ti.uname = ti.gname = ""
+        infos.append(ti)
+        size += len(ti.tobuf(tarfile.PAX_FORMAT)) + -(-ti.size // tarfile.BLOCKSIZE) * tarfile.BLOCKSIZE
+    size = -(-(size + 2 * tarfile.BLOCKSIZE) // tarfile.RECORDSIZE) * tarfile.RECORDSIZE
+    c = zstandard.ZstdCompressor(level=ZSTD_LEVEL, threads=0, write_checksum=True, write_content_size=True)
+    with path.open("wb") as f:
+        out = _Hashed(f)
+        # the tar's size, known beforehand, goes into the header; a tar of another size is an error
+        with c.stream_writer(out, size=size, closefd=False) as z, \
+                tarfile.open(fileobj=z, mode="w|", format=tarfile.PAX_FORMAT) as t:
+            for ti in infos:
+                t.addfile(ti, io.BytesIO(files[ti.name]))
+        digest = out.h.hexdigest()
     (path.parent / (path.name + ".sha256")).write_text(f"{digest}  {path.name}\n")
     return digest
 
 
-def read_tar_zst(path: Path) -> dict[str, bytes]:
+def read_tar_zst(path: Path, dest: Path) -> Files:
+    """The files of the archive, unpacked under `dest` one at a time."""
     import zstandard
-    with path.open("rb") as f:
-        raw = zstandard.ZstdDecompressor().stream_reader(f).read()
-    out = {}
-    with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+    out = Files()
+    with path.open("rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as z, \
+            tarfile.open(fileobj=z, mode="r|") as t:
         for m in t:
             if m.isfile():
                 if m.name.startswith("/") or ".." in m.name.split("/"):
                     sys.exit(f"{path.name}: unexpected member {m.name!r}")
-                out[m.name] = t.extractfile(m).read()
+                p = dest / m.name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                with p.open("wb") as g:
+                    shutil.copyfileobj(t.extractfile(m), g)
+                out[m.name] = p
     return out
 
 
-def write_dir(files: dict[str, bytes], dest: Path) -> Path:
-    for rel, b in files.items():
+def write_dir(files, dest: Path) -> Path:
+    """The (path, bytes or place on disk) pairs under `dest`: a file already on disk as a link to it."""
+    for rel, b in files:
         p = dest / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(b)
+        if isinstance(b, Path):
+            p.symlink_to(b.resolve())
+        else:
+            p.write_bytes(b)
     return dest
 
 
-def load_dir(src: Path) -> dict[str, bytes]:
-    return {str(p.relative_to(src)).replace("\\", "/"): p.read_bytes()
-            for p in sorted(src.rglob("*")) if p.is_file()}
+def load_dir(src: Path) -> Files:
+    return Files((str(p.relative_to(src)).replace("\\", "/"), p) for p in sorted(src.rglob("*")) if p.is_file())
+
+
+def file_sha(p: Path) -> str:
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 # ----------------------------------------------------------------- rows
 
-def manifest_of(files: dict[str, bytes]) -> dict:
+def manifest_of(files: Files) -> dict:
     import yaml
     out: dict = {}
     for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
@@ -178,7 +238,7 @@ def manifest_of(files: dict[str, bytes]) -> dict:
     return out
 
 
-def graph_metas(files: dict[str, bytes]) -> dict[str, dict]:
+def graph_metas(files: Files) -> dict[str, dict]:
     out = {}
     for rel in sorted(files):
         p = rel.split("/")
@@ -187,7 +247,7 @@ def graph_metas(files: dict[str, bytes]) -> dict[str, dict]:
     return out
 
 
-def rows(files: dict[str, bytes]) -> list[dict]:
+def rows(files: Files) -> list[dict]:
     """One row per (graph, entry, oracle) that has a value file or is declared undefined."""
     from compare import documented, undefined
     from triage import applies, tags_of
@@ -240,11 +300,10 @@ def read_rows_tsv(b: bytes) -> list[dict]:
     return [dict(r, rel=float(r["rel"]), abs=float(r["abs"])) for r in rd]
 
 
-def triage_of(files: dict[str, bytes], too_large: list[str]) -> dict:
+def triage_of(files: Files, too_large: list[str]) -> dict:
     import triage
     with tempfile.TemporaryDirectory() as tmp:
-        root = write_dir({k: v for k, v in files.items()
-                          if k.split("/")[0] in ("graphs", "values", "manifest", "known", "cases")}, Path(tmp))
+        root = write_dir(files.held(("graphs", "values", "manifest", "known", "cases")), Path(tmp))
         saved = triage.CASES
         try:
             triage.CASES = root / "cases"
@@ -318,8 +377,8 @@ def check_group(gdir: Path) -> None:
 
 def build(stage: Path, commit: str, out: Path) -> dict:
     idx = json.loads((stage / "graphs.json").read_text())
-    files: dict[str, bytes] = {}
-    for rel, b in load_dir(stage / "graphs").items():
+    files = Files()
+    for rel, b in load_dir(stage / "graphs").held():
         files[f"graphs/{rel}"] = b
     metas = graph_metas(files)
     lines = ["\t".join(GRAPH_COLS)]
@@ -350,17 +409,17 @@ def build(stage: Path, commit: str, out: Path) -> dict:
         vdir = gdir / "values"
         if not vdir.exists():
             continue
-        for rel, b in load_dir(vdir).items():
+        for rel, p in load_dir(vdir).held():
             key = f"values/{rel}"
             if rel.endswith("/VERSION"):
-                versions.setdefault(rel.split("/")[0], set()).add(b)
-            if key in files and files[key] != b:
+                versions.setdefault(rel.split("/")[0], set()).add(p.read_bytes())
+            if key in files and files[key] != p.read_bytes():
                 if not rel.endswith("/VERSION"):
                     conflicts.append(rel)
-                if b < files[key]:
-                    files[key] = b                # the same choice whatever the group order
+                if p.read_bytes() < files[key]:
+                    files[key] = p                # the same choice whatever the group order
                 continue
-            files[key] = b
+            files[key] = p
     files["scripts.json"] = json_bytes(scripts)
     rs = rows(files)
     files["rows.tsv"] = rows_tsv(rs)
@@ -411,7 +470,7 @@ def _count(xs) -> dict:
 
 # --------------------------------------------------------------- verify
 
-def check_listing(files: dict[str, bytes]) -> list[str]:
+def check_listing(files: Files) -> list[str]:
     errs, listed = [], {}
     for line in files.get("FILES.sha256", b"").decode().splitlines():
         d, p = line.split("  ", 1)
@@ -425,7 +484,7 @@ def check_listing(files: dict[str, bytes]) -> list[str]:
     return errs
 
 
-def regenerate(files: dict[str, bytes]) -> list[str]:
+def regenerate(files: Files) -> list[str]:
     """Generated graphs regenerated from their seed, tier and family, byte for byte."""
     import run as fuzzrun
     from generators import draw
@@ -444,11 +503,16 @@ def regenerate(files: dict[str, bytes]) -> list[str]:
 
 
 def verify(path: Path, commit: str | None) -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        return _verify(path, commit, Path(tmp))
+
+
+def _verify(path: Path, commit: str | None, tmp: Path) -> int:
     errs = []
     side = path.parent / (path.name + ".sha256")
-    if side.exists() and side.read_text().split()[0] != sha(path.read_bytes()):
+    if side.exists() and side.read_text().split()[0] != file_sha(path):
         errs.append(f"{path.name}: sha256 differs from {side.name}")
-    files = read_tar_zst(path)
+    files = read_tar_zst(path, tmp)
     meta = json.loads(files["PACK.json"])
     if meta.get("schema") != PACK_SCHEMA or meta.get("kind") != "fuzzpack":
         errs.append(f"not a fuzz pack of schema {PACK_SCHEMA}")
@@ -479,22 +543,21 @@ def verify(path: Path, commit: str | None) -> int:
 
 # -------------------------------------------------------------- replay
 
-def open_pack(src: Path) -> dict[str, bytes]:
-    if src.is_dir():
-        return load_dir(src)
-    return read_tar_zst(src)
+def open_pack(src: Path, tmp: Path) -> Files:
+    """The files of an extracted pack, or of an archive unpacked under `tmp`."""
+    return load_dir(src) if src.is_dir() else read_tar_zst(src, tmp)
 
 
-def cells(files: dict[str, bytes]) -> list[tuple[str, str]]:
+def cells(files: Files) -> list[tuple[str, str]]:
     """(graph, entry) with at least one oracle row that is compared."""
     return sorted({(r["graph"], r["entry"]) for r in read_rows_tsv(files["rows.tsv"]) if r["class"] != "undefined"})
 
 
-def replay(files: dict[str, bytes], cand: Path) -> dict:
+def replay(files: Files, cand: Path) -> dict:
     from compare import between_of, compare, conditioned_of, read_edges, read_values
     import triage
     with tempfile.TemporaryDirectory() as tmp:
-        write_dir({k: v for k, v in files.items() if k.startswith("known/")}, Path(tmp))
+        write_dir(files.held(("known",)), Path(tmp))
         known = triage.load_known(Path(tmp) / "known", bounded=False)
     man = manifest_of(files)
     out, counts = [], defaultdict(int)
@@ -586,16 +649,29 @@ def main(argv=None) -> int:
     if a.cmd == "build":
         commit = git("rev-parse", "--verify", a.commit + "^{commit}")
         print(json.dumps(build(Path(a.stage), commit, Path(a.out)), indent=1))
+        peak()
         return 0
     if a.cmd == "verify":
-        return verify(Path(a.pack), a.commit)
-    files = open_pack(Path(a.pack))
+        rc = verify(Path(a.pack), a.commit)
+        peak()
+        return rc
     if a.cmd == "extract":
-        bad = check_listing(files)
+        bad = check_listing(read_tar_zst(Path(a.pack), Path(a.dest)))
         if bad:
             sys.exit("; ".join(bad[:5]))
-        write_dir(files, Path(a.dest))
         return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        return read(a, open_pack(Path(a.pack), Path(tmp)))
+
+
+def peak() -> None:
+    """The run's largest memory and what is left of the disk, in the job's log."""
+    import resource
+    print(f"peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024} MB, "
+          f"disk free {shutil.disk_usage('.').free // 2**20} MB", file=sys.stderr)
+
+
+def read(a, files: Files) -> int:
     if a.cmd == "coverage":
         meta = json.loads(files["PACK.json"])
         c = meta["counts"]
