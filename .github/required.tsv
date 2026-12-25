@@ -106,6 +106,7 @@ fuzz.yml	plan	push,schedule,workflow_dispatch	python scripts/parts.py all fuzz
 fuzz.yml	publish	push,schedule	echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
 fuzz.yml	rejudge	push,schedule,workflow_dispatch	python fuzz/rejudge.py dist/fuzzpack-*.tar.zst --values-commit "$MADE" --out rejudge.json --summary "$GITHUB_STEP_SUMMARY" > rejudge.txt || st=$?
 fuzz.yml	rejudge	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+fuzz.yml	rejudge	push,schedule,workflow_dispatch	python scripts/artifact.py fetch "$RUN" "$name" --out "$RUNNER_TEMP/pack" --head-sha "$MADE" --allow-failed
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "${name%%.*}"
 fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?

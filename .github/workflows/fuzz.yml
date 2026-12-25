@@ -413,13 +413,15 @@ jobs:
           [ "$path" = .github/workflows/fuzz.yml ] || { echo "::error::run $RUN is one of $path, not of the fuzz"; exit 1; }
           git fetch --no-tags --depth 1 origin "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
-        with:
-          pattern: fuzzpack-*
-          merge-multiple: true
-          path: dist
-          run-id: ${{ github.event.inputs.judge_run }}
-          github-token: ${{ github.token }}
+      # through the one tool that reads another run: of this repository, of that commit, the bytes the ones its log names
+      - name: That run's pack
+        env:
+          MADE: ${{ steps.made.outputs.sha }}
+        run: |
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" --jq '[.artifacts[].name | select(startswith("fuzzpack-"))] | if length == 1 then .[0] else "" end')
+          [ -n "$name" ] || { echo "::error::run $RUN does not have one pack"; exit 1; }
+          python scripts/artifact.py fetch "$RUN" "$name" --out "$RUNNER_TEMP/pack" --head-sha "$MADE" --allow-failed
+          mv "$RUNNER_TEMP/pack" dist
       - name: Check the pack against its sha256
         run: cd dist && sha256sum -c fuzzpack-*.tar.zst.sha256
       - name: Judge
