@@ -13,6 +13,13 @@
 # every workflow job that installs R to the image named here.
 #
 # Lines: `image NAME` (the runner image; its /etc/os-release ID-VERSION_ID),
-# then `LIBRARY VERSION` as the R package that links it reports the version.
+# then `LIBRARY VERSION`: GEOS as sf reports it; GLPK (igraph's integer programs)
+# and OpenBLAS (R's dense linear algebra) as the distribution's package that holds
+# the library, revision included, since a rebuilt BLAS can change last digits. The
+# versions of those two are the ones the hosted run 51675221234 installed. When the
+# distribution replaces a package, the R jobs fail until this file is moved and the
+# R scripts are rerun.
 image ubuntu-24.04
 GEOS 3.12.1
+GLPK 5.0-1build2
+OpenBLAS 0.3.26+ds-1ubuntu0.1
