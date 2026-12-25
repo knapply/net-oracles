@@ -182,6 +182,12 @@ def certificate_kind(edges):
     return 0
 
 
+def distinct_input_edges(pairs, edges):
+    """1 if the returned edges are edges of the input, each once."""
+    got = [(min(a, b), max(a, b)) for a, b in edges]
+    return int(len(set(got)) == len(got) and set(got) <= set(pairs))
+
+
 def outer_certificate_kind(edges):
     """4 if `edges` form a subdivision of K4, 23 if of K2,3, else 0."""
     got = _chains(edges)

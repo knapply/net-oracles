@@ -359,8 +359,9 @@ def record(out: dict, part: str, r: dict, spec: dict, g: Graph, vdir: Path, side
     out["graphs"].setdefault(g.name, {
         "meta": {k: g.meta[k] for k in ("n", "directed", "weighted", "tags")},
         "edges": (g.path / "edges.csv").read_text().splitlines()})
-    out["values"].setdefault(g.name, {})[r["entry"]] = {
-        k: encode(v) for k, v in sorted({**sides, **other_entries(spec, vdir, g.source, r)}.items())}
+    entries = out["values"].setdefault(g.name, {})      # another key of the entry can name another reading
+    entries[r["entry"]] = dict(sorted((entries.get(r["entry"], {}) | {
+        k: encode(v) for k, v in {**sides, **other_entries(spec, vdir, g.source, r)}.items()}).items()))
     out[part].setdefault(key_id(r), []).extend([g.name, x, o] for x, o in pairs)
 
 

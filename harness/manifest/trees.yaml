@@ -75,6 +75,11 @@ tree_maxst_weight_weighted:
         sum of g.ep.weight over gt.minimum_spanning_tree(g, weights = -g.ep.weight)
         (graphtool_core_oracle.py)
 
+# The edges of a minimum (maximum) spanning forest. Where weights tie there are several, and the entries name one
+# by a rule: among edges of equal weight the one met first counts as the lighter, the edges being listed node
+# by node, each node's neighbours as they first occur in the file, parallel edges by position (the order of
+# NetworkX's M.edges()). The rule leaves no two edges equal, so there is one such forest and every algorithm
+# finds it: the sides run Kruskal's, Prim's or Boruvka's on the places of the edges in that order.
 tree_mst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true}
   applies_to: undirected
@@ -84,7 +89,9 @@ tree_mst_edges_kruskal:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the edges are given in M.edges() order"
     definition:
-      call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight, as nx.minimum_spanning_edges documents it (trees_definition_oracle.py, NetworkX not called)"
+      call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "g.spanning_tree(weights = places, method = 'kruskal') with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
 
 tree_mst_edges_prim:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: prim}
@@ -93,9 +100,11 @@ tree_mst_edges_prim:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm must return Kruskal's forest"
+      call: "nx.minimum_spanning_edges(M, algorithm = 'prim') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight"
     definition:
-      call: "as tree_mst_edges_kruskal (every algorithm must return Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
+      call: "the one forest of the rule, by Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "g.spanning_tree(weights = places, method = 'prim') with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
 
 tree_mst_edges_boruvka:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: boruvka}
@@ -104,9 +113,11 @@ tree_mst_edges_boruvka:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)"
+      call: "nx.minimum_spanning_edges(M, algorithm = 'boruvka') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight"
     definition:
-      call: "as tree_mst_edges_kruskal (every algorithm must return Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
+      call: "the one forest of the rule, by Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "g.spanning_tree(weights = places, method = 'kruskal'; igraph has no Boruvka) with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
@@ -117,7 +128,9 @@ tree_maxst_edges_kruskal:
     networkx:
       call: "nx.maximum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight)"
     definition:
-      call: "as tree_mst_edges_kruskal, sorted stably by decreasing weight (trees_definition_oracle.py, NetworkX not called)"
+      call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by decreasing weight (trees_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "g.spanning_tree(weights = places, method = 'kruskal'), the order by decreasing weight, with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
 
 tree_max_branching:
   params: {fn: branching, kind: max_branching, weighted: true}
@@ -212,6 +225,8 @@ dag_topological_sort:
       call: "list(nx.topological_sort(D))"
     definition:
       call: "Kahn generation by generation as nx.topological_sort documents it: the parentless nodes in node order, then each generation the children whose last parent arc is consumed, in that order (children in insertion order) (trees_definition_oracle.py, NetworkX not called)"
+    rustworkx:
+      call: "rx.topological_generations(D) one after the other, the arcs added from the last of the entry's order to the first (rustworkx meets a node's arcs in the reverse of the order they were added)"
 
 dag_generations:
   params: {fn: generations}
@@ -337,6 +352,19 @@ dag_longest_path:
       call: "nx.dag_longest_path(D)"
     definition:
       call: "nodes in that topological order, each taking the first parent in insertion order of greatest length, a negative best starting afresh; the path ends at the first node of greatest length and is read back through the parents (trees_definition_oracle.py, NetworkX not called)"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path(D, 1 per arc), where one longest path exists"
+      undefined_on:
+        [davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite,
+        multi_loops_dir, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_senate_month, real_weights_dir, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
+        weighted_dir, weighted_und]
+      undefined_reason: >-
+        Several longest paths have the same length there, and which one a tool reports is its
+        own choice; the script writes rustworkx's path only where one longest path exists. The
+        length is unique (the entries dag_longest_path_length*).
 
 dag_longest_path_weighted:
   params: {fn: longest_path, weighted: true}
@@ -348,6 +376,14 @@ dag_longest_path_weighted:
       call: "nx.dag_longest_path(D, weight = 'weight') on the multigraph D"
     definition:
       call: "as dag_longest_path, a parent's length plus its heaviest parallel arc (trees_definition_oracle.py, NetworkX not called)"
+    rustworkx:
+      call: "rx.dag_weighted_longest_path(D, weight), where one longest path exists"
+      undefined_on:
+        [real_small_senate_month, uniform_weights]
+      undefined_reason: >-
+        Several longest paths have the same length there, and which one a tool reports is its
+        own choice; the script writes rustworkx's path only where one longest path exists. The
+        length is unique (the entries dag_longest_path_length*).
 
 dag_longest_length:
   params: {fn: longest_length}
@@ -451,7 +487,7 @@ dag_lca_check:
     definition:
       call: "[pairs u <= v with a common ancestor, 1]; the runner checks that each answer is a common ancestor with no child that is one"
     networkx:
-      call: "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1]"
+      call: "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1 if each answer is a common ancestor with no child that is one (ancestor sets of our own)]"
 
 dag_tree_lca:
   params: {fn: tree_lca}

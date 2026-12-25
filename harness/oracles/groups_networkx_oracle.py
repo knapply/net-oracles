@@ -122,9 +122,9 @@ class TieBreak(Exception):
 def greedy_with_tie_check(fx, weighted: bool, gamma: float):
     """NetworkX's greedy modularity partition, checked in exact arithmetic:
     every merger NetworkX makes must be a best merger at that step. Returns
-    (partition, consistent), where partition is the one
-    `greedy_modularity_communities` returns (the first at which no merger
-    would raise modularity)."""
+    (partition, consistent); the partition (the first at which no merger
+    would raise modularity) must be the one `greedy_modularity_communities`
+    returns, whose answer is what is recorded."""
     mg = multigraph(fx, weighted)
     n = fx.n
     gamma = Fraction(gamma)
@@ -283,6 +283,9 @@ def compute(spec: dict, fx):
             return list(range(fx.n)) if e.get("output") == "membership" else [math.nan]
         gamma = e.get("resolution", 1.0)
         groups, consistent = greedy_with_tie_check(fx, e.get("weighted", False), gamma)
+        returned = nx.community.greedy_modularity_communities(mg, weight=weight, resolution=float(gamma))
+        if {frozenset(c) for c in returned} != set(groups):
+            raise AssertionError(f"{fx.name}: the mergers checked are not those of greedy_modularity_communities")
         if e.get("output") == "membership":
             return membership_of(groups, fx.n)
         q = nx.community.modularity(mg, groups, weight=weight, resolution=gamma)

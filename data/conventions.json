@@ -2559,7 +2559,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.bipartite.color(G)",
+  "call": "the same two tests on nx.bipartite.color(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4794,7 +4794,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph",
+  "call": "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4813,7 +4813,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "itertools.islice(nx.community.girvan_newman(G), 3)",
+  "call": "itertools.islice(nx.community.girvan_newman(G), 3), on the same networks",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -8530,7 +8530,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.cycle_basis(G), cycle for cycle, in order",
+  "call": "the same three values of nx.cycle_basis(G)",
   "outcome": "differs",
   "differs_when": [
    "multi_edges"
@@ -8579,7 +8579,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1]",
+  "call": "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1 if each answer is a common ancestor with no child that is one (ancestor sets of our own)]",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19703,7 +19703,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.maximal_matching(G)",
+  "call": "the same two tests on nx.maximal_matching(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21034,7 +21034,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.biconnected_component_edges(G), components in order, (parent, child) edges",
+  "call": "nx.biconnected_component_edges(G), as sets: per edge of the simple graph in increasing order, the number of its component, numbered as they are met (runner/objects.py biconnected_components)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21228,7 +21228,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.kosaraju_strongly_connected_components(G), components in order",
+  "call": "nx.kosaraju_strongly_connected_components(G), as sets",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21940,7 +21940,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.cycle_basis(G) on the simple graph, in its order",
+  "call": "the same three values of nx.cycle_basis(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22073,7 +22073,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "list(nx.eulerian_circuit(G, source = 0, keys = True))",
+  "call": "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -22251,16 +22251,23 @@
   "scope": "any",
   "weights_required": false,
   "call": "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "single_node"
+  ]
  },
  {
   "measure": "nxs_from_prufer",
@@ -22270,16 +22277,23 @@
   "scope": "any",
   "weights_required": false,
   "call": "sorted (min, max) pairs of nx.from_prufer_sequence(seq).edges()",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "single_node"
+  ]
  },
  {
   "measure": "nxs_fw_tree",
@@ -22440,7 +22454,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.to_prufer_sequence(T) (empty on two nodes; NA on one, which no sequence encodes)",
+  "call": "nx.to_prufer_sequence(T) (empty on two nodes; on one NetworkX raises NetworkXPointlessConcept, read as NA)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27609,7 +27623,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)",
+  "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs, nan written where there is none (simple undirected graph)",
   "outcome": "differs",
   "differs_when": [
    "no_two_paths"
@@ -27649,7 +27663,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs",
+  "call": "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs, nan written where there is none",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27687,7 +27701,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)",
+  "call": "nx.minimum_spanning_edges(M, algorithm = 'boruvka') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27725,7 +27739,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm must return Kruskal's forest",
+  "call": "nx.minimum_spanning_edges(M, algorithm = 'prim') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

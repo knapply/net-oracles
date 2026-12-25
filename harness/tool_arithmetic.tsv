@@ -1,4 +1,3 @@
-file	line	kind	entries	words
 approximation_networkx_oracle.py	closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)	formula	-	closed pairs: the estimate times its 200 trials, a whole number
 approximation_networkx_oracle.py	g.nodes[v]["w"] = v % 4 + 1	input	-	attribute or weight given to the tool
 approximation_networkx_oracle.py	ok_d = (NA if math.isnan(d) else 0) if not connected else int(d <= nx.diameter(g))	formula	-	a check of the bounds from the procedure's estimate
@@ -41,6 +40,7 @@ communities_pyigraph_oracle.py	key = round(q, 11)	input	-	a key to group equal q
 communities_pyigraph_oracle.py	out.append((len(adj[u] & adj[v]) + 1) / s if s > 0 else math.inf)	formula	-	edge clustering, from neighbour sets
 communities_pyigraph_oracle.py	p = 2.0 * m / (fx.n * (fx.n - 1))	formula	-	density, for the Potts energy
 communities_pyigraph_oracle.py	pairs = sum(c * (c - 1) / 2 for c in Counter(memb).values())	formula	-	pairs inside groups, for the Potts energy
+communities_pyigraph_oracle.py	return [-(m * g.modularity(memb) + sum(k * k for k in g.degree()) / (4.0 * m)), *memb]	scale	spinglass_energy_of_partition@pyigraph	-(m Q + sum_i k_i^2 / 4m)
 communities_pyigraph_oracle.py	s = min(len(adj[u]), len(adj[v])) - 1	formula	-	edge clustering, from neighbour sets
 communities_pyigraph_oracle.py	scaled = [a / c for a, c in zip(lengths, edge_clustering(g))]	formula	-	edge lengths over their clustering
 communities_pyigraph_oracle.py	sq = sum(k * k for k in g.degree())	formula	-	sum of squared degrees, for the Potts energy
@@ -98,6 +98,7 @@ epidemics_eon_oracle.py	out += [float(sums[k, 0] / RUNS), float(sums[k, 1] / RUN
 epidemics_eon_oracle.py	return out + [float(final / RUNS)]	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 0] += i_count[last] / fx.n	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 1] += r_count[last] / fx.n	formula	-	share of nodes, mean over runs
+file	line	kind	entries	words
 flow_networkx_oracle.py	arcs = [(a, b, c, flow[a][b] - (flow[b][a] if both else 0), not both) for a, b, c in between]	input	-	input, numbering or bound: no answer is changed
 flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	input	-	attribute or weight given to the tool
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed
@@ -169,6 +170,9 @@ graphtool_oracle.py	return [pieces(fx, moved, dc)[0] - pieces(fx, labels, dc)[0]
 graphtool_oracle.py	sums[t, j] += share[x] if x is not None else 1.0 - sum(share.values())	formula	-	share of nodes, mean over runs
 graphtool_search_oracle.py	d[v] = d[u] + 1	formula	-	depth of a node: one more than that of its parent in the tool's tree
 graphtool_search_oracle.py	h = digraph(n + 1, [(int(u), int(v)) for u, v in g.iter_edges()] + [(n, v) for v in roots])	input	-	the network with one node added, given to the tool
+graphtool_search_oracle.py	return [(v, d[v] * step, *into) for v, *into in unit_dijkstra(r, True)]	scale	ord_bellman_ford@graphtool	number of steps times that length
+graphtool_search_oracle.py	return [int(c) if fn == "condensation" or closed[int(c)] else NA for c in label.a]	input	-	the component of each node as an integer; none where the component has an arc out of it
+graphtool_search_oracle.py	return rows if preds else [(v, d * step, u) for v, d, u in rows]	scale	ord_dijkstra_weighted@graphtool	number of steps times that length
 groups_networkx_oracle.py	a[s][s] += 2 * w	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	gains[(x, y)] = two_m * w - gamma * sum(k[u] for u in x) * sum(k[v] for v in y)	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	q += a[u][v] - gamma * k[u] * k[v] / two_m	formula	-	modularity of the partition, or a merge's gain in it
@@ -369,13 +373,14 @@ r_groups.R	s0 <- (a + t(a)) / 2	input	-	ties given to the tool
 r_groups.R	ss <- sum(yc * yc)	input	-	step of the search for the best core, on the ties
 r_groups.R	u0 <- log(pmax(c0, max(c0) * 1e-30))	input	-	tolerance or guard
 r_groups.R	y <- if (max(abs(d)) < 0.5) d[I] + d[J] + d[I] * d[J] else (c[I] / m) * (c[J] / m)	input	-	step of the search for the best core, on the ties
+r_inference.R	!is.finite(t0[k]) || any(abs(d[, k] - t0[k]) <= h | abs(abs(d[, k]) - abs(t0[k])) <= h)	input	-	says where no value is written: a draw equal to the observed statistic up to rounding
 r_inference.R	adiff = abs(outer(num7(n), num7(n), "-")), stop("unknown dyad rule ", rule))	input	-	a covariate given to the tool
 r_inference.R	c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))	input	-	tolerance or guard
 r_inference.R	d <- draws[!is.na(draws)]	input	-	a draw or fit without a value is left out of the tail count, or a guard
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
+r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
 r_inference.R	if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))	input	-	a draw or fit without a value is left out of the tail count, or a guard
 r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)	input	-	a draw or fit without a value is left out of the tail count, or a guard
-r_inference.R	s / s[1L]	formula	-	autocorrelation: covariance over its value at lag 0 (no entry asks for it)
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	input	-	input, numbering or bound: no answer is changed
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
@@ -391,6 +396,7 @@ r_motifs_directed4.R	values <- counts_by_class[!is.na(counts_by_class)]	input	-	
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2
 r_netrankr.R	identical(e$normalized, FALSE)) agg(rel("depend_curflow"), "sum") / 2,	scale	cx_cfb_raw	/ 2
 r_netrankr.R	information_centrality = if (!isTRUE(e$weighted)) igraph::vcount(g) * agg(rel("dist_resist"), "invsum"),	scale	information_centrality	n * aggregate_positions
+r_positions.R	r[is.na(r)] <- NaN	input	-	a correlation without a value is written as nan
 r_rem.R	a <- matrix(r$arr[, , 1], ncol = dim(r$arr)[2]) * decay_scale(plain)	scale	rem_transitive_product_decay	(c M) %*% (c M)
 r_rem.R	arr <- r$arr * decay_scale(spec)	scale	rem_inertia_decay,rem_sender_out_decay,rem_receiver_in_decay,rem_transitive_decay,rem_shared_out_decay,rem_shared_out_weighted_decay	c * remstats
 r_rem.R	as.list(c(cf[idx] / decay_scale(spec), rep(NaN, length(idx))))	scale	rem_fit_decay	coefficients divided by c
@@ -413,21 +419,23 @@ r_resilience.R	raw / max(raw) # NaN (0 / 0) when every value is 0	scale	flow_bet
 r_resilience.R	raw / total # NaN (0 / 0) when no pair has a flow	scale	flow_betweenness_all_pairs@sna	/ the sum of sna::maxflow(m)
 r_resilience.R	reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_resilience.R	reach_from_keyplayer <- function(score, size, n) (size + (n - size) * score) / n	scale	kpp_distance_reach_single@keyplayer,kpp_distance_reach_single_in@keyplayer,kpp_distance_reach_single_weighted@keyplayer,kpp_distance_reach_optimum_k2@keyplayer	(1 + (n - 1) * | as kpp_distance_reach_single | (|S| + (n - |S|)
-r_roles.R	big <- max(abs(v))	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
+r_roles.R	b <- -0.5 * centre %*% d^2 %*% centre	formula	-	the matrix B of classical scaling, for the check of the configuration
+r_roles.R	centre <- diag(n) - 1 / n	formula	-	the centring matrix, for the check of the configuration
 r_roles.R	d[!is.finite(d)] <- fill	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
 r_roles.R	finite <- d[is.finite(d)]	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
-r_roles.R	first <- v[which(abs(v) > 1e-8 * big)[1]]	input	-	tolerance or guard
-r_roles.R	floor <- 1e-12 * abs(fit$eig[1])	input	-	tolerance or guard
+r_roles.R	gap <- sqrt(((m[1, 1] - m[2, 2]) / 2)^2 + m[1, 2]^2)	formula	-	eigenvalues of the 2 by 2 matrix Y'Y of the configuration
 r_roles.R	h / 4294967296	input	-	input, numbering or bound: no answer is changed
-r_roles.R	if (!is.na(first) && first < 0) points[, j] <- -v	scale	classical_mds_points@stats	same sign rule
+r_roles.R	half <- (m[1, 1] + m[2, 2]) / 2	formula	-	eigenvalues of the 2 by 2 matrix Y'Y of the configuration
 r_roles.R	if (den > 0) sqrt(sum((dist_out - dist_in)^2) / den) else NA_real_	formula	-	stress of the scaling
 r_roles.R	if (identical(e$weights_as, "strength")) 1 / w else w	input	-	edge lengths given to the tool: reciprocal weights
 r_roles.R	keep <- which(fit$eig[seq_len(ncol(pts))] > 1e-12 * abs(fit$eig[1]))	input	-	tolerance or guard
 r_roles.R	list(x = 100 * u, y = 100 * w)	input	-	input, numbering or bound: no answer is changed
 r_roles.R	list(x = 360 * u - 180, y = asin(2 * w - 1) * 180 / pi)	input	-	input, numbering or bound: no answer is changed
 r_roles.R	match(keys, unique(keys)) - 1L	input	-	input, numbering or bound: no answer is changed
+r_roles.R	rbind(c(half + gap, half - gap), c(as.numeric(worst <= 1e-9 * (half + gap) * max(abs(pts))), 0))	formula	-	eigenvalues of the 2 by 2 matrix Y'Y of the configuration, and whether B Y = Y (Y'Y)
 r_roles.R	size <- if (n < 2) rep(NA_real_, n) else size / (n - 1)	scale	reach_2_normalized@igraph	/ (n - 1)
 r_roles.R	size <- igraph::ego_size(g, order = order, mode = mode) - 1	scale	reach_2@igraph,reach_2_in@igraph,reach_2_all@igraph,reach_inf@igraph,reach_2_normalized@igraph	- 1
+r_roles.R	worst <- max(abs(b %*% pts - pts %*% m))	input	-	residual of the configuration, for the check of its axes
 r_siena.R	acc / length(mats)	formula	-	mean over the simulated networks
 r_siena.R	acc[length(acc)] <- acc[length(acc)] + sum(abs(x - a0))	formula	-	statistics of simulated networks, averaged
 r_siena.R	if (isSymmetric(a0)) a1[1, 2] <- 1 - a1[1, 2]	input	-	input, numbering or bound: no answer is changed
@@ -478,6 +486,13 @@ r_twomode.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matr
 r_twomode.R	v[idx] <- v[idx] / sqrt(sum(v[idx]^2))	scale	twomode_eigenvector@igraph	rescaled to unit length
 random_walks_networkx_oracle.py	p = (p / p.sum(axis=1, keepdims=True))[np.ix_(nodes, nodes)]	formula	-	transition matrix, from NetworkX's adjacency matrix
 random_walks_networkx_oracle.py	want = min(TARGET, 1 + len(nx.descendants(positive, 0)))	input	-	size, count or bound
+relations_pyigraph_oracle.py	b = np.array([[-(d[i][j] ** 2 - mean[i] - mean[j] + sum(mean) / fx.n) / 2 for j in range(fx.n)]	input	-	matrix whose repeated eigenvalues say where no value is written (F212)
+relations_pyigraph_oracle.py	far = max(x for r in rows for x in r if x != math.inf) + 1	input	-	distance given to the tool for a pair without a path
+relations_pyigraph_oracle.py	kept = g.spanning_tree(weights=[rank[i] + 1 for i in range(len(w))], return_tree=False, method=method)	input	-	attribute or weight given to the tool
+relations_pyigraph_oracle.py	mean = [sum(x * x for x in r) / fx.n for r in d]	input	-	matrix whose repeated eigenvalues say where no value is written (F212)
+relations_pyigraph_oracle.py	other = [(n - 1 - a, n - 1 - b) for a, b in pairs]	input	-	numbering of nodes, edges or pairs
+relations_pyigraph_oracle.py	return [math.sqrt(sum((x - y) ** 2 for x, y in pairs) / sum(x * x for x, _ in pairs))]	formula	-	stress of the scaling
+relations_pyigraph_oracle.py	return [tuple(a * fx.n + b for a, b in (g.es[i].tuple for i in c.es["name"])) for c in named(g)]	input	-	input, numbering or bound: no answer is changed
 rewiring_networkx_oracle.py	r = sum(vals) / len(vals)	formula	-	mean over samples
 roles_networkx_oracle.py	(1 / u.degree(v)) / sum(1 / u.degree(w) for w in u[v]) for v in range(fx.n)]	formula	-	bridging coefficient, from degrees
 roles_networkx_oracle.py	coef = [math.nan if u.degree(v) == 0 else	formula	-	bridging coefficient from the degrees; nan without neighbours
@@ -498,6 +513,7 @@ rustworkx_oracle.py	x = y + 0.1 * high * x	input	-	largest eigenvalue of the tie
 rustworkx_oracle.py	y = np.bincount(a, weights=c * x[b], minlength=len(nodes))	input	-	size, count or bound
 similarity_networkx_oracle.py	r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),	input	-	tolerance or guard
 sknetwork_oracle.py	a = a.maximum(a.T)	input	-	input, numbering or bound: no answer is changed
+sknetwork_oracle.py	a = sparse.csr_matrix(a.maximum(a.T))	input	-	a matrix read without directions
 sknetwork_oracle.py	dense = np.eye(n) - h[:, None] * a.toarray() * h[None, :]	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	h = 1 / np.sqrt(d)	input	-	input, numbering or bound: no answer is changed
 sknetwork_oracle.py	kwargs["weights"] = w / w.sum()	input	-	restart weights given to the tool

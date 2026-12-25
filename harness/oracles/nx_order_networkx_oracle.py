@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "nx_order"
@@ -158,7 +159,8 @@ def cell(variant, spec, fx):
         return None  # NetworkX's prominent_group needs pandas; keep the golden files
     if "multi_edges" in fx.tags and e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
         return None
-    return compute(fx, e)
+    values = compute(fx, e)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

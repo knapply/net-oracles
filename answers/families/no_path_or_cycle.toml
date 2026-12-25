@@ -75,3 +75,14 @@ value = ["NA"]
 [[case.plant]]
 why = "a tree without edges"
 value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_from_prufer_edges"
+derivation = """One node: a tree of one node has no Pruefer sequence (its length would be -1), so there is nothing to
+decode: NA."""
+value = ["NA"]
+[[case.plant]]
+why = "a tree without edges"
+value = []

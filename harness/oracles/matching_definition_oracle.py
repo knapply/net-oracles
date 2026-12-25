@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "definition"
 AREA = "matching"
@@ -314,6 +315,8 @@ def version() -> str:
 def cell(variant, v, fx):
     if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
         return None
+    if v.get("object") and v["object"]["check"] == "maximal_matching":
+        return [1, 1]         # a matching to which no edge can be added exists on every graph
     return compute(fx, v["params"])
 
 

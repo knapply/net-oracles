@@ -643,7 +643,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "The first \\(p\\) eigenvectors scaled by the square roots of the \\(p\\) largest positive eigenvalues of \\(B\\). The configuration is unique up to rotation, reflection and sign, and is not determined when leading eigenvalues coincide."
+     "where": "The first \\(p\\) eigenvectors scaled by the square roots of the \\(p\\) largest positive eigenvalues of \\(B\\). The configuration is unique only up to a rotation or reflection, and up to the basis taken in the space of an eigenvalue that repeats, so no coordinate is compared: a configuration is right where its axes span eigenvectors of \\(B\\) and have their eigenvalues as squared lengths. Where the last eigenvalue kept equals the first one left out, the stress is not determined either."
     },
     {
      "name": "Kruskal stress-1 (Kruskal 1964)",

@@ -14,7 +14,6 @@ betweenness_weighted	networkit	tags+fixtures
 betweenness_weighted	networkx	tags
 betweenness_weighted_strength	tnet	tags
 centralization_eigenvector	igraph	tags
-classical_mds_points	stats	tags
 clustering_barrat	igraph	tags
 clustering_barrat	pyigraph	tags
 clustering_barrat	tnet	tags
@@ -99,7 +98,6 @@ max_cliques	jgrapht	tags
 mixing_matrix_nodes	homophily	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
-nx_edge_betweenness_partition	definition	tags
 nx_kernighan_lin	networkx	fixtures
 nxo_prominent_greedy	networkx	tags+fixtures
 nxo_prominent_group	networkx	tags

@@ -22,7 +22,7 @@ Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS wi
 
 *Note:* Both measures are documented only (UCINET) and were never run; the formulas are those of the original papers, not a record of UCINET's options.
 
-<div class="formula-block"><p class="formula-name"><strong>Classical scaling (Torgerson 1952)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[X=E_p\,\Lambda_p^{1/2},\qquad B=E\Lambda E^{\mathsf T}\]</div><p class="formula-where">The first \(p\) eigenvectors scaled by the square roots of the \(p\) largest positive eigenvalues of \(B\). The configuration is unique up to rotation, reflection and sign, and is not determined when leading eigenvalues coincide.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Classical scaling (Torgerson 1952)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[X=E_p\,\Lambda_p^{1/2},\qquad B=E\Lambda E^{\mathsf T}\]</div><p class="formula-where">The first \(p\) eigenvectors scaled by the square roots of the \(p\) largest positive eigenvalues of \(B\). The configuration is unique only up to a rotation or reflection, and up to the basis taken in the space of an eigenvalue that repeats, so no coordinate is compared: a configuration is right where its axes span eigenvectors of \(B\) and have their eigenvalues as squared lengths. Where the last eigenvalue kept equals the first one left out, the stress is not determined either.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Kruskal stress-1 (Kruskal 1964)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[S_1=\sqrt{\frac{\sum_{i&lt;j}(\hat d_{ij}-f(d_{ij}))^2}{\sum_{i&lt;j}\hat d_{ij}^2}}\]</div><p class="formula-where">Non-metric scaling chooses \(X\) to minimize stress, where \(f\) is a monotone transformation of the dissimilarities; iterative, so the result depends on the start and may be a local minimum.</p></div>
 
@@ -51,6 +51,10 @@ Measure id: `classical_mds`. Original family: Roles and positions.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-classical_mds-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f212">F212</a></td><td>igraph (R)</td><td>defect</td><td>layout_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats</td></tr></tbody></table></div>
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 

@@ -124,13 +124,15 @@ matching_min_weight:
 matching_maximal:
   params: {fn: maximal_matching}
   applies_to: undirected
-  compare: sets
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: maximal_matching
+    lines: "one line (u, v) per edge of the candidate's maximal matching"
   oracles:
     definition:
-      call: "greedy scan of nx_order(fixture) (matching_definition_oracle.py)"
+      call: "the runner's checks of the answered matching (runner/objects.py maximal_matching): its lines are edges of the simple graph and no two share a node; no edge has both ends free. Every graph has such a matching, so 1, 1; which one a tool returns is its own choice"
     networkx:
-      call: "nx.maximal_matching(G)"
+      call: "the same two tests on nx.maximal_matching(G)"
 
 matching_check_candidate:
   params: {fn: check_matching, pairs: candidate}
@@ -190,6 +192,11 @@ color_largest_first:
         0 -> 1: NetworkX returns colour 0 for both nodes; cycle7_dir: 5 of its 7 arcs have both ends
         in one colour. Such a result is no colouring of the graph. The definition colours the
         underlying undirected graph; color_largest_first_successors holds NetworkX's rule.
+    graphtool:
+      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
+      undefined_when: [directed]
+      undefined_reason: >-
+        Our script asks graph-tool on undirected graphs only (graphtool_search_oracle.py).
 
 color_largest_first_successors:
   params: {fn: greedy_color, strategy: largest_first, avoid: successors}
@@ -205,13 +212,6 @@ color_largest_first_successors:
       call: "color_largest_first with the successors of a node in place of its neighbours in either direction (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
-    graphtool:
-      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
-      undefined_when: [directed]
-      undefined_reason: >-
-        On a directed graph the entry (NetworkX's reading) lets a node take the colour of a node that
-        points to it; graph-tool avoids the colours of neighbours in either direction, so it is
-        asked on undirected graphs only.
 
 color_saturation_largest_first:
   params: {fn: greedy_color, strategy: saturation_largest_first}

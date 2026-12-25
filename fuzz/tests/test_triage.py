@@ -141,6 +141,24 @@ class Within(unittest.TestCase):
             self.assertFalse(holds([nan] * 3), name)
             self.assertFalse(holds([0.3] * 3), name)
 
+    def test_the_other_side_is_held_to_the_right_value(self):
+        nan = math.nan
+        loop, edge = [(0, 0, 3.0), (0, 1, 0.0), (1, 0, 0.0)], [(0, 0, 0.0)]
+        both = [(0, 2, 1.0), (1, 2, 1.0), (2, 1, 1.0)]
+        path = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0), (3, 4, 1.0)]           # a square with a tail
+        parts, square = tuple(1000.0 + v for v in range(5)), (2000.0, 2001.0, 2002.0, 2003.0)
+        for name, n, edges, directed, tool, right, wrong in (
+                ("other_is_largest_mean_weight", 2, loop, True, [nan], [3.0], [0.0]),
+                ("other_is_least_mean_weight", 2, loop, True, [nan], [0.0], [3.0]),
+                ("other_is_pagerank_weighted", 1, edge, True, [nan], [1.0], [0.5]),
+                ("cycles_left_out", 3, both, True, [], [(1.0, 2.0)], [(0.0, 2.0)]),
+                ("blocks_not_maximal", 5, path, False, [parts], [parts, square], [parts, square[:3]]),
+                ("other_is_best_cutoff", 3, [(0, 1, 1.0), (0, 2, 1.0), (2, 0, 1.0)], True, [1.0], [2.0], [3.0])):
+            self.assertTrue(triage.cmod.holds(name, n, edges, directed, tool, right), name)
+            self.assertFalse(triage.cmod.holds(name, n, edges, directed, tool, wrong), name)
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [], [parts, square]))
+        self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
+
     def test_cycle_entered_late(self):
         for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
                            ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):
@@ -768,13 +786,15 @@ class Cause(unittest.TestCase):
     def test_the_residue_of_an_iteration_is_no_score(self):
         """O31: hubs 1, 5 and 6 of eight nodes; graphblas-algorithms' iteration leaves 3.4e-13 on two others, and scikit-network
         returns the residue of the clipped vector."""
-        d = ROOT / "fuzz" / "cases" / "classical_mds_points--stats--6f78a6c8"
-        edges, meta = triage.weighted_edges((d / "edges.csv").read_text()), json.loads((d / "meta.json").read_text())
+        edges = triage.weighted_edges("from,to,weight\n4,3,1.992439\n6,7,0.419253\n7,4,1.00382\n2,5,1.562563\n6,0,0.435185\n"
+                                      "5,0,4.365387\n6,6,3.825019\n5,6,4.093441\n4,2,0.53357\n1,7,4.890827\n2,3,0.132648\n"
+                                      "3,4,1.943725\n")
+        tags = ["fractional_weights", "loops", "not_strongly_connected", "onemode", "unsorted_edges", "weighted"]
         hubs = [0.0, 0.1339745962155, 3.4e-13, 0.0, 3.4e-13, 0.3660254037842, 0.5, 0.0]
         for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "known"), ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
                          ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0], "unknown")):
             got = committed("hits_hubs_networkx", {"definition": [x if x > 1e-9 else 0.0 for x in hubs], "graphblas": hubs,
-                                                   "sknetwork": sk}, edges, 8, directed=True, tags=meta["tags"])
+                                                   "sknetwork": sk}, edges, 8, directed=True, tags=tags)
             self.assertEqual(set(got.values()), {want}, sk)
 
     def test_a_lost_edge_that_parts_the_network_is_known_as_nan_where_it_does(self):

@@ -110,14 +110,6 @@ what = "A centralization that is exactly 0 (a regular graph) computed from an ei
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
 [[key]]
-entry = "classical_mds_points"
-tool = "stats"
-class = "harness"
-group = "H10"
-within = {abs = 1.0e-12}
-what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
 class = "harness"

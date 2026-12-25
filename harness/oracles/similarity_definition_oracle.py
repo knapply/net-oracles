@@ -102,6 +102,24 @@ def wl(fx, e):
     return [hex_ints("".join(history[v])) for v in range(fx.n)]
 
 
+def wl_classes(fx, e):
+    """The colour classes of Weisfeiler and Leman's refinement (Shervashidze et al. 2011) on the
+    simple undirected graph after each round: all nodes start alike, and two nodes stay together
+    where their classes and the multisets of their neighbours' classes are equal. The signatures
+    are compared as they are, nothing is hashed. A class is numbered by its first node."""
+    adj = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a != b:
+            adj[a].add(b)
+            adj[b].add(a)
+    now, rounds = [0] * fx.n, []
+    for _ in range(int(e["iterations"])):
+        seen = {}
+        now = [seen.setdefault((now[v], tuple(sorted(now[u] for u in adj[v]))), len(seen)) for v in range(fx.n)]
+        rounds.append([float(c) for c in now])
+    return list(zip(*rounds))
+
+
 def in_neighbours(fx, weighted):
     w = [dict() for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -256,7 +274,9 @@ def cell(variant, v, fx):
     if ORACLE not in v["oracles"] or not applies(v, fx) or undefined(fx, v):
         return None
     e = v["params"]
-    if e["fn"] in ("wl_hash", "wl_subgraph"):
+    if e["fn"] == "wl_subgraph" and e.get("output") == "classes":
+        values = wl_classes(fx, e)
+    elif e["fn"] in ("wl_hash", "wl_subgraph"):
         values = wl(fx, e)
     elif e["fn"] == "simrank":
         values = simrank(fx, e)

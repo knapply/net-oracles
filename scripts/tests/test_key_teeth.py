@@ -122,6 +122,12 @@ class Teeth(unittest.TestCase):
             self.assertEqual([g["edges"] for g in got["graphs"].values()], [["from,to,weight", "0,1,1.0", "1,2,1.0"]])
             self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got | {"defects": {}})))
 
+    def test_the_sides_another_key_refers_to_stay(self):
+        graph = {"meta": {}, "edges": []}
+        old = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "y": [2.0]}}}, "keys": {"e/x/C1": [["g", "x", "y"]]}}
+        new = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "z": [3.0]}}}, "keys": {"e/x/C2": [["g", "x", "z"]]}}
+        self.assertEqual(kt.merged(old, new)["values"], {"g": {"e": {"x": [1.0], "y": [2.0], "z": [3.0]}}})
+
 
 if __name__ == "__main__":
     unittest.main()
