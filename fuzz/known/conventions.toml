@@ -769,6 +769,19 @@ other = [nan]
 cause = "total_weight_zero"
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
 
+# Found when graph-tool 4.6 took the place of 4.1, which gave nan or -inf (fuzz.md C33).
+[[key]]
+entry = "modularity_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C33"
+when = ["zero_weights", "negative_weights"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+cause = "total_weight_zero"
+what = "graph-tool's modularity is 0 where the total weight is 0, as its documentation says, and modularity is 0/0 there; scoped as NetworkX's key"
+
 # Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
 [[key]]
 entry = "gm_modularity_weighted"

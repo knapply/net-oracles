@@ -617,7 +617,7 @@ centralization_eigenvector:
       undefined_on: [two_triangles_isolate]
       undefined_when: [edgeless]
       undefined_reason: >-
-        Without edges the power iteration has nothing to scale (0/0). Where two components share the
+        Without edges the matrix is zero and has no leading eigenvector (0/0). Where two components share the
         leading eigenvalue (compared component by component with the tool) the eigenvector is not
         unique, as in the definition.
 

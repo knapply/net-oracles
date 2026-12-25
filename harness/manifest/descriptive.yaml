@@ -723,7 +723,7 @@ distances_weighted:
         distance exists (the definition oracle declares the same); graph-tool raises ('Graph
         contains negative loops').
         copenhagen has a directed cycle of negative length (199 to 74 and back, length -2),
-        refused the same way ('the graph contains a negative cycle', graph-tool 4.1).
+        refused the same way ('the graph contains a negative cycle', graph-tool 4.6).
 
 distances_weighted_strength:
   non_numbers: [inf]
@@ -766,7 +766,7 @@ distances_weighted_strength:
         contains negative loops').
         copenhagen has a directed cycle of negative length among the lengths 1 / w (140 to
         139 and back, length -0.999), refused the same way ('the graph contains a negative
-        cycle', graph-tool 4.1).
+        cycle', graph-tool 4.6).
 mean_distance:
   non_numbers: [nan]
   params: {fn: mean_distance, mode: out, unconnected: true}

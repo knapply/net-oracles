@@ -284,14 +284,14 @@ modularity:
         (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
-      expect: [{same_as: definition/modularity_as_graphtool}]
-      differs_when: [directed]
+      expect: [{same_as: definition/modularity_as_graphtool}, {values: [0]}]
+      differs_when: [directed, edgeless]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 / 2E
         in its documentation): on every directed fixture its value equals NetworkX's modularity of the
         same multigraph read without direction (to 1e-16), while the entry takes the directed modularity
         (out-degree times in-degree over m). The directed formula less the undirected one is resolution
-        x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never above the entry's.
+        x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never above the entry's. Without edges modularity is 0 / 0; graph-tool gives 0, as its documentation says.
 modularity_resolution:
   non_numbers: [nan]
   params: {fn: modularity, partition: blocks3, resolution: 0.5, weighted: false}
@@ -329,14 +329,14 @@ modularity_resolution:
         (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
-      expect: [{same_as: definition/modularity_resolution_as_graphtool}]
-      differs_when: [directed]
+      expect: [{same_as: definition/modularity_resolution_as_graphtool}, {values: [0]}]
+      differs_when: [directed, edgeless]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
         directed fixture its value equals NetworkX's modularity (resolution 0.5) of the same multigraph
         read without direction (to 1e-16), while the entry takes the directed modularity. The directed
         formula less the undirected one is resolution x the sum over groups of ((out - in) / 2m)^2, so
-        graph-tool's value is never above the entry's.
+        graph-tool's value is never above the entry's. Without edges modularity is 0 / 0; graph-tool gives 0, as its documentation says.
 modularity_weighted:
   params: {fn: modularity, partition: blocks3, resolution: 1.0, weighted: true}
   applies_to: any
@@ -413,16 +413,16 @@ modularity_weighted:
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
-      expect: [{same_as: definition/modularity_weighted_as_graphtool}, {values: ['-inf']}]
-      differs_when: [directed, negative_weights]
+      expect: [{same_as: definition/modularity_weighted_as_graphtool}, {values: [0]}]
+      differs_when: [directed, edgeless]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
         directed weighted fixture its value equals NetworkX's weighted modularity of the same multigraph
-        read without direction (to 5e-16), while the entry takes the directed modularity. With negative
-        weights the total weight can be 0 (a 9-node graph of the fuzz run with weights 3, -2, -2, ...: 0
-        / 0), where the entry writes nan and graph-tool -inf. The directed formula less the undirected
-        one is resolution x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never
-        above the entry's.
+        read without direction (to 5e-16), while the entry takes the directed modularity. The directed
+        formula less the undirected one is resolution x the sum over groups of ((out - in) / 2m)^2, so
+        graph-tool's value is never above the entry's. Without edges modularity is 0 / 0; graph-tool
+        gives 0, as its documentation says, and so it does for any total weight of 0, which no tag marks
+        and the fuzz lane carries as a known convention (fuzz.md C33).
 # Louvain partitions legitimately differ between implementations (and between seeds of one), so a
 # tool's seed-1 modularity is a reference only where every outcome of the method has one
 # modularity. The randomized lane (harness/randomized.md) judges an answer's

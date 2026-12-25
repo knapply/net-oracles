@@ -108,11 +108,11 @@ paths_sssp_weighted:
       call: >-
         gt.shortest_distance(g, s, weights = w) (Dijkstra) for every s; with lengths negative
         (bea_use71's arc of -156): gt.find_negative_cycle(g, w, source = s), then the distances of
-        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
-        F125); the script also runs the all-pairs gt.shortest_distance(g, weights = w) (Johnson's
-        algorithm) and the same with dense = True (Floyd-Warshall), the largest double (no path,
-        finding F124) as inf, and stops when one differs by more than 1e-12 relative
-        (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, s, w) (checked first for a negative cycle, which the search of
+        graph-tool 4.1 could miss: finding F125); the script also runs the all-pairs
+        gt.shortest_distance(g, weights = w) (Johnson's algorithm) and the same with dense = True
+        (Floyd-Warshall), the largest double (no path, finding F124) as inf, and stops when one
+        differs by more than 1e-12 relative (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -256,8 +256,8 @@ paths_multi_source_weighted:
         the smaller of gt.shortest_distance(g, 0, weights = w) and gt.shortest_distance(g, n - 1,
         weights = w) at every node; with lengths negative (bea_use71's arc of -156):
         gt.find_negative_cycle(g, w, source = s), then the distances of gt.bellman_ford_search(g, s,
-        w) (Bellman-Ford checked first for a negative cycle: finding F125)
-        (graphtool_more_oracle.py)
+        w) (checked first for a negative cycle, which the search of graph-tool 4.1 could miss:
+        finding F125) (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -323,8 +323,8 @@ paths_predecessors_weighted:
         0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
         a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
         -156): gt.find_negative_cycle(g, w, source = s), then the distances of
-        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
-        F125) (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, s, w) (checked first for a negative cycle, which the search of
+        graph-tool 4.1 could miss: finding F125) (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -369,8 +369,8 @@ paths_predecessors_weighted_tight:
         0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
         a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
         -156): gt.find_negative_cycle(g, w, source = s), then the distances of
-        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
-        F125) (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, s, w) (checked first for a negative cycle, which the search of
+        graph-tool 4.1 could miss: finding F125) (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -401,8 +401,8 @@ paths_predecessors_weighted_no_source:
         0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
         a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
         -156): gt.find_negative_cycle(g, w, source = s), then the distances of
-        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
-        F125) (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, s, w) (checked first for a negative cycle, which the search of
+        graph-tool 4.1 could miss: finding F125) (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -481,8 +481,9 @@ paths_bellman_ford_shift:
     graphtool:
       call: >-
         gt.find_negative_cycle(g, w, source = 0) (one found: NA), else the distances of
-        gt.bellman_ford_search(g, 0, w); not bellman_ford_search's own flag, which reports an
-        undirected graph with a negative edge as minimized (finding F125) (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, 0, w); not bellman_ford_search's own flag, which in graph-tool 4.1
+        reported an undirected graph with a negative edge as minimized (finding F125)
+        (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
@@ -712,7 +713,8 @@ paths_count_unweighted:
         the distinct node sequences of gt.all_shortest_paths(g, 0, t) for every t, self-loops left
         out (graph-tool lists a path once per choice among parallel edges); the one path of no edge
         at the source, which graph-tool does not list, is counted; not gt.count_shortest_paths,
-        which misses paths (finding F126) (graphtool_more_oracle.py)
+        which counts each choice among parallel edges, 0 where a cycle of length 0 lies on the way
+        (finding F407), and too few in graph-tool 4.1 (finding F126) (graphtool_more_oracle.py)
 
 paths_count_weighted:
   params: {fn: paths_count, lengths: weights, tie: exact}
@@ -756,8 +758,8 @@ paths_count_weighted:
       call: >-
         as paths_count_unweighted with weights = w and epsilon = 1e-12 (with lengths negative
         (bea_use71's arc of -156): gt.find_negative_cycle(g, w, source = s), then the distances of
-        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
-        F125)) (graphtool_more_oracle.py)
+        gt.bellman_ford_search(g, s, w) (checked first for a negative cycle, which the search of
+        graph-tool 4.1 could miss: finding F125)) (graphtool_more_oracle.py)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71 and state_migration have cycles of length 0 between distinct nodes (arcs of
