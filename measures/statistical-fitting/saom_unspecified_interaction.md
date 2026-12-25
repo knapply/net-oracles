@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Unspecified interaction effects. Entries grouped here: Beh Unsp Int; Unsp Int.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Unspecified interaction effects. Entries grouped here: Beh Unsp Int; Unsp Int.
 
 Measure id: `cat_beh_int_unsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Beh Unsp Int.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_beh_int_unsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_int_unsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Unsp Int.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

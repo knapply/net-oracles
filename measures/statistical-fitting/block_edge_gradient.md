@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Marginal and latent graph 
 
 ## Definition {#concept-definition}
 
-Block edge gradient. Entries grouped here: Get block edge gradient.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Block edge gradient. Entries grouped here: Get block edge gradient.
 
 Measure id: `cat_block_edge_gradient`. Original family: Graph theory and combinatorics.
 
-**Definition.** Get block edge gradient.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -50,6 +50,8 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
 
+<p><strong>What is computed.</strong> Distance-weighted fragmentation of a given set.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). <a href="#why-kpp_single-distance_fragmentation-keyplayer">details</a> Before comparing, our script takes a step (<code>kpp_distance_fragmentation_single_weighted</code>): one minus the score divided by the smallest edge value, and that subtracted from 1. keyplayer itself returns a score in which every 1/d is multiplied by the smallest edge value.</td><td><code>fragment</code></td><td></td></tr></tbody></table></div>
@@ -73,6 +75,8 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
+
+<p><strong>What is computed.</strong> Distance-weighted reach of a given set.</p>
 
 **Implementations**
 
@@ -102,6 +106,8 @@ Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
 
+<p><strong>What is computed.</strong> Fragmentation of a given set (documented in the tool; not run).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-kpp_single-fragmentation-ucinet">details</a></td><td><code>Key player / group centrality; exhaustivekp</code></td><td>published documentation</td></tr></tbody></table></div>
@@ -119,6 +125,8 @@ Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 Measure id: `kpp_single:m_reach`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
+
+<p><strong>What is computed.</strong> m-reach of a given set.</p>
 
 **Implementations**
 

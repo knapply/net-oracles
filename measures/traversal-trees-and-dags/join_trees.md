@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Join trees. Entries grouped here: Join trees.
+
 
 *Definition not yet written.* The sources list one entry (join trees) by name only for a documented tool; its definition and source are not stated.
 
@@ -22,7 +22,7 @@ Join trees. Entries grouped here: Join trees.
 
 Measure id: `cat_join_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Join trees.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 ## Definition {#concept-definition}
 
-Chromatic and Tutte polynomials. Entries grouped here: Chromatic polynomial; Polynomials.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Chromatic polynomial (Birkhoff 1912; Whitney)</strong> <span class="applies">applies to: simple</span></p><div class="formula">\[P(G,x)=\sum_{A\subseteq E}(-1)^{|A|}x^{c(A)}\]</div><p class="formula-where">\(P(G,k)\) counts the proper \(k\)-colourings (maps \(V\to\{1..k\}\) with adjacent nodes different) for integer \(k\). Deletion-contraction: \(P(G)=P(G-e)-P(G/e)\).</p></div>
 
@@ -40,7 +40,7 @@ Chromatic and Tutte polynomials. Entries grouped here: Chromatic polynomial; Pol
 
 Measure id: `cat_chromatic_polynomial`. Original family: Graph theory and combinatorics.
 
-**Definition.** Chromatic polynomial.
+<p><strong>Definition.</strong> The chromatic polynomial; documented only.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_chromatic_polynomial`. Original family: Graph theory and combin
 
 Measure id: `st_polynomials`. Original family: Graph theory and combinatorics.
 
-**Definition.** Polynomials.
+<p><strong>Definition.</strong> The coefficients of the chromatic and Tutte polynomials of the simple graph; exponential cost.</p>
 
 **Implementations**
 

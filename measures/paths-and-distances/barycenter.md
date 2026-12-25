@@ -44,6 +44,8 @@ Measure id: `dm_barycenter`. Original family: Paths and distances.
 
 **Definition.** The nodes of smallest total distance to the others, and every node's total distance.
 
+<p><strong>What is computed.</strong> The nodes of smallest total distance to the others, and every node's total distance; empty unless the network is (strongly) connected (a weighted form uses edge lengths).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-dm_barycenter-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-dm_barycenter-centiserve">details</a></td><td><code>barycenter</code></td><td>API listing</td></tr></tbody></table></div>

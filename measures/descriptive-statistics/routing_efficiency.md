@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness
 
 ## Definition {#concept-definition}
 
-Routing efficiency. Entries grouped here: Rout efficiency.
+
 
 *Definition not yet written.* Documented only (BCT routing efficiency), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Routing efficiency. Entries grouped here: Rout efficiency.
 
 Measure id: `cat_efficiency_rout`. Original family: Descriptive statistics.
 
-**Definition.** Rout efficiency.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

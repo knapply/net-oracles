@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Transitive and intransitive triple terms. Entries grouped here: Intransitive; Transitive; Transitiveties; Transitiveweights.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Transitive and intransitive triple terms. Entries grouped here: Intransitive; Tr
 
 Measure id: `cat_intransitive`. Original family: Descriptive statistics.
 
-**Definition.** Intransitive.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_intransitive`. Original family: Descriptive statistics.
 
 Measure id: `cat_transitive`. Original family: Descriptive statistics.
 
-**Definition.** Transitive.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_transitive`. Original family: Descriptive statistics.
 
 Measure id: `cat_transitiveties`. Original family: Descriptive statistics.
 
-**Definition.** Transitiveties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_transitiveties`. Original family: Descriptive statistics.
 
 Measure id: `cat_transitiveweights`. Original family: Descriptive statistics.
 
-**Definition.** Transitiveweights.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

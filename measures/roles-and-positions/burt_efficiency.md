@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Burt efficiency. Entries grouped here: Efficiency.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Efficiency (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{Eff}_i=\frac{\mathrm{ES}_i}{d_i}\]</div><p class="formula-where">Effective size per contact, between 0 and 1. Defined for \(d_i\ge1\); for a node without contacts the denominator is 0.</p></div>
 
@@ -38,7 +38,7 @@ Burt efficiency. Entries grouped here: Efficiency.
 
 Measure id: `efficiency`. Original family: Roles and positions.
 
-**Definition.** Efficiency.
+<p><strong>Definition.</strong> The effective size divided by the number of distinct contacts, per node.</p>
 
 **Implementations**
 

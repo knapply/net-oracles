@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Random edge addition and removal. Entries grouped here: Random edge addition and removal; Random k lift.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Random edge addition and removal. Entries grouped here: Random edge addition and
 
 Measure id: `random_edge_edit`. Original family: Generators and rewiring.
 
-**Definition.** Random edge addition and removal.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `random_edge_edit`. Original family: Generators and rewiring.
 
 Measure id: `cat_k_lift_random`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random k lift.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

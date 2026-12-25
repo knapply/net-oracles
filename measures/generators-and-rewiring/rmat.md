@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-R-MAT. Entries grouped here: R-MAT generator.
+
 
 *Definition partly written:* The recursive quadrant rule is written; the tool options (noise, edge factor) are named only.
 
@@ -32,7 +32,7 @@ R-MAT. Entries grouped here: R-MAT generator.
 
 Measure id: `gen_rmat`. Original family: Generators and rewiring.
 
-**Definition.** R-MAT generator.
+<p><strong>Definition.</strong> Recursive quadrant model above.</p>
 
 **Implementations**
 

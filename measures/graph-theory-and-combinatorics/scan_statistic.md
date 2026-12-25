@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Triangles and l
 
 ## Definition {#concept-definition}
 
-Scan statistic. Entries grouped here: Local scan; Scan stat.
+
 
 *Definition partly written:* Defined from the standard local scan statistic without a cited primary source; the two documented entries are not specified further (neighbourhood order, weights).
 
@@ -40,7 +40,7 @@ Scan statistic. Entries grouped here: Local scan; Scan stat.
 
 Measure id: `cat_local_scan`. Original family: Graph theory and combinatorics.
 
-**Definition.** Local scan.
+<p><strong>Definition.</strong> The local statistic \(\psi_k(v)\) for each node.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_local_scan`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_scan_stat`. Original family: Graph theory and combinatorics.
 
-**Definition.** Scan stat.
+<p><strong>Definition.</strong> The graph statistic \(\Psi_k(G)\), the maximum over nodes.</p>
 
 **Implementations**
 

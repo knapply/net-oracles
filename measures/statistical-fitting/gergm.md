@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Valued-network ERGM (GERGM). Entries grouped here: Valued-network ERGM (GERGM).
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Valued-network ERGM (GERGM). Entries grouped here: Valued-network ERGM (GERGM).
 
 Measure id: `gergm`. Original family: Statistical fitting.
 
-**Definition.** Valued-network ERGM (GERGM).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

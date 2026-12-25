@@ -14,7 +14,7 @@ Family: [Input and output](index.html). Subfamily: Binary and serialization form
 
 ## Definition {#concept-definition}
 
-Binary and serialization formats. Entries grouped here: GRAPHTOOLBINARY read and write; NETWORKITBINARY read and write; PICKLE read and write; THRILLGRAPHBINARY read and write.
+
 
 *Definition partly written:* No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). Written for the graph-tool binary format only; the other three are named in documentation and not checked.
 
@@ -26,7 +26,7 @@ Binary and serialization formats. Entries grouped here: GRAPHTOOLBINARY read and
 
 Measure id: `io_graphtoolbinary`. Original family: Input and output.
 
-**Definition.** GRAPHTOOLBINARY read and write.
+<p><strong>Definition.</strong> A magic string, version, byte order, comment and direction, the number of nodes, for each node its number of neighbours and their numbers in the smallest integer type that holds them, then the property maps.</p>
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `io_graphtoolbinary`. Original family: Input and output.
 
 Measure id: `io_networkitbinary`. Original family: Input and output.
 
-**Definition.** NETWORKITBINARY read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `io_networkitbinary`. Original family: Input and output.
 
 Measure id: `io_pickle`. Original family: Input and output.
 
-**Definition.** PICKLE read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `io_pickle`. Original family: Input and output.
 
 Measure id: `io_thrillgraphbinary`. Original family: Input and output.
 
-**Definition.** THRILLGRAPHBINARY read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

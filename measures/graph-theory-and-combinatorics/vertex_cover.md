@@ -46,7 +46,7 @@ Local-ratio vertex cover of least node cost (2-approximation), as node ids.
 
 Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 
-**Definition.** Vertex cover.
+<p><strong>Definition.</strong> Collective entry: the minimum vertex cover of a bipartite graph via a maximum matching, and the approximation.</p>
 
 **Implementations**
 
@@ -65,6 +65,8 @@ Measure id: `vertex_cover`. Original family: Two-mode and bipartite.
 Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 
 **Definition.** Local-ratio vertex cover of least node cost (2-approximation), as node ids.
+
+<p><strong>What is computed.</strong> A local-ratio vertex cover of least node cost (2-approximation), as node ids.</p>
 
 **Implementations**
 

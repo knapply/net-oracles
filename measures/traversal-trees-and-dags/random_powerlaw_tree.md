@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Random power-law trees. Entries grouped here: Random powerlaw tree; Random powerlaw tree sequence.
+
 
 *Definition not yet written.* Two random power-law tree generators are listed by name only for a documented tool; their sampling procedures and sources are not stated.
 
@@ -26,7 +26,7 @@ Random power-law trees. Entries grouped here: Random powerlaw tree; Random power
 
 Measure id: `cat_powerlaw_random_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random powerlaw tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_powerlaw_random_tree`. Original family: Traversal, trees and DA
 
 Measure id: `cat_powerlaw_random_sequence_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random powerlaw tree sequence.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

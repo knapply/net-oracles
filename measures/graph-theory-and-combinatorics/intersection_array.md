@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Distance-regular intersection array. Entries grouped here: Intersection.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Intersection array (Brouwer, Cohen and Neumaier 1989)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{b_0,\dots,b_{d-1};\ c_1,\dots,c_d\},\quad b_i=|N(v)\cap D_{i+1}(u)|,\ c_i=|N(v)\cap D_{i-1}(u)|\ \ (v\in D_i(u))\]</div><p class="formula-where">Defined when \(G\) is distance-regular: for every pair \(u,v\) at distance \(i\) the numbers \(b_i,c_i\) are the same. Otherwise the array is not defined.</p></div>
 
@@ -38,7 +38,7 @@ Distance-regular intersection array. Entries grouped here: Intersection.
 
 Measure id: `st_intersection`. Original family: Graph theory and combinatorics.
 
-**Definition.** Intersection.
+<p><strong>Definition.</strong> The array of a distance-regular graph; a graph that is not distance-regular has none.</p>
 
 **Implementations**
 

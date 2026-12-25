@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Partition quality (coverage, performance). Entries grouped here: Partition quality (coverage, performance).
+
 
 *Definition partly written:* The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.
 
@@ -42,7 +42,7 @@ Partition quality (coverage, performance). Entries grouped here: Partition quali
 
 Measure id: `partition_quality`. Original family: Communities.
 
-**Definition.** Partition quality (coverage, performance).
+<p><strong>Definition.</strong> The coverage and the performance of a partition.</p>
 
 **Implementations**
 

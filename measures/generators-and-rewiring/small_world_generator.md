@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Small-world generator. Entries grouped here: Small-world generator.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Watts-Strogatz model (Watts and Strogatz 1998)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\text{ring lattice }C_n^{k};\ \ \text{each edge }(i,i{+}j),\,j\le k/2,\ \text{is rewired with probability }p\text{ to a uniformly chosen new target}\]</div><p class="formula-where">Targets that would create a loop or a duplicate edge are not allowed; \(p=0\) leaves the lattice, \(p=1\) is close to a random graph. Defined for even \(k&lt;n\). A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ Small-world generator. Entries grouped here: Small-world generator.
 
 Measure id: `gen_small_world`. Original family: Generators and rewiring.
 
-**Definition.** Small-world generator.
+<p><strong>Definition.</strong> Ring lattice with rewiring probability \(p\) (Watts-Strogatz). Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

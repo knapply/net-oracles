@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Dynamic path generator. Entries grouped here: Dynamic Path Generator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Dynamic path generator. Entries grouped here: Dynamic Path Generator.
 
 Measure id: `cat_dynamic_generator_path`. Original family: Generators and rewiring.
 
-**Definition.** Dynamic Path Generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

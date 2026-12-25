@@ -46,6 +46,8 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 **Definition.** Continuous core-periphery fit: a coreness score per node by MINRES or by correlation with the pattern c\_i c\_j.
 
+<p><strong>What is computed.</strong> A coreness score per node, by the MINRES fit or by maximum correlation with the pattern \(c_ic_j\); the score is up to the scaling of \(c\) fixed by the solver.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-core_periphery_continuous-ucinet">details</a></td><td><code>contcp</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/cpnet.html">cpnet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: there is no independent value to compare it with. <a href="#why-core_periphery_continuous-cpnet">details</a></td><td></td><td></td></tr></tbody></table></div>

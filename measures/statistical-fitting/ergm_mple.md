@@ -44,6 +44,8 @@ Measure id: `ergm_mple`. Original family: Statistical fitting.
 
 **Definition.** Maximum pseudo-likelihood estimate of an exponential-random-graph model by Newton iterations on the pooled change statistics; returns the coefficients, their standard errors, the iterations, the convergence and the log pseudo-likelihood. The terms are named from the ERGM vocabulary; the node attributes are the columns of the call.
 
+<p><strong>What is computed.</strong> Coefficients (and their standard errors, iterations and convergence flag) of the logistic regression above, found by Newton iterations on the pooled change statistics. Unique when it exists, because the log pseudolikelihood is concave.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ergmMPLE</code></td><td></td></tr></tbody></table></div>

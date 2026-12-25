@@ -44,7 +44,9 @@ Clique percolation communities: unions of maximal cliques of at least k nodes th
 
 Measure id: `cat_clique_community`. Original family: Communities.
 
-**Definition.** Clique communities.
+<p><strong>Definition.</strong> Documented for BCT as clique communities; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -61,6 +63,8 @@ Measure id: `cat_clique_community`. Original family: Communities.
 Measure id: `cnx_k_clique`. Original family: Communities.
 
 **Definition.** Clique percolation communities: unions of maximal cliques of at least k nodes that share k - 1 nodes.
+
+<p><strong>What is computed.</strong> The union of maximal cliques of at least \(k\) nodes that share \(k-1\) nodes, on the simple undirected graph.</p>
 
 **Implementations**
 

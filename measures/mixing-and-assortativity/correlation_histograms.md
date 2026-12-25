@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Definition {#concept-definition}
 
-Degree and property correlation histograms. Entries grouped here: Degree and property correlation histograms.
+
 
 *Definition not yet written.* Documented only (graph-tool): the sources give a function name for two-dimensional histograms of degree or property correlations of edge ends; no formula is recorded and the tool was not run.
 
@@ -22,7 +22,7 @@ Degree and property correlation histograms. Entries grouped here: Degree and pro
 
 Measure id: `correlation_histograms`. Original family: Mixing and assortativity.
 
-**Definition.** Degree and property correlation histograms.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

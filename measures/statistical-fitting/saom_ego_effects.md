@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Ego effects. Entries grouped here: Av Group Ego X; Div In ego; Div Out ego; Ego Alter Combi; Ego Alter Covar Comb; Ego Diff X; and 7 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Ego effects. Entries grouped here: Av Group Ego X; Div In ego; Div Out ego; Ego 
 
 Measure id: `cat_av_ego_group_x`. Original family: Roles and positions.
 
-**Definition.** Av Group Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_av_ego_group_x`. Original family: Roles and positions.
 
 Measure id: `cat_div_ego`. Original family: Roles and positions.
 
-**Definition.** Div In ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_div_ego`. Original family: Roles and positions.
 
 Measure id: `cat_div_ego_out`. Original family: Roles and positions.
 
-**Definition.** Div Out ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_div_ego_out`. Original family: Roles and positions.
 
 Measure id: `cat_alter_combi_ego`. Original family: Roles and positions.
 
-**Definition.** Ego Alter Combi.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_alter_combi_ego`. Original family: Roles and positions.
 
 Measure id: `cat_alter_comb_covar_ego`. Original family: Roles and positions.
 
-**Definition.** Ego Alter Covar Comb.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_alter_comb_covar_ego`. Original family: Roles and positions.
 
 Measure id: `cat_diff_ego_x`. Original family: Roles and positions.
 
-**Definition.** Ego Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_diff_ego_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_l_threshold_x`. Original family: Roles and positions.
 
-**Definition.** Ego LThreshold X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_ego_l_threshold_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_r_threshold_x`. Original family: Roles and positions.
 
-**Definition.** Ego RThreshold X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_ego_r_threshold_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_sq_x`. Original family: Roles and positions.
 
-**Definition.** Ego Sq X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_ego_sq_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_x`. Original family: Roles and positions.
 
-**Definition.** Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_ego_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_gmm_x`. Original family: Roles and positions.
 
-**Definition.** Ego X gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_ego_gmm_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_more_out`. Original family: Roles and positions.
 
-**Definition.** Out More ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_ego_more_out`. Original family: Roles and positions.
 
 Measure id: `cat_ego_group_tot_x`. Original family: Roles and positions.
 
-**Definition.** Tot Group Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

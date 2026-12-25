@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Reinforcement. Entries grouped here: Reinforcement.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Reinforcement. Entries grouped here: Reinforcement.
 
 Measure id: `cat_reinforcement`. Original family: Layout.
 
-**Definition.** Reinforcement.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

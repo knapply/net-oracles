@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Lattice graphs. Entries grouped here: Heavy hex graph; Heavy square graph; Hexagonal lattice graph; Lattice generator; Makeringlattice CIJ; Mesh graph; and 3 more.
+
 
 *Definition partly written:* Written for the two lattices that were run here. Two tools are compared with each other on the hexagonal one: no value from the definition exists for it. The other lattices are named in documentation only.
 
@@ -34,7 +34,7 @@ Lattice graphs. Entries grouped here: Heavy hex graph; Heavy square graph; Hexag
 
 Measure id: `cat_heavy_hex`. Original family: Generators and rewiring.
 
-**Definition.** Heavy hex graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -50,7 +50,7 @@ Measure id: `cat_heavy_hex`. Original family: Generators and rewiring.
 
 Measure id: `cat_heavy_square`. Original family: Generators and rewiring.
 
-**Definition.** Heavy square graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -66,7 +66,7 @@ Measure id: `cat_heavy_square`. Original family: Generators and rewiring.
 
 Measure id: `cat_hexagonal_lattice`. Original family: Generators and rewiring.
 
-**Definition.** Hexagonal lattice graph.
+<p><strong>Definition.</strong> The hexagonal lattice.</p>
 
 **Implementations**
 
@@ -84,7 +84,7 @@ Measure id: `cat_hexagonal_lattice`. Original family: Generators and rewiring.
 
 Measure id: `gen_lattice`. Original family: Generators and rewiring.
 
-**Definition.** Lattice generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -105,7 +105,7 @@ Measure id: `gen_lattice`. Original family: Generators and rewiring.
 
 Measure id: `cat_cij_makeringlattice`. Original family: Generators and rewiring.
 
-**Definition.** Makeringlattice CIJ.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -121,7 +121,7 @@ Measure id: `cat_cij_makeringlattice`. Original family: Generators and rewiring.
 
 Measure id: `cat_mesh`. Original family: Generators and rewiring.
 
-**Definition.** Mesh graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -137,7 +137,7 @@ Measure id: `cat_mesh`. Original family: Generators and rewiring.
 
 Measure id: `cat_generator_mesh`. Original family: Generators and rewiring.
 
-**Definition.** Mesh graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -153,7 +153,7 @@ Measure id: `cat_generator_mesh`. Original family: Generators and rewiring.
 
 Measure id: `cat_generator_lattice_regular_ring`. Original family: Generators and rewiring.
 
-**Definition.** Regular Ring Lattice Generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -169,7 +169,7 @@ Measure id: `cat_generator_lattice_regular_ring`. Original family: Generators an
 
 Measure id: `cat_lattice_triangular`. Original family: Generators and rewiring.
 
-**Definition.** Triangular lattice graph.
+<p><strong>Definition.</strong> The triangular lattice.</p>
 
 **Implementations**
 

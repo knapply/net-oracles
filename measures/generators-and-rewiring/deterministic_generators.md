@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Deterministic generators. Entries grouped here: Deterministic generators.
+
 
 *Definition partly written:* Standard graph definitions are written from the textbook (Harary 1969). The measure lists the generators of the comparison (complete, empty, path, cycle, star, wheel, ladder, grid, balanced tree, hypercube, complete bipartite) as one entry, so the variants key covers them together.
 
@@ -40,7 +40,7 @@ Deterministic generators. Entries grouped here: Deterministic generators.
 
 Measure id: `deterministic_generators`. Original family: Generators and rewiring.
 
-**Definition.** Deterministic generators.
+<p><strong>Definition.</strong> All generators above, with the node numbering of the tool; the numbering of grids, hypercubes and trees follows each tool's convention.</p>
 
 **Implementations**
 

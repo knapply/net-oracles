@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Hierarchical random graph. Entries grouped here: Hierarchical random graph (fit, sample, predict).
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Hierarchical random graph. Entries grouped here: Hierarchical random graph (fit,
 
 Measure id: `hrg`. Original family: Statistical fitting.
 
-**Definition.** Hierarchical random graph (fit, sample, predict).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

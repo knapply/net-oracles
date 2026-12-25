@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-DAG test. Entries grouped here: Is dag.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Acyclicity (Kahn 1962)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[G\ \text{is a DAG}\iff\text{no directed cycle}\iff\exists\ \text{a topological order of }V\]</div><p class="formula-where">Kahn's procedure removes nodes without incoming arcs repeatedly; \(G\) is a DAG exactly when all nodes are removed. A self-loop is a cycle of length 1.</p></div>
 
@@ -38,7 +38,7 @@ DAG test. Entries grouped here: Is dag.
 
 Measure id: `is_dag`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Is dag.
+<p><strong>Definition.</strong> The yes/no test for a directed graph.</p>
 
 **Implementations**
 

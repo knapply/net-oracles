@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph symmetric difference. Entries grouped here: Graph sym difference.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Symmetric difference (ring sum)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[E(G\,\triangle\,H)=(E\setminus E_H)\cup(E_H\setminus E)\]</div><p class="formula-where">Edges in exactly one of the two graphs, on a common node set; also called the ring sum.</p></div>
 
@@ -38,7 +38,7 @@ Graph symmetric difference. Entries grouped here: Graph sym difference.
 
 Measure id: `cat_difference_sym`. Original family: Data transforms.
 
-**Definition.** Graph sym difference.
+<p><strong>Definition.</strong> Edges in exactly one graph; the tool entry is documented only and not run.</p>
 
 **Implementations**
 

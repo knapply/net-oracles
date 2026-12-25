@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `gro
 
 ## Definition {#concept-definition}
 
-Group geometry. Entries grouped here: Group geometry.
+
 
 *Definition partly written:* No primary publication defines these summaries; the definitions follow the description of the compared outputs (size, centroid, mean and root-mean-square distance from the centroid per group).
 
@@ -40,7 +40,7 @@ Group geometry. Entries grouped here: Group geometry.
 
 Measure id: `group_geometry`. Original family: Paths and distances.
 
-**Definition.** Group geometry.
+<p><strong>Definition.</strong> Per group: size, centroid, mean distance and root-mean-square distance of the members from the centroid.</p>
 
 **Implementations**
 

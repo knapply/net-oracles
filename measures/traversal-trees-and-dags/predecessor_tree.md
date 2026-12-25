@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Predecessor tree. Entries grouped here: Predecessor tree.
+
 
 *Definition partly written:* Defined from the shortest-path-tree construction; the tool entry is documented only, and which search (BFS or Dijkstra) it records is not stated.
 
@@ -40,7 +40,7 @@ Predecessor tree. Entries grouped here: Predecessor tree.
 
 Measure id: `cat_predecessor_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Predecessor tree.
+<p><strong>Definition.</strong> The tree of predecessors of a search; documented only.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 ## Definition {#concept-definition}
 
-Bipartite coloring and test. Entries grouped here: Bipartite; Bipartite color; Is bipartite node set (bipartite).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bipartite graph and 2-colouring (Bondy and Murty 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{bipartite}\iff\text{no odd cycle}\iff\exists c:\ c(u)\neq c(v)\ \forall uv\in E\]</div><p class="formula-where">In each component the colour of a node is the parity of its distance from a start node; the colouring is unique up to swapping the two colours in each component, so any proper colouring with two colours is accepted. A test of a node set \(X\) asks that every edge has exactly one end in \(X\).</p></div>
 
@@ -38,7 +38,7 @@ Bipartite coloring and test. Entries grouped here: Bipartite; Bipartite color; I
 
 Measure id: `cat_bipartite`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite.
+<p><strong>Definition.</strong> The yes/no bipartiteness test; documented only.</p>
 
 **Implementations**
 
@@ -55,7 +55,7 @@ Measure id: `cat_bipartite`. Original family: Two-mode and bipartite.
 
 Measure id: `bipartite_color`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite color.
+<p><strong>Definition.</strong> A 2-colouring (the parity of the distance from the first node of each component), or none if some edge joins equal colours.</p>
 
 **Implementations**
 
@@ -82,7 +82,7 @@ Measure id: `bipartite_color`. Original family: Two-mode and bipartite.
 
 Measure id: `cat_bipartite_is_set@bipartite`. Original family: Two-mode and bipartite.
 
-**Definition.** Is bipartite node set (bipartite).
+<p><strong>Definition.</strong> Test that a given node set is one class of a bipartition; documented only.</p>
 
 **Implementations**
 

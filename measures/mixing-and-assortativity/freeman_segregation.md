@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Freeman segregation index. Entries grouped here: Freeman's segregation index.
+
 
 *Definition not yet written.* Documented only (Freeman's segregation index (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,7 +22,7 @@ Freeman segregation index. Entries grouped here: Freeman's segregation index.
 
 Measure id: `seg_freeman`. Original family: Mixing and assortativity.
 
-**Definition.** Freeman's segregation index.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

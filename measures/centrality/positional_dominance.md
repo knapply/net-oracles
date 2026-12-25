@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Positional dominance. Entries grouped here: Positional dominance.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Positional dominance (Brandes 2016)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[u\preceq v\ \Longleftrightarrow\ A_{ut}\le A_{vt}\ \ \forall t\ \ (\text{benefit}),\qquad A_{ut}\ge A_{vt}\ \ \forall t\ \ (\text{cost})\]</div><p class="formula-where">Total heterogeneity: rows are compared position by position. Generalizes neighbourhood inclusion (where \(A\) is the adjacency relation).</p></div>
 
@@ -40,7 +40,7 @@ Positional dominance. Entries grouped here: Positional dominance.
 
 Measure id: `cat_dominance_positional`. Original family: Roles and positions.
 
-**Definition.** Positional dominance.
+<p><strong>Definition.</strong> Both forms above on a given relation matrix (map = FALSE and TRUE).</p>
 
 **Implementations**
 

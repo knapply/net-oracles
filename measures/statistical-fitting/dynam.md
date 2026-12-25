@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Actor-oriented event models (DyNAM). Entries grouped here: Actor-oriented event models (DyNAM).
+
 
 *Definition partly written:* The rate and choice structure is written from the DyNAM paper; the tool's options (effects, estimation) were not recorded.
 
@@ -32,7 +32,7 @@ Actor-oriented event models (DyNAM). Entries grouped here: Actor-oriented event 
 
 Measure id: `dynam`. Original family: Statistical fitting.
 
-**Definition.** Actor-oriented event models (DyNAM).
+<p><strong>Definition.</strong> Rate and choice sub-models of the formula; estimation by maximum likelihood.</p>
 
 **Implementations**
 

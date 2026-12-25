@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Local tightness expansion. Entries grouped here: Local Tightness Expansion.
+
 
 *Definition not yet written.* Documented only (NetworKit local tightness expansion), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Local tightness expansion. Entries grouped here: Local Tightness Expansion.
 
 Measure id: `cat_expansion_local_tightness`. Original family: Graph theory and combinatorics.
 
-**Definition.** Local Tightness Expansion.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

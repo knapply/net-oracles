@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `central
 
 ## Definition {#concept-definition}
 
-Backbone, focus and centrality layouts. Entries grouped here: Backbone, focus and centrality (concentric) layouts; Layout backbone; Layout centrality; Layout centrality group; Layout focus; Layout focus group.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Backbone, focus and centrality layouts. Entries grouped here: Backbone, focus an
 
 Measure id: `layout_focus_backbone`. Original family: Layout.
 
-**Definition.** Backbone, focus and centrality (concentric) layouts.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `layout_focus_backbone`. Original family: Layout.
 
 Measure id: `cat_backbone_layout`. Original family: Layout.
 
-**Definition.** Layout backbone.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_backbone_layout`. Original family: Layout.
 
 Measure id: `cat_layout`. Original family: Layout.
 
-**Definition.** Layout centrality.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_layout`. Original family: Layout.
 
 Measure id: `cat_group_layout`. Original family: Layout.
 
-**Definition.** Layout centrality group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_group_layout`. Original family: Layout.
 
 Measure id: `cat_focus_layout`. Original family: Layout.
 
-**Definition.** Layout focus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_focus_layout`. Original family: Layout.
 
 Measure id: `cat_focus_group_layout`. Original family: Layout.
 
-**Definition.** Layout focus group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

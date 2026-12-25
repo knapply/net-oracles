@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-SSCA graph generator. Entries grouped here: Ssca graph generator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ SSCA graph generator. Entries grouped here: Ssca graph generator.
 
 Measure id: `cat_generator_ssca`. Original family: Generators and rewiring.
 
-**Definition.** Ssca graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

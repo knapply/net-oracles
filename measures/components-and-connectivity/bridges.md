@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Articulation point
 
 ## Definition {#concept-definition}
 
-Bridges. Entries grouped here: Bridges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bridge (Harary 1969; Tarjan 1972)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[e\text{ is a bridge}\iff c(G-e)&gt;c(G)\]</div><p class="formula-where">An edge whose removal increases the number of components; equivalently an edge on no cycle. Found in linear time by depth-first search with low-link values (Tarjan 1972). Parallel edges are not bridges (removing one leaves the other), and loops never are.</p></div>
 
@@ -38,7 +38,7 @@ Bridges. Entries grouped here: Bridges.
 
 Measure id: `bridges`. Original family: Components and connectivity.
 
-**Definition.** Bridges.
+<p><strong>Definition.</strong> The set of bridges of the undirected graph (direction ignored for a directed graph).</p>
 
 **Implementations**
 

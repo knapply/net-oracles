@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Cross-clique centrality. Entries grouped here: Crossclique.
+
 
 *Note:* Whether non-maximal cliques are counted is not recorded in the documentation read.
 
@@ -40,7 +40,7 @@ Cross-clique centrality. Entries grouped here: Crossclique.
 
 Measure id: `cat_crossclique`. Original family: Cohesion and subgroups.
 
-**Definition.** Crossclique.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

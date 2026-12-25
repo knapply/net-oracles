@@ -14,7 +14,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `spe
 
 ## Definition {#concept-definition}
 
-Spectral ordering. Entries grouped here: Spectral ordering.
+
 
 *Definition not yet written.* The sources list the procedure (a spectral ordering of nodes) in a documented-only tool and record no formula; the primary source for spectral sequencing is not among the sources checked.
 
@@ -22,7 +22,7 @@ Spectral ordering. Entries grouped here: Spectral ordering.
 
 Measure id: `cat_ordering_spectral`. Original family: Generators and rewiring.
 
-**Definition.** Spectral ordering.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `centro
 
 ## Definition {#concept-definition}
 
-Centroid centrality. Entries grouped here: Centroid.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Centroid value (Scardoni et al. 2009)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\mathrm{cen}}(v)=\min_{w\ne v}\bigl(\gamma_v(w)-\gamma_w(v)\bigr)\]</div><p class="formula-where">Worst-case advantage of \(v\) over a competitor \(w\) in the number of nodes it is strictly closer to; high values mean \(v\) is closer to many nodes than any rival.</p></div>
 
@@ -38,7 +38,7 @@ Centroid centrality. Entries grouped here: Centroid.
 
 Measure id: `cat_centroid`. Original family: Graph theory and combinatorics.
 
-**Definition.** Centroid.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

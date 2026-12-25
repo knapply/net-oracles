@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `c
 
 ## Definition {#concept-definition}
 
-Clique census. Entries grouped here: Clique census.
+
 
 *Definition not yet written.* Documented only (sna clique.census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Clique census. Entries grouped here: Clique census.
 
 Measure id: `cat_census_clique`. Original family: Cohesion and subgroups.
 
-**Definition.** Clique census.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

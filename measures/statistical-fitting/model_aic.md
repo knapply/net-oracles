@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-AIC. Entries grouped here: Aic.
+
 
 *Definition partly written:* The standard formula is given without a citation because the primary paper is not in the bibliography and could not be verified.
 
@@ -32,7 +32,7 @@ AIC. Entries grouped here: Aic.
 
 Measure id: `cat_aic`. Original family: Graph theory and combinatorics.
 
-**Definition.** Aic.
+<p><strong>Definition.</strong> AIC of a fitted model; the UCINET function is documented by name only.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Generalized topological overlap. Entries grouped here: Gtom.
+
 
 *Definition not yet written.* The sources list one entry (generalized topological overlap, GTOM) by name only for a documented tool; the original papers are not among the checked sources, and the order parameter and normalization are not stated.
 
@@ -22,7 +22,7 @@ Generalized topological overlap. Entries grouped here: Gtom.
 
 Measure id: `cat_gtom`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gtom.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

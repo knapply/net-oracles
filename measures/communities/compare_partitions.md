@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Compare partitions. Entries grouped here: Compare partitions; Mutual information; Partition distance; Reduced mutual information; Same Community Index; Variation information.
+
 
 *Definition partly written:* cat\_community\_same (NetworKit), cat\_distance\_partition (BCT) and cat\_information\_mutual\_reduced (graph-tool's reduced mutual information) are documented only and were never run; their definitions are not recorded in the sources.
 
@@ -48,7 +48,7 @@ Compare partitions. Entries grouped here: Compare partitions; Mutual information
 
 Measure id: `compare_partitions`. Original family: Communities.
 
-**Definition.** Compare partitions.
+<p><strong>Definition.</strong> A similarity or distance between two partitions of the same nodes (the adjusted Rand index among the methods; Rand, normalized mutual information and variation of information are others).</p>
 
 **Implementations**
 
@@ -77,7 +77,9 @@ Measure id: `compare_partitions`. Original family: Communities.
 
 Measure id: `cat_information_mutual`. Original family: Generators and rewiring.
 
-**Definition.** Mutual information.
+<p><strong>Definition.</strong> Documented for graph-tool as the mutual information \(I(X;Y)\) of two partitions.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -93,7 +95,9 @@ Measure id: `cat_information_mutual`. Original family: Generators and rewiring.
 
 Measure id: `cat_distance_partition`. Original family: Communities.
 
-**Definition.** Partition distance.
+<p><strong>Definition.</strong> Documented for BCT as a partition distance; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -109,7 +113,9 @@ Measure id: `cat_distance_partition`. Original family: Communities.
 
 Measure id: `cat_information_mutual_reduced`. Original family: Generators and rewiring.
 
-**Definition.** Reduced mutual information.
+<p><strong>Definition.</strong> Documented for graph-tool as reduced mutual information; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -125,7 +131,9 @@ Measure id: `cat_information_mutual_reduced`. Original family: Generators and re
 
 Measure id: `cat_community_same`. Original family: Communities.
 
-**Definition.** Same Community Index.
+<p><strong>Definition.</strong> Documented for NetworKit as the same-community index; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -141,7 +149,9 @@ Measure id: `cat_community_same`. Original family: Communities.
 
 Measure id: `cat_information_variation`. Original family: Generators and rewiring.
 
-**Definition.** Variation information.
+<p><strong>Definition.</strong> Documented for graph-tool as the variation of information.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

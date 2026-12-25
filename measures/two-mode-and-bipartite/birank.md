@@ -44,6 +44,8 @@ Measure id: `birank`. Original family: Two-mode and bipartite.
 
 **Definition.** BiRank scores of both node sets of a bipartite graph: the fixed point of damped, normalized propagation between the sets.
 
+<p><strong>What is computed.</strong> One formula; the choice of \(\alpha\), \(\beta\), the priors and the stopping rule decide the output. The fixed point is unique, so iteration count and tolerance only matter for how closely it is approached.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>birank</code></td><td></td></tr></tbody></table></div>

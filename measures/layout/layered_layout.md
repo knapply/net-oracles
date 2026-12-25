@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `layered
 
 ## Definition {#concept-definition}
 
-Layered and tree layouts. Entries grouped here: Barycenter Greedy Two Layered Bipartite Layout2 D; Layout tree unrooted; Median Greedy Two Layered Bipartite Layout2 D; Sugiyama layered layout; Two Layered Bipartite Layout2 D.
+
 
 *Definition partly written:* Only the Sugiyama barycenter ordering rule is written. Reingold-Tilford tree drawing and the two-layer bipartite greedy (barycenter, median) functions are named by the sources only; the layer assignment and crossing-reduction steps of the full method are not written.
 
@@ -32,7 +32,7 @@ Layered and tree layouts. Entries grouped here: Barycenter Greedy Two Layered Bi
 
 Measure id: `cat_barycenter_bipartite_d_greedy_layered_layout2_two`. Original family: Layout.
 
-**Definition.** Barycenter Greedy Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_barycenter_bipartite_d_greedy_layered_layout2_two`. Original fa
 
 Measure id: `cat_layout_tree_unrooted`. Original family: Layout.
 
-**Definition.** Layout tree unrooted.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_layout_tree_unrooted`. Original family: Layout.
 
 Measure id: `cat_bipartite_d_greedy_layered_layout2_median_two`. Original family: Layout.
 
-**Definition.** Median Greedy Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `cat_bipartite_d_greedy_layered_layout2_median_two`. Original family
 
 Measure id: `layout_sugiyama`. Original family: Layout.
 
-**Definition.** Sugiyama layered layout.
+<p><strong>Definition.</strong> The layered drawing whose crossing-reduction step uses the barycenter rule above (after layer assignment); ordering ties are broken by an unspecified rule.</p>
 
 **Implementations**
 
@@ -97,7 +97,7 @@ Measure id: `layout_sugiyama`. Original family: Layout.
 
 Measure id: `cat_bipartite_d_layered_layout2_two`. Original family: Layout.
 
-**Definition.** Two Layered Bipartite Layout2 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

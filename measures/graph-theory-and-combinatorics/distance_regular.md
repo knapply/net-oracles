@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Distance-regular test. Entries grouped here: Is distance regular.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Distance-regular graph (Brouwer, Cohen and Neumaier 1989)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{distance-regular}\iff\forall i,\ \forall u,v\ \text{with}\ d(u,v)=i:\ |N(v)\cap D_{i-1}(u)|=c_i,\ |N(v)\cap D_{i+1}(u)|=b_i\]</div><p class="formula-where">Connected graph whose intersection numbers depend only on the distance between the pair.</p></div>
 
@@ -38,7 +38,7 @@ Distance-regular test. Entries grouped here: Is distance regular.
 
 Measure id: `cat_distance_is_regular`. Original family: Paths and distances.
 
-**Definition.** Is distance regular.
+<p><strong>Definition.</strong> The yes/no test; documented only.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-Condensation of strong components. Entries grouped here: Condensation.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Condensation (Harary, Norman and Cartwright 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[G^{*}=(\{S_i\},\ \{(S_i,S_j):i\ne j,\ \exists u\in S_i,v\in S_j,(u,v)\in E\})\]</div><p class="formula-where">Contract each strongly connected component to a node; the result is a directed acyclic graph. The node-to-component mapping is determined up to the numbering of the components, which depends on the algorithm and on edge order.</p></div>
 
@@ -38,7 +38,7 @@ Condensation of strong components. Entries grouped here: Condensation.
 
 Measure id: `condensation`. Original family: Components and connectivity.
 
-**Definition.** Condensation.
+<p><strong>Definition.</strong> The mapping from nodes to components of the condensation (component labels depend on the search order; the partition does not).</p>
 
 **Implementations**
 

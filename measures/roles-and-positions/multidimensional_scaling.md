@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Definition {#concept-definition}
 
-Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS with stress-1.
+
 
 *Note:* Both measures are documented only (UCINET) and were never run; the formulas are those of the original papers, not a record of UCINET's options.
 
@@ -42,7 +42,7 @@ Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS wi
 
 Measure id: `classical_mds`. Original family: Roles and positions.
 
-**Definition.** Classical mds.
+<p><strong>Definition.</strong> Classical (Torgerson) scaling: eigendecomposition of the double-centred squared distance matrix.</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `classical_mds`. Original family: Roles and positions.
 
 Measure id: `mds_nonmetric`. Original family: Roles and positions.
 
-**Definition.** Non-metric MDS with stress-1.
+<p><strong>Definition.</strong> Non-metric scaling that minimizes Kruskal's stress-1 over configurations and monotone transformations.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Isolate effects. Entries grouped here: Anti In Iso; Anti In Iso2; Isolate; Isolate Net; Out Iso; Out Isolate.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Isolate effects. Entries grouped here: Anti In Iso; Anti In Iso2; Isolate; Isola
 
 Measure id: `cat_anti_iso`. Original family: Graph theory and combinatorics.
 
-**Definition.** Anti In Iso.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_anti_iso`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_anti_iso2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Anti In Iso2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_anti_iso2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_isolate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Isolate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_isolate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_isolate_net`. Original family: Graph theory and combinatorics.
 
-**Definition.** Isolate Net.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_isolate_net`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_iso_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Iso.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_iso_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_isolate_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Isolate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

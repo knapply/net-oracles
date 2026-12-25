@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Successor transitivity. Entries grouped here: Successor transitivity.
+
 
 *Definition partly written:* Defined by the NetworkX documentation of its directed transitivity (triangles over successor sets); no original paper is cited in the sources, so no reference is given.
 
@@ -40,7 +40,7 @@ Successor transitivity. Entries grouped here: Successor transitivity.
 
 Measure id: `nxo_successor_transitivity`. Original family: Descriptive statistics.
 
-**Definition.** Successor transitivity.
+<p><strong>Definition.</strong> The ratio above for a directed graph, taking parallel arcs once.</p>
 
 **Implementations**
 

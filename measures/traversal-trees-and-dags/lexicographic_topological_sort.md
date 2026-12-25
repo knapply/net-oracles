@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Lexicographic topological sort. Entries grouped here: Lex topo; Lexicographic.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lexicographically least topological order (Kahn 1962 with a priority queue)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\sigma_1=\arg\min_{v:\ \mathrm{pa}(v)=\emptyset}\kappa(v),\quad \sigma_{t+1}=\arg\min_{v\notin\{\sigma_1..\sigma_t\},\ \mathrm{pa}(v)\subseteq\{\sigma_1..\sigma_t\}}\kappa(v)\]</div><p class="formula-where">At each step take the available node (all parents placed) with the smallest key; the order is unique when keys are distinct and is defined only for DAGs.</p></div>
 
@@ -38,7 +38,7 @@ Lexicographic topological sort. Entries grouped here: Lex topo; Lexicographic.
 
 Measure id: `gb_lex_topo`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Lex topo.
+<p><strong>Definition.</strong> The order obtained with the labels as keys.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `gb_lex_topo`. Original family: Traversal, trees and DAGs.
 
 Measure id: `lexicographic`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Lexicographic.
+<p><strong>Definition.</strong> The order obtained with a key function; equal keys are broken by a convention not fixed by the definition.</p>
 
 **Implementations**
 

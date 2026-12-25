@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Graph edit distance. Entries grouped here: Ged Walk; Graph edit distance.
+
 
 *Definition partly written:* cat\_ged\_walk is known by name only.
 
@@ -40,7 +40,7 @@ Graph edit distance. Entries grouped here: Ged Walk; Graph edit distance.
 
 Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
-**Definition.** Ged Walk.
+<p><strong>Definition.</strong> Graph edit distance by a walk-based method as listed by a documented tool; not specified in the sources.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
 Measure id: `ged`. Original family: Graph theory and combinatorics.
 
-**Definition.** Graph edit distance.
+<p><strong>Definition.</strong> The exact edit distance with unit costs, optionally with node and edge labels that must match for a free substitution.</p>
 
 **Implementations**
 

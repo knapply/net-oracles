@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-SBM description length. Entries grouped here: Sbm description length.
+
 
 *Definition partly written:* The decomposition and the meaning of each term are given; the closed-form expressions of \\(P(A\\mid e,b)\\), \\(P(e)\\), \\(P(b)\\) and \\(P(k\\mid e,b)\\) were not checked against the paper text and are not written.
 
@@ -40,7 +40,7 @@ SBM description length. Entries grouped here: Sbm description length.
 
 Measure id: `sbm_description_length`. Original family: Statistical fitting.
 
-**Definition.** Sbm description length.
+<p><strong>Definition.</strong> Total description length of a given partition and its four components, without or with degree correction; parallel edges are read with multiplicity, weights are ignored.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `node2vec`. 1 m
 
 ## Definition {#concept-definition}
 
-Node2vec. Entries grouped here: Node2 Vec.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Node2vec. Entries grouped here: Node2 Vec.
 
 Measure id: `cat_node2_vec`. Original family: Layout.
 
-**Definition.** Node2 Vec.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

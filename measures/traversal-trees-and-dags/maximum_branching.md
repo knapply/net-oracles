@@ -48,6 +48,8 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.
 
+<p><strong>What is computed.</strong> An optimum branching or arborescence (by edge positions) and its total weight.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114); minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph (F270). <a href="#why-branching-networkx">details</a></td><td><code>maximum_branching; maximum_spanning_arborescence; minimal_branching; minimum_branching; minimum_spanning_arborescence</code></td><td></td></tr></tbody></table></div>
@@ -74,7 +76,7 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_branching_weight`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Branching weight.
+<p><strong>Definition.</strong> The total weight of an optimum branching.</p>
 
 **Implementations**
 
@@ -92,7 +94,7 @@ Measure id: `gb_branching_weight`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dag to branching.
+<p><strong>Definition.</strong> A branching built from a DAG by a documented tool; the sources record only the name.</p>
 
 **Implementations**
 
@@ -108,7 +110,7 @@ Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_greedy_branching`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy branching.
+<p><strong>Definition.</strong> The greedy heuristic branching, not the optimum.</p>
 
 **Implementations**
 

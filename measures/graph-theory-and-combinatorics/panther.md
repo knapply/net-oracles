@@ -44,6 +44,8 @@ Measure id: `panther`. Original family: Graph theory and combinatorics.
 
 **Definition.** The k nodes most similar to a source by Panther: how often random paths contain both (Zhang et al. 2015).
 
+<p><strong>What is computed.</strong> The \(k\) nodes most similar to a source, estimated by sampling, or the similarity vectors.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>panther_similarity; panther_vector_similarity</code></td><td></td></tr></tbody></table></div>

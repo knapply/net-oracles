@@ -14,7 +14,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Concentration. Entries grouped here: Concent.
+
 
 *Definition not yet written.* UCINET's concentration entry is documented-only and the sources record only its name.
 
@@ -22,7 +22,7 @@ Concentration. Entries grouped here: Concent.
 
 Measure id: `cat_concent`. Original family: Centrality.
 
-**Definition.** Concent.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

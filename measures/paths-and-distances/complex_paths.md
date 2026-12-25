@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-Complex paths. Entries grouped here: Complex Paths.
+
 
 *Definition not yet written.* Documented only (NetworKit complex paths), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Complex paths. Entries grouped here: Complex Paths.
 
 Measure id: `cat_complex_path`. Original family: Paths and distances.
 
-**Definition.** Complex Paths.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

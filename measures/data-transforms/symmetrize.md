@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Symmetrize. Entries grouped here: Full symmetrize method set and dichotomize by density; Symmetrise.
+
 
 *Definition partly written:* Methods are written from the names in the documented entries without a cited source; which methods each tool offers, and the default, are not recorded.
 
@@ -48,7 +48,7 @@ Symmetrize. Entries grouped here: Full symmetrize method set and dichotomize by 
 
 Measure id: `symmetrize_methods`. Original family: Data transforms.
 
-**Definition.** Full symmetrize method set and dichotomize by density.
+<p><strong>Definition.</strong> Collective entry for the full method set of a documented tool, with dichotomization by density.</p>
 
 **Implementations**
 
@@ -66,7 +66,7 @@ Measure id: `symmetrize_methods`. Original family: Data transforms.
 
 Measure id: `cat_symmetrise`. Original family: Graph theory and combinatorics.
 
-**Definition.** Symmetrise.
+<p><strong>Definition.</strong> Symmetrization as listed by another documented tool; method not specified in the sources.</p>
 
 **Implementations**
 

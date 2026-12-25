@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-All node cuts. Entries grouped here: All node cuts (connectivity).
+
 
 *Definition not yet written.* Documented only (NetworkX all node cuts), never run; the sources give the name and the tool's function, not a formula.
 
@@ -22,7 +22,7 @@ All node cuts. Entries grouped here: All node cuts (connectivity).
 
 Measure id: `cat_all_cut@connectivity`. Original family: Components and connectivity.
 
-**Definition.** All node cuts (connectivity).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

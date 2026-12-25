@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Expander graphs. Entries grouped here: Margulis gabber galil graph; Maybe regular expander graph; Random regular expander graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Expander graphs. Entries grouped here: Margulis gabber galil graph; Maybe regula
 
 Measure id: `cat_gabber_galil_margulis`. Original family: Generators and rewiring.
 
-**Definition.** Margulis gabber galil graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_gabber_galil_margulis`. Original family: Generators and rewirin
 
 Measure id: `cat_expander_maybe_regular`. Original family: Generators and rewiring.
 
-**Definition.** Maybe regular expander graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_expander_maybe_regular`. Original family: Generators and rewiri
 
 Measure id: `cat_expander_random_regular`. Original family: Generators and rewiring.
 
-**Definition.** Random regular expander graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

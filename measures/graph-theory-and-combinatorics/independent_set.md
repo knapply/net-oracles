@@ -44,7 +44,7 @@ A random maximal independent set containing the start nodes (or one random node)
 
 Measure id: `cat_independent_is_set`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is independent vertex set.
+<p><strong>Definition.</strong> Test that a given set is independent; documented only.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `cat_independent_is_set`. Original family: Graph theory and combinat
 
 Measure id: `cat_is_ivs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is ivs.
+<p><strong>Definition.</strong> Test for an independent vertex set; documented only.</p>
 
 **Implementations**
 
@@ -77,6 +77,8 @@ Measure id: `cat_is_ivs`. Original family: Graph theory and combinatorics.
 Measure id: `mis`. Original family: Graph theory and combinatorics.
 
 **Definition.** A random maximal independent set containing the start nodes (or one random node), nodes in increasing order.
+
+<p><strong>What is computed.</strong> A random maximal independent set containing the start nodes (or one random node), with its nodes in increasing order.</p>
 
 **Implementations**
 

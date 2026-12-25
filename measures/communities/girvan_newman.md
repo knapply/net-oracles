@@ -46,6 +46,8 @@ Measure id: `girvan_newman`. Original family: Communities.
 
 **Definition.** Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.
 
+<p><strong>What is computed.</strong> Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (defaults): On a network without edges there is nothing to remove: NetworkX yields no level at all, the reference value the level in which each node is a group of its own. <a href="#why-girvan_newman-networkx">details</a></td><td><code>edge_betweenness_partition; girvan_newman</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-girvan_newman-igraph">details</a></td><td><code>cluster_edge_betweenness</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girvan_newman-pyigraph">details</a></td><td><code>community_edge_betweenness</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-girvan_newman-jgrapht">details</a></td><td><code>GirvanNewmanClustering</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-girvan_newman-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -74,6 +76,8 @@ Measure id: `cnx_current_flow`. Original family: Communities.
 
 **Definition.** Component labels after removing the edges of largest current-flow betweenness until at least k components exist (NetworkX's edge current-flow partition).
 
+<p><strong>What is computed.</strong> Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers): Edges in symmetric positions have exactly equal current-flow betweenness, and which of them is removed first is open: NetworkX removes the one its rounding puts first, the reference value the first in the order of the edges. <a href="#why-cnx_current_flow-networkx">details</a></td><td><code>edge_current_flow_betweenness_partition</code></td><td></td></tr></tbody></table></div>
@@ -98,6 +102,8 @@ Measure id: `cnx_edge_betweenness`. Original family: Communities.
 
 **Definition.** Component labels after removing the most central edges one at a time until at least k components exist (NetworkX's edge betweenness partition).
 
+<p><strong>What is computed.</strong> Component labels after removing the most central edges one at a time until at least \(k\) components exist.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -116,7 +122,7 @@ Measure id: `cnx_edge_betweenness`. Original family: Communities.
 
 Measure id: `cnx_girvan_newman`. Original family: Communities.
 
-**Definition.** Cnx girvan newman.
+<p><strong>Definition.</strong> The sequence of partitions as edges are removed (each level of the dendrogram).</p>
 
 **Implementations**
 
@@ -134,7 +140,7 @@ Measure id: `cnx_girvan_newman`. Original family: Communities.
 
 Measure id: `girvan_newman_cut`. Original family: Communities.
 
-**Definition.** Girvan newman cut.
+<p><strong>Definition.</strong> The same dendrogram cut at a requested number of groups.</p>
 
 **Implementations**
 

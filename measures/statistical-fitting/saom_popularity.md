@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Popularity effects. Entries grouped here: Av Alt Pop; Av In Sim Pop Alt; Av Sim Pop Ego; Diff XIn Pop; In Pop; In Pop c; and 16 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Popularity effects. Entries grouped here: Av Alt Pop; Av In Sim Pop Alt; Av Sim 
 
 Measure id: `cat_alt_av_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_alt_av_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_pop_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av In Sim Pop Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_alt_av_pop_sim`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_av_ego_pop_sim`. Original family: Roles and positions.
 
-**Definition.** Av Sim Pop Ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_av_ego_pop_sim`. Original family: Roles and positions.
 
 Measure id: `cat_diff_pop_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff XIn Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_diff_pop_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_c_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Pop c.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_c_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dya_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Pop dya.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_dya_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Pop Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_pop_sqrt`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Pop X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_pop_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_isolate_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Isolate Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_isolate_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_out_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_out_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_c_out_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop c.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_c_out_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more_out_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop More.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_more_out_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_out_pop_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_out_pop_sqrt`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more_out_pop_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop Sqrt More.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_more_out_pop_sqrt`. Original family: Graph theory and combinato
 
 Measure id: `cat_out_pop_threshold`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop Threshold.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_out_pop_threshold`. Original family: Graph theory and combinato
 
 Measure id: `cat_out_pop_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Pop X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_out_pop_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_pop`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pop Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_alt_pop`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XIn Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_pop_same_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop_shared`. Original family: Graph theory and combinatorics.
 
-**Definition.** Shared Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_pop_shared`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_pop_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_alt_pop_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_pop_sim_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot In Sim Pop Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

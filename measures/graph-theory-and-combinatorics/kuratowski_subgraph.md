@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 ## Definition {#concept-definition}
 
-Kuratowski subgraph and counterexample. Entries grouped here: Counterexample; Kuratowski.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Kuratowski's theorem (Kuratowski 1930)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{planar}\iff G\ \text{has no subgraph that is a subdivision of }K_5\ \text{or}\ K_{3,3}\]</div><p class="formula-where">A non-planar graph contains such a subgraph (a Kuratowski subgraph, also called a counterexample to planarity); it is not unique.</p></div>
 
@@ -38,7 +38,7 @@ Kuratowski subgraph and counterexample. Entries grouped here: Counterexample; Ku
 
 Measure id: `st_counterexample`. Original family: Graph theory and combinatorics.
 
-**Definition.** Counterexample.
+<p><strong>Definition.</strong> A Kuratowski subgraph, as sorted edges (none for a planar graph); which one is found follows the order of edge deletion.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `st_counterexample`. Original family: Graph theory and combinatorics
 
 Measure id: `st_kuratowski`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kuratowski.
+<p><strong>Definition.</strong> 1 if the counterexample reduces to \(K_5\) or \(K_{3,3}\) after smoothing degree-2 nodes, -1 if the graph is planar.</p>
 
 **Implementations**
 

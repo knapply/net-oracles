@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Definition {#concept-definition}
 
-Guttman scaling, K-means and quick clustering. Entries grouped here: Guttman scaling, K-means and quick clustering.
+
 
 *Definition not yet written.* Documented only (UCINET Guttman scaling, K-means and quick clustering), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Guttman scaling, K-means and quick clustering. Entries grouped here: Guttman sca
 
 Measure id: `guttman_kmeans`. Original family: Roles and positions.
 
-**Definition.** Guttman scaling, K-means and quick clustering.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

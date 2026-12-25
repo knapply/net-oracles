@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-E-I index. Entries grouped here: Ei index.
+
 
 <div class="formula-block"><p class="formula-name"><strong>E-I index (Krackhardt and Stern 1988)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{EI}=\frac{E-I}{E+I}\]</div><p class="formula-where">Ranges from \(-1\) (all ties internal) to \(+1\) (all external); for a node, \(E,I\) count its ties, for a group or whole graph the ties of its members. Not defined when \(E+I=0\) (no ties).</p></div>
 
@@ -38,7 +38,7 @@ E-I index. Entries grouped here: Ei index.
 
 Measure id: `ei_index`. Original family: Mixing and assortativity.
 
-**Definition.** Ei index.
+<p><strong>Definition.</strong> Node-level (ego) E-I index \((E_v-I_v)/(E_v+I_v)\) from the counts of ties to other and same groups, as computed by egor's comp_ei() from alters; the group and whole-network forms use the totals.</p>
 
 **Implementations**
 

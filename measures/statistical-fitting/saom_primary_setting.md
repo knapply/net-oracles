@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Primary setting effect. Entries grouped here: Primary.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Primary setting effect. Entries grouped here: Primary.
 
 Measure id: `cat_primary`. Original family: Graph theory and combinatorics.
 
-**Definition.** Primary.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

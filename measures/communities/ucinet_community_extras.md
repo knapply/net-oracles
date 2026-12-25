@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-LocalGreedy, MOCA and partition polishing. Entries grouped here: LocalGreedy, Moca, partition polishing, initial partitions; Polish.
+
 
 *Definition not yet written.* Documented only (UCINET LocalGreedy, MOCA, partition polishing and initial partitions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ LocalGreedy, MOCA and partition polishing. Entries grouped here: LocalGreedy, Mo
 
 Measure id: `ucinet_community_extras`. Original family: Communities.
 
-**Definition.** LocalGreedy, Moca, partition polishing, initial partitions.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `ucinet_community_extras`. Original family: Communities.
 
 Measure id: `cat_polish`. Original family: Graph theory and combinatorics.
 
-**Definition.** Polish.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

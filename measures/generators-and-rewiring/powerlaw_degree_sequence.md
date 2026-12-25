@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Power-law degree sequence. Entries grouped here: Powerlaw Degree Sequence.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Power-law degree sequence. Entries grouped here: Powerlaw Degree Sequence.
 
 Measure id: `cat_degree_powerlaw_sequence`. Original family: Generators and rewiring.
 
-**Definition.** Powerlaw Degree Sequence.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

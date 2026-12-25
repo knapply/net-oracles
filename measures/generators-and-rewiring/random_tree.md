@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Random trees and fores
 
 ## Definition {#concept-definition}
 
-Random tree. Entries grouped here: Random tree generator.
+
 
 *Definition partly written:* The uniform labelled tree is written; the tool functions are named only and which sampler they use is not recorded.
 
@@ -40,7 +40,7 @@ Random tree. Entries grouped here: Random tree generator.
 
 Measure id: `gen_random_tree`. Original family: Generators and rewiring.
 
-**Definition.** Random tree generator.
+<p><strong>Definition.</strong> A tree on \(n\) nodes; whether it is uniform among labelled trees is not recorded.</p>
 
 **Implementations**
 

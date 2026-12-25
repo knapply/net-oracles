@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Asteroidal triple (Lekkerkerker and Boland 1962)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{a,b,c\}\ \text{pairwise non-adjacent and, for each of the three, the other two are joined by a path avoiding its closed neighbourhood}\]</div><p class="formula-where">Three pairwise non-adjacent nodes such that for each one the other two lie in the same component of \(G-N[\cdot]\) of it. A graph without such a triple is AT-free (interval graphs are the chordal AT-free graphs).</p></div>
 
@@ -40,7 +40,7 @@ Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free
 
 Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Asteroidal.
+<p><strong>Definition.</strong> A triple (or none) found by search; when several triples exist which one is returned follows the iteration order of the implementation.</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_at_free`. Original family: Graph theory and combinatorics.
 
-**Definition.** At free.
+<p><strong>Definition.</strong> The yes/no test: no asteroidal triple.</p>
 
 **Implementations**
 

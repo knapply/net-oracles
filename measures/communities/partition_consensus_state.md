@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Partition mode and centroid state. Entries grouped here: Partition Centroid State; Partition Mode State.
+
 
 *Definition not yet written.* Documented only (graph-tool partition mode and centroid states), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Partition mode and centroid state. Entries grouped here: Partition Centroid Stat
 
 Measure id: `cat_centroid_partition_state`. Original family: Communities.
 
-**Definition.** Partition Centroid State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_centroid_partition_state`. Original family: Communities.
 
 Measure id: `cat_mode_partition_state`. Original family: Communities.
 
-**Definition.** Partition Mode State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

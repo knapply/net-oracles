@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-DAG reachability. Entries grouped here: Dag reachability.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Reachability (Warshall 1962)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[r_{uv}=1\iff (A+A^2+\cdots+A^{n-1})_{uv}&gt;0\]</div><p class="formula-where">The pairs joined by a directed path; for a DAG a sweep over a reverse topological order computes it as \(R(u)=\bigcup_{v\in\mathrm{ch}(u)}(\{v\}\cup R(v))\).</p></div>
 
@@ -38,7 +38,7 @@ DAG reachability. Entries grouped here: Dag reachability.
 
 Measure id: `nxs_dag_reachability`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dag reachability.
+<p><strong>Definition.</strong> For each node, the set of descendants (nodes reachable from it).</p>
 
 **Implementations**
 

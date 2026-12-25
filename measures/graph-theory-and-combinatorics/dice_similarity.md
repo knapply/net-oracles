@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Dice similarity. Entries grouped here: Dice pairwise.
+
 
 *Definition partly written:* The formula is the standard Dice coefficient on neighbour sets, written without a cited source; the documented entry's loop and self-pair options are not recorded.
 
@@ -40,7 +40,7 @@ Dice similarity. Entries grouped here: Dice pairwise.
 
 Measure id: `cat_dice_pairwise`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dice pairwise.
+<p><strong>Definition.</strong> Dice similarity for every pair of nodes; documented only.</p>
 
 **Implementations**
 

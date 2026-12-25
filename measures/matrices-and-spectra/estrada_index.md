@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `est
 
 ## Definition {#concept-definition}
 
-Estrada index. Entries grouped here: Estrada index.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Estrada index (sum of subgraph centralities; Estrada and Rodriguez-Velazquez 2005)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[EE(G)=\sum_{i=1}^{n}e^{\lambda_i}=\operatorname{tr}\,e^{A}=\sum_{u\in V}\sum_{i=1}^{n}x_i(u)^2e^{\lambda_i}\]</div><p class="formula-where">Weighted count of closed walks of every length (\(\operatorname{tr}\,A^k/k!\) summed over \(k\)); always defined, since the series converges for every finite \(A\). Subgraph centrality of \(u\) is \((e^{A})_{uu}\).</p></div>
 
@@ -38,7 +38,7 @@ Estrada index. Entries grouped here: Estrada index.
 
 Measure id: `estrada_index`. Original family: Matrices and spectra.
 
-**Definition.** Estrada index.
+<p><strong>Definition.</strong> The sum \(\operatorname{tr}\,e^{A}\) of the exponentials of the adjacency eigenvalues; a variant over another matrix (Laplacian) is a different index.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Geometrically weighted shared-partner effects. Entries grouped here: Gwdsp FB; Gwdsp FF; Gwesp BB; Gwesp BF; Gwesp FB; Gwesp FF; and 5 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Geometrically weighted shared-partner effects. Entries grouped here: Gwdsp FB; G
 
 Measure id: `cat_fb_gwdsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwdsp FB.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_fb_gwdsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ff_gwdsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwdsp FF.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_ff_gwdsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_bb_gwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwesp BB.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_bb_gwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_bf_gwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwesp BF.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_bf_gwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fb_gwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwesp FB.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_fb_gwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ff_gwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwesp FF.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_ff_gwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwesp_rr`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwesp RR.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_gwesp_rr`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_fb_gwdsp_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Gwdsp FBAlt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_alt_fb_gwdsp_tot`. Original family: Graph theory and combinator
 
 Measure id: `cat_alt_fb_gwdsp_nc_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Gwdsp FBAlt nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_alt_fb_gwdsp_nc_tot`. Original family: Graph theory and combina
 
 Measure id: `cat_alt_ff_gwdsp_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Gwdsp FFAlt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_alt_ff_gwdsp_tot`. Original family: Graph theory and combinator
 
 Measure id: `cat_alt_ff_gwdsp_nc_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Gwdsp FFAlt nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Definition {#concept-definition}
 
-Hamiltonian paths and cycles. Entries grouped here: Hampath; Palmer Hamiltonian Cycle.
+
 
 *Definition partly written:* cat\_cycle\_hamiltonian\_palmer is known by name only; the Hamiltonian-cycle problem in general graphs is defined here without a cited source.
 
@@ -40,7 +40,7 @@ Hamiltonian paths and cycles. Entries grouped here: Hampath; Palmer Hamiltonian 
 
 Measure id: `st_hampath`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hampath.
+<p><strong>Definition.</strong> A Hamiltonian path of a tournament, as a node sequence; there can be many, and the one returned follows the order of insertions.</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `st_hampath`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cycle_hamiltonian_palmer`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Palmer Hamiltonian Cycle.
+<p><strong>Definition.</strong> A Hamiltonian cycle by a documented tool's method named after Palmer; the method is not specified in the sources.</p>
 
 **Implementations**
 

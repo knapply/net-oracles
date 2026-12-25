@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Degree distribution and summary statistics. Entries grouped here: Degree distribution and its summary statistics.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Histogram</strong> <span class="applies">applies to: any</span></p><div class="formula">\[N_k=|\{v:d_v=k\}|,\qquad p_k=N_k/n\]</div><p class="formula-where">The number and the share of the nodes of degree \(k\).</p></div>
 
@@ -42,7 +42,7 @@ Degree distribution and summary statistics. Entries grouped here: Degree distrib
 
 Measure id: `degree_distribution`. Original family: Descriptive statistics.
 
-**Definition.** Degree distribution and its summary statistics.
+<p><strong>Definition.</strong> The histogram, the mean, the population variance, the least and the largest degree, and the Gini coefficient; for all, in- or out-degrees, with loops or without.</p>
 
 **Implementations**
 

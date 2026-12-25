@@ -46,6 +46,8 @@ Measure id: `gb_spanning_trees`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Number of spanning trees (arborescences rooted at the root for a directed network) by the matrix-tree theorem.
 
+<p><strong>What is computed.</strong> The count \(\tau(G)\) for undirected input, or the number of arborescences rooted at a given node for directed input, as an exact integer.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>number_of_spanning_trees</code></td><td></td></tr></tbody></table></div>

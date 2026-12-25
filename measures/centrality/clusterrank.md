@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-ClusterRank. Entries grouped here: Clusterrank.
+
 
 <div class="formula-block"><p class="formula-name"><strong>ClusterRank (Chen et al. 2013)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[s_i=f(c_i)\sum_{j\in\tau_i}\bigl(k^{\mathrm{out}}_j+1\bigr),\qquad f(c)=10^{-c}\]</div><p class="formula-where">Sum over the neighbours of their out-degree plus one (the neighbour itself), penalized by the node's own clustering: high clustering lowers the score.</p></div>
 
@@ -38,7 +38,7 @@ ClusterRank. Entries grouped here: Clusterrank.
 
 Measure id: `cat_clusterrank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Clusterrank.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

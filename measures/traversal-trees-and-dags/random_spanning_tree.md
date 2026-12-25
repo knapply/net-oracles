@@ -46,7 +46,7 @@ A random spanning tree of a connected undirected network by Wilson's algorithm, 
 
 Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random spanning tree.
+<p><strong>Definition.</strong> One tree drawn from the distribution above (the result depends on the random seed).</p>
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `random_spanning_tree`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random Maximum Spanning Forest.
+<p><strong>Definition.</strong> A random maximum spanning forest, as listed by a documented tool; the sources do not say how randomness enters.</p>
 
 **Implementations**
 
@@ -81,6 +81,8 @@ Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, tr
 Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 
 **Definition.** A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.
+
+<p><strong>What is computed.</strong> The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</p>
 
 **Implementations**
 

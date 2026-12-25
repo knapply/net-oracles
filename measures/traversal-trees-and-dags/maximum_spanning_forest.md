@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Union maximum spanning forest. Entries grouped here: Union Maximum Spanning Forest.
+
 
 *Definition not yet written.* The sources list one entry (union maximum spanning forest) by name only for a documented tool; the object it returns is not specified and no source is among those checked.
 
@@ -22,7 +22,7 @@ Union maximum spanning forest. Entries grouped here: Union Maximum Spanning Fore
 
 Measure id: `cat_forest_maximum_spanning_union`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Union Maximum Spanning Forest.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

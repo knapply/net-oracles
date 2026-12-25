@@ -14,7 +14,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Combining similar relations. Entries grouped here: Combining similar relations.
+
 
 *Definition not yet written.* The sources name the procedure (combining similar relations) in a documented-only tool and give neither a formula nor a source.
 
@@ -22,7 +22,7 @@ Combining similar relations. Entries grouped here: Combining similar relations.
 
 Measure id: `cat_combining_relations_similar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Combining similar relations.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

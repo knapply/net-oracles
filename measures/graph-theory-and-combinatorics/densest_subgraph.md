@@ -48,6 +48,8 @@ Measure id: `ap_densest`. Original family: Graph theory and combinatorics.
 
 **Definition.** Densest subgraph of a simple undirected network by Greedy++ peeling, as the best density and its nodes.
 
+<p><strong>What is computed.</strong> The best density found by Greedy++ peeling and its node set, for a simple undirected graph.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>densest_subgraph</code></td><td></td></tr></tbody></table></div>
@@ -66,7 +68,7 @@ Measure id: `ap_densest`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_density_goldberg_maximum_subgraph`. Original family: Inference (QAP, null models).
 
-**Definition.** Goldberg Maximum Density Subgraph Algorithm.
+<p><strong>Definition.</strong> Goldberg maximum-density subgraph; documented only.</p>
 
 **Implementations**
 
@@ -82,7 +84,7 @@ Measure id: `cat_density_goldberg_maximum_subgraph`. Original family: Inference 
 
 Measure id: `cat_base_density_goldberg_maximum_subgraph`. Original family: Inference (QAP, null models).
 
-**Definition.** Goldberg Maximum Density Subgraph Algorithm Base.
+<p><strong>Definition.</strong> Goldberg maximum-density subgraph, base version; documented only.</p>
 
 **Implementations**
 
@@ -98,7 +100,7 @@ Measure id: `cat_base_density_goldberg_maximum_subgraph`. Original family: Infer
 
 Measure id: `cat_density_edge_goldberg_maximum_per_subgraph_weight`. Original family: Inference (QAP, null models).
 
-**Definition.** Goldberg Maximum Density Subgraph Algorithm Node Weight Per Edge Weight.
+<p><strong>Definition.</strong> Goldberg maximum-density subgraph with node weight per edge weight; documented only.</p>
 
 **Implementations**
 
@@ -114,7 +116,7 @@ Measure id: `cat_density_edge_goldberg_maximum_per_subgraph_weight`. Original fa
 
 Measure id: `cat_density_goldberg_maximum_subgraph_weights`. Original family: Inference (QAP, null models).
 
-**Definition.** Goldberg Maximum Density Subgraph Algorithm Node Weights.
+<p><strong>Definition.</strong> Goldberg maximum-density subgraph with node weights; documented only.</p>
 
 **Implementations**
 

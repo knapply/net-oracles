@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Module-based roles. Concep
 
 ## Definition {#concept-definition}
 
-Participation coefficient. Entries grouped here: Participation coef; Participation coef sparse.
+
 
 *Definition not yet written.* Documented only (BCT coef\_participation and its sparse version), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Participation coefficient. Entries grouped here: Participation coef; Participati
 
 Measure id: `cat_coef_participation`. Original family: Graph theory and combinatorics.
 
-**Definition.** Participation coef.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_coef_participation`. Original family: Graph theory and combinat
 
 Measure id: `cat_coef_participation_sparse`. Original family: Graph theory and combinatorics.
 
-**Definition.** Participation coef sparse.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

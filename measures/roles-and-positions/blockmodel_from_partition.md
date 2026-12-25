@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Definition {#concept-definition}
 
-Blockmodel from a partition. Entries grouped here: Block (blockmodel from partition), Reduce.
+
 
 *Definition not yet written.* Documented only (UCINET Block), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Blockmodel from a partition. Entries grouped here: Block (blockmodel from partit
 
 Measure id: `cat_block_blockmodel_from_partition_reduce`. Original family: Communities.
 
-**Definition.** Block (blockmodel from partition), Reduce.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

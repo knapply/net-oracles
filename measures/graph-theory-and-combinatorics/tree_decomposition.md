@@ -46,6 +46,8 @@ Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
 
 **Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
 
+<p><strong>What is computed.</strong> Width and bags from the min-fill-in heuristic, as bags and edges between bags.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>treewidth_min_fill_in</code></td><td></td></tr></tbody></table></div>
@@ -65,6 +67,8 @@ Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
 Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 **Definition.** Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
+
+<p><strong>What is computed.</strong> Width and bags from the min-degree heuristic; the bags and their order depend on tie rules.</p>
 
 **Implementations**
 

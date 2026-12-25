@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Definition {#concept-definition}
 
-Block density. Entries grouped here: Block density.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Block density (White, Boorman and Breiger 1976)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[d_{rs}=\frac{\sum_{i\in B_r}\sum_{j\in B_s,\,j\ne i}x_{ij}}{n_rn_s-\mathbb 1[r=s]\,n_r}\]</div><p class="formula-where">Mean tie value from block \(r\) to block \(s\) over the possible pairs of distinct nodes (a binary \(x\) gives the proportion of present ties). Defined when the block pair has at least one possible pair: not for a block of one node on the diagonal (\(n_r^2-n_r=0\)).</p></div>
 
@@ -40,7 +40,7 @@ Block density. Entries grouped here: Block density.
 
 Measure id: `block_density`. Original family: Roles and positions.
 
-**Definition.** Block density.
+<p><strong>Definition.</strong> The matrix \((d_{rs})\) of block densities for a given partition: ties over possible pairs per ordered pair of blocks, diagonal excluded (loop-inclusive and valued forms use the second formula or the mean tie value).</p>
 
 **Implementations**
 

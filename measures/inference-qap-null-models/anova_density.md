@@ -14,7 +14,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-ANOVA density models. Entries grouped here: ANOVA density models (constant/variable homophily, structural blockmodel).
+
 
 *Definition not yet written.* Documented by name only: ANOVA density models (constant and variable homophily, structural blockmodel) are named in the sources only; the formulas were not checked against a primary paper.
 
@@ -22,7 +22,7 @@ ANOVA density models. Entries grouped here: ANOVA density models (constant/varia
 
 Measure id: `anova_density`. Original family: Inference (QAP, null models).
 
-**Definition.** ANOVA density models (constant/variable homophily, structural blockmodel).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

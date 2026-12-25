@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-SALSA. Entries grouped here: Salsa.
+
 
 *Definition partly written:* The closed-form stationary distribution and the edge cases of the tool's implementation are not recorded in the sources read.
 
@@ -40,7 +40,7 @@ SALSA. Entries grouped here: Salsa.
 
 Measure id: `cat_salsa`. Original family: Centrality.
 
-**Definition.** Salsa.
+<p><strong>Definition.</strong> SALSA hub or authority scores of one tool.</p>
 
 **Implementations**
 

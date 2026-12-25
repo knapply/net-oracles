@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Pruned landmark labeling. Entries grouped here: Pruned Landmark Labeling.
+
 
 *Definition not yet written.* The sources list one entry (pruned landmark labeling) by name only for a documented tool; the original paper is not among the checked sources, so no formula is written.
 
@@ -22,7 +22,7 @@ Pruned landmark labeling. Entries grouped here: Pruned Landmark Labeling.
 
 Measure id: `cat_labeling_landmark_pruned`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pruned Landmark Labeling.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

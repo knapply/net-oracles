@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Flows and flow tre
 
 ## Definition {#concept-definition}
 
-Flow coefficient. Entries grouped here: Flow coef.
+
 
 *Definition not yet written.* Documented only (BCT flow coefficient), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Flow coefficient. Entries grouped here: Flow coef.
 
 Measure id: `cat_coef_flow`. Original family: Components and connectivity.
 
-**Definition.** Flow coef.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

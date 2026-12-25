@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-Normalized cut state. Entries grouped here: Norm Cut State.
+
 
 *Definition not yet written.* Documented only (graph-tool normalized cut state), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Normalized cut state. Entries grouped here: Norm Cut State.
 
 Measure id: `cat_cut_norm_state`. Original family: Components and connectivity.
 
-**Definition.** Norm Cut State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

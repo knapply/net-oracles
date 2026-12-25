@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Hubbell centrality. Entries grouped here: Hubbell.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Hubbell index (Hubbell 1965)</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[C_h=E+WC_h\ \Longleftrightarrow\ C_h=(I-W)^{-1}E\]</div><p class="formula-where">Each node's status is its exogenous input plus the weighted status of the nodes it receives from; solvable when \(I-W\) is non-singular (series converges when the spectral radius of \(W\) is below 1).</p></div>
 
@@ -38,7 +38,7 @@ Hubbell centrality. Entries grouped here: Hubbell.
 
 Measure id: `cat_hubbell`. Original family: Centrality.
 
-**Definition.** Hubbell.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

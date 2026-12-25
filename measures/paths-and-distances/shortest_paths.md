@@ -46,7 +46,7 @@ Shortest-path lengths from one node by Delta-stepping; infinity for unreached no
 
 Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Astar.
+<p><strong>Definition.</strong> A* shortest path between two nodes.</p>
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
 Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Bellman ford.
+<p><strong>Definition.</strong> Bellman-Ford distances or path from a source, tolerating negative lengths without negative cycles.</p>
 
 **Implementations**
 
@@ -94,7 +94,7 @@ Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
 Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Bidir bfs.
+<p><strong>Definition.</strong> Bidirectional breadth-first search: the shortest unweighted path between two nodes.</p>
 
 **Implementations**
 
@@ -112,7 +112,7 @@ Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
 Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Bidir dijkstra.
+<p><strong>Definition.</strong> Bidirectional Dijkstra: the shortest weighted path between two nodes.</p>
 
 **Implementations**
 
@@ -130,7 +130,7 @@ Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
 Measure id: `ord_dijkstra`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dijkstra.
+<p><strong>Definition.</strong> Dijkstra's single-source distances or path for non-negative lengths.</p>
 
 **Implementations**
 
@@ -148,7 +148,7 @@ Measure id: `ord_dijkstra`. Original family: Traversal, trees and DAGs.
 
 Measure id: `paths_astar`. Original family: Paths and distances.
 
-**Definition.** Paths astar.
+<p><strong>Definition.</strong> The shortest path found by A* with an admissible heuristic; the distance equals that of Dijkstra.</p>
 
 **Implementations**
 
@@ -175,7 +175,7 @@ Measure id: `paths_astar`. Original family: Paths and distances.
 
 Measure id: `paths_bidirectional`. Original family: Paths and distances.
 
-**Definition.** Paths bidirectional.
+<p><strong>Definition.</strong> The shortest path by searching from both ends; the distance is the same, only the work differs.</p>
 
 **Implementations**
 
@@ -197,7 +197,7 @@ Measure id: `paths_bidirectional`. Original family: Paths and distances.
 
 Measure id: `paths_multi_source`. Original family: Paths and distances.
 
-**Definition.** Paths multi source.
+<p><strong>Definition.</strong> The smaller of the distances from several sources: \(\min_{s\in S}d(s,v)\).</p>
 
 **Implementations**
 
@@ -215,7 +215,7 @@ Measure id: `paths_multi_source`. Original family: Paths and distances.
 
 Measure id: `paths_negative`. Original family: Paths and distances.
 
-**Definition.** Paths negative.
+<p><strong>Definition.</strong> Distances under possibly negative lengths (Bellman-Ford, Goldberg-Radzik, shifted or reweighted lengths), or a negative-cycle signal.</p>
 
 **Implementations**
 
@@ -241,7 +241,7 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 
 Measure id: `paths_predecessors`. Original family: Paths and distances.
 
-**Definition.** Paths predecessors.
+<p><strong>Definition.</strong> For each node the set of predecessors on shortest paths from the source: \(u\) with \(d(s,u)+\ell(u,v)=d(s,v)\).</p>
 
 **Implementations**
 
@@ -260,6 +260,8 @@ Measure id: `paths_predecessors`. Original family: Paths and distances.
 Measure id: `paths_sssp`. Original family: Paths and distances.
 
 **Definition.** Shortest-path lengths from one node by Delta-stepping; infinity for unreached nodes.
+
+<p><strong>What is computed.</strong> Shortest-path lengths from one source by Delta-stepping; infinity for unreached nodes (an optional cutoff turns longer distances into unreachable).</p>
 
 **Implementations**
 
@@ -288,7 +290,9 @@ Measure id: `paths_sssp`. Original family: Paths and distances.
 
 Measure id: `cat_path_retrieve_shortest`. Original family: Paths and distances.
 
-**Definition.** Retrieve shortest path.
+<p><strong>Definition.</strong> Documented for BCT as retrieving a shortest path; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

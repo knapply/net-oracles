@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_be
 
 ## Definition {#concept-definition}
 
-Ego betweenness. Entries grouped here: Ego\_summary / betweenness.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ego betweenness (Everett and Borgatti 2005)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[C_E(v)=\sum_{\substack{\{j,k\}\subseteq N(v)\\ a_{jk}=0}}\frac{1}{(A^2)_{jk}}\]</div><p class="formula-where">Betweenness of the ego within its own ego network: for each non-adjacent pair of alters the ego lies on the share \(1/g_{jk}\) of the shortest paths, and all such paths have length 2. Equals the usual betweenness of \(v\) in \(G[N(v)\cup\{v\}]\), raw (unnormalized).</p></div>
 
@@ -38,7 +38,7 @@ Ego betweenness. Entries grouped here: Ego\_summary / betweenness.
 
 Measure id: `ego_summary:betweenness`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego\_summary / betweenness.
+<p><strong>Definition.</strong> Betweenness of the ego in the subgraph induced by the ego and its alters within k steps: k=1 undirected (ego_betweenness), k=1 over successors with directed paths (ego_betweenness_out), k=2 (ego_betweenness_order2, ordinary shortest-path betweenness of the ego in a larger induced subgraph, no longer the matrix form).</p>
 
 **Implementations**
 

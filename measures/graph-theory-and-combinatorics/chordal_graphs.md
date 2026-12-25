@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Chordal graphs. Entries grouped here: Chordal order; Chordal-graph tests and algorithms; Fill; St chordal.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Chordal graph (Tarjan and Yannakakis 1984)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{chordal}\iff\text{every cycle of length}\ge4\text{ has a chord}\iff\exists\ \text{perfect elimination ordering}\]</div><p class="formula-where">An ordering in which every node's later neighbours form a clique. Maximum cardinality search produces such an ordering exactly when \(G\) is chordal.</p></div>
 
@@ -42,7 +42,7 @@ Chordal graphs. Entries grouped here: Chordal order; Chordal-graph tests and alg
 
 Measure id: `st_chordal_order`. Original family: Graph theory and combinatorics.
 
-**Definition.** Chordal order.
+<p><strong>Definition.</strong> The maximal cliques of the triangulated graph, in the order the algorithm yields them; the set of cliques is determined, the order is not.</p>
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `st_chordal_order`. Original family: Graph theory and combinatorics.
 
 Measure id: `chordal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Chordal-graph tests and algorithms.
+<p><strong>Definition.</strong> Collective entry for chordality tests and the algorithms on chordal graphs (elimination ordering, cliques, treewidth).</p>
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `chordal`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fill.
+<p><strong>Definition.</strong> The fill edges of a minimal triangulation and the elimination index of each node; both depend on tie rules.</p>
 
 **Implementations**
 
@@ -98,7 +98,7 @@ Measure id: `st_fill`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_chordal`. Original family: Graph theory and combinatorics.
 
-**Definition.** St chordal.
+<p><strong>Definition.</strong> The test, and the treewidth \(\omega(G)-1\) of a chordal graph.</p>
 
 **Implementations**
 

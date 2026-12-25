@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; Nx random.
+
 
 *Definition partly written:* Both entries are procedures whose result is defined by their random draws or move rules; the objectives are stated here, but the draws themselves are not published formulas.
 
@@ -42,7 +42,7 @@ Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; N
 
 Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nx anneal.
+<p><strong>Definition.</strong> Tours of the travelling salesman problem found by simulated annealing and by threshold accepting from a greedy tour, with two kinds of move; the result depends on the random seed.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
 Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nx random.
+<p><strong>Definition.</strong> Procedures driven by a random generator: a random maximal independent set (Luby 1986), a sampled average clustering coefficient (Schank and Wagner 2005), a two-sweep diameter bound (Magnien et al. 2009), and randomized cut heuristics.</p>
 
 **Implementations**
 

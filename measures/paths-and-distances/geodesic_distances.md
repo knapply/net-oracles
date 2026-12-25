@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-Geodesic distances. Entries grouped here: Distances; Fw tree; Johnson lengths; Paths all pairs; Paths floyd warshall; Paths johnson.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Geodesic distance</strong> <span class="applies">applies to: any</span></p><div class="formula">\[d(s,t)=\min_{\pi\in\mathcal P_{st}}\sum_{e\in\pi}\ell(e)\]</div><p class="formula-where">Minimum length over paths (walks give the same minimum when there is no negative cycle). Defined for every pair: finite, or \(\infty\) if \(t\) is unreachable; undefined (unbounded below) when a negative cycle is reachable from \(s\) and can reach \(t\).</p></div>
 
@@ -42,7 +42,7 @@ Geodesic distances. Entries grouped here: Distances; Fw tree; Johnson lengths; P
 
 Measure id: `distances`. Original family: Paths and distances.
 
-**Definition.** Distances.
+<p><strong>Definition.</strong> The matrix \(d(s,t)\) (unit or weighted lengths, direction followed or ignored).</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `distances`. Original family: Paths and distances.
 
 Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fw tree.
+<p><strong>Definition.</strong> The Floyd-Warshall predecessor tree together with the distances; the tree is determined only up to ties between equal-length paths, the distances are determined.</p>
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 
 Measure id: `nxs_johnson_lengths`. Original family: Paths and distances.
 
-**Definition.** Johnson lengths.
+<p><strong>Definition.</strong> The all-pairs lengths computed by Johnson's algorithm.</p>
 
 **Implementations**
 
@@ -108,7 +108,7 @@ Measure id: `nxs_johnson_lengths`. Original family: Paths and distances.
 
 Measure id: `paths_all_pairs`. Original family: Paths and distances.
 
-**Definition.** Paths all pairs.
+<p><strong>Definition.</strong> The same distances for all pairs from repeated single-source searches.</p>
 
 **Implementations**
 
@@ -132,7 +132,7 @@ Measure id: `paths_all_pairs`. Original family: Paths and distances.
 
 Measure id: `paths_floyd_warshall`. Original family: Paths and distances.
 
-**Definition.** Paths floyd warshall.
+<p><strong>Definition.</strong> The same distances by the Floyd-Warshall recursion.</p>
 
 **Implementations**
 
@@ -160,7 +160,7 @@ Measure id: `paths_floyd_warshall`. Original family: Paths and distances.
 
 Measure id: `paths_johnson`. Original family: Paths and distances.
 
-**Definition.** Paths johnson.
+<p><strong>Definition.</strong> The same distances by Johnson's reweighting (allows negative lengths without negative cycles).</p>
 
 **Implementations**
 

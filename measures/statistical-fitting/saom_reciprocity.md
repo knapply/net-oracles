@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Reciprocity effects. Entries grouped here: Av Rec Alt; Av Rec Alt Same X; Av Sim Rec Pop; Av Sim Recip; Av XRec Alt; Diff XReci Act; and 19 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Reciprocity effects. Entries grouped here: Av Rec Alt; Av Rec Alt Same X; Av Sim
 
 Measure id: `cat_alt_av_rec`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Rec Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_alt_av_rec`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_rec_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Rec Alt Same X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_alt_av_rec_same_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_av_pop_rec_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim Rec Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_av_pop_rec_sim`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_av_recip_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim Recip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_av_recip_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_rec_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av XRec Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_alt_av_rec_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_diff_reci_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff XReci Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_act_diff_reci_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_ego_recip_x_xalt`. Original family: Roles and positions.
 
-**Definition.** Ego Xalt XRecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_ego_recip_x_xalt`. Original family: Roles and positions.
 
 Measure id: `cat_newrecip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Newrecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_newrecip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_persistrecip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Persistrecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_persistrecip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_realrecip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Realrecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_realrecip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_reci`. Original family: Graph theory and combinatorics.
 
-**Definition.** Reci Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_act_reci`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_ego_reci`. Original family: Roles and positions.
 
-**Definition.** Reci Act ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_act_ego_reci`. Original family: Roles and positions.
 
 Measure id: `cat_pop_reci`. Original family: Graph theory and combinatorics.
 
-**Definition.** Reci Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_pop_reci`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pop_reci_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Reci Pop Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_pop_reci_sqrt`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_recip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_recip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_deg_recip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recip Deg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_deg_recip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_reci_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XReci Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_act_reci_same_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_recip_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XRecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_recip_same_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_recip_sim_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim Recip X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_recip_sim_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_rec_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Rec Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_alt_rec_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_rec_same_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Rec Alt Same X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_alt_rec_same_tot_x`. Original family: Graph theory and combinat
 
 Measure id: `cat_pop_rec_sim_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Sim Rec Pop.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -378,7 +378,7 @@ Measure id: `cat_pop_rec_sim_tot`. Original family: Graph theory and combinatori
 
 Measure id: `cat_recip_sim_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Sim Recip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -394,7 +394,7 @@ Measure id: `cat_recip_sim_tot`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_alt_rec_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot XRec Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -410,7 +410,7 @@ Measure id: `cat_alt_rec_tot_x`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_recip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** XRecip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-Bounded path and walk search. Entries grouped here: Findpaths; Findwalks.
+
 
 *Definition not yet written.* Documented only (BCT findpaths and findwalks), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Bounded path and walk search. Entries grouped here: Findpaths; Findwalks.
 
 Measure id: `cat_findpaths`. Original family: Paths and distances.
 
-**Definition.** Findpaths.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_findpaths`. Original family: Paths and distances.
 
 Measure id: `cat_findwalks`. Original family: Paths and distances.
 
-**Definition.** Findwalks.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

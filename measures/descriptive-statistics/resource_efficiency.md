@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness
 
 ## Definition {#concept-definition}
 
-Resource efficiency. Entries grouped here: Resource efficiency.
+
 
 *Definition not yet written.* Documented only (BCT resource efficiency), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Resource efficiency. Entries grouped here: Resource efficiency.
 
 Measure id: `cat_efficiency_resource`. Original family: Descriptive statistics.
 
-**Definition.** Resource efficiency.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

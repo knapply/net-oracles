@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-G(n, m) random graph. Entries grouped here: G(n, m) random graph; Gnm.
+
 
 <div class="formula-block"><p class="formula-name"><strong>G(n,m) (Erdos and Renyi 1959)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr(G)=\binom{N}{m}^{-1}\ \text{for every graph with }m\text{ edges},\qquad 0\le m\le N\]</div><p class="formula-where">Uniform distribution over all graphs with exactly \(m\) edges. A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ G(n, m) random graph. Entries grouped here: G(n, m) random graph; Gnm.
 
 Measure id: `gen_gnm`. Original family: Generators and rewiring.
 
-**Definition.** G(n, m) random graph.
+<p><strong>Definition.</strong> Uniform choice among graphs with \(m\) edges as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `gen_gnm`. Original family: Generators and rewiring.
 
 Measure id: `cat_gnm`. Original family: Generators and rewiring.
 
-**Definition.** Gnm.
+<p><strong>Definition.</strong> Uniform choice among graphs with \(m\) edges as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

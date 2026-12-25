@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Random matrix generators (density, even degree, fractal, Toeplitz). Entries grouped here: Generate fc; Makeeven CIJ; Makefractal CIJ; Makerand CIJ; Makerand CIJdegreesfixed; Maketoeplitz CIJ.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Random matrix generators (density, even degree, fractal, Toeplitz). Entries grou
 
 Measure id: `cat_fc_generate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generate fc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_fc_generate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cij_makeeven`. Original family: Graph theory and combinatorics.
 
-**Definition.** Makeeven CIJ.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_cij_makeeven`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cij_makefractal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Makefractal CIJ.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_cij_makefractal`. Original family: Graph theory and combinatori
 
 Measure id: `cat_cij_makerand`. Original family: Graph theory and combinatorics.
 
-**Definition.** Makerand CIJ.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_cij_makerand`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ci_jdegreesfixed_makerand`. Original family: Graph theory and combinatorics.
 
-**Definition.** Makerand CIJdegreesfixed.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_ci_jdegreesfixed_makerand`. Original family: Graph theory and c
 
 Measure id: `cat_cij_maketoeplitz`. Original family: Graph theory and combinatorics.
 
-**Definition.** Maketoeplitz CIJ.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

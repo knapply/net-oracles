@@ -46,6 +46,8 @@ Measure id: `core_periphery`. Original family: Roles and positions.
 
 **Definition.** Discrete core-periphery fit: the core membership that best matches the ideal pattern, by tabu search from random starts.
 
+<p><strong>What is computed.</strong> The discrete membership vector that best matches the ideal pattern, found by tabu search from random starts, together with its fit \(\rho\).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-core_periphery-bct">details</a></td><td><code>core_periphery_dir</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-core_periphery-ucinet">details</a></td><td><code>Core/periphery: categorical (Borgatti-Everett), continuous coreness, Estevez-Nordlund variant (6.833); catcp</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/cpnet.html">cpnet</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: there is no independent value to compare it with. <a href="#why-core_periphery-cpnet">details</a></td><td></td><td></td></tr></tbody></table></div>
@@ -70,7 +72,9 @@ Measure id: `core_periphery`. Original family: Roles and positions.
 
 Measure id: `core_periphery_en`. Original family: Roles and positions.
 
-**Definition.** Estevez-Nordlund variant.
+<p><strong>Definition.</strong> Documented as the Estevez-Nordlund variant (UCINET); the definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

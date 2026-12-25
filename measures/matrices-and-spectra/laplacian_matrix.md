@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Laplacian matrix. Entries grouped here: Gm laplacian; Magnetic laplacian matrix.
+
 
 *Definition partly written:* The magnetic Laplacian (cat\_laplacian\_magnetic\_matrix) is known by name only, and the directed Laplacian of Chung (2005) is not among the checked sources, so only the undirected forms and the out-degree form are written.
 
@@ -44,7 +44,7 @@ Laplacian matrix. Entries grouped here: Gm laplacian; Magnetic laplacian matrix.
 
 Measure id: `gm_laplacian`. Original family: Matrices and spectra.
 
-**Definition.** Gm laplacian.
+<p><strong>Definition.</strong> The Laplacian family: combinatorial \(D-A\), normalized \(I-D^{-1/2}AD^{-1/2}\) and random-walk \(I-D^{-1}A\) forms, each with unit or edge weights in \(A\); for directed input the degree is the out-degree (row sum) in the combinatorial form, and other directed normalizations (symmetrized by the stationary distribution) are different matrices.</p>
 
 **Implementations**
 
@@ -76,7 +76,9 @@ Measure id: `gm_laplacian`. Original family: Matrices and spectra.
 
 Measure id: `cat_laplacian_magnetic_matrix`. Original family: Matrices and spectra.
 
-**Definition.** Magnetic laplacian matrix.
+<p><strong>Definition.</strong> Magnetic Laplacian of a directed graph. The sources know it by name only (a documented-only tool entry) and give no formula.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Tree sampling divergence. Entries grouped here: Tree sampling divergence.
+
 
 *Definition not yet written.* The sources list one entry (tree sampling divergence) by name only for a documented tool; its definition and source are not stated.
 
@@ -22,7 +22,7 @@ Tree sampling divergence. Entries grouped here: Tree sampling divergence.
 
 Measure id: `cat_divergence_sampling_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Tree sampling divergence.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

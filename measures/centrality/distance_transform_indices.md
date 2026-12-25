@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 ## Definition {#concept-definition}
 
-Distance transformations for indices. Entries grouped here: Dist 2pow; Dist dpow; Dist inv; Dist powd; Swan combinatory.
+
 
 *Definition partly written:* Swan's combinatory transformation is described by name only.
 
@@ -40,7 +40,7 @@ Distance transformations for indices. Entries grouped here: Dist 2pow; Dist dpow
 
 Measure id: `cat_2pow_dist`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist 2pow.
+<p><strong>Definition.</strong> \(2^{-x}\).</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_2pow_dist`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_dpow`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist dpow.
+<p><strong>Definition.</strong> \(x^{-\alpha}\) (default \(\alpha=1\)).</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_dist_dpow`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_inv`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist inv.
+<p><strong>Definition.</strong> \(1/x\).</p>
 
 **Implementations**
 
@@ -88,7 +88,7 @@ Measure id: `cat_dist_inv`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist_powd`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dist powd.
+<p><strong>Definition.</strong> \(\alpha^{x}\) (default \(\alpha=0.5\)).</p>
 
 **Implementations**
 
@@ -104,7 +104,7 @@ Measure id: `cat_dist_powd`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_combinatory_swan`. Original family: Graph theory and combinatorics.
 
-**Definition.** Swan combinatory.
+<p><strong>Definition.</strong> Swan's combinatory transformation: the formula is not stated in the sources read.</p>
 
 **Implementations**
 

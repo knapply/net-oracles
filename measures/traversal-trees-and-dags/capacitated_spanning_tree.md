@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Capacitated minimum spanning tree. Entries grouped here: Ahuja Orlin Sharma Capacitated Minimum Spanning Tree; Esau Williams Capacitated Minimum Spanning Tree.
+
 
 *Definition not yet written.* Two capacitated minimum spanning tree heuristics (Esau-Williams, Ahuja-Orlin-Sharma) are listed by name by a documented-only tool; their original papers are not among the checked sources, so no formula is written.
 
@@ -26,7 +26,7 @@ Capacitated minimum spanning tree. Entries grouped here: Ahuja Orlin Sharma Capa
 
 Measure id: `cat_ahuja_capacitated_minimum_orlin_sharma_spanning_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Ahuja Orlin Sharma Capacitated Minimum Spanning Tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_ahuja_capacitated_minimum_orlin_sharma_spanning_tree`. Original
 
 Measure id: `cat_capacitated_esau_minimum_spanning_tree_williams`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Esau Williams Capacitated Minimum Spanning Tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

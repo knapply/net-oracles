@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Spectral bipartivity. Entries grouped here: Spectral bipartivity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Spectral bipartivity of a graph (Estrada and Rodriguez-Velazquez 2005)</strong> <span class="applies">applies to: undirected, unweighted</span></p><div class="formula">\[b_s(G)=\frac{\operatorname{tr}\cosh(A)}{\operatorname{tr}\exp(A)}=\frac{\sum_j\cosh\lambda_j}{\sum_j e^{\lambda_j}}\]</div><p class="formula-where">The even-length closed walks (counted by \(\cosh A\)) over all closed walks (counted by \(\exp A\)). It is 1 exactly when the graph is bipartite. Defined when \(n\ge1\).</p></div>
 
@@ -40,7 +40,7 @@ Spectral bipartivity. Entries grouped here: Spectral bipartivity.
 
 Measure id: `spectral_bipartivity`. Original family: Two-mode and bipartite.
 
-**Definition.** Spectral bipartivity.
+<p><strong>Definition.</strong> Graph value (first formula) or the value of selected nodes (second formula); the same measure, evaluated for all nodes or a subset.</p>
 
 **Implementations**
 

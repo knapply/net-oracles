@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Preferential attachment. Entries grouped here: Pa; Pa age; Preferential attachment generator; Preferential attachment graph (bipartite).
+
 
 *Definition partly written:* The linear preferential attachment model is written. Age-dependent (pa\_age), bipartite and other options of the tool functions are named only.
 
@@ -40,7 +40,7 @@ Preferential attachment. Entries grouped here: Pa; Pa age; Preferential attachme
 
 Measure id: `cat_pa`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pa.
+<p><strong>Definition.</strong> Preferential attachment; the options are not recorded.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_pa`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_age_pa`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pa age.
+<p><strong>Definition.</strong> Attachment with an age term in addition to degree; the age function is not recorded here.</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_age_pa`. Original family: Graph theory and combinatorics.
 
 Measure id: `gen_preferential`. Original family: Generators and rewiring.
 
-**Definition.** Preferential attachment generator.
+<p><strong>Definition.</strong> Linear attachment by degree as in the formula; direction, initial graph and exponent options are not recorded.</p>
 
 **Implementations**
 
@@ -94,7 +94,7 @@ Measure id: `gen_preferential`. Original family: Generators and rewiring.
 
 Measure id: `cat_attachment_preferential@bipartite`. Original family: Generators and rewiring.
 
-**Definition.** Preferential attachment graph (bipartite).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

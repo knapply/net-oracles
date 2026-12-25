@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `dynamic
 
 ## Definition {#concept-definition}
 
-Dynamic layout. Entries grouped here: Layout dynamic.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Dynamic layout. Entries grouped here: Layout dynamic.
 
 Measure id: `cat_dynamic_layout`. Original family: Layout.
 
-**Definition.** Layout dynamic.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

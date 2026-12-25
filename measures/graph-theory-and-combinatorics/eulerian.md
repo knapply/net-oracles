@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Definition {#concept-definition}
 
-Eulerian circuits and paths. Entries grouped here: Eulerian circuits and paths; Euler; Euler circuit; Is eulerian.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Eulerian circuit (Euler 1741; Hierholzer 1873)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[G\ \text{Eulerian}\iff d_v\ \text{even}\ \forall v\ \text{and all edges lie in one component}\qquad(\text{digraph: }d^{\text{in}}_v=d^{\text{out}}_v,\ \text{one strong component})\]</div><p class="formula-where">A closed walk using every edge exactly once. Isolated nodes do not matter. A loop adds 2 to the degree, so it keeps the parity. A graph usually has many circuits, and any closed walk that uses every edge once is accepted.</p></div>
 
@@ -40,7 +40,7 @@ Eulerian circuits and paths. Entries grouped here: Eulerian circuits and paths; 
 
 Measure id: `eulerian`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Eulerian circuits and paths.
+<p><strong>Definition.</strong> Collective entry for Eulerian circuits and paths.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `eulerian`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_euler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Euler.
+<p><strong>Definition.</strong> Collective check of Euler tests and constructions.</p>
 
 **Implementations**
 
@@ -73,7 +73,7 @@ Measure id: `nxs_euler`. Original family: Graph theory and combinatorics.
 
 Measure id: `nxs_euler_circuit`. Original family: Graph theory and combinatorics.
 
-**Definition.** Euler circuit.
+<p><strong>Definition.</strong> An Eulerian circuit from a start node, as (source, target, key) steps, in the order the algorithm takes; many circuits exist.</p>
 
 **Implementations**
 
@@ -91,7 +91,7 @@ Measure id: `nxs_euler_circuit`. Original family: Graph theory and combinatorics
 
 Measure id: `gb_is_eulerian`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Is eulerian.
+<p><strong>Definition.</strong> The yes/no test: even degrees (in = out) and a single connected (strongly connected) graph.</p>
 
 **Implementations**
 

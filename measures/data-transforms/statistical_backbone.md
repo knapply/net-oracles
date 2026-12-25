@@ -14,7 +14,7 @@ Family: [Data transforms](index.html). Subfamily: Sparsification and backbones. 
 
 ## Definition {#concept-definition}
 
-Statistical backbone extraction. Entries grouped here: Backbone; Backbone extraction (SDSM/BiCM, FDSM, fixed-row/column/fill); Bicm; Disparity; Fastball; Fdsm; and 6 more.
+
 
 *Definition not yet written.* The sources list thirteen backbone-extraction procedures (SDSM, FDSM, BiCM, fixed row/column/fill, disparity filter, LANS, MLF, fastball) as documented-only entries by name; none of the original papers is among the checked sources, so no formula is written.
 
@@ -26,7 +26,7 @@ Statistical backbone extraction. Entries grouped here: Backbone; Backbone extrac
 
 Measure id: `cat_backbone`. Original family: Graph theory and combinatorics.
 
-**Definition.** Backbone.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_backbone`. Original family: Graph theory and combinatorics.
 
 Measure id: `backbone_extraction`. Original family: Two-mode and bipartite.
 
-**Definition.** Backbone extraction (SDSM/BiCM, FDSM, fixed-row/column/fill).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `backbone_extraction`. Original family: Two-mode and bipartite.
 
 Measure id: `cat_bicm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Bicm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_bicm`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_disparity`. Original family: Graph theory and combinatorics.
 
-**Definition.** Disparity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_disparity`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fastball`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fastball.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_fastball`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fdsm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fdsm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_fdsm`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fixedcol`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fixedcol.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_fixedcol`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fixedfill`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fixedfill.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_fixedfill`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_fixedrow`. Original family: Graph theory and combinatorics.
 
-**Definition.** Fixedrow.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_fixedrow`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
-**Definition.** Lans.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_lans`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_mlf`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mlf.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_mlf`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sdsm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sdsm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

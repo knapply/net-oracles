@@ -44,6 +44,8 @@ Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.
 
+<p><strong>What is computed.</strong> One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-dag_lca-networkx">details</a></td><td><code>lowest_common_ancestor; tree_all_pairs_lowest_common_ancestor</code></td><td></td></tr></tbody></table></div>

@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-OPP. Entries grouped here: Opp.
+
 
 *Definition not yet written.* The sources list this entry (OPP) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ OPP. Entries grouped here: Opp.
 
 Measure id: `cat_opp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Opp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

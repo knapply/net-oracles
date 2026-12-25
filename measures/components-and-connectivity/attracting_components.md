@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-Attracting components. Entries grouped here: Attracting; Attracting flags; Is attracting component; Number attracting components.
+
 
 *Definition partly written:* Stated from the standard definition; no primary paper is cited in the sources. The two documented-only measures (cat\_attracting\_component, cat\_attracting\_component\_is, NetworkX) were never run.
 
@@ -40,7 +40,7 @@ Attracting components. Entries grouped here: Attracting; Attracting flags; Is at
 
 Measure id: `attracting`. Original family: Components and connectivity.
 
-**Definition.** Attracting.
+<p><strong>Definition.</strong> The attracting components as node sets (a label per node, -1 for nodes in none).</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `attracting`. Original family: Components and connectivity.
 
 Measure id: `attracting_flags`. Original family: Components and connectivity.
 
-**Definition.** Attracting flags.
+<p><strong>Definition.</strong> A 0/1 flag per node: 1 if the node lies in an attracting component.</p>
 
 **Implementations**
 
@@ -76,7 +76,9 @@ Measure id: `attracting_flags`. Original family: Components and connectivity.
 
 Measure id: `cat_attracting_component_is`. Original family: Components and connectivity.
 
-**Definition.** Is attracting component.
+<p><strong>Definition.</strong> Documented for NetworkX as a test of whether a node set is an attracting component.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -92,7 +94,9 @@ Measure id: `cat_attracting_component_is`. Original family: Components and conne
 
 Measure id: `cat_attracting_component`. Original family: Components and connectivity.
 
-**Definition.** Number attracting components.
+<p><strong>Definition.</strong> Documented for NetworkX as the number of attracting components; the number is the count of sink components.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

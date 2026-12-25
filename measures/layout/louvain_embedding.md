@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `louvain_embedd
 
 ## Definition {#concept-definition}
 
-Louvain embedding. Entries grouped here: Louvain Embedding.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Louvain embedding. Entries grouped here: Louvain Embedding.
 
 Measure id: `cat_embedding_louvain`. Original family: Layout.
 
-**Definition.** Louvain Embedding.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

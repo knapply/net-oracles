@@ -44,7 +44,7 @@ Levels, parents and counts of a breadth-first search from one node (direction-op
 
 Measure id: `trav_beam`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Beam.
+<p><strong>Definition.</strong> Beam search: at each layer only the \(\beta\) nodes of best value (by a score function) are kept as the next frontier, so it visits a subset of the nodes of ordinary BFS.</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `trav_beam`. Original family: Traversal, trees and DAGs.
 
 Measure id: `trav_bfs_edges`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Bfs edges.
+<p><strong>Definition.</strong> The BFS tree edges \((\pi(v),v)\) in discovery order.</p>
 
 **Implementations**
 
@@ -91,7 +91,7 @@ Measure id: `trav_bfs_edges`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_bfs_iterator`. Original family: Paths and distances.
 
-**Definition.** Bfs iterator.
+<p><strong>Definition.</strong> The nodes in visiting order as an iterator; documented only and not run.</p>
 
 **Implementations**
 
@@ -107,7 +107,7 @@ Measure id: `cat_bfs_iterator`. Original family: Paths and distances.
 
 Measure id: `trav_bfs_labeled`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Bfs labeled.
+<p><strong>Definition.</strong> Every edge visited, labelled as a tree edge or a non-tree edge.</p>
 
 **Implementations**
 
@@ -126,6 +126,8 @@ Measure id: `trav_bfs_labeled`. Original family: Traversal, trees and DAGs.
 Measure id: `trav_bfs_layers`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Levels, parents and counts of a breadth-first search from one node (direction-optimizing).
+
+<p><strong>What is computed.</strong> The layers \(L_0,L_1,\dots\) as lists of nodes.</p>
 
 **Implementations**
 
@@ -149,7 +151,7 @@ Measure id: `trav_bfs_layers`. Original family: Traversal, trees and DAGs.
 
 Measure id: `trav_edge_bfs`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Edge bfs.
+<p><strong>Definition.</strong> Edge-based BFS: edges (not nodes) in the order they are reached, each edge once.</p>
 
 **Implementations**
 
@@ -167,7 +169,7 @@ Measure id: `trav_edge_bfs`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_bfs_random`. Original family: Paths and distances.
 
-**Definition.** Random BFS.
+<p><strong>Definition.</strong> A breadth-first traversal with a random neighbour order; documented only. Layers are unchanged, the order inside layers is random.</p>
 
 **Implementations**
 
@@ -183,7 +185,7 @@ Measure id: `cat_bfs_random`. Original family: Paths and distances.
 
 Measure id: `cat_bfs_reverse`. Original family: Paths and distances.
 
-**Definition.** Reverse BFS.
+<p><strong>Definition.</strong> Breadth-first search along arcs backwards (in-neighbours); documented only. It gives distances to \(s\) in place of distances from \(s\).</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Agreement and consensus of partitions. Entries grouped here: Agreement; Agreement weighted; Consensus.
+
 
 *Definition not yet written.* Documented only (BCT agreement and consensus of partitions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Agreement and consensus of partitions. Entries grouped here: Agreement; Agreemen
 
 Measure id: `cat_agreement`. Original family: Graph theory and combinatorics.
 
-**Definition.** Agreement.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_agreement`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_agreement_weighted`. Original family: Graph theory and combinatorics.
 
-**Definition.** Agreement weighted.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_agreement_weighted`. Original family: Graph theory and combinat
 
 Measure id: `cat_consensus`. Original family: Graph theory and combinatorics.
 
-**Definition.** Consensus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

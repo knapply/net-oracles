@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-LFR benchmark generator. Entries grouped here: LFRGenerator.
+
 
 *Definition partly written:* Only the main parameters of the benchmark are written; the construction of the degree and community-size sequences is not given here.
 
@@ -32,7 +32,7 @@ LFR benchmark generator. Entries grouped here: LFRGenerator.
 
 Measure id: `cat_generator_lfr`. Original family: Generators and rewiring.
 
-**Definition.** LFRGenerator.
+<p><strong>Definition.</strong> The LFR benchmark with the parameters above.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Node redundancy. Entries grouped here: Node redundancy.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Redundancy coefficient (Latapy, Magnien and Del Vecchio 2008)</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[RC(v)=\frac{\bigl|\{\{u,w\}\subseteq N(v):\exists\,v'\ne v,\ v'\in N(u)\cap N(w)\}\bigr|}{\binom{|N(v)|}{2}}\]</div><p class="formula-where">Fraction of pairs of neighbours of \(v\) that have another common neighbour besides \(v\) (so \(v\) could be removed without separating them locally). Defined for \(|N(v)|\ge2\); the denominator is 0 below two neighbours.</p></div>
 
@@ -38,7 +38,7 @@ Node redundancy. Entries grouped here: Node redundancy.
 
 Measure id: `node_redundancy`. Original family: Two-mode and bipartite.
 
-**Definition.** Node redundancy.
+<p><strong>Definition.</strong> \(RC(v)\) for every node of a bipartite graph (defined for two-mode data; NetworkX applies it to nodes with at least two neighbours).</p>
 
 **Implementations**
 

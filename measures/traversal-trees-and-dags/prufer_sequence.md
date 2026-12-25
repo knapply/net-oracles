@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Prufer sequences. Entries grouped here: From prufer; Prufer.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Pruefer encoding (Pruefer 1918)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\ell_i=\min\{\text{leaves of }T_i\},\quad p_i=\text{neighbour of }\ell_i,\quad T_{i+1}=T_i-\ell_i,\qquad i=1,\dots,n-2\]</div><p class="formula-where">A bijection between labelled trees on \(n\) nodes and sequences in \(V^{n-2}\), so there are \(n^{n-2}\) trees (Cayley). It needs an ordered node set. Each node appears in \(P\) exactly \(\deg(v)-1\) times.</p></div>
 
@@ -40,7 +40,7 @@ Prufer sequences. Entries grouped here: From prufer; Prufer.
 
 Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
-**Definition.** From prufer.
+<p><strong>Definition.</strong> The tree rebuilt from a sequence, edges added in the order of decoding.</p>
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
 Measure id: `nxs_prufer`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prufer.
+<p><strong>Definition.</strong> The encoding of a tree as its sequence.</p>
 
 **Implementations**
 

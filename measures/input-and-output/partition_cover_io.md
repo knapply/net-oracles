@@ -14,7 +14,7 @@ Family: [Input and output](index.html). Subfamily: Partition and cover formats. 
 
 ## Definition {#concept-definition}
 
-Partition and cover file formats. Entries grouped here: BINARYEDGELISTPARTITION read and write; BINARYPARTITION read and write; EDGELISTCOVER read and write; EDGELISTPARTITION read and write; SNAPEDGELISTPARTITION read and write.
+
 
 *Definition not yet written.* The sources list five partition and cover file formats of one documented tool by name only; none is specified in the sources.
 
@@ -26,7 +26,7 @@ Partition and cover file formats. Entries grouped here: BINARYEDGELISTPARTITION 
 
 Measure id: `io_binaryedgelistpartition`. Original family: Input and output.
 
-**Definition.** BINARYEDGELISTPARTITION read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `io_binaryedgelistpartition`. Original family: Input and output.
 
 Measure id: `io_binarypartition`. Original family: Input and output.
 
-**Definition.** BINARYPARTITION read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `io_binarypartition`. Original family: Input and output.
 
 Measure id: `io_edgelistcover`. Original family: Input and output.
 
-**Definition.** EDGELISTCOVER read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `io_edgelistcover`. Original family: Input and output.
 
 Measure id: `io_edgelistpartition`. Original family: Input and output.
 
-**Definition.** EDGELISTPARTITION read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `io_edgelistpartition`. Original family: Input and output.
 
 Measure id: `io_snapedgelistpartition`. Original family: Input and output.
 
-**Definition.** SNAPEDGELISTPARTITION read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

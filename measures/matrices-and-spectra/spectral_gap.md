@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `spe
 
 ## Definition {#concept-definition}
 
-Spectral gap. Entries grouped here: Spectral gap.
+
 
 *Definition partly written:* The tool function is known by name only; which matrix it uses is not recorded, so both published forms are given.
 
@@ -42,7 +42,7 @@ Spectral gap. Entries grouped here: Spectral gap.
 
 Measure id: `cat_gap_spectral`. Original family: Matrices and spectra.
 
-**Definition.** Spectral gap.
+<p><strong>Definition.</strong> The gap between the first two eigenvalues; whether the tool uses the adjacency, Laplacian or normalized Laplacian is not recorded.</p>
 
 **Implementations**
 

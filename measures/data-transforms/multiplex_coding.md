@@ -14,7 +14,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Multiplex coding. Entries grouped here: Multiplex coding of several relations into one matrix.
+
 
 *Definition not yet written.* The sources name the procedure (multiplex coding of several relations into one matrix) in a documented-only tool and give neither a formula nor a source; the coding scheme is not stated.
 
@@ -22,7 +22,7 @@ Multiplex coding. Entries grouped here: Multiplex coding of several relations in
 
 Measure id: `multiplex_coding`. Original family: Data transforms.
 
-**Definition.** Multiplex coding of several relations into one matrix.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -46,6 +46,8 @@ Measure id: `pagerank`. Original family: Centrality.
 
 **Definition.** PageRank of every node by power iteration (Brin and Page 1998), with a GAP-suite preset.
 
+<p><strong>What is computed.</strong> The stationary distribution above for the tool's damping, weights, dangling rule and tolerance.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-pagerank-networkx">details</a></td><td><code>pagerank</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>page_rank</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>pagerank; personalized_pagerank</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-pagerank-graphtool">details</a></td><td><code>pagerank</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: PageRank of an undirected graph with isolated nodes does not sum to 1 (F068). <a href="#why-pagerank-networkit">details</a></td><td><code>PageRank</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops): rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice. <a href="#why-pagerank-rustworkx">details</a></td><td><code>pagerank</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: PageRank gives a node without out-links a larger restart weight instead of spreading its rank (F087). <a href="#why-pagerank-sknetwork">details</a></td><td><code>PageRank; get_pagerank</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 (F202); PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight (F203); PageRank of an undirected unweighted graph with a self-loop grows without bound (F239). <a href="#why-pagerank-jgrapht">details</a></td><td><code>PageRank</code></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-pagerank-boost">details</a></td><td><code>page_rank</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 (F173); PageRank is 0 at every node of a graph without edges (F240). <a href="#why-pagerank-graphblas">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/gephi.html">Gephi toolkit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: PageRank loses probability mass at self-loops (F017); PageRank loses probability mass at parallel edges (F105); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). <a href="#why-pagerank-gephi">details</a></td><td><code>PageRank</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-pagerank-ucinet">details</a></td><td><code>PageRank</code></td><td>API listing</td></tr></tbody></table></div>
@@ -81,7 +83,7 @@ Measure id: `pagerank`. Original family: Centrality.
 
 Measure id: `nxp_google`. Original family: Centrality.
 
-**Definition.** Google.
+<p><strong>Definition.</strong> The Google matrix \(dP+(1-d)\mathbf 1v^{\mathsf T}\) built explicitly (Brin and Page 1998); its principal eigenvector is the PageRank vector.</p>
 
 **Implementations**
 
@@ -99,7 +101,7 @@ Measure id: `nxp_google`. Original family: Centrality.
 
 Measure id: `local_pagerank`. Original family: Centrality.
 
-**Definition.** Local and approximate PageRank.
+<p><strong>Definition.</strong> Local and approximate PageRank: estimates of the personalized vector computed by pushing probability mass locally, with a tolerance on the residual.</p>
 
 **Implementations**
 
@@ -116,6 +118,8 @@ Measure id: `local_pagerank`. Original family: Centrality.
 Measure id: `nxp_pagerank`. Original family: Centrality.
 
 **Definition.** NetworkX's PageRank iteration, reproduced step for step; reports when it does not converge.
+
+<p><strong>What is computed.</strong> The power iteration as implemented step for step in one tool, stopping when the \(L^1\) change falls below \(n\) times a tolerance, so values carry an error of that order.</p>
 
 **Implementations**
 
@@ -142,6 +146,8 @@ Measure id: `nxp_pagerank`. Original family: Centrality.
 Measure id: `walks_ppr`. Original family: Centrality.
 
 **Definition.** Personalized PageRank by the local push of Andersen, Chung and Lang: estimates below the exact value by at most the residual.
+
+<p><strong>What is computed.</strong> Personalized PageRank by random-walk push (exact and push variants): estimates below the exact value by at most the residual.</p>
 
 **Implementations**
 

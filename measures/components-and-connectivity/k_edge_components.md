@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-edge-connected components. Entries grouped here: K edge components.
+
 
 <div class="formula-block"><p class="formula-name"><strong>k-edge-connected components (Wang et al. 2015)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[u\sim_k v\iff\lambda_G(u,v)\ge k\]</div><p class="formula-where">The classes of the equivalence relation \(\lambda_G\ge k\), a partition of the node set; the connecting paths may leave the class. \(k=1\) are the connected components and \(k=2\) the bridge-connected components.</p></div>
 
@@ -38,7 +38,7 @@ K-edge-connected components. Entries grouped here: K edge components.
 
 Measure id: `k_edge_components`. Original family: Components and connectivity.
 
-**Definition.** K edge components.
+<p><strong>Definition.</strong> The partition of the nodes into classes with pairwise edge connectivity at least \(k\) in \(G\) (\(k=2,3\) compared).</p>
 
 **Implementations**
 

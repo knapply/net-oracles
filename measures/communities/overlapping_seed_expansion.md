@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Overlapping seed expansion (LFM, GCE). Entries grouped here: GCE; Greedy source expansion (community); LFM; LFMLocal.
+
 
 *Definition not yet written.* Documented only (NetworkX greedy source expansion and NetworKit GCE, LFM and LFMLocal), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Overlapping seed expansion (LFM, GCE). Entries grouped here: GCE; Greedy source 
 
 Measure id: `cat_gce`. Original family: Graph theory and combinatorics.
 
-**Definition.** GCE.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_gce`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_expansion_greedy_source@community`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy source expansion (community).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_expansion_greedy_source@community`. Original family: Graph theo
 
 Measure id: `cat_lfm`. Original family: Graph theory and combinatorics.
 
-**Definition.** LFM.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_lfm`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_lfm_local`. Original family: Graph theory and combinatorics.
 
-**Definition.** LFMLocal.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

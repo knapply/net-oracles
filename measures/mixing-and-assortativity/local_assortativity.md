@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Definition {#concept-definition}
 
-Local assortativity. Entries grouped here: Local assortativity.
+
 
 *Definition not yet written.* Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) is not in the sources checked and no verified bibliography entry is available.
 
@@ -22,7 +22,7 @@ Local assortativity. Entries grouped here: Local assortativity.
 
 Measure id: `cat_assortativity_local`. Original family: Mixing and assortativity.
 
-**Definition.** Local assortativity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

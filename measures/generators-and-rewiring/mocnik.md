@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Mocnik generator. Entries grouped here: Mocnik Generator; Mocnik Generator Basic.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Mocnik generator. Entries grouped here: Mocnik Generator; Mocnik Generator Basic
 
 Measure id: `cat_generator_mocnik`. Original family: Generators and rewiring.
 
-**Definition.** Mocnik Generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_generator_mocnik`. Original family: Generators and rewiring.
 
 Measure id: `cat_basic_generator_mocnik`. Original family: Generators and rewiring.
 
-**Definition.** Mocnik Generator Basic.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

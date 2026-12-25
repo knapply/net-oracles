@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Marginal and latent graph 
 
 ## Definition {#concept-definition}
 
-Marginal graph distribution (sample, probability, entropy). Entries grouped here: Bethe entropy; Marginal graph lprob; Marginal graph sample; Marginal multigraph entropy; Marginal multigraph lprob; Marginal multigraph sample; and 2 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Marginal graph distribution (sample, probability, entropy). Entries grouped here
 
 Measure id: `cat_bethe_entropy`. Original family: Matrices and spectra.
 
-**Definition.** Bethe entropy.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_bethe_entropy`. Original family: Matrices and spectra.
 
 Measure id: `cat_lprob_marginal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Marginal graph lprob.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_lprob_marginal`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_marginal_sample`. Original family: Graph theory and combinatorics.
 
-**Definition.** Marginal graph sample.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_marginal_sample`. Original family: Graph theory and combinatori
 
 Measure id: `cat_entropy_marginal_multigraph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Marginal multigraph entropy.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_entropy_marginal_multigraph`. Original family: Graph theory and
 
 Measure id: `cat_lprob_marginal_multigraph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Marginal multigraph lprob.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_lprob_marginal_multigraph`. Original family: Graph theory and c
 
 Measure id: `cat_marginal_multigraph_sample`. Original family: Graph theory and combinatorics.
 
-**Definition.** Marginal multigraph sample.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_marginal_multigraph_sample`. Original family: Graph theory and 
 
 Measure id: `cat_entropy_mf`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mf entropy.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_entropy_mf`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_entropy_microstate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Microstate entropy.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

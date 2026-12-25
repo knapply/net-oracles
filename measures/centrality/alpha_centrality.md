@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Alpha centrality. Entries grouped here: Alpha.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Alpha centrality (Bonacich and Lloyd 2001)</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[x=\alpha A^{\mathsf T}x+e\quad\Longleftrightarrow\quad x=(I-\alpha A^{\mathsf T})^{-1}e\]</div><p class="formula-where">Each node receives an exogenous amount \(e_v\) plus \(\alpha\) times the scores of its in-neighbours. The solution exists when \(I-\alpha A^{\mathsf T}\) is non-singular, and the series converges for \(\alpha&lt;1/\lambda_1\).</p></div>
 
@@ -38,7 +38,7 @@ Alpha centrality. Entries grouped here: Alpha.
 
 Measure id: `cat_alpha`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alpha.
+<p><strong>Definition.</strong> The formula above for the given \(\alpha\) and exogenous vector.</p>
 
 **Implementations**
 

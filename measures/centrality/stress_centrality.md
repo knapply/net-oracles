@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Stress centrality. Entries grouped here: Stresscent; Subgraph centrality and stress centrality.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Stress (Shimbel 1953)</strong> <span class="applies">applies to: any, raw</span></p><div class="formula">\[C_S(v)=\sum_{\substack{s\ne v\ne t}}\sigma_{st}(v)\]</div><p class="formula-where">The number of shortest paths that pass through \(v\), summed over ordered pairs (each unordered pair once in an undirected graph). Unlike betweenness the terms are not divided by \(\sigma_{st}\).</p></div>
 
@@ -40,7 +40,7 @@ Stress centrality. Entries grouped here: Stresscent; Subgraph centrality and str
 
 Measure id: `cat_stresscent`. Original family: Layout.
 
-**Definition.** Stresscent.
+<p><strong>Definition.</strong> Stress centrality: the first formula, for directed or undirected geodesics, optionally rescaled to sum 1.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_stresscent`. Original family: Layout.
 
 Measure id: `subgraph_stress_centrality`. Original family: Centrality.
 
-**Definition.** Subgraph centrality and stress centrality.
+<p><strong>Definition.</strong> Catalogue entry that names subgraph centrality (the second formula, closed walks weighted by \(1/k!\)) together with stress; it is not a shortest-path quantity.</p>
 
 **Implementations**
 

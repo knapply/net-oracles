@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Random Internet AS graph. Entries grouped here: Random internet as graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Random Internet AS graph. Entries grouped here: Random internet as graph.
 
 Measure id: `cat_as_internet_random`. Original family: Generators and rewiring.
 
-**Definition.** Random internet as graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

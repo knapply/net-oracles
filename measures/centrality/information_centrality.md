@@ -46,6 +46,8 @@ Measure id: `information_centrality`. Original family: Centrality.
 
 **Definition.** Stephenson and Zelen's information centrality of every node.
 
+<p><strong>What is computed.</strong> Stephenson and Zelen's index, first formula.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>information_centrality</code>, <code>information_centrality_weighted</code>): multiplied by n. NetworkX itself returns the reference value divided by n.</td><td></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several components, direction, weights and parallel edges): On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041). <a href="#why-information_centrality-sna">details</a></td><td><code>infocent</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-information_centrality-ucinet">details</a></td><td><code>Information centrality (fails on singular input)</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a></td><td>the definition</td><td>Before comparing, our script takes a step (<code>information_centrality</code>): multiplied by n. netrankr itself returns 1 over the sum of the resistance distances, the reference value divided by n.</td><td></td><td></td></tr></tbody></table></div>
@@ -74,6 +76,8 @@ Measure id: `information_centrality`. Original family: Centrality.
 Measure id: `cx_current_flow_closeness`. Original family: Centrality.
 
 **Definition.** Current-flow closeness of every node: the inverse of its mean resistance distance to the others (information centrality, Brandes and Fleischer 2005).
+
+<p><strong>What is computed.</strong> Current-flow closeness, second formula.</p>
 
 **Implementations**
 

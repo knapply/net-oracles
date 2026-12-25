@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connectivity numbe
 
 ## Definition {#concept-definition}
 
-Disjoint paths. Entries grouped here: Disjoint paths; Gb disjoint paths.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Disjoint paths (Menger 1927)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\kappa(s,t)=\max\{|\mathcal Q|:\mathcal Q\text{ internally node-disjoint }s\text{-}t\text{ paths}\},\quad \lambda(s,t)=\max\{|\mathcal Q|:\mathcal Q\text{ edge-disjoint }s\text{-}t\text{ paths}\}\]</div><p class="formula-where">For non-adjacent \(s,t\), \(\kappa\) equals the minimum number of nodes separating them, and \(\lambda\) equals the minimum number of edges separating them (also for adjacent nodes). Computed as maximum flow (Ford and Fulkerson 1956). The path sets themselves are not unique; their number is.</p></div>
 
@@ -38,7 +38,7 @@ Disjoint paths. Entries grouped here: Disjoint paths; Gb disjoint paths.
 
 Measure id: `disjoint_paths`. Original family: Components and connectivity.
 
-**Definition.** Disjoint paths.
+<p><strong>Definition.</strong> A maximum set of node-disjoint or edge-disjoint paths from node 0 to node \(n-1\) (the number of paths is compared; none when no path exists).</p>
 
 **Implementations**
 
@@ -61,7 +61,7 @@ Measure id: `disjoint_paths`. Original family: Components and connectivity.
 
 Measure id: `gb_disjoint_paths`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Gb disjoint paths.
+<p><strong>Definition.</strong> The same quantity: the number of node-disjoint or edge-disjoint paths between a fixed pair of nodes.</p>
 
 **Implementations**
 

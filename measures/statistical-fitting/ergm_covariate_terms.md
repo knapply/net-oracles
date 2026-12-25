@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Nodal and dyadic covariate terms. Entries grouped here: Absdiff; Absdiffcat; Attrcov; Dyadcov; Edgecov; Nodecovar; and 14 more.
+
 
 *Definition partly written:* Only the listed terms are written; the mixing, range, distinct-factor, variance and similar variants are named only.
 
@@ -32,7 +32,7 @@ Nodal and dyadic covariate terms. Entries grouped here: Absdiff; Absdiffcat; Att
 
 Measure id: `cat_absdiff`. Original family: Graph theory and combinatorics.
 
-**Definition.** Absdiff.
+<p><strong>Definition.</strong> Sum over ties of the absolute attribute difference.</p>
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_absdiff`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_absdiffcat`. Original family: Graph theory and combinatorics.
 
-**Definition.** Absdiffcat.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_absdiffcat`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_attrcov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Attrcov.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `cat_attrcov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dyadcov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dyadcov.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -96,7 +96,7 @@ Measure id: `cat_dyadcov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_edgecov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edgecov.
+<p><strong>Definition.</strong> Sum over ties of a dyadic covariate.</p>
 
 **Implementations**
 
@@ -112,7 +112,7 @@ Measure id: `cat_edgecov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodecovar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodecovar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -128,7 +128,7 @@ Measure id: `cat_nodecovar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodecovrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodecovrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -144,7 +144,7 @@ Measure id: `cat_nodecovrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodefactordistinct`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodefactordistinct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -160,7 +160,7 @@ Measure id: `cat_nodefactordistinct`. Original family: Graph theory and combinat
 
 Measure id: `cat_nodeicov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeicov.
+<p><strong>Definition.</strong> Sum over ties of the attribute of the target.</p>
 
 **Implementations**
 
@@ -176,7 +176,7 @@ Measure id: `cat_nodeicov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeicovar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeicovar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -192,7 +192,7 @@ Measure id: `cat_nodeicovar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeicovrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeicovrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -208,7 +208,7 @@ Measure id: `cat_nodeicovrange`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_nodeifactor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeifactor.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -224,7 +224,7 @@ Measure id: `cat_nodeifactor`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeifactordistinct`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeifactordistinct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -240,7 +240,7 @@ Measure id: `cat_nodeifactordistinct`. Original family: Graph theory and combina
 
 Measure id: `cat_nodemix`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodemix.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -256,7 +256,7 @@ Measure id: `cat_nodemix`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeocov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeocov.
+<p><strong>Definition.</strong> Sum over ties of the attribute of the source.</p>
 
 **Implementations**
 
@@ -272,7 +272,7 @@ Measure id: `cat_nodeocov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeocovar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeocovar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -288,7 +288,7 @@ Measure id: `cat_nodeocovar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeocovrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeocovrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -304,7 +304,7 @@ Measure id: `cat_nodeocovrange`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_nodeofactor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeofactor.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -320,7 +320,7 @@ Measure id: `cat_nodeofactor`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_nodeofactordistinct`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodeofactordistinct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -336,7 +336,7 @@ Measure id: `cat_nodeofactordistinct`. Original family: Graph theory and combina
 
 Measure id: `cat_smalldiff`. Original family: Graph theory and combinatorics.
 
-**Definition.** Smalldiff.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

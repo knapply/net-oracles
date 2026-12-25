@@ -14,19 +14,19 @@ Family: [Input and output](index.html). Subfamily: Edge-list and adjacency-list 
 
 ## Definition {#concept-definition}
 
-Edge-list and adjacency-list text formats. Entries grouped here: ADJACENCY read and write; CSV read and write; EDGELIST read and write; Extra file formats: ncol, lgl, dimacs, graphdb, adjacency list; KONECT read and write; LGL read and write; and 3 more.
+
 
 *Definition partly written:* No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). The rules below are those the check applies, taken from the description of each format; io\_text\_formats lists further formats by name only.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#io_adjacency">ADJACENCY read and write</a></td><td><code>io_adjacency</code></td><td>1</td><td>A square matrix of numbers: entry (i, j) is the weight of the edge from i to j, 0 means none; an undirected network is read from the upper triangle.</td></tr><tr><td><a href="#io_csv">CSV read and write</a></td><td><code>io_csv</code></td><td>1</td><td>“source,target[,weight]” on each line; or a node and its neighbours; or a square matrix whose nonzero entries are edges.</td></tr><tr><td><a href="#io_edgelist">EDGELIST read and write</a></td><td><code>io_edgelist</code></td><td>3</td><td>A line is “source target [weight]”, split on white space or commas; # starts a comment; nodes in the order in which they are first named.</td></tr><tr><td><a href="#io_text_formats">Extra file formats: ncol, lgl, dimacs, graphdb, adjacency list</a></td><td><code>io_text_formats</code></td><td>1</td><td>Several further formats, by name only.</td></tr><tr><td><a href="#io_konect">KONECT read and write</a></td><td><code>io_konect</code></td><td>1</td><td>A first line that starts with % says symmetric or not and the kind of weights, then “i j [weight [time]]”; nodes are numbered from 1.</td></tr><tr><td><a href="#io_lgl">LGL read and write</a></td><td><code>io_lgl</code></td><td>1</td><td>“# name” opens the list of a node; each line after it is “neighbour [weight]”.</td></tr><tr><td><a href="#io_metis">METIS read and write</a></td><td><code>io_metis</code></td><td>1</td><td>A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so.</td></tr><tr><td><a href="#io_ncol">NCOL read and write</a></td><td><code>io_ncol</code></td><td>1</td><td>“source target [weight]” on each line, names split on white space, nodes in the order in which they are first named.</td></tr><tr><td><a href="#io_snap">SNAP read and write</a></td><td><code>io_snap</code></td><td>1</td><td>Lines that start with # are comments, then “from to” pairs; an undirected pair is written once.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#io_adjacency">ADJACENCY read and write</a></td><td><code>io_adjacency</code></td><td>1</td><td>A square matrix of numbers: entry (i, j) is the weight of the edge from i to j, 0 means none; an undirected network is read from the upper triangle.</td></tr><tr><td><a href="#io_csv">CSV read and write</a></td><td><code>io_csv</code></td><td>1</td><td>“source,target[,weight]” on each line; or a node and its neighbours; or a square matrix whose nonzero entries are edges.</td></tr><tr><td><a href="#io_edgelist">EDGELIST read and write</a></td><td><code>io_edgelist</code></td><td>3</td><td>A line is “source target [weight]”, split on white space or commas; # starts a comment; nodes in the order in which they are first named.</td></tr><tr><td><a href="#io_konect">KONECT read and write</a></td><td><code>io_konect</code></td><td>1</td><td>A first line that starts with % says symmetric or not and the kind of weights, then “i j [weight [time]]”; nodes are numbered from 1.</td></tr><tr><td><a href="#io_lgl">LGL read and write</a></td><td><code>io_lgl</code></td><td>1</td><td>“# name” opens the list of a node; each line after it is “neighbour [weight]”.</td></tr><tr><td><a href="#io_metis">METIS read and write</a></td><td><code>io_metis</code></td><td>1</td><td>A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so.</td></tr><tr><td><a href="#io_ncol">NCOL read and write</a></td><td><code>io_ncol</code></td><td>1</td><td>“source target [weight]” on each line, names split on white space, nodes in the order in which they are first named.</td></tr><tr><td><a href="#io_snap">SNAP read and write</a></td><td><code>io_snap</code></td><td>1</td><td>Lines that start with # are comments, then “from to” pairs; an undirected pair is written once.</td></tr></tbody></table></div>
 
 ## ADJACENCY read and write {#io_adjacency}
 
 Measure id: `io_adjacency`. Original family: Input and output.
 
-**Definition.** ADJACENCY read and write.
+<p><strong>Definition.</strong> A square matrix of numbers: entry (i, j) is the weight of the edge from i to j, 0 means none; an undirected network is read from the upper triangle.</p>
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `io_adjacency`. Original family: Input and output.
 
 Measure id: `io_csv`. Original family: Input and output.
 
-**Definition.** CSV read and write.
+<p><strong>Definition.</strong> “source,target[,weight]” on each line; or a node and its neighbours; or a square matrix whose nonzero entries are edges.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `io_csv`. Original family: Input and output.
 
 Measure id: `io_edgelist`. Original family: Input and output.
 
-**Definition.** EDGELIST read and write.
+<p><strong>Definition.</strong> A line is “source target [weight]”, split on white space or commas; # starts a comment; nodes in the order in which they are first named.</p>
 
 **Implementations**
 
@@ -71,7 +71,7 @@ Measure id: `io_edgelist`. Original family: Input and output.
 
 Measure id: `io_text_formats`. Original family: Input and output.
 
-**Definition.** Extra file formats: ncol, lgl, dimacs, graphdb, adjacency list.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -87,7 +87,7 @@ Measure id: `io_text_formats`. Original family: Input and output.
 
 Measure id: `io_konect`. Original family: Input and output.
 
-**Definition.** KONECT read and write.
+<p><strong>Definition.</strong> A first line that starts with % says symmetric or not and the kind of weights, then “i j [weight [time]]”; nodes are numbered from 1.</p>
 
 **Implementations**
 
@@ -103,7 +103,7 @@ Measure id: `io_konect`. Original family: Input and output.
 
 Measure id: `io_lgl`. Original family: Input and output.
 
-**Definition.** LGL read and write.
+<p><strong>Definition.</strong> “# name” opens the list of a node; each line after it is “neighbour [weight]”.</p>
 
 **Implementations**
 
@@ -119,7 +119,7 @@ Measure id: `io_lgl`. Original family: Input and output.
 
 Measure id: `io_metis`. Original family: Input and output.
 
-**Definition.** METIS read and write.
+<p><strong>Definition.</strong> A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so.</p>
 
 **Implementations**
 
@@ -135,7 +135,7 @@ Measure id: `io_metis`. Original family: Input and output.
 
 Measure id: `io_ncol`. Original family: Input and output.
 
-**Definition.** NCOL read and write.
+<p><strong>Definition.</strong> “source target [weight]” on each line, names split on white space, nodes in the order in which they are first named.</p>
 
 **Implementations**
 
@@ -151,7 +151,7 @@ Measure id: `io_ncol`. Original family: Input and output.
 
 Measure id: `io_snap`. Original family: Input and output.
 
-**Definition.** SNAP read and write.
+<p><strong>Definition.</strong> Lines that start with # are comments, then “from to” pairs; an undirected pair is written once.</p>
 
 **Implementations**
 

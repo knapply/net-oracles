@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Random trees and fores
 
 ## Definition {#concept-definition}
 
-Random lobster. Entries grouped here: Random lobster graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Random lobster. Entries grouped here: Random lobster graph.
 
 Measure id: `cat_lobster_random`. Original family: Generators and rewiring.
 
-**Definition.** Random lobster graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

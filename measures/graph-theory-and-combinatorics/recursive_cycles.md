@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Recursive cycles. Entries grouped here: Recursive cycles.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Elementary cycles of a digraph (Johnson 1975)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathcal C=\{(v_1,\dots,v_k):\ v_i\text{ distinct},\ (v_i,v_{i+1})\in E,\ (v_k,v_1)\in E\}/\!\sim\]</div><p class="formula-where">All simple directed cycles, each once up to rotation; the order of the listing and the rotation of each cycle depend on the algorithm.</p></div>
 
@@ -38,7 +38,7 @@ Recursive cycles. Entries grouped here: Recursive cycles.
 
 Measure id: `nxs_recursive_cycles`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recursive cycles.
+<p><strong>Definition.</strong> The cycles of a simple digraph with loops, from a recursive search, in its listing order and rotation.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Distance and difference terms. Entries grouped here: Hamming; Mm; Rlebdm.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Distance and difference terms. Entries grouped here: Hamming; Mm; Rlebdm.
 
 Measure id: `cat_hamming`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hamming.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_hamming`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_mm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_mm`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_rlebdm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rlebdm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Connected dominating set. Entries grouped here: Cds.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Connected dominating set (Guha and Khuller 1998)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[D\subseteq V:\ \forall v\notin D\ \exists u\in D,\ uv\in E\ \ \text{and}\ \ G[D]\ \text{connected}\]</div><p class="formula-where">A dominating set that induces a connected subgraph; defined only for a connected graph. Minimum size is NP-hard; the cited paper gives logarithmic-factor approximations.</p></div>
 
@@ -38,7 +38,7 @@ Connected dominating set. Entries grouped here: Cds.
 
 Measure id: `st_cds`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cds.
+<p><strong>Definition.</strong> A connected dominating set found by an approximation, as a node list; which one follows the procedure.</p>
 
 **Implementations**
 

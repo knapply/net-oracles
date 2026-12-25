@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Complete graph test. Entries grouped here: Is complete.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Complete graph</strong> <span class="applies">applies to: simple</span></p><div class="formula">\[uv\in E\ \ \forall u\ne v\iff m=\binom n2\ \ (\text{simple})\]</div><p class="formula-where">Every pair of distinct nodes is adjacent.</p></div>
 
@@ -38,7 +38,7 @@ Complete graph test. Entries grouped here: Is complete.
 
 Measure id: `cat_complete_is`. Original family: Generators and rewiring.
 
-**Definition.** Is complete.
+<p><strong>Definition.</strong> The yes/no test; documented only.</p>
 
 **Implementations**
 

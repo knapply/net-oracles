@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-LeaderRank. Entries grouped here: Leaderrank.
+
 
 <div class="formula-block"><p class="formula-name"><strong>LeaderRank (Lu et al. 2011)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[s_i(t+1)=\sum_{j=1}^{n+1}\frac{a_{ji}}{k^{\mathrm{out}}_j}\,s_j(t),\qquad s_g(0)=0,\ s_i(0)=1\ (i\ne g)\]</div><p class="formula-where">Random walk with a ground node added so the network is strongly connected (\(n+1\) nodes and \(m+2n\) links). At the steady state the ground node's score is shared equally: \(S_i=s_i(\infty)+s_g(\infty)/n\).</p></div>
 
@@ -38,7 +38,7 @@ LeaderRank. Entries grouped here: Leaderrank.
 
 Measure id: `cat_leaderrank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Leaderrank.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

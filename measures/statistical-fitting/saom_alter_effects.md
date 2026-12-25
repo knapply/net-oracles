@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Alter average, total and extremum effects. Entries grouped here: Alt Higher Ego X; Alt LThreshold X; Alt RThreshold X; Alt Sq X; Alt X; Av Alt; and 23 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Alter average, total and extremum effects. Entries grouped here: Alt Higher Ego 
 
 Measure id: `cat_alt_ego_higher_x`. Original family: Roles and positions.
 
-**Definition.** Alt Higher Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_alt_ego_higher_x`. Original family: Roles and positions.
 
 Measure id: `cat_alt_l_threshold_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt LThreshold X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_alt_l_threshold_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_alt_r_threshold_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt RThreshold X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_alt_r_threshold_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_alt_sq_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt Sq X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_alt_sq_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_alt_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_alt_av`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt Alt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_alt_av_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_cc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt cc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_alt_av_cc`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_ego_x`. Original family: Roles and positions.
 
-**Definition.** Av Alt Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_alt_av_ego_x`. Original family: Roles and positions.
 
 Measure id: `cat_alt_av_gmm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_alt_av_gmm`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt Same X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_alt_av_same_x`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_alt_av_w`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt W.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_alt_av_w`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_ego_plus_sq_x`. Original family: Roles and positions.
 
-**Definition.** Ego Plus Alt Sq X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_alt_ego_plus_sq_x`. Original family: Roles and positions.
 
 Measure id: `cat_alt_ego_plus_x`. Original family: Roles and positions.
 
-**Definition.** Ego Plus Alt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_alt_ego_plus_x`. Original family: Roles and positions.
 
 Measure id: `cat_ego_x_xalt`. Original family: Roles and positions.
 
-**Definition.** Ego Xalt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_ego_x_xalt`. Original family: Roles and positions.
 
 Measure id: `cat_alt_max`. Original family: Graph theory and combinatorics.
 
-**Definition.** Max Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_alt_max`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_gmm_max`. Original family: Graph theory and combinatorics.
 
-**Definition.** Max Alt gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_alt_gmm_max`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_max_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Max XAlt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_alt_max_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_min`. Original family: Graph theory and combinatorics.
 
-**Definition.** Min Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_alt_min`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_gmm_min`. Original family: Graph theory and combinatorics.
 
-**Definition.** Min Alt gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_alt_gmm_min`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_min_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Min XAlt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_alt_min_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -378,7 +378,7 @@ Measure id: `cat_alt_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_cc_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt cc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -394,7 +394,7 @@ Measure id: `cat_alt_cc_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_ego_tot_x`. Original family: Roles and positions.
 
-**Definition.** Tot Alt Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -410,7 +410,7 @@ Measure id: `cat_alt_ego_tot_x`. Original family: Roles and positions.
 
 Measure id: `cat_alt_gmm_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -426,7 +426,7 @@ Measure id: `cat_alt_gmm_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_same_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt Same X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -442,7 +442,7 @@ Measure id: `cat_alt_same_tot_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_alt_tot_w`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt W.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -458,7 +458,7 @@ Measure id: `cat_alt_tot_w`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot XAlt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -474,7 +474,7 @@ Measure id: `cat_alt_tot_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_var`. Original family: Graph theory and combinatorics.
 
-**Definition.** Var Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

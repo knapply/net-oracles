@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Inverse line graph. Entries grouped here: Inverse line graph.
+
 
 *Definition partly written:* The sources give only the name of the documented entry; the algorithm and its handling of non-line graphs and of non-unique roots are not recorded.
 
@@ -40,7 +40,7 @@ Inverse line graph. Entries grouped here: Inverse line graph.
 
 Measure id: `cat_inverse_line`. Original family: Generators and rewiring.
 
-**Definition.** Inverse line graph.
+<p><strong>Definition.</strong> The root graph of a line graph; documented only and not run.</p>
 
 **Implementations**
 

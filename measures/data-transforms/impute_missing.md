@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Missing data. Concept id: `imp
 
 ## Definition {#concept-definition}
 
-Imputation of missing node-level data. Entries grouped here: Missing: impute node-level missing row from column (undirected) or from the opposite-direction relation (directed).
+
 
 *Definition partly written:* The rule is written from the name of the documented entry; no source or tool behaviour beyond the name is recorded.
 
@@ -32,7 +32,7 @@ Imputation of missing node-level data. Entries grouped here: Missing: impute nod
 
 Measure id: `cat_column_directed_direction_from_impute_level_missing_opposite_or_relation_row_undirected`. Original family: Mixing and assortativity.
 
-**Definition.** Missing: impute node-level missing row from column (undirected) or from the opposite-direction relation (directed).
+<p><strong>Definition.</strong> Node-level imputation of missing rows from the column or the opposite-direction relation; documented only.</p>
 
 **Implementations**
 

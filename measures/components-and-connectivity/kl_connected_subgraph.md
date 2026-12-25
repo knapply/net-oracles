@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Robustness and per
 
 ## Definition {#concept-definition}
 
-KL-connected subgraph. Entries grouped here: Kl.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Locally (k, l)-connected graph</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\forall\,uv\in E:\ \text{there are } l \text{ edge-disjoint paths of length at most } k \text{ from } u \text{ to } v\]</div><p class="formula-where">The edge itself is one of the paths (Chung and Lu 2004).</p></div>
 
@@ -40,7 +40,7 @@ KL-connected subgraph. Entries grouped here: Kl.
 
 Measure id: `st_kl`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kl.
+<p><strong>Definition.</strong> The edges of \(H^{*}\), for \(k=2\) and \(l=2,3\).</p>
 
 **Implementations**
 

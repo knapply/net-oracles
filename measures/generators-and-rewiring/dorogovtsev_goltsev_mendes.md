@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Dorogovtsev-Goltsev-Mendes graph. Entries grouped here: Dorogovtsev goltsev mendes graph; Dorogovtsev-Goltsev-Mendes graph.
+
 
 *Definition partly written:* The formula describes the network up to the numbering of its nodes, which the paper does not fix.
 
@@ -32,7 +32,7 @@ Dorogovtsev-Goltsev-Mendes graph. Entries grouped here: Dorogovtsev goltsev mend
 
 Measure id: `cat_dorogovtsev_goltsev_mendes`. Original family: Generators and rewiring.
 
-**Definition.** Dorogovtsev goltsev mendes graph.
+<p><strong>Definition.</strong> The network of a given generation.</p>
 
 **Implementations**
 
@@ -49,7 +49,7 @@ Measure id: `cat_dorogovtsev_goltsev_mendes`. Original family: Generators and re
 
 Measure id: `dorogovtsev_goltsev_mendes_graph`. Original family: Generators and rewiring.
 
-**Definition.** Dorogovtsev-Goltsev-Mendes graph.
+<p><strong>Definition.</strong> The same network under another function.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Edge cover. Entries grouped here: Edge cover; St edge cover.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Edge cover and its minimum size (Norman and Rabin 1959)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[C\subseteq E:\ \forall v\ \exists e\in C,\ v\in e;\qquad \rho(G)=n-\nu(G)\]</div><p class="formula-where">Every node is an end of some edge of \(C\); it exists iff there is no isolated node. A minimum edge cover is a maximum matching extended by one edge at each uncovered node (Gallai).</p></div>
 
@@ -38,7 +38,7 @@ Edge cover. Entries grouped here: Edge cover; St edge cover.
 
 Measure id: `edge_cover`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge cover.
+<p><strong>Definition.</strong> Collective entry for edge-cover tests and constructions.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `edge_cover`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_edge_cover`. Original family: Graph theory and combinatorics.
 
-**Definition.** St edge cover.
+<p><strong>Definition.</strong> The least number of edges covering every node.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Infomap. Entries grouped here: Infomap.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Map equation (Rosvall and Bergstrom 2008; Rosvall, Axelsson and Bergstrom 2009)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[L(\mathsf M)=q_\curvearrowright H(\mathcal Q)+\sum_{i}p^i_\circlearrowright H(\mathcal P^i)\]</div><p class="formula-where">Expected description length per step of a random walk under a two-level code for partition \(\mathsf M\); \(H(\mathcal Q)\) is the entropy of the module-exit rates \(q_{i\curvearrowright}/q_\curvearrowright\) and \(H(\mathcal P^i)\) that of the module-exit and node rates within module \(i\) over \(p^i_\circlearrowright\). The partition minimizing \(L\) is reported; the minimization is a stochastic heuristic. The partition a search ends at is its own, so any partition is accepted as long as the codelength stated is that of the partition stated; on graphs of at most 10 nodes the least codelength over all partitions is listed. Needs a random walk, so at least one edge.</p></div>
 
@@ -38,7 +38,7 @@ Infomap. Entries grouped here: Infomap.
 
 Measure id: `infomap`. Original family: Communities.
 
-**Definition.** Infomap.
+<p><strong>Definition.</strong> The partition of minimum map-equation codelength (in bits), found by a stochastic search from several trials; the walk may include or exclude self-links.</p>
 
 **Implementations**
 

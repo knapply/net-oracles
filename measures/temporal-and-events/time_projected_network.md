@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Time-projected network. Entries grouped here: Time Projected Network.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Time-projected network. Entries grouped here: Time Projected Network.
 
 Measure id: `cat_projected_time`. Original family: Temporal and events.
 
-**Definition.** Time Projected Network.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

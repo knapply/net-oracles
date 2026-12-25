@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Definition {#concept-definition}
 
-Average neighbor degree and degree connectivity. Entries grouped here: Avg deg conn; Avg nbr deg; Knn.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Average nearest-neighbour degree (Pastor-Satorras, Vazquez and Vespignani 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[k_{nn,i}=\frac{1}{k_i}\sum_{j}a_{ij}k_j\]</div><p class="formula-where">Mean degree of the neighbours of \(i\), each edge counted once. Defined for \(k_i&gt;0\); for an isolate the sum is empty and the divisor is 0, so not defined.</p></div>
 
@@ -42,7 +42,7 @@ Average neighbor degree and degree connectivity. Entries grouped here: Avg deg c
 
 Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
-**Definition.** Avg deg conn.
+<p><strong>Definition.</strong> The degree connectivity \(k_{nn}(k)\): the mean of \(k_{nn,i}\) over nodes of each degree \(k\).</p>
 
 **Implementations**
 
@@ -68,7 +68,7 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
-**Definition.** Avg nbr deg.
+<p><strong>Definition.</strong> The per-node \(k_{nn,i}\) (weighted version \(k^w_{nn,i}\) when weights are given; directed versions with source and target degree types chosen separately).</p>
 
 **Implementations**
 
@@ -94,7 +94,7 @@ Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
 Measure id: `cat_knn`. Original family: Descriptive statistics.
 
-**Definition.** Knn.
+<p><strong>Definition.</strong> The degree connectivity or per-node average neighbour degree \(k_{nn,i}\) as documented for igraph and python-igraph (the source's description does not state whether the function returns the per-node or per-degree value, and the tool was not run).</p>
 
 **Implementations**
 

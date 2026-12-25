@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-Random clustered graph. Entries grouped here: Clustering Generator; Random clustered graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Random clustered graph. Entries grouped here: Clustering Generator; Random clust
 
 Measure id: `cat_clustering_generator`. Original family: Generators and rewiring.
 
-**Definition.** Clustering Generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_clustering_generator`. Original family: Generators and rewiring
 
 Measure id: `cat_clustered_random`. Original family: Generators and rewiring.
 
-**Definition.** Random clustered graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

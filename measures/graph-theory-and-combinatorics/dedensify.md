@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Dedensify and compression. Entries grouped here: Dedensify; Quotient internal; Snap groups.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Dedensification (Maccioni and Abadi 2016)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\text{replace the edges between }S\text{ and }P(S)\text{ by a compressor node}\ \text{iff}\ |S|\,|P(S)|&gt;|S|+|P(S)|\]</div><p class="formula-where">Low-degree nodes that point to the same set of high-degree nodes are grouped; a compressor node replaces the \(|S||P|\) edges by \(|S|+|P|\) edges when that saves edges.</p></div>
 
@@ -42,7 +42,7 @@ Dedensify and compression. Entries grouped here: Dedensify; Quotient internal; S
 
 Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dedensify.
+<p><strong>Definition.</strong> The number of compressor nodes (groups) created for a degree threshold.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_quotient_internal`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Quotient internal.
+<p><strong>Definition.</strong> The number of edges inside each block of a quotient graph.</p>
 
 **Implementations**
 
@@ -78,7 +78,7 @@ Measure id: `gb_quotient_internal`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_snap_groups`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Snap groups.
+<p><strong>Definition.</strong> The number of groups of the coarsest attribute-compatible refinement, here with degree parity as the attribute.</p>
 
 **Implementations**
 

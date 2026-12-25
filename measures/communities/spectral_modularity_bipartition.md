@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Spectral modularity bipartition. Entries grouped here: Spectral modularity bipartition (community).
+
 
 *Definition partly written:* Documented only (NetworkX), never run; the formula is Newman's spectral bipartition, and the tool's handling of degenerate eigenvectors and options is not recorded.
 
@@ -40,7 +40,7 @@ Spectral modularity bipartition. Entries grouped here: Spectral modularity bipar
 
 Measure id: `cat_bipartition_modularity_spectral@community`. Original family: Communities.
 
-**Definition.** Spectral modularity bipartition (community).
+<p><strong>Definition.</strong> The two-way split of a graph by the leading eigenvector of the modularity matrix.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Bridging centrality. Entries grouped here: Bridging centrality.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bridging centrality (Hwang et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[C_{\mathrm{Br}}(v)=C_B(v)\cdot BC(v)\]</div><p class="formula-where">Betweenness multiplied by the bridging coefficient, which is high for nodes of low degree whose neighbours have high degree.</p></div>
 
@@ -38,7 +38,7 @@ Bridging centrality. Entries grouped here: Bridging centrality.
 
 Measure id: `bridging_centrality`. Original family: Roles and positions.
 
-**Definition.** Bridging centrality.
+<p><strong>Definition.</strong> The product above (documented in the tool; not run).</p>
 
 **Implementations**
 

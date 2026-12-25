@@ -48,6 +48,8 @@ Measure id: `cx_effective_resistance`. Original family: Descriptive statistics.
 
 **Definition.** Effective graph resistance (Kirchhoff index): the sum of resistance distances over all node pairs (Ellens et al. 2011).
 
+<p><strong>What is computed.</strong> The Kirchhoff index \(R_G=\sum_{i&lt;j}\Omega_{ij}\).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude (F191). <a href="#why-cx_effective_resistance-networkx">details</a></td><td><code>effective_graph_resistance</code></td><td></td></tr></tbody></table></div>
@@ -76,6 +78,8 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 **Definition.** Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).
 
+<p><strong>What is computed.</strong> The matrix of resistance distances, infinite across components.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative (F102). <a href="#why-cx_resistance-networkx">details</a></td><td><code>resistance_distance</code></td><td></td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -102,7 +106,9 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 Measure id: `resistance_based`. Original family: Centrality.
 
-**Definition.** Resistance-based and spectral edge/vertex scores.
+<p><strong>Definition.</strong> Documented for NetworKit as resistance-based and spectral edge and vertex scores; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `umap_weights`.
 
 ## Definition {#concept-definition}
 
-UMAP weights and layout. Entries grouped here: Layout umap; Umap compute weights.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ UMAP weights and layout. Entries grouped here: Layout umap; Umap compute weights
 
 Measure id: `cat_layout_umap`. Original family: Layout.
 
-**Definition.** Layout umap.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_layout_umap`. Original family: Layout.
 
 Measure id: `cat_umap_weights`. Original family: Graph theory and combinatorics.
 
-**Definition.** Umap compute weights.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

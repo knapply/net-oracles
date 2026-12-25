@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Mycielskian. Entries grouped here: Mycielski graph; Mycielskian.
+
 
 *Definition partly written:* The construction is given from its standard description without a cited primary source (Mycielski 1955 is not among the checked bibliography); the two documented entries are not specified further in the sources.
 
@@ -40,7 +40,7 @@ Mycielskian. Entries grouped here: Mycielski graph; Mycielskian.
 
 Measure id: `cat_mycielski`. Original family: Generators and rewiring.
 
-**Definition.** Mycielski graph.
+<p><strong>Definition.</strong> Mycielski graph as listed by one documented tool; same construction.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_mycielski`. Original family: Generators and rewiring.
 
 Measure id: `cat_mycielskian`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mycielskian.
+<p><strong>Definition.</strong> Mycielskian of a graph as listed by another documented tool; same construction, possibly iterated.</p>
 
 **Implementations**
 

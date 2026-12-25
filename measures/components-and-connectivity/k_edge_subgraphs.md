@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-edge subgraphs. Entries grouped here: K edge subgraphs.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Maximal k-edge-connected subgraphs (Zhou et al. 2012)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[H\text{ is a maximal subgraph with }\lambda(H)\ge k\]</div><p class="formula-where">Connectivity is measured inside the subgraph, so, unlike the k-edge-connected components, the connecting paths must stay in the subgraph; the subgraphs are node-disjoint, and every one is contained in a \(k\)-edge-connected component.</p></div>
 
@@ -38,7 +38,7 @@ K-edge subgraphs. Entries grouped here: K edge subgraphs.
 
 Measure id: `gb_k_edge_subgraphs`. Original family: Traversal, trees and DAGs.
 
-**Definition.** K edge subgraphs.
+<p><strong>Definition.</strong> The maximal subgraphs (as node sets) with internal edge connectivity at least \(k\) (\(k=2\) compared).</p>
 
 **Implementations**
 

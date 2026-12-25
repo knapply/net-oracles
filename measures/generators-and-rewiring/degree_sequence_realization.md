@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Deterministic degree-sequence realization. Entries grouped here: Bipartite degree-sequence realization; Deterministic realisation of a degree sequence; Havel Hakimi Generator.
+
 
 *Definition partly written:* Havel-Hakimi and the Erdos-Gallai test are written. The bipartite realization (a Gale-Ryser type condition) and the igraph method options are named only.
 
@@ -42,7 +42,7 @@ Deterministic degree-sequence realization. Entries grouped here: Bipartite degre
 
 Measure id: `gen_realize_bipartite`. Original family: Generators and rewiring.
 
-**Definition.** Bipartite degree-sequence realization.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `gen_realize_bipartite`. Original family: Generators and rewiring.
 
 Measure id: `gen_degree_realization`. Original family: Generators and rewiring.
 
-**Definition.** Deterministic realisation of a degree sequence.
+<p><strong>Definition.</strong> Realization of a degree sequence; the choice of which node to connect first (the tool's method option) changes the graph and is not recorded here.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `gen_degree_realization`. Original family: Generators and rewiring.
 
 Measure id: `cat_generator_hakimi_havel`. Original family: Generators and rewiring.
 
-**Definition.** Havel Hakimi Generator.
+<p><strong>Definition.</strong> Realization by the Havel-Hakimi recursion above.</p>
 
 **Implementations**
 

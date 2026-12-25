@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `eig
 
 ## Definition {#concept-definition}
 
-Eigenvectors of graph matrices. Entries grouped here: Eigenvectors of graph matrices.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Eigenpairs of a symmetric matrix (Golub and Van Loan 2013)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[Mx_i=\lambda_ix_i,\qquad x_i^{\top}x_j=\delta_{ij}\]</div><p class="formula-where">A real symmetric \(M\) has real eigenvalues and an orthonormal set of eigenvectors; each \(x_i\) is determined up to sign, and up to rotation within an eigenspace when \(\lambda_i\) is repeated. A non-symmetric \(M\) (directed input) can have complex eigenpairs.</p></div>
 
@@ -38,7 +38,7 @@ Eigenvectors of graph matrices. Entries grouped here: Eigenvectors of graph matr
 
 Measure id: `eigenvectors_matrix`. Original family: Matrices and spectra.
 
-**Definition.** Eigenvectors of graph matrices.
+<p><strong>Definition.</strong> Eigenvectors of any of the graph matrices; which matrix, how many vectors, the ordering of eigenvalues and the sign rule are properties of the tool.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Robins-Alexander clustering. Entries grouped here: Robins alexander.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Robins-Alexander clustering coefficient (Robins and Alexander 2004)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[CC_{RA}=\frac{4\,C_4}{L_3}\]</div><p class="formula-where">Each 4-cycle contains four 3-paths, so the ratio is the fraction of 3-paths that are closed into a 4-cycle. Defined when \(L_3&gt;0\).</p></div>
 
@@ -38,7 +38,7 @@ Robins-Alexander clustering. Entries grouped here: Robins alexander.
 
 Measure id: `robins_alexander`. Original family: Two-mode and bipartite.
 
-**Definition.** Robins alexander.
+<p><strong>Definition.</strong> A single graph-level coefficient; no node version and no parameter.</p>
 
 **Implementations**
 

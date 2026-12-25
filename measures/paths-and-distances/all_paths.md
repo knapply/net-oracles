@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-All paths. Entries grouped here: All Directed Paths; Allpaths; Paths simple.
+
 
 *Definition partly written:* cat\_allpaths (UCINET) and cat\_all\_directed\_path (JGraphT) are documented only and were never run; their options are not recorded in the sources.
 
@@ -40,7 +40,9 @@ All paths. Entries grouped here: All Directed Paths; Allpaths; Paths simple.
 
 Measure id: `cat_all_directed_path`. Original family: Paths and distances.
 
-**Definition.** All Directed Paths.
+<p><strong>Definition.</strong> Documented for JGraphT as all directed paths; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +58,9 @@ Measure id: `cat_all_directed_path`. Original family: Paths and distances.
 
 Measure id: `cat_allpaths`. Original family: Communities.
 
-**Definition.** Allpaths.
+<p><strong>Definition.</strong> Documented for UCINET as all paths; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -72,7 +76,7 @@ Measure id: `cat_allpaths`. Original family: Communities.
 
 Measure id: `paths_simple`. Original family: Paths and distances.
 
-**Definition.** Paths simple.
+<p><strong>Definition.</strong> All simple paths between two nodes (optionally up to a length cutoff), each listed once.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Two-mode clustering coefficients (six-cycle). Entries grouped here: Two-mode clustering coefficients (six-cycle).
+
 
 *Definition not yet written.* Documented by name only: the sources give the measure by name (six-cycle based two-mode clustering coefficients) without a formula; the primary paper was not checked.
 
@@ -22,7 +22,7 @@ Two-mode clustering coefficients (six-cycle). Entries grouped here: Two-mode clu
 
 Measure id: `twomode_cc`. Original family: Two-mode and bipartite.
 
-**Definition.** Two-mode clustering coefficients (six-cycle).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

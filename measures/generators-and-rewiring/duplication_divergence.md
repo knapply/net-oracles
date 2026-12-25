@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Duplication-divergence models. Entries grouped here: Duplication divergence graph; Partial duplication graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Duplication-divergence models. Entries grouped here: Duplication divergence grap
 
 Measure id: `cat_divergence_duplication`. Original family: Generators and rewiring.
 
-**Definition.** Duplication divergence graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_divergence_duplication`. Original family: Generators and rewiri
 
 Measure id: `cat_duplication_partial`. Original family: Generators and rewiring.
 
-**Definition.** Partial duplication graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

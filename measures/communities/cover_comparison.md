@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Cover comparison and ground truth. Entries grouped here: Cover F1 Similarity; SCDGround Truth Comparison.
+
 
 *Definition not yet written.* Documented only (NetworKit cover comparison and cover F1 similarity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Cover comparison and ground truth. Entries grouped here: Cover F1 Similarity; SC
 
 Measure id: `cat_cover_f1_similarity`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cover F1 Similarity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_cover_f1_similarity`. Original family: Graph theory and combina
 
 Measure id: `cat_comparison_ground_scd_truth`. Original family: Graph theory and combinatorics.
 
-**Definition.** SCDGround Truth Comparison.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

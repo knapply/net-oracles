@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-Resource-constrained shortest path. Entries grouped here: R c shortest paths.
+
 
 *Definition not yet written.* Documented only (Boost resource-constrained shortest paths), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Resource-constrained shortest path. Entries grouped here: R c shortest paths.
 
 Measure id: `cat_c_path_r_shortest`. Original family: Paths and distances.
 
-**Definition.** R c shortest paths.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

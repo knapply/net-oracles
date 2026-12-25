@@ -101,3 +101,61 @@ def untrue_notes(cid, entry, ran, members, documented) -> list[str]:
         elif not named and not re.match(r"The (%s) " % "|".join(map(re.escape, documented)), s) and not re.match(r"(%s)'s " % "|".join(map(re.escape, documented)), s):
             errs.append("%s: the note says 'never run' of the whole concept, and %s was run with %s" % (cid, *sorted(ran)[0]))
     return errs
+
+
+def _same(a, b) -> bool:
+    n = lambda s: re.sub(r"\W+", " ", s).strip().lower()
+    return n(a) == n(b)
+
+
+def name_only(m) -> bool:
+    """Whether the definition field of a measure only repeats its name."""
+    return _same(m["definition"], m["name"]) or _same(m["definition"], m["variant"])
+
+
+def opening(c) -> str:
+    """The definition of a concept in words, empty where the field only repeats its name before a list of its entries."""
+    s = c["definition"]
+    if s.startswith(c["name"] + ". Entries grouped here:"): return ""
+    return "" if _same(s, c["name"]) else s
+
+
+def in_words(m, entry) -> str | None:
+    """What is computed for a measure: the text of its definition (data/definitions); None where none is written."""
+    if entry is None or entry["status"] == "name_only": return None
+    return entry.get("variants", {}).get(m["id"])
+
+
+UNWRITTEN = re.compile(r"^Documented (for|as) |definitions? (is|are) not recorded|give no formula|not recorded in detail")
+
+
+def defined(m, entry) -> bool:
+    """Whether the definition of a measure is written out, and not only that a tool documents it."""
+    said = in_words(m, entry)
+    return not name_only(m) if said is None else not UNWRITTEN.search(said)
+
+
+def coverage(measures, concepts, definitions, caps) -> dict:
+    """How much of the survey is covered, counted in measures: the numbers of the home page."""
+    defs = {}
+    for df in definitions.values(): defs.update(df["concepts"])
+    cited_by = {c["id"]: bool((defs.get(c["id"]) or {}).get("references")) for c in concepts}
+    state = collections.defaultdict(set)
+    for r in caps: state[r["measure"]].add(r["state"])
+    checked = {m for m, s in state.items() if any(x.startswith("checked-") for x in s)}
+    judged_not = {m for m, s in state.items() if "not-judged" in s} - checked
+    unknown = {c["id"] for c in concepts if c["subfamily"] == "Unclassified procedures" or c["name"].startswith("Unclassified")}
+    return {"measures": len(measures),
+            "defined": sum(defined(m, defs.get(m["concept"])) for m in measures),
+            "checked": len(checked), "not_judged": len(judged_not),
+            "listed": sum(state[m["id"]] <= {"reported-in-docs"} for m in measures),
+            "cited": sum(bool(m["references"]) or cited_by[m["concept"]] for m in measures),
+            "unknown": sum(m["concept"] in unknown for m in measures)}
+
+
+def benchmarks(rows) -> str:
+    """What the timing rows hold, in one sentence."""
+    clean, mem = sum(not r["flag"] for r in rows), sum(bool(r["peak_megabytes"]) for r in rows)
+    return ("%d timing rows, of which %s without a flag; the flag of a row says what was wrong with its run, and a flagged time proves nothing. %s"
+            % (len(rows), "%d is" % clean if clean == 1 else "%d are" % clean,
+               "No row has a memory figure yet." if not mem else "All have a memory figure." if mem == len(rows) else "%d have a memory figure." % mem))

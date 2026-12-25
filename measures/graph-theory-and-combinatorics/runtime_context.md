@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-Runtime parallelism context. Entries grouped here: Openmp context.
+
 
 *Definition not yet written.* The sources list one entry (OpenMP context) for a documented tool; it is a parallel-execution setting rather than a graph measure and has no mathematical definition.
 
@@ -22,7 +22,7 @@ Runtime parallelism context. Entries grouped here: Openmp context.
 
 Measure id: `cat_context_openmp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Openmp context.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

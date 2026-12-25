@@ -19,8 +19,7 @@
     "io_lgl": "“# name” opens the list of a node; each line after it is “neighbour [weight]”.",
     "io_snap": "Lines that start with # are comments, then “from to” pairs; an undirected pair is written once.",
     "io_konect": "A first line that starts with % says symmetric or not and the kind of weights, then “i j [weight [time]]”; nodes are numbered from 1.",
-    "io_metis": "A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so.",
-    "io_text_formats": "Several further formats, by name only."
+    "io_metis": "A header “n m [fmt [ncon]]”, then one line for each node with its neighbours, and weights where fmt says so."
    }
   },
   "graph_markup_io": {

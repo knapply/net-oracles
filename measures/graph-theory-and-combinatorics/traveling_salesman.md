@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Definition {#concept-definition}
 
-Traveling salesman. Entries grouped here: St tsp; Traveling salesman (exact and heuristic); Tsp tour.
+
 
 *Definition partly written:* cat\_tour\_tsp is known by name only; the heuristic or exact solver behind each documented entry is not recorded.
 
@@ -44,7 +44,7 @@ Traveling salesman. Entries grouped here: St tsp; Traveling salesman (exact and 
 
 Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** St tsp.
+<p><strong>Definition.</strong> Tours from Christofides, from the greedy heuristic and an open path, each with its length.</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `tsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Traveling salesman (exact and heuristic).
+<p><strong>Definition.</strong> Collective entry: exact and heuristic travelling salesman.</p>
 
 **Implementations**
 
@@ -81,7 +81,7 @@ Measure id: `tsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_tour_tsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tsp tour.
+<p><strong>Definition.</strong> A tour by a documented tool's method; not specified in the sources.</p>
 
 **Implementations**
 

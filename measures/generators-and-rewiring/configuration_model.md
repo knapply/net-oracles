@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Configuration model. Entries grouped here: Configuration model; Degseq.
+
 
 *Definition partly written:* The stub-matching model is written. The options of the tools (rewiring to remove loops, other degseq methods) are named but not recorded, so only the model itself is defined.
 
@@ -40,7 +40,7 @@ Configuration model. Entries grouped here: Configuration model; Degseq.
 
 Measure id: `gen_configuration`. Original family: Generators and rewiring.
 
-**Definition.** Configuration model.
+<p><strong>Definition.</strong> The stub-matching model above, as a multigraph unless the tool states a simple-graph option (not recorded).</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `gen_configuration`. Original family: Generators and rewiring.
 
 Measure id: `cat_degseq`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degseq.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Rentian scaling. Entries grouped here: Rentian scaling.
+
 
 *Definition not yet written.* Documented only (BCT rentian scaling), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Rentian scaling. Entries grouped here: Rentian scaling.
 
 Measure id: `cat_rentian_scaling`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rentian scaling.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

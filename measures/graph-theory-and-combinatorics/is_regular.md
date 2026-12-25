@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Regular graph tests. Entries grouped here: Is k regular; Is strongly regular; Regular.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Regular graph</strong> <span class="applies">applies to: any</span></p><div class="formula">\[d_v=k\ \ \forall v\qquad(\text{digraph: }d^{\text{in}}_v=d^{\text{out}}_v=k)\]</div><p class="formula-where">All nodes have the same degree \(k\).</p></div>
 
@@ -42,7 +42,7 @@ Regular graph tests. Entries grouped here: Is k regular; Is strongly regular; Re
 
 Measure id: `cat_is_k_regular`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is k regular.
+<p><strong>Definition.</strong> Test that every degree equals a given \(k\); documented only.</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_is_k_regular`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_is_regular_strongly`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is strongly regular.
+<p><strong>Definition.</strong> Test for strong regularity; documented only.</p>
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_is_regular_strongly`. Original family: Graph theory and combina
 
 Measure id: `st_regular`. Original family: Graph theory and combinatorics.
 
-**Definition.** Regular.
+<p><strong>Definition.</strong> The pair: regular (yes/no) and the s-metric.</p>
 
 **Implementations**
 

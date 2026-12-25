@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-Random k-out graph. Entries grouped here: Random k-out graph generator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Random k-out graph. Entries grouped here: Random k-out graph generator.
 
 Measure id: `gen_k_out`. Original family: Generators and rewiring.
 
-**Definition.** Random k-out graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

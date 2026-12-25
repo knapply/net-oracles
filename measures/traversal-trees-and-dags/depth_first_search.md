@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Depth-first search. Entries grouped here: Dfs events; Dfs iterator; Edge dfs.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Depth-first search (Tarjan 1972)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\text{visit }v:\ \text{set }t_d(v);\ \text{for each neighbour }u\text{ of }v\text{ not yet visited: set }\pi(u)=v\text{ and visit }u;\ \text{set }t_f(v)\]</div><p class="formula-where">Each node is explored as deep as possible before backtracking. The order of neighbours decides which of several valid forests results. Arcs are classified tree, back (to an ancestor), forward (to a descendant) and cross; in an undirected graph only tree and back edges occur.</p></div>
 
@@ -38,7 +38,7 @@ Depth-first search. Entries grouped here: Dfs events; Dfs iterator; Edge dfs.
 
 Measure id: `trav_dfs_events`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dfs events.
+<p><strong>Definition.</strong> Every edge together with its label (tree, forward/reverse-post, non-tree) as events.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `trav_dfs_events`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_dfs_iterator`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Dfs iterator.
+<p><strong>Definition.</strong> Nodes in visiting order as an iterator; documented only.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `cat_dfs_iterator`. Original family: Traversal, trees and DAGs.
 
 Measure id: `trav_edge_dfs`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Edge dfs.
+<p><strong>Definition.</strong> Edge-based DFS: each edge once, in the order reached.</p>
 
 **Implementations**
 

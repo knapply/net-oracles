@@ -7,11 +7,17 @@ permalink: /
 
 {% raw %}
 
-<section class="hero" aria-labelledby="hero-title"><canvas id="hero-graph" class="hero-graph" aria-hidden="true"></canvas><div class="hero-body"><h1 id="hero-title">net-oracles</h1><p class="hero-lead">Which network-analysis tool implements which measure, and where their answers differ.</p><ul class="hero-counts"><li><b>53</b>tools</li><li><b>1635</b>measures</li><li><b>702</b>concepts</li><li><b>187</b>findings</li><li><b>2358</b>benchmark rows</li></ul></div></section>
+<section class="hero" aria-labelledby="hero-title"><canvas id="hero-graph" class="hero-graph" aria-hidden="true"></canvas><div class="hero-body"><h1 id="hero-title">net-oracles</h1><p class="hero-lead">Which network-analysis tool implements which measure, and where their answers differ.</p><ul class="hero-counts"><li><b>53</b>tools</li><li><b>1635</b>measures listed</li><li><b>399</b>with a checked tool</li><li><b>187</b>findings</li></ul></div></section>
 
-A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ, which bugs and disagreements were found, and how the tools were benchmarked. Every claim carries a citation key; every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
+A neutral survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
 **53 tools** (39 run, 35 of them with at least one entry compared), **1635 measures** grouped into 702 concepts in 21 families, **2590 tool-by-measure entries** (712 checked by running the tool), **187 findings** about other tools' behaviour, and 2358 benchmark rows from hosted runners, each from one named job in both thread modes.
+
+## How much is covered {#coverage}
+
+<div class="table-wrapper"><table><thead><tr><th>Of the measures</th><th>Number</th><th>What it means</th></tr></thead><tbody><tr><td>Measures listed</td><td>1635</td><td>One for each function of a tool or published quantity, in 702 concepts.</td></tr><tr><td>With a definition written out</td><td>736 (45%)</td><td>The formula or rule stands on its page. The others are known by a name only.</td></tr><tr><td>With a tool run and checked</td><td>399 (24%)</td><td>At least one tool's values were compared and judged (712 of the 2590 tool-by-measure entries).</td></tr><tr><td>Run, but not judged</td><td>74 (5%)</td><td>A tool was run, and nothing settles whether its value is right.</td></tr><tr><td>Listed only</td><td>1162 (71%)</td><td>Taken from the documentation of tools; nothing was run.</td></tr><tr><td>With a paper cited</td><td>755 (46%)</td><td>The page names the publication the measure comes from.</td></tr><tr><td>Of unknown meaning</td><td>15 (1%)</td><td>Names that a tool lists without saying what they compute, or that are no measure.</td></tr></tbody></table></div>
+
+A comparison says something about the networks and the version of the tool that were compared, not about every network.
 
 ## Where to go
 

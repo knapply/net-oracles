@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-K-nearest-neighbor graph. Entries grouped here: Generate knn; Nearest Neighbor Graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ K-nearest-neighbor graph. Entries grouped here: Generate knn; Nearest Neighbor G
 
 Measure id: `cat_generate_knn`. Original family: Descriptive statistics.
 
-**Definition.** Generate knn.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_generate_knn`. Original family: Descriptive statistics.
 
 Measure id: `cat_nearest_neighbor`. Original family: Generators and rewiring.
 
-**Definition.** Nearest Neighbor Graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

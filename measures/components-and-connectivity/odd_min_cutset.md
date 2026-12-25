@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-Minimum odd cutset (Padberg-Rao). Entries grouped here: Padberg Rao Odd Minimum Cutset.
+
 
 *Definition not yet written.* Documented only (JGraphT Padberg-Rao minimum odd cutset), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Minimum odd cutset (Padberg-Rao). Entries grouped here: Padberg Rao Odd Minimum 
 
 Measure id: `cat_cutset_minimum_odd_padberg_rao`. Original family: Components and connectivity.
 
-**Definition.** Padberg Rao Odd Minimum Cutset.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

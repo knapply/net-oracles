@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_co
 
 ## Definition {#concept-definition}
 
-Ego composition and heterogeneity. Entries grouped here: Ego composition: alter shares, Blau and Shannon heterogeneity, IQV.
+
 
 *Definition partly written:* Formulas for alter shares, the Blau index and Shannon entropy are the standard definitions; the measure's own variants (index of qualitative variation normalisation, handling of missing attribute values) are not recorded in the sources.
 
@@ -36,7 +36,7 @@ Ego composition and heterogeneity. Entries grouped here: Ego composition: alter 
 
 Measure id: `ego_composition`. Original family: Ego networks.
 
-**Definition.** Ego composition: alter shares, Blau and Shannon heterogeneity, IQV.
+<p><strong>Definition.</strong> The alter category shares \(p_c\) and the three heterogeneity indices above, computed for one categorical attribute of the alters.</p>
 
 **Implementations**
 

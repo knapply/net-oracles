@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Edge count and density terms. Entries grouped here: Edges; Isolatededges; Meandeg.
+
 
 *Definition partly written:* Only the edge count is written; mean degree and isolated-edges terms are named in the sources but their definitions were not checked against a primary paper.
 
@@ -32,7 +32,7 @@ Edge count and density terms. Entries grouped here: Edges; Isolatededges; Meande
 
 Measure id: `cat_edge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edges.
+<p><strong>Definition.</strong> The edge count above.</p>
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_edge`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_isolatededges`. Original family: Graph theory and combinatorics.
 
-**Definition.** Isolatededges.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_isolatededges`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_meandeg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Meandeg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

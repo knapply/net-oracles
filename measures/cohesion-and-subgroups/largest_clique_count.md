@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `l
 
 ## Definition {#concept-definition}
 
-Number of largest cliques. Entries grouped here: Count max cliques.
+
 
 *Definition not yet written.* Documented only (igraph count of largest cliques), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Number of largest cliques. Entries grouped here: Count max cliques.
 
 Measure id: `cat_clique_count_max`. Original family: Cohesion and subgroups.
 
-**Definition.** Count max cliques.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

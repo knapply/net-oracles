@@ -18,7 +18,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 ## Definition {#concept-definition}
 
-Relational event model fit. Entries grouped here: Rem fit.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ordinal relational event likelihood (Butts 2008; Perry and Wolfe 2013)</strong> <span class="applies">applies to: any, directed</span></p><div class="formula">\[L(\theta)=\prod_{e}\frac{\exp\{\theta^{\top}x(s_e,r_e,t_e)\}}{\sum_{(s,r)\in R_{t_e}}\exp\{\theta^{\top}x(s,r,t_e)\}}\]</div><p class="formula-where">The partial likelihood of the observed order of events: at each event the observed dyad competes with every dyad of the risk set. Only the order of events enters, not the time gaps.</p></div>
 
@@ -40,7 +40,7 @@ Relational event model fit. Entries grouped here: Rem fit.
 
 Measure id: `rem_fit`. Original family: Temporal and events.
 
-**Definition.** Rem fit.
+<p><strong>Definition.</strong> Coefficients and standard errors of the model above for a chosen statistic list; the statistics (and their memory) are those of rem_statistic. Which optimizer converges is not part of the definition.</p>
 
 **Implementations**
 

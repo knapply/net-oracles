@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Navigable small-world graph. Entries grouped here: Navigable small world graph; Navigable small-world generator.
+
 
 *Definition partly written:* The random part is given as the paper states it; only the part without chance was run here.
 
@@ -34,7 +34,7 @@ Navigable small-world graph. Entries grouped here: Navigable small world graph; 
 
 Measure id: `cat_navigable_small_world`. Original family: Generators and rewiring.
 
-**Definition.** Navigable small world graph.
+<p><strong>Definition.</strong> The same model under another function.</p>
 
 **Implementations**
 
@@ -50,7 +50,7 @@ Measure id: `cat_navigable_small_world`. Original family: Generators and rewirin
 
 Measure id: `gen_navigable_small_world`. Original family: Generators and rewiring.
 
-**Definition.** Navigable small-world generator.
+<p><strong>Definition.</strong> Run here with \(q=0\).</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Sample sequence. Entries grouped here: Sample seq.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Sample sequence. Entries grouped here: Sample seq.
 
 Measure id: `cat_sample_seq`. Original family: Generators and rewiring.
 
-**Definition.** Sample seq.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

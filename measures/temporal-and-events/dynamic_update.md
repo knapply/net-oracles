@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Incremental maintenance on a changing graph. Entries grouped here: Incremental maintenance on a changing graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Incremental maintenance on a changing graph. Entries grouped here: Incremental m
 
 Measure id: `dynamic_update`. Original family: Temporal and events.
 
-**Definition.** Incremental maintenance on a changing graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

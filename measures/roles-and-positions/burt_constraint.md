@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Burt constraint. Entries grouped here: Constraint.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Dyadic constraint (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[c_{ij}=\Bigl(p_{ij}+\sum_{q\ne i,j}p_{iq}p_{qj}\Bigr)^2\]</div><p class="formula-where">Constraint exerted on \(i\) by contact \(j\) directly and through shared contacts.</p></div>
 
@@ -40,7 +40,7 @@ Burt constraint. Entries grouped here: Constraint.
 
 Measure id: `constraint`. Original family: Roles and positions.
 
-**Definition.** Constraint.
+<p><strong>Definition.</strong> The aggregate constraint \(C_i\) per node, from binary ties or from valued ties (strengths), with loops excluded as ties to others.</p>
 
 **Implementations**
 

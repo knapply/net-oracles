@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Cocitation and bibliographic coupling. Entries grouped here: Cocitation and bibliographic coupling.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Cocitation</strong> <span class="applies">applies to: directed, raw, pair</span></p><div class="formula">\[C_{ij}=\sum_{k}a_{ki}\,a_{kj}\]</div><p class="formula-where">The number of nodes that point to both \(i\) and \(j\) (Small 1973). In matrix form \(A^{\mathsf T}A\) without its diagonal.</p></div>
 
@@ -40,7 +40,7 @@ Cocitation and bibliographic coupling. Entries grouped here: Cocitation and bibl
 
 Measure id: `cocitation`. Original family: Cohesion and subgroups.
 
-**Definition.** Cocitation and bibliographic coupling.
+<p><strong>Definition.</strong> Both counts, for every pair \(i&lt;j\) with a count above 0.</p>
 
 **Implementations**
 

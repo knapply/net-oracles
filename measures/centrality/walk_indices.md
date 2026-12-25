@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 ## Definition {#concept-definition}
 
-Walk-based index components. Entries grouped here: Walks attenuated; Walks exp; Walks exp even; Walks exp odd; Walks limit prop; Walks uptok.
+
 
 *Definition partly written:* The limit-proportion transformation is described by its documentation sentence only.
 
@@ -42,7 +42,7 @@ Walk-based index components. Entries grouped here: Walks attenuated; Walks exp; 
 
 Measure id: `cat_attenuated_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks attenuated.
+<p><strong>Definition.</strong> Attenuated walks \((I-\alpha A)^{-1}\).</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_attenuated_walk`. Original family: Graph theory and combinatori
 
 Measure id: `cat_exp_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks exp.
+<p><strong>Definition.</strong> Exponential walk sum.</p>
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_exp_walk`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_even_exp_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks exp even.
+<p><strong>Definition.</strong> Even-length exponential walk sum.</p>
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_even_exp_walk`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_exp_odd_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks exp odd.
+<p><strong>Definition.</strong> Odd-length exponential walk sum.</p>
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_exp_odd_walk`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_limit_prop_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks limit prop.
+<p><strong>Definition.</strong> Limit proportion of walks between pairs; the documentation gives no formula and states that its row sums give the principal eigenvector.</p>
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_limit_prop_walk`. Original family: Graph theory and combinatori
 
 Measure id: `cat_uptok_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Walks uptok.
+<p><strong>Definition.</strong> Walks up to length \(k\).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Conditional uniform graph tests and null models. Entries grouped here: Conditional uniform graph tests and null models.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Conditional uniform graph test (Anderson, Butts and Carley 1999)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[p_{\ge}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\ge T(g)\bigr),\qquad p_{\le}=\Pr_{G\sim U(\cdot)}\bigl(T(G)\le T(g)\bigr)\]</div><p class="formula-where">The observed statistic is compared with its distribution among graphs drawn uniformly from the class fixed by the conditioning: size only, size and number of edges, or size and dyad census. For classes too large to enumerate the probabilities are estimated from \(B\) random draws, so the value depends on the random generator and seed.</p></div>
 
@@ -40,7 +40,7 @@ Conditional uniform graph tests and null models. Entries grouped here: Condition
 
 Measure id: `cug_null_models`. Original family: Inference (QAP, null models).
 
-**Definition.** Conditional uniform graph tests and null models.
+<p><strong>Definition.</strong> Choice of the conditioning class (size, edges, dyad census) and of the tail decides the null distribution; the statistic \(T\) is any graph-level index.</p>
 
 **Implementations**
 

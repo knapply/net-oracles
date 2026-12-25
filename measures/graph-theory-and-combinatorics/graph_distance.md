@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Distances betwe
 
 ## Definition {#concept-definition}
 
-Distances between graphs (Hamming, structural). Entries grouped here: Hdist; Sdmat; Structdist.
+
 
 *Definition partly written:* Only the Hamming distance is defined here, from the quadratic-assignment literature; the structural distance and its matrix (cat\_structdist, cat\_sdmat) are known by name only.
 
@@ -40,7 +40,7 @@ Distances between graphs (Hamming, structural). Entries grouped here: Hdist; Sdm
 
 Measure id: `cat_hdist`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hdist.
+<p><strong>Definition.</strong> Hamming distance; documented only.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_hdist`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sdmat`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sdmat.
+<p><strong>Definition.</strong> Matrix of structural distances; documented only.</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_sdmat`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_structdist`. Original family: Graph theory and combinatorics.
 
-**Definition.** Structdist.
+<p><strong>Definition.</strong> Structural distance between graphs; documented only.</p>
 
 **Implementations**
 

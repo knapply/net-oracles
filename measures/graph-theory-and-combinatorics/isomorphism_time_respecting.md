@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Time-respecting graph matching. Entries grouped here: Time Respecting Di Graph Matcher; Time Respecting Graph Matcher.
+
 
 *Definition not yet written.* Two time-respecting graph matcher entries are listed by name only for a documented tool; the notion of time-respecting matching (time window, ordering) and its source are not stated.
 
@@ -26,7 +26,7 @@ Time-respecting graph matching. Entries grouped here: Time Respecting Di Graph M
 
 Measure id: `cat_di_matcher_respecting_time`. Original family: Temporal and events.
 
-**Definition.** Time Respecting Di Graph Matcher.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_di_matcher_respecting_time`. Original family: Temporal and even
 
 Measure id: `cat_matcher_respecting_time`. Original family: Temporal and events.
 
-**Definition.** Time Respecting Graph Matcher.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

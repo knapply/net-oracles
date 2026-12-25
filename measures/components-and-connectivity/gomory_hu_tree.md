@@ -44,6 +44,8 @@ Measure id: `gomory_hu`. Original family: Components and connectivity.
 
 **Definition.** The Gomory-Hu tree of an undirected network: each node's parent and the minimum cut value to it (Gusfield).
 
+<p><strong>What is computed.</strong> The edges of a Gomory-Hu tree with their weights (each node's parent and the minimum cut value to it, Gusfield's method); the tree's shape is not unique.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td><code>gomory_hu_tree</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only</td><td></td><td><code>gomory_hu_tree</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-gomory_hu-jgrapht">details</a></td><td><code>GusfieldGomoryHuCutTree</code></td><td>API listing</td></tr></tbody></table></div>
@@ -68,6 +70,8 @@ Measure id: `gomory_hu_values`. Original family: Components and connectivity.
 
 **Definition.** The Gomory-Hu tree of an undirected network: each node's parent and the minimum cut value to it (Gusfield).
 
+<p><strong>What is computed.</strong> The pairwise minimum cut values \(\lambda(u,v)\) for \(u&lt;v\) that the tree encodes (unique).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -86,7 +90,9 @@ Measure id: `gomory_hu_values`. Original family: Components and connectivity.
 
 Measure id: `cat_equivalent_flow_gusfield_tree`. Original family: Components and connectivity.
 
-**Definition.** Gusfield Equivalent Flow Tree.
+<p><strong>Definition.</strong> Documented for JGraphT as the Gusfield equivalent flow tree: a tree with the pairwise values as minimum edge weights on paths, without the cut property.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

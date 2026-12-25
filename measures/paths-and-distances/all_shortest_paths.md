@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-All shortest paths. Entries grouped here: Paths all shortest.
+
 
 <div class="formula-block"><p class="formula-name"><strong>All shortest paths</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\Pi_{st}=\{\pi\in\mathcal P_{st}:\ \ell(\pi)=d(s,t)\},\qquad|\Pi_{st}|=\sigma_{st}\]</div><p class="formula-where">Every path of length \(d(s,t)\) between the two nodes; paths are edge sequences. Empty when \(t\) is unreachable, and the single path of length 0 for \(s=t\).</p></div>
 
@@ -38,7 +38,7 @@ All shortest paths. Entries grouped here: Paths all shortest.
 
 Measure id: `paths_all_shortest`. Original family: Paths and distances.
 
-**Definition.** Paths all shortest.
+<p><strong>Definition.</strong> All shortest paths between two nodes (every one, not only one representative), with unit or weighted lengths.</p>
 
 **Implementations**
 

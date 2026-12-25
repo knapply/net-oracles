@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `fie
 
 ## Definition {#concept-definition}
 
-Fiedler value and vector. Entries grouped here: Fiedler.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Algebraic connectivity (Fiedler 1973)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[a(G)=\mu_2(L),\qquad Lf=\mu_2f,\ \ f\perp\mathbf 1\]</div><p class="formula-where">The second-smallest Laplacian eigenvalue; positive exactly when the graph is connected (\(n\ge 2\)). The Fiedler vector is orthogonal to the constant vector and is unique up to sign when \(\mu_2\) is simple.</p></div>
 
@@ -40,7 +40,7 @@ Fiedler value and vector. Entries grouped here: Fiedler.
 
 Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 
-**Definition.** Fiedler.
+<p><strong>Definition.</strong> Value \(\mu_2\) (algebraic connectivity) or the vector \(f\); combinatorial or normalized Laplacian; the spectral bisection splits nodes by the sign of \(f\).</p>
 
 **Implementations**
 

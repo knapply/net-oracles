@@ -44,7 +44,9 @@ Every maximal clique with at least min\_size members, in lexicographic order.
 
 Measure id: `cat_clique_detect`. Original family: Cohesion and subgroups.
 
-**Definition.** Clique Detect.
+<p><strong>Definition.</strong> Documented for NetworKit as clique detection (maximal cliques); not run, options not recorded.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -61,6 +63,8 @@ Measure id: `cat_clique_detect`. Original family: Cohesion and subgroups.
 Measure id: `max_cliques`. Original family: Cohesion and subgroups.
 
 **Definition.** Every maximal clique with at least min\_size members, in lexicographic order.
+
+<p><strong>What is computed.</strong> The set \(\mathcal M(G)\) listed in lexicographic order with an optional minimum size (maximal cliques of at least 3 members is the usual filter).</p>
 
 **Implementations**
 

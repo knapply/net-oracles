@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-RWB. Entries grouped here: Rwb.
+
 
 *Definition not yet written.* The sources list this entry (RWB) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ RWB. Entries grouped here: Rwb.
 
 Measure id: `cat_rwb`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rwb.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

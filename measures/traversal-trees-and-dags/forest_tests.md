@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Tree, forest and arborescence tests. Entries grouped here: Forest flags.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Tree and forest (Bondy and Murty 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\text{forest}\iff\text{no cycle}\iff m=n-c;\qquad \text{tree}\iff\text{forest and }c=1\]</div><p class="formula-where">A cycle includes a loop and a pair of parallel edges.</p></div>
 
@@ -40,7 +40,7 @@ Tree, forest and arborescence tests. Entries grouped here: Forest flags.
 
 Measure id: `nxs_forest_flags`. Original family: Graph theory and combinatorics.
 
-**Definition.** Forest flags.
+<p><strong>Definition.</strong> Four yes/no flags: tree, forest, arborescence, branching.</p>
 
 **Implementations**
 

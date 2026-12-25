@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Lobby index. Entries grouped here: Lobby.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lobby index (Korn et al. 2009)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[l(v)=\max\bigl\{k\in\mathbb N:\ |\{u\in N(v):\ k(u)\ge k\}|\ge k\bigr\}\]</div><p class="formula-where">The largest integer \(k\) such that \(v\) has at least \(k\) neighbours of degree at least \(k\) (an h-index of the neighbours' degrees).</p></div>
 
@@ -38,7 +38,7 @@ Lobby index. Entries grouped here: Lobby.
 
 Measure id: `cat_lobby`. Original family: Centrality.
 
-**Definition.** Lobby.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

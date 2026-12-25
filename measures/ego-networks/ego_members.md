@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_me
 
 ## Definition {#concept-definition}
 
-Ego network members. Entries grouped here: Ego members.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ego members</strong> <span class="applies">applies to: any</span></p><div class="formula">\[M_k(v)=N_k(v)\;\bigl(\cup\{v\}\text{ if the ego is included}\bigr)\]</div><p class="formula-where">The set of alters (node identities) within k steps; k=1 are the neighbours.</p></div>
 
@@ -38,7 +38,7 @@ Ego network members. Entries grouped here: Ego members.
 
 Measure id: `ego_members`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego members.
+<p><strong>Definition.</strong> Returns the set \(M_k(v)\) itself rather than its size; the forms checked are the neighbours in either direction (k=1, ego excluded) and the nodes one or two outgoing steps away (k=2, out, ego excluded).</p>
 
 **Implementations**
 

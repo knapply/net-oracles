@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Lowest common ancestor in trees. Entries grouped here: Tree lca; Nxs tree lca.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lowest common ancestor in a rooted tree (Aho, Hopcroft and Ullman 1976)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathrm{LCA}(u,v)=\arg\max_{a\in\mathrm{anc}(u)\cap\mathrm{anc}(v)}\mathrm{depth}(a)\]</div><p class="formula-where">The deepest node that is an ancestor of both; unique in a tree, and \(\mathrm{LCA}(u,u)=u\). Constant-time queries after linear preprocessing (Bender et al. 2005).</p></div>
 
@@ -38,7 +38,7 @@ Lowest common ancestor in trees. Entries grouped here: Tree lca; Nxs tree lca.
 
 Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Tree lca.
+<p><strong>Definition.</strong> The ancestor of a requested pair.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_tree_lca`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nxs tree lca.
+<p><strong>Definition.</strong> All pairs \((u,v,a)\) in the order of the traversal of the tree.</p>
 
 **Implementations**
 

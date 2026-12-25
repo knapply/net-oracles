@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Cycle census and count. Entries grouped here: Cycle count; Kcycle census.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Simple cycles and their count (Johnson 1975)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{cyc}(G)=\sum_{k\ge1}|\mathcal C_k|,\quad \mathcal C_k=\{(v_1,\dots,v_k):\ v_i\text{ distinct},\ v_iv_{i+1}\in E,\ v_kv_1\in E\}/\!\sim\]</div><p class="formula-where">A cycle is counted once up to rotation, and (undirected) reflection. In the complete graph \(|\mathcal C_k|=\binom nk\frac{(k-1)!}2\) for \(k\ge3\). The count can be exponential in \(n\).</p></div>
 
@@ -38,7 +38,7 @@ Cycle census and count. Entries grouped here: Cycle count; Kcycle census.
 
 Measure id: `gb_cycle_count`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Cycle count.
+<p><strong>Definition.</strong> The total number of simple cycles.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `gb_cycle_count`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_census_kcycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kcycle census.
+<p><strong>Definition.</strong> Census of cycles by length \(k\); documented only.</p>
 
 **Implementations**
 

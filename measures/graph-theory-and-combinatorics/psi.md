@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-PSI. Entries grouped here: Psi.
+
 
 *Definition not yet written.* The sources list this entry (PSI) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ PSI. Entries grouped here: Psi.
 
 Measure id: `cat_psi`. Original family: Graph theory and combinatorics.
 
-**Definition.** Psi.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

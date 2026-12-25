@@ -42,7 +42,7 @@ A longest path of a DAG and its length, by dynamic programming in topological or
 
 Measure id: `cat_dag_longest_path`. Original family: Paths and distances.
 
-**Definition.** Dag longest path.
+<p><strong>Definition.</strong> A longest path as a node list, unweighted; documented only.</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_dag_longest_path`. Original family: Paths and distances.
 
 Measure id: `cat_dag_length_longest_path`. Original family: Paths and distances.
 
-**Definition.** Dag longest path length.
+<p><strong>Definition.</strong> The length of the longest path (arcs), unweighted; documented only.</p>
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_dag_length_longest_path`. Original family: Paths and distances.
 
 Measure id: `cat_dag_longest_path_weighted`. Original family: Paths and distances.
 
-**Definition.** Dag weighted longest path.
+<p><strong>Definition.</strong> A longest path as a node list, by weight; documented only.</p>
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_dag_longest_path_weighted`. Original family: Paths and distance
 
 Measure id: `cat_dag_length_longest_path_weighted`. Original family: Paths and distances.
 
-**Definition.** Dag weighted longest path length.
+<p><strong>Definition.</strong> The length with arc weights \(w\); documented only.</p>
 
 **Implementations**
 
@@ -107,6 +107,8 @@ Measure id: `cat_dag_length_longest_path_weighted`. Original family: Paths and d
 Measure id: `longest_length`. Original family: Traversal, trees and DAGs.
 
 **Definition.** A longest path of a DAG and its length, by dynamic programming in topological order.
+
+<p><strong>What is computed.</strong> The length \(L(G)\) of the longest path, with arc weights if given.</p>
 
 **Implementations**
 
@@ -128,6 +130,8 @@ Measure id: `longest_path`. Original family: Traversal, trees and DAGs.
 
 **Definition.** A longest path of a DAG and its length, by dynamic programming in topological order.
 
+<p><strong>What is computed.</strong> A longest path (the node sequence); when several have the maximal length the choice among them is not fixed by the definition.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>dag_longest_path</code></td><td></td></tr></tbody></table></div>
@@ -146,7 +150,7 @@ Measure id: `longest_path`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_longest_path_len`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Longest path len.
+<p><strong>Definition.</strong> The length in arcs: the number of nodes of the longest path minus 1.</p>
 
 **Implementations**
 

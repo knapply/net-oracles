@@ -14,7 +14,7 @@ Family: [Input and output](index.html). Subfamily: Matrix and spreadsheet format
 
 ## Definition {#concept-definition}
 
-Matrix and spreadsheet formats. Entries grouped here: Excel (xlsx) reader and writer; MATLAB read and write; MATRIX read and write; MATRIXMARKET read and write; MTX read and write; Multi-matrix DL, edgelist23, nodelist, ranklist, pilesort, VNA; and 3 more.
+
 
 *Definition partly written:* No quantity is defined here: a format is a rule for writing a network down, and an entry is checked by whether the network read from a file is the one the file describes (nodes in order, edges, weights). Written for Matrix Market files only; the others are named in documentation and not checked.
 
@@ -26,7 +26,7 @@ Matrix and spreadsheet formats. Entries grouped here: Excel (xlsx) reader and wr
 
 Measure id: `io_xlsx`. Original family: Input and output.
 
-**Definition.** Excel (xlsx) reader and writer.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `io_xlsx`. Original family: Input and output.
 
 Measure id: `io_matlab`. Original family: Input and output.
 
-**Definition.** MATLAB read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `io_matlab`. Original family: Input and output.
 
 Measure id: `io_matrix`. Original family: Input and output.
 
-**Definition.** MATRIX read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `io_matrix`. Original family: Input and output.
 
 Measure id: `io_matrixmarket`. Original family: Input and output.
 
-**Definition.** MATRIXMARKET read and write.
+<p><strong>Definition.</strong> The same format under its full name.</p>
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `io_matrixmarket`. Original family: Input and output.
 
 Measure id: `io_mtx`. Original family: Input and output.
 
-**Definition.** MTX read and write.
+<p><strong>Definition.</strong> A banner and a size line, then “row column [value]” for each entry, or every value in column order; a symmetric matrix stores one triangle.</p>
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `io_mtx`. Original family: Input and output.
 
 Measure id: `io_ucinet_multi`. Original family: Input and output.
 
-**Definition.** Multi-matrix DL, edgelist23, nodelist, ranklist, pilesort, VNA.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `io_ucinet_multi`. Original family: Input and output.
 
 Measure id: `io_rb`. Original family: Input and output.
 
-**Definition.** RB read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `io_rb`. Original family: Input and output.
 
 Measure id: `io_ucinet_binary`. Original family: Input and output.
 
-**Definition.** UCINET binary dataset reader (.##h / .##d).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `io_ucinet_binary`. Original family: Input and output.
 
 Measure id: `io_dl`. Original family: Input and output.
 
-**Definition.** UCINET DL text read and write.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

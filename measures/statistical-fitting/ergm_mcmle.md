@@ -44,6 +44,8 @@ Measure id: `ergm_mcmle`. Original family: Statistical fitting.
 
 **Definition.** Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by Geyer-Thompson rounds of simulation from the current coefficients, started at the pseudo-likelihood estimate or at given coefficients; returns the coefficients, standard errors from the simulated covariance, the rounds, the convergence and the largest t-ratio. The terms are named from the ERGM vocabulary; the node attributes are the columns of the call.
 
+<p><strong>What is computed.</strong> Monte Carlo estimate of the maximum likelihood coefficients; the result is random (it depends on the seed, the sample size and the number of rounds), so it can only be compared within a Monte Carlo tolerance.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ergm</code></td><td></td></tr></tbody></table></div>

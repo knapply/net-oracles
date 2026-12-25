@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Tournament score sequence. Entries grouped here: Score sequence.
+
 
 *Definition partly written:* The tool function is documented only: whether it applies to general digraphs (out-degree sequence) is not recorded.
 
@@ -40,7 +40,7 @@ Tournament score sequence. Entries grouped here: Score sequence.
 
 Measure id: `cat_sequence`. Original family: Graph theory and combinatorics.
 
-**Definition.** Score sequence.
+<p><strong>Definition.</strong> The score sequence; documented only, and whether it also accepts non-tournaments is not recorded.</p>
 
 **Implementations**
 

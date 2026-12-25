@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-One-exchange approximation. Entries grouped here: One exchange (approximate).
+
 
 *Definition partly written:* Defined from the textbook problem and local-search rule without a cited primary source; the documented entry is not specified further.
 
@@ -40,7 +40,7 @@ One-exchange approximation. Entries grouped here: One exchange (approximate).
 
 Measure id: `cat_exchange_one@approximate`. Original family: Graph theory and combinatorics.
 
-**Definition.** One exchange (approximate).
+<p><strong>Definition.</strong> One-exchange local search for max cut; documented only.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Definition {#concept-definition}
 
-Direct blockmodel search. Entries grouped here: Direct blockmodel search (structural, regular, generalised block types).
+
 
 *Definition partly written:* The criterion and the search are written for the binary approach with the block types used here. The other approaches (valued, sum of squares) and block types are not.
 
@@ -44,7 +44,7 @@ Direct blockmodel search. Entries grouped here: Direct blockmodel search (struct
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.
 
-**Definition.** Direct blockmodel search (structural, regular, generalised block types).
+<p><strong>Definition.</strong> The least criterion found for 2 or 3 groups, with structural (null, complete), regular (null, regular) or generalised block types.</p>
 
 **Implementations**
 

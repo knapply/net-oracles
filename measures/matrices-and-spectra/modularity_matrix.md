@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Modularity matrix. Entries grouped here: Gm modularity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Modularity matrix (Newman 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[B_{uv}=a_{uv}-\frac{k_uk_v}{2m}\]</div><p class="formula-where">Observed minus expected tie weight under the configuration null model; needs \(m&gt;0\).</p></div>
 
@@ -40,7 +40,7 @@ Modularity matrix. Entries grouped here: Gm modularity.
 
 Measure id: `gm_modularity`. Original family: Matrices and spectra.
 
-**Definition.** Gm modularity.
+<p><strong>Definition.</strong> Undirected form with \(k_uk_v/2m\) or directed form with \(k^{\text{out}}_uk^{\text{in}}_v/m\); weighted input replaces degrees by strengths and \(m\) by the total weight.</p>
 
 **Implementations**
 

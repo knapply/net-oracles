@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-McGregor common subgraphs. Entries grouped here: Mcgregor common subgraphs.
+
 
 *Definition not yet written.* The sources list one entry (McGregor common subgraphs) by name only for a documented tool; the original paper is not among the checked sources and the notion (induced or not, maximum or all) is not stated.
 
@@ -22,7 +22,7 @@ McGregor common subgraphs. Entries grouped here: Mcgregor common subgraphs.
 
 Measure id: `cat_common_mcgregor_subgraphs`. Original family: Roles and positions.
 
-**Definition.** Mcgregor common subgraphs.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

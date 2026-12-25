@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Coleman homophily index. Entries grouped here: Coleman.
+
 
 *Definition not yet written.* Documented only (Coleman's homophily index (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,7 +22,7 @@ Coleman homophily index. Entries grouped here: Coleman.
 
 Measure id: `cat_coleman`. Original family: Mixing and assortativity.
 
-**Definition.** Coleman.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

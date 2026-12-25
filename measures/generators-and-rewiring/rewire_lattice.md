@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Lattice-preserving rewiring. Entries grouped here: Lattice-preserving rewiring.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Lattice-preserving rewiring. Entries grouped here: Lattice-preserving rewiring.
 
 Measure id: `rewire_lattice`. Original family: Generators and rewiring.
 
-**Definition.** Lattice-preserving rewiring.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

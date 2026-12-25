@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 ## Definition {#concept-definition}
 
-Regular equivalence (REGE, CATREGE). Entries grouped here: Regular equivalence; Automorphic (Max Sim) and regular equivalence (REGE, CATREGE).
+
 
 *Definition partly written:* The UCINET REGE and CATREGE similarity iterations (Borgatti and Everett 1993) and Max Sim are documented only and never run; their update formulas are not recorded in the sources, so only the White-Reitz definition is written.
 
@@ -40,7 +40,7 @@ Regular equivalence (REGE, CATREGE). Entries grouped here: Regular equivalence; 
 
 Measure id: `regular_equivalence`. Original family: Roles and positions.
 
-**Definition.** Regular equivalence.
+<p><strong>Definition.</strong> The classes of the regular equivalence found by the tool (sna: classes at distance 0 of the CATREGE dissimilarity, optionally from a seed partition).</p>
 
 **Implementations**
 
@@ -63,7 +63,9 @@ Measure id: `regular_equivalence`. Original family: Roles and positions.
 
 Measure id: `cat_automorphic_catrege_equivalence_max_rege_regular_sim`. Original family: Roles and positions.
 
-**Definition.** Automorphic (Max Sim) and regular equivalence (REGE, CATREGE).
+<p><strong>Definition.</strong> Documented as the UCINET REGE and CATREGE regular-equivalence similarity procedures and Max Sim for automorphic equivalence; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

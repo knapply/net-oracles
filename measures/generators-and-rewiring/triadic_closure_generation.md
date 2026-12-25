@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Triadic closure generation. Entries grouped here: Generate triadic closure.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Triadic closure generation. Entries grouped here: Generate triadic closure.
 
 Measure id: `cat_closure_generate_triadic`. Original family: Cohesion and subgroups.
 
-**Definition.** Generate triadic closure.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Similarity effects. Entries grouped here: Av In Sim; Av Sim Alt X; Av Sim Ego X; Av Sim gmm; Av Sim Var Alt; Av Sim W; and 8 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Similarity effects. Entries grouped here: Av In Sim; Av Sim Alt X; Av Sim Ego X;
 
 Measure id: `cat_av_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av In Sim.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_av_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_sim_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim Alt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_alt_av_sim_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_av_ego_sim_x`. Original family: Roles and positions.
 
-**Definition.** Av Sim Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_av_ego_sim_x`. Original family: Roles and positions.
 
 Measure id: `cat_av_gmm_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_av_gmm_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_sim_var`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim Var Alt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_alt_av_sim_var`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_av_sim_w`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Sim W.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_av_sim_w`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_all_far_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim All Far.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_all_far_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_all_near_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim All Near.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_all_near_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sim_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_sim_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gmm_sim_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim X gmm.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_gmm_sim_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sim_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot In Sim.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_sim_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_sim_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Sim Alt X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_alt_sim_tot_x`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_ego_sim_tot_x`. Original family: Roles and positions.
 
-**Definition.** Tot Sim Ego X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_ego_sim_tot_x`. Original family: Roles and positions.
 
 Measure id: `cat_sim_tot_w`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Sim W.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

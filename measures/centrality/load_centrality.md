@@ -46,6 +46,8 @@ Measure id: `cx_load`. Original family: Centrality.
 
 **Definition.** Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
 
+<p><strong>What is computed.</strong> Load centrality of the nodes, raw or normalized.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>newman_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cx_load-pyigraph">details</a></td><td><code>Load</code></td><td>API listing</td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). <a href="#why-cx_load-sna">details</a> Before comparing, our script takes a step (<code>cx_load_weighted_definition</code>): the credit for a node's own pairs subtracted. sna itself returns the load with the two ends of every pair counted too.</td><td></td><td></td></tr></tbody></table></div>
@@ -73,7 +75,7 @@ Measure id: `cx_load`. Original family: Centrality.
 
 Measure id: `cat_loadcent`. Original family: Centrality.
 
-**Definition.** Loadcent.
+<p><strong>Definition.</strong> A tool's load function: the same quantity, with the option to treat paths as directed or undirected and to rescale to sum 1.</p>
 
 **Implementations**
 

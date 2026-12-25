@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Incidence matrix. Entries grouped here: Incidence.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Unoriented incidence matrix (Bondy and Murty 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[b_{ve}=\begin{cases}1&amp;v\text{ is an end of }e\\0&amp;\text{otherwise}\end{cases}\]</div><p class="formula-where">One column per edge, with 1 at both ends; a self-loop is a column with no entry in the convention that loops are empty (the other convention puts 2 at the loop's node).</p></div>
 
@@ -42,7 +42,7 @@ Incidence matrix. Entries grouped here: Incidence.
 
 Measure id: `gm_incidence`. Original family: Matrices and spectra.
 
-**Definition.** Incidence.
+<p><strong>Definition.</strong> Node-by-edge matrix: unoriented 0/1 for undirected input, signed for directed input; the biadjacency variant is node-class by node-class for two-mode input. Columns follow the order of the edge list.</p>
 
 **Implementations**
 

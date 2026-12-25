@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Automorphism group, count and canonical form. Entries grouped here: Automorphism group, count and canonical form.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Automorphism group (McKay and Piperno 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{Aut}(G)=\{\pi\in\mathrm{Sym}(V):\ uv\in E\iff\pi(u)\pi(v)\in E\}\]</div><p class="formula-where">Permutations of the nodes that preserve adjacency (and direction, multiplicity, loops, colours). \(|\mathrm{Aut}(G)|\) is the group order; the orbits are the classes of structurally equivalent nodes.</p></div>
 
@@ -40,7 +40,7 @@ Automorphism group, count and canonical form. Entries grouped here: Automorphism
 
 Measure id: `automorphisms`. Original family: Graph theory and combinatorics.
 
-**Definition.** Automorphism group, count and canonical form.
+<p><strong>Definition.</strong> The generators of the group, its order, its orbits and a canonical form.</p>
 
 **Implementations**
 

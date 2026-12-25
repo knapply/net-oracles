@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Density. Entries grouped here: Density; Twomode / density.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Density (Wasserman and Faust 1994)</strong> <span class="applies">applies to: simple</span></p><div class="formula">\[\Delta=\frac{2m}{n(n-1)}\;\text{(undirected)},\qquad \Delta=\frac{m}{n(n-1)}\;\text{(directed)}\]</div><p class="formula-where">Fraction of the possible ties that exist, on a simple graph without loops. Defined for \(n\ge2\); the denominator is 0 for \(n=1\).</p></div>
 
@@ -42,7 +42,7 @@ Density. Entries grouped here: Density; Twomode / density.
 
 Measure id: `density`. Original family: Descriptive statistics.
 
-**Definition.** Density.
+<p><strong>Definition.</strong> The simple-graph density \(\Delta\) (distinct ties over possible dyads, with or without the loop convention); on a multigraph the edge count is that of the tool's reading.</p>
 
 **Implementations**
 
@@ -73,7 +73,7 @@ Measure id: `density`. Original family: Descriptive statistics.
 
 Measure id: `twomode:density`. Original family: Two-mode and bipartite.
 
-**Definition.** Twomode / density.
+<p><strong>Definition.</strong> The two-mode form \(m/(n_1n_2)\) on the incidence matrix, for graphs with node types.</p>
 
 **Implementations**
 

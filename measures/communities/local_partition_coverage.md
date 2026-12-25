@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Local partition coverage. Entries grouped here: Local Partition Coverage.
+
 
 *Definition not yet written.* Documented only (NetworKit local partition coverage), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Local partition coverage. Entries grouped here: Local Partition Coverage.
 
 Measure id: `cat_coverage_local_partition`. Original family: Communities.
 
-**Definition.** Local Partition Coverage.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

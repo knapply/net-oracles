@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-G(n, p) random graph. Entries grouped here: G(n, p) random graph; Gnp.
+
 
 <div class="formula-block"><p class="formula-name"><strong>G(n,p) (Gilbert 1959; Erdos and Renyi 1959)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr(G)=p^{m(G)}(1-p)^{N-m(G)},\qquad 0\le p\le1\]</div><p class="formula-where">Each of the \(N\) possible edges is present independently with probability \(p\). A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ G(n, p) random graph. Entries grouped here: G(n, p) random graph; Gnp.
 
 Measure id: `gen_gnp`. Original family: Generators and rewiring.
 
-**Definition.** G(n, p) random graph.
+<p><strong>Definition.</strong> Independent edges with probability \(p\) as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 
@@ -62,7 +62,7 @@ Measure id: `gen_gnp`. Original family: Generators and rewiring.
 
 Measure id: `cat_gnp`. Original family: Generators and rewiring.
 
-**Definition.** Gnp.
+<p><strong>Definition.</strong> Independent edges with probability \(p\) as in the formula. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Perfect graphs. Entries grouped here: Perfect-graph (Berge) tests; Perfect.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Perfect graph (Berge); Strong Perfect Graph Theorem (Chudnovsky et al. 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\chi(H)=\omega(H)\ \ \forall\ \text{induced }H\subseteq G\iff G\ \text{has no odd hole or odd antihole of length}\ge5\]</div><p class="formula-where">An odd hole is an induced cycle of odd length\(\ge5\); an odd antihole is the complement of one. Testing it takes polynomial time (the same paper), but the definition by induced subgraphs is exponential.</p></div>
 
@@ -38,7 +38,7 @@ Perfect graphs. Entries grouped here: Perfect-graph (Berge) tests; Perfect.
 
 Measure id: `perfect_graph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Perfect-graph (Berge) tests.
+<p><strong>Definition.</strong> Collective entry for perfect-graph (Berge) tests.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `perfect_graph`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_perfect`. Original family: Graph theory and combinatorics.
 
-**Definition.** Perfect.
+<p><strong>Definition.</strong> The yes/no test.</p>
 
 **Implementations**
 

@@ -56,6 +56,8 @@ Measure id: `closeness`. Original family: Centrality.
 
 **Definition.** Closeness of every node: the inverse of its mean distance to the nodes it reaches, with the unreachable-node rule of the chosen tool.
 
+<p><strong>What is computed.</strong> The closeness formulas above; the tool's rule for unreachable nodes selects among the raw, reachable-nodes and improved forms, and the normalization selects the first or second.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>closeness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>closeness</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>closeness</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>closeness</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-closeness-graphtool">details</a></td><td><code>closeness</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Closeness ignores normalized = False (F061). <a href="#why-closeness-networkit">details</a> Before comparing, our script takes a step (<code>closeness</code>): divided by n - 1. NetworKit itself returns the normalized value, n - 1 times the reference value, also when it is asked not to normalize.</td><td><code>Closeness</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>closeness_centrality; digraph_closeness_centrality; graph_closeness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (unreachable nodes): scikit-network gives 0 to a node that does not reach every other node. <a href="#why-closeness-sknetwork">details</a></td><td><code>Closeness</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (unreachable nodes): JGraphT gives 0 to a node that does not reach every other node, and infinity to the only node of a one-node network. <a href="#why-closeness-jgrapht">details</a></td><td><code>ClosenessCentrality</code></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (unreachable nodes): Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity. <a href="#why-closeness-boost">details</a> Before comparing, our script takes a step (<code>closeness</code>): 1 over the largest double written as 0. Boost Graph Library itself returns 1 over the largest double, a number that is not quite 0, for a node that does not reach every other.</td><td><code>closeness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/gephi.html">Gephi toolkit</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (unreachable nodes): Gephi gives 0 to a node that reaches no other node; the reference value is undefined there. <a href="#why-closeness-gephi">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-closeness-ucinet">details</a></td><td><code>Closeness: Freeman (inverse of total distance), unreachable set to max observed + 1 (default), n, or ignored; InClose/OutClose; reciprocal-distance variant</code></td><td>published documentation</td></tr><tr><td><a href="../../tools/tnet.html">tnet</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-closeness-tnet">details</a></td><td><code>closeness_w</code></td><td>API listing</td></tr><tr><td><a href="../../tools/netrankr.html">netrankr</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (unreachable nodes): netrankr gives 0 to a node that does not reach every other node, since the sum of distances is then infinite. <a href="#why-closeness-netrankr">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/centiserve.html">centiserve</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-closeness-centiserve">details</a></td><td><code>closeness.freeman</code></td><td>API listing</td></tr></tbody></table></div>
@@ -91,7 +93,7 @@ Measure id: `closeness`. Original family: Centrality.
 
 Measure id: `closeness_approx`. Original family: Centrality.
 
-**Definition.** Approximate, top-k and group closeness.
+<p><strong>Definition.</strong> Approximate, top-k and group closeness procedures of one tool: estimates by sampled pivots (with an error parameter), exact scores for the k best nodes, and group closeness.</p>
 
 **Implementations**
 
@@ -107,7 +109,7 @@ Measure id: `closeness_approx`. Original family: Centrality.
 
 Measure id: `cat_closeness_latora`. Original family: Centrality.
 
-**Definition.** Closeness latora.
+<p><strong>Definition.</strong> Sum of inverse distances \(\sum_{u\ne v}1/d(v,u)\) (Latora and Marchiori 2001): the harmonic variant that stays defined on disconnected graphs.</p>
 
 **Implementations**
 
@@ -123,7 +125,7 @@ Measure id: `cat_closeness_latora`. Original family: Centrality.
 
 Measure id: `cat_closeness_residual`. Original family: Centrality.
 
-**Definition.** Closeness residual.
+<p><strong>Definition.</strong> Residual closeness, the fifth formula.</p>
 
 **Implementations**
 
@@ -139,7 +141,7 @@ Measure id: `cat_closeness_residual`. Original family: Centrality.
 
 Measure id: `cat_closeness_incremental`. Original family: Centrality.
 
-**Definition.** Incremental closeness centrality.
+<p><strong>Definition.</strong> Same closeness values, maintained by updating distances as edges are added instead of recomputing.</p>
 
 **Implementations**
 
@@ -155,7 +157,7 @@ Measure id: `cat_closeness_incremental`. Original family: Centrality.
 
 Measure id: `cat_closeness_newman_weighted`. Original family: Centrality.
 
-**Definition.** Newman weighted closeness centrality.
+<p><strong>Definition.</strong> Closeness with minimum-total-weight paths, the weighted extension of the first formula as documented for the tool.</p>
 
 **Implementations**
 
@@ -171,7 +173,7 @@ Measure id: `cat_closeness_newman_weighted`. Original family: Centrality.
 
 Measure id: `cat_closeness_swan`. Original family: Centrality.
 
-**Definition.** Swan closeness.
+<p><strong>Definition.</strong> Closeness computed in netrankr from a distance relation; its formula is not stated in the sources read.</p>
 
 **Implementations**
 
@@ -188,6 +190,8 @@ Measure id: `cat_closeness_swan`. Original family: Centrality.
 Measure id: `twomode:closeness`. Original family: Two-mode and bipartite.
 
 **Definition.** Closeness of every node in a two-mode network, normalized by the bounds of Borgatti and Everett (1997).
+
+<p><strong>What is computed.</strong> The two-mode formula: closeness normalized by the minimum possible distance sum for the node's mode.</p>
 
 **Implementations**
 

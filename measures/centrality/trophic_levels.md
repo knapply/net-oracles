@@ -46,6 +46,8 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 **Definition.** Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).
 
+<p><strong>What is computed.</strong> Trophic levels, trophic differences and the incoherence parameter, as above.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). <a href="#why-cx_trophic-networkx">details</a></td><td><code>trophic_differences; trophic_incoherence_parameter; trophic_levels</code></td><td></td></tr></tbody></table></div>

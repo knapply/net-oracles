@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Cut clustering. Entries grouped here: Cut Clustering.
+
 
 *Definition not yet written.* Documented only (NetworKit cut clustering), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Cut clustering. Entries grouped here: Cut Clustering.
 
 Measure id: `cat_clustering_cut`. Original family: Generators and rewiring.
 
-**Definition.** Cut Clustering.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Reciprocity, dyad and t
 
 ## Definition {#concept-definition}
 
-Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Arc reciprocity (ratio of reciprocated arcs)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[r=\frac{L^{\leftrightarrow}}{L}=\frac{2M}{2M+A}\]</div><p class="formula-where">Share of arcs that are reciprocated. Defined when \(L&gt;0\); 0/0 without arcs.</p></div>
 
@@ -46,7 +46,7 @@ Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
 
 Measure id: `reciprocity`. Original family: Descriptive statistics.
 
-**Definition.** Reciprocity.
+<p><strong>Definition.</strong> The graph-level reciprocity: the arc ratio \(r\) in most tools, with dyadic, ratio and correlation forms selected by an option (sna), computed on the simple directed reading.</p>
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `reciprocity`. Original family: Descriptive statistics.
 
 Measure id: `nxo_node_reciprocity`. Original family: Descriptive statistics.
 
-**Definition.** Node reciprocity.
+<p><strong>Definition.</strong> The node form \(r(v)\): the share of the arcs at \(v\) that are reciprocated.</p>
 
 **Implementations**
 

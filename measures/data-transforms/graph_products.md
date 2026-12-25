@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph products. Entries grouped here: Graph products.
+
 
 *Definition partly written:* The sources list one collective entry of documented tools; the four products are defined, but which of them each tool computes is not recorded.
 
@@ -46,7 +46,7 @@ Graph products. Entries grouped here: Graph products.
 
 Measure id: `op_graph_product`. Original family: Data transforms.
 
-**Definition.** Graph products.
+<p><strong>Definition.</strong> Collective entry for the graph products of documented tools: Cartesian, tensor, strong and lexicographic products have the formulas above; which products a tool offers is not recorded.</p>
 
 **Implementations**
 

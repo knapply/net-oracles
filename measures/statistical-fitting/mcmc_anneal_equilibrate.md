@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-MCMC annealing and equilibration. Entries grouped here: Mcmc anneal; Mcmc equilibrate.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ MCMC annealing and equilibration. Entries grouped here: Mcmc anneal; Mcmc equili
 
 Measure id: `cat_anneal_mcmc`. Original family: Inference (QAP, null models).
 
-**Definition.** Mcmc anneal.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_anneal_mcmc`. Original family: Inference (QAP, null models).
 
 Measure id: `cat_equilibrate_mcmc`. Original family: Inference (QAP, null models).
 
-**Definition.** Mcmc equilibrate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

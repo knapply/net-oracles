@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Articulation point
 
 ## Definition {#concept-definition}
 
-Local bridges. Entries grouped here: Local bridges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Local bridge (Granovetter 1973)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\{u,v\}\text{ is a local bridge}\iff N(u)\cap N(v)=\emptyset\ (\mathrm{span}(u,v)&gt;2)\]</div><p class="formula-where">An edge whose ends have no common neighbour; deleting it increases the distance between its ends to more than 2 (infinite for a bridge, which is the extreme case). The span is the distance after deletion.</p></div>
 
@@ -38,7 +38,7 @@ Local bridges. Entries grouped here: Local bridges.
 
 Measure id: `local_bridges`. Original family: Components and connectivity.
 
-**Definition.** Local bridges.
+<p><strong>Definition.</strong> The edges whose ends share no neighbour, with their span (the distance between the ends after removing the edge, infinite for a bridge).</p>
 
 **Implementations**
 

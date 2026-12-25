@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Lukes tree partitioning. Entries grouped here: Lukes.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lukes tree partitioning (Lukes 1974)</strong> <span class="applies">applies to: tree</span></p><div class="formula">\[\max_{\mathcal P}\sum_{e\text{ inside a cluster}}c_e\quad\text{s.t. }\sum_{v\in P}w_v\le M\ \ \forall P\in\mathcal P\]</div><p class="formula-where">Partition a tree into connected clusters of weight at most \(M\) so that the total weight of the edges kept inside clusters is maximal; solved exactly by dynamic programming on the tree. Defined for trees; the optimum value is unique, the partition need not be.</p></div>
 
@@ -38,7 +38,7 @@ Lukes tree partitioning. Entries grouped here: Lukes.
 
 Measure id: `cnx_lukes`. Original family: Communities.
 
-**Definition.** Lukes.
+<p><strong>Definition.</strong> The partition (edges inside clusters and whether every cluster respects the size limit) of a tree with at most \(M\) nodes per cluster, unit node weights.</p>
 
 **Implementations**
 

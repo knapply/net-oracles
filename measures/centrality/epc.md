@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Edge percolated component. Entries grouped here: Epc.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Edge percolated component (Lin et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{EPC}(v)=\sum_{u\in V}c(v,u)\]</div><p class="formula-where">Expected size of the component of \(v\) after each edge is removed independently with probability \(p\); estimated from a number of random copies (1000 in the documentation), so values are random.</p></div>
 
@@ -38,7 +38,7 @@ Edge percolated component. Entries grouped here: Epc.
 
 Measure id: `cat_epc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Epc.
+<p><strong>Definition.</strong> The formula above, estimated by simulation.</p>
 
 **Implementations**
 

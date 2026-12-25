@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph intersection. Entries grouped here: Op intersection.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Intersection</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V(G\cap H)=V\cap V_H,\qquad E(G\cap H)=E\cap E_H\]</div><p class="formula-where">Nodes and edges present in both graphs; with a common node set it is the graph of the common edges.</p></div>
 
@@ -38,7 +38,7 @@ Graph intersection. Entries grouped here: Op intersection.
 
 Measure id: `op_intersection`. Original family: Data transforms.
 
-**Definition.** Op intersection.
+<p><strong>Definition.</strong> Intersection of the edge sets (and node sets) of the graphs; the all-graphs form intersects several graphs in turn.</p>
 
 **Implementations**
 

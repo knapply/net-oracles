@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Class matrix. Entries grouped here: Class matrix.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Class matrix (blockmodel count matrix; Wasserman and Faust 1994)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[M_{ab}=\sum_{e:\ c(s(e))=a,\ c(t(e))=b}w(e)\]</div><p class="formula-where">Total edge weight (count) from class \(a\) to class \(b\). For an undirected edge between different classes both \(M_{ab}\) and \(M_{ba}\) receive it; an undirected edge inside one class is counted once in \(M_{aa}\).</p></div>
 
@@ -38,7 +38,7 @@ Class matrix. Entries grouped here: Class matrix.
 
 Measure id: `gm_class_matrix`. Original family: Matrices and spectra.
 
-**Definition.** Class matrix.
+<p><strong>Definition.</strong> Edge counts (or weights) between classes defined by a node attribute, with the classes in a given row and column order.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Leverage centrality. Entries grouped here: Leverage.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Leverage centrality (Joyce et al. 2010)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[l(v)=\frac{1}{k(v)}\sum_{u\in N(v)}\frac{k(v)-k(u)}{k(v)+k(u)}\]</div><p class="formula-where">Mean relative degree difference to the neighbours: positive when \(v\) has far more connections than its neighbours (it influences them), negative when it is dominated by them.</p></div>
 
@@ -38,7 +38,7 @@ Leverage centrality. Entries grouped here: Leverage.
 
 Measure id: `cat_leverage`. Original family: Centrality.
 
-**Definition.** Leverage.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

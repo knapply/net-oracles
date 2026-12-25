@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Degree terms. Entries grouped here: Concurrent; Concurrentties; Degcor; Degcrossprod; Degrange; Degree1 5; and 7 more.
+
 
 *Definition partly written:* Only degree, idegree and odegree are written; the range, concurrency, correlation, cross-product, distribution and degree^1.5 terms are named in the sources only.
 
@@ -32,7 +32,7 @@ Degree terms. Entries grouped here: Concurrent; Concurrentties; Degcor; Degcross
 
 Measure id: `cat_concurrent`. Original family: Graph theory and combinatorics.
 
-**Definition.** Concurrent.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_concurrent`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_concurrentties`. Original family: Graph theory and combinatorics.
 
-**Definition.** Concurrentties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_concurrentties`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_degcor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degcor.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `cat_degcor`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_degcrossprod`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degcrossprod.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -100,7 +100,7 @@ Measure id: `cat_degcrossprod`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_degrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -116,7 +116,7 @@ Measure id: `cat_degrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_5_degree1`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree1 5.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -132,7 +132,7 @@ Measure id: `cat_5_degree1`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_degreedist`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degreedist.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -148,7 +148,7 @@ Measure id: `cat_degreedist`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_idegrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Idegrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -164,7 +164,7 @@ Measure id: `cat_idegrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_idegree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Idegree.
+<p><strong>Definition.</strong> In-degree count \(\#\{i:\deg^{in}i=d\}\).</p>
 
 **Implementations**
 
@@ -180,7 +180,7 @@ Measure id: `cat_idegree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_5_idegree1`. Original family: Graph theory and combinatorics.
 
-**Definition.** Idegree1 5.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -196,7 +196,7 @@ Measure id: `cat_5_idegree1`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_odegrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** Odegrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -212,7 +212,7 @@ Measure id: `cat_odegrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_odegree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Odegree.
+<p><strong>Definition.</strong> Out-degree count \(\#\{i:\deg^{out}i=d\}\).</p>
 
 **Implementations**
 
@@ -228,7 +228,7 @@ Measure id: `cat_odegree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_5_odegree1`. Original family: Graph theory and combinatorics.
 
-**Definition.** Odegree1 5.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

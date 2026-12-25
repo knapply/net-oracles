@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 ## Definition {#concept-definition}
 
-Planar embedding. Entries grouped here: Embedding; Embedding euler.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Euler's formula for planar embeddings (Euler 1741)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[n-m+F=1+c\]</div><p class="formula-where">For a planar embedding of a graph with \(c\) components, counting the outer face. An embedding is described by the clockwise order of the neighbours of each node (a rotation system); the left-right test (de Fraysseix and Rosenstiehl 1982; Brandes 2009) constructs one.</p></div>
 
@@ -38,7 +38,7 @@ Planar embedding. Entries grouped here: Embedding; Embedding euler.
 
 Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
-**Definition.** Embedding.
+<p><strong>Definition.</strong> The embedding as the clockwise neighbours of every node (not unique; none if the graph is not planar).</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_embedding_euler`. Original family: Graph theory and combinatorics.
 
-**Definition.** Embedding euler.
+<p><strong>Definition.</strong> The check \(n-m+F=1+c\) on the faces of the embedding found; yes for planar graphs.</p>
 
 **Implementations**
 

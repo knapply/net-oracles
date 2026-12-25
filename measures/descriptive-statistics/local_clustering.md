@@ -54,6 +54,8 @@ Measure id: `average_clustering`. Original family: Descriptive statistics.
 
 **Definition.** Mean local clustering coefficient over the nodes.
 
+<p><strong>What is computed.</strong> The mean of the node coefficients, over the nodes where it is defined or with 0 for nodes below two neighbours (the two conventions give different means).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>average_clustering</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>transitivity_avglocal_undirected</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction, parallel edges and self-loops): On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned. <a href="#why-average_clustering-jgrapht">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): Boost's clustering coefficient counts parallel edges and self-loops as extra neighbours; the reference value counts each neighbour once. <a href="#why-average_clustering-boost">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (direction): On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. <a href="#why-average_clustering-bct">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/bctpy.html">bctpy</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/gephi.html">Gephi toolkit</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (self-loops): Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out. <a href="#why-average_clustering-gephi">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-average_clustering-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -85,6 +87,8 @@ Measure id: `average_clustering`. Original family: Descriptive statistics.
 Measure id: `clustering`. Original family: Descriptive statistics.
 
 **Definition.** Local clustering coefficient of every node: the share of pairs of its neighbours that are tied.
+
+<p><strong>What is computed.</strong> The node coefficient \(C_i\) (or its weighted forms) for every node.</p>
 
 **Implementations**
 
@@ -119,7 +123,7 @@ Measure id: `clustering`. Original family: Descriptive statistics.
 
 Measure id: `nxo_directed_clustering`. Original family: Descriptive statistics.
 
-**Definition.** Directed clustering.
+<p><strong>Definition.</strong> Fagiolo's directed coefficient \(C_i^D\) in place of \(C_i\), from the directed adjacency matrix.</p>
 
 **Implementations**
 
@@ -146,7 +150,9 @@ Measure id: `nxo_directed_clustering`. Original family: Descriptive statistics.
 
 Measure id: `cat_clustering_extended`. Original family: Generators and rewiring.
 
-**Definition.** Extended clustering.
+<p><strong>Definition.</strong> Documented for graph-tool as an extended clustering coefficient; the definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

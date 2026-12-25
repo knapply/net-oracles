@@ -44,6 +44,8 @@ Measure id: `generations`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Topological generations of a DAG: the roots, then the nodes all of whose parents are in earlier generations.
 
+<p><strong>What is computed.</strong> The lists of nodes of generation 0, 1, 2, ...; order inside a generation is a convention.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -62,7 +64,7 @@ Measure id: `generations`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gb_topo_levels`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Topo levels.
+<p><strong>Definition.</strong> The generation index of each node (the longest path from any source).</p>
 
 **Implementations**
 

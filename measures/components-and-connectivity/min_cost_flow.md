@@ -44,7 +44,9 @@ A maximum flow of least cost between two nodes, with its value.
 
 Measure id: `cat_ahuja_augmentation_cyclic_exchange_local_orlin_sharma`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ahuja Orlin Sharma Cyclic Exchange Local Augmentation.
+<p><strong>Definition.</strong> Documented for JGraphT as the Ahuja-Orlin-Sharma cyclic exchange local augmentation for minimum cost flow.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -60,7 +62,9 @@ Measure id: `cat_ahuja_augmentation_cyclic_exchange_local_orlin_sharma`. Origina
 
 Measure id: `cat_capacity_cost_flow_minimum_scaling`. Original family: Components and connectivity.
 
-**Definition.** Capacity Scaling Minimum Cost Flow.
+<p><strong>Definition.</strong> Documented for JGraphT as the capacity scaling algorithm for minimum cost flow.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -77,6 +81,8 @@ Measure id: `cat_capacity_cost_flow_minimum_scaling`. Original family: Component
 Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
 **Definition.** A maximum flow of least cost between two nodes, with its value.
+
+<p><strong>What is computed.</strong> A maximum flow of least cost between two nodes, with its value (the value and cost are determined; the flow is not).</p>
 
 **Implementations**
 
@@ -100,7 +106,7 @@ Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
 Measure id: `gb_mincost`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Mincost.
+<p><strong>Definition.</strong> The minimum cost of sending one unit from node 0 to node \(n-1\) (demand \(-1\) and \(+1\)).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-Negative cycle detection. Entries grouped here: Paths negative cycle.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Negative cycle</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\exists\ \text{cycle }(v_0,\dots,v_m=v_0):\ \sum_{i=1}^{m}\ell(v_{i-1},v_i)&lt;0\]</div><p class="formula-where">A closed walk of negative total length. Shortest paths are undefined (unbounded below) for nodes reachable from and reaching it. Detected by an extra Bellman-Ford round (Cherkassky and Goldberg 1999 compare algorithms).</p></div>
 
@@ -38,7 +38,7 @@ Negative cycle detection. Entries grouped here: Paths negative cycle.
 
 Measure id: `paths_negative_cycle`. Original family: Paths and distances.
 
-**Definition.** Paths negative cycle.
+<p><strong>Definition.</strong> Whether (and where) a cycle of negative total length exists, reachable from the source or anywhere in the graph.</p>
 
 **Implementations**
 

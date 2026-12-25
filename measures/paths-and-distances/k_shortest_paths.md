@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-K shortest paths. Entries grouped here: Paths k shortest.
+
 
 <div class="formula-block"><p class="formula-name"><strong>k shortest loopless paths (Yen 1971)</strong> <span class="applies">applies to: non-negative</span></p><div class="formula">\[\pi_1,\dots,\pi_k\ \text{with}\ \ell(\pi_1)\le\dots\le\ell(\pi_k)\le\ell(\pi)\ \ \forall\pi\in\mathcal P_{st}\setminus\{\pi_1..\pi_k\}\]</div><p class="formula-where">The \(k\) shortest simple paths in order of length; fewer when the graph has fewer than \(k\) simple paths. With ties the lengths are determined but not which of several equal-length paths is the \(i\)-th.</p></div>
 
@@ -38,7 +38,7 @@ K shortest paths. Entries grouped here: Paths k shortest.
 
 Measure id: `paths_k_shortest`. Original family: Paths and distances.
 
-**Definition.** Paths k shortest.
+<p><strong>Definition.</strong> The \(k\) shortest simple paths between two nodes in order of length (the lengths are determined; ties among equal-length paths are broken by the procedure).</p>
 
 **Implementations**
 

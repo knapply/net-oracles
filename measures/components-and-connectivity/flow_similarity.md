@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Flows and flow tre
 
 ## Definition {#concept-definition}
 
-Flow similarity. Entries grouped here: Flowsim.
+
 
 *Definition not yet written.* Documented only (UCINET flow similarity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Flow similarity. Entries grouped here: Flowsim.
 
 Measure id: `cat_flowsim`. Original family: Components and connectivity.
 
-**Definition.** Flowsim.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

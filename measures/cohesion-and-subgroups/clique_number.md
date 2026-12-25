@@ -46,6 +46,8 @@ Measure id: `clique_number`. Original family: Cohesion and subgroups.
 
 **Definition.** Size of the largest clique.
 
+<p><strong>What is computed.</strong> \(\omega(G)\): the size of the largest clique of the simple undirected reading.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>max_clique; max_weight_clique; node_clique_number; number_of_cliques</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>clique_num; weighted_clique_num</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>clique_number</code></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-clique_number-jgrapht">details</a></td><td></td><td></td></tr></tbody></table></div>
@@ -68,7 +70,7 @@ Measure id: `clique_number`. Original family: Cohesion and subgroups.
 
 Measure id: `node_clique_number`. Original family: Cohesion and subgroups.
 
-**Definition.** Node clique number.
+<p><strong>Definition.</strong> \(\omega(v)\) for each node: the size of the largest clique that contains it.</p>
 
 **Implementations**
 

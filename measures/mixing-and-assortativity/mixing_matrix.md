@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Mixing matrices. Conc
 
 ## Definition {#concept-definition}
 
-Mixing matrices. Entries grouped here: Attribute mixing matrix; Degree mixing matrix; Mixing.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Mixing matrix (Newman 2003)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[M_{ij}=\bigl|\{(u,v)\in E: c(u)=i,\;c(v)=j\}\bigr|\]</div><p class="formula-where">Counts of edges between classes. For an undirected graph each edge (u,v) is counted in both orders (so \(M\) is symmetric and a within-class edge adds 2 to \(M_{ii}\)); for a directed graph each arc once, from source class to target class. Defined for any graph; \(e=M/\sum M\) is defined only with at least one edge.</p></div>
 
@@ -40,7 +40,7 @@ Mixing matrices. Entries grouped here: Attribute mixing matrix; Degree mixing ma
 
 Measure id: `cat_attribute_matrix_mixing`. Original family: Mixing and assortativity.
 
-**Definition.** Attribute mixing matrix.
+<p><strong>Definition.</strong> The mixing matrix \(M\) with classes given by a node attribute, as documented for NetworkX (not run).</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_attribute_matrix_mixing`. Original family: Mixing and assortati
 
 Measure id: `cat_degree_matrix_mixing`. Original family: Mixing and assortativity.
 
-**Definition.** Degree mixing matrix.
+<p><strong>Definition.</strong> The mixing matrix \(M\) with classes given by node degree, as documented for NetworkX (not run).</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_degree_matrix_mixing`. Original family: Mixing and assortativit
 
 Measure id: `mixing`. Original family: Mixing and assortativity.
 
-**Definition.** Mixing.
+<p><strong>Definition.</strong> The attribute or degree mixing matrix \(M\) as produced by a generic mixing function; the counting of edges in both orders for undirected graphs follows the formula above.</p>
 
 **Implementations**
 

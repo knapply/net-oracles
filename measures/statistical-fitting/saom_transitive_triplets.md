@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Transitive triplets effects. Entries grouped here: Agreetrans; Diff XTrans Rec Trip; Diff XTrans Trip; Hom XTrans Rec Trip; Hom XTrans Trip; Jump XTrans Trip; and 15 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Transitive triplets effects. Entries grouped here: Agreetrans; Diff XTrans Rec T
 
 Measure id: `cat_agreetrans`. Original family: Graph theory and combinatorics.
 
-**Definition.** Agreetrans.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_agreetrans`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_diff_rec_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff XTrans Rec Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_diff_rec_trans_trip_x`. Original family: Graph theory and combi
 
 Measure id: `cat_diff_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff XTrans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_diff_trans_trip_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_hom_rec_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hom XTrans Rec Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_hom_rec_trans_trip_x`. Original family: Graph theory and combin
 
 Measure id: `cat_hom_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hom XTrans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_hom_trans_trip_x`. Original family: Graph theory and combinator
 
 Measure id: `cat_jump_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Jump XTrans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_jump_trans_trip_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_realtrans`. Original family: Graph theory and combinatorics.
 
-**Definition.** Realtrans.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_realtrans`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_rec_same_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XTrans Rec Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_rec_same_trans_trip_x`. Original family: Graph theory and combi
 
 Measure id: `cat_same_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XTrans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_same_trans_trip_x`. Original family: Graph theory and combinato
 
 Measure id: `cat_sim_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim XTrans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_sim_trans_trip_x`. Original family: Graph theory and combinator
 
 Measure id: `cat_med_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Med Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_med_trans_trip`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_rec_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Rec Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_rec_trans_trip`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_rec_trans_trip2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Rec Trip2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_rec_trans_trip2`. Original family: Graph theory and combinatori
 
 Measure id: `cat_ties_trans`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Ties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_ties_trans`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_trans_trip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ee_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip EE.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_ee_trans_trip`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_fe_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip FE.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_fe_trans_trip`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_fr_trans_trip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip FR.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_fr_trans_trip`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_trans_trip_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_trans_trip_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_trans_trip1`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip1.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_trans_trip1`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_trans_trip2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Trans Trip2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

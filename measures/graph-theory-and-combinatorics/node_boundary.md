@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Node boundary. Entries grouped here: Node boundary.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Node boundary (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\partial S=\{v\in V\setminus S:\ \exists u\in S,\ uv\in E\}\qquad(\text{digraph: }(u,v)\in E)\]</div><p class="formula-where">The nodes outside \(S\) adjacent to (for a digraph, successors of) a member of \(S\).</p></div>
 
@@ -38,7 +38,7 @@ Node boundary. Entries grouped here: Node boundary.
 
 Measure id: `gb_node_boundary`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Node boundary.
+<p><strong>Definition.</strong> The boundary of a given node set (for example \(\{0,1,2\}\)).</p>
 
 **Implementations**
 

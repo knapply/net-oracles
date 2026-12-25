@@ -48,7 +48,7 @@ Stress-majorization layout: two coordinates per node whose distances approximate
 
 Measure id: `cat_constrained_layout_stress`. Original family: Layout.
 
-**Definition.** Layout constrained stress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_constrained_layout_stress`. Original family: Layout.
 
 Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 
-**Definition.** Layout constrained stress3 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -81,6 +81,8 @@ Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 Measure id: `layout_stress_quality`. Original family: Layout.
 
 **Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+
+<p><strong>What is computed.</strong> The optimally scaled stress \(\sigma^\ast(X)\) of a layout, hop or weighted distances; set to 0 when the layout has fewer than three nodes.</p>
 
 **Implementations**
 
@@ -106,6 +108,8 @@ Measure id: `layout_stress_value`. Original family: Layout.
 
 **Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
 
+<p><strong>What is computed.</strong> The number \(\sigma(X)\) of a given layout, with \(w_{ij}=d_{ij}^{-2}\) and distances in hops or by edge weights, over pairs inside one component.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -124,7 +128,7 @@ Measure id: `layout_stress_value`. Original family: Layout.
 
 Measure id: `cat_d_layout_stress3`. Original family: Layout.
 
-**Definition.** Layout stress3 D.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -140,7 +144,7 @@ Measure id: `cat_d_layout_stress3`. Original family: Layout.
 
 Measure id: `cat_maxent_stress`. Original family: Layout.
 
-**Definition.** Maxent Stress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -156,7 +160,7 @@ Measure id: `cat_maxent_stress`. Original family: Layout.
 
 Measure id: `layout_sparse_stress`. Original family: Layout.
 
-**Definition.** Sparse stress / pivot MDS layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -172,7 +176,7 @@ Measure id: `layout_sparse_stress`. Original family: Layout.
 
 Measure id: `layout_stress`. Original family: Layout.
 
-**Definition.** Stress-majorization layout (Kamada-Kawai energy).
+<p><strong>Definition.</strong> Minimizes the stress \(\sigma\) (Kamada-Kawai energy) over all pairs by majorization or by direct minimization; the starting layout decides which local minimum is returned.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Algebraic and combinatorial named graphs (Kneser, Paley, Kautz, De Bruijn, LCF, Sudoku). Entries grouped here: De Bruijn graph generator; Kautz graph generator; Kneser graph; LCF notation graph generator; Paley graph; Sudoku graph.
+
 
 *Definition partly written:* Written for the graphs that were run here; the Kneser, Paley and Sudoku graphs are named in documentation only.
 
@@ -36,7 +36,7 @@ Algebraic and combinatorial named graphs (Kneser, Paley, Kautz, De Bruijn, LCF, 
 
 Measure id: `gen_de_bruijn`. Original family: Generators and rewiring.
 
-**Definition.** De Bruijn graph generator.
+<p><strong>Definition.</strong> The De Bruijn graph.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `gen_de_bruijn`. Original family: Generators and rewiring.
 
 Measure id: `gen_kautz`. Original family: Generators and rewiring.
 
-**Definition.** Kautz graph generator.
+<p><strong>Definition.</strong> The Kautz graph.</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `gen_kautz`. Original family: Generators and rewiring.
 
 Measure id: `cat_kneser`. Original family: Generators and rewiring.
 
-**Definition.** Kneser graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -88,7 +88,7 @@ Measure id: `cat_kneser`. Original family: Generators and rewiring.
 
 Measure id: `gen_lcf`. Original family: Generators and rewiring.
 
-**Definition.** LCF notation graph generator.
+<p><strong>Definition.</strong> A cubic graph from its LCF code.</p>
 
 **Implementations**
 
@@ -105,7 +105,7 @@ Measure id: `gen_lcf`. Original family: Generators and rewiring.
 
 Measure id: `cat_paley`. Original family: Generators and rewiring.
 
-**Definition.** Paley graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -121,7 +121,7 @@ Measure id: `cat_paley`. Original family: Generators and rewiring.
 
 Measure id: `cat_sudoku`. Original family: Generators and rewiring.
 
-**Definition.** Sudoku graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

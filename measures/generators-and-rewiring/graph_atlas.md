@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Graph atlas. Entries grouped here: Graph atlas; Graph atlas g.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Graph atlas. Entries grouped here: Graph atlas; Graph atlas g.
 
 Measure id: `cat_atlas`. Original family: Generators and rewiring.
 
-**Definition.** Graph atlas.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_atlas`. Original family: Generators and rewiring.
 
 Measure id: `cat_atlas_g`. Original family: Generators and rewiring.
 
-**Definition.** Graph atlas g.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Junction tree. Entries grouped here: Junction.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Junction tree (Lauritzen and Spiegelhalter 1988)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T\ \text{tree on }\mathcal C:\quad \forall v\in V,\ \{C\in\mathcal C:\ v\in C\}\ \text{induces a subtree (running intersection)}\]</div><p class="formula-where">A tree whose nodes are the maximal cliques of a triangulation of the (moralized) graph and whose edges are labelled by the separators \(C_i\cap C_j\). It is generally not unique; one is a maximum-weight spanning tree of the clique graph weighted by \(|C_i\cap C_j|\).</p></div>
 
@@ -38,7 +38,7 @@ Junction tree. Entries grouped here: Junction.
 
 Measure id: `st_junction`. Original family: Graph theory and combinatorics.
 
-**Definition.** Junction.
+<p><strong>Definition.</strong> A junction tree of the triangulated graph, with clique nodes and separator nodes; which tree is returned follows the clique and tie order.</p>
 
 **Implementations**
 

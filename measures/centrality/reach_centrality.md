@@ -44,7 +44,7 @@ Number (or share) of other nodes within distance k of every node.
 
 Measure id: `cat_closeness_mreach`. Original family: Centrality.
 
-**Definition.** Mreach closeness.
+<p><strong>Definition.</strong> M-reach closeness of the same tool; its formula is not stated in the documentation read.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `cat_closeness_mreach`. Original family: Centrality.
 
 Measure id: `cat_degree_mreach`. Original family: Paths and distances.
 
-**Definition.** Mreach degree.
+<p><strong>Definition.</strong> M-reach degree: the size of the set reachable within \(M\) steps (in weighted graphs \(M\) is a distance), documented as a generalization of degree.</p>
 
 **Implementations**
 
@@ -77,6 +77,8 @@ Measure id: `cat_degree_mreach`. Original family: Paths and distances.
 Measure id: `reach`. Original family: Centrality.
 
 **Definition.** Number (or share) of other nodes within distance k of every node.
+
+<p><strong>What is computed.</strong> The formula above; with \(k=\infty\) the number of reachable nodes.</p>
 
 **Implementations**
 

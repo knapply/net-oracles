@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Trust transitivity. Entries grouped here: Trust transitivity.
+
 
 *Definition not yet written.* Documented only (graph-tool), never run; the sources give a function name and no formula.
 
@@ -22,7 +22,7 @@ Trust transitivity. Entries grouped here: Trust transitivity.
 
 Measure id: `cat_transitivity_trust`. Original family: Descriptive statistics.
 
-**Definition.** Trust transitivity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

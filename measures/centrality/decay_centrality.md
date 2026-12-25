@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `decay_
 
 ## Definition {#concept-definition}
 
-Decay centrality. Entries grouped here: Decay.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Decay centrality (Jackson 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\delta}(v)=\sum_{u\ne v}\delta^{\,d(v,u)}\]</div><p class="formula-where">Each other node contributes \(\delta^{d}\); unreachable nodes contribute 0. \(\delta\to 0\) approaches degree, \(\delta\to 1\) approaches the number of reachable nodes.</p></div>
 
@@ -38,7 +38,7 @@ Decay centrality. Entries grouped here: Decay.
 
 Measure id: `cat_decay`. Original family: Centrality.
 
-**Definition.** Decay.
+<p><strong>Definition.</strong> The formula above; the documentation of the tool uses a default \(\delta=0.5\).</p>
 
 **Implementations**
 

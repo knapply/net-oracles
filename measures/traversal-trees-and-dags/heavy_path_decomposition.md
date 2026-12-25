@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Heavy path decomposition. Entries grouped here: Heavy Path Decomposition.
+
 
 *Definition partly written:* Defined from the standard construction without a cited primary source; the tool entry is documented only and not specified further.
 
@@ -40,7 +40,7 @@ Heavy path decomposition. Entries grouped here: Heavy Path Decomposition.
 
 Measure id: `cat_decomposition_heavy_path`. Original family: Paths and distances.
 
-**Definition.** Heavy Path Decomposition.
+<p><strong>Definition.</strong> Heavy path decomposition of a rooted tree; documented only.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-Path counting in DAGs. Entries grouped here: Dag All Paths Counter.
+
 
 *Definition not yet written.* Documented only (JGraphT DAG all-paths counter), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Path counting in DAGs. Entries grouped here: Dag All Paths Counter.
 
 Measure id: `cat_all_counter_dag_path`. Original family: Communities.
 
-**Definition.** Dag All Paths Counter.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

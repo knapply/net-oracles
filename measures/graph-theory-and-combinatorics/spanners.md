@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Spanners. Entries grouped here: Greedy Multiplicative Spanner; Spanner ok.
+
 
 <div class="formula-block"><p class="formula-name"><strong>\(t\)-spanner (Baswana and Sen 2007)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[H\subseteq G,\quad d_H(u,v)\le t\,d_G(u,v)\ \ \forall u,v\]</div><p class="formula-where">A sparse subgraph that stretches no distance by more than \(t\). For \(t=2k-1\) the randomized algorithm gives expected size \(O(kn^{1+1/k})\). The graph itself is a \(t\)-spanner for every \(t\ge1\).</p></div>
 
@@ -38,7 +38,7 @@ Spanners. Entries grouped here: Greedy Multiplicative Spanner; Spanner ok.
 
 Measure id: `cat_greedy_multiplicative_spanner`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy Multiplicative Spanner.
+<p><strong>Definition.</strong> Greedy multiplicative spanner; documented only.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `cat_greedy_multiplicative_spanner`. Original family: Graph theory a
 
 Measure id: `gb_spanner_ok`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Spanner ok.
+<p><strong>Definition.</strong> The check that a computed spanner has stretch at most \(t\) (here 3) for every connected pair.</p>
 
 **Implementations**
 

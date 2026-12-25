@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Marginal and latent graph 
 
 ## Definition {#concept-definition}
 
-Latent multigraph inference. Entries grouped here: Em infer; Latent multigraph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Latent multigraph inference. Entries grouped here: Em infer; Latent multigraph.
 
 Measure id: `cat_em_infer`. Original family: Graph theory and combinatorics.
 
-**Definition.** Em infer.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_em_infer`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_latent_multigraph`. Original family: Statistical fitting.
 
-**Definition.** Latent multigraph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

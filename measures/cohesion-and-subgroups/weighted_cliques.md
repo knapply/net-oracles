@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `w
 
 ## Definition {#concept-definition}
 
-Weighted cliques. Entries grouped here: Weighted cliques.
+
 
 *Definition not yet written.* Documented only (igraph weighted cliques), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Weighted cliques. Entries grouped here: Weighted cliques.
 
 Measure id: `cat_clique_weighted`. Original family: Cohesion and subgroups.
 
-**Definition.** Weighted cliques.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

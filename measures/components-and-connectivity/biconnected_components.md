@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Articulation point
 
 ## Definition {#concept-definition}
 
-Biconnected components. Entries grouped here: Bicomponents; Biconnected.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Biconnected components (blocks; Hopcroft and Tarjan 1973)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[B\ \text{is a block}\iff B\text{ is a maximal connected subgraph without a cut point of its own}\]</div><p class="formula-where">The blocks partition the edges; two blocks share at most one node, which is then a cut point. A bridge is a block of two nodes; isolated nodes and (in the node-set listing) loops form no block with an edge between distinct nodes.</p></div>
 
@@ -38,7 +38,7 @@ Biconnected components. Entries grouped here: Bicomponents; Biconnected.
 
 Measure id: `bicomponents`. Original family: Components and connectivity.
 
-**Definition.** Bicomponents.
+<p><strong>Definition.</strong> The blocks of the undirected graph as node sets (a cut point is in several blocks).</p>
 
 **Implementations**
 
@@ -66,7 +66,7 @@ Measure id: `bicomponents`. Original family: Components and connectivity.
 
 Measure id: `nxo_biconnected`. Original family: Components and connectivity.
 
-**Definition.** Biconnected.
+<p><strong>Definition.</strong> The blocks as lists of edges (the edge partition), compared as a partition; the order in which a search lists them is not determined and is a separate statement about one tool.</p>
 
 **Implementations**
 

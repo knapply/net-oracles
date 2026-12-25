@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Activity effects. Entries grouped here: Alt XOut Act; Cross XOut Act; Diff XOut Act; Hom XOut Act; Hom XOut Act2; In Act; and 18 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Activity effects. Entries grouped here: Alt XOut Act; Cross XOut Act; Diff XOut 
 
 Measure id: `cat_act_alt_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt XOut Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_act_alt_out_x`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_act_cross_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cross XOut Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_act_cross_out_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_act_diff_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff XOut Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_act_diff_out_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_act_hom_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hom XOut Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_act_hom_out_x`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_act2_hom_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hom XOut Act2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_act2_hom_out_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_act`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_act`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_c`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Act c.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_act_c`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_ego`. Original family: Roles and positions.
 
-**Definition.** In Act ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_act_ego`. Original family: Roles and positions.
 
 Measure id: `cat_act_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Act Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_act_sqrt`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Act X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_act_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_act_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_c_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Act c.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_act_c_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_ego_out`. Original family: Roles and positions.
 
-**Definition.** Out Act ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_act_ego_out`. Original family: Roles and positions.
 
 Measure id: `cat_act_ego_more_out`. Original family: Roles and positions.
 
-**Definition.** Out Act More ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_act_ego_more_out`. Original family: Roles and positions.
 
 Measure id: `cat_act_out_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Act Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_act_out_sqrt`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_ego_more_out_sqrt`. Original family: Roles and positions.
 
-**Definition.** Out Act Sqrt More ego.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_act_ego_more_out_sqrt`. Original family: Roles and positions.
 
 Measure id: `cat_act_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Act X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_act_out_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_deg_prim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_act_deg_prim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_act_deg_diff_prim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act Diff.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_act_deg_diff_prim`. Original family: Graph theory and combinato
 
 Measure id: `cat_act_deg_diff_prim_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act Diff Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_act_deg_diff_prim_sqrt`. Original family: Graph theory and comb
 
 Measure id: `cat_act_deg_inv_prim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_act_deg_inv_prim`. Original family: Graph theory and combinator
 
 Measure id: `cat_act_deg_log_prim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act Log.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -378,7 +378,7 @@ Measure id: `cat_act_deg_log_prim`. Original family: Graph theory and combinator
 
 Measure id: `cat_act_deg_prim_sqrt`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Deg Act Sqrt.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -394,7 +394,7 @@ Measure id: `cat_act_deg_prim_sqrt`. Original family: Graph theory and combinato
 
 Measure id: `cat_act_out_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same XOut Act.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

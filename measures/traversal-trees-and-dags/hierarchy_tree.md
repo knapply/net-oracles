@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Hierarchy tree. Entries grouped here: Get hierarchy tree.
+
 
 *Definition not yet written.* The sources list one entry (get hierarchy tree) by name only for a documented tool; the tree it returns and its source are not stated.
 
@@ -22,7 +22,7 @@ Hierarchy tree. Entries grouped here: Get hierarchy tree.
 
 Measure id: `cat_hierarchy_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Get hierarchy tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

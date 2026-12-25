@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Weighted reshuffling. Entries grouped here: Rg; Rg reshuffling.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Weighted reshuffling. Entries grouped here: Rg; Rg reshuffling.
 
 Measure id: `cat_rg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_rg`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_reshuffling_rg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rg reshuffling.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

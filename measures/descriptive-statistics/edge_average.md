@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Edge average. Entries grouped here: Edge average.
+
 
 *Definition not yet written.* Documented only (graph-tool edge\_average), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Edge average. Entries grouped here: Edge average.
 
 Measure id: `cat_average_edge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge average.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

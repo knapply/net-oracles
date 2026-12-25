@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 ## Definition {#concept-definition}
 
-Chinese postman. Entries grouped here: Chinese Postman.
+
 
 *Definition partly written:* Defined from the textbook problem without a cited primary source; the documented entry is not specified further.
 
@@ -40,7 +40,7 @@ Chinese postman. Entries grouped here: Chinese Postman.
 
 Measure id: `cat_chinese_postman`. Original family: Graph theory and combinatorics.
 
-**Definition.** Chinese Postman.
+<p><strong>Definition.</strong> The shortest closed walk covering every edge; documented only.</p>
 
 **Implementations**
 

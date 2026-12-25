@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-K-core community detection. Entries grouped here: K Core Community Detection.
+
 
 *Definition not yet written.* Documented only (NetworKit k-core community detection), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ K-core community detection. Entries grouped here: K Core Community Detection.
 
 Measure id: `cat_community_core_detection_k`. Original family: Communities.
 
-**Definition.** K Core Community Detection.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

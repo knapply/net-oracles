@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Isolates. Entries grouped here: Is isolate; Isolates.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Isolated node</strong> <span class="applies">applies to: any</span></p><div class="formula">\[v\ \text{isolated}\iff d_v=0\]</div><p class="formula-where">No edge is incident to \(v\). A self-loop contributes to the degree of its node (by 1 or 2 depending on the loop convention), so a node whose only edge is a loop has \(d_v&gt;0\) and is not isolated by this formula, while the vocabulary reading 'no edge to another node' would call it isolated.</p></div>
 
@@ -38,7 +38,7 @@ Isolates. Entries grouped here: Is isolate; Isolates.
 
 Measure id: `cat_is_isolate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is isolate.
+<p><strong>Definition.</strong> Test whether a node is isolated; documented only.</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `cat_is_isolate`. Original family: Graph theory and combinatorics.
 
 Measure id: `gb_isolates`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Isolates.
+<p><strong>Definition.</strong> The list of isolated nodes.</p>
 
 **Implementations**
 

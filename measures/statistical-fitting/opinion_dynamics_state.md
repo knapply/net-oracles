@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Voter, Kirman and Axelrod dynamics states. Entries grouped here: Axelrod State; Kirman State; Majority Voter State; Voter State.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Voter, Kirman and Axelrod dynamics states. Entries grouped here: Axelrod State; 
 
 Measure id: `cat_axelrod_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Axelrod State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_axelrod_state`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_kirman_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kirman State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_kirman_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_majority_state_voter`. Original family: Graph theory and combinatorics.
 
-**Definition.** Majority Voter State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_majority_state_voter`. Original family: Graph theory and combin
 
 Measure id: `cat_state_voter`. Original family: Graph theory and combinatorics.
 
-**Definition.** Voter State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

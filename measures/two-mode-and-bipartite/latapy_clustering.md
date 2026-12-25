@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Latapy clustering. Entries grouped here: Latapy clustering.
+
 
 *Definition partly written:* The definition is given from memory of the sum over the nodes at distance two; whether \\(u\\) itself belongs to \\(N(N(u))\\) in the original paper was not checked against its text, so the divisor in the edge cases is stated for nodes other than \\(u\\).
 
@@ -42,7 +42,7 @@ Latapy clustering. Entries grouped here: Latapy clustering.
 
 Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.
 
-**Definition.** Latapy clustering.
+<p><strong>Definition.</strong> Choice of \(\bullet\): dot (Jaccard), min or max overlap; the three modes differ only in the denominator of the pairwise term.</p>
 
 **Implementations**
 

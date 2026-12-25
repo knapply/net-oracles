@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Epidemic dynamics states (SI, SIS, SIR, SIRS). Entries grouped here: SIRSState; SIRState; SISState; SIState.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Epidemic dynamics states (SI, SIS, SIR, SIRS). Entries grouped here: SIRSState; 
 
 Measure id: `cat_sirs_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** SIRSState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_sirs_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sir_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** SIRState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_sir_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sis_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** SISState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_sis_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_si_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** SIState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

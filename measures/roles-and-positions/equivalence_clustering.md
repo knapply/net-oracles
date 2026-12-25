@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 ## Definition {#concept-definition}
 
-Equivalence clustering. Entries grouped here: Equiv clust; Hiclus.
+
 
 *Definition not yet written.* Documented only (sna equiv.clust, UCINET Hiclus), never run: the sources give the names of hierarchical clustering procedures on equivalence distances, without the linkage rules and options used; hierarchical clustering itself is due to Johnson 1967, but its parameters here are not recorded.
 
@@ -26,7 +26,7 @@ Equivalence clustering. Entries grouped here: Equiv clust; Hiclus.
 
 Measure id: `cat_clust_equiv`. Original family: Graph theory and combinatorics.
 
-**Definition.** Equiv clust.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_clust_equiv`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_hiclus`. Original family: Graph theory and combinatorics.
 
-**Definition.** Hiclus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

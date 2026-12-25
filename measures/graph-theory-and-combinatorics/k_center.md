@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-K-center and Gon heuristic. Entries grouped here: Gon Heuristic; KCenters.
+
 
 *Definition partly written:* Defined from the textbook problem and the farthest-first heuristic without a cited primary source (Gonzalez 1985 is not among the checked bibliography).
 
@@ -42,7 +42,7 @@ K-center and Gon heuristic. Entries grouped here: Gon Heuristic; KCenters.
 
 Measure id: `cat_gon_heuristic`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gon Heuristic.
+<p><strong>Definition.</strong> The farthest-first (Gon) heuristic; documented only.</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_gon_heuristic`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_centers_k`. Original family: Graph theory and combinatorics.
 
-**Definition.** KCenters.
+<p><strong>Definition.</strong> \(k\) centres; documented only.</p>
 
 **Implementations**
 

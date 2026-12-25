@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Ising and Potts dynamics states. Entries grouped here: CIsing Glauber State; Ising Glauber State; Ising Metropolis State; Potts Glauber State; Potts Metropolis State; Potts State.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Ising and Potts dynamics states. Entries grouped here: CIsing Glauber State; Isi
 
 Measure id: `cat_c_glauber_ising_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** CIsing Glauber State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_c_glauber_ising_state`. Original family: Graph theory and combi
 
 Measure id: `cat_glauber_ising_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ising Glauber State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_glauber_ising_state`. Original family: Graph theory and combina
 
 Measure id: `cat_ising_metropolis_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ising Metropolis State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_ising_metropolis_state`. Original family: Graph theory and comb
 
 Measure id: `cat_glauber_potts_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Potts Glauber State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_glauber_potts_state`. Original family: Graph theory and combina
 
 Measure id: `cat_metropolis_potts_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Potts Metropolis State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_metropolis_potts_state`. Original family: Graph theory and comb
 
 Measure id: `cat_potts_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Potts State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

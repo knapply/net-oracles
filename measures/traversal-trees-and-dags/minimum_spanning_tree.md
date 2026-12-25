@@ -42,7 +42,7 @@ Minimum or maximum spanning forest of an undirected network, as input edge posit
 
 Measure id: `gb_mst_weight`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Mst weight.
+<p><strong>Definition.</strong> The total weight \(W\) (computed by Prim's algorithm on every component).</p>
 
 **Implementations**
 
@@ -61,6 +61,8 @@ Measure id: `gb_mst_weight`. Original family: Traversal, trees and DAGs.
 Measure id: `spanning_tree`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.
+
+<p><strong>What is computed.</strong> The edge set of a minimum or maximum spanning forest, by input edge positions.</p>
 
 **Implementations**
 
@@ -91,6 +93,8 @@ Measure id: `spanning_tree`. Original family: Traversal, trees and DAGs.
 Measure id: `spanning_weight`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.
+
+<p><strong>What is computed.</strong> The total weight of the minimum (or maximum) spanning forest.</p>
 
 **Implementations**
 

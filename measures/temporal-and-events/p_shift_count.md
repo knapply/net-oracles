@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-P-shift count. Entries grouped here: P Shift Count.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ P-shift count. Entries grouped here: P Shift Count.
 
 Measure id: `cat_count_p_shift`. Original family: Graph theory and combinatorics.
 
-**Definition.** P Shift Count.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

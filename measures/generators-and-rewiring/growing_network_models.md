@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Growing network models (GN, citation, Callaway, establishment). Entries grouped here: Citation-type growth generators; Establishment; Gn graph; Gnc graph; Gnr graph; Growing random graph generator; and 1 more.
+
 
 *Definition partly written:* Written for the one model that was run here, which has no chance in it; the others are named in documentation only.
 
@@ -32,7 +32,7 @@ Growing network models (GN, citation, Callaway, establishment). Entries grouped 
 
 Measure id: `gen_citation`. Original family: Generators and rewiring.
 
-**Definition.** Citation-type growth generators.
+<p><strong>Definition.</strong> The full citation network; the other citation models of the tools are not described.</p>
 
 **Implementations**
 
@@ -49,7 +49,7 @@ Measure id: `gen_citation`. Original family: Generators and rewiring.
 
 Measure id: `cat_establishment`. Original family: Graph theory and combinatorics.
 
-**Definition.** Establishment.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -65,7 +65,7 @@ Measure id: `cat_establishment`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_gn`. Original family: Generators and rewiring.
 
-**Definition.** Gn graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -81,7 +81,7 @@ Measure id: `cat_gn`. Original family: Generators and rewiring.
 
 Measure id: `cat_gnc`. Original family: Generators and rewiring.
 
-**Definition.** Gnc graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -97,7 +97,7 @@ Measure id: `cat_gnc`. Original family: Generators and rewiring.
 
 Measure id: `cat_gnr`. Original family: Generators and rewiring.
 
-**Definition.** Gnr graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -113,7 +113,7 @@ Measure id: `cat_gnr`. Original family: Generators and rewiring.
 
 Measure id: `gen_growing`. Original family: Generators and rewiring.
 
-**Definition.** Growing random graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -130,7 +130,7 @@ Measure id: `gen_growing`. Original family: Generators and rewiring.
 
 Measure id: `gen_traits`. Original family: Generators and rewiring.
 
-**Definition.** Trait-based (Callaway) growth generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

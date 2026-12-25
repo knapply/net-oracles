@@ -44,6 +44,8 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 **Definition.** A maximum matching of a bipartite graph as each node's mate (-1 if unmatched), by Hopcroft and Karp.
 
+<p><strong>What is computed.</strong> The size of a maximum matching (and a check that the edges form a matching), by Hopcroft and Karp.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>eppstein_matching; hopcroft_karp_matching</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-igraph">details</a></td><td><code>max_bipartite_match</code></td><td>API listing</td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-pyigraph">details</a></td><td><code>maximum_bipartite_matching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-jgrapht">details</a></td><td><code>HopcroftKarpMaximumCardinalityBipartiteMatching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-hopcroft_karp-boost">details</a></td><td><code>edmonds_maximum_cardinality_matching</code></td><td>API listing</td></tr></tbody></table></div>
@@ -69,7 +71,7 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
-**Definition.** Nx eppstein.
+<p><strong>Definition.</strong> The matching as mate pairs, in the order of one implementation; which maximum matching depends on the search order.</p>
 
 **Implementations**
 
@@ -91,7 +93,7 @@ Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
 Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
 
-**Definition.** Nx eppstein size.
+<p><strong>Definition.</strong> The size of the maximum matching found by an Eppstein-style variant; equals \(\nu(G)\).</p>
 
 **Implementations**
 
@@ -109,7 +111,7 @@ Measure id: `nx_eppstein_size`. Original family: Two-mode and bipartite.
 
 Measure id: `nx_hk_mates`. Original family: Two-mode and bipartite.
 
-**Definition.** Nx hk mates.
+<p><strong>Definition.</strong> The mate of each node (none if unmatched) in the matching found; which maximum matching is found depends on the search order.</p>
 
 **Implementations**
 

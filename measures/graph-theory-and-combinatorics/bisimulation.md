@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Maximum bisimulation. Entries grouped here: Maximum bisimulation.
+
 
 *Definition partly written:* Defined from the standard notion without a cited primary source (Paige and Tarjan 1987 is not among the checked bibliography); the documented entry is not specified further.
 
@@ -40,7 +40,7 @@ Maximum bisimulation. Entries grouped here: Maximum bisimulation.
 
 Measure id: `cat_bisimulation_maximum`. Original family: Graph theory and combinatorics.
 
-**Definition.** Maximum bisimulation.
+<p><strong>Definition.</strong> Maximum bisimulation; documented only.</p>
 
 **Implementations**
 

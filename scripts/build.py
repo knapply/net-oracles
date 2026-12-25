@@ -662,7 +662,7 @@ def build(d):
     # a tool is compared when at least one of its entries has a checked state (the agreement lane judged it)
     ncomp_t = len({r["tool"] for r in d["capabilities"] if r["state"].startswith("checked")})
     ntools = len(tools) - 1
-    counts = [(ntools, "tools"), (len(meas), "measures"), (len(concepts), "concepts"), (len(d["findings"]), "findings"), (len(d["hosted"]), "benchmark rows")]
+    counts = [(ntools, "tools"), (len(meas), "measures listed"), (len({r["measure"] for r in d["capabilities"] if r["state"].startswith("checked")}), "with a checked tool"), (len(d["findings"]), "findings")]
     hero = ('<section class="hero" aria-labelledby="hero-title">'
             '<canvas id="hero-graph" class="hero-graph" aria-hidden="true"></canvas>'
             '<div class="hero-body"><h1 id="hero-title">net-oracles</h1>'
@@ -679,11 +679,26 @@ def build(d):
              ("platforms.html", "Platforms", "How each tool's outputs differ on Linux, macOS and Windows."),
              ("llms.txt", "llms.txt", "Every data file, its schema and how the files join, as plain text.")]
     cards_html = '<nav class="cards" aria-label="Sections">' + "".join('<a class="card" href="%s"><strong>%s</strong><span>%s</span></a>' % c for c in cards) + "</nav>"
+    cov = page_text.coverage(meas, concepts, d["definitions"], d["capabilities"])
+    share = lambda k: "%d (%d%%)" % (cov[k], round(100 * cov[k] / cov["measures"]))
+    cov_rows = [["Measures listed", str(cov["measures"]), "One for each function of a tool or published quantity, in %d concepts." % len(concepts)],
+                ["With a definition written out", share("defined"), "The formula or rule stands on its page. The others are known by a name only."],
+                ["With a tool run and checked", share("checked"), "At least one tool's values were compared and judged (%d of the %d tool-by-measure entries)." % (n_checked, len(d["capabilities"]))],
+                ["Run, but not judged", share("not_judged"), "A tool was run, and nothing settles whether its value is right."],
+                ["Listed only", share("listed"), "Taken from the documentation of tools; nothing was run."],
+                ["With a paper cited", share("cited"), "The page names the publication the measure comes from."]]
+    if cov["unknown"]: cov_rows.append(["Of unknown meaning", share("unknown"), "Names that a tool lists without saying what they compute, or that are no measure."])
     body = f"""{hero}
 
-A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ, which bugs and disagreements were found, and how the tools were benchmarked. Every claim carries a citation key; every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
+A neutral survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
 **{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about other tools' behaviour, and {len(d['hosted'])} benchmark rows from hosted runners, each from one named job in both thread modes.
+
+## How much is covered {{#coverage}}
+
+{table(["Of the measures", "Number", "What it means"], cov_rows)}
+
+A comparison says something about the networks and the version of the tool that were compared, not about every network.
 
 ## Where to go
 
@@ -788,13 +803,14 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     files["measures/index.md"] = page({"title": "Measures", "layout": "default", "nav_order": 5, "has_children": "true", "permalink": "/measures/"}, body)
     for fi, (f, cs) in enumerate(fam_concepts.items()):
         subs = collections.OrderedDict()
+        short_def = lambda s: s if len(s) <= 160 else s[:157].rsplit(" ", 1)[0] + "..."
         for c in cs: subs.setdefault(c["subfamily"], []).append(c)
         nm = sum(len(mem[c["id"]]) for c in cs)
         body = "# %s\n\n%d measures in %d concepts and %d subfamilies. Each concept page has a section per measure (variant); the anchor of a section is the measure id (characters other than letters, digits, underscore, dot and hyphen become hyphens).\n" % (esc(f), nm, len(cs), len(subs))
         for sf, sc in subs.items():
             body += "\n## %s\n\n" % esc(sf)
-            body += table(["Concept", "Measures", "Tools", "Formulas", "Definition"], [[
-                "[%s](%s.html)" % (esc(c["name"]), c["id"]), len(mem[c["id"]]), len({tid[r["tool"]]["library"] for m in mem[c["id"]] for r in caps_by_m[m["id"]]}), {"complete": "written", "partial": "partly written", "name_only": "not yet written"}[defs_of[c["id"]]["status"]] if c["id"] in defs_of else "not yet written", esc(c["definition"] if len(c["definition"]) <= 160 else c["definition"][:157].rsplit(" ", 1)[0] + "...")] for c in sc]) + "\n"
+            body += table(["Concept", "Measures", "Tools", "Formulas", "In words"], [[
+                "[%s](%s.html)" % (esc(c["name"]), c["id"]), len(mem[c["id"]]), len({tid[r["tool"]]["library"] for m in mem[c["id"]] for r in caps_by_m[m["id"]]}), {"complete": "written", "partial": "partly written", "name_only": "not yet written"}[defs_of[c["id"]]["status"]] if c["id"] in defs_of else "not yet written", esc(short_def(page_text.opening(c)))] for c in sc]) + "\n"
         files["measures/%s/index.md" % fam_slug(f)] = page({"title": yq(f), "layout": "default", "parent": "Measures", "has_children": "true", "nav_order": fi + 1, "permalink": "/measures/%s/" % fam_slug(f)}, body)
     for c in concepts:
         ms_ = mem[c["id"]]
@@ -803,7 +819,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         body = "# %s {#concept-top}\n\nFamily: [%s](index.html). Subfamily: %s. Concept id: %s. %d measure%s.\n" % (
             esc(c["name"]), esc(c["family"]), esc(c["subfamily"]), code(c["id"]), len(ms_), "" if len(ms_) == 1 else "s")
         if dr["notation"]: body += "\n## Notation {#concept-notation}\n" + dr["notation"]
-        body += "\n## Definition {#concept-definition}\n\n%s\n" % esc(c["definition"]) + dr["formulas"]
+        body += "\n## Definition {#concept-definition}\n\n%s\n" % esc(page_text.opening(c)) + dr["formulas"]
         if dr["variants"]: body += "\n## Variants {#concept-variants}\n" + dr["variants"]
         elif len(ms_) > 1:
             body += "\n## Variants {#concept-variants}\n\n" + table(["Variant", "Measure id", "Tools"], [
@@ -815,7 +831,10 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             cs_ = sorted(caps_by_m[m["id"]], key=lambda r: tool_order.index(r["tool"]))
             body += "\n## %s {#%s}\n\nMeasure id: %s. Original family: %s.\n" % (esc(m["variant"]), slug(m["id"]), code(m["id"]), esc(m["family"]))
             if m["name"] != m["variant"]: body += "\nName: %s.\n" % esc(m["name"])
-            body += "\n**Definition.** %s\n" % esc(m["definition"])
+            said = page_text.in_words(m, dent)
+            if not page_text.name_only(m): body += "\n**Definition.** %s\n" % esc(m["definition"])
+            if said: body += '\n<p><strong>%s</strong> %s</p>\n' % ("What is computed." if not page_text.name_only(m) else "Definition.", hx(said))
+            if not page_text.defined(m, dent): body += "\n**Not written out:** this measure is known only by its name in the documentation of the tools below.\n"
             body += "\n**Implementations**\n\n" + table(["Tool", "State", "Compared with", "Why, if not agrees, and any step before the comparison", "API names", "Source"], [
                 ["[%s](../../tools/%s.html)" % (esc(tid[r["tool"]]["name"]), r["tool"]), tag_of(r["state"], m["id"], r["tool"], "../../"), ent.against(m["id"], r["tool"]) if r["state"] != "reported-in-docs" else "", why_cell(m["id"], r["tool"], None), code(r["api_names"]) if r["api_names"] else "", esc(r["source"])] for r in cs_]) + "\n"
             ws = [r for r in cs_ if (m["id"], r["tool"]) in rsn]

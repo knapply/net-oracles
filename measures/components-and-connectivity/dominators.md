@@ -46,7 +46,9 @@ Immediate dominator of every node reachable from the start node (the start's is 
 
 Measure id: `cat_dominator`. Original family: Components and connectivity.
 
-**Definition.** Dominator.
+<p><strong>Definition.</strong> Documented for python-igraph as the dominator tree; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -62,7 +64,7 @@ Measure id: `cat_dominator`. Original family: Components and connectivity.
 
 Measure id: `frontiers`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Frontiers.
+<p><strong>Definition.</strong> The dominance frontier \(\mathrm{DF}(d)\) of every node (a marker for nodes unreachable from the start).</p>
 
 **Implementations**
 
@@ -81,6 +83,8 @@ Measure id: `frontiers`. Original family: Traversal, trees and DAGs.
 Measure id: `idom`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Immediate dominator of every node reachable from the start node (the start's is itself); unreachable nodes get the none mark u32::MAX.
+
+<p><strong>What is computed.</strong> The immediate dominator of every node reachable from the start (the start's is itself); unreachable nodes get a none mark.</p>
 
 **Implementations**
 

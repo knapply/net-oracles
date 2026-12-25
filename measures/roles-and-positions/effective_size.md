@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Effective size. Entries grouped here: Effective size.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Effective size (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{ES}_i=\sum_{j\in N(i)}\Bigl(1-\sum_{q\in N(i)\setminus\{j\}}p_{iq}\,m_{jq}\Bigr)\]</div><p class="formula-where">Contacts minus the redundancy among them, in the weighted form; defined for nodes with at least one contact.</p></div>
 
@@ -40,7 +40,7 @@ Effective size. Entries grouped here: Effective size.
 
 Measure id: `effective_size`. Original family: Roles and positions.
 
-**Definition.** Effective size.
+<p><strong>Definition.</strong> \(\mathrm{ES}_i\) per node, binary (the closed form) or with valued ties (the weighted form, with loops excluded as ties to others).</p>
 
 **Implementations**
 

@@ -44,6 +44,8 @@ Measure id: `all_topological`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Every topological order of a DAG, in the sequence of Knuth and Szwarcfiter's algorithm.
 
+<p><strong>What is computed.</strong> The full set of orders, which a tool lists in the sequence of the algorithm of Knuth and Szwarcfiter.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>all_topological_sorts</code></td><td></td></tr></tbody></table></div>
@@ -62,7 +64,7 @@ Measure id: `all_topological`. Original family: Traversal, trees and DAGs.
 
 Measure id: `nxs_topological_sorts`. Original family: Graph theory and combinatorics.
 
-**Definition.** Topological sorts.
+<p><strong>Definition.</strong> The first orders of the list produced by one generator, compared in its own sequence.</p>
 
 **Implementations**
 

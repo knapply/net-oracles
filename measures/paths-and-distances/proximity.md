@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `pro
 
 ## Definition {#concept-definition}
 
-Proximity. Entries grouped here: Proximity.
+
 
 *Definition partly written:* No primary publication defines these queries; they follow the description of the compared outputs. UCINET's proximity (documented only, never run) is not recorded in detail.
 
@@ -42,7 +42,7 @@ Proximity. Entries grouped here: Proximity.
 
 Measure id: `proximity`. Original family: Paths and distances.
 
-**Definition.** Proximity.
+<p><strong>Definition.</strong> Pairs within a given distance and the \(k\) nearest other points of each point, from node coordinates.</p>
 
 **Implementations**
 

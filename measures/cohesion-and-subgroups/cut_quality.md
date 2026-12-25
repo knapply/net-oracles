@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Definition {#concept-definition}
 
-Cut quality (conductance, expansion, boundary). Entries grouped here: Cut quality (conductance, expansion, boundary).
+
 
 *Definition not yet written.* Documented only (NetworKit and NetworkX conductance, expansion and boundary), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Cut quality (conductance, expansion, boundary). Entries grouped here: Cut qualit
 
 Measure id: `cut_quality`. Original family: Cohesion and subgroups.
 
-**Definition.** Cut quality (conductance, expansion, boundary).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

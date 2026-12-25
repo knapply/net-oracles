@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-p-star models. Entries grouped here: Pstar.
+
 
 *Definition partly written:* The pseudolikelihood regression is written (Wasserman and Pattison 1996; Strauss and Ikeda 1990). Which statistics the tool function offers and its options were not recorded.
 
@@ -34,7 +34,7 @@ p-star models. Entries grouped here: Pstar.
 
 Measure id: `cat_pstar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pstar.
+<p><strong>Definition.</strong> p* logistic regression on change statistics of the chosen terms; the term list is a tool option not recorded here.</p>
 
 **Implementations**
 

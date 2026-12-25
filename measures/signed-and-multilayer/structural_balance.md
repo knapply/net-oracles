@@ -18,7 +18,7 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 ## Definition {#concept-definition}
 
-Structural balance and frustration. Entries grouped here: Structural balance, frustration index, signed blockmodels.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Balance (Harary 1953; Cartwright and Harary 1956)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\prod_{e\in\text{cycle}}\sigma(e)=+1\ \text{for every cycle}\iff\exists X\subseteq V:\ \sigma(uv)=+1\text{ exactly when }u,v\text{ lie on the same side}\]</div><p class="formula-where">A signed graph is balanced when every cycle has an even number of negative edges; equivalently, the nodes split into two sets with positive edges inside and negative edges between.</p></div>
 
@@ -42,7 +42,7 @@ Structural balance and frustration. Entries grouped here: Structural balance, fr
 
 Measure id: `signed_balance`. Original family: Signed and multilayer.
 
-**Definition.** Structural balance, frustration index, signed blockmodels.
+<p><strong>Definition.</strong> Three objects scored: the balance test (yes or no), the frustration index (a count of inconsistent edges, minimum over two-group splits) and the \(k\)-cluster partitioning criterion with weight \(\alpha\); a signed blockmodel is the partition that minimizes the criterion.</p>
 
 **Implementations**
 

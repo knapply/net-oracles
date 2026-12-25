@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Graphical and bigraphical degree-sequence tests. Entries grouped here: Degree sequence test; Is bigraphical; Is degseq; Is graphical.
+
 
 *Definition partly written:* The bigraphical condition (Gale-Ryser) and the digraphical condition are not among the checked sources and are not written; the meaning of the documented cat\_degseq\_is is not recorded.
 
@@ -42,7 +42,7 @@ Graphical and bigraphical degree-sequence tests. Entries grouped here: Degree se
 
 Measure id: `nxs_degree_sequence_test`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree sequence test.
+<p><strong>Definition.</strong> Yes/no tests of whether a sequence is graphical, digraphical, multigraphical or pseudographical, by Erdos-Gallai or Havel-Hakimi.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `nxs_degree_sequence_test`. Original family: Graph theory and combin
 
 Measure id: `cat_bigraphical_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is bigraphical.
+<p><strong>Definition.</strong> Is the pair of sequences realizable by a bipartite graph (Gale-Ryser); documented only.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `cat_bigraphical_is`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_degseq_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is degseq.
+<p><strong>Definition.</strong> Is the sequence a degree sequence (of a multigraph or loop-allowing graph, depending on options); documented only.</p>
 
 **Implementations**
 
@@ -92,7 +92,7 @@ Measure id: `cat_degseq_is`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_graphical_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is graphical.
+<p><strong>Definition.</strong> Is the sequence graphical; documented only.</p>
 
 **Implementations**
 

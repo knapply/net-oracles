@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-SPSP. Entries grouped here: SPSP.
+
 
 *Definition not yet written.* The sources list this entry (SPSP) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ SPSP. Entries grouped here: SPSP.
 
 Measure id: `cat_spsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** SPSP.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

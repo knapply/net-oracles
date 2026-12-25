@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Overlapping communities. Entries grouped here: Overlapping.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Extended modularity (Shen, Cheng, Cai and Hu 2009)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[EQ=\frac{1}{2m}\sum_{C\in\mathcal C}\ \sum_{v,w\in C}\frac{1}{O_vO_w}\Bigl(a_{vw}-\frac{k_vk_w}{2m}\Bigr)\]</div><p class="formula-where">Over ordered pairs \(v,w\) of one community, \(v=w\) included. A node in several communities counts in each with weight \(1/O_v\). For communities that share no node it is the modularity.</p></div>
 
@@ -38,7 +38,7 @@ Overlapping communities. Entries grouped here: Overlapping.
 
 Measure id: `cnx_overlapping`. Original family: Communities.
 
-**Definition.** Overlapping.
+<p><strong>Definition.</strong> The value of a given cover; no communities are searched for.</p>
 
 **Implementations**
 

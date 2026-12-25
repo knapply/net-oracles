@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 ## Definition {#concept-definition}
 
-Many-to-many and hierarchy-based shortest paths. Entries grouped here: Many-to-many and hierarchy-based shortest paths.
+
 
 *Definition not yet written.* Documented only (JGraphT many-to-many and hierarchy-based shortest paths), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Many-to-many and hierarchy-based shortest paths. Entries grouped here: Many-to-m
 
 Measure id: `paths_hierarchy`. Original family: Paths and distances.
 
-**Definition.** Many-to-many and hierarchy-based shortest paths.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

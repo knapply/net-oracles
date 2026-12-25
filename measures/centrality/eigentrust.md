@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-EigenTrust. Entries grouped here: Eigentrust.
+
 
 <div class="formula-block"><p class="formula-name"><strong>EigenTrust (Kamvar et al. 2003)</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[c_{ij}=\frac{\max(s_{ij},0)}{\sum_j\max(s_{ij},0)},\qquad t=\lim_{k\to\infty}\bigl(C^{\mathsf T}\bigr)^{k}c^{(0)},\quad c^{(0)}_i=\tfrac1{n}\]</div><p class="formula-where">Global trust values are the stationary vector of the row-normalized trust matrix: the principal left eigenvector. Negative local trust is clipped to 0.</p></div>
 
@@ -38,7 +38,7 @@ EigenTrust. Entries grouped here: Eigentrust.
 
 Measure id: `cat_eigentrust`. Original family: Matrices and spectra.
 
-**Definition.** Eigentrust.
+<p><strong>Definition.</strong> The limit above, computed by iteration until the total change over all nodes falls below a threshold; optionally normalized to sum 1.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `spectra
 
 ## Definition {#concept-definition}
 
-Spectral and MDS layouts. Entries grouped here: Layout spectral; Multidimensional scaling layout.
+
 
 *Definition partly written:* Classical multidimensional scaling is written (Torgerson 1952). The Laplacian-eigenvector (spectral) layout is named by the sources and its formula is not given here, so it has no variant entry.
 
@@ -40,7 +40,7 @@ Spectral and MDS layouts. Entries grouped here: Layout spectral; Multidimensiona
 
 Measure id: `cat_layout_spectral`. Original family: Layout.
 
-**Definition.** Layout spectral.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_layout_spectral`. Original family: Layout.
 
 Measure id: `layout_mds`. Original family: Layout.
 
-**Definition.** Multidimensional scaling layout.
+<p><strong>Definition.</strong> Classical scaling of the graph distance matrix into two dimensions, as above.</p>
 
 **Implementations**
 

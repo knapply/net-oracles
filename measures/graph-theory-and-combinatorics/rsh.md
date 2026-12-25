@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-RSH. Entries grouped here: Rsh.
+
 
 *Definition not yet written.* The sources list this entry (RSH) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ RSH. Entries grouped here: Rsh.
 
 Measure id: `cat_rsh`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rsh.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

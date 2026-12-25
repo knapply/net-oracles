@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 ## Definition {#concept-definition}
 
-Minimum and maximum cycle ratio. Entries grouped here: Minimum/maximum cycle ratio and mean cycle.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum cycle ratio</strong> <span class="applies">applies to: directed, weighted</span></p><div class="formula">\[\rho^{*}=\min_{Z}\frac{\sum_{e\in Z}c(e)}{\sum_{e\in Z}t(e)}\]</div><p class="formula-where">The least cost per unit of time over all directed cycles. Defined when the network has a cycle.</p></div>
 
@@ -42,7 +42,7 @@ Minimum and maximum cycle ratio. Entries grouped here: Minimum/maximum cycle rat
 
 Measure id: `cycle_ratio`. Original family: Paths and distances.
 
-**Definition.** Minimum/maximum cycle ratio and mean cycle.
+<p><strong>Definition.</strong> The mean and the ratio, each as a minimum and as a maximum, and a cycle that attains the value.</p>
 
 **Implementations**
 

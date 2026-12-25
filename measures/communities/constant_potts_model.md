@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Constant Potts model. Entries grouped here: Constant potts model (community).
+
 
 *Note:* Documented only (NetworkX), never run; the formula is that of Traag, Van Dooren and Nesterov 2011.
 
@@ -40,7 +40,7 @@ Constant Potts model. Entries grouped here: Constant potts model (community).
 
 Measure id: `cat_constant_model_potts@community`. Original family: Statistical fitting.
 
-**Definition.** Constant potts model (community).
+<p><strong>Definition.</strong> The constant Potts model value of a partition.</p>
 
 **Implementations**
 

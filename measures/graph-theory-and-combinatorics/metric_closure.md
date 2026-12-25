@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Metric closure. Entries grouped here: Metric closure (approximate).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Metric closure (Kou, Markowsky and Berman 1981)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\overline G=(V,\ \binom V2),\quad w_{\overline G}(u,v)=d_G(u,v)\]</div><p class="formula-where">The complete graph on \(V\) whose edge weights are shortest-path distances; it satisfies the triangle inequality, and its minimum spanning tree gives a 2-approximate Steiner tree.</p></div>
 
@@ -38,7 +38,7 @@ Metric closure. Entries grouped here: Metric closure (approximate).
 
 Measure id: `cat_closure_metric@approximate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Metric closure (approximate).
+<p><strong>Definition.</strong> The metric closure, approximately; documented only, and the approximation is not recorded.</p>
 
 **Implementations**
 

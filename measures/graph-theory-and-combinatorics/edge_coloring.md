@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 ## Definition {#concept-definition}
 
-Edge coloring. Entries grouped here: Bipartite edge color; Greedy edge color; Misra gries edge color.
+
 
 *Definition partly written:* Defined from the textbook notion without a cited primary source (Vizing 1964 and the Misra-Gries paper are not among the checked bibliography); the three documented entries are described from their names and the guarantees below are known results, not tool statements.
 
@@ -40,7 +40,7 @@ Edge coloring. Entries grouped here: Bipartite edge color; Greedy edge color; Mi
 
 Measure id: `cat_bipartite_color_edge`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite edge color.
+<p><strong>Definition.</strong> Edge colouring of a bipartite graph with exactly \(\Delta\) colours.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_bipartite_color_edge`. Original family: Two-mode and bipartite.
 
 Measure id: `cat_color_edge_greedy`. Original family: Graph theory and combinatorics.
 
-**Definition.** Greedy edge color.
+<p><strong>Definition.</strong> Greedy colouring: edges in a given order each get the smallest colour not used at its ends; at most \(2\Delta-1\) colours.</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_color_edge_greedy`. Original family: Graph theory and combinato
 
 Measure id: `cat_color_edge_gries_misra`. Original family: Graph theory and combinatorics.
 
-**Definition.** Misra gries edge color.
+<p><strong>Definition.</strong> Misra-Gries edge colouring, which uses at most \(\Delta+1\) colours.</p>
 
 **Implementations**
 

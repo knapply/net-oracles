@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Block models. Concept 
 
 ## Definition {#concept-definition}
 
-Stochastic block model generator. Entries grouped here: Sbm random graph; Stochastic block model generator.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Stochastic block model (Holland, Laskey and Leinhardt 1983)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr(A_{ij}=1)=\omega_{b_ib_j}\ \text{independently for each pair}\]</div><p class="formula-where">Pairs are independent given the block assignment. A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -40,7 +40,7 @@ Stochastic block model generator. Entries grouped here: Sbm random graph; Stocha
 
 Measure id: `cat_random_sbm`. Original family: Generators and rewiring.
 
-**Definition.** Sbm random graph.
+<p><strong>Definition.</strong> Block model with block probabilities \(\omega\) as in the first formula (the degree-corrected form is the second formula). Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_random_sbm`. Original family: Generators and rewiring.
 
 Measure id: `gen_sbm`. Original family: Generators and rewiring.
 
-**Definition.** Stochastic block model generator.
+<p><strong>Definition.</strong> Block model with block probabilities \(\omega\) as in the first formula (the degree-corrected form is the second formula). Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

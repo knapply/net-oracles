@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-MNC and DMNC. Entries grouped here: Dmnc; Mnc.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum neighbourhood component (Lin et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{MNC}(v)=|V(MC(v))|\]</div><p class="formula-where">Number of nodes of the largest connected component among the neighbours of \(v\). For directed graphs the neighbours are chosen by mode (in, out, all).</p></div>
 
@@ -40,7 +40,7 @@ MNC and DMNC. Entries grouped here: Dmnc; Mnc.
 
 Measure id: `cat_dmnc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dmnc.
+<p><strong>Definition.</strong> DMNC, second formula.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_dmnc`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_mnc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mnc.
+<p><strong>Definition.</strong> MNC, first formula.</p>
 
 **Implementations**
 

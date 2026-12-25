@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Weisfeiler-Lehman graph and subgraph hash. Entries grouped here: Wl hash; Wl subgraph.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Weisfeiler-Lehman relabelling (Shervashidze et al. 2011)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[h_0(v)=\text{initial label (degree or attribute)},\qquad h_{t+1}(v)=H\bigl(h_t(v),\ \mathrm{sort}\{h_t(u):u\in N(v)\}\bigr)\]</div><p class="formula-where">Each round replaces a node's label by a hash of its own label and the sorted labels of its neighbours (edge labels can be included). What the method fixes is which nodes share a label after each round; on that several tools agree. The digest itself depends on the text hashed, the hash function and the digest size, so a digest is a statement about one tool.</p></div>
 
@@ -40,7 +40,7 @@ Weisfeiler-Lehman graph and subgraph hash. Entries grouped here: Wl hash; Wl sub
 
 Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
-**Definition.** Wl hash.
+<p><strong>Definition.</strong> The graph hash with degree labels as initial labels (3 rounds in the comparison), optionally with node and edge labels.</p>
 
 **Implementations**
 
@@ -63,7 +63,7 @@ Measure id: `wl_hash`. Original family: Graph theory and combinatorics.
 
 Measure id: `wl_subgraph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Wl subgraph.
+<p><strong>Definition.</strong> Per-node hashes of the subgraph reaching \(t\) steps from \(v\), for each round \(t\).</p>
 
 **Implementations**
 

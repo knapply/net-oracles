@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Shared-partner terms. Entries grouped here: Ddsp; Ddsp L; Desp; Desp L; Dgwdsp; Dgwdsp L; and 6 more.
+
 
 *Definition partly written:* The geometrically weighted forms are written. The edgewise, dyadwise and non-edgewise shared-partner counts (esp, dsp, nsp) and the directed (d-prefixed) and L-suffixed forms are named in the sources only; variants are not given.
 
@@ -32,7 +32,7 @@ Shared-partner terms. Entries grouped here: Ddsp; Ddsp L; Desp; Desp L; Dgwdsp; 
 
 Measure id: `cat_ddsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ddsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_ddsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ddsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ddsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_ddsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_desp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Desp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `cat_desp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_desp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Desp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -96,7 +96,7 @@ Measure id: `cat_desp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwdsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwdsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -112,7 +112,7 @@ Measure id: `cat_dgwdsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwdsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwdsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -128,7 +128,7 @@ Measure id: `cat_dgwdsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwesp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwesp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -144,7 +144,7 @@ Measure id: `cat_dgwesp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwesp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwesp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -160,7 +160,7 @@ Measure id: `cat_dgwesp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwnsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwnsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -176,7 +176,7 @@ Measure id: `cat_dgwnsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dgwnsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dgwnsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -192,7 +192,7 @@ Measure id: `cat_dgwnsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dnsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dnsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -208,7 +208,7 @@ Measure id: `cat_dnsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dnsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dnsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

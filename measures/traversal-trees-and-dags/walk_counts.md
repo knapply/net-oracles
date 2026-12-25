@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Walk counts. Entries grouped here: Walks.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Number of walks (Biggs 1974)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[W_k(u,v)=(A^k)_{uv},\qquad W_k(u)=\sum_vW_k(u,v)=(A^k\mathbf 1)_u\]</div><p class="formula-where">A walk may repeat nodes and edges. \(W_0=I\). For undirected input each edge can be used in both directions.</p></div>
 
@@ -38,7 +38,7 @@ Walk counts. Entries grouped here: Walks.
 
 Measure id: `gb_walks`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Walks.
+<p><strong>Definition.</strong> The counts \(W_k(u,v)\) (for example \(k=2\), the square of the adjacency matrix in exact integers) as a table over node pairs.</p>
 
 **Implementations**
 

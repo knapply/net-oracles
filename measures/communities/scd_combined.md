@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Combined SCD. Entries grouped here: Combined SCD.
+
 
 *Definition not yet written.* Documented only (NetworKit combined SCD), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Combined SCD. Entries grouped here: Combined SCD.
 
 Measure id: `cat_combined_scd`. Original family: Graph theory and combinatorics.
 
-**Definition.** Combined SCD.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

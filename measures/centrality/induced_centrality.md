@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Induced centrality. Entries grouped here: Induced centrality.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Induced centrality (Everett and Borgatti 2010)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{IC}_f(v)=f(G)-f(G-v)\]</div><p class="formula-where">The change in a graph-level measure when \(v\) is removed; with \(f\) a sum of node centralities it measures the node's contribution to the others (its endogenous part).</p></div>
 
@@ -38,7 +38,7 @@ Induced centrality. Entries grouped here: Induced centrality.
 
 Measure id: `induced_centrality`. Original family: Centrality.
 
-**Definition.** Induced centrality.
+<p><strong>Definition.</strong> The difference above; which graph-level measure \(f\) is used is a parameter of the procedure (documented in the tool; not run).</p>
 
 **Implementations**
 

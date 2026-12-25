@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Graph bisection. Entries grouped here: Greedy node swap bipartition (community); Kernighan lin; Spectral Partitioner.
+
 
 *Definition partly written:* cat\_partitioner\_spectral (NetworKit) and cat\_bipartition\_greedy\_swap@community (NetworkX) are documented only and were never run; their objectives and options are not recorded in the sources.
 
@@ -40,7 +40,9 @@ Graph bisection. Entries grouped here: Greedy node swap bipartition (community);
 
 Measure id: `cat_bipartition_greedy_swap@community`. Original family: Generators and rewiring.
 
-**Definition.** Greedy node swap bipartition (community).
+<p><strong>Definition.</strong> Documented for NetworkX as a greedy node-swap bipartition; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +58,7 @@ Measure id: `cat_bipartition_greedy_swap@community`. Original family: Generators
 
 Measure id: `cnx_kernighan_lin`. Original family: Communities.
 
-**Definition.** Kernighan lin.
+<p><strong>Definition.</strong> A bisection improved by the Kernighan-Lin procedure from a given starting partition, with a pass limit and optional weights.</p>
 
 **Implementations**
 
@@ -78,7 +80,9 @@ Measure id: `cnx_kernighan_lin`. Original family: Communities.
 
 Measure id: `cat_partitioner_spectral`. Original family: Communities.
 
-**Definition.** Spectral Partitioner.
+<p><strong>Definition.</strong> Documented for NetworKit as a spectral partitioner; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

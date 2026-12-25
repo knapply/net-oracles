@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `spectral_embed
 
 ## Definition {#concept-definition}
 
-Spectral embedding and clustering. Entries grouped here: Spectral.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Spectral embedding and clustering. Entries grouped here: Spectral.
 
 Measure id: `cat_spectral`. Original family: Matrices and spectra.
 
-**Definition.** Spectral.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

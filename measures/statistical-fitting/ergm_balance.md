@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Balance term. Entries grouped here: Balance.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Balance term. Entries grouped here: Balance.
 
 Measure id: `cat_balance`. Original family: Signed and multilayer.
 
-**Definition.** Balance.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

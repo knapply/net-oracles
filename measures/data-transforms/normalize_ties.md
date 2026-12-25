@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Normalize ties. Entries grouped here: Normalize ties (row, column, matrix; sum, mean, max, z, Euclidean, IPF).
+
 
 *Definition partly written:* Formulas are written from the method names in the documented entry without a cited source; the standard-deviation convention of the z-score (population or sample) and the treatment of a zero normalizer are not stated in the sources. Iterative proportional fitting is on the concept ipf.
 
@@ -48,7 +48,7 @@ Normalize ties. Entries grouped here: Normalize ties (row, column, matrix; sum, 
 
 Measure id: `normalize_ties`. Original family: Data transforms.
 
-**Definition.** Normalize ties (row, column, matrix; sum, mean, max, z, Euclidean, IPF).
+<p><strong>Definition.</strong> Collective entry: the five scalings above applied by row, by column, or by matrix; iterative proportional fitting is a sixth method (concept ipf).</p>
 
 **Implementations**
 

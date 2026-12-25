@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Vertex, edge and tie duration. Entries grouped here: Edge Duration; Tied Duration; Vertex Duration.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Vertex, edge and tie duration. Entries grouped here: Edge Duration; Tied Duratio
 
 Measure id: `cat_duration_edge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge Duration.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_duration_edge`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_duration_tied`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tied Duration.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_duration_tied`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_duration`. Original family: Graph theory and combinatorics.
 
-**Definition.** Vertex Duration.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

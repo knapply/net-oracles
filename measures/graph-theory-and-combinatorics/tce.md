@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-TCE. Entries grouped here: TCE.
+
 
 *Definition not yet written.* The sources list this entry (TCE) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ TCE. Entries grouped here: TCE.
 
 Measure id: `cat_tce`. Original family: Graph theory and combinatorics.
 
-**Definition.** TCE.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

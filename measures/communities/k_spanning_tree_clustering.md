@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-K-spanning-tree clustering. Entries grouped here: KSpanning Tree Clustering.
+
 
 *Definition not yet written.* Documented only (JGraphT k-spanning-tree clustering), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ K-spanning-tree clustering. Entries grouped here: KSpanning Tree Clustering.
 
 Measure id: `cat_clustering_k_spanning_tree`. Original family: Generators and rewiring.
 
-**Definition.** KSpanning Tree Clustering.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

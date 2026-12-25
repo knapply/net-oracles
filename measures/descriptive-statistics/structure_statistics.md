@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Structure statistics. Entries grouped here: Structure statistics.
+
 
 *Definition not yet written.* Documented only (sna structure.statistics), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Structure statistics. Entries grouped here: Structure statistics.
 
 Measure id: `cat_statistics_structure`. Original family: Graph theory and combinatorics.
 
-**Definition.** Structure statistics.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

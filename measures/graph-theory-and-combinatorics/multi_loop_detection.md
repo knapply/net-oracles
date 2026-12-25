@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Loop and multi-edge detection. Entries grouped here: Loop and multi-edge detection.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Loops and parallel edges</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{has\_loop}\iff\exists e:\ s(e)=t(e);\qquad \mathrm{has\_multi}\iff\exists e\ne f:\ \{s(e),t(e)\}=\{s(f),t(f)\}\]</div><p class="formula-where">For directed edges compare ordered pairs \((s,t)\); for undirected edges compare unordered pairs. A graph with neither is simple.</p></div>
 
@@ -38,7 +38,7 @@ Loop and multi-edge detection. Entries grouped here: Loop and multi-edge detecti
 
 Measure id: `multi_loop_detection`. Original family: Graph theory and combinatorics.
 
-**Definition.** Loop and multi-edge detection.
+<p><strong>Definition.</strong> Detection of loops and of multiple edges.</p>
 
 **Implementations**
 

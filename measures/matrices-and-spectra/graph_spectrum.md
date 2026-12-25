@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `gra
 
 ## Definition {#concept-definition}
 
-Graph spectrum. Entries grouped here: Graph spectrum (eigenvalues of a graph matrix).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Spectrum of a graph (Biggs 1974; Chung 1997)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\operatorname{spec}(G)=\{\lambda:\ \det(M-\lambda I)=0\}\ \text{with multiplicities},\quad \sum_i\lambda_i=\operatorname{tr}M\]</div><p class="formula-where">The multiset of eigenvalues of the chosen matrix; real for a symmetric \(M\). Which matrix is meant (adjacency spectrum, Laplacian spectrum, normalized-Laplacian spectrum) changes the result completely.</p></div>
 
@@ -38,7 +38,7 @@ Graph spectrum. Entries grouped here: Graph spectrum (eigenvalues of a graph mat
 
 Measure id: `graph_spectrum`. Original family: Matrices and spectra.
 
-**Definition.** Graph spectrum (eigenvalues of a graph matrix).
+<p><strong>Definition.</strong> Eigenvalues of the adjacency, Laplacian or normalized Laplacian matrix, sorted ascending or descending; which one is returned is a property of the tool and its options.</p>
 
 **Implementations**
 

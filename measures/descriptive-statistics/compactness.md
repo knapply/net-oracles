@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness
 
 ## Definition {#concept-definition}
 
-Compactness. Entries grouped here: Compactness.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Compactness (as efficiency of Latora and Marchiori 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{Comp}=\frac{1}{n(n-1)}\sum_{i\ne j}\frac{1}{d(i,j)}\qquad\Bigl(\tfrac1\infty=0\Bigr)\]</div><p class="formula-where">Mean of the reciprocal distances over ordered pairs; unreachable pairs contribute 0, so it is defined on disconnected graphs; it is 1 for a complete graph. Defined for \(n\ge2\). The same quantity is the global efficiency of Latora and Marchiori 2001.</p></div>
 
@@ -38,7 +38,7 @@ Compactness. Entries grouped here: Compactness.
 
 Measure id: `compactness`. Original family: Descriptive statistics.
 
-**Definition.** Compactness.
+<p><strong>Definition.</strong> The mean reciprocal distance with unit lengths; the weighted form uses the edge weights as lengths in \(d(i,j)\).</p>
 
 **Implementations**
 

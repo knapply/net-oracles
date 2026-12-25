@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Neighborhood inclusion. Entries grouped here: Neighborhood inclusion; Neighborhood inclusion, positional dominance, rank intervals.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Neighbourhood inclusion (Schoch and Brandes 2016)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[u\preceq v\ \Longleftrightarrow\ N(u)\subseteq N[v]\]</div><p class="formula-where">A preorder: \(u\) is dominated by \(v\) when every neighbour of \(u\) is a neighbour of \(v\) or \(v\) itself. If \(u\preceq v\) then \(c(u)\le c(v)\) for every centrality index defined by a path algebra (closeness, betweenness, eigenvector, subgraph, and others).</p></div>
 
@@ -38,7 +38,7 @@ Neighborhood inclusion. Entries grouped here: Neighborhood inclusion; Neighborho
 
 Measure id: `cat_inclusion_neighborhood`. Original family: Graph theory and combinatorics.
 
-**Definition.** Neighborhood inclusion.
+<p><strong>Definition.</strong> The relation above as a matrix \(P_{uv}=1\) when \(u\preceq v\).</p>
 
 **Implementations**
 
@@ -54,7 +54,7 @@ Measure id: `cat_inclusion_neighborhood`. Original family: Graph theory and comb
 
 Measure id: `partial_ranking`. Original family: Centrality.
 
-**Definition.** Neighborhood inclusion, positional dominance, rank intervals.
+<p><strong>Definition.</strong> Procedure bundling neighbourhood inclusion, positional dominance and rank intervals of one tool.</p>
 
 **Implementations**
 

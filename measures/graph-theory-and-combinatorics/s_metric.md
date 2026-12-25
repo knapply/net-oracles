@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-S-metric. Entries grouped here: S metric.
+
 
 <div class="formula-block"><p class="formula-name"><strong>S-metric (Li et al. 2005)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[s(G)=\sum_{uv\in E}d_u\,d_v\]</div><p class="formula-where">Sum over edges of the product of end degrees; large when high-degree nodes are linked. Normalizing by \(s_{\max}\) over graphs with the same degree sequence gives \(S=s/s_{\max}\in(0,1]\). For a digraph \(d_u^{\text{out}}d_v^{\text{in}}\).</p></div>
 
@@ -38,7 +38,7 @@ S-metric. Entries grouped here: S metric.
 
 Measure id: `cat_metric_s`. Original family: Graph theory and combinatorics.
 
-**Definition.** S metric.
+<p><strong>Definition.</strong> The \(s\)-metric; documented only, normalization not recorded.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Diversity index. Entries grouped here: Diversity.
+
 
 *Definition not yet written.* Documented only (igraph diversity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Diversity index. Entries grouped here: Diversity.
 
 Measure id: `cat_diversity`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diversity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

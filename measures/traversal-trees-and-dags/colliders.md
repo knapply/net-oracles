@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Colliders. Entries grouped here: Colliders.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Collider (Pearl 1988)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[u\to v\leftarrow w,\quad u\neq w\]</div><p class="formula-where">\(v\) is a collider on the path \(u,v,w\) when both arcs point into \(v\).</p></div>
 
@@ -40,7 +40,7 @@ Colliders. Entries grouped here: Colliders.
 
 Measure id: `nxs_colliders`. Original family: Graph theory and combinatorics.
 
-**Definition.** Colliders.
+<p><strong>Definition.</strong> All colliders, or only the v-structures (unshielded), as a list of triples; the order is that of the node and neighbour iteration.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Continuous dynamics states (Kuramoto, linear, normal, Lotka-Volterra). Entries grouped here: Kuramoto State; Linear Normal State; Linear State; LVState; Normal State.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Continuous dynamics states (Kuramoto, linear, normal, Lotka-Volterra). Entries g
 
 Measure id: `cat_kuramoto_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kuramoto State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_kuramoto_state`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_linear_normal_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Linear Normal State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_linear_normal_state`. Original family: Graph theory and combina
 
 Measure id: `cat_linear_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Linear State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_linear_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_lv_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** LVState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_lv_state`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_normal_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Normal State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

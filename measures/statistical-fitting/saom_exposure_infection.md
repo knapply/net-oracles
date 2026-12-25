@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Exposure, infection and susceptibility effects. Entries grouped here: Av Exposure; Infect Covar; Infect In; Infect Out; Suscept Av Covar; Suscept Av In; and 1 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Exposure, infection and susceptibility effects. Entries grouped here: Av Exposur
 
 Measure id: `cat_av_exposure`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Exposure.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_av_exposure`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_covar_infect`. Original family: Graph theory and combinatorics.
 
-**Definition.** Infect Covar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_covar_infect`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_infect`. Original family: Graph theory and combinatorics.
 
-**Definition.** Infect In.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_infect`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_infect_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Infect Out.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_infect_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_av_covar_suscept`. Original family: Graph theory and combinatorics.
 
-**Definition.** Suscept Av Covar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_av_covar_suscept`. Original family: Graph theory and combinator
 
 Measure id: `cat_av_suscept`. Original family: Graph theory and combinatorics.
 
-**Definition.** Suscept Av In.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_av_suscept`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_exposure_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Exposure.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

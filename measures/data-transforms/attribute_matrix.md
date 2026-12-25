@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Attribute-to-matrix construction. Entries grouped here: Attribute to matrix (same, difference, sender, receiver).
+
 
 *Definition partly written:* The four forms are written from the names in the documented entry; whether 'difference' is signed or absolute, and what the diagonal holds, are not recorded in the sources, and no primary source is cited.
 
@@ -46,7 +46,7 @@ Attribute-to-matrix construction. Entries grouped here: Attribute to matrix (sam
 
 Measure id: `attribute_matrix`. Original family: Data transforms.
 
-**Definition.** Attribute to matrix (same, difference, sender, receiver).
+<p><strong>Definition.</strong> Collective entry for the four constructions; each is a different matrix from the same attribute vector.</p>
 
 **Implementations**
 

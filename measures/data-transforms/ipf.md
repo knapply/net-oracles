@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Sparsification and backbones. 
 
 ## Definition {#concept-definition}
 
-Iterative proportional fitting. Entries grouped here: Ipf.
+
 
 *Definition partly written:* The scaling steps are written in their standard form without a cited source; convergence conditions and stopping rules of the documented entry are not recorded.
 
@@ -40,7 +40,7 @@ Iterative proportional fitting. Entries grouped here: Ipf.
 
 Measure id: `cat_ipf`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ipf.
+<p><strong>Definition.</strong> Alternate row and column rescaling to given margins; documented only.</p>
 
 **Implementations**
 

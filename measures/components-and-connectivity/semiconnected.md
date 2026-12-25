@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-Semiconnected graphs. Entries grouped here: Semiconnected; Is semi connected.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Semiconnected (unilaterally connected) digraph (Harary, Norman and Cartwright 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\forall u,v\in V:\ u\to^*v\ \text{ or }\ v\to^*u\]</div><p class="formula-where">Every pair of nodes is joined by a directed path in at least one direction; strongly connected implies semiconnected implies weakly connected. Equivalent to the condensation having a Hamiltonian path.</p></div>
 
@@ -38,7 +38,7 @@ Semiconnected graphs. Entries grouped here: Semiconnected; Is semi connected.
 
 Measure id: `semiconnected`. Original family: Components and connectivity.
 
-**Definition.** Semiconnected.
+<p><strong>Definition.</strong> The truth value of the condition for the whole digraph.</p>
 
 **Implementations**
 
@@ -56,7 +56,9 @@ Measure id: `semiconnected`. Original family: Components and connectivity.
 
 Measure id: `cat_connected_is_semi`. Original family: Components and connectivity.
 
-**Definition.** Is semi connected.
+<p><strong>Definition.</strong> Documented for rustworkx as a test of semiconnectedness; the same condition.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

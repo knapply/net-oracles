@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Edge formation and dissolution. Entries grouped here: T Edge Dissolution; T Edge Formation.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Edge formation and dissolution. Entries grouped here: T Edge Dissolution; T Edge
 
 Measure id: `cat_dissolution_edge_t`. Original family: Graph theory and combinatorics.
 
-**Definition.** T Edge Dissolution.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_dissolution_edge_t`. Original family: Graph theory and combinat
 
 Measure id: `cat_edge_formation_t`. Original family: Generators and rewiring.
 
-**Definition.** T Edge Formation.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

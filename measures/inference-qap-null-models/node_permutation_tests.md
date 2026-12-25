@@ -14,7 +14,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Group-level permutation tests. Entries grouped here: Group-level permutation tests.
+
 
 *Definition not yet written.* Documented by name only: the group-level permutation tests are named in the sources only; no primary paper or formula was checked.
 
@@ -22,7 +22,7 @@ Group-level permutation tests. Entries grouped here: Group-level permutation tes
 
 Measure id: `node_permutation_tests`. Original family: Inference (QAP, null models).
 
-**Definition.** Group-level permutation tests.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

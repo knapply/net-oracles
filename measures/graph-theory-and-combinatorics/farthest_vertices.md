@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Geometry. Conce
 
 ## Definition {#concept-definition}
 
-Farthest vertices. Entries grouped here: Farthest points; Farthest vertices.
+
 
 *Definition partly written:* Defined from the textbook notion of eccentricity without a cited source; the two documented entries are described from their names.
 
@@ -40,7 +40,7 @@ Farthest vertices. Entries grouped here: Farthest points; Farthest vertices.
 
 Measure id: `cat_farthest_points`. Original family: Graph theory and combinatorics.
 
-**Definition.** Farthest points.
+<p><strong>Definition.</strong> A pair of farthest points; documented only.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_farthest_points`. Original family: Graph theory and combinatori
 
 Measure id: `cat_farthest`. Original family: Graph theory and combinatorics.
 
-**Definition.** Farthest vertices.
+<p><strong>Definition.</strong> The farthest vertices of a node or of the graph; documented only.</p>
 
 **Implementations**
 

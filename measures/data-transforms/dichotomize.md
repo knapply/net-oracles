@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Dichotomize. Entries grouped here: Dichotomise; Dichotomize.
+
 
 *Definition partly written:* The tool entries are documented only; the default cutoff and comparison of each tool are not recorded.
 
@@ -40,7 +40,7 @@ Dichotomize. Entries grouped here: Dichotomise; Dichotomize.
 
 Measure id: `cat_dichotomise`. Original family: Data transforms.
 
-**Definition.** Dichotomise.
+<p><strong>Definition.</strong> Threshold rule \(b_{uv}=\mathbb 1[x_{uv}\ \mathrm{op}\ c]\) applied entry by entry; the comparison and the cutoff \(c\) are parameters. This is the British spelling of the procedure in a documented tool.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_dichotomise`. Original family: Data transforms.
 
 Measure id: `cat_dichotomize`. Original family: Data transforms.
 
-**Definition.** Dichotomize.
+<p><strong>Definition.</strong> Threshold rule \(b_{uv}=\mathbb 1[x_{uv}\ \mathrm{op}\ c]\) applied entry by entry; the comparison and the cutoff \(c\) are parameters. This is the American spelling of the procedure in a documented tool.</p>
 
 **Implementations**
 

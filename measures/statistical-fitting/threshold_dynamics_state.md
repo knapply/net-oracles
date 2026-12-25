@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Boolean and threshold dynamics states. Entries grouped here: Binary Threshold State; Boolean State; Generalized Binary State.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Boolean and threshold dynamics states. Entries grouped here: Binary Threshold St
 
 Measure id: `cat_binary_state_threshold`. Original family: Graph theory and combinatorics.
 
-**Definition.** Binary Threshold State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_binary_state_threshold`. Original family: Graph theory and comb
 
 Measure id: `cat_boolean_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Boolean State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_boolean_state`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_binary_generalized_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generalized Binary State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

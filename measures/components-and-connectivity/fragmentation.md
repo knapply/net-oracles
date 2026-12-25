@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-Fragmentation. Entries grouped here: Fragmentation.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Fragmentation of an undirected graph (Borgatti 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[F=1-\frac{\sum_k s_k(s_k-1)}{n(n-1)}\]</div><p class="formula-where">Proportion of ordered pairs of distinct nodes that are not connected; 0 for a connected graph and 1 when no pair is connected. Defined for \(n\ge2\).</p></div>
 
@@ -40,7 +40,7 @@ Fragmentation. Entries grouped here: Fragmentation.
 
 Measure id: `fragmentation`. Original family: Components and connectivity.
 
-**Definition.** Fragmentation.
+<p><strong>Definition.</strong> \(F\): the share of node pairs that are unconnected (undirected) or without a path either way (directed).</p>
 
 **Implementations**
 

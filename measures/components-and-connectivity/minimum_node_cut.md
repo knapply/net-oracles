@@ -42,7 +42,7 @@ A smallest set of nodes whose removal disconnects the network.
 
 Measure id: `min_node_cut`. Original family: Components and connectivity.
 
-**Definition.** Min node cut.
+<p><strong>Definition.</strong> A minimum \(s\)-\(t\) node cut for non-adjacent \(s,t\), in a weighted form where node capacities are given by node weights.</p>
 
 **Implementations**
 
@@ -61,6 +61,8 @@ Measure id: `min_node_cut`. Original family: Components and connectivity.
 Measure id: `node_cut`. Original family: Components and connectivity.
 
 **Definition.** A smallest set of nodes whose removal disconnects the network.
+
+<p><strong>What is computed.</strong> A minimum node cut of the whole graph (its size is \(\kappa(G)\); the set is one of several).</p>
 
 **Implementations**
 
@@ -84,7 +86,7 @@ Measure id: `node_cut`. Original family: Components and connectivity.
 
 Measure id: `st_node_cut`. Original family: Components and connectivity.
 
-**Definition.** St node cut.
+<p><strong>Definition.</strong> A minimum \(s\)-\(t\) node cut between node 0 and node \(n-1\); none exists when they are adjacent.</p>
 
 **Implementations**
 

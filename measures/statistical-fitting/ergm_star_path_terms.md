@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Star and path terms. Entries grouped here: Altkstar; M2star; Mutual L; Threetrail; Twopath; Twostar L.
+
 
 *Definition partly written:* Only twopath and the alternating k-star are written; M2star, three-trail and the L-suffixed forms are named only.
 
@@ -34,7 +34,7 @@ Star and path terms. Entries grouped here: Altkstar; M2star; Mutual L; Threetrai
 
 Measure id: `cat_altkstar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Altkstar.
+<p><strong>Definition.</strong> Alternating k-star statistic with decay \(\lambda\).</p>
 
 **Implementations**
 
@@ -50,7 +50,7 @@ Measure id: `cat_altkstar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_m2star`. Original family: Graph theory and combinatorics.
 
-**Definition.** M2star.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -66,7 +66,7 @@ Measure id: `cat_m2star`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_l_mutual`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mutual L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -82,7 +82,7 @@ Measure id: `cat_l_mutual`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_threetrail`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threetrail.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -98,7 +98,7 @@ Measure id: `cat_threetrail`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_twopath`. Original family: Paths and distances.
 
-**Definition.** Twopath.
+<p><strong>Definition.</strong> Directed two-path count above.</p>
 
 **Implementations**
 
@@ -114,7 +114,7 @@ Measure id: `cat_twopath`. Original family: Paths and distances.
 
 Measure id: `cat_l_twostar`. Original family: Graph theory and combinatorics.
 
-**Definition.** Twostar L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

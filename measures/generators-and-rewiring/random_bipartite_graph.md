@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-Random bipartite graph. Entries grouped here: Correlated and bipartite random graph generators; Random bipartite graph generator.
+
 
 *Definition partly written:* The correlated generator is named in documentation only. No comparison has been set up for either.
 
@@ -34,7 +34,7 @@ Random bipartite graph. Entries grouped here: Correlated and bipartite random gr
 
 Measure id: `gen_correlated_bipartite`. Original family: Generators and rewiring.
 
-**Definition.** Correlated and bipartite random graph generators.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -50,7 +50,7 @@ Measure id: `gen_correlated_bipartite`. Original family: Generators and rewiring
 
 Measure id: `gen_random_bipartite`. Original family: Generators and rewiring.
 
-**Definition.** Random bipartite graph generator.
+<p><strong>Definition.</strong> Either form.</p>
 
 **Implementations**
 

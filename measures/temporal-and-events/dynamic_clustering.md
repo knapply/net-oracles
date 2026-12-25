@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Dynamic clustering coefficient. Entries grouped here: Dynamic Clustering Coefficient.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Dynamic clustering coefficient. Entries grouped here: Dynamic Clustering Coeffic
 
 Measure id: `cat_clustering_coefficient_dynamic`. Original family: Generators and rewiring.
 
-**Definition.** Dynamic Clustering Coefficient.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

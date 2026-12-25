@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Module-based roles. Concep
 
 ## Definition {#concept-definition}
 
-Module degree z-score. Entries grouped here: Module degree zscore.
+
 
 *Definition not yet written.* Documented only (BCT degree\_module\_zscore), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Module degree z-score. Entries grouped here: Module degree zscore.
 
 Measure id: `cat_degree_module_zscore`. Original family: Graph theory and combinatorics.
 
-**Definition.** Module degree zscore.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

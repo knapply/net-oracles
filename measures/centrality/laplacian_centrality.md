@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Laplacian centrality. Entries grouped here: Cx laplacian.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Laplacian centrality (Qi et al. 2012)</strong> <span class="applies">applies to: undirected, weighted</span></p><div class="formula">\[C_L(v)=\frac{E_L(G)-E_L(G-v)}{E_L(G)}\]</div><p class="formula-where">Relative drop of the Laplacian energy when \(v\) is removed. The implementation notes of one tool say it simplifies the original algorithm; the raw (unnormalized) form is the numerator.</p></div>
 
@@ -38,7 +38,7 @@ Laplacian centrality. Entries grouped here: Cx laplacian.
 
 Measure id: `cx_laplacian`. Original family: Centrality.
 
-**Definition.** Cx laplacian.
+<p><strong>Definition.</strong> The formula above, raw or normalized by the energy of the whole graph.</p>
 
 **Implementations**
 

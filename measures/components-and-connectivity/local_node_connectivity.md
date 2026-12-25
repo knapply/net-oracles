@@ -46,6 +46,8 @@ Measure id: `all_pairs_node`. Original family: Components and connectivity.
 
 **Definition.** Local node connectivity of every ordered pair, as an n-by-n matrix.
 
+<p><strong>What is computed.</strong> \(\kappa(s,t)\) for every ordered pair as an \(n\times n\) matrix (0 on the diagonal).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -64,7 +66,7 @@ Measure id: `all_pairs_node`. Original family: Components and connectivity.
 
 Measure id: `ap_local_connectivity`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ap local connectivity.
+<p><strong>Definition.</strong> The greedy approximation of \(\kappa(s,t)\) by successive node-disjoint shortest paths, with an optional cutoff on the number of paths.</p>
 
 **Implementations**
 
@@ -83,6 +85,8 @@ Measure id: `ap_local_connectivity`. Original family: Graph theory and combinato
 Measure id: `average_node`. Original family: Components and connectivity.
 
 **Definition.** Local node connectivity of every ordered pair, as an n-by-n matrix.
+
+<p><strong>What is computed.</strong> The mean \(\bar\kappa(G)\) over ordered pairs.</p>
 
 **Implementations**
 
@@ -106,7 +110,7 @@ Measure id: `average_node`. Original family: Components and connectivity.
 
 Measure id: `local_connectivity`. Original family: Components and connectivity.
 
-**Definition.** Local connectivity.
+<p><strong>Definition.</strong> \(\kappa(s,t)\) or \(\lambda(s,t)\) for one pair (node 0 to node \(n-1\)).</p>
 
 **Implementations**
 

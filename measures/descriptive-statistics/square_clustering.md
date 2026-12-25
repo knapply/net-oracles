@@ -46,6 +46,8 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 **Definition.** Square clustering of every node: the share of possible squares through it that exist.
 
+<p><strong>What is computed.</strong> \(C_4(v)\) for every node, in the pairwise form above (successor sets are used in NetworkX's closed form for directed graphs).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-square_clustering-networkx">details</a></td><td><code>square_clustering</code></td><td></td></tr><tr><td><a href="../../tools/graphblas.html">GraphBLAS algorithms</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. <a href="#why-square_clustering-graphblas">details</a></td><td></td><td></td></tr></tbody></table></div>
@@ -73,7 +75,9 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 Measure id: `cat_clustering_coefficient_local_square`. Original family: Generators and rewiring.
 
-**Definition.** Local Square Clustering Coefficient.
+<p><strong>Definition.</strong> Documented for NetworKit as the local square clustering coefficient; the definition is not recorded in the sources.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

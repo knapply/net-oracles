@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Efficiency and reachabilit
 
 ## Definition {#concept-definition}
 
-Global and local efficiency. Entries grouped here: Global and local efficiency; Swan efficiency.
+
 
 *Definition partly written:* cat\_efficiency\_swan (netrankr's Swan efficiency) is documented only and was never run; its definition is not recorded in the sources.
 
@@ -40,7 +40,7 @@ Global and local efficiency. Entries grouped here: Global and local efficiency; 
 
 Measure id: `efficiency_global`. Original family: Paths and distances.
 
-**Definition.** Global and local efficiency.
+<p><strong>Definition.</strong> The mean of \(1/d\) over ordered pairs of distinct nodes (the local efficiency is the mean of this quantity over neighbourhood subgraphs); with edge lengths for the weighted form.</p>
 
 **Implementations**
 
@@ -59,7 +59,9 @@ Measure id: `efficiency_global`. Original family: Paths and distances.
 
 Measure id: `cat_efficiency_swan`. Original family: Descriptive statistics.
 
-**Definition.** Swan efficiency.
+<p><strong>Definition.</strong> Documented for netrankr as the Swan efficiency; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

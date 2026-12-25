@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Graphlets. Entries grouped here: Graphlet basis and projection.
+
 
 *Definition not yet written.* Documented only (igraph graphlet basis and projection), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Graphlets. Entries grouped here: Graphlet basis and projection.
 
 Measure id: `graphlets`. Original family: Cohesion and subgroups.
 
-**Definition.** Graphlet basis and projection.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

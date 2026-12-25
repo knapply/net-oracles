@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-components. Entries grouped here: K components.
+
 
 *Definition partly written:* The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; neither original paper is in the bibliography, so the formula cites only Whitney 1932 for node connectivity.
 
@@ -40,7 +40,7 @@ K-components. Entries grouped here: K components.
 
 Measure id: `k_components`. Original family: Components and connectivity.
 
-**Definition.** K components.
+<p><strong>Definition.</strong> For each \(k\), the \(k\)-components as node sets of the simple undirected graph.</p>
 
 **Implementations**
 

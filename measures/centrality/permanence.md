@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Permanence. Entries grouped here: Permanence Centrality.
+
 
 *Definition partly written:* Handling of nodes with no external neighbour is not recorded in the sources read.
 
@@ -40,7 +40,7 @@ Permanence. Entries grouped here: Permanence Centrality.
 
 Measure id: `cat_permanence`. Original family: Centrality.
 
-**Definition.** Permanence Centrality.
+<p><strong>Definition.</strong> The formula above for a given partition; computed on request, so changing the partition changes the values.</p>
 
 **Implementations**
 

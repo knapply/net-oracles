@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 ## Definition {#concept-definition}
 
-Cognitive social structures with accuracy. Entries grouped here: Cognitive social structures with accuracy measures.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Central graph</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[C(i,j)=1\iff\sum_{k}R_k(i,j)\ge n/2\]</div><p class="formula-where">A tie that at least half of the informants report.</p></div>
 
@@ -44,7 +44,7 @@ Cognitive social structures with accuracy. Entries grouped here: Cognitive socia
 
 Measure id: `css_accuracy`. Original family: Roles and positions.
 
-**Definition.** Cognitive social structures with accuracy measures.
+<p><strong>Definition.</strong> The consensus structures by five rules (central graph, the two locally aggregated ones, the sender's report alone, the receiver's report alone), and for each informant the agreement, the hit rate and the false alarm rate.</p>
 
 **Implementations**
 

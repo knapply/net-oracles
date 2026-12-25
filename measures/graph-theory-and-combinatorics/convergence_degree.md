@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Triangles and l
 
 ## Definition {#concept-definition}
 
-Convergence degree and field size. Entries grouped here: Convergence degree; Convergence field size.
+
 
 *Definition not yet written.* Two entries (convergence degree and convergence field size) are listed by name only for a documented tool; the definition and source are not stated.
 
@@ -26,7 +26,7 @@ Convergence degree and field size. Entries grouped here: Convergence degree; Con
 
 Measure id: `cat_convergence_degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Convergence degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_convergence_degree`. Original family: Graph theory and combinat
 
 Measure id: `cat_convergence_field_size`. Original family: Graph theory and combinatorics.
 
-**Definition.** Convergence field size.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-CD index. Entries grouped here: CD index.
+
 
 <div class="formula-block"><p class="formula-name"><strong>CD index (Funk and Owen-Smith 2017)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[CD_{\delta}=\frac1{n_t}\sum_{i=1}^{n_t}\bigl(-2f_ib_i+f_i\bigr)=\frac{n_i-n_j}{n_i+n_j+n_k}\]</div><p class="formula-where">Only papers published after the focal paper and at most \(\delta\) after it are counted. \(n_i\) cite the focal paper only, \(n_j\) cite it and its references, \(n_k\) cite its references only. The value lies in \([-1,1]\): \(+1\) disruptive, \(-1\) consolidating. The weighted form divides each term by the weight of the citing paper.</p></div>
 
@@ -38,7 +38,7 @@ CD index. Entries grouped here: CD index.
 
 Measure id: `nxs_cd_index`. Original family: Graph theory and combinatorics.
 
-**Definition.** CD index.
+<p><strong>Definition.</strong> The index in the window of length delta (delta 0, 1, 3, ...), unweighted or with each term divided by the citer's weight; the window in the definition covers only papers published after the focal paper.</p>
 
 **Implementations**
 

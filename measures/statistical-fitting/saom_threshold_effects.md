@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Threshold and truncation effects. Entries grouped here: Out Threshold; Out Threshold2; Out Trunc; Out Trunc2; Threshold; Threshold2; and 2 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Threshold and truncation effects. Entries grouped here: Out Threshold; Out Thres
 
 Measure id: `cat_out_threshold`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Threshold.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_out_threshold`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_out_threshold2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Threshold2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_out_threshold2`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_out_trunc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Trunc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_out_trunc`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_out_trunc2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Trunc2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_out_trunc2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_threshold`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_threshold`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_threshold2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_threshold2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_threshold3`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold3.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_threshold3`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_threshold4`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold4.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

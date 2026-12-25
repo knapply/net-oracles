@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Open triad term. Entries grouped here: Opentriad.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Open triads</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\sum_v\binom{d_v}{2}-3T\]</div><p class="formula-where">The number of sets of three nodes joined by exactly two ties: paths of two ties, less the three that each triangle holds.</p></div>
 
@@ -40,7 +40,7 @@ Open triad term. Entries grouped here: Opentriad.
 
 Measure id: `cat_opentriad`. Original family: Cohesion and subgroups.
 
-**Definition.** Opentriad.
+<p><strong>Definition.</strong> The statistic of a network and its change statistics.</p>
 
 **Implementations**
 

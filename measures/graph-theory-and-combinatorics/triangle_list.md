@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Triangles and l
 
 ## Definition {#concept-definition}
 
-Triangle listing. Entries grouped here: Triangle list.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Triangle listing (Latapy 2008; Ortmann and Brandes 2014)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathcal T=\{(a,b,c):\ a&lt;b&lt;c,\ ab,bc,ac\in E\}\]</div><p class="formula-where">Each triangle once, as an ordered triple, on the simple graph underlying the input; \(|\mathcal T|\) is the number of triangles. Listing algorithms (edge iteration, node iteration, forward) all produce the same set.</p></div>
 
@@ -38,7 +38,7 @@ Triangle listing. Entries grouped here: Triangle list.
 
 Measure id: `nxs_triangle_list`. Original family: Graph theory and combinatorics.
 
-**Definition.** Triangle list.
+<p><strong>Definition.</strong> The triples \(a&lt;b&lt;c\) of mutually adjacent nodes, sorted (the order a tool yields them depends on its set iteration).</p>
 
 **Implementations**
 

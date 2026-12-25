@@ -18,7 +18,7 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 ## Definition {#concept-definition}
 
-Relational event statistics. Entries grouped here: Rem statistic.
+
 
 *Definition partly written:* Recency statistics (rank-based) and the event-type and weighted variants are named in the sources but their formulas are not written here. The count definitions follow the statistic names of the remstats manual; the original paper formulas were not checked for every statistic.
 
@@ -44,7 +44,7 @@ Relational event statistics. Entries grouped here: Rem statistic.
 
 Measure id: `rem_statistic`. Original family: Temporal and events.
 
-**Definition.** Rem statistic.
+<p><strong>Definition.</strong> One statistic per call: the dyad statistic of every event's own dyad and its sum over the risk set; the memory weights \(g\) and the combination \(\phi\) change the value. remstats: the first event has an empty history.</p>
 
 **Implementations**
 

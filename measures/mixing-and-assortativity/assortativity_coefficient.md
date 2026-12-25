@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 ## Definition {#concept-definition}
 
-Assortativity coefficient. Entries grouped here: Assort; Assortativity degree; Assortativity nominal; Assortativity values.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Assortativity by a scalar property (Newman 2002, 2003)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[r=\frac{\sum_{jk} jk\,(e_{jk}-a_j b_k)}{\sigma_a\sigma_b}\]</div><p class="formula-where">Pearson correlation between the values at the two ends of an edge; with \(j,k\) the property values (degree measured as remaining degree in Newman 2002, equivalently the degree itself, since the correlation is shift-invariant). Defined when \(\sigma_a\sigma_b&gt;0\); a regular graph has zero variance, so r is not defined.</p></div>
 
@@ -44,7 +44,7 @@ Assortativity coefficient. Entries grouped here: Assort; Assortativity degree; A
 
 Measure id: `assort`. Original family: Mixing and assortativity.
 
-**Definition.** Assort.
+<p><strong>Definition.</strong> The scalar-property coefficient of Newman 2002 (degree) computed on a generic assortativity entry point (the binary or weighted adjacency matrix in BCT, with direction flags); the formula is the Pearson form above.</p>
 
 **Implementations**
 
@@ -67,7 +67,7 @@ Measure id: `assort`. Original family: Mixing and assortativity.
 
 Measure id: `assortativity_degree`. Original family: Mixing and assortativity.
 
-**Definition.** Assortativity degree.
+<p><strong>Definition.</strong> The Pearson formula with the property fixed to node degree (out-degree at the source, in-degree at the target for directed graphs, or the degree itself for undirected ones), optionally with direction ignored.</p>
 
 **Implementations**
 
@@ -93,7 +93,7 @@ Measure id: `assortativity_degree`. Original family: Mixing and assortativity.
 
 Measure id: `assortativity_nominal`. Original family: Mixing and assortativity.
 
-**Definition.** Assortativity nominal.
+<p><strong>Definition.</strong> The categorical formula: \(r=(\mathrm{Tr}\,e-\sum a_ib_i)/(1-\sum a_ib_i)\) over a vertex partition or attribute, with optional directedness and edge weights.</p>
 
 **Implementations**
 
@@ -121,7 +121,7 @@ Measure id: `assortativity_nominal`. Original family: Mixing and assortativity.
 
 Measure id: `assortativity_values`. Original family: Mixing and assortativity.
 
-**Definition.** Assortativity values.
+<p><strong>Definition.</strong> The Pearson formula for any numeric vertex property (not only degree), optionally weighted and directed; the correlation is taken over edge ends of the values.</p>
 
 **Implementations**
 

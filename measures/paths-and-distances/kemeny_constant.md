@@ -44,6 +44,8 @@ Measure id: `cx_kemeny`. Original family: Descriptive statistics.
 
 **Definition.** Kemeny's constant of the random walk: the expected steps to reach a stationary-distributed node, the same from every start.
 
+<p><strong>What is computed.</strong> \(K\) of the random walk on the graph, from the eigenvalues of \(P\) or from the Laplacian pseudoinverse.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>kemeny_constant</code></td><td></td></tr></tbody></table></div>

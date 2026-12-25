@@ -48,6 +48,8 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 **Definition.** Ramsey-based clique removal: a large independent set and the disjoint cliques removed.
 
+<p><strong>What is computed.</strong> The size of the independent set and the number of cliques removed by clique removal.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-ap_clique_removal-networkx">details</a></td><td><code>clique_removal</code></td><td></td></tr></tbody></table></div>
@@ -70,7 +72,7 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 Measure id: `ap_large_clique_size`. Original family: Graph theory and combinatorics.
 
-**Definition.** Large clique size.
+<p><strong>Definition.</strong> The size of the clique found by the greedy bound.</p>
 
 **Implementations**
 
@@ -92,7 +94,7 @@ Measure id: `ap_large_clique_size`. Original family: Graph theory and combinator
 
 Measure id: `ap_nx_ramsey`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nx ramsey.
+<p><strong>Definition.</strong> The Ramsey procedure's clique and independent set, each set sorted with its size first.</p>
 
 **Implementations**
 

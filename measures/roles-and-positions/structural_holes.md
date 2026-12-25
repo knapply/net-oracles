@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Structural holes (Burt). Entries grouped here: Dyconst; Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA.
+
 
 *Definition partly written:* Both measures are documented only (UCINET) and never run: dyadic constraint (Dyconst) and the Structural holes suite (effective size, efficiency, constraint, hierarchy, dyadic redundancy, 'corrected constraint'). Their implementation options are not recorded; the formulas of Burt's own indices are under Burt constraint, effective size and efficiency.
 
@@ -32,7 +32,7 @@ Structural holes (Burt). Entries grouped here: Dyconst; Structural holes (Burt):
 
 Measure id: `cat_dyconst`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dyconst.
+<p><strong>Definition.</strong> The dyadic constraint \(c_{ij}\) for each ordered pair, as in the formula above.</p>
 
 **Implementations**
 
@@ -48,7 +48,9 @@ Measure id: `cat_dyconst`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural`. Original family: Roles and positions.
 
-**Definition.** Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA.
+<p><strong>Definition.</strong> The UCINET structural holes suite: effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint, and a 'corrected constraint'; documented only and not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

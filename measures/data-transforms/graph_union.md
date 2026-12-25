@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph union. Entries grouped here: Op union.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Union (Harary 1969)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V(G\cup H)=V\cup V_H,\qquad E(G\cup H)=E\cup E_H\]</div><p class="formula-where">Nodes and edges present in at least one of the graphs; common nodes are identified.</p></div>
 
@@ -40,7 +40,7 @@ Graph union. Entries grouped here: Op union.
 
 Measure id: `op_union`. Original family: Data transforms.
 
-**Definition.** Op union.
+<p><strong>Definition.</strong> Either the union (common nodes identified) or the disjoint union (nodes relabelled apart), and the all-graphs forms that fold several graphs; which of the two a function computes is part of its definition.</p>
 
 **Implementations**
 

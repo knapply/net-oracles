@@ -46,7 +46,7 @@ Minimum cut between a set of sources and a set of sinks: its capacity, the sourc
 
 Measure id: `cut_measures`. Original family: Components and connectivity.
 
-**Definition.** Cut measures.
+<p><strong>Definition.</strong> Cut size, volume, normalized cut, conductance and expansions for a given pair of node sets, with unit or weighted edges.</p>
 
 **Implementations**
 
@@ -69,6 +69,8 @@ Measure id: `cut_measures`. Original family: Components and connectivity.
 Measure id: `min_cut`. Original family: Components and connectivity.
 
 **Definition.** Minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges.
+
+<p><strong>What is computed.</strong> The minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges (the capacity is determined, the side is not when several minimum cuts exist).</p>
 
 **Implementations**
 
@@ -96,7 +98,7 @@ Measure id: `min_cut`. Original family: Components and connectivity.
 
 Measure id: `gb_stoer_wagner`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Stoer wagner.
+<p><strong>Definition.</strong> The global minimum cut value and a partition from the Stoer-Wagner algorithm (the partition is one of the minimum cuts).</p>
 
 **Implementations**
 

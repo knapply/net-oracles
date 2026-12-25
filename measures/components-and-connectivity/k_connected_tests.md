@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 ## Definition {#concept-definition}
 
-K-connectivity tests. Entries grouped here: Is kl connected; Is locally k edge connected (connectivity).
+
 
 *Definition not yet written.* Documented only (NetworkX tests of local k-edge connectivity and kl-connectivity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ K-connectivity tests. Entries grouped here: Is kl connected; Is locally k edge c
 
 Measure id: `cat_connected_is_kl`. Original family: Components and connectivity.
 
-**Definition.** Is kl connected.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_connected_is_kl`. Original family: Components and connectivity.
 
 Measure id: `cat_connected_edge_is_k_locally@connectivity`. Original family: Components and connectivity.
 
-**Definition.** Is locally k edge connected (connectivity).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

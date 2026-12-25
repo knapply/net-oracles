@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Clique composites (barbell, lollipop, tadpole, windmill, caveman, ring of cliques). Entries grouped here: Barbell graph; Caveman graph; Connected caveman graph; Lollipop graph; Make max clique graph; Relaxed caveman graph; and 4 more.
+
 
 *Definition partly written:* Written for the graphs that were run here; the others are named in documentation only.
 
@@ -36,7 +36,7 @@ Clique composites (barbell, lollipop, tadpole, windmill, caveman, ring of clique
 
 Measure id: `cat_barbell`. Original family: Generators and rewiring.
 
-**Definition.** Barbell graph.
+<p><strong>Definition.</strong> The barbell graph.</p>
 
 **Implementations**
 
@@ -53,7 +53,7 @@ Measure id: `cat_barbell`. Original family: Generators and rewiring.
 
 Measure id: `cat_caveman`. Original family: Generators and rewiring.
 
-**Definition.** Caveman graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -69,7 +69,7 @@ Measure id: `cat_caveman`. Original family: Generators and rewiring.
 
 Measure id: `cat_caveman_connected`. Original family: Generators and rewiring.
 
-**Definition.** Connected caveman graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -85,7 +85,7 @@ Measure id: `cat_caveman_connected`. Original family: Generators and rewiring.
 
 Measure id: `cat_lollipop`. Original family: Generators and rewiring.
 
-**Definition.** Lollipop graph.
+<p><strong>Definition.</strong> The lollipop graph.</p>
 
 **Implementations**
 
@@ -102,7 +102,7 @@ Measure id: `cat_lollipop`. Original family: Generators and rewiring.
 
 Measure id: `cat_clique_make_max`. Original family: Generators and rewiring.
 
-**Definition.** Make max clique graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -118,7 +118,7 @@ Measure id: `cat_clique_make_max`. Original family: Generators and rewiring.
 
 Measure id: `cat_caveman_relaxed`. Original family: Generators and rewiring.
 
-**Definition.** Relaxed caveman graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -134,7 +134,7 @@ Measure id: `cat_caveman_relaxed`. Original family: Generators and rewiring.
 
 Measure id: `cat_clique_ring`. Original family: Generators and rewiring.
 
-**Definition.** Ring of cliques.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -150,7 +150,7 @@ Measure id: `cat_clique_ring`. Original family: Generators and rewiring.
 
 Measure id: `cat_tadpole`. Original family: Generators and rewiring.
 
-**Definition.** Tadpole graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -166,7 +166,7 @@ Measure id: `cat_tadpole`. Original family: Generators and rewiring.
 
 Measure id: `cat_windmill`. Original family: Generators and rewiring.
 
-**Definition.** Windmill graph.
+<p><strong>Definition.</strong> The same graph under another function.</p>
 
 **Implementations**
 
@@ -182,7 +182,7 @@ Measure id: `cat_windmill`. Original family: Generators and rewiring.
 
 Measure id: `gen_windmill`. Original family: Generators and rewiring.
 
-**Definition.** Windmill graph generator.
+<p><strong>Definition.</strong> The windmill graph.</p>
 
 **Implementations**
 

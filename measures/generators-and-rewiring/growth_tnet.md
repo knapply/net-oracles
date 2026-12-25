@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Growth (tnet). Entries grouped here: Growth.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Growth (tnet). Entries grouped here: Growth.
 
 Measure id: `cat_growth`. Original family: Graph theory and combinatorics.
 
-**Definition.** Growth.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

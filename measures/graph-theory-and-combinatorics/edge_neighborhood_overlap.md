@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Edge neighborhood overlap. Entries grouped here: Edge nei overlap.
+
 
 *Definition partly written:* Defined from a textbook form; the documented entry is known by name only and its variants (self-loops, denominator) are not recorded.
 
@@ -40,7 +40,7 @@ Edge neighborhood overlap. Entries grouped here: Edge nei overlap.
 
 Measure id: `cat_edge_nei_overlap`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge nei overlap.
+<p><strong>Definition.</strong> Neighbourhood overlap of each edge; documented only.</p>
 
 **Implementations**
 

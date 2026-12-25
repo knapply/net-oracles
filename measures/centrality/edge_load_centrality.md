@@ -46,6 +46,8 @@ Measure id: `cx_edge_load`. Original family: Centrality.
 
 **Definition.** Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
 
+<p><strong>What is computed.</strong> The edge load above for every edge, optionally with the paths limited to a cutoff length.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>edge_load_centrality</code></td><td></td></tr></tbody></table></div>

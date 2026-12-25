@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `c
 
 ## Definition {#concept-definition}
 
-Clique co-membership and overlap. Entries grouped here: Clique co-membership and overlap matrices.
+
 
 *Definition not yet written.* Documented only (UCINET clique co-membership and overlap matrices), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Clique co-membership and overlap. Entries grouped here: Clique co-membership and
 
 Measure id: `clique_overlap`. Original family: Cohesion and subgroups.
 
-**Definition.** Clique co-membership and overlap matrices.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `c
 
 ## Definition {#concept-definition}
 
-Clique decomposition state. Entries grouped here: Clique State.
+
 
 *Definition not yet written.* Documented only (graph-tool clique decomposition state), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Clique decomposition state. Entries grouped here: Clique State.
 
 Measure id: `cat_clique_state`. Original family: Cohesion and subgroups.
 
-**Definition.** Clique State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

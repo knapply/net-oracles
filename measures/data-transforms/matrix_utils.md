@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 ## Definition {#concept-definition}
 
-Congruence, rotation, IPF and state transitions. Entries grouped here: Tucker congruence, factor rotation, iterative proportional fitting, state transitions.
+
 
 *Definition partly written:* One entry of a documented tool bundles four utilities; only the congruence coefficient is defined here, from its standard form without a cited source. Factor rotation, iterative proportional fitting (see ipf) and state transitions are not specified in the sources.
 
@@ -32,7 +32,7 @@ Congruence, rotation, IPF and state transitions. Entries grouped here: Tucker co
 
 Measure id: `matrix_utils`. Original family: Data transforms.
 
-**Definition.** Tucker congruence, factor rotation, iterative proportional fitting, state transitions.
+<p><strong>Definition.</strong> Collective entry (congruence, factor rotation, iterative proportional fitting, state transitions); only the congruence coefficient is defined above.</p>
 
 **Implementations**
 

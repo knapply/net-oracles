@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Random geometric graph. Entries grouped here: Random geometric graph generator.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Random geometric graph (Penrose 2003)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[i\sim j\iff\|x_i-x_j\|\le r\]</div><p class="formula-where">Nodes are random points, an edge joins points within distance \(r\). A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ Random geometric graph. Entries grouped here: Random geometric graph generator.
 
 Measure id: `gen_geometric`. Original family: Generators and rewiring.
 
-**Definition.** Random geometric graph generator.
+<p><strong>Definition.</strong> Connect points within radius \(r\); the norm and the boundary (torus or not) are options not recorded. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

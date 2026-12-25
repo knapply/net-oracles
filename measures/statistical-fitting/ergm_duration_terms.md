@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Edge-age terms. Entries grouped here: Degrange mean age; Degree mean age; Edge ages; Edgecov ages; Edgecov mean age; Edges ageinterval; and 3 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Edge-age terms. Entries grouped here: Degrange mean age; Degree mean age; Edge a
 
 Measure id: `cat_age_degrange_mean`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degrange mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_age_degrange_mean`. Original family: Graph theory and combinato
 
 Measure id: `cat_age_degree_mean`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_age_degree_mean`. Original family: Graph theory and combinatori
 
 Measure id: `cat_ages_edge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edge ages.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_ages_edge`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_ages_edgecov`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edgecov ages.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_ages_edgecov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_age_edgecov_mean`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edgecov mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_age_edgecov_mean`. Original family: Graph theory and combinator
 
 Measure id: `cat_ageinterval_edge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edges ageinterval.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_ageinterval_edge`. Original family: Graph theory and combinator
 
 Measure id: `cat_age_mean`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_age_mean`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_age_mean_nodefactor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodefactor mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_age_mean_nodefactor`. Original family: Graph theory and combina
 
 Measure id: `cat_age_mean_nodemix`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nodemix mean age.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

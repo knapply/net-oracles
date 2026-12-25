@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-Rowlas. Entries grouped here: Rowlas.
+
 
 *Definition not yet written.* The sources list this entry (Rowlas) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ Rowlas. Entries grouped here: Rowlas.
 
 Measure id: `cat_rowlas`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rowlas.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

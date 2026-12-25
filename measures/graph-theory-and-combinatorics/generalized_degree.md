@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Generalized degree. Entries grouped here: Generalized degree.
+
 
 *Definition partly written:* Written from the reference's definition (per neighbour, the number of common neighbours, tallied) without a cited primary source in the checked bibliography.
 
@@ -40,7 +40,7 @@ Generalized degree. Entries grouped here: Generalized degree.
 
 Measure id: `generalized_degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generalized degree.
+<p><strong>Definition.</strong> The table \(D_v(k)\) for every node.</p>
 
 **Implementations**
 

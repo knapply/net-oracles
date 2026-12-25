@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Module-based roles. Concep
 
 ## Definition {#concept-definition}
 
-Diversity coefficient. Entries grouped here: Diversity coef.
+
 
 *Definition not yet written.* Documented only (BCT coef\_diversity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Diversity coefficient. Entries grouped here: Diversity coef.
 
 Measure id: `cat_coef_diversity`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diversity coef.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

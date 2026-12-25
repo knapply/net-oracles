@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Partition overlap center. Entries grouped here: Nested partition overlap center; Partition overlap center.
+
 
 *Definition not yet written.* Documented only (graph-tool partition overlap centers), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Partition overlap center. Entries grouped here: Nested partition overlap center;
 
 Measure id: `cat_center_nested_overlap_partition`. Original family: Communities.
 
-**Definition.** Nested partition overlap center.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_center_nested_overlap_partition`. Original family: Communities.
 
 Measure id: `cat_center_overlap_partition`. Original family: Communities.
 
-**Definition.** Partition overlap center.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

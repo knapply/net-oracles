@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cores, trusses and cohe
 
 ## Definition {#concept-definition}
 
-K-core decomposition. Entries grouped here: Core Decomposition Sequence; Core subset; Coreness.
+
 
 *Definition partly written:* cat\_core\_decomposition\_sequence (NetworKit's core decomposition sequence) is documented only and was never run; its definition (presumably the removal order of the peeling) is not recorded in the sources.
 
@@ -42,7 +42,9 @@ K-core decomposition. Entries grouped here: Core Decomposition Sequence; Core su
 
 Measure id: `cat_core_decomposition_sequence`. Original family: Roles and positions.
 
-**Definition.** Core Decomposition Sequence.
+<p><strong>Definition.</strong> Documented for NetworKit as the core decomposition sequence; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +60,7 @@ Measure id: `cat_core_decomposition_sequence`. Original family: Roles and positi
 
 Measure id: `core_subset`. Original family: Cohesion and subgroups.
 
-**Definition.** Core subset.
+<p><strong>Definition.</strong> A node subset derived from the core numbers: the \(k\)-core, \(k\)-shell, \(k\)-crust or \(k\)-corona (with default \(k\) the maximum core number for the core and shell).</p>
 
 **Implementations**
 
@@ -80,7 +82,7 @@ Measure id: `core_subset`. Original family: Cohesion and subgroups.
 
 Measure id: `coreness`. Original family: Cohesion and subgroups.
 
-**Definition.** Coreness.
+<p><strong>Definition.</strong> The core number \(c(v)\) of every node; for directed graphs the degree in the peeling is the in-, out- or in-plus-out degree.</p>
 
 **Implementations**
 

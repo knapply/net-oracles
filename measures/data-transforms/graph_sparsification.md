@@ -14,7 +14,7 @@ Family: [Data transforms](index.html). Subfamily: Sparsification and backbones. 
 
 ## Definition {#concept-definition}
 
-Graph sparsification (score-based edge filtering). Entries grouped here: Algebraic Distance Sparsifier; Degree Multiscale Sparsifier; Forest Fire Sparsifier; Global Threshold Filter; Jaccard Similarity Sparsifier; Local Degree Sparsifier; and 10 more.
+
 
 *Definition not yet written.* The sources list sixteen score-based edge-filtering procedures and L-Spar (Local Degree, Forest Fire, SCAN, Simmelian, Jaccard, algebraic distance, global threshold and others) as documented-only entries by name; none of the original papers is among the checked sources, so no formula is written.
 
@@ -26,7 +26,7 @@ Graph sparsification (score-based edge filtering). Entries grouped here: Algebra
 
 Measure id: `cat_algebraic_distance_sparsifier`. Original family: Paths and distances.
 
-**Definition.** Algebraic Distance Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_algebraic_distance_sparsifier`. Original family: Paths and dist
 
 Measure id: `cat_degree_multiscale_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Degree Multiscale Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_degree_multiscale_sparsifier`. Original family: Graph theory an
 
 Measure id: `cat_fire_forest_sparsifier`. Original family: Generators and rewiring.
 
-**Definition.** Forest Fire Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_fire_forest_sparsifier`. Original family: Generators and rewiri
 
 Measure id: `cat_filter_global_threshold`. Original family: Graph theory and combinatorics.
 
-**Definition.** Global Threshold Filter.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_filter_global_threshold`. Original family: Graph theory and com
 
 Measure id: `cat_jaccard_similarity_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Jaccard Similarity Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_jaccard_similarity_sparsifier`. Original family: Graph theory a
 
 Measure id: `cat_degree_local_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Local Degree Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_degree_local_sparsifier`. Original family: Graph theory and com
 
 Measure id: `cat_local_similarity_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Local Similarity Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_local_similarity_sparsifier`. Original family: Graph theory and
 
 Measure id: `local_sparsification`. Original family: Data transforms.
 
-**Definition.** Local sparsification (L-Spar).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `local_sparsification`. Original family: Data transforms.
 
 Measure id: `cat_multiscale_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Multiscale Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_multiscale_sparsifier`. Original family: Graph theory and combi
 
 Measure id: `cat_quadrilateral_simmelian_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Quadrilateral Simmelian Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_quadrilateral_simmelian_sparsifier`. Original family: Graph the
 
 Measure id: `cat_edge_random_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random Edge Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_edge_random_sparsifier`. Original family: Graph theory and comb
 
 Measure id: `cat_scan_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** SCANSparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_scan_sparsifier`. Original family: Graph theory and combinatori
 
 Measure id: `cat_multiscale_simmelian_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simmelian Multiscale Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_multiscale_simmelian_sparsifier`. Original family: Graph theory
 
 Measure id: `cat_non_parametric_simmelian_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simmelian Sparsifier Non Parametric.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_non_parametric_simmelian_sparsifier`. Original family: Graph th
 
 Measure id: `cat_parametric_simmelian_sparsifier`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simmelian Sparsifier Parametric.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_parametric_simmelian_sparsifier`. Original family: Graph theory
 
 Measure id: `cat_sparsifier_triangle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Triangle Sparsifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

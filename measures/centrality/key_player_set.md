@@ -44,6 +44,8 @@ Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
+<p><strong>What is computed.</strong> Distance-weighted fragmentation criterion.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr></tbody></table></div>
@@ -63,6 +65,8 @@ Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
+
+<p><strong>What is computed.</strong> Distance-weighted reach criterion.</p>
 
 **Implementations**
 
@@ -88,6 +92,8 @@ Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
+<p><strong>What is computed.</strong> Fragmentation criterion (documented in the tool; not run).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-kpp_optimum-fragmentation-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -105,6 +111,8 @@ Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 Measure id: `kpp_optimum:m_reach`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
+
+<p><strong>What is computed.</strong> m-reach criterion.</p>
 
 **Implementations**
 
@@ -124,7 +132,7 @@ Measure id: `kpp_optimum:m_reach`. Original family: Centrality.
 
 Measure id: `cat_kpset`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kpset.
+<p><strong>Definition.</strong> The search procedure of one tool with a choice of criteria (degree, closeness, betweenness, eigenvector, m-reach, fragmentation, diffusion).</p>
 
 **Implementations**
 

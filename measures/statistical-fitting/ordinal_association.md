@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Ordinal association. Entries grouped here: Ordinalassoc.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Ordinal association. Entries grouped here: Ordinalassoc.
 
 Measure id: `cat_ordinalassoc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ordinalassoc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

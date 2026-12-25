@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 ## Definition {#concept-definition}
 
-Threshold graphs. Entries grouped here: Threshold graphs.
+
 
 *Definition partly written:* Defined by the standard construction without a cited primary source (Chvatal and Hammer 1977 is not among the checked bibliography); the two documented entries are not specified further.
 
@@ -40,7 +40,7 @@ Threshold graphs. Entries grouped here: Threshold graphs.
 
 Measure id: `threshold_graph`. Original family: Graph theory and combinatorics.
 
-**Definition.** Threshold graphs.
+<p><strong>Definition.</strong> Tests for, or constructions of, threshold graphs; documented only.</p>
 
 **Implementations**
 

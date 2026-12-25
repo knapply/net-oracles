@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Diffusion simulation. Conc
 
 ## Definition {#concept-definition}
 
-Epidemic simulation (SIR, SEIR). Entries grouped here: Epidemic Simulation SEIR; Sir.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Epidemic simulation (SIR, SEIR). Entries grouped here: Epidemic Simulation SEIR;
 
 Measure id: `cat_epidemic_seir_simulation`. Original family: Graph theory and combinatorics.
 
-**Definition.** Epidemic Simulation SEIR.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_epidemic_seir_simulation`. Original family: Graph theory and co
 
 Measure id: `cat_sir`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sir.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

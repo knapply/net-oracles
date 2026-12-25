@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-Maximal extendability. Entries grouped here: Maximal extendability.
+
 
 *Definition partly written:* Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) is not among the checked bibliography.
 
@@ -40,7 +40,7 @@ Maximal extendability. Entries grouped here: Maximal extendability.
 
 Measure id: `maximal_extendability`. Original family: Two-mode and bipartite.
 
-**Definition.** Maximal extendability.
+<p><strong>Definition.</strong> The largest \(k\) for which the graph is \(k\)-extendable.</p>
 
 **Implementations**
 

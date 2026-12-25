@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Network autocorrelation. Entries grouped here: Network autocorrelation: lag/error model, Moran, Geary.
+
 
 *Definition partly written:* The lag and error models are written (Anselin 1988). The Moran and Geary indices that the sources also list are named only; their formulas are not written here.
 
@@ -42,7 +42,7 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).
 
-**Definition.** Network autocorrelation: lag/error model, Moran, Geary.
+<p><strong>Definition.</strong> Lag or error model estimated by maximum likelihood. The function nacf of sna is run as well: its covariance, Moran and Geary types are compared with their formulas, the undefined value written by our script at a lag without pairs, where nacf reports 0. Its type correlation is recorded as it returns it: 1 at lag 0 and otherwise the covariance over the variance with divisor n - 1, which is (n - 1) / n times Moran's I and not the covariance over the one at lag 0 that its help page describes.</p>
 
 **Implementations**
 

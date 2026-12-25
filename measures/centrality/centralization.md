@@ -50,7 +50,7 @@ Freeman centralization of degree, betweenness, closeness or eigenvector centrali
 
 Measure id: `cat_centralization`. Original family: Centrality.
 
-**Definition.** Centralization.
+<p><strong>Definition.</strong> The documented table procedure (centralization of the listed measures in the tool's documentation).</p>
 
 **Implementations**
 
@@ -67,6 +67,8 @@ Measure id: `cat_centralization`. Original family: Centrality.
 Measure id: `centralization:betweenness`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
+
+<p><strong>What is computed.</strong> Centralization of betweenness: the formula with the betweenness maximum above.</p>
 
 **Implementations**
 
@@ -93,6 +95,8 @@ Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of (normalized) closeness with the closeness maximum above.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>centr_clo</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-centralization-closeness-sna">details</a> Before comparing, our script takes a step (<code>centralization_closeness_ucinet</code>, <code>centralization_closeness_ucinet_zero</code>): Freeman's sum divided by its undirected maximum (n-1)(n-2)/(2n-3). sna itself returns the sum alone, or divided by the maximum for the direction it is asked for.</td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-closeness-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -118,6 +122,8 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of degree (in, out or total) with the degree maximum above.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>centr_degree</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization-degree-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -142,6 +148,8 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
 
+<p><strong>What is computed.</strong> Centralization of eigenvector centrality with the eigenvector maximum above; the leading eigenvector must be unique.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers): The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. <a href="#why-centralization_eigenvector-igraph">details</a></td><td><code>centr_eigen</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-centralization_eigenvector-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
@@ -165,7 +173,7 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 Measure id: `centralization_tmax`. Original family: Centrality.
 
-**Definition.** Theoretical maximum of centralization.
+<p><strong>Definition.</strong> The theoretical maximum \(T_{\max}\) alone, for a given measure and \(n\).</p>
 
 **Implementations**
 

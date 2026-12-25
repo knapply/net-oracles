@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Matching index. Entries grouped here: Matching ind.
+
 
 *Definition not yet written.* The sources list one entry (matching index) by name only for a documented tool; neither the definition nor a source is stated.
 
@@ -22,7 +22,7 @@ Matching index. Entries grouped here: Matching ind.
 
 Measure id: `cat_ind_matching`. Original family: Graph theory and combinatorics.
 
-**Definition.** Matching ind.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

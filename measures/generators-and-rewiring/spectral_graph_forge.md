@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Spectral graph forge. Entries grouped here: Spectral graph forge.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Spectral graph forge. Entries grouped here: Spectral graph forge.
 
 Measure id: `cat_forge_spectral`. Original family: Matrices and spectra.
 
-**Definition.** Spectral graph forge.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Prestige. Entries grouped here: Prestige.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Indegree prestige</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[P_D(v)=k^{\mathrm{in}}(v)\]</div><p class="formula-where">The simplest prestige: number of incoming ties (Wasserman and Faust 1994); row- or column-normalized versions rescale the matrix first.</p></div>
 
@@ -42,7 +42,7 @@ Prestige. Entries grouped here: Prestige.
 
 Measure id: `cat_prestige`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prestige.
+<p><strong>Definition.</strong> The listed prestige types of the tool (in-degree, normalized in-degree, eigenvector, domain and proximity-weighted domain prestige), selected by an argument.</p>
 
 **Implementations**
 

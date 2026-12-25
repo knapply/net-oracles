@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Temporal edge density. Entries grouped here: T Edge Density.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Temporal edge density. Entries grouped here: T Edge Density.
 
 Measure id: `cat_density_edge_t`. Original family: Descriptive statistics.
 
-**Definition.** T Edge Density.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

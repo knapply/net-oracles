@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Binomial tree. Entries grouped here: Binomial tree.
+
 
 *Definition partly written:* Defined from the standard recursion without a cited primary source; the tool entries (documented only) are not specified further.
 
@@ -40,7 +40,7 @@ Binomial tree. Entries grouped here: Binomial tree.
 
 Measure id: `cat_binomial_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Binomial tree.
+<p><strong>Definition.</strong> The binomial tree \(B_k\) as a generated graph; documented only.</p>
 
 **Implementations**
 

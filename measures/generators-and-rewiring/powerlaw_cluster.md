@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Power-law cluster graph. Entries grouped here: Powerlaw cluster graph.
+
 
 *Definition partly written:* The model is written from the paper; the tool function was recorded by name only.
 
@@ -32,7 +32,7 @@ Power-law cluster graph. Entries grouped here: Powerlaw cluster graph.
 
 Measure id: `cat_cluster_powerlaw`. Original family: Generators and rewiring.
 
-**Definition.** Powerlaw cluster graph.
+<p><strong>Definition.</strong> The Holme-Kim model above.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Rate effects (inverse, log, covariate). Entries grouped here: In Rate; In Rate Inv; In Rate Log; Out Inv; Out Rate; Out Rate Inv; and 6 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Rate effects (inverse, log, covariate). Entries grouped here: In Rate; In Rate I
 
 Measure id: `cat_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Rate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_inv_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Rate Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_inv_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_log_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Rate Log.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_log_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_inv_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_inv_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_out_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Rate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_out_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_inv_out_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Rate Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_inv_out_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_log_out_rate`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Rate Log.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_log_out_rate`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_inv_out_sq`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out Sq Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_inv_out_sq`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_rate_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rate X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_rate_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_rate_recip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recip Rate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_rate_recip`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_inv_rate_recip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recip Rate Inv.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_inv_rate_recip`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_log_rate_recip`. Original family: Graph theory and combinatorics.
 
-**Definition.** Recip Rate Log.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

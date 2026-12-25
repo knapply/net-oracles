@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Moral graph. Entries grouped here: Moral edges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Moral graph (Lauritzen and Spiegelhalter 1988)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[V(M(G))=V,\quad E(M(G))=\{uv:\ (u,v)\in E\ \text{or}\ (v,u)\in E\}\cup\{uw:\ u\neq w,\ \exists v,\ u,w\in\mathrm{pa}(v)\}\]</div><p class="formula-where">Drop the directions and 'marry' the parents of every node.</p></div>
 
@@ -38,7 +38,7 @@ Moral graph. Entries grouped here: Moral edges.
 
 Measure id: `gb_moral_edges`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Moral edges.
+<p><strong>Definition.</strong> The distinct unordered pairs of the moral graph.</p>
 
 **Implementations**
 

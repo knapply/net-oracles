@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Gupta-Anderson-May mixing coefficient. Entries grouped here: Gupta-Anderson-May mixing coefficient.
+
 
 *Definition not yet written.* Documented only (Gupta-Anderson-May mixing coefficient (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,7 +22,7 @@ Gupta-Anderson-May mixing coefficient. Entries grouped here: Gupta-Anderson-May 
 
 Measure id: `seg_gamix`. Original family: Mixing and assortativity.
 
-**Definition.** Gupta-Anderson-May mixing coefficient.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

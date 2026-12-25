@@ -14,7 +14,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Segregation and homop
 
 ## Definition {#concept-definition}
 
-Spectral segregation index. Entries grouped here: Spectral segregation index (SSI).
+
 
 *Definition not yet written.* Documented only (spectral segregation index (netseg)), never run: the sources give the name and the tool's function; the formula is not recorded and no verified bibliography entry for the original paper is available.
 
@@ -22,7 +22,7 @@ Spectral segregation index. Entries grouped here: Spectral segregation index (SS
 
 Measure id: `seg_ssi`. Original family: Mixing and assortativity.
 
-**Definition.** Spectral segregation index (SSI).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

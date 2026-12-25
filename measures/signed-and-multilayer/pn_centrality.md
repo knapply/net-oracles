@@ -18,7 +18,7 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 ## Definition {#concept-definition}
 
-Positive-negative centrality. Entries grouped here: Positive-negative centrality (signed ties).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Positive-negative centrality (Everett and Borgatti 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[PN=\Bigl(I-\frac{1}{2n-2}A\Bigr)^{-1}\mathbf 1,\qquad A=P-2N\]</div><p class="formula-where">A tie to a well placed node adds to a score, a negative tie takes off twice as much. The factor \(1/(2n-2)\) keeps the inverse defined. For ties received, \(A\) is replaced by \(A^{\mathsf T}\).</p></div>
 
@@ -38,7 +38,7 @@ Positive-negative centrality. Entries grouped here: Positive-negative centrality
 
 Measure id: `pn_centrality`. Original family: Signed and multilayer.
 
-**Definition.** Positive-negative centrality (signed ties).
+<p><strong>Definition.</strong> The scores for ties sent and for ties received, the signs taken from the weights or from a stated rule.</p>
 
 **Implementations**
 

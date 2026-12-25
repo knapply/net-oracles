@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `bottle
 
 ## Definition {#concept-definition}
 
-Bottleneck centrality. Entries grouped here: Bottleneck.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bottleneck centrality (Przulj et al. 2004)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[BN(v)=\sum_{s\in V}P_s(v),\qquad P_s(v)=\begin{cases}1&amp;\text{if more than }|V(T_s)|/4\text{ paths of }T_s\text{ pass through }v\\0&amp;\text{otherwise}\end{cases}\]</div><p class="formula-where">Number of source nodes whose shortest-path tree routes more than a quarter of its paths through \(v\). The tree is not unique when shortest paths tie; the count depends on which tree is built.</p></div>
 
@@ -38,7 +38,7 @@ Bottleneck centrality. Entries grouped here: Bottleneck.
 
 Measure id: `cat_bottleneck`. Original family: Graph theory and combinatorics.
 
-**Definition.** Bottleneck.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

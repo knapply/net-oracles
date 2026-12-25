@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Markov centrality. Entries grouped here: Markovcent.
+
 
 *Definition partly written:* The exact weighting of the first-passage times is not stated in the documentation read.
 
@@ -40,7 +40,7 @@ Markov centrality. Entries grouped here: Markovcent.
 
 Measure id: `cat_markovcent`. Original family: Centrality.
 
-**Definition.** Markovcent.
+<p><strong>Definition.</strong> The formula above (the implementation takes its code from the SANTA package).</p>
 
 **Implementations**
 

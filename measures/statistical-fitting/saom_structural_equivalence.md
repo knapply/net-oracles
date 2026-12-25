@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Structural equivalence effect. Entries grouped here: In Struct Eq.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Structural equivalence effect. Entries grouped here: In Struct Eq.
 
 Measure id: `cat_eq_struct`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Struct Eq.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

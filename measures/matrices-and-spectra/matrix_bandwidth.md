@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Sparse-matrix orderings and bandwidth. Entries grouped here: Sparse-matrix orderings and bandwidth/wavefront.
+
 
 *Definition partly written:* The wavefront measure and the particular orderings of each tool are known by name only; only the bandwidth is defined.
 
@@ -32,7 +32,7 @@ Sparse-matrix orderings and bandwidth. Entries grouped here: Sparse-matrix order
 
 Measure id: `matrix_bandwidth`. Original family: Matrices and spectra.
 
-**Definition.** Sparse-matrix orderings and bandwidth/wavefront.
+<p><strong>Definition.</strong> Collective entry for sparse-matrix orderings and their bandwidth and wavefront; the bandwidth is written above.</p>
 
 **Implementations**
 

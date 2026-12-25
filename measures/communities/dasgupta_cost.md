@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Dasgupta cost and score. Entries grouped here: Dasgupta cost; Dasgupta score.
+
 
 *Definition not yet written.* Documented only (scikit-network Dasgupta cost and score), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Dasgupta cost and score. Entries grouped here: Dasgupta cost; Dasgupta score.
 
 Measure id: `cat_cost_dasgupta`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dasgupta cost.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_cost_dasgupta`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_dasgupta`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dasgupta score.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

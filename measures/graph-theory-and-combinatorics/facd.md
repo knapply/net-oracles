@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-FACD. Entries grouped here: Facd.
+
 
 *Definition not yet written.* The sources list this entry (FACD) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ FACD. Entries grouped here: Facd.
 
 Measure id: `cat_facd`. Original family: Graph theory and combinatorics.
 
-**Definition.** Facd.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

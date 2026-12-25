@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Tournament tests. Entries grouped here: Tournament.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Tournament (Harary, Norman and Cartwright 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\forall u\neq v:\ \text{exactly one of }(u,v),(v,u)\in E;\quad (u,u)\notin E\]</div><p class="formula-where">A complete oriented graph: exactly one arc between every pair, no loops, no parallel arcs.</p></div>
 
@@ -40,7 +40,7 @@ Tournament tests. Entries grouped here: Tournament.
 
 Measure id: `st_tournament`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tournament.
+<p><strong>Definition.</strong> The pair: is a tournament, is strongly connected.</p>
 
 **Implementations**
 

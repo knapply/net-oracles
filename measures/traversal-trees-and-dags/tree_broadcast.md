@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Tree broadcast time and center. Entries grouped here: Broadcast time; Tree broadcast center.
+
 
 *Definition partly written:* cat\_broadcast\_center\_tree is documented only and is described from its name.
 
@@ -42,7 +42,7 @@ Tree broadcast time and center. Entries grouped here: Broadcast time; Tree broad
 
 Measure id: `gb_broadcast_time`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Broadcast time.
+<p><strong>Definition.</strong> The broadcast time \(b(T)=\max_vb(v)\) of the tree.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `gb_broadcast_time`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_broadcast_center_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Tree broadcast center.
+<p><strong>Definition.</strong> The set of broadcast centres.</p>
 
 **Implementations**
 

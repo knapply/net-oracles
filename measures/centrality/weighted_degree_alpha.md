@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `w
 
 ## Definition {#concept-definition}
 
-Alpha-tuned degree and closeness. Entries grouped here: Opsahl alpha-tuned degree and closeness.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Alpha-tuned degree (Opsahl et al. 2010)</strong> <span class="applies">applies to: weighted, undirected</span></p><div class="formula">\[C_D^{w\alpha}(i)=k_i^{\,1-\alpha}\,s_i^{\,\alpha}\]</div><p class="formula-where">\(\alpha=0\) gives the degree, \(\alpha=1\) the strength; values between mix the number of ties and their weights.</p></div>
 
@@ -40,7 +40,7 @@ Alpha-tuned degree and closeness. Entries grouped here: Opsahl alpha-tuned degre
 
 Measure id: `opsahl_alpha`. Original family: Centrality.
 
-**Definition.** Opsahl alpha-tuned degree and closeness.
+<p><strong>Definition.</strong> Both formulas above; the tuning parameter \(\alpha\) and the treatment of unreachable nodes are the tool's arguments.</p>
 
 **Implementations**
 

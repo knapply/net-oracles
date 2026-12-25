@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `m
 
 ## Definition {#concept-definition}
 
-Maximum-weight clique. Entries grouped here: Max weight clique; Largest weighted cliques; Max weight clique nodes.
+
 
 *Definition partly written:* The problem is stated from its definition; the original algorithm paper is not in the bibliography, so no citation is given. cat\_clique\_largest\_weighted (igraph) is documented only and was never run.
 
@@ -40,7 +40,7 @@ Maximum-weight clique. Entries grouped here: Max weight clique; Largest weighted
 
 Measure id: `max_weight_clique`. Original family: Cohesion and subgroups.
 
-**Definition.** Max weight clique.
+<p><strong>Definition.</strong> The pair (total weight, 1 if the returned nodes form a clique) of one maximum-weight clique.</p>
 
 **Implementations**
 
@@ -58,7 +58,9 @@ Measure id: `max_weight_clique`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_clique_largest_weighted`. Original family: Cohesion and subgroups.
 
-**Definition.** Largest weighted cliques.
+<p><strong>Definition.</strong> Documented for igraph as the largest weighted cliques; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +76,7 @@ Measure id: `cat_clique_largest_weighted`. Original family: Cohesion and subgrou
 
 Measure id: `max_weight_clique_nodes`. Original family: Cohesion and subgroups.
 
-**Definition.** Max weight clique nodes.
+<p><strong>Definition.</strong> The members of one maximum-weight clique, in the order in which the search adds them (the set is defined only up to ties).</p>
 
 **Implementations**
 

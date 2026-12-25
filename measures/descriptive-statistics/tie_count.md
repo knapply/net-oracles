@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Number of ties. Entries grouped here: Numties.
+
 
 *Definition not yet written.* Documented only (UCINET Numties), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Number of ties. Entries grouped here: Numties.
 
 Measure id: `cat_numties`. Original family: Graph theory and combinatorics.
 
-**Definition.** Numties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

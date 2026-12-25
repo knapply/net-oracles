@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Bipartite modularity. Entries grouped here: Bipartite modularity.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bipartite modularity (Barber 2007)</strong> <span class="applies">applies to: bipartite, two_mode</span></p><div class="formula">\[Q_B=\frac1m\sum_{u\in U}\sum_{v\in V}\Bigl(B_{uv}-\frac{k_u k_v}{m}\Bigr)\,\delta(g_u,h_v)\]</div><p class="formula-where">Observed minus expected edges inside communities, where the expected number of edges between \(u\) and \(v\) is \(k_uk_v/m\) under the bipartite null model that keeps degrees. Defined for \(m&gt;0\); communities contain nodes of both classes and a node class is fixed by the input.</p></div>
 
@@ -38,7 +38,7 @@ Bipartite modularity. Entries grouped here: Bipartite modularity.
 
 Measure id: `bipartite_modularity`. Original family: Two-mode and bipartite.
 
-**Definition.** Bipartite modularity.
+<p><strong>Definition.</strong> The single formula above, evaluated for a given assignment of nodes to communities; nothing is optimized.</p>
 
 **Implementations**
 

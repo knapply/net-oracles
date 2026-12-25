@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-Score. Entries grouped here: Score.
+
 
 *Definition not yet written.* The sources list this entry (Score) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ Score. Entries grouped here: Score.
 
 Measure id: `cat_score`. Original family: Graph theory and combinatorics.
 
-**Definition.** Score.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

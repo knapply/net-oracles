@@ -44,6 +44,8 @@ Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 **Definition.** Stochastic block model fit by minimum description length: agglomerative start, annealed and Markov chain refinement, best of several restarts; returns the blocks, their number and the description length with its parts.
 
+<p><strong>What is computed.</strong> Blocks, their number and the description length of the best partition found over several restarts.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td></td><td><code>minimize_blockmodel_dl</code></td><td></td></tr></tbody></table></div>

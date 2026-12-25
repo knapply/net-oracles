@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-D-separators. Entries grouped here: D separated; Find minimal d separator; Is minimal d separator.
+
 
 *Definition partly written:* cat\_d\_find\_minimal\_separator and cat\_d\_is\_minimal\_separator (NetworkX) are documented only and were never run; minimality and the search options are not recorded.
 
@@ -40,7 +40,7 @@ D-separators. Entries grouped here: D separated; Find minimal d separator; Is mi
 
 Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
-**Definition.** D separated.
+<p><strong>Definition.</strong> Whether a given set \(Z\) d-separates the node 0 from node \(n-1\) (the test).</p>
 
 **Implementations**
 
@@ -58,7 +58,9 @@ Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_d_find_minimal_separator`. Original family: Components and connectivity.
 
-**Definition.** Find minimal d separator.
+<p><strong>Definition.</strong> Documented for NetworkX as finding a minimal d-separator; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +76,9 @@ Measure id: `cat_d_find_minimal_separator`. Original family: Components and conn
 
 Measure id: `cat_d_is_minimal_separator`. Original family: Components and connectivity.
 
-**Definition.** Is minimal d separator.
+<p><strong>Definition.</strong> Documented for NetworkX as testing minimality of a d-separator; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

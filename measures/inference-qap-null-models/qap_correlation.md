@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-QAP correlation. Entries grouped here: QAP correlation (Y-permutation, exact and Monte Carlo).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Matrix correlation (Hubert and Schultz 1976)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[r(X,Y)=\frac{\sum_{(i,j)}(x_{ij}-\bar x)(y_{ij}-\bar y)}{\sqrt{\sum_{(i,j)}(x_{ij}-\bar x)^2\sum_{(i,j)}(y_{ij}-\bar y)^2}},\quad i\ne j\]</div><p class="formula-where">The product-moment correlation over dyads, diagonal excluded. Defined when both matrices are non-constant (otherwise a variance is 0).</p></div>
 
@@ -40,7 +40,7 @@ QAP correlation. Entries grouped here: QAP correlation (Y-permutation, exact and
 
 Measure id: `qap_correlation`. Original family: Inference (QAP, null models).
 
-**Definition.** QAP correlation (Y-permutation, exact and Monte Carlo).
+<p><strong>Definition.</strong> Observed correlation and permutation p-values (Y-permutation); exact enumeration or Monte Carlo sampling of permutations changes only how the p-value is computed.</p>
 
 **Implementations**
 

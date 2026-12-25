@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph reversal. Entries grouped here: Reverse.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Reverse (converse) digraph (Harary, Norman and Cartwright 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[V(G^{R})=V,\qquad (u,v)\in E(G^{R})\iff (v,u)\in E\]</div><p class="formula-where">Every arc is turned around; the adjacency matrix is transposed, \(A(G^R)=A(G)^{\top}\). For an undirected graph the operation is the identity.</p></div>
 
@@ -38,7 +38,7 @@ Graph reversal. Entries grouped here: Reverse.
 
 Measure id: `cat_reverse`. Original family: Data transforms.
 
-**Definition.** Reverse.
+<p><strong>Definition.</strong> Arc reversal; documented only and not run.</p>
 
 **Implementations**
 

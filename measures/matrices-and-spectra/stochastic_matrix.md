@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Stochastic matrix. Entries grouped here: Stochastic matrix.
+
 
 *Definition partly written:* The tool function is known by name only; the normalization it applies and its handling of sinks are not recorded.
 
@@ -40,7 +40,7 @@ Stochastic matrix. Entries grouped here: Stochastic matrix.
 
 Measure id: `cat_matrix_stochastic`. Original family: Matrices and spectra.
 
-**Definition.** Stochastic matrix.
+<p><strong>Definition.</strong> The row-normalized adjacency matrix; the treatment of rows with no out-edges is a convention the formula does not fix.</p>
 
 **Implementations**
 

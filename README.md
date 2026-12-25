@@ -2,7 +2,7 @@
 
 [![pages](https://github.com/knapply/net-oracles/actions/workflows/pages.yml/badge.svg)](https://github.com/knapply/net-oracles/actions/workflows/pages.yml) [![website](https://img.shields.io/badge/website-knapply.github.io%2Fnet--oracles-2340c8)](https://knapply.github.io/net-oracles/) [![license: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE) [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--3284--4972-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-3284-4972) [![last commit](https://img.shields.io/github/last-commit/knapply/net-oracles)](https://github.com/knapply/net-oracles/commits/main) [![visitors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fnet-oracles.goatcounter.com%2Fcounter%2FTOTAL.json&query=%24.count&label=visitors&color=2340c8)](https://knapply.github.io/net-oracles/) [![data: JSON + CSV](https://img.shields.io/badge/data-JSON%20%2B%20CSV-0b8a82)](llms.txt)
 
-A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances), which bugs and disagreements were found, and how the tools were benchmarked. It describes other tools only, and every package and paper is cited by a BibTeX key.
+A neutral survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances) and which bugs and disagreements were found. It is unfinished: most measures are listed from the documentation of the tools and not yet checked, and many have no written definition or cited paper. The [home page](https://knapply.github.io/net-oracles/#coverage) counts how many do.
 
 To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
 
@@ -22,7 +22,7 @@ This repository is a ruler: a neutral public instrument that settles the correct
 
 - `data/` is the source of truth (JSON and CSV only, with a JSON Schema per file in `data/schema/`):
   - `tools.json`: tools, versions tested, licenses, how each was run.
-  - `measures.json`: measures (one per tool function or published quantity), each with a concept, a variant label, a definition and citation keys.
+  - `measures.json`: measures (one per tool function or published quantity), each with a concept, a variant label, a definition (for most only the name again; the written definitions are in `definitions/`) and, where a paper is known, its citation keys.
   - `concepts.json`: concepts that group measures (the same quantity, alternative algorithms, options, one tool's function for it), arranged in families and subfamilies; grouping rules in `data/README.md`.
   - `aliases.csv`: every measure id mapped to its concept page and anchor (generated).
   - `capabilities.csv`: measure by tool, with a documented state vocabulary.

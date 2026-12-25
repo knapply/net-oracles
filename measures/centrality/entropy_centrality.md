@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Entropy centrality. Entries grouped here: Entropy.
+
 
 *Definition partly written:* The per-node formula is not given in the sources read; only the construction from path shares and the base-2 logarithm is described.
 
@@ -40,7 +40,7 @@ Entropy centrality. Entries grouped here: Entropy.
 
 Measure id: `cat_entropy`. Original family: Graph theory and combinatorics.
 
-**Definition.** Entropy.
+<p><strong>Definition.</strong> Per-node entropy centrality as described above, optionally with weights and path direction.</p>
 
 **Implementations**
 

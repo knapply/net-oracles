@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Stochastic graph. Entries grouped here: Stochastic graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Stochastic graph. Entries grouped here: Stochastic graph.
 
 Measure id: `cat_stochastic`. Original family: Generators and rewiring.
 
-**Definition.** Stochastic graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

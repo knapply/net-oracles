@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Geometry. Concept id: `edg
 
 ## Definition {#concept-definition}
 
-Edge lengths (geometry). Entries grouped here: Edge lengths.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Great-circle length (haversine form, Sinnott 1984)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\ell_{ij}=2R\arcsin\sqrt{\sin^2\frac{\varphi_j-\varphi_i}{2}+\cos\varphi_i\cos\varphi_j\sin^2\frac{\lambda_j-\lambda_i}{2}}\]</div><p class="formula-where">Length of the arc on a sphere between the endpoints; equal to the other great-circle formulas (Vincenty's atan2 form on a sphere) up to rounding.</p></div>
 
@@ -40,7 +40,7 @@ Edge lengths (geometry). Entries grouped here: Edge lengths.
 
 Measure id: `edge_lengths`. Original family: Paths and distances.
 
-**Definition.** Edge lengths.
+<p><strong>Definition.</strong> The length of each edge from its endpoints' coordinates: great-circle on a sphere for longitude and latitude, Euclidean for planar coordinates.</p>
 
 **Implementations**
 

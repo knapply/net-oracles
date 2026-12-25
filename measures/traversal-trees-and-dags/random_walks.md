@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Random walks. Entries grouped here: Random walk generation and sampling; Random walks.
+
 
 *Definition partly written:* The documented tool entries are not specified beyond their names (walk length, restart rule, sampling scheme not recorded).
 
@@ -42,7 +42,7 @@ Random walks. Entries grouped here: Random walk generation and sampling; Random 
 
 Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random walk generation and sampling.
+<p><strong>Definition.</strong> Walks used to sample nodes or edges (visit counts, subgraph samples); the sampling scheme is a property of the tool.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
 Measure id: `random_walk`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Random walks.
+<p><strong>Definition.</strong> Walks drawn from the simple (or biased) transition rule; the results depend on the random seed.</p>
 
 **Implementations**
 

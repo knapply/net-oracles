@@ -42,7 +42,7 @@ A minimum cycle basis of an undirected network and the weight of each cycle (de 
 
 Measure id: `gb_mcb_weight`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Mcb weight.
+<p><strong>Definition.</strong> The total weight of a minimum cycle basis.</p>
 
 **Implementations**
 
@@ -61,6 +61,8 @@ Measure id: `gb_mcb_weight`. Original family: Traversal, trees and DAGs.
 Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
 **Definition.** A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).
+
+<p><strong>What is computed.</strong> A minimum cycle basis, as cycles; which basis is returned is a tie rule.</p>
 
 **Implementations**
 
@@ -85,6 +87,8 @@ Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics.
 
 **Definition.** A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).
+
+<p><strong>What is computed.</strong> The weight of each cycle of a minimum basis (unique as a multiset).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `i
 
 ## Definition {#concept-definition}
 
-Clique test. Entries grouped here: Is clique.
+
 
 *Definition partly written:* Documented only (igraph, python-igraph), never run: the tools' handling of directed graphs, loops and the empty set is not recorded.
 
@@ -40,7 +40,7 @@ Clique test. Entries grouped here: Is clique.
 
 Measure id: `cat_clique_is`. Original family: Cohesion and subgroups.
 
-**Definition.** Is clique.
+<p><strong>Definition.</strong> Tests whether a given node set satisfies the clique condition above.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_de
 
 ## Definition {#concept-definition}
 
-Ego network density. Entries grouped here: Ego\_summary / density.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ego network density</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\Delta(v)=\frac{t_1(v)}{\binom{s}{2}}\;\text{(undirected)},\qquad \Delta(v)=\frac{t_1(v)}{s(s-1)}\;\text{(directed)}\]</div><p class="formula-where">Fraction of possible ties among the alters that are present (ego excluded); defined only for \(s\ge 2\), since the denominator is 0 for fewer than two alters.</p></div>
 
@@ -38,7 +38,7 @@ Ego network density. Entries grouped here: Ego\_summary / density.
 
 Measure id: `ego_summary:density`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego\_summary / density.
+<p><strong>Definition.</strong> The density of the ego network of alters (ego excluded), k=1; the checked forms are direction-ignoring (ego_density) and out-neighbours with directed ties (ego_density_out).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Tournament matrix. Entries grouped here: Tournament matrix.
+
 
 *Definition partly written:* The tool function is known by name only; its input requirements and output convention are not recorded.
 
@@ -32,7 +32,7 @@ Tournament matrix. Entries grouped here: Tournament matrix.
 
 Measure id: `cat_matrix_tournament`. Original family: Matrices and spectra.
 
-**Definition.** Tournament matrix.
+<p><strong>Definition.</strong> Tournament matrix as above; the tool entry is known by name only.</p>
 
 **Implementations**
 

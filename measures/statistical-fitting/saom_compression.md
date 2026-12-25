@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Compression effects. Entries grouped here: Non PCompress; Prim Compress.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Compression effects. Entries grouped here: Non PCompress; Prim Compress.
 
 Measure id: `cat_compress_non_p`. Original family: Graph theory and combinatorics.
 
-**Definition.** Non PCompress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_compress_non_p`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_compress_prim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prim Compress.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

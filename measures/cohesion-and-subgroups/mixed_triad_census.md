@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Mixed triad census. Entries grouped here: Mixed Triad Census.
+
 
 *Definition not yet written.* Documented only (RSiena mixed triad census), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Mixed triad census. Entries grouped here: Mixed Triad Census.
 
 Measure id: `cat_census_mixed_triad`. Original family: Cohesion and subgroups.
 
-**Definition.** Mixed Triad Census.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

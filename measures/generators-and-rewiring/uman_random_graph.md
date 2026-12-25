@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-Random graph with uniform MAN distribution. Entries grouped here: Rguman.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Random graph with uniform MAN distribution. Entries grouped here: Rguman.
 
 Measure id: `cat_rguman`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rguman.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

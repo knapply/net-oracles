@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-Congru. Entries grouped here: Congru.
+
 
 *Definition not yet written.* The sources list this entry (Congru) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ Congru. Entries grouped here: Congru.
 
 Measure id: `cat_congru`. Original family: Graph theory and combinatorics.
 
-**Definition.** Congru.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

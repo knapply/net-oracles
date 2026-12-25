@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Community-based centrality. Entries grouped here: Communitycent.
+
 
 *Definition partly written:* The documentation describes the two scores in words; the exact formulas, the community-detection step they depend on and the normalization are not stated in the sources read.
 
@@ -40,7 +40,7 @@ Community-based centrality. Entries grouped here: Communitycent.
 
 Measure id: `cat_communitycent`. Original family: Centrality.
 
-**Definition.** Communitycent.
+<p><strong>Definition.</strong> Two scores selected by a type argument: community-membership weighting by Jaccard similarity, and community connectivity weighting by edges leaving versus inside communities (the inverse of modularity).</p>
 
 **Implementations**
 

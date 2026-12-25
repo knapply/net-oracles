@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Triad enumeration. Entries grouped here: All triads; Liststriads.
+
 
 *Definition not yet written.* Documented only (NetworkX all\_triads and UCINET Liststriads), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Triad enumeration. Entries grouped here: All triads; Liststriads.
 
 Measure id: `cat_all_triads`. Original family: Cohesion and subgroups.
 
-**Definition.** All triads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_all_triads`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_liststriads`. Original family: Cohesion and subgroups.
 
-**Definition.** Liststriads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

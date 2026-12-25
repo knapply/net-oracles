@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Triple, cycle and Simmelian terms. Entries grouped here: Ctriple; Cyclicalties; Cyclicalweights; Localtriangle; Nearsimmelian; Simmelianties; and 1 more.
+
 
 *Definition partly written:* Only ttriple and ctriple are written; local triangles, Simmelian and cyclical-ties terms are named only.
 
@@ -32,7 +32,7 @@ Triple, cycle and Simmelian terms. Entries grouped here: Ctriple; Cyclicalties; 
 
 Measure id: `cat_ctriple`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ctriple.
+<p><strong>Definition.</strong> Cyclic triple count.</p>
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_ctriple`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cyclicalties`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cyclicalties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_cyclicalties`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cyclicalweights`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cyclicalweights.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -80,7 +80,7 @@ Measure id: `cat_cyclicalweights`. Original family: Graph theory and combinatori
 
 Measure id: `cat_localtriangle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Localtriangle.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -96,7 +96,7 @@ Measure id: `cat_localtriangle`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_nearsimmelian`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nearsimmelian.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -112,7 +112,7 @@ Measure id: `cat_nearsimmelian`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_simmelianties`. Original family: Graph theory and combinatorics.
 
-**Definition.** Simmelianties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -128,7 +128,7 @@ Measure id: `cat_simmelianties`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_ttriple`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ttriple.
+<p><strong>Definition.</strong> Transitive triple count.</p>
 
 **Implementations**
 

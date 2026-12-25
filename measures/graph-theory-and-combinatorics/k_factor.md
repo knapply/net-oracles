@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-K-factor. Entries grouped here: Kfactor; Kfactor edges.
+
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-factor (Meijer et al. 2009)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[F\subseteq E:\ (V,F)\ \text{is }k\text{-regular},\quad |F|=\frac{kn}2\]</div><p class="formula-where">A spanning subgraph in which every node has degree \(k\); a 1-factor is a perfect matching. It exists only if \(kn\) is even and the graph is dense enough; Meijer et al. give an algorithm for simple \(k\)-factors.</p></div>
 
@@ -38,7 +38,7 @@ K-factor. Entries grouped here: Kfactor; Kfactor edges.
 
 Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kfactor.
+<p><strong>Definition.</strong> The number of edges \(kn/2\) of a \(k\)-factor for \(k=1,2,3\), or -1 if none exists.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_kfactor_edges`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kfactor edges.
+<p><strong>Definition.</strong> The edges of a \(k\)-factor; when several exist the choice follows the algorithm.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Mean first passage time. Entries grouped here: Mean first passage time.
+
 
 *Definition not yet written.* Documented only (BCT mean first passage time), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Mean first passage time. Entries grouped here: Mean first passage time.
 
 Measure id: `cat_first_mean_passage_time`. Original family: Temporal and events.
 
-**Definition.** Mean first passage time.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Definition {#concept-definition}
 
-Simmelian ties. Entries grouped here: Simmelian ties.
+
 
 *Definition not yet written.* Documented only (ergm, sna and UCINET Simmelian ties), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Simmelian ties. Entries grouped here: Simmelian ties.
 
 Measure id: `simmelian`. Original family: Cohesion and subgroups.
 
-**Definition.** Simmelian ties.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

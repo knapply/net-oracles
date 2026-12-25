@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Social proximity. Entries grouped here: Socialprox.
+
 
 *Definition not yet written.* Documented only (UCINET social proximity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Social proximity. Entries grouped here: Socialprox.
 
 Measure id: `cat_socialprox`. Original family: Graph theory and combinatorics.
 
-**Definition.** Socialprox.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

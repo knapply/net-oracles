@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Circulant and ring graphs (ladder, chordal, Petersen, Harary). Entries grouped here: Chordal cycle graph; Chordal ring generator; Circulant graph generator; Circular ladder graph; Generalized petersen graph; Generalized Petersen graph generator; and 3 more.
+
 
 *Definition partly written:* No primary paper was checked for the circulant, chordal ring, Harary and generalized Petersen definitions; formulas are not written. NetworkX was run on small cases but the comparison records no counts, so no tool value is stated.
 
@@ -40,7 +40,7 @@ Circulant and ring graphs (ladder, chordal, Petersen, Harary). Entries grouped h
 
 Measure id: `cat_chordal_cycle`. Original family: Generators and rewiring.
 
-**Definition.** Chordal cycle graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_chordal_cycle`. Original family: Generators and rewiring.
 
 Measure id: `gen_chordal_ring`. Original family: Generators and rewiring.
 
-**Definition.** Chordal ring generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `gen_chordal_ring`. Original family: Generators and rewiring.
 
 Measure id: `gen_circulant`. Original family: Generators and rewiring.
 
-**Definition.** Circulant graph generator.
+<p><strong>Definition.</strong> The circulant graph with offset set \(S\) above.</p>
 
 **Implementations**
 
@@ -89,7 +89,7 @@ Measure id: `gen_circulant`. Original family: Generators and rewiring.
 
 Measure id: `cat_circular_ladder`. Original family: Generators and rewiring.
 
-**Definition.** Circular ladder graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -105,7 +105,7 @@ Measure id: `cat_circular_ladder`. Original family: Generators and rewiring.
 
 Measure id: `cat_generalized_petersen`. Original family: Generators and rewiring.
 
-**Definition.** Generalized petersen graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_generalized_petersen`. Original family: Generators and rewiring
 
 Measure id: `gen_generalized_petersen`. Original family: Generators and rewiring.
 
-**Definition.** Generalized Petersen graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `gen_generalized_petersen`. Original family: Generators and rewiring
 
 Measure id: `cat_harary_hkn`. Original family: Generators and rewiring.
 
-**Definition.** Hkn harary graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_harary_hkn`. Original family: Generators and rewiring.
 
 Measure id: `cat_harary_hnm`. Original family: Generators and rewiring.
 
-**Definition.** Hnm harary graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_harary_hnm`. Original family: Generators and rewiring.
 
 Measure id: `implicit_family`. Original family: Graph theory and combinatorics.
 
-**Definition.** Implicit family.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

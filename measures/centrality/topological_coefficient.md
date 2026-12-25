@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Topological coefficient. Entries grouped here: Topocoefficient.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Topological coefficient (Assenov et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T_n=\frac{\operatorname{avg}_{m}J(n,m)}{k_n}\]</div><p class="formula-where">Mean over the nodes \(m\) that share a neighbour with \(n\) of \(J(n,m)\), divided by the degree of \(n\); nodes with one or no neighbours get 0 by definition.</p></div>
 
@@ -38,7 +38,7 @@ Topological coefficient. Entries grouped here: Topocoefficient.
 
 Measure id: `cat_topocoefficient`. Original family: Graph theory and combinatorics.
 
-**Definition.** Topocoefficient.
+<p><strong>Definition.</strong> The formula above for undirected graphs.</p>
 
 **Implementations**
 

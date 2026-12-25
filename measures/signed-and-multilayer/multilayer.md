@@ -18,7 +18,7 @@ Family: [Signed and multilayer](index.html). Subfamily: Multilayer networks. Con
 
 ## Definition {#concept-definition}
 
-Multilayer networks. Entries grouped here: Multilayer networks (node-layers, supra-adjacency).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Multilayer network (Kivela et al. 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[M=(V_M,E_M,V,L),\qquad E_M\subseteq V_M\times V_M\]</div><p class="formula-where">Node-layers \(V_M\) joined by edges \(E_M\); edges within one layer are intra-layer, edges between layers are inter-layer. A multiplex network is the case in which the inter-layer edges join only the copies of the same node.</p></div>
 
@@ -40,7 +40,7 @@ Multilayer networks. Entries grouped here: Multilayer networks (node-layers, sup
 
 Measure id: `multilayer`. Original family: Signed and multilayer.
 
-**Definition.** Multilayer networks (node-layers, supra-adjacency).
+<p><strong>Definition.</strong> The structure and its supra-adjacency matrix; the coupling weight and which inter-layer edges exist are parameters of the model, not of the definition.</p>
 
 **Implementations**
 

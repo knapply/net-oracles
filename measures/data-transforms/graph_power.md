@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph power. Entries grouped here: Power.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Graph power (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V(G^k)=V,\qquad uv\in E(G^k)\iff 1\le d_G(u,v)\le k\]</div><p class="formula-where">Nodes within distance \(k\) are joined; \(G^1=G\) (as a simple graph). For a digraph use the directed distance \(d(u,v)\).</p></div>
 
@@ -38,7 +38,7 @@ Graph power. Entries grouped here: Power.
 
 Measure id: `cat_power`. Original family: Data transforms.
 
-**Definition.** Power.
+<p><strong>Definition.</strong> The \(k\)-th power; the entry is documented only and not run.</p>
 
 **Implementations**
 

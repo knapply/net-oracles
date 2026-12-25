@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Random reference graph. Entries grouped here: Random reference.
+
 
 *Definition partly written:* Only the degree-preserving rewiring is written (Maslov and Sneppen 2002, as used by Sporns and Zwi 2004); the number of rewiring rounds and the lattice-reference variant are not written.
 
@@ -32,7 +32,7 @@ Random reference graph. Entries grouped here: Random reference.
 
 Measure id: `cat_random_reference`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random reference.
+<p><strong>Definition.</strong> Rewiring above, in rounds proportional to the number of edges; the round count is a parameter.</p>
 
 **Implementations**
 

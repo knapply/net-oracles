@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-Approximate and b-matching. Entries grouped here: Approximate and b-matching.
+
 
 *Definition partly written:* Defined from the textbook notions without a cited primary source; the two documented entries are not specified further (which approximation, which \\(b\\)).
 
@@ -40,7 +40,7 @@ Approximate and b-matching. Entries grouped here: Approximate and b-matching.
 
 Measure id: `matching_approx`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approximate and b-matching.
+<p><strong>Definition.</strong> Approximate matching and \(b\)-matching; documented only.</p>
 
 **Implementations**
 

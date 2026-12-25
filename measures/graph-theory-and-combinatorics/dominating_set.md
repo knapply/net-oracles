@@ -44,7 +44,7 @@ Greedy dominating set of least node weight (weight per newly covered node), as n
 
 Measure id: `dominating_set`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dominating sets.
+<p><strong>Definition.</strong> Collective entry for dominating-set tests and constructions.</p>
 
 **Implementations**
 
@@ -61,6 +61,8 @@ Measure id: `dominating_set`. Original family: Graph theory and combinatorics.
 Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics.
 
 **Definition.** Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.
+
+<p><strong>What is computed.</strong> The set chosen by the greedy least-weight-per-newly-dominated rule, as node ids in the order chosen.</p>
 
 **Implementations**
 
@@ -80,7 +82,7 @@ Measure id: `ap_dominating_set`. Original family: Graph theory and combinatorics
 
 Measure id: `st_dominating`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dominating.
+<p><strong>Definition.</strong> The test that a given set dominates every node.</p>
 
 **Implementations**
 

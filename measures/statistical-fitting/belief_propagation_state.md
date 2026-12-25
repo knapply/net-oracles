@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Dynamics states. Concept i
 
 ## Definition {#concept-definition}
 
-Belief propagation states. Entries grouped here: Gen Potts BPState; Ising BPState; Normal BPState.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Belief propagation states. Entries grouped here: Gen Potts BPState; Ising BPStat
 
 Measure id: `cat_bp_gen_potts_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gen Potts BPState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_bp_gen_potts_state`. Original family: Graph theory and combinat
 
 Measure id: `cat_bp_ising_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ising BPState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_bp_ising_state`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_bp_normal_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Normal BPState.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

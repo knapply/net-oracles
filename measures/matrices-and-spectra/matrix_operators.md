@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence).
+
 
 *Definition partly written:* One entry of a documented-only tool lists four operators together; which of them each tool exposes, and with which conventions, is not recorded.
 
@@ -32,7 +32,7 @@ Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency,
 
 Measure id: `matrix_operators`. Original family: Matrices and spectra.
 
-**Definition.** Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence).
+<p><strong>Definition.</strong> Collective entry of a documented tool for the adjacency, Laplacian, Hashimoto and incidence operators; the adjacency, Laplacian and incidence forms are written on their own concept pages (adjacency_matrix, laplacian_matrix, incidence_matrix) and the Hashimoto form above.</p>
 
 **Implementations**
 

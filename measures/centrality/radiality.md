@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `radial
 
 ## Definition {#concept-definition}
 
-Radiality and integration. Entries grouped here: Radiality; Valente-Foreman integration and radiality.
+
 
 *Note:* The treatment of unreachable nodes in the original paper is not recorded in the sources read.
 
@@ -42,7 +42,7 @@ Radiality and integration. Entries grouped here: Radiality; Valente-Foreman inte
 
 Measure id: `cat_radiality`. Original family: Centrality.
 
-**Definition.** Radiality.
+<p><strong>Definition.</strong> Radiality, first formula.</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_radiality`. Original family: Centrality.
 
 Measure id: `valente_foreman`. Original family: Centrality.
 
-**Definition.** Valente-Foreman integration and radiality.
+<p><strong>Definition.</strong> Integration and radiality: the two formulas above (documented in the tool; not run).</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Bipartite degree and neighbor indices. Entries grouped here: Total Neighbors Index; UDegree Index; VDegree Index.
+
 
 *Definition not yet written.* Documented by name only: the sources record only the tool function names (degree index of each class, total neighbours index) and no formula; the standard degree is not enough to define the index as the tool does.
 
@@ -26,7 +26,7 @@ Bipartite degree and neighbor indices. Entries grouped here: Total Neighbors Ind
 
 Measure id: `cat_neighbors_total`. Original family: Graph theory and combinatorics.
 
-**Definition.** Total Neighbors Index.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_neighbors_total`. Original family: Graph theory and combinatori
 
 Measure id: `cat_degree_u`. Original family: Graph theory and combinatorics.
 
-**Definition.** UDegree Index.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_degree_u`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_degree_v`. Original family: Graph theory and combinatorics.
 
-**Definition.** VDegree Index.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

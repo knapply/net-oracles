@@ -44,6 +44,8 @@ Measure id: `spinglass`. Original family: Communities.
 
 **Definition.** Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
+<p><strong>What is computed.</strong> The communities of a connected network from simulated annealing of the Potts Hamiltonian; \(q\) bounds the number of communities.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>nothing else</td><td>Not judged: there is no independent value to compare it with. <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a> Before comparing, our script takes a step (<code>spinglass_energy_of_partition</code>): the energy computed as -(m Q + sum of k^2 / 4m). igraph (Python) itself returns the modularity Q of the partition, not its energy.</td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>

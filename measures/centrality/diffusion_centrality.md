@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Diffusion centrality and diffusion degree. Entries grouped here: Diffusion; Diffusion degree; Diffusion efficiency.
+
 
 *Definition partly written:* The diffusion-efficiency entry and the second tool's function of the same name are described by name and documentation summary only.
 
@@ -42,7 +42,7 @@ Diffusion centrality and diffusion degree. Entries grouped here: Diffusion; Diff
 
 Measure id: `cat_diffusion`. Original family: Centrality.
 
-**Definition.** Diffusion.
+<p><strong>Definition.</strong> Diffusion centrality of one tool (formula one); another tool's function of the same name is a heat-diffusion computation and is a different quantity.</p>
 
 **Implementations**
 
@@ -59,7 +59,7 @@ Measure id: `cat_diffusion`. Original family: Centrality.
 
 Measure id: `cat_degree_diffusion`. Original family: Centrality.
 
-**Definition.** Diffusion degree.
+<p><strong>Definition.</strong> Diffusion degree, second formula.</p>
 
 **Implementations**
 
@@ -75,7 +75,7 @@ Measure id: `cat_degree_diffusion`. Original family: Centrality.
 
 Measure id: `cat_diffusion_efficiency`. Original family: Centrality.
 
-**Definition.** Diffusion efficiency.
+<p><strong>Definition.</strong> Pairwise diffusion efficiency, the inverse of mean first-passage time of a random walk (Goni et al. 2014); a different quantity grouped here by the catalogue.</p>
 
 **Implementations**
 

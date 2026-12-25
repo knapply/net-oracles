@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Covariate main and interaction effects. Entries grouped here: Abs Diff X; Cy WWX; Diff Sq X; Diff X; Dyadic Cov; In WWX; and 9 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Covariate main and interaction effects. Entries grouped here: Abs Diff X; Cy WWX
 
 Measure id: `cat_abs_diff_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Abs Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_abs_diff_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cy_wwx`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cy WWX.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_cy_wwx`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_diff_sq_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff Sq X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_diff_sq_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_diff_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_diff_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_cov_dyadic`. Original family: Graph theory and combinatorics.
 
-**Definition.** Dyadic Cov.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_cov_dyadic`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_wwx`. Original family: Graph theory and combinatorics.
 
-**Definition.** In WWX.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_wwx`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_out_wwx`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out WWX.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_out_wwx`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_same_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Same X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_same_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_unequal_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Unequal X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_unequal_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_wxx`. Original family: Graph theory and combinatorics.
 
-**Definition.** WXX.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_wxx`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_xwx`. Original family: Graph theory and combinatorics.
 
-**Definition.** XWX.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_xwx`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_xwx1`. Original family: Graph theory and combinatorics.
 
-**Definition.** XWX1.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_xwx1`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_xwx2`. Original family: Graph theory and combinatorics.
 
-**Definition.** XWX2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_xwx2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_xxw`. Original family: Graph theory and combinatorics.
 
-**Definition.** XXW.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

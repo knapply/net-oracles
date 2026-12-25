@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Hierarchy test. Entries grouped here: Is hierarchical.
+
 
 *Definition not yet written.* The sources list one entry (hierarchy test) by name only for a documented tool; the notion of hierarchy it tests (acyclicity, Krackhardt hierarchy, flow hierarchy) is not stated.
 
@@ -22,7 +22,7 @@ Hierarchy test. Entries grouped here: Is hierarchical.
 
 Measure id: `cat_hierarchical_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is hierarchical.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Hub dominance. Entries grouped here: Cover Hub Dominance; Hub Dominance; Partition Hub Dominance.
+
 
 *Definition not yet written.* Documented only (NetworKit hub dominance), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Hub dominance. Entries grouped here: Cover Hub Dominance; Hub Dominance; Partiti
 
 Measure id: `cat_cover_dominance_hub`. Original family: Centrality.
 
-**Definition.** Cover Hub Dominance.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_cover_dominance_hub`. Original family: Centrality.
 
 Measure id: `cat_dominance_hub`. Original family: Centrality.
 
-**Definition.** Hub Dominance.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_dominance_hub`. Original family: Centrality.
 
 Measure id: `cat_dominance_hub_partition`. Original family: Centrality.
 
-**Definition.** Partition Hub Dominance.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

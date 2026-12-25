@@ -18,7 +18,7 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 ## Definition {#concept-definition}
 
-Hierarchy. Entries grouped here: Hierarchy.
+
 
 *Note:* The name is used for two quantities. The measure of this page is Burt's; the hierarchy among Krackhardt's graph-theoretic dimensions is on the page of those.
 
@@ -42,7 +42,7 @@ Hierarchy. Entries grouped here: Hierarchy.
 
 Measure id: `hierarchy`. Original family: Roles and positions.
 
-**Definition.** Hierarchy.
+<p><strong>Definition.</strong> \(H_i\) for every node, with \(p_{ij}\) from the numbers of ties or from their weights.</p>
 
 **Implementations**
 

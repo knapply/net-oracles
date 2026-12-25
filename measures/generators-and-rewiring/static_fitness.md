@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Static fitness and static power-law models. Entries grouped here: Static fitness and static power-law generators.
+
 
 *Definition partly written:* The static model is written from the paper; the static power-law form of the tool (fitness \\(i^{-\\alpha}\\)) is named only.
 
@@ -32,7 +32,7 @@ Static fitness and static power-law models. Entries grouped here: Static fitness
 
 Measure id: `gen_static_fitness`. Original family: Generators and rewiring.
 
-**Definition.** Static fitness and static power-law generators.
+<p><strong>Definition.</strong> Fitness-weighted edge placement; with fitness \(i^{-\mu}\) it is the static power-law model.</p>
 
 **Implementations**
 

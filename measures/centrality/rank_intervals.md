@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Rank intervals. Entries grouped here: Rank intervals.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Rank interval (Schoch and Brandes 2016)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\bigl[\,|\mathrm{up}(v)|+1,\ \ n-|\mathrm{down}(v)|\,\bigr]\]</div><p class="formula-where">The best and worst rank (counted from the top) that \(v\) can take in any linear ranking compatible with the partial order.</p></div>
 
@@ -38,7 +38,7 @@ Rank intervals. Entries grouped here: Rank intervals.
 
 Measure id: `cat_intervals_rank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Rank intervals.
+<p><strong>Definition.</strong> The interval above for every node of a given partial order.</p>
 
 **Implementations**
 

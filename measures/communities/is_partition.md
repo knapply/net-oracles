@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Partition test. Entries grouped here: Is partition (community).
+
 
 *Definition partly written:* Documented only (NetworkX), never run; the condition is stated from its definition, with no primary paper.
 
@@ -40,7 +40,7 @@ Partition test. Entries grouped here: Is partition (community).
 
 Measure id: `cat_is_partition@community`. Original family: Communities.
 
-**Definition.** Is partition (community).
+<p><strong>Definition.</strong> True when the collection of node sets is a partition of the node set.</p>
 
 **Implementations**
 

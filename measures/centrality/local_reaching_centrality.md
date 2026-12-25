@@ -46,6 +46,8 @@ Measure id: `cx_reaching`. Original family: Centrality.
 
 **Definition.** Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.
 
+<p><strong>What is computed.</strong> Local and global reaching centrality, unweighted or weighted as above.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition (2 of 4 entries); nothing else (2 of 4 entries)</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_reaching-networkx">details</a></td><td><code>global_reaching_centrality; local_reaching_centrality</code></td><td></td></tr></tbody></table></div>

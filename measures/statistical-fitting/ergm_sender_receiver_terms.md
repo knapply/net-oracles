@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Sender, receiver and sociality terms. Entries grouped here: Receiver; Sender; Sociality.
+
 
 *Definition partly written:* The node-wise definitions are written; which node is the baseline is a tool convention not stated in the sources.
 
@@ -32,7 +32,7 @@ Sender, receiver and sociality terms. Entries grouped here: Receiver; Sender; So
 
 Measure id: `cat_receiver`. Original family: Graph theory and combinatorics.
 
-**Definition.** Receiver.
+<p><strong>Definition.</strong> In-degree of each non-baseline node.</p>
 
 **Implementations**
 
@@ -48,7 +48,7 @@ Measure id: `cat_receiver`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sender`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sender.
+<p><strong>Definition.</strong> Out-degree of each non-baseline node.</p>
 
 **Implementations**
 
@@ -64,7 +64,7 @@ Measure id: `cat_sender`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_sociality`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sociality.
+<p><strong>Definition.</strong> Degree of each non-baseline node in an undirected network.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `a
 
 ## Definition {#concept-definition}
 
-All cliques (not only maximal). Entries grouped here: All cliques; Nx cliques order.
+
 
 <div class="formula-block"><p class="formula-name"><strong>All cliques</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathcal C(G)=\{S\ne\emptyset: \text{every two distinct nodes of }S\text{ are adjacent}\}\]</div><p class="formula-where">Every clique, not only the maximal ones: every non-empty subset of a maximal clique. A maximal clique of size \(s\) contributes \(2^s-1\) cliques, so the set can be exponentially large. Enumeration order (by size) is a tool convention.</p></div>
 
@@ -38,7 +38,7 @@ All cliques (not only maximal). Entries grouped here: All cliques; Nx cliques or
 
 Measure id: `all_cliques`. Original family: Cohesion and subgroups.
 
-**Definition.** All cliques.
+<p><strong>Definition.</strong> The set \(\mathcal C(G)\) of all non-empty cliques, each listed once.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `all_cliques`. Original family: Cohesion and subgroups.
 
 Measure id: `nx_cliques_order`. Original family: Cohesion and subgroups.
 
-**Definition.** Nx cliques order.
+<p><strong>Definition.</strong> The order in which the maximal cliques are listed by two enumeration procedures; the definition fixes the set, not the order.</p>
 
 **Implementations**
 

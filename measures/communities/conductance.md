@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Conductance. Entries grouped here: Isolated Interpartition Conductance; Set Conductance.
+
 
 *Definition partly written:* cat\_conductance\_set and cat\_conductance\_interpartition\_isolated (NetworKit) are documented only and were never run; the interpartition form's aggregation over a partition (an average over communities, or the isolated variant) is not recorded in the sources.
 
@@ -40,7 +40,9 @@ Conductance. Entries grouped here: Isolated Interpartition Conductance; Set Cond
 
 Measure id: `cat_conductance_interpartition_isolated`. Original family: Communities.
 
-**Definition.** Isolated Interpartition Conductance.
+<p><strong>Definition.</strong> Documented for NetworKit as isolated interpartition conductance of a partition; its aggregation is not recorded.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +58,7 @@ Measure id: `cat_conductance_interpartition_isolated`. Original family: Communit
 
 Measure id: `cat_conductance_set`. Original family: Communities.
 
-**Definition.** Set Conductance.
+<p><strong>Definition.</strong> The conductance \(\phi(S)\) of one node set.</p>
 
 **Implementations**
 

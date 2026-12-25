@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Latent space log-likelihood. Entries grouped here: Latent loglik.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Latent distance model (Hoff, Raftery and Handcock 2002)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\operatorname{logit}\Pr(y_{ij}=1\mid z,\alpha)=\alpha-\|z_i-z_j\|,\qquad \ell(\alpha,z)=\sum_{i\ne j}\bigl[y_{ij}\eta_{ij}-\log(1+e^{\eta_{ij}})\bigr]\]</div><p class="formula-where">Ties are independent given the positions. The sum runs over ordered pairs for a directed network and over pairs \(i&lt;j\) for an undirected one. The distance is Euclidean in \(d\) dimensions; positions are identified only up to rotation, reflection and translation.</p></div>
 
@@ -40,7 +40,7 @@ Latent space log-likelihood. Entries grouped here: Latent loglik.
 
 Measure id: `latent_loglik`. Original family: Statistical fitting.
 
-**Definition.** Latent loglik.
+<p><strong>Definition.</strong> The log-likelihood and its gradient at given intercept and positions (no fitting); the dimension \(d\) and \(\alpha\) are inputs.</p>
 
 **Implementations**
 

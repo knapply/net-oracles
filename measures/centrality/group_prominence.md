@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Group centrality. Concept id: `grou
 
 ## Definition {#concept-definition}
 
-Prominent group. Entries grouped here: Prominent group.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Prominent group</strong> <span class="applies">applies to: group</span></p><div class="formula">\[S^*=\arg\max_{|S|=k}C_B(S)\]</div><p class="formula-where">The group of \(k\) nodes with the largest group betweenness. Exact search checks all \(\binom nk\) groups; greedy search adds the node with the largest gain one at a time and is not guaranteed to find the maximum.</p></div>
 
@@ -38,7 +38,7 @@ Prominent group. Entries grouped here: Prominent group.
 
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
-**Definition.** Prominent group.
+<p><strong>Definition.</strong> Prominent-group search with exact or greedy strategy and optional options (endpoints, weights).</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph difference. Entries grouped here: Op difference.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Difference</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V(G-H)=V,\qquad E(G-H)=E\setminus E_H\]</div><p class="formula-where">Edges of \(G\) that are not edges of \(H\), on the node set of \(G\); both graphs must be on the same node set for the formula to compare edges of the same nodes. For an undirected graph the edge \(uv\) equals \(vu\).</p></div>
 
@@ -40,7 +40,7 @@ Graph difference. Entries grouped here: Op difference.
 
 Measure id: `op_difference`. Original family: Data transforms.
 
-**Definition.** Op difference.
+<p><strong>Definition.</strong> Edges of the first graph not in the second; the symmetric difference is the same set operation applied both ways (concept graph_symmetric_difference).</p>
 
 **Implementations**
 

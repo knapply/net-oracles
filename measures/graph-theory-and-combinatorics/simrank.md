@@ -44,6 +44,8 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 **Definition.** SimRank similarity of every pair of nodes: two nodes are similar when their in-neighbors are (Jeh and Widom 2002).
 
+<p><strong>What is computed.</strong> The similarity of every pair of nodes, for a decay constant \(C\) (default 0.8 in common use) and a stopping rule.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>simrank_similarity</code></td><td></td></tr></tbody></table></div>

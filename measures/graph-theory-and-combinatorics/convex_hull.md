@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Geometry. Conce
 
 ## Definition {#concept-definition}
 
-Convex hull. Entries grouped here: Convex hull.
+
 
 *Definition not yet written.* The sources list one entry (convex hull) by name only for a documented tool; the object (hull of node coordinates) and its source are not stated.
 
@@ -22,7 +22,7 @@ Convex hull. Entries grouped here: Convex hull.
 
 Measure id: `cat_convex_hull`. Original family: Graph theory and combinatorics.
 
-**Definition.** Convex hull.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

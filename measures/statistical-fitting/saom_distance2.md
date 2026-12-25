@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Distance-two effects. Entries grouped here: Alt Dist2; Any In Exposure Dist2; Av Alt Dist2; Av In Alt Dist2 nc; Av In Sim Dist2; Av TAlt Dist2; and 19 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Distance-two effects. Entries grouped here: Alt Dist2; Any In Exposure Dist2; Av
 
 Measure id: `cat_alt_dist2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Alt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_alt_dist2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_any_dist2_exposure`. Original family: Graph theory and combinatorics.
 
-**Definition.** Any In Exposure Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_any_dist2_exposure`. Original family: Graph theory and combinat
 
 Measure id: `cat_alt_av_dist2`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Alt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_alt_av_dist2`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_dist2_nc`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av In Alt Dist2 nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_alt_av_dist2_nc`. Original family: Graph theory and combinatori
 
 Measure id: `cat_av_dist2_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av In Sim Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_av_dist2_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_av_dist2_t`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av TAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_alt_av_dist2_t`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_alt_av_dist2_nc_t`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av TIn Alt Dist2 nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_alt_av_dist2_nc_t`. Original family: Graph theory and combinato
 
 Measure id: `cat_av_dist2_exposure_tin`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Tin Exposure Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_av_dist2_exposure_tin`. Original family: Graph theory and combi
 
 Measure id: `cat_alt_av_dist2_tx`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av TXAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_alt_av_dist2_tx`. Original family: Graph theory and combinatori
 
 Measure id: `cat_alt_av_dist2_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av XAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_alt_av_dist2_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_dist2_nbr`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nbr Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_dist2_nbr`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist2twice_nbr`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nbr Dist2twice.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_dist2twice_nbr`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_dist2_ego_same`. Original family: Roles and positions.
 
-**Definition.** Same Ego Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_dist2_ego_same`. Original family: Roles and positions.
 
 Measure id: `cat_dist2_sim`. Original family: Graph theory and combinatorics.
 
-**Definition.** Sim Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_dist2_sim`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_dist2_ego_sim`. Original family: Roles and positions.
 
-**Definition.** Sim Ego Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_dist2_ego_sim`. Original family: Roles and positions.
 
 Measure id: `cat_a_alt_dist2_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot AAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_a_alt_dist2_tot`. Original family: Graph theory and combinatori
 
 Measure id: `cat_a_alt_dist2_nc_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot AIn Alt Dist2 nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_a_alt_dist2_nc_tot`. Original family: Graph theory and combinat
 
 Measure id: `cat_a_dist2_exposure_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot AIn Exposure Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_a_dist2_exposure_tot`. Original family: Graph theory and combin
 
 Measure id: `cat_alt_dist2_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Alt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_alt_dist2_tot`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_alt_ax_dist2_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot AXAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_alt_ax_dist2_tot`. Original family: Graph theory and combinator
 
 Measure id: `cat_dist2_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_dist2_tot`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_alt_dist2_nc_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot In Alt Dist2 nc.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -378,7 +378,7 @@ Measure id: `cat_alt_dist2_nc_tot`. Original family: Graph theory and combinator
 
 Measure id: `cat_dist2_exposure_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot In Exposure Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -394,7 +394,7 @@ Measure id: `cat_dist2_exposure_tot`. Original family: Graph theory and combinat
 
 Measure id: `cat_dist2_sim_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot In Sim Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -410,7 +410,7 @@ Measure id: `cat_dist2_sim_tot`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_alt_dist2_tot_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot XAlt Dist2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

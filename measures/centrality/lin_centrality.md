@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Lin centrality. Entries grouped here: Lincent.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Lin's index (Lin 1976; Boldi and Vigna 2014)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_{\mathrm{Lin}}(v)=\frac{r_v^{\,2}}{\sum_{u\in R(v)}d(v,u)}\qquad (C_{\mathrm{Lin}}(v)=1\text{ if }r_v=0)\]</div><p class="formula-where">Squared number of reachable nodes divided by their summed distance: the inverse mean distance times the number reached. By definition a node reaching nobody scores 1. In the direction convention of the tool this is on coreachable nodes (those that reach \(v\)).</p></div>
 
@@ -38,7 +38,7 @@ Lin centrality. Entries grouped here: Lincent.
 
 Measure id: `cat_lincent`. Original family: Centrality.
 
-**Definition.** Lincent.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

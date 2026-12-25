@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Bethe Hessian. Entries grouped here: Bethe hessian.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bethe Hessian (Saade et al. 2014)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[H(r)=(r^2-1)I-rA+D\]</div><p class="formula-where">Symmetric matrix defined for any real \(r\); the negative eigenvalues of \(H(r_c)\) count the communities in the spectral method of the paper. \(r_c\) depends on the degree sequence.</p></div>
 
@@ -38,7 +38,7 @@ Bethe Hessian. Entries grouped here: Bethe hessian.
 
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
-**Definition.** Bethe hessian.
+<p><strong>Definition.</strong> The matrix \(H(r)\) at the default \(r\) of the tool or a chosen \(r\); weights enter through \(A\) and the strength in \(D\).</p>
 
 **Implementations**
 

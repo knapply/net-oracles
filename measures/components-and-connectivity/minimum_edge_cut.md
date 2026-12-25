@@ -44,6 +44,8 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 **Definition.** A smallest set of edges whose removal disconnects the network.
 
+<p><strong>What is computed.</strong> A minimum edge cut of the whole graph: its size is \(\lambda(G)\), the particular set is one of the minimum cuts.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-edge_cut-networkit">details</a></td><td><code>EdgeCut</code></td><td>API listing</td></tr></tbody></table></div>
@@ -66,7 +68,7 @@ Measure id: `edge_cut`. Original family: Components and connectivity.
 
 Measure id: `st_edge_cut`. Original family: Components and connectivity.
 
-**Definition.** St edge cut.
+<p><strong>Definition.</strong> A minimum \(s\)-\(t\) edge cut between node 0 and node \(n-1\) as pairs of ends.</p>
 
 **Implementations**
 

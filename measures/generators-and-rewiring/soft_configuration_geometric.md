@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Geometric soft configuration model. Entries grouped here: Geometric soft configuration graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Geometric soft configuration model. Entries grouped here: Geometric soft configu
 
 Measure id: `cat_configuration_geometric_soft`. Original family: Generators and rewiring.
 
-**Definition.** Geometric soft configuration graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Robustness and per
 
 ## Definition {#concept-definition}
 
-Edge percolation. Entries grouped here: Edge percolation.
+
 
 *Definition not yet written.* Documented only (graph-tool edge percolation), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Edge percolation. Entries grouped here: Edge percolation.
 
 Measure id: `cat_edge_percolation`. Original family: Centrality.
 
-**Definition.** Edge percolation.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

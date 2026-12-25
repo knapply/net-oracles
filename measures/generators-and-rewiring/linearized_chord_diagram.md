@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Linearized chord diagram graph. Entries grouped here: Linearized Chord Diagram Graph Generator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Linearized chord diagram graph. Entries grouped here: Linearized Chord Diagram G
 
 Measure id: `cat_chord_diagram_generator_linearized`. Original family: Generators and rewiring.
 
-**Definition.** Linearized Chord Diagram Graph Generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

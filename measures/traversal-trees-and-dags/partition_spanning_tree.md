@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Partition spanning tree. Entries grouped here: Partition spanning tree.
+
 
 *Definition not yet written.* The sources list one entry (partition spanning tree) by name only for a documented tool; its definition and source are not stated.
 
@@ -22,7 +22,7 @@ Partition spanning tree. Entries grouped here: Partition spanning tree.
 
 Measure id: `cat_partition_spanning_tree`. Original family: Communities.
 
-**Definition.** Partition spanning tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Node and edge attribute match functions. Entries grouped here: Categorical edge match; Categorical multiedge match; Categorical node match; Generic edge match; Generic multiedge match; Generic node match; and 3 more.
+
 
 *Definition partly written:* The functions are described by their names (categorical equality, numerical closeness, user-defined); the exact comparison rules and tolerances of each documented entry are not recorded, and no primary source applies.
 
@@ -44,7 +44,7 @@ Node and edge attribute match functions. Entries grouped here: Categorical edge 
 
 Measure id: `cat_categorical_edge_match`. Original family: Roles and positions.
 
-**Definition.** Categorical edge match.
+<p><strong>Definition.</strong> Categorical edge match.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `cat_categorical_edge_match`. Original family: Roles and positions.
 
 Measure id: `cat_categorical_match_multiedge`. Original family: Roles and positions.
 
-**Definition.** Categorical multiedge match.
+<p><strong>Definition.</strong> Categorical match on multi-edge sets: the sets of attributes of the parallel edges are compared.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `cat_categorical_match_multiedge`. Original family: Roles and positi
 
 Measure id: `cat_categorical_match`. Original family: Roles and positions.
 
-**Definition.** Categorical node match.
+<p><strong>Definition.</strong> Categorical node match.</p>
 
 **Implementations**
 
@@ -92,7 +92,7 @@ Measure id: `cat_categorical_match`. Original family: Roles and positions.
 
 Measure id: `cat_edge_generic_match`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generic edge match.
+<p><strong>Definition.</strong> Generic edge match.</p>
 
 **Implementations**
 
@@ -108,7 +108,7 @@ Measure id: `cat_edge_generic_match`. Original family: Graph theory and combinat
 
 Measure id: `cat_generic_match_multiedge`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generic multiedge match.
+<p><strong>Definition.</strong> Generic match on multi-edge sets.</p>
 
 **Implementations**
 
@@ -124,7 +124,7 @@ Measure id: `cat_generic_match_multiedge`. Original family: Graph theory and com
 
 Measure id: `cat_generic_match`. Original family: Graph theory and combinatorics.
 
-**Definition.** Generic node match.
+<p><strong>Definition.</strong> Generic node match.</p>
 
 **Implementations**
 
@@ -140,7 +140,7 @@ Measure id: `cat_generic_match`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_edge_match_numerical`. Original family: Graph theory and combinatorics.
 
-**Definition.** Numerical edge match.
+<p><strong>Definition.</strong> Numerical edge match.</p>
 
 **Implementations**
 
@@ -156,7 +156,7 @@ Measure id: `cat_edge_match_numerical`. Original family: Graph theory and combin
 
 Measure id: `cat_match_multiedge_numerical`. Original family: Graph theory and combinatorics.
 
-**Definition.** Numerical multiedge match.
+<p><strong>Definition.</strong> Numerical match on multi-edge sets.</p>
 
 **Implementations**
 
@@ -172,7 +172,7 @@ Measure id: `cat_match_multiedge_numerical`. Original family: Graph theory and c
 
 Measure id: `cat_match_numerical`. Original family: Graph theory and combinatorics.
 
-**Definition.** Numerical node match.
+<p><strong>Definition.</strong> Numerical node match.</p>
 
 **Implementations**
 

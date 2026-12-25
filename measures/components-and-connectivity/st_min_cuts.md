@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-All minimum s-t cuts. Entries grouped here: St Mincuts.
+
 
 *Definition not yet written.* Documented only (igraph all minimum s-t cuts), never run; the sources give the name and the tool's function, not a formula.
 
@@ -22,7 +22,7 @@ All minimum s-t cuts. Entries grouped here: St Mincuts.
 
 Measure id: `cat_mincuts_st`. Original family: Components and connectivity.
 
-**Definition.** St Mincuts.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

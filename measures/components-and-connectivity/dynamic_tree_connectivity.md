@@ -14,7 +14,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connectivity numbe
 
 ## Definition {#concept-definition}
 
-Dynamic tree connectivity. Entries grouped here: Tree Dynamic Connectivity.
+
 
 *Definition not yet written.* Documented only (JGraphT tree dynamic connectivity), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Dynamic tree connectivity. Entries grouped here: Tree Dynamic Connectivity.
 
 Measure id: `cat_connectivity_dynamic_tree`. Original family: Components and connectivity.
 
-**Definition.** Tree Dynamic Connectivity.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

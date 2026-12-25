@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Common spanning trees of two graphs. Entries grouped here: Two graphs common spanning trees.
+
 
 *Definition partly written:* The definition is written from the name of the documented entry; its algorithm is not recorded and no primary source is cited.
 
@@ -40,7 +40,7 @@ Common spanning trees of two graphs. Entries grouped here: Two graphs common spa
 
 Measure id: `cat_common_spanning_tree_two`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Two graphs common spanning trees.
+<p><strong>Definition.</strong> A spanning tree common to both graphs; documented only.</p>
 
 **Implementations**
 

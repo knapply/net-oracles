@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Triad type classification. Entries grouped here: Triad type; Triads by type.
+
 
 *Definition partly written:* Both measures are documented only (NetworkX) and were never run; the assignment of the orientation letters (D, U, C, T) is not detailed in the sources.
 
@@ -40,7 +40,7 @@ Triad type classification. Entries grouped here: Triad type; Triads by type.
 
 Measure id: `cat_triad_type`. Original family: Cohesion and subgroups.
 
-**Definition.** Triad type.
+<p><strong>Definition.</strong> The type of a given triple of nodes among the 16 classes.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_triad_type`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_triads_type`. Original family: Cohesion and subgroups.
 
-**Definition.** Triads by type.
+<p><strong>Definition.</strong> The triples of a graph grouped by type.</p>
 
 **Implementations**
 

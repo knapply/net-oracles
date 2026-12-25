@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Complete and complete multipartite graphs. Entries grouped here: Complete multipartite graph generator; Full bipartite graph; Full graph; Full join; Full multipartite; Turan graph generator.
+
 
 *Definition partly written:* The join of two networks and the numbering of the nodes are left out.
 
@@ -34,7 +34,7 @@ Complete and complete multipartite graphs. Entries grouped here: Complete multip
 
 Measure id: `gen_complete_multipartite`. Original family: Generators and rewiring.
 
-**Definition.** Complete multipartite graph generator.
+<p><strong>Definition.</strong> Parts of the given sizes.</p>
 
 **Implementations**
 
@@ -51,7 +51,7 @@ Measure id: `gen_complete_multipartite`. Original family: Generators and rewirin
 
 Measure id: `cat_bipartite_full`. Original family: Generators and rewiring.
 
-**Definition.** Full bipartite graph.
+<p><strong>Definition.</strong> Two parts.</p>
 
 **Implementations**
 
@@ -67,7 +67,7 @@ Measure id: `cat_bipartite_full`. Original family: Generators and rewiring.
 
 Measure id: `cat_full`. Original family: Generators and rewiring.
 
-**Definition.** Full graph.
+<p><strong>Definition.</strong> Every part has one node.</p>
 
 **Implementations**
 
@@ -83,7 +83,7 @@ Measure id: `cat_full`. Original family: Generators and rewiring.
 
 Measure id: `cat_full_join`. Original family: Generators and rewiring.
 
-**Definition.** Full join.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -99,7 +99,7 @@ Measure id: `cat_full_join`. Original family: Generators and rewiring.
 
 Measure id: `cat_full_multipartite`. Original family: Generators and rewiring.
 
-**Definition.** Full multipartite.
+<p><strong>Definition.</strong> Parts of the given sizes.</p>
 
 **Implementations**
 
@@ -115,7 +115,7 @@ Measure id: `cat_full_multipartite`. Original family: Generators and rewiring.
 
 Measure id: `gen_turan`. Original family: Generators and rewiring.
 
-**Definition.** Turan graph generator.
+<p><strong>Definition.</strong> The Turan graph.</p>
 
 **Implementations**
 

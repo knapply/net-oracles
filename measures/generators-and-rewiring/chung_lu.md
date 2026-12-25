@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Chung-Lu expected-degree model. Entries grouped here: Chung-Lu (expected degree) generator.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Chung-Lu expected-degree model (Chung and Lu 2002)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr(i\sim j)=p_{ij}=\rho\,w_iw_j\ \text{independently},\qquad \max_iw_i^2\le\sum_jw_j\]</div><p class="formula-where">With loops allowed, \(\sum_jp_{ij}=w_i\): node \(i\) has expected degree \(w_i\). The condition keeps every \(p_{ij}\le1\). A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ Chung-Lu expected-degree model. Entries grouped here: Chung-Lu (expected degree)
 
 Measure id: `gen_chung_lu`. Original family: Generators and rewiring.
 
-**Definition.** Chung-Lu (expected degree) generator.
+<p><strong>Definition.</strong> Independent edges with probability \(\rho w_iw_j\). Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

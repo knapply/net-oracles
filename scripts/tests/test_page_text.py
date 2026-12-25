@@ -73,5 +73,18 @@ class Definitions(unittest.TestCase):
         self.assertEqual(self.bad(note="cat_other (JGraphT) was never run. UCINET's form is documented only, never run."), [])
 
 
+class Coverage(Pages):
+    def test_the_home_page_counts_what_the_data_holds(self):
+        run = {r["measure"] for r in self.d["capabilities"] if r["state"].startswith("checked-")}
+        self.assertIn("%d (%d%%)" % (len(run), round(100 * len(run) / len(self.d["measures"]))), self.files["index.md"])
+
+    def test_a_name_is_not_a_definition(self):
+        m = {"id": "x", "concept": "c", "name": "Kneser graph", "variant": "Kneser graph", "definition": "Kneser graph."}
+        for entry, counts in ((None, False), ({"status": "name_only"}, False), ({"status": "partial", "variants": {"y": "Words."}}, False),
+                              ({"status": "partial", "variants": {"x": "Documented for igraph as a graph; not recorded in detail."}}, False),
+                              ({"status": "partial", "variants": {"x": "Subsets, joined when disjoint."}}, True)):
+            self.assertEqual(page_text.defined(m, entry), counts, entry)
+
+
 if __name__ == "__main__":
     unittest.main()

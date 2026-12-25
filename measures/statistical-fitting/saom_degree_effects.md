@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Degree effects. Entries grouped here: Av Deg; Deg Abs Contr X; Deg Abs Diff X; Deg Neg Contr X; Deg Neg Diff X; Deg Pos Contr X; and 6 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Degree effects. Entries grouped here: Av Deg; Deg Abs Contr X; Deg Abs Diff X; D
 
 Measure id: `cat_av_deg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Deg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_av_deg`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_abs_contr_deg_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Abs Contr X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_abs_contr_deg_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_abs_deg_diff_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Abs Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_abs_deg_diff_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_contr_deg_neg_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Neg Contr X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_contr_deg_neg_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_deg_diff_neg_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Neg Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_deg_diff_neg_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_contr_deg_pos_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Pos Contr X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_contr_deg_pos_x`. Original family: Graph theory and combinatori
 
 Measure id: `cat_deg_diff_pos_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Deg Pos Diff X.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_deg_diff_pos_x`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_degree_is`. Original family: Graph theory and combinatorics.
 
-**Definition.** In Is Degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_degree_is`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_indeg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Indeg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_indeg`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_av_group_indeg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Indeg Av Group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_av_group_indeg`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_group_indeg_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Indeg Tot Group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_group_indeg_tot`. Original family: Graph theory and combinatori
 
 Measure id: `cat_outdeg`. Original family: Graph theory and combinatorics.
 
-**Definition.** Outdeg.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

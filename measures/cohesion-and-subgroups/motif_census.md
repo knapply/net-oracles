@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 ## Definition {#concept-definition}
 
-Motif census. Entries grouped here: Motif census.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Motif census</strong> <span class="applies">applies to: simple</span></p><div class="formula">\[N_M=|\{S\subseteq V:\ |S|=|M|,\ G[S]\cong M\}|\]</div><p class="formula-where">The number of sets of nodes whose induced network is the pattern. Every edge inside the set counts, so a triangle holds no open path.</p></div>
 
@@ -38,7 +38,7 @@ Motif census. Entries grouped here: Motif census.
 
 Measure id: `motif_census`. Original family: Cohesion and subgroups.
 
-**Definition.** Motif census.
+<p><strong>Definition.</strong> Undirected, 3 nodes: open path and triangle. Undirected, 4 nodes: star, path, cycle, triangle with a tail, diamond and clique. Directed: the 13 connected patterns of 3 nodes and the 199 of 4 nodes, where connected means joined when directions are ignored.</p>
 
 **Implementations**
 

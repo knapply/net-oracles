@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Bayesian network accuracy model (BBNAM). Entries grouped here: Bbnam; Bbnam bf.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Bayesian network accuracy model (BBNAM). Entries grouped here: Bbnam; Bbnam bf.
 
 Measure id: `cat_bbnam`. Original family: Graph theory and combinatorics.
 
-**Definition.** Bbnam.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_bbnam`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_bbnam_bf`. Original family: Graph theory and combinatorics.
 
-**Definition.** Bbnam bf.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

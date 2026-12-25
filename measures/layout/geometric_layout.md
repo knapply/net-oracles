@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `geometr
 
 ## Definition {#concept-definition}
 
-Grid, random, circle and sphere layouts. Entries grouped here: Circle, tree and two-mode (barycenter) layouts; Grid layout; Random layout; Sphere layout.
+
 
 *Definition partly written:* Written for the random layout, the one that was run here. The grid, circle and sphere layouts are named in documentation only.
 
@@ -32,7 +32,7 @@ Grid, random, circle and sphere layouts. Entries grouped here: Circle, tree and 
 
 Measure id: `layout_simple`. Original family: Layout.
 
-**Definition.** Circle, tree and two-mode (barycenter) layouts.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -52,7 +52,7 @@ Measure id: `layout_simple`. Original family: Layout.
 
 Measure id: `layout_grid`. Original family: Layout.
 
-**Definition.** Grid layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -68,7 +68,7 @@ Measure id: `layout_grid`. Original family: Layout.
 
 Measure id: `layout_random`. Original family: Layout.
 
-**Definition.** Random layout.
+<p><strong>Definition.</strong> Positions in a square; tools use the unit square or the square from -1 to 1.</p>
 
 **Implementations**
 
@@ -87,7 +87,7 @@ Measure id: `layout_random`. Original family: Layout.
 
 Measure id: `layout_sphere`. Original family: Layout.
 
-**Definition.** Sphere layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

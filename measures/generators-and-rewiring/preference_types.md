@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-Preference (types) random graph. Entries grouped here: Preference (types) random graph generator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Preference (types) random graph. Entries grouped here: Preference (types) random
 
 Measure id: `gen_preference`. Original family: Generators and rewiring.
 
-**Definition.** Preference (types) random graph generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

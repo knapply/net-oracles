@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Randomized partitioning. Entries grouped here: Randomized partitioning (approximate).
+
 
 *Definition not yet written.* Documented only (NetworkX randomized partitioning), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Randomized partitioning. Entries grouped here: Randomized partitioning (approxim
 
 Measure id: `cat_partitioning_randomized@approximate`. Original family: Communities.
 
-**Definition.** Randomized partitioning (approximate).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

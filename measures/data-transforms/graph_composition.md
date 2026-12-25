@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Graph composition. Entries grouped here: Op compose.
+
 
 *Definition partly written:* Tools use the word 'compose' for at least two different operations (relational composition of edge sets, and the lexicographic product also called composition); the sources do not say which operation each documented entry performs, and a third reading (union with attribute override) is not defined in the sources checked. The relational form is given without a cited source.
 
@@ -34,7 +34,7 @@ Graph composition. Entries grouped here: Op compose.
 
 Measure id: `op_compose`. Original family: Data transforms.
 
-**Definition.** Op compose.
+<p><strong>Definition.</strong> Either of the two operations above, depending on the tool; the entries of documented-only tools are not specified further in the sources.</p>
 
 **Implementations**
 

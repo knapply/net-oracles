@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Subgraph isomorphism (ISMAGS). Entries grouped here: ISMAGS.
+
 
 *Definition partly written:* The notion is defined from the standard problem; the ISMAGS paper is not among the checked sources and the algorithm and the induced or non-induced variant are not recorded.
 
@@ -40,7 +40,7 @@ Subgraph isomorphism (ISMAGS). Entries grouped here: ISMAGS.
 
 Measure id: `cat_ismags`. Original family: Graph theory and combinatorics.
 
-**Definition.** ISMAGS.
+<p><strong>Definition.</strong> Subgraph isomorphism enumeration by a symmetry-aware algorithm; documented only.</p>
 
 **Implementations**
 

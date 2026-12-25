@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Higher, lower and more-than effects. Entries grouped here: Av Att Higher; Av Att Lower; Higher; In2 Plus; In3 Plus; Jin; and 7 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Higher, lower and more-than effects. Entries grouped here: Av Att Higher; Av Att
 
 Measure id: `cat_att_av_higher`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Att Higher.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_att_av_higher`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_att_av_lower`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Att Lower.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_att_av_lower`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_higher`. Original family: Graph theory and combinatorics.
 
-**Definition.** Higher.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_higher`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_in2_plus`. Original family: Graph theory and combinatorics.
 
-**Definition.** In2 Plus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_in2_plus`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_in3_plus`. Original family: Graph theory and combinatorics.
 
-**Definition.** In3 Plus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_in3_plus`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_jin`. Original family: Graph theory and combinatorics.
 
-**Definition.** Jin.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_jin`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_jout`. Original family: Graph theory and combinatorics.
 
-**Definition.** Jout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_jout`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out More.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_more_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more2_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out More2.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_more2_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more3_out`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out More3.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_more3_out`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_more_out_x`. Original family: Graph theory and combinatorics.
 
-**Definition.** Out XMore.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_more_out_x`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_att_higher_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Att Higher.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_att_higher_tot`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_att_lower_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Att Lower.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

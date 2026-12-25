@@ -14,7 +14,7 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 ## Definition {#concept-definition}
 
-Nested blockmodel description length. Entries grouped here: Minimize nested blockmodel dl.
+
 
 *Definition not yet written.* Documented only (graph-tool nested blockmodel description length minimization), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Nested blockmodel description length. Entries grouped here: Minimize nested bloc
 
 Measure id: `cat_blockmodel_dl_minimize_nested`. Original family: Roles and positions.
 
-**Definition.** Minimize nested blockmodel dl.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

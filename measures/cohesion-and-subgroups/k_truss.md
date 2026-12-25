@@ -46,6 +46,8 @@ Measure id: `k_truss`. Original family: Cohesion and subgroups.
 
 **Definition.** The k-truss: the edges in at least k - 2 triangles of the subgraph, and the nodes they touch.
 
+<p><strong>What is computed.</strong> The edges (and nodes touched by them) of the \(k\)-truss \(T_k\) for a given \(k\), on the simple undirected graph.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>k_truss</code></td><td></td></tr></tbody></table></div>
@@ -65,6 +67,8 @@ Measure id: `k_truss`. Original family: Cohesion and subgroups.
 Measure id: `truss`. Original family: Cohesion and subgroups.
 
 **Definition.** Truss number of every edge: the largest k whose k-truss contains it.
+
+<p><strong>What is computed.</strong> The truss number \(\tau(e)\) of every edge of the simple undirected graph.</p>
 
 **Implementations**
 

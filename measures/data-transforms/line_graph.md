@@ -18,7 +18,7 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 ## Definition {#concept-definition}
 
-Line graph. Entries grouped here: Line graph.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Line graph (Harary 1969)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[V(L(G))=E,\qquad ef\in E(L(G))\iff e\neq f\ \text{and}\ e,f\ \text{share an end}\]</div><p class="formula-where">One node per edge of \(G\); two are adjacent when the edges meet at a node. \(|V(L(G))|=m\), and node \(e=uv\) has degree \(d_u+d_v-2\) in a simple graph.</p></div>
 
@@ -40,7 +40,7 @@ Line graph. Entries grouped here: Line graph.
 
 Measure id: `line_graph`. Original family: Data transforms.
 
-**Definition.** Line graph.
+<p><strong>Definition.</strong> The undirected line graph for undirected input and the directed line graph for directed input; the nodes of the result are the edges of the input.</p>
 
 **Implementations**
 

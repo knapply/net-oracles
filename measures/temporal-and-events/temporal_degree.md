@@ -14,7 +14,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Temporal degree. Entries grouped here: Dynamic Degree; T Degree.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Temporal degree. Entries grouped here: Dynamic Degree; T Degree.
 
 Measure id: `cat_degree_dynamic`. Original family: Temporal and events.
 
-**Definition.** Dynamic Degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_degree_dynamic`. Original family: Temporal and events.
 
 Measure id: `cat_degree_t`. Original family: Graph theory and combinatorics.
 
-**Definition.** T Degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

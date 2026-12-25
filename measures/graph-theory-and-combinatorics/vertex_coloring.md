@@ -48,7 +48,7 @@ A greedy colouring: the colour of every node, from 0, by one of seven node-order
 
 Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
-**Definition.** Coloring.
+<p><strong>Definition.</strong> Colour of every node under largest-first greedy, greedy with interchange (Kosowski and Manuszewski 2004), DSATUR and equitable colouring with \(\Delta+1\) and \(\Delta+3\) colours.</p>
 
 **Implementations**
 
@@ -71,6 +71,8 @@ Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 
 **Definition.** A greedy colouring: the colour of every node, from 0, by one of seven node-order strategies.
+
+<p><strong>What is computed.</strong> A greedy colouring from 0 under one of seven node-order strategies (largest first, smallest last, independent set, connected sequential BFS or DFS, saturation largest first, random sequential); different orders give different colourings, the first-fit rule is the same.</p>
 
 **Implementations**
 

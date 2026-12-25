@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Power-law fit of a degree distribution. Entries grouped here: Power-law fit of a degree distribution.
+
 
 *Definition partly written:* The maximum likelihood exponent and the minimum-\\(x\\) rule of Clauset et al. are written; the tool options (implementation of the discrete case, whether the Kolmogorov-Smirnov scan is used) were not recorded.
 
@@ -44,7 +44,7 @@ Power-law fit of a degree distribution. Entries grouped here: Power-law fit of a
 
 Measure id: `power_law_fit`. Original family: Statistical fitting.
 
-**Definition.** Power-law fit of a degree distribution.
+<p><strong>Definition.</strong> Exponent and cutoff of a power law fitted to the degree distribution by the formulas above (continuous or discrete).</p>
 
 **Implementations**
 

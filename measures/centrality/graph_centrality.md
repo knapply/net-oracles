@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `graph_
 
 ## Definition {#concept-definition}
 
-Graph centrality (inverse eccentricity). Entries grouped here: Graphcent.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Graph centrality (Hage and Harary 1995)</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[C_{G}(v)=\frac{1}{\mathrm{ecc}(v)}=\frac{1}{\max_{u\ne v}d(v,u)}\]</div><p class="formula-where">Inverse of the distance to the farthest node; high for nodes in the middle of the graph. Defined when all nodes are reachable.</p></div>
 
@@ -38,7 +38,7 @@ Graph centrality (inverse eccentricity). Entries grouped here: Graphcent.
 
 Measure id: `cat_graphcent`. Original family: Centrality.
 
-**Definition.** Graphcent.
+<p><strong>Definition.</strong> The formula above, for directed or undirected geodesics.</p>
 
 **Implementations**
 

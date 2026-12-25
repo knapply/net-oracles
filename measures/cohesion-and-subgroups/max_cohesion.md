@@ -14,7 +14,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `m
 
 ## Definition {#concept-definition}
 
-Maximum cohesion. Entries grouped here: Maxcohesion.
+
 
 *Definition not yet written.* Documented only (igraph maxcohesion), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Maximum cohesion. Entries grouped here: Maxcohesion.
 
 Measure id: `cat_maxcohesion`. Original family: Graph theory and combinatorics.
 
-**Definition.** Maxcohesion.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

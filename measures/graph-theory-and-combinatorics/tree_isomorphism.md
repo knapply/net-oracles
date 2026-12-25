@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Tree isomorphism. Entries grouped here: Tree iso.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Rooted tree isomorphism (Aho, Hopcroft and Ullman 1974)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{can}(T)=\bigl(\ \mathrm{sort}\{\mathrm{can}(T_c):\ c\in\mathrm{ch}(r)\}\ \bigr),\qquad T_1\cong T_2\iff\mathrm{can}(T_1)=\mathrm{can}(T_2)\]</div><p class="formula-where">Linear-time test by comparing sorted canonical strings of the subtrees. An unrooted tree is tested by rooting at the centre (one or two centres) and comparing the strings.</p></div>
 
@@ -38,7 +38,7 @@ Tree isomorphism. Entries grouped here: Tree iso.
 
 Measure id: `tree_iso`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tree iso.
+<p><strong>Definition.</strong> Isomorphism of two trees (rooted or unrooted) and a valid mapping between them.</p>
 
 **Implementations**
 

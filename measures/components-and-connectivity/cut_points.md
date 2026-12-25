@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Articulation point
 
 ## Definition {#concept-definition}
 
-Cut points (articulation points). Entries grouped here: Cut points.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Articulation point (Hopcroft and Tarjan 1973)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[v\text{ is a cut point}\iff c(G-v)&gt;c(G)\]</div><p class="formula-where">A node whose removal (with its edges) increases the number of components. Isolated nodes are not cut points since removing one lowers the component count; a node of degree 1 is not a cut point.</p></div>
 
@@ -38,7 +38,7 @@ Cut points (articulation points). Entries grouped here: Cut points.
 
 Measure id: `cut_points`. Original family: Components and connectivity.
 
-**Definition.** Cut points.
+<p><strong>Definition.</strong> The set of articulation points of the undirected graph (direction ignored).</p>
 
 **Implementations**
 

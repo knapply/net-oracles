@@ -48,6 +48,8 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).
 
+<p><strong>What is computed.</strong> The sampled-pairs estimate; random, compared as an estimate within its error.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_current_flow_approx-networkx">details</a></td><td><code>approximate_current_flow_betweenness_centrality</code></td><td></td></tr></tbody></table></div>
@@ -71,6 +73,8 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness of every node and edge for flow between given source and target nodes.
+
+<p><strong>What is computed.</strong> Pairs restricted to a source set and a target set instead of all pairs.</p>
 
 **Implementations**
 
@@ -99,6 +103,8 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 Measure id: `cx_current_flow`. Original family: Centrality.
 
 **Definition.** Current-flow (random-walk) betweenness of every node and edge, from the grounded inverse of the Laplacian.
+
+<p><strong>What is computed.</strong> Node and edge current-flow betweenness over all pairs (raw or normalized).</p>
 
 **Implementations**
 

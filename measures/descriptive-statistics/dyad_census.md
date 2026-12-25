@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Reciprocity, dyad and t
 
 ## Definition {#concept-definition}
 
-Dyad census. Entries grouped here: Dyad census (mutual, asymmetric, null).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Dyad census (Holland and Leinhardt 1976)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[M+A+N=\binom n2\]</div><p class="formula-where">Every unordered pair of distinct nodes is in exactly one of three states; \(M\) is the number of reciprocated pairs, \(A\) the asymmetric ones.</p></div>
 
@@ -38,7 +38,7 @@ Dyad census. Entries grouped here: Dyad census (mutual, asymmetric, null).
 
 Measure id: `dyad_census`. Original family: Descriptive statistics.
 
-**Definition.** Dyad census (mutual, asymmetric, null).
+<p><strong>Definition.</strong> The triple \((M,A,N)\) of dyad counts on the simple directed reading; parallel arcs count once and loops are ignored.</p>
 
 **Implementations**
 

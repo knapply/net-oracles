@@ -40,6 +40,8 @@ Measure id: `components`. Original family: Descriptive statistics.
 
 **Definition.** Weak or strong components: a label for every node and the size of each component.
 
+<p><strong>What is computed.</strong> A component label per node and the size of each component, weak or strong.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>connected_components; is_biconnected; is_connected; is_strongly_connected; is_weakly_connected; kosaraju_strongly_connected_components; node_connected_component; number_connected_components; number_strongly_connected_components; number_weakly_connected_components; strongly_connected_components; weakly_connected_components</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>clusters; component_distribution; components; decompose; is_biconnected; is_connected; largest_component; subcomponent</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>components; decompose; is_biconnected; is_connected; subcomponent</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-components-sna">details</a></td><td><code>component.dist; component.largest; component.size.byvertex; components; is.connected</code></td><td>API listing</td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-components-graphtool">details</a></td><td><code>extract_largest_component; label_components; label_largest_component; label_out_component</code></td><td>API listing</td></tr><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ConnectedComponents; StronglyConnectedComponents; WeaklyConnectedComponents</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>connected_components; connected_subgraphs; is_connected; is_strongly_connected; is_weakly_connected; node_connected_component; number_connected_components; number_strongly_connected_components; number_weakly_connected_components; strongly_connected_components; weakly_connected_components</code></td><td></td></tr><tr><td><a href="../../tools/sknetwork.html">scikit-network</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>get_connected_components; get_largest_connected_component; is_connected</code></td><td></td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-components-jgrapht">details</a></td><td><code>ConnectivityInspector</code></td><td>API listing</td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-components-boost">details</a></td><td><code>connected_components; incremental_components; st_connected; strong_components</code></td><td>API listing</td></tr><tr><td><a href="../../tools/bct.html">BCT (Octave)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-components-bct">details</a></td><td><code>get_components; number_of_components</code></td><td>API listing</td></tr><tr><td><a href="../../tools/gephi.html">Gephi toolkit</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>ConnectedComponents</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-components-ucinet">details</a></td><td><code>component; numcomp</code></td><td>API listing</td></tr></tbody></table></div>
@@ -69,7 +71,9 @@ Measure id: `components`. Original family: Descriptive statistics.
 
 Measure id: `cat_component_count`. Original family: Components and connectivity.
 
-**Definition.** Count components.
+<p><strong>Definition.</strong> Documented for igraph as the number of components; the count \(|\mathcal C|\).</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -85,7 +89,7 @@ Measure id: `cat_component_count`. Original family: Components and connectivity.
 
 Measure id: `nxo_kosaraju`. Original family: Graph theory and combinatorics.
 
-**Definition.** Kosaraju.
+<p><strong>Definition.</strong> The strong components found by the Kosaraju-Sharir two-pass search; the partition equals the other strong-component outputs. The order in which the search lists them is a separate statement about one tool.</p>
 
 **Implementations**
 
@@ -103,7 +107,9 @@ Measure id: `nxo_kosaraju`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_component_connected_parallel`. Original family: Components and connectivity.
 
-**Definition.** Parallel Connected Components.
+<p><strong>Definition.</strong> Documented for NetworKit as a parallel version of the component computation; options not recorded.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -119,7 +125,7 @@ Measure id: `cat_component_connected_parallel`. Original family: Components and 
 
 Measure id: `strong_partition`. Original family: Components and connectivity.
 
-**Definition.** Strong partition.
+<p><strong>Definition.</strong> The strong components of a directed graph as a partition of the nodes.</p>
 
 **Implementations**
 

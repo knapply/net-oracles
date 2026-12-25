@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-MR-QAP regression. Entries grouped here: MR-QAP regression (Y-permutation, double semi-partialling).
+
 
 <div class="formula-block"><p class="formula-name"><strong>Multiple regression on dyads (Krackhardt 1988)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[y=\beta_0+\sum_{k=1}^p\beta_kx_k+\varepsilon,\qquad \hat\beta=(Z^{\top}Z)^{-1}Z^{\top}y,\ \ Z=[\mathbf 1,x_1,\dots,x_p]\]</div><p class="formula-where">Ordinary least squares on the off-diagonal dyads; the usual standard errors are not valid because dyads are dependent, so inference uses permutations. Defined when \(Z^{\top}Z\) is invertible (no exact collinearity).</p></div>
 
@@ -42,7 +42,7 @@ MR-QAP regression. Entries grouped here: MR-QAP regression (Y-permutation, doubl
 
 Measure id: `qap_regression`. Original family: Inference (QAP, null models).
 
-**Definition.** MR-QAP regression (Y-permutation, double semi-partialling).
+<p><strong>Definition.</strong> Coefficients from the least-squares formula; the p-values come from permuting the dependent matrix (Y-permutation) or the partialled independent matrix (double semi-partialling). Monte Carlo draws depend on the random seed.</p>
 
 **Implementations**
 

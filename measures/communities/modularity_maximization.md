@@ -52,6 +52,8 @@ Measure id: `fast_greedy`. Original family: Communities.
 
 **Definition.** Greedy modularity communities by repeated best mergers (Clauset, Newman and Moore); returns the best level, its modularity and the mergers.
 
+<p><strong>What is computed.</strong> The greedy agglomeration of Clauset, Newman and Moore: returns the best level, its modularity and the merge sequence.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>the definition</td><td>Different convention (several valid answers): Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers. <a href="#why-fast_greedy-networkx">details</a></td><td><code>greedy_modularity_communities; naive_greedy_modularity_communities</code></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: Greedy communities: membership() stops before the last merger where the last one is the best (F232). <a href="#why-fast_greedy-igraph">details</a></td><td><code>cluster_fast_greedy</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-fast_greedy-pyigraph">details</a></td><td><code>community_fastgreedy</code></td><td>API listing</td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-fast_greedy-ucinet">details</a></td><td><code>Community detection (6.7xx): FastGreedy, LabelProp, LocalGreedy (6.809), Louvain-type, Moca, Girvan-Newman, factor-analysis clustering, polish partitions, Initi; FastGreedy</code></td><td>published documentation</td></tr></tbody></table></div>
@@ -81,7 +83,7 @@ Measure id: `fast_greedy`. Original family: Communities.
 
 Measure id: `cnx_greedy_modularity`. Original family: Communities.
 
-**Definition.** Greedy modularity.
+<p><strong>Definition.</strong> Greedy modularity communities by repeated best merges (the Clauset-Newman-Moore procedure).</p>
 
 **Implementations**
 
@@ -105,6 +107,8 @@ Measure id: `cnx_greedy_modularity`. Original family: Communities.
 Measure id: `leading_eigen`. Original family: Communities.
 
 **Definition.** Leading eigenvector communities by repeated modularity-matrix splits (Newman); returns the membership, its modularity and the number of splits.
+
+<p><strong>What is computed.</strong> The leading eigenvector method: repeated modularity-matrix splits; returns the membership, its modularity and the number of splits.</p>
 
 **Implementations**
 
@@ -135,6 +139,8 @@ Measure id: `leading_eigen`. Original family: Communities.
 Measure id: `leiden`. Original family: Communities.
 
 **Definition.** Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.
+
+<p><strong>What is computed.</strong> Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.</p>
 
 **Implementations**
 
@@ -167,7 +173,7 @@ Measure id: `leiden`. Original family: Communities.
 
 Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
-**Definition.** Leiden seeded.
+<p><strong>Definition.</strong> Leiden with a fixed random seed.</p>
 
 **Implementations**
 
@@ -185,7 +191,9 @@ Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
 Measure id: `cat_hierarchy_louvain`. Original family: Communities.
 
-**Definition.** Louvain Hierarchy.
+<p><strong>Definition.</strong> Documented for scikit-network as the Louvain hierarchy (levels of aggregation); not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -201,7 +209,9 @@ Measure id: `cat_hierarchy_louvain`. Original family: Communities.
 
 Measure id: `cat_iteration_louvain`. Original family: Communities.
 
-**Definition.** Louvain Iteration.
+<p><strong>Definition.</strong> Documented for scikit-network as a Louvain iteration; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,6 +228,8 @@ Measure id: `cat_iteration_louvain`. Original family: Communities.
 Measure id: `louvain_modularity`. Original family: Communities.
 
 **Definition.** Louvain communities of an undirected network by greedy modularity moves and aggregation.
+
+<p><strong>What is computed.</strong> Louvain communities of an undirected network by greedy modularity moves and aggregation, scored by modularity (a randomized procedure; the resulting \(Q\) differs between runs).</p>
 
 **Implementations**
 
@@ -249,6 +261,8 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 **Definition.** Louvain communities of an undirected network by greedy modularity moves and aggregation.
 
+<p><strong>What is computed.</strong> The same Louvain procedure judged by the modularity it reaches, averaged over seeds (the comparison is of distributions, not of single runs).</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>other tools only</td><td>Different convention (undefined values and random choices): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. With weights two random procedures are compared by the mean modularity over many seeds, which agrees within the tolerance on most networks but not on all. <a href="#why-louvain_quality-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>other tools only</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-louvain_quality-igraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/gephi.html">Gephi toolkit</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>other tools only</td><td>Wrong on some inputs: Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4). <a href="#why-louvain_quality-gephi">details</a></td><td></td><td></td></tr></tbody></table></div>
@@ -277,7 +291,7 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 Measure id: `cnx_louvain_seeded`. Original family: Communities.
 
-**Definition.** Louvain seeded.
+<p><strong>Definition.</strong> Louvain with a fixed random seed: one reproducible run of the procedure.</p>
 
 **Implementations**
 
@@ -295,7 +309,7 @@ Measure id: `cnx_louvain_seeded`. Original family: Communities.
 
 Measure id: `cnx_naive_greedy`. Original family: Communities.
 
-**Definition.** Naive greedy.
+<p><strong>Definition.</strong> The greedy merging written as a direct search over all pairs of communities (the same objective, compared by the modularity of the whole merged partition).</p>
 
 **Implementations**
 
@@ -317,7 +331,7 @@ Measure id: `cnx_naive_greedy`. Original family: Communities.
 
 Measure id: `cnx_naive_greedy_nx`. Original family: Communities.
 
-**Definition.** Naive greedy nx.
+<p><strong>Definition.</strong> The same naive greedy merging, with whole-partition modularities compared in set order.</p>
 
 **Implementations**
 
@@ -340,6 +354,8 @@ Measure id: `cnx_naive_greedy_nx`. Original family: Communities.
 Measure id: `optimal_modularity`. Original family: Communities.
 
 **Definition.** A partition of maximum modularity found exactly by Russian doll search.
+
+<p><strong>What is computed.</strong> A partition of maximum modularity found exactly (a Russian doll search or integer programming): the maximum value is determined, the partition need not be unique.</p>
 
 **Implementations**
 

@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 ## Definition {#concept-definition}
 
-Clique, regular, bow-tie and all-graphs generators. Entries grouped here: Clique, regular and bow-tie generators; all graphs of size n; Allgraphs; Makebowtie.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Clique, regular, bow-tie and all-graphs generators. Entries grouped here: Clique
 
 Measure id: `misc_generators`. Original family: Generators and rewiring.
 
-**Definition.** Clique, regular and bow-tie generators; all graphs of size n.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `misc_generators`. Original family: Generators and rewiring.
 
 Measure id: `cat_allgraphs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Allgraphs.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_allgraphs`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_makebowtie`. Original family: Graph theory and combinatorics.
 
-**Definition.** Makebowtie.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

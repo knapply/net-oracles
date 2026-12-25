@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 ## Definition {#concept-definition}
 
-PLOD generator. Entries grouped here: Plod generator; Plod iterator.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ PLOD generator. Entries grouped here: Plod generator; Plod iterator.
 
 Measure id: `cat_generator_plod`. Original family: Generators and rewiring.
 
-**Definition.** Plod generator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_generator_plod`. Original family: Generators and rewiring.
 
 Measure id: `cat_iterator_plod`. Original family: Graph theory and combinatorics.
 
-**Definition.** Plod iterator.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

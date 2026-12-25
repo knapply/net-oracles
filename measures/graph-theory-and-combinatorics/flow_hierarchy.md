@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Flow hierarchy. Entries grouped here: Flow hierarchy.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Flow hierarchy (Luo and Magee 2011)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[h(G)=1-\frac{m_{\mathrm{cyc}}}{m}\]</div><p class="formula-where">The fraction of arcs that are not part of any cycle; 1 for a DAG, 0 when every arc lies on a cycle. Needs \(m&gt;0\).</p></div>
 
@@ -38,7 +38,7 @@ Flow hierarchy. Entries grouped here: Flow hierarchy.
 
 Measure id: `nxo_flow_hierarchy`. Original family: Graph theory and combinatorics.
 
-**Definition.** Flow hierarchy.
+<p><strong>Definition.</strong> The fraction \(1-m_{\mathrm{cyc}}/m\) for a directed graph.</p>
 
 **Implementations**
 

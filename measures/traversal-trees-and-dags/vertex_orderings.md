@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Vertex orderings (max cardinality, degeneracy). Entries grouped here: Vertex orderings (max cardinality, degeneracy); Maximum cardinality search.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Degeneracy ordering and core numbers (Matula and Beck 1983)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\sigma_t=\arg\min_{v\notin\{\sigma_1..\sigma_{t-1}\}}\deg_{G-\{\sigma_1..\sigma_{t-1}\}}(v),\qquad k(G)=\max_t\deg_{G-\{\sigma_1..\sigma_{t-1}\}}(\sigma_t)\]</div><p class="formula-where">Repeatedly remove a node of least remaining degree; the largest degree seen at removal is the degeneracy.</p></div>
 
@@ -40,7 +40,7 @@ Vertex orderings (max cardinality, degeneracy). Entries grouped here: Vertex ord
 
 Measure id: `vertex_orderings`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Vertex orderings (max cardinality, degeneracy).
+<p><strong>Definition.</strong> Collective entry for orderings (maximum cardinality search, degeneracy ordering).</p>
 
 **Implementations**
 
@@ -57,7 +57,7 @@ Measure id: `vertex_orderings`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_cardinality_maximum_search`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Maximum cardinality search.
+<p><strong>Definition.</strong> The maximum cardinality search ordering.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `averag
 
 ## Definition {#concept-definition}
 
-Average distance centrality. Entries grouped here: Averagedis; Pairwisedis.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Average distance (del Rio et al. 2009)</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[C_{\mathrm{avg}}(v)=\frac{\sum_{w\in V}d(v,w)}{n-1}\]</div><p class="formula-where">Mean distance from \(v\) to the other nodes: the inverse of normalized closeness; low values mean central. Defined for strongly connected graphs.</p></div>
 
@@ -40,7 +40,7 @@ Average distance centrality. Entries grouped here: Averagedis; Pairwisedis.
 
 Measure id: `cat_averagedis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Averagedis.
+<p><strong>Definition.</strong> The mean distance, first formula.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_averagedis`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_pairwisedis`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pairwisedis.
+<p><strong>Definition.</strong> The pairwise disconnectivity index, second formula.</p>
 
 **Implementations**
 

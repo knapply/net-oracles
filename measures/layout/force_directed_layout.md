@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `force_d
 
 ## Definition {#concept-definition}
 
-Force-directed layouts. Entries grouped here: Davidson-Harel layout; DrL (OpenOrd) layout; Fruchterman-Reingold layout; GEM layout; Graphopt layout; Gursoy atun layout; and 4 more.
+
 
 *Definition partly written:* The Fruchterman-Reingold forces and the Kamada-Kawai energy are written from their papers. Davidson-Harel, DrL/OpenOrd, GEM, graphopt, LGL, multilevel, spring and the Gursoy-Atun layouts are named by the sources only; their variants have no entry.
 
@@ -42,7 +42,7 @@ Force-directed layouts. Entries grouped here: Davidson-Harel layout; DrL (OpenOr
 
 Measure id: `layout_dh`. Original family: Layout.
 
-**Definition.** Davidson-Harel layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -59,7 +59,7 @@ Measure id: `layout_dh`. Original family: Layout.
 
 Measure id: `layout_drl`. Original family: Layout.
 
-**Definition.** DrL (OpenOrd) layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `layout_drl`. Original family: Layout.
 
 Measure id: `layout_fruchterman_reingold`. Original family: Layout.
 
-**Definition.** Fruchterman-Reingold layout.
+<p><strong>Definition.</strong> The force model of the first formula, minimizing no explicit global energy; initial positions, number of iterations, cooling schedule and the constant \(C\) are free parameters of the procedure.</p>
 
 **Implementations**
 
@@ -97,7 +97,7 @@ Measure id: `layout_fruchterman_reingold`. Original family: Layout.
 
 Measure id: `layout_gem`. Original family: Layout.
 
-**Definition.** GEM layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -113,7 +113,7 @@ Measure id: `layout_gem`. Original family: Layout.
 
 Measure id: `layout_graphopt`. Original family: Layout.
 
-**Definition.** Graphopt layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -130,7 +130,7 @@ Measure id: `layout_graphopt`. Original family: Layout.
 
 Measure id: `cat_atun_gursoy_layout`. Original family: Layout.
 
-**Definition.** Gursoy atun layout.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -146,7 +146,7 @@ Measure id: `cat_atun_gursoy_layout`. Original family: Layout.
 
 Measure id: `layout_kamada_kawai`. Original family: Layout.
 
-**Definition.** Kamada-Kawai layout.
+<p><strong>Definition.</strong> Minimizes the Kamada-Kawai energy of the second formula (equivalent to stress with its own scale), by the Newton-Raphson scheme of the paper or any other minimizer.</p>
 
 **Implementations**
 
@@ -165,7 +165,7 @@ Measure id: `layout_kamada_kawai`. Original family: Layout.
 
 Measure id: `layout_lgl`. Original family: Layout.
 
-**Definition.** Large graph layout (LGL).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -182,7 +182,7 @@ Measure id: `layout_lgl`. Original family: Layout.
 
 Measure id: `cat_layout_multilevel`. Original family: Layout.
 
-**Definition.** Layout multilevel.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -198,7 +198,7 @@ Measure id: `cat_layout_multilevel`. Original family: Layout.
 
 Measure id: `cat_spring`. Original family: Layout.
 
-**Definition.** Spring.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

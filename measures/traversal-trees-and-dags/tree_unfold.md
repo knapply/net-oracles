@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Unfold tree. Entries grouped here: Unfold tree.
+
 
 *Definition not yet written.* The sources list one entry (unfold tree) by name only for a documented tool; the unfolding it performs (depth, root) and its source are not stated.
 
@@ -22,7 +22,7 @@ Unfold tree. Entries grouped here: Unfold tree.
 
 Measure id: `cat_tree_unfold`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Unfold tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

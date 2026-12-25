@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-K-path centrality. Entries grouped here: Geokpath; KPath Centrality.
+
 
 *Definition partly written:* The exact weighting of the walk in the first formula follows the paper's message-passing model; edge cases of the sampling estimator are not stated.
 
@@ -42,7 +42,7 @@ K-path centrality. Entries grouped here: Geokpath; KPath Centrality.
 
 Measure id: `cat_geokpath`. Original family: Paths and distances.
 
-**Definition.** Geokpath.
+<p><strong>Definition.</strong> The second formula: nodes within geodesic distance \(k\) (default \(k=3\) in the documentation of the tool).</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_geokpath`. Original family: Paths and distances.
 
 Measure id: `cat_k_path`. Original family: Centrality.
 
-**Definition.** KPath Centrality.
+<p><strong>Definition.</strong> Estimates the first quantity by sampling walks; the number of steps and the sampling precision are parameters, so values are random and compared as distributions.</p>
 
 **Implementations**
 

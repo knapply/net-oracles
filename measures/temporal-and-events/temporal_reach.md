@@ -18,7 +18,7 @@ Family: [Temporal and events](index.html). Subfamily: Temporal descriptives. Con
 
 ## Definition {#concept-definition}
 
-Temporal reach. Entries grouped here: Temporal reach.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Time-respecting path and earliest arrival (Kempe et al. 2002; Holme and Saramaki 2012)</strong> <span class="applies">applies to: any, directed, undirected</span></p><div class="formula">\[A(s,v)=\min\Bigl\{t_k:\ (s{=}v_0,v_1,t_1),\dots,(v_{k-1},v_k{=}v,t_k)\text{ contacts},\ t_0\le t_1\le\dots\le t_k\le t_1^{\mathrm{end}}\Bigr\},\qquad A(s,s)=t_0\]</div><p class="formula-where">A path may wait at a node and may use several contacts with the same time (traversal time 0, non-strict ordering \(t_i\le t_{i+1}\)). \(t_1^{\mathrm{end}}\) is the end of the window. Unreachable nodes have \(A=\infty\). Strict ordering \(t_i&lt;t_{i+1}\) would give a different value on simultaneous contacts.</p></div>
 
@@ -40,7 +40,7 @@ Temporal reach. Entries grouped here: Temporal reach.
 
 Measure id: `temporal_reach`. Original family: Temporal and events.
 
-**Definition.** Temporal reach.
+<p><strong>Definition.</strong> Count of nodes with finite earliest arrival time from the source, excluding the source.</p>
 
 **Implementations**
 

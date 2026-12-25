@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-SBM move delta. Entries grouped here: Sbm move delta.
+
 
 *Definition partly written:* Depends on the description length, whose closed forms are not written here (see sbm\_description\_length).
 
@@ -42,7 +42,7 @@ SBM move delta. Entries grouped here: Sbm move delta.
 
 Measure id: `sbm_move_delta`. Original family: Statistical fitting.
 
-**Definition.** Sbm move delta.
+<p><strong>Definition.</strong> Description length after the move minus before it.</p>
 
 **Implementations**
 

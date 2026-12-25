@@ -18,7 +18,7 @@ Family: [Input and output](index.html). Subfamily: Graph description formats. Co
 
 ## Definition {#concept-definition}
 
-Graph description and exchange formats. Entries grouped here: DIMACS read and write; GEXF read and write; GML read and write; GRAPH6 read and write; GRAPHDB read and write; GraphML read and write; and 8 more.
+
 
 *Definition partly written:* The format grammars (GEXF, GML, GraphML, Pajek, node-link JSON) are specified in documents not read for this survey; only the round-trip property that was compared is stated. DIMACS, GRAPH6, GRAPHDB, GRAPHVIZ, LEDA, LEMON, NODELINKJSON, SVG and TSPLIB are listed by documented tools and are not specified in the sources.
 
@@ -32,7 +32,7 @@ Graph description and exchange formats. Entries grouped here: DIMACS read and wr
 
 Measure id: `io_dimacs`. Original family: Input and output.
 
-**Definition.** DIMACS read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -49,7 +49,7 @@ Measure id: `io_dimacs`. Original family: Input and output.
 
 Measure id: `io_gexf`. Original family: Input and output.
 
-**Definition.** GEXF read and write.
+<p><strong>Definition.</strong> GEXF read and write, checked for round trips against the reference on nodes, directed edges, weights and attributes.</p>
 
 **Implementations**
 
@@ -68,7 +68,7 @@ Measure id: `io_gexf`. Original family: Input and output.
 
 Measure id: `io_gml`. Original family: Input and output.
 
-**Definition.** GML read and write.
+<p><strong>Definition.</strong> GML read and write, checked for round trips on the same features.</p>
 
 **Implementations**
 
@@ -88,7 +88,7 @@ Measure id: `io_gml`. Original family: Input and output.
 
 Measure id: `io_graph6`. Original family: Input and output.
 
-**Definition.** GRAPH6 read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -105,7 +105,7 @@ Measure id: `io_graph6`. Original family: Input and output.
 
 Measure id: `io_graphdb`. Original family: Input and output.
 
-**Definition.** GRAPHDB read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -121,7 +121,7 @@ Measure id: `io_graphdb`. Original family: Input and output.
 
 Measure id: `io_graphml`. Original family: Input and output.
 
-**Definition.** GraphML read and write.
+<p><strong>Definition.</strong> GraphML read and write, checked for round trips on the same features.</p>
 
 **Implementations**
 
@@ -142,7 +142,7 @@ Measure id: `io_graphml`. Original family: Input and output.
 
 Measure id: `io_graphviz`. Original family: Input and output.
 
-**Definition.** GRAPHVIZ read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -160,7 +160,7 @@ Measure id: `io_graphviz`. Original family: Input and output.
 
 Measure id: `io_leda`. Original family: Input and output.
 
-**Definition.** LEDA read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -176,7 +176,7 @@ Measure id: `io_leda`. Original family: Input and output.
 
 Measure id: `io_lemon`. Original family: Input and output.
 
-**Definition.** LEMON read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -192,7 +192,7 @@ Measure id: `io_lemon`. Original family: Input and output.
 
 Measure id: `io_json`. Original family: Input and output.
 
-**Definition.** Node-link JSON read and write.
+<p><strong>Definition.</strong> Node-link JSON read and write, checked for round trips on the same features.</p>
 
 **Implementations**
 
@@ -209,7 +209,7 @@ Measure id: `io_json`. Original family: Input and output.
 
 Measure id: `io_nodelinkjson`. Original family: Input and output.
 
-**Definition.** NODELINKJSON read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -225,7 +225,7 @@ Measure id: `io_nodelinkjson`. Original family: Input and output.
 
 Measure id: `io_pajek`. Original family: Input and output.
 
-**Definition.** Pajek .net read and write.
+<p><strong>Definition.</strong> Pajek .net read and write, checked for round trips on what the format carries: no attribute columns, a missing link value read as 1.</p>
 
 **Implementations**
 
@@ -243,7 +243,7 @@ Measure id: `io_pajek`. Original family: Input and output.
 
 Measure id: `io_svg`. Original family: Input and output.
 
-**Definition.** SVG read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 
@@ -259,7 +259,7 @@ Measure id: `io_svg`. Original family: Input and output.
 
 Measure id: `io_tsplib`. Original family: Input and output.
 
-**Definition.** TSPLIB read and write.
+<p><strong>Definition.</strong> Documented-only entry; format not specified in the sources.</p>
 
 **Implementations**
 

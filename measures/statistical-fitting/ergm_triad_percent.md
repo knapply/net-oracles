@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Triad percentage term. Entries grouped here: Tripercent.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Triad percentage term. Entries grouped here: Tripercent.
 
 Measure id: `cat_tripercent`. Original family: Centrality.
 
-**Definition.** Tripercent.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

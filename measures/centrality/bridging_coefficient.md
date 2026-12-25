@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Bridging coefficient. Entries grouped here: Bridging coefficient.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Bridging coefficient (Hwang et al. 2008)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[BC(v)=\frac{1/k(v)}{\sum_{u\in N(v)}1/k(u)}\]</div><p class="formula-where">Reciprocal of the degree of \(v\) relative to the reciprocal degrees of its neighbours; large when \(v\) has low degree among high-degree neighbours.</p></div>
 
@@ -38,7 +38,7 @@ Bridging coefficient. Entries grouped here: Bridging coefficient.
 
 Measure id: `bridging_coefficient`. Original family: Roles and positions.
 
-**Definition.** Bridging coefficient.
+<p><strong>Definition.</strong> The formula above (documented in the tool; not run).</p>
 
 **Implementations**
 

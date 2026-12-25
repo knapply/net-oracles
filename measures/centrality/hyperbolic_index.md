@@ -14,7 +14,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Hyperbolic index. Entries grouped here: Hyperbolic index.
+
 
 *Definition not yet written.* The documentation says it considers all closed walks of even or odd length on the induced neighbourhoods of a vertex and calls the index illustrative; it gives no formula and no reference.
 
@@ -22,7 +22,7 @@ Hyperbolic index. Entries grouped here: Hyperbolic index.
 
 Measure id: `cat_hyperbolic`. Original family: Generators and rewiring.
 
-**Definition.** Hyperbolic index.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

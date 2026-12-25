@@ -14,7 +14,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Unclassified pr
 
 ## Definition {#concept-definition}
 
-CPA. Entries grouped here: Cpa.
+
 
 *Definition not yet written.* The sources list this entry (CPA) by name only for a documented tool; neither a definition nor a source is stated.
 
@@ -22,7 +22,7 @@ CPA. Entries grouped here: Cpa.
 
 Measure id: `cat_cpa`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cpa.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

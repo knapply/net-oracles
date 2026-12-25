@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Voronoi communities. Entries grouped here: Community voronoi; Voronoi; Voronoi cells.
+
 
 *Definition partly written:* cat\_community\_voronoi (python-igraph) and cat\_cells\_voronoi (igraph, NetworkX) are documented only and were never run; their generator choice and tie handling are not recorded in the sources. The checked entry's radius selection is described under its variant.
 
@@ -40,7 +40,9 @@ Voronoi communities. Entries grouped here: Community voronoi; Voronoi; Voronoi c
 
 Measure id: `cat_community_voronoi`. Original family: Communities.
 
-**Definition.** Community voronoi.
+<p><strong>Definition.</strong> Documented for python-igraph as Voronoi communities; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -56,7 +58,7 @@ Measure id: `cat_community_voronoi`. Original family: Communities.
 
 Measure id: `voronoi`. Original family: Communities.
 
-**Definition.** Voronoi.
+<p><strong>Definition.</strong> Voronoi communities: generators chosen by local relative density, cells by nearest generator, radius chosen to maximize modularity (the reference tries every distinct distance; a tool may use a local optimizer).</p>
 
 **Implementations**
 
@@ -79,7 +81,9 @@ Measure id: `voronoi`. Original family: Communities.
 
 Measure id: `cat_cells_voronoi`. Original family: Graph theory and combinatorics.
 
-**Definition.** Voronoi cells.
+<p><strong>Definition.</strong> Documented for igraph and NetworkX as Voronoi cells of given generators; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -44,6 +44,8 @@ Measure id: `max_weight_matching`. Original family: Graph theory and combinatori
 
 **Definition.** A maximum-weight matching of an undirected network, as input edge positions (blossom algorithm).
 
+<p><strong>What is computed.</strong> A maximum-weight matching, as input edge positions.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>max_weight_matching</code></td><td></td></tr><tr><td><a href="../../tools/graphtool.html">graph-tool</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_weight_matching-graphtool">details</a></td><td><code>max_cardinality_matching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_weight_matching-rustworkx">details</a></td><td><code>max_weight_matching</code></td><td>API listing</td></tr><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>the definition</td><td></td><td><code>DenseEdmondsMaximumCardinalityMatching; GreedyMaximumCardinalityMatching; GreedyWeightedMatching; KuhnMunkresMinimalWeightBipartitePerfectMatching; MaximumWeightBipartiteMatching; SparseEdmondsMaximumCardinalityMatching</code></td><td></td></tr><tr><td><a href="../../tools/boost.html">Boost Graph Library</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-max_weight_matching-boost">details</a></td><td><code>maximum_weighted_matching</code></td><td>API listing</td></tr></tbody></table></div>
@@ -68,7 +70,7 @@ Measure id: `max_weight_matching`. Original family: Graph theory and combinatori
 
 Measure id: `st_mwm`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mwm.
+<p><strong>Definition.</strong> Totals: maximum weight and size, maximum weight and size among maximum-cardinality matchings, and the least weight among those.</p>
 
 **Implementations**
 
@@ -86,7 +88,7 @@ Measure id: `st_mwm`. Original family: Graph theory and combinatorics.
 
 Measure id: `st_mwm_pairs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mwm pairs.
+<p><strong>Definition.</strong> The matched node pairs of the three matchings, oriented and listed by the algorithm; the pairs are not unique.</p>
 
 **Implementations**
 

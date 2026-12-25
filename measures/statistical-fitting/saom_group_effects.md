@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Group effects. Entries grouped here: Av Group; Tot Group.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Group effects. Entries grouped here: Av Group; Tot Group.
 
 Measure id: `cat_av_group`. Original family: Graph theory and combinatorics.
 
-**Definition.** Av Group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_av_group`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_group_tot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tot Group.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

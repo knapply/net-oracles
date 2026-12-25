@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets; Break cycles.
+
 
 *Definition partly written:* Defined from the textbook problem without a cited primary source; the three documented entries are not specified further (exact or approximate, arcs or nodes).
 
@@ -40,7 +40,7 @@ Feedback arc and vertex sets. Entries grouped here: Feedback arc and vertex sets
 
 Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
-**Definition.** Feedback arc and vertex sets.
+<p><strong>Definition.</strong> Feedback arc and vertex sets; documented only.</p>
 
 **Implementations**
 
@@ -57,7 +57,7 @@ Measure id: `feedback_sets`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_break_cycle`. Original family: Graph theory and combinatorics.
 
-**Definition.** Break cycles.
+<p><strong>Definition.</strong> Cycle breaking by removing arcs; documented only.</p>
 
 **Implementations**
 

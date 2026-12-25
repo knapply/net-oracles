@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Tree centroid. Entries grouped here: Tree centroid.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Centroid of a tree (Jordan 1869; Smart and Slack 1999)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{centroid}(T)=\arg\min_{v\in V}\mathrm{mc}(v)\]</div><p class="formula-where">The nodes whose removal leaves the smallest largest component; there are one or two, and then they are adjacent; \(\mathrm{mc}(v)\le n/2\) for a centroid.</p></div>
 
@@ -38,7 +38,7 @@ Tree centroid. Entries grouped here: Tree centroid.
 
 Measure id: `nxs_tree_centroid`. Original family: Graph theory and combinatorics.
 
-**Definition.** Tree centroid.
+<p><strong>Definition.</strong> The centroid node(s), sorted.</p>
 
 **Implementations**
 

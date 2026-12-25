@@ -14,7 +14,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 ## Definition {#concept-definition}
 
-Cycle probability. Entries grouped here: Cycprob.
+
 
 *Definition not yet written.* Documented only (BCT cycprob), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Cycle probability. Entries grouped here: Cycprob.
 
 Measure id: `cat_cycprob`. Original family: Graph theory and combinatorics.
 
-**Definition.** Cycprob.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

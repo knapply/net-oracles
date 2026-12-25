@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 ## Definition {#concept-definition}
 
-Interval graph. Entries grouped here: Interval graph.
+
 
 *Definition partly written:* The numbering of the nodes is the order of the given intervals.
 
@@ -32,7 +32,7 @@ Interval graph. Entries grouped here: Interval graph.
 
 Measure id: `cat_interval`. Original family: Generators and rewiring.
 
-**Definition.** Interval graph.
+<p><strong>Definition.</strong> Closed intervals, in the order given.</p>
 
 **Implementations**
 

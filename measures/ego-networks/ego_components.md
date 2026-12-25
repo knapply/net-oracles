@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_co
 
 ## Definition {#concept-definition}
 
-Ego network components. Entries grouped here: Ego\_summary / components.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Components of the ego network without ego</strong> <span class="applies">applies to: any</span></p><div class="formula">\[c_k(v)=\#\,\mathrm{components}\bigl(G[N_k(v)]\bigr)\]</div><p class="formula-where">Number of (weakly, for directed graphs) connected components of the subgraph induced by the alters, ego removed. 0 when there are no alters.</p></div>
 
@@ -38,7 +38,7 @@ Ego network components. Entries grouped here: Ego\_summary / components.
 
 Measure id: `ego_summary:components`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego\_summary / components.
+<p><strong>Definition.</strong> The count of weakly connected components of the ego network with the ego removed, k=1 with direction ignored (ego_components) and among in-neighbours (ego_components_in).</p>
 
 **Implementations**
 

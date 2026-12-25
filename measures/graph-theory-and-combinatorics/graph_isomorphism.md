@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 ## Definition {#concept-definition}
 
-Graph isomorphism. Entries grouped here: Could be iso; Di Graph Matcher; Graph Matcher; Match vertices; Multi Di Graph Matcher; Multi Graph Matcher; and 1 more.
+
 
 *Definition partly written:* The documented matcher entries (cat\_\*) are known by name only; the invariants of could\_be\_iso are listed without a cited primary source.
 
@@ -42,7 +42,7 @@ Graph isomorphism. Entries grouped here: Could be iso; Di Graph Matcher; Graph M
 
 Measure id: `could_be_iso`. Original family: Graph theory and combinatorics.
 
-**Definition.** Could be iso.
+<p><strong>Definition.</strong> The invariant tests above (degrees, triangles, cliques): False proves non-isomorphism, True proves nothing.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `could_be_iso`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_di_matcher`. Original family: Graph theory and combinatorics.
 
-**Definition.** Di Graph Matcher.
+<p><strong>Definition.</strong> Directed graph matcher (VF2) object; documented only.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `cat_di_matcher`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_matcher`. Original family: Graph theory and combinatorics.
 
-**Definition.** Graph Matcher.
+<p><strong>Definition.</strong> Undirected graph matcher (VF2) object; documented only.</p>
 
 **Implementations**
 
@@ -92,7 +92,7 @@ Measure id: `cat_matcher`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_match`. Original family: Graph theory and combinatorics.
 
-**Definition.** Match vertices.
+<p><strong>Definition.</strong> Vertex matching function; documented only.</p>
 
 **Implementations**
 
@@ -108,7 +108,7 @@ Measure id: `cat_match`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_di_matcher_multi`. Original family: Graph theory and combinatorics.
 
-**Definition.** Multi Di Graph Matcher.
+<p><strong>Definition.</strong> Directed multigraph matcher; documented only.</p>
 
 **Implementations**
 
@@ -124,7 +124,7 @@ Measure id: `cat_di_matcher_multi`. Original family: Graph theory and combinator
 
 Measure id: `cat_matcher_multi`. Original family: Graph theory and combinatorics.
 
-**Definition.** Multi Graph Matcher.
+<p><strong>Definition.</strong> Undirected multigraph matcher; documented only.</p>
 
 **Implementations**
 
@@ -140,7 +140,7 @@ Measure id: `cat_matcher_multi`. Original family: Graph theory and combinatorics
 
 Measure id: `vf2pp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Vf2pp.
+<p><strong>Definition.</strong> The isomorphism test and a mapping by VF2++; the existence is unique, the mapping is not.</p>
 
 **Implementations**
 

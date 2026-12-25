@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Aperiodicity. Entries grouped here: Gb aperiodic; Gm aperiodic.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Period and aperiodicity (Kemeny and Snell 1960)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[p(G)=\gcd\{\ell:\ \text{there is a closed walk of length }\ell\},\qquad G\ \text{aperiodic}\iff p(G)=1\]</div><p class="formula-where">For a strongly connected graph; equivalently some power \(A^k\) is entrywise positive (Wielandt's bound gives \(k\le(n-1)^2+1\)). A graph with a self-loop has period 1.</p></div>
 
@@ -38,7 +38,7 @@ Aperiodicity. Entries grouped here: Gb aperiodic; Gm aperiodic.
 
 Measure id: `gb_aperiodic`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Gb aperiodic.
+<p><strong>Definition.</strong> Aperiodicity as the gcd of the cycle lengths (the graph reading); the two agree on strongly connected graphs.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `gb_aperiodic`. Original family: Traversal, trees and DAGs.
 
 Measure id: `gm_aperiodic`. Original family: Matrices and spectra.
 
-**Definition.** Gm aperiodic.
+<p><strong>Definition.</strong> Aperiodicity as positivity of some power of the adjacency matrix (the matrix reading).</p>
 
 **Implementations**
 

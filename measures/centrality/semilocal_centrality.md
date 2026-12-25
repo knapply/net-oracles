@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Semi-local centrality. Entries grouped here: Semilocal.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Semi-local centrality (Chen et al. 2012)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[Q(u)=\sum_{w\in\Gamma(u)}N(w),\qquad C_{\mathrm{SL}}(v)=\sum_{u\in\Gamma(v)}Q(u)\]</div><p class="formula-where">Sum over neighbours \(u\) of \(v\) of the neighbourhood sizes of the neighbours of \(u\); for directed graphs \(N(w)\) counts upstream nodes.</p></div>
 
@@ -38,7 +38,7 @@ Semi-local centrality. Entries grouped here: Semilocal.
 
 Measure id: `cat_semilocal`. Original family: Graph theory and combinatorics.
 
-**Definition.** Semilocal.
+<p><strong>Definition.</strong> The formula above.</p>
 
 **Implementations**
 

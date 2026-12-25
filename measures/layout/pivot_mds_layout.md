@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `pivot_m
 
 ## Definition {#concept-definition}
 
-Pivot MDS layout. Entries grouped here: Layout pmds; Pivot MDS.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool functions (pivot MDS) but the pivot-based formulas were not checked against the original paper.
 
@@ -26,7 +26,7 @@ Pivot MDS layout. Entries grouped here: Layout pmds; Pivot MDS.
 
 Measure id: `cat_layout_pmds`. Original family: Layout.
 
-**Definition.** Layout pmds.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_layout_pmds`. Original family: Layout.
 
 Measure id: `cat_mds_pivot`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pivot MDS.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

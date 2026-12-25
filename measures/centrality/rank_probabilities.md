@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Rank probabilities and expected ranks. Entries grouped here: Approx rank expected; Approx rank relative; Exact rank prob; Mcmc rank prob.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Rank probability</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\Pr[r(v)=k]=\frac{|\{\ell\in\mathcal L(P):\ r_\ell(v)=k\}|}{|\mathcal L(P)|}\]</div><p class="formula-where">Probability that \(v\) has rank \(k\) when a linear extension is drawn uniformly (Schoch 2018).</p></div>
 
@@ -40,7 +40,7 @@ Rank probabilities and expected ranks. Entries grouped here: Approx rank expecte
 
 Measure id: `cat_approx_expected_rank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approx rank expected.
+<p><strong>Definition.</strong> Approximation of the expected ranks (bounds) without enumeration.</p>
 
 **Implementations**
 
@@ -56,7 +56,7 @@ Measure id: `cat_approx_expected_rank`. Original family: Graph theory and combin
 
 Measure id: `cat_approx_rank_relative`. Original family: Graph theory and combinatorics.
 
-**Definition.** Approx rank relative.
+<p><strong>Definition.</strong> Approximation of the relative rank probabilities.</p>
 
 **Implementations**
 
@@ -72,7 +72,7 @@ Measure id: `cat_approx_rank_relative`. Original family: Graph theory and combin
 
 Measure id: `cat_exact_prob_rank`. Original family: Graph theory and combinatorics.
 
-**Definition.** Exact rank prob.
+<p><strong>Definition.</strong> Exact probabilities by enumeration of the linear extensions (feasible for small orders).</p>
 
 **Implementations**
 
@@ -88,7 +88,7 @@ Measure id: `cat_exact_prob_rank`. Original family: Graph theory and combinatori
 
 Measure id: `cat_mcmc_prob_rank`. Original family: Inference (QAP, null models).
 
-**Definition.** Mcmc rank prob.
+<p><strong>Definition.</strong> Estimates by a Markov chain over linear extensions; random, compared as estimates.</p>
 
 **Implementations**
 

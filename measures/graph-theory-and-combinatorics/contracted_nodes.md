@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 ## Definition {#concept-definition}
 
-Node contraction. Entries grouped here: Contracted nodes.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Node contraction (Bondy and Murty 2008)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[V'=V\setminus\{v\},\qquad E'=\{(\phi(a),\phi(b)):\ (a,b)\in E\},\ \ \phi(v)=u,\ \phi(x)=x\ (x\ne v)\]</div><p class="formula-where">Identify \(v\) with \(u\): every edge at \(v\) is moved to \(u\). Edges between \(u\) and \(v\) become loops at \(u\) (or are dropped), and parallel edges can arise (kept in a multigraph, merged in a simple graph). Edge contraction is the case in which \(u,v\) are adjacent. A quotient graph contracts a whole partition.</p></div>
 
@@ -38,7 +38,7 @@ Node contraction. Entries grouped here: Contracted nodes.
 
 Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinatorics.
 
-**Definition.** Contracted nodes.
+<p><strong>Definition.</strong> Contraction of two nodes, an edge, or the blocks of a partition, with or without the loops, in set order or input order of the edges.</p>
 
 **Implementations**
 

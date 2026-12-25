@@ -14,7 +14,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 ## Definition {#concept-definition}
 
-Consensus tree. Entries grouped here: Consensus tree.
+
 
 *Definition not yet written.* The sources list one entry (consensus tree) by name only for a documented tool; neither the consensus rule (strict, majority) nor a source is stated.
 
@@ -22,7 +22,7 @@ Consensus tree. Entries grouped here: Consensus tree.
 
 Measure id: `cat_consensus_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Consensus tree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

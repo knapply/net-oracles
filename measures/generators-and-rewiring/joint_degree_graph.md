@@ -14,7 +14,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 ## Definition {#concept-definition}
 
-Joint degree graph. Entries grouped here: Directed joint degree graph; Joint degree graph.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Joint degree graph. Entries grouped here: Directed joint degree graph; Joint deg
 
 Measure id: `cat_degree_directed_joint`. Original family: Generators and rewiring.
 
-**Definition.** Directed joint degree graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_degree_directed_joint`. Original family: Generators and rewirin
 
 Measure id: `cat_degree_joint`. Original family: Generators and rewiring.
 
-**Definition.** Joint degree graph.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

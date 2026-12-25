@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `s
 
 ## Definition {#concept-definition}
 
-Strength (weighted degree). Entries grouped here: Strength.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Strength (Barrat et al. 2004)</strong> <span class="applies">applies to: undirected, weighted</span></p><div class="formula">\[s(v)=\sum_{u}w(v,u)\quad\bigl(+\,w(v,v)\ \text{for an undirected loop}\bigr)\]</div><p class="formula-where">Sum of the weights of all edge ends at \(v\) (parallel edges add; an undirected loop is counted at both ends). With unit weights it equals the degree.</p></div>
 
@@ -40,7 +40,7 @@ Strength (weighted degree). Entries grouped here: Strength.
 
 Measure id: `strength`. Original family: Centrality.
 
-**Definition.** Strength.
+<p><strong>Definition.</strong> The formulas above; the strength of a node is the weighted degree, with weights taken from the edge values.</p>
 
 **Implementations**
 

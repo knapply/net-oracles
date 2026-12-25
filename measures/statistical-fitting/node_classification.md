@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Prediction and classificat
 
 ## Definition {#concept-definition}
 
-Node classification. Entries grouped here: Diffusion Classifier; GNNClassifier; NNClassifier; Page Rank Classifier; Propagation; Rank Classifier.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Node classification. Entries grouped here: Diffusion Classifier; GNNClassifier; 
 
 Measure id: `cat_classifier_diffusion`. Original family: Centrality.
 
-**Definition.** Diffusion Classifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_classifier_diffusion`. Original family: Centrality.
 
 Measure id: `cat_classifier_gnn`. Original family: Mixing and assortativity.
 
-**Definition.** GNNClassifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_classifier_gnn`. Original family: Mixing and assortativity.
 
 Measure id: `cat_classifier_nn`. Original family: Mixing and assortativity.
 
-**Definition.** NNClassifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_classifier_nn`. Original family: Mixing and assortativity.
 
 Measure id: `cat_classifier_page_rank`. Original family: Centrality.
 
-**Definition.** Page Rank Classifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_classifier_page_rank`. Original family: Centrality.
 
 Measure id: `cat_propagation`. Original family: Graph theory and combinatorics.
 
-**Definition.** Propagation.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_propagation`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_classifier_rank`. Original family: Mixing and assortativity.
 
-**Definition.** Rank Classifier.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

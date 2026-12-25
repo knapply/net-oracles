@@ -44,7 +44,7 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
-**Definition.** Factions.
+<p><strong>Definition.</strong> The factions partition as documented for UCINET; the options are not recorded.</p>
 
 **Implementations**
 
@@ -61,6 +61,8 @@ Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 
 **Definition.** Factions: a partition into k groups that best fits the ideal pattern of ties inside groups only, by tabu search from random starts.
+
+<p><strong>What is computed.</strong> The partition into \(k\) groups with the fewest errors \(E(p)\) against the ideal pattern of ties inside groups only, by tabu search from random starts.</p>
 
 **Implementations**
 

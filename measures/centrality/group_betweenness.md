@@ -46,6 +46,8 @@ Measure id: `group:betweenness`. Original family: Centrality.
 
 **Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
+<p><strong>What is computed.</strong> The group formulas above for a given set \(S\); a single-node group gives ordinary betweenness.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: group_betweenness_centrality compares float path lengths exactly (F001); group_betweenness_centrality depends on the order in which Python iterates the group (F030). <a href="#why-group-betweenness-networkx">details</a></td><td><code>group_betweenness_centrality</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-group-betweenness-rustworkx">details</a></td><td><code>digraph_group_betweenness_centrality; graph_group_betweenness_centrality; group_betweenness_centrality</code></td><td>API listing</td></tr></tbody></table></div>

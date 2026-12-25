@@ -14,7 +14,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Greedy routing and navigation. Entries grouped here: Hyperbolic greedy routing; Hyperbolic greedy success rate; Navigation.
+
 
 *Definition not yet written.* Documented only (rustworkx hyperbolic greedy routing and BCT navigation), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Greedy routing and navigation. Entries grouped here: Hyperbolic greedy routing; 
 
 Measure id: `cat_greedy_hyperbolic_routing`. Original family: Generators and rewiring.
 
-**Definition.** Hyperbolic greedy routing.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_greedy_hyperbolic_routing`. Original family: Generators and rew
 
 Measure id: `cat_greedy_hyperbolic_rate_success`. Original family: Generators and rewiring.
 
-**Definition.** Hyperbolic greedy success rate.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_greedy_hyperbolic_rate_success`. Original family: Generators an
 
 Measure id: `cat_navigation`. Original family: Graph theory and combinatorics.
 
-**Definition.** Navigation.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

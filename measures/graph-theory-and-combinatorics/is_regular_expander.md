@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 ## Definition {#concept-definition}
 
-Regular expander test. Entries grouped here: Is regular expander.
+
 
 *Definition partly written:* The expansion threshold is not fixed by the sources; the documented entry is known by name only.
 
@@ -40,7 +40,7 @@ Regular expander test. Entries grouped here: Is regular expander.
 
 Measure id: `cat_expander_is_regular`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is regular expander.
+<p><strong>Definition.</strong> Test whether a regular graph is an expander; documented only.</p>
 
 **Implementations**
 

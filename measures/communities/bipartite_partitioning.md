@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 ## Definition {#concept-definition}
 
-Bipartite partitioning. Entries grouped here: Bipartite Partitioning.
+
 
 *Definition not yet written.* Documented only (JGraphT bipartite partitioning), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Bipartite partitioning. Entries grouped here: Bipartite Partitioning.
 
 Measure id: `cat_bipartite_partitioning`. Original family: Communities.
 
-**Definition.** Bipartite Partitioning.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

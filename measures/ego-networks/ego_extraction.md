@@ -14,7 +14,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_ex
 
 ## Definition {#concept-definition}
 
-Ego network extraction. Entries grouped here: Egotize (6 750), Ego network extraction with tab "Ego"; Makeegonets.
+
 
 *Definition not yet written.* Documented-only (a UCINET procedure that builds the ego networks of all nodes as separate datasets); the sources give no formula beyond the construction of the ego networks, whose node sets and induced ties are defined under ego members and ego ties.
 
@@ -26,7 +26,7 @@ Ego network extraction. Entries grouped here: Egotize (6 750), Ego network extra
 
 Measure id: `cat_6_750_ego_egotize_extraction_tab_with`. Original family: Roles and positions.
 
-**Definition.** Egotize (6 750), Ego network extraction with tab "Ego".
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_6_750_ego_egotize_extraction_tab_with`. Original family: Roles 
 
 Measure id: `cat_makeegonets`. Original family: Roles and positions.
 
-**Definition.** Makeegonets.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

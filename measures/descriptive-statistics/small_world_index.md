@@ -48,6 +48,8 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 **Definition.** Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).
 
+<p><strong>What is computed.</strong> The coefficient \(\omega\) of Telesford et al. computed from the observed values and random and lattice references.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td>other tools only (1 of 2 entries); nothing else (1 of 2 entries)</td><td></td><td><code>omega; sigma</code></td><td></td></tr></tbody></table></div>
@@ -66,7 +68,7 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 Measure id: `small_world_observed`. Original family: Descriptive statistics.
 
-**Definition.** Small world observed.
+<p><strong>Definition.</strong> Only the observed pair (clustering, mean distance over connected pairs) of the simple undirected reading, without a random or lattice reference.</p>
 
 **Implementations**
 

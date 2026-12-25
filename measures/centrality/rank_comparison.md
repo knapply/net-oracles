@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 ## Definition {#concept-definition}
 
-Rank comparison and ordering. Entries grouped here: Comparable pairs; Compare ranks; Get rankings; Incomparable pairs; Index builder; Is preserved; and 1 more.
+
 
 *Definition partly written:* The majorization gap and the compare\_ranks counting rule are not defined in the sources read.
 
@@ -42,7 +42,7 @@ Rank comparison and ordering. Entries grouped here: Comparable pairs; Compare ra
 
 Measure id: `cat_comparable_pairs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Comparable pairs.
+<p><strong>Definition.</strong> Number of comparable pairs.</p>
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_comparable_pairs`. Original family: Graph theory and combinator
 
 Measure id: `cat_compare_ranks`. Original family: Graph theory and combinatorics.
 
-**Definition.** Compare ranks.
+<p><strong>Definition.</strong> Counts, for every pair of nodes, how often each is ranked above the other across rankings.</p>
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_compare_ranks`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_rankings`. Original family: Graph theory and combinatorics.
 
-**Definition.** Get rankings.
+<p><strong>Definition.</strong> Enumerates linear extensions (rankings) of a partial order.</p>
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_rankings`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_incomparable_pairs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Incomparable pairs.
+<p><strong>Definition.</strong> Number of incomparable pairs.</p>
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_incomparable_pairs`. Original family: Graph theory and combinat
 
 Measure id: `cat_builder`. Original family: Graph theory and combinatorics.
 
-**Definition.** Index builder.
+<p><strong>Definition.</strong> Builds a centrality index from an indirect relation, a transformation and an aggregation (see walk and distance transformations).</p>
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_builder`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_is_preserved`. Original family: Graph theory and combinatorics.
 
-**Definition.** Is preserved.
+<p><strong>Definition.</strong> Check that given rankings preserve the partial order.</p>
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_is_preserved`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gap_majorization`. Original family: Graph theory and combinatorics.
 
-**Definition.** Majorization gap.
+<p><strong>Definition.</strong> Majorization gap: its definition is not stated in the sources read.</p>
 
 **Implementations**
 

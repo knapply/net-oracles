@@ -18,7 +18,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 ## Definition {#concept-definition}
 
-Adjacency matrix. Entries grouped here: Adjacency.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Adjacency matrix (Harary 1969; Biggs 1974)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[a_{uv}=\sum_{e:\,s(e)=u,\ t(e)=v}w(e)\qquad\text{and, if undirected, also }a_{vu}=a_{uv}\]</div><p class="formula-where">Entry \((u,v)\) counts the edges from \(u\) to \(v\) (sums their weights). An undirected edge fills both \((u,v)\) and \((v,u)\); the convention for an undirected self-loop is that it adds its weight once to \(a_{uu}\) (a loop contributes 1 to the degree under the convention \(d_u=\sum_v a_{uv}\); the other convention adds 2).</p></div>
 
@@ -38,7 +38,7 @@ Adjacency matrix. Entries grouped here: Adjacency.
 
 Measure id: `gm_adjacency`. Original family: Matrices and spectra.
 
-**Definition.** Adjacency.
+<p><strong>Definition.</strong> Dense or sparse matrix of the edge counts or weights; weights replace counts, directed edges fill one entry, undirected edges two, and an undirected loop one entry (or two under the doubling convention).</p>
 
 **Implementations**
 

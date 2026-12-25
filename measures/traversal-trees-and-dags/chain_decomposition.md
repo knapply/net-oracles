@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Chain decomposition. Entries grouped here: Chain count; Chain decomposition.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Chain decomposition (Schmidt 2013)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\#\text{chains}=m-n+c\]</div><p class="formula-where">Each back edge of a depth-first search starts one chain, traversed back along the tree path to an already visited node; the number of back edges is the cyclomatic number \(m-n+c\) of a simple graph. The decomposition certifies 2-edge- and 2-vertex-connectivity.</p></div>
 
@@ -38,7 +38,7 @@ Chain decomposition. Entries grouped here: Chain count; Chain decomposition.
 
 Measure id: `gb_chain_count`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Chain count.
+<p><strong>Definition.</strong> The number of chains, equal to the cyclomatic number \(m-n+c\) for a simple graph.</p>
 
 **Implementations**
 
@@ -60,7 +60,7 @@ Measure id: `gb_chain_count`. Original family: Traversal, trees and DAGs.
 
 Measure id: `cat_chain_decomposition`. Original family: Roles and positions.
 
-**Definition.** Chain decomposition.
+<p><strong>Definition.</strong> The chains themselves, in the order they are traced; documented only and not run.</p>
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 ## Definition {#concept-definition}
 
-Random regular graph. Entries grouped here: Random regular graph generator.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Random regular graph (Steger and Wormald 1999; Bollobas 1980)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\Pr(G)=\Bigl|\{\text{simple graphs on }n\text{ labelled nodes, all degrees }d\}\Bigr|^{-1}\]</div><p class="formula-where">Uniform distribution over labelled \(d\)-regular graphs, which exist exactly when \(nd\) is even and \(d&lt;n\). A generator returns a random sample, so a result is reproducible only for a fixed seed and random generator; tools use different generators.</p></div>
 
@@ -38,7 +38,7 @@ Random regular graph. Entries grouped here: Random regular graph generator.
 
 Measure id: `gen_regular`. Original family: Generators and rewiring.
 
-**Definition.** Random regular graph generator.
+<p><strong>Definition.</strong> Uniform \(d\)-regular simple graph. Which options this function offers is not recorded (documented by name only).</p>
 
 **Implementations**
 

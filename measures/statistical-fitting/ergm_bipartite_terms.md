@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 ## Definition {#concept-definition}
 
-Bipartite terms. Entries grouped here: B1concurrent; B1cov; B1degrange; B1degree; B1dsp; B1dsp L; and 29 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Bipartite terms. Entries grouped here: B1concurrent; B1cov; B1degrange; B1degree
 
 Measure id: `cat_b1concurrent`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1concurrent.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_b1concurrent`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1cov`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1cov.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_b1cov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1degrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1degrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_b1degrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_b1degree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1dsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1dsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_b1dsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1dsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1dsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_b1dsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1factor`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1factor.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_b1factor`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1factordistinct`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1factordistinct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_b1factordistinct`. Original family: Graph theory and combinator
 
 Measure id: `cat_b1mindegree`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1mindegree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_b1mindegree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1nodematch`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1nodematch.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_b1nodematch`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1sociality`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1sociality.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -202,7 +202,7 @@ Measure id: `cat_b1sociality`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1star`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1star.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -218,7 +218,7 @@ Measure id: `cat_b1star`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1starmix`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1starmix.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -234,7 +234,7 @@ Measure id: `cat_b1starmix`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b1twostar`. Original family: Graph theory and combinatorics.
 
-**Definition.** B1twostar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -250,7 +250,7 @@ Measure id: `cat_b1twostar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2concurrent`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2concurrent.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -266,7 +266,7 @@ Measure id: `cat_b2concurrent`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2cov`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2cov.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -282,7 +282,7 @@ Measure id: `cat_b2cov`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2degrange`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2degrange.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -298,7 +298,7 @@ Measure id: `cat_b2degrange`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -314,7 +314,7 @@ Measure id: `cat_b2degree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2dsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2dsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -330,7 +330,7 @@ Measure id: `cat_b2dsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2dsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2dsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -346,7 +346,7 @@ Measure id: `cat_b2dsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2factor`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2factor.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -362,7 +362,7 @@ Measure id: `cat_b2factor`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2factordistinct`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2factordistinct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -378,7 +378,7 @@ Measure id: `cat_b2factordistinct`. Original family: Graph theory and combinator
 
 Measure id: `cat_b2mindegree`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2mindegree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -394,7 +394,7 @@ Measure id: `cat_b2mindegree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2nodematch`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2nodematch.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -410,7 +410,7 @@ Measure id: `cat_b2nodematch`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2sociality`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2sociality.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -426,7 +426,7 @@ Measure id: `cat_b2sociality`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2star`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2star.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -442,7 +442,7 @@ Measure id: `cat_b2star`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2starmix`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2starmix.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -458,7 +458,7 @@ Measure id: `cat_b2starmix`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_b2twostar`. Original family: Graph theory and combinatorics.
 
-**Definition.** B2twostar.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -474,7 +474,7 @@ Measure id: `cat_b2twostar`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_coincidence`. Original family: Two-mode and bipartite.
 
-**Definition.** Coincidence.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -490,7 +490,7 @@ Measure id: `cat_coincidence`. Original family: Two-mode and bipartite.
 
 Measure id: `cat_gwb1degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb1degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -506,7 +506,7 @@ Measure id: `cat_gwb1degree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwb1dsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb1dsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -522,7 +522,7 @@ Measure id: `cat_gwb1dsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwb1dsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb1dsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -538,7 +538,7 @@ Measure id: `cat_gwb1dsp_l`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwb2degree`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb2degree.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -554,7 +554,7 @@ Measure id: `cat_gwb2degree`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwb2dsp`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb2dsp.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -570,7 +570,7 @@ Measure id: `cat_gwb2dsp`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_gwb2dsp_l`. Original family: Graph theory and combinatorics.
 
-**Definition.** Gwb2dsp L.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

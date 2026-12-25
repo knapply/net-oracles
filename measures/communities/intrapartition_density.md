@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Intrapartition density. Entries grouped here: Intrapartition Density.
+
 
 *Definition not yet written.* Documented only (NetworKit intrapartition density), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -22,7 +22,7 @@ Intrapartition density. Entries grouped here: Intrapartition Density.
 
 Measure id: `cat_density_intrapartition`. Original family: Communities.
 
-**Definition.** Intrapartition Density.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

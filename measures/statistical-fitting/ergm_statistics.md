@@ -18,7 +18,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-ERGM statistics. Entries grouped here: Ergm statistics.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Exponential random graph model (Frank and Strauss 1986; Holland and Leinhardt 1981)</strong> <span class="applies">applies to: any, simple</span></p><div class="formula">\[\Pr_\theta(Y=y)=\frac{\exp\{\theta^{\top}g(y)\}}{\kappa(\theta)},\qquad \kappa(\theta)=\sum_{y'}\exp\{\theta^{\top}g(y')\}\]</div><p class="formula-where">An exponential family on networks with sufficient statistics \(g\). The normalizing constant sums over all networks of the node set, so it is not computable except for tiny \(n\). Defined for simple graphs; the tool networks used in the comparison hold the simple graph underlying the input (loops dropped, repeated pairs once).</p></div>
 
@@ -42,7 +42,7 @@ ERGM statistics. Entries grouped here: Ergm statistics.
 
 Measure id: `ergm_statistics`. Original family: Statistical fitting.
 
-**Definition.** Ergm statistics.
+<p><strong>Definition.</strong> The value of \(g(y)\) for the listed statistics of an observed network (the sums in the second and third formulas); the attribute-based terms use the node index attributes of the comparison.</p>
 
 **Implementations**
 

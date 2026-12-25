@@ -14,7 +14,7 @@ Family: [Layout](index.html). Subfamily: Embeddings. Concept id: `walk_embedding
 
 ## Definition {#concept-definition}
 
-Walk corpora and skip-gram embeddings (DeepWalk). Entries grouped here: Walk corpora and skip-gram embeddings (DeepWalk); Adjlist input; Deepwalk; Edgelist input; Mat input; Random walk corpus; and 2 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Walk corpora and skip-gram embeddings (DeepWalk). Entries grouped here: Walk cor
 
 Measure id: `walk_embeddings`. Original family: Matrices and spectra.
 
-**Definition.** Walk corpora and skip-gram embeddings (DeepWalk).
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `walk_embeddings`. Original family: Matrices and spectra.
 
 Measure id: `cat_adjlist_input`. Original family: Graph theory and combinatorics.
 
-**Definition.** Adjlist input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_adjlist_input`. Original family: Graph theory and combinatorics
 
 Measure id: `cat_deepwalk`. Original family: Paths and distances.
 
-**Definition.** Deepwalk.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_deepwalk`. Original family: Paths and distances.
 
 Measure id: `cat_edgelist_input`. Original family: Graph theory and combinatorics.
 
-**Definition.** Edgelist input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_edgelist_input`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_input_mat`. Original family: Graph theory and combinatorics.
 
-**Definition.** Mat input.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_input_mat`. Original family: Graph theory and combinatorics.
 
 Measure id: `cat_corpus_random_walk`. Original family: Graph theory and combinatorics.
 
-**Definition.** Random walk corpus.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_corpus_random_walk`. Original family: Graph theory and combinat
 
 Measure id: `cat_embedding_gram_skip`. Original family: Layout.
 
-**Definition.** Skip-gram embedding.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_embedding_gram_skip`. Original family: Layout.
 
 Measure id: `cat_output_word2vec`. Original family: Graph theory and combinatorics.
 
-**Definition.** Word2vec output.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

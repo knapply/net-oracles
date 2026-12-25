@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Block model states. Concep
 
 ## Definition {#concept-definition}
 
-Block states for dynamics inference. Entries grouped here: CIsing Glauber Block State; Epidemics Block State; Ising Glauber Block State; Linear Normal Block State; LVBlock State; Normal Glauber Block State; and 5 more.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Block states for dynamics inference. Entries grouped here: CIsing Glauber Block 
 
 Measure id: `cat_block_c_glauber_ising_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** CIsing Glauber Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_block_c_glauber_ising_state`. Original family: Graph theory and
 
 Measure id: `cat_block_epidemics_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Epidemics Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_block_epidemics_state`. Original family: Graph theory and combi
 
 Measure id: `cat_block_glauber_ising_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Ising Glauber Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -74,7 +74,7 @@ Measure id: `cat_block_glauber_ising_state`. Original family: Graph theory and c
 
 Measure id: `cat_block_linear_normal_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Linear Normal Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -90,7 +90,7 @@ Measure id: `cat_block_linear_normal_state`. Original family: Graph theory and c
 
 Measure id: `cat_block_lv_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** LVBlock State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -106,7 +106,7 @@ Measure id: `cat_block_lv_state`. Original family: Graph theory and combinatoric
 
 Measure id: `cat_block_glauber_normal_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Normal Glauber Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -122,7 +122,7 @@ Measure id: `cat_block_glauber_normal_state`. Original family: Graph theory and 
 
 Measure id: `cat_block_glauber_potts_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Potts Glauber Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -138,7 +138,7 @@ Measure id: `cat_block_glauber_potts_state`. Original family: Graph theory and c
 
 Measure id: `cat_block_c_ising_pseudo_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pseudo CIsing Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -154,7 +154,7 @@ Measure id: `cat_block_c_ising_pseudo_state`. Original family: Graph theory and 
 
 Measure id: `cat_block_ising_pseudo_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pseudo Ising Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -170,7 +170,7 @@ Measure id: `cat_block_ising_pseudo_state`. Original family: Graph theory and co
 
 Measure id: `cat_block_normal_pseudo_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pseudo Normal Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -186,7 +186,7 @@ Measure id: `cat_block_normal_pseudo_state`. Original family: Graph theory and c
 
 Measure id: `cat_block_potts_pseudo_state`. Original family: Graph theory and combinatorics.
 
-**Definition.** Pseudo Potts Block State.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

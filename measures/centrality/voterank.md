@@ -44,6 +44,8 @@ Measure id: `cx_voterank`. Original family: Centrality.
 
 **Definition.** VoteRank: up to a given number of influential spreaders, chosen one at a time by voting, in the order chosen.
 
+<p><strong>What is computed.</strong> The sequence of up to \(r\) nodes chosen by the voting rounds above.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). <a href="#why-cx_voterank-networkx">details</a></td><td><code>voterank</code></td><td></td></tr></tbody></table></div>

@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 ## Definition {#concept-definition}
 
-Network-based statistic. Entries grouped here: Nbs bct.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -22,7 +22,7 @@ Network-based statistic. Entries grouped here: Nbs bct.
 
 Measure id: `cat_bct_nbs`. Original family: Graph theory and combinatorics.
 
-**Definition.** Nbs bct.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

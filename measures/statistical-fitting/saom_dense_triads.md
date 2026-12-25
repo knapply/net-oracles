@@ -14,7 +14,7 @@ Family: [Statistical fitting](index.html). Subfamily: SAOM effects. Concept id: 
 
 ## Definition {#concept-definition}
 
-Dense triads effect. Entries grouped here: Beh Dense Triads; Dense Triads; Sim Dense Triads.
+
 
 *Definition not yet written.* Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked.
 
@@ -26,7 +26,7 @@ Dense triads effect. Entries grouped here: Beh Dense Triads; Dense Triads; Sim D
 
 Measure id: `cat_beh_dense_triads`. Original family: Cohesion and subgroups.
 
-**Definition.** Beh Dense Triads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_beh_dense_triads`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_dense_triads`. Original family: Cohesion and subgroups.
 
-**Definition.** Dense Triads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -58,7 +58,7 @@ Measure id: `cat_dense_triads`. Original family: Cohesion and subgroups.
 
 Measure id: `cat_dense_sim_triads`. Original family: Cohesion and subgroups.
 
-**Definition.** Sim Dense Triads.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

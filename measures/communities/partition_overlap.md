@@ -14,7 +14,7 @@ Family: [Communities](index.html). Subfamily: Partition comparison and operation
 
 ## Definition {#concept-definition}
 
-Partition overlap. Entries grouped here: Nested partition overlap; Partition overlap.
+
 
 *Definition not yet written.* Documented only (graph-tool partition and nested partition overlap), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
 
@@ -26,7 +26,7 @@ Partition overlap. Entries grouped here: Nested partition overlap; Partition ove
 
 Measure id: `cat_nested_overlap_partition`. Original family: Communities.
 
-**Definition.** Nested partition overlap.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -42,7 +42,7 @@ Measure id: `cat_nested_overlap_partition`. Original family: Communities.
 
 Measure id: `cat_overlap_partition`. Original family: Communities.
 
-**Definition.** Partition overlap.
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

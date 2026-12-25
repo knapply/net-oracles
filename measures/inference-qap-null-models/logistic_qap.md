@@ -18,7 +18,7 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 ## Definition {#concept-definition}
 
-Logistic MR-QAP. Entries grouped here: Logistic MR-QAP.
+
 
 *Definition partly written:* The logistic likelihood is the standard one; no primary paper for logistic MR-QAP was checked, so the permutation scheme is stated only by analogy with MR-QAP and has no citation of its own.
 
@@ -40,7 +40,7 @@ Logistic MR-QAP. Entries grouped here: Logistic MR-QAP.
 
 Measure id: `lr_qap`. Original family: Inference (QAP, null models).
 
-**Definition.** Logistic MR-QAP.
+<p><strong>Definition.</strong> Binary-dependent version of the MR-QAP regression: logistic likelihood above, permutation p-values.</p>
 
 **Implementations**
 

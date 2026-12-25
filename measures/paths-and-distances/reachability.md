@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Efficiency and reachabilit
 
 ## Definition {#concept-definition}
 
-Reachability. Entries grouped here: Reachability; Reachable Nodes; Reachdist.
+
 
 *Definition partly written:* cat\_reachable (NetworKit) and cat\_reachdist (BCT) are documented only and were never run; what they return (a set of reachable nodes; the reachability matrix with distances) is not recorded beyond their names.
 
@@ -40,7 +40,7 @@ Reachability. Entries grouped here: Reachability; Reachable Nodes; Reachdist.
 
 Measure id: `reachability`. Original family: Paths and distances.
 
-**Definition.** Reachability.
+<p><strong>Definition.</strong> The reachability relation (matrix or sets \(R(s)\)) following edge directions, ignoring them, or into the node.</p>
 
 **Implementations**
 
@@ -63,7 +63,9 @@ Measure id: `reachability`. Original family: Paths and distances.
 
 Measure id: `cat_reachable`. Original family: Paths and distances.
 
-**Definition.** Reachable Nodes.
+<p><strong>Definition.</strong> Documented for NetworKit as the reachable nodes of a source; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 
@@ -79,7 +81,9 @@ Measure id: `cat_reachable`. Original family: Paths and distances.
 
 Measure id: `cat_reachdist`. Original family: Paths and distances.
 
-**Definition.** Reachdist.
+<p><strong>Definition.</strong> Documented for BCT as reachability and distance matrices; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

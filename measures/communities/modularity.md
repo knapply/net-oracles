@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 ## Definition {#concept-definition}
 
-Modularity. Entries grouped here: Modularity; Modularity nx; Modularity State.
+
 
 *Definition partly written:* cat\_modularity\_state (graph-tool's modularity state object) is documented only and was never run; what it exposes beyond the modularity value is not recorded in the sources.
 
@@ -42,7 +42,7 @@ Modularity. Entries grouped here: Modularity; Modularity nx; Modularity State.
 
 Measure id: `modularity`. Original family: Communities.
 
-**Definition.** Modularity.
+<p><strong>Definition.</strong> \(Q\) of a given partition, undirected or directed, unweighted or weighted, with an optional resolution \(\gamma\); self-loops add twice to both the internal weight and the degree.</p>
 
 **Implementations**
 
@@ -76,7 +76,7 @@ Measure id: `modularity`. Original family: Communities.
 
 Measure id: `cnx_modularity_nx`. Original family: Communities.
 
-**Definition.** Modularity nx.
+<p><strong>Definition.</strong> \(Q\) of a partition of the graph with the node set read in its natural order, unweighted or with edge weights.</p>
 
 **Implementations**
 
@@ -94,7 +94,9 @@ Measure id: `cnx_modularity_nx`. Original family: Communities.
 
 Measure id: `cat_modularity_state`. Original family: Communities.
 
-**Definition.** Modularity State.
+<p><strong>Definition.</strong> Documented for graph-tool as a modularity state object; not recorded in detail.</p>
+
+**Not written out:** this measure is known only by its name in the documentation of the tools below.
 
 **Implementations**
 

@@ -18,7 +18,7 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_ti
 
 ## Definition {#concept-definition}
 
-Ego network ties. Entries grouped here: Ego\_summary / ties.
+
 
 <div class="formula-block"><p class="formula-name"><strong>Ties among alters</strong> <span class="applies">applies to: any</span></p><div class="formula">\[t_k(v)=\sum_{\{i,j\}\subseteq N_k(v)}a_{ij}\;\text{(undirected)},\qquad t_k(v)=\sum_{i\ne j\in N_k(v)}a_{ij}\;\text{(directed)}\]</div><p class="formula-where">Number of distinct ties in the ego network without the ego, counted on the simple graph: each pair once (undirected) or each ordered pair once (directed). Ties from the ego to alters are excluded.</p></div>
 
@@ -38,7 +38,7 @@ Ego network ties. Entries grouped here: Ego\_summary / ties.
 
 Measure id: `ego_summary:ties`. Original family: Two-mode and bipartite.
 
-**Definition.** Ego\_summary / ties.
+<p><strong>Definition.</strong> Counts the distinct ties among the alters (ego excluded) for k=1 with direction ignored (ego_ties), among successors only (ego_ties_out) and among the nodes within two steps (ego_ties_order2).</p>
 
 **Implementations**
 

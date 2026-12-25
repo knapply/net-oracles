@@ -46,6 +46,8 @@ Measure id: `ap_node_connectivity`. Original family: Graph theory and combinator
 
 **Definition.** Approximate node connectivity of the whole network by greedy node-disjoint shortest paths.
 
+<p><strong>What is computed.</strong> The greedy node-disjoint-path approximation of the node connectivity of the whole network: a lower bound on \(\kappa(G)\) per pair, depending on the order of the search.</p>
+
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>the definition</td><td>Wrong on some inputs: approximation.node_connectivity starts from a bound that can exceed the connectivity (F031). <a href="#why-ap_node_connectivity-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
