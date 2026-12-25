@@ -27,24 +27,6 @@
   "detail": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
  },
  {
-  "entry": "ap_nx_random_valid",
-  "measures": [
-   "ap_nx_random"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies in part: the maximal independent set and the cuts are objects the runner could check, but the estimate in [0, 1] and the diameter bound are NetworkX's randomized values, so the object would be the whole ap_nx_random answer with each check redone; not built in this change."
- },
- {
-  "entry": "ap_tw_min_degree_valid",
-  "measures": [
-   "ap_tw_min_degree"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the decomposition (width, bags, tree edges) is an object the runner can check (every node and edge in a bag, the bags of each node a subtree, width = largest bag - 1), proven on NetworkX's treewidth_min_degree; not built in this change."
- },
- {
   "entry": "bcapprox_mean",
   "measures": [
    "betweenness_approx"
@@ -134,13 +116,6 @@
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
   "detail": "Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
- },
- {
-  "entry": "bmatching_valid",
-  "measures": [],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the three b-matchings (edge positions) are objects the runner can check (distinct, no loop, positive weight, no node above 1 + v % 3), but validity alone passes the empty set; tying each to its optimum (bmatching_cardinality, bmatching_weight) needs the check to read another entry's reference. Not built in this change."
  },
  {
   "entry": "bmatching_weight",
@@ -376,24 +351,6 @@
   "state": "nothing_checked",
   "why": "the reference is the same on every network, so a match says nothing about the tool",
   "detail": "true by theorem on every undirected graph (the only graphs it applies to): the reverse of an undirected graph is the graph itself. The discriminating rows are could_be_iso_dtc_perturbed."
- },
- {
-  "entry": "cr_cycle_valid",
-  "measures": [
-   "cycle_ratio"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the cycle and its ratio are an object the runner can check (a simple closed walk whose cost over time is the ratio, or empty when acyclic), given the entry's time pattern; not built in this change."
- },
- {
-  "entry": "cr_cycle_valid_karp",
-  "measures": [
-   "cycle_ratio"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: as cr_cycle_valid for Karp's cycle (unit times, maximum); not built in this change."
  },
  {
   "entry": "css_accuracy_central",
@@ -753,15 +710,6 @@
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
   "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
- },
- {
-  "entry": "gb_spanner_ok",
-  "measures": [
-   "gb_spanner_ok"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the spanner is a set of edges the runner could check for its stretch; the script checks it, and the definition writes the constant"
  },
  {
   "entry": "gen_gale_ryser",
@@ -1335,15 +1283,6 @@
   "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
  },
  {
-  "entry": "nx_naive_greedy_modularity",
-  "measures": [
-   "cnx_naive_greedy"
-  ],
-  "state": "no_reference",
-  "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-  "detail": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
- },
- {
   "entry": "nxo_biconnected_order",
   "measures": [],
   "state": "one_source",
@@ -1606,13 +1545,6 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives planarity of the graph with one more node; the reduction to it is the script's"
- },
- {
-  "entry": "pl_outerplanar_valid",
-  "measures": [],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the planarity verdicts; the deletion that finds the obstruction, and the test of its shape, are the script's"
  },
  {
   "entry": "pn_centrality_coupled",
@@ -2078,24 +2010,6 @@
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
   "detail": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
- },
- {
-  "entry": "st_junction_valid",
-  "measures": [
-   "st_junction"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the junction tree (cliques, separators, tree edges) is an object the runner can check (cliques cover the edges and are not nested, separators the intersections, running intersection), proven on nx.junction_tree; not built in this change."
- },
- {
-  "entry": "st_tsp_valid",
-  "measures": [
-   "st_tsp"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: a tour the runner could check; the script checks NetworkX's and the definition writes 1 1 1 (-1 where there is no tour)"
  },
  {
   "entry": "steiner_bounds_kou",

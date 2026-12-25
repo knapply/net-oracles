@@ -145,16 +145,10 @@
  },
  {
   "measure": "ap_nx_random",
-  "state": "one_source",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
   "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "ap_nx_random_valid"
-    ]
-   },
    {
     "why": "the value is one random run of a single tool, which no other run repeats",
     "entries": [
@@ -183,16 +177,9 @@
  {
   "measure": "ap_tw_min_degree",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "ap_tw_min_degree_valid"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [
    {
     "entry": "ap_tw_min_degree",
@@ -935,22 +922,6 @@
   "unsettled": []
  },
  {
-  "measure": "cnx_naive_greedy",
-  "state": "no_reference",
-  "established_entries": 0,
-  "waits": false,
-  "open": [
-   {
-    "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-    "entries": [
-     "nx_naive_greedy_modularity"
-    ]
-   }
-  ],
-  "partial": [],
-  "unsettled": []
- },
- {
   "measure": "cnx_naive_greedy_nx",
   "state": "established",
   "established_entries": 1,
@@ -1644,17 +1615,9 @@
  {
   "measure": "cycle_ratio",
   "state": "established",
-  "established_entries": 6,
+  "established_entries": 8,
   "waits": false,
-  "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "cr_cycle_valid",
-     "cr_cycle_valid_karp"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -2477,17 +2440,10 @@
  },
  {
   "measure": "gb_spanner_ok",
-  "state": "nothing_checked",
-  "established_entries": 0,
+  "state": "established",
+  "established_entries": 1,
   "waits": false,
-  "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "gb_spanner_ok"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -5642,16 +5598,9 @@
  {
   "measure": "st_junction",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "st_junction_valid"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },
@@ -5799,16 +5748,9 @@
  {
   "measure": "st_tsp",
   "state": "established",
-  "established_entries": 1,
+  "established_entries": 2,
   "waits": false,
-  "open": [
-   {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
-    "entries": [
-     "st_tsp_valid"
-    ]
-   }
-  ],
+  "open": [],
   "partial": [],
   "unsettled": []
  },

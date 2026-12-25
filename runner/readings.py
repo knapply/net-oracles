@@ -264,6 +264,8 @@ def screen(items, b, refs_dir):
     for cls, head, what in (
             ("valid_only", "VALID ONLY", "whose answer has the property asked for, as one that takes no work has too, and is "
              "not shown to be better: not counted as agreed"),
+            ("one_sided", "BOUND ONLY", "held to a limit on one side: the value is not past it, and how far it lies on the other "
+             "side is not judged, so it is not counted as agreed"),
             ("undecided", "UNDECIDED", "where the runner's own check stopped before it could tell: neither right nor wrong"),
             ("check_failed", "CHECK FAILED", "on which the runner's own check broke: an error of the runner, which fails the "
              "run and says nothing of your library")):

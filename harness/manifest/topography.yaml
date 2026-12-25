@@ -177,9 +177,9 @@ density_simple:
     networkit:
       call: "nk.graphtools.density(G simple)"
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [null_graph, one_node]
       reason: >-
-        With one node there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
+        Without two nodes there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
         convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
@@ -315,7 +315,7 @@ closeness:
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs'), and the 0
         it gives a single node cannot be divided by n - 1 = 0, the step from its normalized value
-        to this one.
+        to this one. A graph without nodes is not put to it (it has an empty list of values either way).
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
@@ -377,7 +377,7 @@ closeness_normalized:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_when: [disconnected, not_strongly_connected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs').
@@ -434,7 +434,7 @@ closeness_in:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_when: [disconnected, not_strongly_connected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs').
@@ -477,7 +477,7 @@ closeness_all:
         NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
-      undefined_when: [disconnected, null_graph]
+      undefined_when: [disconnected]
       undefined_reason: >-
         NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
         closeness is not defined on disconnected graphs'), here the undirected reading.
@@ -614,7 +614,7 @@ closeness_weighted:
         undirected one; it has no other node to be close to, and the sum of its distances is empty:
         the definition has no value there.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs'). Lengths of 0 belong to the domain: the distance is still the shortest, 0 is
@@ -699,7 +699,6 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -718,7 +717,6 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
@@ -841,6 +839,10 @@ harmonic_normalized:
         One node has no other to average over (0/0, nan); python-igraph gives 0.
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = True)"
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no other to average over (0/0, nan); NetworKit gives 0.
     graphtool:
       call: "gt.closeness(g, harmonic = True, norm = True) (graphtool_core_oracle.py)"
 
@@ -1053,9 +1055,10 @@ eigenvector:
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         As for the definition: two components share the largest eigenvalue, or there is no tie or no
-        cycle (pair, glottolog_chibchan, go_slim) and the largest eigenvalue is 0. graph-tool writes
-        the zero vector without a tie, as its documentation says, and without a cycle a vector
-        concentrated on a few nodes: rules of the tool.
+        cycle (pair, glottolog_chibchan, go_slim) and the largest eigenvalue is 0. Without a tie
+        graph-tool documents the zero vector and writes it for a directed network, but for an
+        undirected one an arbitrary unit vector (Defect F406); without a cycle it writes a vector
+        concentrated on a few nodes, a rule of the tool.
       witness: [eigenvector--pyigraph--8710e63c]
       differs_when: [not_strongly_connected]
       reason: >-
@@ -1146,27 +1149,29 @@ eigenvector_networkx:
         gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length (graphtool_core_oracle.py)
       differs_when: [edgeless, loops, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
-        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). On a directed network that is not strongly connected the leading eigenvector
-        need not be singled out or well conditioned: when every eigenvalue is 0 (an acyclic network,
-        such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's
-        direction, while graph-tool's shifted power iteration ends concentrated on a few of them;
-        and when two strong components linked by arcs share the leading eigenvalue (a Jordan block)
-        the eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
-        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver is
-        6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the other
-        such fixtures graph-tool agrees. The entry counts an undirected self-loop once (loops:
-        once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an
-        undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it
-        agrees there with the definition of the twice-counting entry (or, for Katz, which has none,
-        with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once
-        either way.
+        Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). graph-tool documents the zero vector there and writes it for a directed
+        network, but for an undirected one an arbitrary unit vector (Defect F406). On a directed
+        network that is not strongly connected the leading eigenvector need not be singled out or
+        well conditioned: when every eigenvalue is 0 (an acyclic network, such as go_slim) the entry
+        (as igraph) gives 1 to the nodes without a tie in the mode's direction, while graph-tool's
+        shifted power iteration ends concentrated on a few of them; and when two strong components
+        linked by arcs share the leading eigenvalue (a Jordan block) the eigenvector is unique but
+        the power iteration approaches it only as 1 / k in k steps (5.5e-6 from it after 10^6 steps
+        on a 10-node graph of the fuzz run, where a dense solver is 6e-9 from it). The tag
+        not_strongly_connected holds wherever either applies; on the other such fixtures graph-tool
+        agrees. The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency
+        counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und
+        its value is the entry's with loops counted twice: it agrees there with the definition of
+        the twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
       note: >-
         On two_triangles_isolate two components share the largest eigenvalue, so the vector is not
         unique and the definition declares no value; a power iteration from the uniform vector ends
-        at its projection on the eigenspace, equal weight on the six nodes of the triangles, and
-        graph-tool, graphblas-algorithms and rustworkx, which all start there, agree on it.
+        at its projection on the eigenspace, equal weight on the six nodes of the triangles, as
+        graphblas-algorithms and rustworkx do. graph-tool takes an undirected network's vector by
+        the Lanczos method and ends at another vector of the eigenspace, 0.50 on one triangle and
+        -0.28 on the other.
       undefined_on: [two_triangles_isolate]
       undefined_reason: The vector is not unique (see the definition and the note).
 eigenvector_weighted:
@@ -1243,19 +1248,19 @@ eigenvector_weighted:
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [edgeless, zero_weights, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
-        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
-        ones (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the
-        fuzz run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
-        directed network that is not strongly connected the leading eigenvector need not be
-        singled out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as
-        go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction,
-        while graph-tool's shifted power iteration ends concentrated on a few of them; and when
-        two strong components linked by arcs share the leading eigenvalue (a Jordan block) the
-        eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
-        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver
-        is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
-        other such fixtures graph-tool agrees.
+        Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). graph-tool documents the zero vector there and writes it for a directed
+        network, but for an undirected one an arbitrary unit vector (Defect F406). With every weight
+        0 the weighted matrix is the zero matrix as well (the fuzz run's graphs with only
+        zero-weight ties), and graph-tool does the same there. On a directed network that is not
+        strongly connected the leading eigenvector need not be singled out or well conditioned: when
+        every eigenvalue is 0 (an acyclic network, such as go_slim) the entry (as igraph) gives 1 to
+        the nodes without a tie in the mode's direction, while graph-tool's shifted power iteration
+        ends concentrated on a few of them; and when two strong components linked by arcs share the
+        leading eigenvalue (a Jordan block) the eigenvector is unique but the power iteration
+        approaches it only as 1 / k in k steps (5.5e-6 from it after 10^6 steps on a 10-node graph
+        of the fuzz run, where a dense solver is 6e-9 from it). The tag not_strongly_connected holds
+        wherever either applies; on the other such fixtures graph-tool agrees.
     networkit:
       call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), signed to a positive sum, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_weighted_as_networkit}]
@@ -1356,30 +1361,31 @@ eigenvector_weighted_networkx:
         eigenvector with entries of one sign, and a power iteration goes to the eigenvalue largest
         in size, which need not be the largest one that the entry takes (fuzz group C21 declares the
         same for every side).
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, zero_weights, loops, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
-        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
-        ones (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the
-        fuzz run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
-        directed network that is not strongly connected the leading eigenvector need not be
-        singled out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as
-        go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction,
-        while graph-tool's shifted power iteration ends concentrated on a few of them; and when
-        two strong components linked by arcs share the leading eigenvalue (a Jordan block) the
-        eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
-        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver
-        is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
-        other such fixtures graph-tool agrees. The entry counts an undirected self-loop once
-        (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for
-        an undirected loop). On multi_loops_und its value is the entry's with loops counted twice:
-        it agrees there with the definition of the twice-counting entry (or, for Katz, which has
-        none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts
-        once either way.
+        Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). graph-tool documents the zero vector there and writes it for a directed
+        network, but for an undirected one an arbitrary unit vector (Defect F406). With every weight
+        0 the weighted matrix is the zero matrix as well (the fuzz run's graphs with only
+        zero-weight ties), and graph-tool does the same there. On a directed network that is not
+        strongly connected the leading eigenvector need not be singled out or well conditioned: when
+        every eigenvalue is 0 (an acyclic network, such as go_slim) the entry (as igraph) gives 1 to
+        the nodes without a tie in the mode's direction, while graph-tool's shifted power iteration
+        ends concentrated on a few of them; and when two strong components linked by arcs share the
+        leading eigenvalue (a Jordan block) the eigenvector is unique but the power iteration
+        approaches it only as 1 / k in k steps (5.5e-6 from it after 10^6 steps on a 10-node graph
+        of the fuzz run, where a dense solver is 6e-9 from it). The tag not_strongly_connected holds
+        wherever either applies; on the other such fixtures graph-tool agrees. The entry counts an
+        undirected self-loop once (loops: once); graph-tool's adjacency counts it twice
+        (gt.adjacency documents A_ii = 2 for an undirected loop). On multi_loops_und its value is
+        the entry's with loops counted twice: it agrees there with the definition of the
+        twice-counting entry (or, for Katz, which has none, with the definition oracle run with
+        loops: twice, to 2e-16); a directed loop counts once either way.
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
+  # as for eigenvector: the matrix is symmetric here too (A + A')
+  conditioned: eigenvector
   applies_to: directed
   tolerance: {rel: 5.0e-12, abs: 1.0e-13}
   oracles:
@@ -1424,12 +1430,11 @@ eigenvector_undirected:
       call: >-
         gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
-      expect: [{values: [0]}]
-      differs_when: [edgeless]
-      reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
-        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges every vector is an eigenvector of the zero matrix, and the definition and igraph
+        have no value either. graph-tool documents the zero vector there and writes it for a directed
+        network, but for the undirected reading taken here an arbitrary unit vector (Defect F406).
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
   applies_to: any

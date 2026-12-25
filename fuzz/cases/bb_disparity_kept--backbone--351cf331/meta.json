@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "integer_weights",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes",
+    "weighted"
+  ],
+  "source": "made for the disparity filter: node 0 gives 4 of its 5 to node 1, a p-value of exactly 0.2"
+}

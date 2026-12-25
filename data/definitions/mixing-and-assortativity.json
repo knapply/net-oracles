@@ -80,7 +80,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assortativity_nominal_networkx).",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assort_attribute, assort_attribute_subset, assortativity_nominal_networkx).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -101,7 +101,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: assortativity_nominal_networkx).",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: assort_attribute, assort_attribute_subset, assortativity_nominal_networkx).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -144,7 +144,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assortativity_nominal_networkx; single_node: assortativity_nominal_networkx; two_triangles_isolate: assort_numeric_subset; gnp_und_sparse: assort_degree_subset).",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assort_attribute, assort_attribute_subset, assortativity_nominal_networkx; single_node: assort_attribute, assort_attribute_subset, assortativity_nominal_networkx; two_triangles_isolate: assort_numeric_subset; gnp_und_sparse: assort_degree_subset).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {

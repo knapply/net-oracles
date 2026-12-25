@@ -7,6 +7,7 @@ was and passes on the fixed one.
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1303,7 +1304,7 @@ class ParallelLengthsInALoad(unittest.TestCase):
             env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
             r = subprocess.run(["Rscript", "oracles/r_centrality_extra.R"], cwd=ROOT / "harness", env=env,
                                capture_output=True, text=True)
-            if r.returncode == 3 or "there is no package" in r.stderr:
+            if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
                 self.skipTest("sna for R")
             self.assertEqual(r.returncode, 0, r.stderr[-500:])
             out = t / "out" / "sna" / "parallel" / "cx_load_weighted_definition.csv"
@@ -1344,7 +1345,7 @@ class ReasonsOfOtherScripts(unittest.TestCase):
             env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
             r = subprocess.run(["Rscript", f"oracles/{script}"], cwd=ROOT / "harness", env=env, capture_output=True,
                                text=True)
-        if r.returncode == 3 or "there is no package" in r.stderr:
+        if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
             self.skipTest("sna for R")
         self.assertEqual(r.returncode, 0, r.stderr[-500:])
         found = [m for m in map(unit.CELL_DECLINED.match, (r.stdout + r.stderr).splitlines()) if m]

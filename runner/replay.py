@@ -1,6 +1,7 @@
 """The replay candidate and its mutants: the runner and the judge proven with no real tool.
 
     python3 -m runner.replay prepare  --refs DIR --out CAND
+    python3 -m runner.replay fixtures --shard K/N
     python3 -m runner verify --candidate CAND --refs DIR --pin --out OUT [--fixtures A,B]
     python3 -m runner.replay coverage --candidate CAND --verify-out OUT [--verify-out OUT2 ...]
     python3 -m runner.replay mutants  --candidate CAND --refs DIR --out OUT [--shard K/N]
@@ -12,9 +13,10 @@ prepare   writes a candidate directory CAND for runner/adapters/replay.py: entri
           golden that the most rows of the cell accept (a row with no declaration must match it;
           a row declared undefined that has a golden must match it too, or it would need a
           reason); the rows no pick can satisfy are listed in unanswerable.json with the reason.
-ceiling   the number of those rows held to runner/unanswerable_pin.toml: it may not rise, and a change
-          that lowers it lowers the pin too; printed by kind (no_golden: a script that wrote nothing
-          where its oracle applies; no_reference; shape; value) and by fixture.
+fixtures  prints the networks of shard K (from 0) of N, separated by commas, for `verify --fixtures`: the names
+          of the reference directory's networks (references.fixture_names), each in one shard.
+unanswerable   prints those rows, by kind (no_golden: a script that wrote nothing where its oracle applies;
+          no_reference; shape; value), and holds each to its line in runner/unanswerable.tsv.
 verify    the real lane, unchanged: the candidate is an ordinary candidate directory. --pin writes
           the vectors of the rows that are not value-checked (declared, undefined, partial) from
           this same run and judges with them, so those rows pass by construction and are counted
@@ -23,7 +25,8 @@ coverage  rows judged per output kind and per tolerance class with their outcome
           verify run(s), and the rows the replay cannot answer (each with its reason: the
           references of two oracles of the row's cell disagree beyond the row's tolerance with no
           declaration, so no candidate can pass both). Fails when a planned row was not judged or
-          a row fails that is not on that list.
+          a row fails that is not on that list; the planned rows are those of the
+          networks `prepare` was given (all, without --fixtures).
 mutants   plants each fault of FAULTS in one row of every (output kind, tolerance class) group the
           plan has, through runner.adapters.fault_proxy (protocol-level faults) or the replay
           adapter's own `fault` option (faults of the raw output, before the comparison mode makes
@@ -45,6 +48,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -233,20 +237,24 @@ def choose(b):
     return picks, info, bad, answers
 
 
-def prepare(refs_dir, out, emit=print):
+def prepare(refs_dir, out, fixtures=None, emit=print):
+    """`fixtures`: the networks to prepare for alone; coverage then holds the run to exactly those."""
     # a seed sample (compare: distribution) has no answer to replay: the randomized lane judges it
     # (runner/randomized.py, its plants in runner selftest)
     keys = [k for _a, k, s in refs.load_manifest(refs_dir) if s.get("compare") != "distribution"]
     write_candidate(out, refs_dir, keys)
     cand = candmod.load(out)
-    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
+    b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, set(fixtures) if fixtures else None,
+                     emit=lambda s: None)
     picks, info, bad, _answers = choose(b)
     # a row declared undefined whose golden differs from the answer replayed is explained by the
     # manifest's undefined_reason, as it is for any candidate (no expect/reasons.toml is written; a
     # declaration with no reason would fail the row as unexplained); a row with no declaration
     # cannot be excused
-    reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined"]
-    bad = [x for x in bad if b.meta[x["id"]]["decl"] != "undefined"]
+    # cannot be excused; nor can an answer that is no object where one is due, whatever the row declares
+    reasons = [x for x in bad if b.meta[x["id"]]["decl"] == "undefined" and x["kind"] != "object"]
+    known = {x["id"] for x in reasons}
+    bad = [x for x in bad if x["id"] not in known]
     os.makedirs(os.path.join(out, "expect"), exist_ok=True)
     for name, obj in (("picks.json", picks), ("rowinfo.json", info), ("unanswerable.json", bad)):
         with open(os.path.join(out, name), "w") as f:
@@ -255,6 +263,17 @@ def prepare(refs_dir, out, emit=print):
          f"undefined differ from the golden replayed (the manifest's reasons hold them); {len(bad)} rows no single answer "
          f"can satisfy")
     return 0
+
+
+def shard_fixtures(refs_dir, shard):
+    """The networks of shard "K/N": every N-th of the names in order, from the K-th on."""
+    m = re.fullmatch(r"([0-9]+)/([0-9]+)", shard)
+    if not m or not int(m[1]) < int(m[2]):
+        raise ValueError(f"--shard {shard!r}: K/N with K from 0 to N - 1")
+    names = refs.fixture_names(refs_dir)[int(m[1])::int(m[2])]
+    if not names:
+        raise ValueError(f"--shard {shard}: no network left for it")
+    return names
 
 
 # ------------------------------------------------------------------ coverage
@@ -274,6 +293,9 @@ def coverage(cand_dir, outs, emit=print):
         bad = json.load(f)
     seen, by_kind, by_tol, fails = set(), {}, {}, []
     for o in outs:
+        if not os.path.isfile(os.path.join(o, "rows.jsonl")):
+            emit(f"FAIL replay coverage: {o} holds no rows.jsonl: verify did not finish there")
+            return 1
         with open(os.path.join(o, "rows.jsonl")) as f:
             for line in f:
                 it = json.loads(line)
@@ -295,8 +317,8 @@ def coverage(cand_dir, outs, emit=print):
     lines += _table("tolerance", by_tol, cols)
     planned = set(info)
     fixtures = {x.split("/", 1)[0] for x in seen}
-    planned_here = {x for x in planned if x.split("/", 1)[0] in fixtures}
-    lines += ["", f"rows planned {len(planned_here)} (fixtures run: {len(fixtures)}), judged {len(seen & planned_here)}, "
+    left = sorted({x.split("/", 1)[0] for x in planned} - fixtures)
+    lines += ["", f"rows planned {len(planned)} (fixtures run: {len(fixtures)}), judged {len(seen & planned)}, "
               f"failing {len(fails)}; rows the replay cannot answer: "
               f"{sum(1 for x in bad if x['id'].split('/', 1)[0] in fixtures)}"]
     known = {x["id"] for x in bad}
@@ -306,12 +328,14 @@ def coverage(cand_dir, outs, emit=print):
     unexpected = [x for x in fails if x.split(":", 1)[0] not in known]
     for x in unexpected[:200]:
         lines.append(f"FAIL {x}")
+    if left:
+        lines.append(f"FAIL {len(left)} networks prepared for and not run: {', '.join(left)}")
     lines.append(f"failing rows outside the unanswerable list: {len(unexpected)}")
     for x in lines:
         emit(x)
-    ok = not unexpected and planned_here <= seen
-    emit("replay coverage " + ("passes" if ok else "fails") + " (every row judged; every failing row is one no "
-         "single answer can satisfy, listed above)" if ok else "")
+    ok = not unexpected and planned <= seen
+    emit("replay coverage passes (every row judged; every failing row is one no single answer can satisfy, listed "
+         "above)" if ok else "replay coverage fails")
     return 0 if ok else 1
 
 
@@ -640,9 +664,9 @@ def report(rows, plants, keys, out, t0, emit):
     return 1 if findings else 0
 
 
-# ------------------------------------------------------------------ the ceiling
+# ------------------------------------------------------------------ the rows without an answer
 
-PIN = os.path.join(REPO, "runner", "unanswerable_pin.toml")
+LIST = os.path.join(REPO, "runner", "unanswerable.tsv")
 UNANSWERABLE_KINDS = {
     "no_golden": "the row's oracle applies, is not declared undefined and wrote no golden (a script that "
                  "skips silently, above a node cap or otherwise)",
@@ -652,47 +676,64 @@ UNANSWERABLE_KINDS = {
 }
 # Rows the replay cannot answer by design, not open work: an object entry's goldens are the oracles'
 # checks of their own objects, and the runner computes the checks from the candidate's object
-# (runner/objects.py, proven on other lineages' objects). The ceiling leaves them out, but they stay
-# counted on their own line of the report ("not counted: object N"), so a change in their number is
+# (runner/objects.py, proven on other lineages' objects). The list leaves them out, but they stay
+# counted on their own line of the report ("not listed: object N"), so a change in their number is
 # seen, and the object checks (runner/objects.py, runner/tests/test_objects.py) cover every one.
 BY_DESIGN_KINDS = {
     "object": "an object entry: the runner checks the candidate's object; no golden is an answer",
 }
 
 
-def ceiling(cand_dir, pin_path=PIN, emit=print):
-    """The count of rows no single answer can satisfy (unanswerable.json) held to the pin's ceiling:
-    it may not rise, and a change that lowers it lowers the pin in the same change. Each such row is
-    open work: a silent skip becomes a computed value or a declaration, a disagreement is explained."""
-    import tomllib
+def load_list(path):
+    """[(row, kind, reason)] of the rows known to have no answer."""
+    with open(path) as f:
+        lines = [x.rstrip("\n").split("\t") for x in f if x.strip() and not x.startswith("#")]
+    if not lines or lines[0] != ["row", "kind", "reason"] or any(len(x) != 3 for x in lines):
+        raise SystemExit(f"{path}: three columns, row, kind, reason")
+    return [tuple(x) for x in lines[1:]]
+
+
+def unanswerable(cand_dir, path=LIST, emit=print):
+    """The rows no single answer can satisfy (unanswerable.json), each by name, held to the list `path`: a row that
+    is not listed fails, whatever others went, and so does a line whose row has an answer by now or fails in
+    another way. Each such row is open work: a silent skip becomes a computed value or a declaration, a
+    disagreement is explained. The list is for what stays open with a reason, not for values still to be written."""
     with open(os.path.join(cand_dir, "unanswerable.json")) as f:
-        bad = json.load(f)
-    with open(pin_path, "rb") as f:
-        pin = tomllib.load(f)["unanswerable_rows"]
-    by_design = [x for x in bad if x.get("kind") in BY_DESIGN_KINDS]
-    bad = [x for x in bad if x.get("kind") not in BY_DESIGN_KINDS]
+        rows = json.load(f)
+    by_design = [x for x in rows if x.get("kind") in BY_DESIGN_KINDS]
+    bad = {x["id"]: x for x in rows if x.get("kind") not in BY_DESIGN_KINDS}
+    listed = load_list(path)
     by = {}
-    for x in bad:
+    for x in bad.values():
         by[x.get("kind", "unknown")] = by.get(x.get("kind", "unknown"), 0) + 1
-    emit(f"unanswerable rows: {len(bad)} (ceiling {pin})")
+    emit(f"rows without an answer: {len(bad)}, listed {len(listed)}")
     for k, n in sorted(by.items(), key=lambda kv: -kv[1]):
         emit(f"  {k:<13}{n:>7}  {UNANSWERABLE_KINDS.get(k, 'not classified')}")
     for k, why in BY_DESIGN_KINDS.items():
         n = sum(1 for x in by_design if x.get("kind") == k)
         if n:
-            emit(f"  not counted: {k} {n}, {why}")
-    fx = {}
-    for x in bad:
-        fx[x["id"].split("/")[0]] = fx.get(x["id"].split("/")[0], 0) + 1
-    emit("  by fixture: " + ", ".join(f"{g} {n}" for g, n in sorted(fx.items(), key=lambda kv: -kv[1])))
-    if len(bad) > pin:
-        emit(f"FAIL ceiling: unanswerable rows rose to {len(bad)}, above the pin {pin} ({pin_path})")
-        return 1
-    if len(bad) < pin:
-        emit(f"FAIL ceiling: unanswerable rows fell to {len(bad)}, below the pin {pin}: lower {pin_path} to "
-             f"{len(bad)} in this change")
-        return 1
-    return 0
+            emit(f"  not listed: {k} {n}, {why}")
+    fails, seen = [], set()
+    for row, kind, why in listed:
+        if row in seen:
+            fails.append(f"{row}: listed twice")
+        elif row not in bad:
+            fails.append(f"{row}: has an answer by now, or is no row any more: remove its line")
+        elif bad[row]["kind"] != kind:
+            fails.append(f"{row}: listed as {kind}, is {bad[row]['kind']}: {bad[row]['reason']}")
+        elif len(why.split()) < 5:
+            fails.append(f"{row}: say why it has no answer")
+        else:
+            emit(f"LISTED {row} ({kind}): {why}")
+        seen.add(row)
+    # what two references disagree on first: a value that is wrong comes before one that is missing
+    order = {"value": 0, "shape": 1}
+    fails += [f"{i} ({x['kind']}): {x['reason']}" for i, x in sorted(bad.items(), key=lambda kv: (order.get(kv[1]["kind"], 2), kv[0]))
+              if i not in seen]
+    for x in fails:
+        emit(f"FAIL unanswerable: {x}")
+    emit(f"{len(fails)} problems with {os.path.relpath(path, REPO)}")
+    return 1 if fails else 0
 
 
 # ------------------------------------------------------------------ CLI
@@ -703,12 +744,16 @@ def main(argv):
     p = sub.add_parser("prepare")
     p.add_argument("--refs", default=os.path.join(REPO, "harness"))
     p.add_argument("--out", required=True)
+    p.add_argument("--fixtures", default="", help="comma-separated: prepare for these networks alone (default: all)")
+    s = sub.add_parser("fixtures")
+    s.add_argument("--refs", default=os.path.join(REPO, "harness"))
+    s.add_argument("--shard", required=True, metavar="K/N")
     c = sub.add_parser("coverage")
     c.add_argument("--candidate", required=True)
     c.add_argument("--verify-out", action="append", required=True)
-    e = sub.add_parser("ceiling")
+    e = sub.add_parser("unanswerable")
     e.add_argument("--candidate", required=True)
-    e.add_argument("--pin", default=PIN)
+    e.add_argument("--list", default=LIST)
     m = sub.add_parser("mutants")
     m.add_argument("--candidate", required=True)
     m.add_argument("--refs", default=os.path.join(REPO, "harness"))
@@ -721,11 +766,14 @@ def main(argv):
                    help="the control: judge with ten times each row's tolerance; OUT must come out MISSED")
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
-        return prepare(a.refs, a.out)
+        return prepare(a.refs, a.out, a.fixtures.split(",") if a.fixtures else None)
+    if a.cmd == "fixtures":
+        print(",".join(shard_fixtures(a.refs, a.shard)))
+        return 0
     if a.cmd == "coverage":
         return coverage(a.candidate, a.verify_out)
-    if a.cmd == "ceiling":
-        return ceiling(a.candidate, a.pin)
+    if a.cmd == "unanswerable":
+        return unanswerable(a.candidate, a.list)
     if a.plant_judge_hole:
         plant_judge_hole()
     return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups)

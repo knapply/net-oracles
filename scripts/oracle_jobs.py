@@ -916,6 +916,15 @@ def no_value(record) -> bool:
     return bool(cells) and all(x is None for x in cells)
 
 
+NO_ONE_ANSWER = "no one answer: "
+
+
+def no_answer(entry: str, why: str) -> bool:
+    """Whether a pack's reason is a script's test that the measure has no one answer on the network: only an entry
+    that declares `uniqueness` can have it (run_sized.decline). A value committed before was one of several, not lost."""
+    return str(why).startswith(NO_ONE_ANSWER) and bool((entries().get(entry) or {}).get("uniqueness"))
+
+
 def cmd_guard_sized(allow: bool) -> int:
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "harness/golden-sized"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
@@ -939,6 +948,10 @@ def cmd_guard_sized(allow: bool) -> int:
                              if str(skipped_after.get(k, "")).startswith(NOT_PLANNED + ":"))
         for k in planned_out:
             print(f"::notice::{path}: {k} is no longer planned ({skipped_after[k]})")
+        undecided = sorted(k for k in set(before) - set(after) if no_answer(k, skipped_after.get(k, "")))
+        for k in undecided:
+            print(f"::notice::{path}: {k} has no one answer there ({skipped_after[k]})")
+        planned_out += undecided
         # NA alone was committed, and the new pack says why there is no value
         never = sorted(k for k in set(before) - set(after) - set(planned_out) if no_value(before[k]) and skipped_after.get(k))
         for k in never:

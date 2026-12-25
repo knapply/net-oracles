@@ -406,7 +406,7 @@ class StoppingRuleBounds(unittest.TestCase):
             self.assertEqual(o.get(key), self.compare.NX_POWER_TOL[spec["params"]["fn"]], entry)
 
     def test_every_fixture_is_inside_its_bound_and_the_flat_tolerance_covers_it(self):
-        seen = 0
+        seen, without = 0, []
         for entry, spec in self.manifest.items():
             flat = float(spec["oracles"]["networkx"]["tolerance"]["abs"])
             for name in common.fixture_names():
@@ -415,13 +415,31 @@ class StoppingRuleBounds(unittest.TestCase):
                     continue
                 fx = common.load_fixture(name)
                 b = self.bound(fx, spec)
-                self.assertIsNotNone(b, (entry, name))
+                if b is None:
+                    # no bound only where the rule does not fix the vector, and the manifest says that NetworkX differs
+                    self.assertLess(self.gap(fx, spec), 2 * float(spec["oracles"]["networkx"]["power_step"]), (entry, name))
+                    self.assertIn(name, spec["oracles"]["networkx"]["differs_on"], (entry, name))
+                    without.append((entry, name))
+                    continue
                 self.assertEqual(len(d), len(b), (entry, name))
                 for x, y, k in zip(d, t, b):
                     self.assertLessEqual(abs(float(x) - float(y)), k, (entry, name))
                 self.assertLessEqual(max(b), flat, (entry, name))
                 seen += 1
         self.assertGreater(seen, 100)
+        self.assertEqual(without, [("nxp_hits_raw_weighted", "real_small_osm_village")])
+
+    def gap(self, fx, spec):
+        """How far the squares of the two largest singular values of the matrix HITS reads lie apart, relative to the
+        larger. A step of the iteration takes off no more than this share of what the second vector adds, so where it is
+        below twice the threshold on the step, a mixture of the two vectors stands as the answer."""
+        self.assertEqual(spec["params"]["fn"], "nxp_hits")
+        a = np.zeros((fx.n, fx.n))
+        for k, (u, v) in enumerate(zip(fx.src, fx.tgt)):
+            for x, y in {(u, v), (u, v) if fx.directed else (v, u)}:
+                a[x, y] += fx.weights[k] if spec["params"].get("weighted") else 1.0
+        first, second = np.linalg.svd(a, compute_uv=False)[:2] ** 2
+        return (first - second) / first
 
     def test_networkx_run_here_is_inside_the_bound_of_the_exact_value(self):
         try:

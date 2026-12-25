@@ -1346,7 +1346,6 @@ cx_laplacian_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Laplacian centrality has no unique value with a negative weight (see the definition).
-      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops, multi_edges]
       reason: >-
         NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by

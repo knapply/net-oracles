@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -87,6 +88,13 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+@measure("nx_cliques_order")
+def _cliques_twice(fx, e):
+    """The maximal cliques, once for each of the two procedures; compared as a list in any order."""
+    return forced.maximal_cliques(forced.simple(fx.n, fx.src, fx.tgt)) * 2
+
 
 
 def cell(variant, v, fx):

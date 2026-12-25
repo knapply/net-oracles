@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Approximation heuristics (annealing, random) {#concept-top}
 
-**Not established: one source.** [Nx random](#ap_nx_random): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Independent sets and approximation. Concept id: `approx_misc`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -52,7 +50,7 @@ Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first</code></td><td></td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)</code></td><td>The checks show a valid answer with this property, not that the method named here made it.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_anneal</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.</td></tr><tr><td><code>ap_nx_anneal_valid</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)</code></td><td>The checks show a valid answer with this property, not that the method named here made it.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
@@ -64,7 +62,7 @@ Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
 ## Nx random {#ap_nx_random}
 
-**Not established: one source.** The reference is the same on every network, so a match says nothing about the tool (`ap_nx_random_valid`). The value is one random run of a single tool, which no other run repeats (`ap_nx_random`).
+**Not established for every form.** `ap_nx_random`: the value is one random run of a single tool, which no other run repeats.
 
 Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 
@@ -81,7 +79,7 @@ Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_random</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)</code></td><td></td></tr><tr><td><code>ap_nx_random_valid</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's results</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_nx_random</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected</td><td></td><td>abs 0, rel 0</td><td><code>with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)</code></td><td>Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties every answer has.</td></tr><tr><td><code>ap_nx_random_valid</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same checks on NetworkX's results</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

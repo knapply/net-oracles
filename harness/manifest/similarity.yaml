@@ -270,6 +270,7 @@ ged:
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
       expect: [{le: true}]
+      witness: [ged_labels--networkx--f9a8759c]
       differs_when: [loops]
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when
@@ -306,6 +307,7 @@ ged_node_labels:
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
       expect: [{le: true}]
+      witness: [ged_labels--networkx--f9a8759c]
       differs_when: [loops]
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when

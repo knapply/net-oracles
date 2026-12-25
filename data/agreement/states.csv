@@ -147,8 +147,7 @@ cnx_leiden_seeded,networkx,checked-agrees,2,0,0,0,0,0,0,37,0,35,0,0,0,0,0,0
 cnx_louvain_seeded,networkx,checked-agrees,2,0,0,0,0,0,0,37,0,35,0,0,0,0,0,0
 cnx_lukes,networkx,checked-agrees,36,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cnx_modularity_nx,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-cnx_naive_greedy,networkx,not-judged,0,0,0,35,0,0,0,35,0,0,0,0,2,0,0,0
-cnx_naive_greedy_nx,networkx,not-judged,0,0,0,0,0,0,0,33,0,0,0,0,4,0,0,0
+cnx_naive_greedy_nx,networkx,checked-defect,0,0,0,0,0,0,0,33,0,0,0,0,4,0,0,0
 cnx_overlapping,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cnx_partition_counts,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cnx_seeded_labels,networkx,not-judged,0,0,0,0,0,0,0,37,0,37,0,0,0,0,0,0
@@ -320,6 +319,7 @@ ego_summary:ties,networkx,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ei_index,egor,checked-convention,26,11,0,9,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,gephi,checked-defect,33,31,0,1,0,0,0,1,0,0,0,0,0,0,0,0
 eigenvector,graphblas,checked-convention,42,3,0,0,0,0,0,0,0,0,1,0,3,0,0,0
+eigenvector,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,igraph,checked-defect,63,2,0,17,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkx,checked-defect,33,0,0,0,0,0,0,0,0,0,0,0,16,0,0,1
@@ -538,6 +538,7 @@ max_cliques,jgrapht,not-judged,20,0,0,8,0,0,0,0,0,0,0,0,9,8,0,0
 max_cliques,networkit,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
 max_cliques,networkx,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
 max_cliques,pyigraph,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
+max_flow,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 max_flow,networkx,checked-defect,140,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 max_flow,pyigraph,checked-agrees,140,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 max_flow_min_cost,networkx,checked-agrees,14,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
@@ -554,6 +555,7 @@ mean_distance,networkx,checked-agrees,70,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0
 mean_distance,pyigraph,checked-agrees,100,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 min_basis,networkx,checked-convention,19,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 min_basis_weights,networkx,checked-convention,22,1,0,0,0,0,0,0,3,0,0,0,2,0,0,0
+min_cut,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 min_cut,networkx,checked-agrees,70,0,0,0,0,0,0,0,0,0,35,0,6,0,0,0
 min_cut,pyigraph,checked-agrees,70,0,0,0,0,0,0,0,0,0,35,0,6,0,0,0
 min_node_cut,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0

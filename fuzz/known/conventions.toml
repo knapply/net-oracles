@@ -226,7 +226,6 @@ tool = "networkx"
 class = "convention"
 group = "C9"
 against = ["definition", "igraph", "graphtool"]
-alone = ["igraph"]
 # twice the largest of the same graphs, 0.098; the four nights gave 0.04
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -296,6 +295,8 @@ tool = "keyplayer"
 class = "convention"
 group = "C14"
 against = ["definition", "pyigraph"]
+# one node whose loops weigh 0 (graph f0eb558584c9 of teeth.json): the definition declines every weight of 0, and
+# nobody but python-igraph answers. The cause computes its value from the graph by Borgatti's equation 14: 1, the node itself
 alone = ["pyigraph"]
 when = ["isolates"]
 within = {nonfinite = "tool"}
@@ -465,17 +466,6 @@ cause = "no_perron_vector"
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
-[[key]]
-entry = "cx_cfb_subset_nx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-when = ["loops"]
-within = {abs = 1.001, nodes = 0.083334}
-cause = "loops_carry_current_subset_credited"
-outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures; its declared scaling of the entry comes on top"
-
 [[key]]
 entry = "cx_cfb_subset"
 tool = "networkx"
@@ -662,7 +652,7 @@ against = ["definition", "networkx"]
 when = ["zero_weights"]
 within = {abs = 1.2, nonfinite = "other"}
 cause = "information_of_part"
-what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna keeps it in its singular matrix, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
+what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna leaves it out of its matrix but still divides by the number of all nodes, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
 
 [[key]]
 entry = "bb_lans_directed"
@@ -732,6 +722,19 @@ gives = [0]
 other = [nan]
 cause = "total_weight_zero"
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
+
+# Found when graph-tool 4.6 took the place of 4.1, which gave nan or -inf (fuzz.md C33).
+[[key]]
+entry = "modularity_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C33"
+when = ["zero_weights", "negative_weights"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+cause = "total_weight_zero"
+what = "graph-tool's modularity is 0 where the total weight is 0, as its documentation says, and modularity is 0/0 there; scoped as NetworkX's key"
 
 # Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
 [[key]]
@@ -1046,9 +1049,22 @@ tool = "*"
 class = "convention"
 group = "C53"
 against = ["graphtool", "igraph"]
-within = {abs = 1.0}
+within = {derived = "leading_parts_spread"}
 cause = "leading_eigenvalue_of_parts"
-what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 1 at both"
+what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 4.6 1 and -0.19 (4.1 gave 1 at both)"
+
+# Found when graph-tool 4.6 was run on the graphs of a deep fuzz (s007_gnp_sparse, s063_components), 4.1 the same; fuzz.md, C53.
+[[key]]
+entry = "eigenvector"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "pyigraph"]
+when = ["undirected"]
+within = {derived = "leading_parts_spread"}
+cause = "leading_eigenvalue_of_parts"
+outside = true
+what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
 # graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
 [[key]]

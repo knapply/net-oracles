@@ -29,7 +29,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
+from runner import optima  # noqa: E402
 
 ORACLE = "definition"
 AREA = "structure_nx"
@@ -633,6 +635,20 @@ def _kfactor(fx, e):
     return out
 
 
+@measure("st_mwm_pairs_valid")
+def _matchings_valid(fx, e):
+    return [1, 1, 1]        # every network has such matchings, the empty one at least
+
+
+@measure("st_kfactor_edges_valid")
+def _factors_valid(fx, e):
+    pairs, _ = simple_weighted(fx)
+    # a part with an odd number of nodes has no 1-factor: every edge has two ends (the program would search for long)
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
+    return [NA if k == 1 and odd or fx.n and edge_program(fx.n, pairs, [0.0] * len(pairs), k, k) is None else 1
+            for k in (1, 2)]
+
+
 @measure("st_edge_cover")
 def _cover(fx, e):
     pairs, _ = simple_weighted(fx)
@@ -803,6 +819,91 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+# The entries below carry NetworkX's own choices; here only where there is none to make (forced.py).
+
+def neighbours(fx):
+    return forced.simple(fx.n, fx.src, fx.tgt)
+
+
+@measure("st_embedding")
+def _embedding_forced(fx, e):
+    rings = forced.rings(neighbours(fx), bool(_planar(fx, e)[0]), False)
+    return [NA] if rings is None else [x for r in rings for x in [len(r)] + r]
+
+
+@measure("st_asteroidal")
+def _triple_forced(fx, e):
+    t = forced.only_asteroidal_triple(neighbours(fx))
+    return [NA] if t is None else list(t)
+
+
+@measure("st_chordal_order")
+def _chordal_forced(fx, e):
+    """A chordal graph is its own smallest chordal completion: its maximal cliques, in any order."""
+    if not forced.chordal(neighbours(fx)):
+        raise forced.Open("not chordal: which ties complete it is open")
+    return forced.maximal_cliques(neighbours(fx))
+
+
+@measure("st_junction")
+def _junction_forced(fx, e):
+    if not forced.complete(neighbours(fx)):
+        raise forced.Open("the order of the cliques, and the tree on them, is open")
+    return [(0, *range(fx.n))]
+
+
+@measure("st_coloring")
+def _colouring_forced(fx, e):
+    if fx.n != 1:
+        raise forced.Open("which node takes which colour is open")
+    return [0] * 5
+
+
+@measure("st_kfactor_edges")
+def _factor_forced(fx, e):
+    out = []
+    for k in (1, 2):
+        f = forced.only_factor(neighbours(fx), k)
+        out += [NA] if f is None else [len(f)] + [x for p in f for x in p]
+    return out
+
+
+@measure("st_mwm_pairs")
+def _matchings_forced(fx, e):
+    pairs, weights = simple_weighted(fx)
+    w = dict(zip(pairs, forced.whole(weights)))
+    out = []
+    for key in (lambda x: (x,), lambda x: (1, x), lambda x: (1, -x)):   # of most weight; of most pairs, then either way
+        m = forced.only_best_matching(neighbours(fx), w, key)
+        out += [len(m)] + [x for p in m for x in p]
+    return out
+
+
+@measure("st_tsp")
+def _walks_forced(fx, e):
+    if fx.n > 1 and len(forced.components(neighbours(fx))) == 1:
+        raise forced.Open("where a walk starts, and which way round it goes, is open")
+    return [NA]
+
+
+@measure("st_hampath_valid")
+def _path_valid(fx, e):
+    return [1]          # a path that meets every node once, or none where there is none: true of every right answer
+
+
+@measure("st_hampath")
+def _tournament_path(fx, e):
+    """The one Hamiltonian path of a tournament that has one (Redei 1934: their number is odd)."""
+    succ, _ = arcs(fx, True)
+    if any((b in succ[a]) == (a in succ[b]) for a in range(fx.n) for b in range(a)):
+        raise forced.Open("not a tournament: the procedure promises no path")
+    paths = optima.hamiltonian_paths([succ[v] for v in range(fx.n)])
+    if paths is None or len(paths) != 1:
+        raise forced.Open("the tournament has several Hamiltonian paths" if paths else "not decided: the search was cut short")
+    return list(paths[0])
+
 
 
 def cell(variant, v, fx):

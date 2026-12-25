@@ -1,7 +1,9 @@
 """scripts/reproductions.py: a finding of kind defect carries a program that shows it, what the program
 prints, and the version of the lock that ran it. On 22 December 2026, 23 of 55 defects had no
 program, one was prose and two lacked an import; each of those is planted here."""
+import contextlib
 import copy
+import io
 import json
 import os
 import sys
@@ -90,6 +92,21 @@ class Reproductions(unittest.TestCase):
         self.assertEqual(problems(**r, reproduction=program), "")
         self.assertIn("takes something", problems(**r, reproduction=f"source('oracles/r_core.R')\n{program}"))
 
+    def test_a_defect_the_lock_has_outgrown(self):
+        """It keeps the version that showed it, and says what the program prints since."""
+        lock = GOOD["version"]
+        fixed = {"version": lock, "date": "2026-12-25", "evidence": "the program prints 2", "output": "2"}
+        old = dict(version="0.1", fixed_in=fixed)
+        self.assertEqual(problems(**old), "")
+        self.assertIn("needs the output", problems(version="0.1", fixed_in={k: v for k, v in fixed.items() if k != "output"}))
+        self.assertIn("does not show the repair", problems(version="0.1", fixed_in={**fixed, "output": "1"}))
+        self.assertIn("the lock installs", problems(version="0.1", fixed_in={**fixed, "version": "99.0"}))
+        f = {**GOOD, **old, "reproduction": "print(1 + 1)"}
+        self.assertTrue(rp.run_one(f)[0])                                                # repaired, as recorded
+        self.assertFalse(rp.run_one({**f, "reproduction": "print(1)"})[0])               # the defect is back
+        self.assertFalse(rp.run_one({**f, "fixed_in": {**fixed, "version": "99.0"}})[0])   # not yet in the lock
+        self.assertTrue(any(rp.outgrown(f) for f in FINDINGS if f.get("fixed_in")))
+
     def test_a_limitation_may_go_without(self):
         self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=(*KEYS, "affected_if")), "")
 
@@ -134,6 +151,24 @@ class Reproductions(unittest.TestCase):
         self.assertTrue(rp.same("x [1.0, 2.0]", "x  [1.0,  2.0]"))
         for got, want in (("a 0.31", "a 0.3"), ("b 0.3", "a 0.3"), ("1\n2", "1"), ("1 2", "1"), ("nan", "1")):
             self.assertFalse(rp.same(got, want), (got, want))
+
+    def test_a_program_that_cannot_start_is_told_apart(self):
+        ok, _out, err = rp.run_one({**GOOD, "reproduction": "import no_such_package\nprint(1)"})
+        self.assertIsNone(ok)
+        self.assertIn("no_such_package", err)
+        self.assertIsNone(rp.run_one(GOOD, python="/no/such/python")[0])
+        self.assertIs(rp.run_one({**GOOD, "reproduction": "print(1)\nraise SystemExit(1)"})[0], False)      # it ran
+        with tempfile.TemporaryDirectory() as d, io.StringIO() as told:
+            path = Path(d) / "findings.json"
+            path.write_text(json.dumps([{**GOOD, "reproduction": "import no_such_package"}]))
+            with mock.patch.object(rp, "FINDINGS", path), contextlib.redirect_stdout(told):
+                self.assertEqual(rp.main(["run", "--env", "main"]), 1)
+            self.assertIn("COULD NOT RUN", told.getvalue())
+            self.assertIn("0 not as recorded , 1 could not run " + GOOD["id"], told.getvalue())
+
+    def test_the_environment_installs_the_tool(self):
+        self.assertIn("does not install pyigraph", problems(tool="pyigraph", version="1.0.0"))
+        self.assertNotIn("does not install", problems(tool="pyigraph", version="1.0.0", reproduction_env="pyigraph"))
 
     def test_a_program_that_prints_something_else_fails(self):
         """Run for real, with a program that needs no tool."""

@@ -121,6 +121,13 @@
    },
    "reference": {
     "type": "string"
+   },
+   "bound": {
+    "enum": [
+     "at least",
+     "at most"
+    ],
+    "description": "The tool's value is held to a limit, on this side of the reference value; nothing is judged on the other."
    }
   }
  }

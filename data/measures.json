@@ -1984,15 +1984,6 @@
   "references": []
  },
  {
-  "id": "cnx_naive_greedy",
-  "name": "Naive greedy",
-  "family": "Communities",
-  "concept": "modularity_maximization",
-  "variant": "Naive greedy",
-  "definition": "Naive greedy.",
-  "references": []
- },
- {
   "id": "cnx_naive_greedy_nx",
   "name": "Naive greedy nx",
   "family": "Communities",

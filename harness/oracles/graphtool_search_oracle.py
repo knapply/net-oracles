@@ -286,7 +286,7 @@ def one_path(fx, weighted):
     nodes, _ = gt.shortest_path(g, s, t, weights=length)
     if not nodes:
         return [], None
-    # counted by listing two at most: count_shortest_paths misses paths on weighted graphs (finding F126)
+    # counted by listing two at most: count_shortest_paths of graph-tool 4.1 missed paths on weighted graphs (finding F126)
     if len(list(islice(gt.all_shortest_paths(g, s, t, weights=length, epsilon=1e-12), 2))) != 1:
         return None
     return [int(v) for v in nodes], float(gt.shortest_distance(g, s, t, weights=length))

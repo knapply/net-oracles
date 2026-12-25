@@ -310,10 +310,12 @@ bipartite_modularity:
       call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals"
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
-      expect: [{values: [0]}]
-      differs_when: [edgeless]
+      expect: [{same_as: definition/bipartite_modularity_as_networkx}]
+      differs_when: [edgeless, isolates]
       reason: >-
-        Without edges every share is 0/0 and the modularity undefined; NetworkX gives 0.
+        Where no edge but a loop has an end in the first mode, the edges within the second mode do
+        not count, every share is 0/0 and the modularity undefined; NetworkX gives 0. Every node of
+        the first mode is isolated there but for its loops.
 
 vertex_cover:
   params: {fn: vertex_cover}
@@ -421,15 +423,20 @@ nx_hk_mates:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
+      call: "where there is one maximum matching only: each node's mate, NA if unmatched"
+      only_on: [path10, single_node]
+      undefined_reason: >-
+        The graph has several maximum matchings: another one differs along a cycle, or a path of
+        even length from an unmatched node, whose ties are by turns out of the matching and in it
+        (Berge 1957), and the procedure's search order chooses. A graph with an odd cycle has no
+        two sides, and no value. The networks of only_on are those that harness/forced.py finds,
+        not a choice.
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched"
       expect: [{property: bipartite_matching_maximum}]
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
+      held_on: [path10, single_node]
       differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random,
         twomode_weighted, twomode_split]
       reason: >-
@@ -454,18 +461,24 @@ nx_hk_mates:
 nx_eppstein:
   params: {fn: nx_eppstein}
   applies_to: undirected
+  compare: sorted
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
+      call: "where there is one maximum matching only: (node, mate) of every matched node, in increasing order; (-2, -2) where no node is matched"
+      only_on: [path10, single_node]
+      undefined_reason: >-
+        The graph has several maximum matchings: another one differs along a cycle, or a path of
+        even length from an unmatched node, whose ties are by turns out of the matching and in it
+        (Berge 1957), and the procedure's search order chooses. A graph with an odd cycle has no
+        two sides, and no value. The networks of only_on are those that harness/forced.py finds,
+        not a choice.
     networkx:
       call: "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order"
       expect: [{property: bipartite_matching_maximum}]
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
+      held_on: [path10, single_node]
       differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random,
         twomode_weighted, twomode_split]
       reason: >-

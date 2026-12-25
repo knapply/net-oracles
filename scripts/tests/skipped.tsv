@@ -1,0 +1,5 @@
+# Tests that the workflows cannot run on their hosted machines (scripts/parts.py): file.Class.test, or the file or class
+# that is skipped as a whole. An unlisted one fails its job, and a listed one that ran as well.
+suite	test	why
+bench	test_equal_work.Adapters.test_graphtool	graph-tool is a conda package, not on PyPI; its adapter runs in the job smoke of graphtool
+scripts	test_readings.GraphblasWeighted.test_the_tool_gives_these_values	graphblas-algorithms needs NetworkX 3.2 and so an environment of its own (harness/oracles/envs/graphblas.txt); the job of that environment in oracles.yml makes the values anew every week

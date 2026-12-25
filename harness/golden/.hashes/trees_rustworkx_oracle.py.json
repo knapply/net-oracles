@@ -1,6 +1,16 @@
 {
- "inputs": "0dc04bce8a14f3735c0204077df6fa3e6bb236b9bd0d2e7eaecec5e0f8e6c4ce",
+ "inputs": "f076c29b03b5edca5a3ff685c03d30f15c39c50c9ad71a46c3cb3da6b384cf93",
  "oracles": [
   "rustworkx"
+ ],
+ "parts": {
+  "script": "51200597ea4d8cc64750e3ee1c1aada6e3f86584085da212c1ae2db31826e060",
+  "helpers": "2299f8a9690cdf00031fca4628a6a07097b5595bd38795efb703335bf526b58c",
+  "lock": "d5be42ddc51c9861887ff307d0cbecacc5bfff85644be12f73b3a19ea518a2af",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "b3c3cafb0696954566a002ce9932091d528d7616f39b73b6d1529459c6bad3d8"
+ },
+ "tools": [
+  "rustworkx==0.18.1"
  ]
 }

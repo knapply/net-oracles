@@ -35,23 +35,26 @@ on:
       - "fuzz/**"
       - "scripts/fuzzpack.py"
       - "scripts/oracle_jobs.py"
+      - "runner/config.py"
+      - "runner/planarity.py"
+      - "runner/program.py"
       - "runner/cells.py"
       - "runner/declared.py"
+      - "runner/guarded.py"
       - "runner/hits_spectrum.py"
       - "runner/leading_eigen.py"
       - "runner/not_unique.py"
       - "runner/judge.py"
       - "runner/layers.py"
       - "runner/objects.py"
+      - "runner/optima.py"
       - "runner/ranges.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/laplacian.py"       # fuzz/compare.py reads it
-      - "runner/guarded.py"
-      - "runner/optima.py"
-      - "runner/standing.py"
       - "harness/value_ranges.tsv"
       - "runner/schema.py"
       - "runner/sized.py"
+      - "runner/standing.py"
       - ".github/workflows/fuzz.yml"
       - ".github/actions/r-lock/**"
       - "harness/tools/locks/**"
@@ -91,6 +94,10 @@ concurrency:
 env:
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   plan:
     if: ${{ !github.event.inputs.judge_run }}
@@ -110,7 +117,10 @@ jobs:
       - name: Tests
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
-          python -m unittest discover -s fuzz/tests -v
+          python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna r-cran-yaml
+          python scripts/parts.py all fuzz
       - id: p
         env:
           SEED: ${{ github.event.inputs.seed }}
@@ -375,8 +385,8 @@ jobs:
           st=0
           python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
           cat triage.txt
-          grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
-          grep -E '^(STOPPED|SILENT) ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged silence::$l"; done
+          awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
+          awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st
 
   # The values of an earlier run, judged again. The pack is that run's artifact, held to its sha256; the commit
@@ -406,13 +416,15 @@ jobs:
           [ "$path" = .github/workflows/fuzz.yml ] || { echo "::error::run $RUN is one of $path, not of the fuzz"; exit 1; }
           git fetch --no-tags --depth 1 origin "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
-        with:
-          pattern: fuzzpack-*
-          merge-multiple: true
-          path: dist
-          run-id: ${{ github.event.inputs.judge_run }}
-          github-token: ${{ github.token }}
+      # through the one tool that reads another run: of this repository, of that commit, the bytes the ones its log names
+      - name: That run's pack
+        env:
+          MADE: ${{ steps.made.outputs.sha }}
+        run: |
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" --jq '[.artifacts[].name | select(startswith("fuzzpack-"))] | if length == 1 then .[0] else "" end')
+          [ -n "$name" ] || { echo "::error::run $RUN does not have one pack"; exit 1; }
+          python scripts/artifact.py fetch "$RUN" "$name" --out "$RUNNER_TEMP/pack" --head-sha "$MADE" --allow-failed
+          mv "$RUNNER_TEMP/pack" dist
       - name: Check the pack against its sha256
         run: cd dist && sha256sum -c fuzzpack-*.tar.zst.sha256
       - name: Judge

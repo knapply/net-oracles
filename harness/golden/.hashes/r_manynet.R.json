@@ -1,6 +1,21 @@
 {
- "inputs": "c3e0e9b91355df30b1e19466715ec9fc820a85188cc12a1dd2cc47cbcf16d5bd",
+ "inputs": "a1313eaa35260f51a5c1bf49504184ea44fd0816a02be598a9ee14fe0e834307",
  "oracles": [
   "manynet"
+ ],
+ "parts": {
+  "script": "880c0bb66bc04e2ce967cdf1f5e517792cd559578e425f284955c40778cfba6f",
+  "helpers": "931ce04a0814e665c92014583b48b738de3412c4c04df8f6a0ca6c1662aaaada",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "7280359c90537cbb7c2f0b9ebdff92b210359aa3ac86967a7c44793b21fbf439"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "manynet==2.5.0",
+  "migraph==1.7.2",
+  "netrics==1.2.0",
+  "yaml==2.3.12"
  ]
 }

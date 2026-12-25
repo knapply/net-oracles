@@ -1,6 +1,8 @@
 """The replay candidate's faults: the protocol faults of runner/adapters/fault_proxy.py added for it,
 the raw faults of runner/adapters/replay.py, and the planted values of runner/replay.py."""
 import json
+import os
+import tempfile
 import unittest
 
 from runner import references as refs, replay
@@ -72,30 +74,98 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class Ceiling(unittest.TestCase):
-    def _run(self, n_rows, pin):
+class Unanswerable(unittest.TestCase):
+    """The rows without an answer are held by name (runner/unanswerable.tsv), not by their number."""
+    ROWS = {"g/e0/t": "no_golden", "g/e1/t": "value"}
+    WHY = "a reason of more than five words"
+
+    def _run(self, rows, listed, why=WHY):
         import os
         import tempfile
-        d = tempfile.mkdtemp()
-        with open(os.path.join(d, "unanswerable.json"), "w") as f:
-            json.dump([{"id": f"g/e{i}/t", "kind": "no_golden", "reason": "r"} for i in range(n_rows)], f)
-        with open(os.path.join(d, "pin.toml"), "w") as f:
-            f.write(f"unanswerable_rows = {pin}\n")
-        out = []
-        return replay.ceiling(d, os.path.join(d, "pin.toml"), emit=out.append), out
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "unanswerable.json"), "w") as f:
+                json.dump([{"id": i, "kind": k, "reason": f"because {i}"} for i, k in rows.items()], f)
+            with open(os.path.join(d, "list.tsv"), "w") as f:
+                f.write("# note\nrow\tkind\treason\n" + "".join(f"{i}\t{k}\t{why}\n" for i, k in listed))
+            out = []
+            return replay.unanswerable(d, os.path.join(d, "list.tsv"), emit=out.append), "\n".join(out)
 
-    def test_a_rise_fails(self):
-        rc, out = self._run(3, 2)
+    def test_each_row_is_printed_and_its_line_holds_it(self):
+        rc, out = self._run(self.ROWS, self.ROWS.items())
+        self.assertEqual(rc, 0, out)
+        for i in self.ROWS:
+            self.assertIn(i, out)
+
+    def test_another_row_in_the_place_of_a_listed_one_fails(self):
+        """The count stays the same: a number would not see it."""
+        rc, out = self._run({"g/e0/t": "no_golden", "g/new/t": "value"}, self.ROWS.items())
         self.assertEqual(rc, 1)
-        self.assertTrue(any(x.startswith("FAIL ceiling: unanswerable rows rose to 3") for x in out), out)
+        self.assertIn("FAIL unanswerable: g/new/t (value): because g/new/t", out)
+        self.assertIn("FAIL unanswerable: g/e1/t: has an answer by now", out)
 
-    def test_a_fall_asks_for_the_pin_to_follow(self):
-        rc, out = self._run(1, 2)
-        self.assertEqual(rc, 1)
-        self.assertTrue(any("fell to 1" in x for x in out), out)
+    def test_what_a_line_may_not_be(self):
+        for rows, listed, why in (({**self.ROWS, "g/e1/t": "shape"}, self.ROWS.items(), self.WHY),       # it fails in another way
+                                  (self.ROWS, [*self.ROWS.items(), ("g/e1/t", "value")], self.WHY), (self.ROWS, self.ROWS.items(), "open")):
+            with self.subTest(rows=rows, why=why):
+                self.assertEqual(self._run(rows, listed, why)[0], 1)
 
-    def test_the_pinned_count_passes(self):
-        self.assertEqual(self._run(2, 2)[0], 0)
+    def test_an_object_entry_is_counted_and_not_listed(self):
+        rc, out = self._run({"g/o/t": "object"}, [])
+        self.assertEqual(rc, 0)
+        self.assertIn("not listed: object 1", out)
+
+    def test_the_committed_list_reads(self):
+        self.assertTrue(all(len(w.split()) >= 5 for _r, _k, w in replay.load_list(replay.LIST)))
+
+
+class Shards(unittest.TestCase):
+    HARNESS = os.path.join(replay.REPO, "harness")
+
+    def test_every_network_is_in_one_shard_and_nothing_else_is(self):
+        """The folder of the networks holds other files (LICENCES.txt): a list of its names asked for a network
+        of that name."""
+        names = refs.fixture_names(self.HARNESS)
+        got = [x for k in range(4) for x in replay.shard_fixtures(self.HARNESS, f"{k}/4")]
+        self.assertEqual((sorted(got), len(set(got))), (names, len(got)))
+        self.assertTrue({"karate", "pair"} <= set(names))
+        self.assertGreater(len(set(os.listdir(os.path.join(self.HARNESS, "fixtures"))) - set(names)), 0)
+        with tempfile.TemporaryDirectory() as d:
+            for x in ("a", "b", "empty"):
+                os.makedirs(os.path.join(d, "fixtures", x))
+            for x in ("a/meta.json", "b/meta.json", "NOTES.txt"):
+                open(os.path.join(d, "fixtures", x), "w").close()
+            self.assertEqual(refs.fixture_names(d), ["a", "b"])
+            for bad in ("2/2", "1", "a/b", "-1/2", "2/3"):
+                with self.assertRaises(ValueError):
+                    replay.shard_fixtures(d, bad)
+
+
+class Coverage(unittest.TestCase):
+    def cover(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            info = {f"{g}/e/{o}": ["scalar", "exact"] for g in ("a", "b") for o in ("x", "y")}
+            for name, obj in (("rowinfo.json", info), ("unanswerable.json", [{"id": "b/e/y", "reason": "none"}])):
+                with open(os.path.join(d, name), "w") as f:
+                    json.dump(obj, f)
+            if rows is not None:
+                with open(os.path.join(d, "rows.jsonl"), "w") as f:
+                    f.writelines(json.dumps({"id": i, "klass": k, "canary": False, "class": "match", "outcome": "o",
+                                             "detail": ""}) + "\n" for i, k in rows.items())
+            out = []
+            return replay.coverage(d, [d], emit=out.append), "\n".join(out)
+
+    def test_every_planned_row_is_judged(self):
+        good = {"a/e/x": "pass", "a/e/y": "pass", "b/e/x": "pass", "b/e/y": "fail"}
+        self.assertEqual(self.cover(good)[0], 0)
+        for change, said in ((lambda r: r.update({"b/e/x": "fail"}), "FAIL b/e/x"),
+                             (lambda r: r.pop("a/e/y"), "judged 3"),
+                             (lambda r: (r.pop("b/e/x"), r.pop("b/e/y")), "not run: b")):
+            rows = dict(good)
+            change(rows)
+            code, text = self.cover(rows)
+            self.assertEqual((code, said in text, "coverage fails" in text), (1, True, True), text)
+        code, text = self.cover(None)
+        self.assertEqual((code, "verify did not finish" in text), (1, True))
 
 
 class Choose(unittest.TestCase):

@@ -2124,8 +2124,6 @@ nx_naive_greedy_exact	networkx	real_small_activsg200
 nx_naive_greedy_exact	networkx	real_small_bea_use71
 nx_naive_greedy_exact	networkx	real_small_osm_village
 nx_naive_greedy_exact	networkx	real_small_senate_month
-nx_naive_greedy_modularity	networkx	real_small_activsg200
-nx_naive_greedy_modularity	networkx	real_small_senate_month
 nxo_biconnected	definition	multi_loops_dir
 nxo_biconnected	definition	multi_loops_und
 nxo_biconnected	definition	real_small_go_slim
@@ -2677,6 +2675,8 @@ st_kfactor	networkx	real_small_bea_use71
 st_kfactor	networkx	real_small_state_migration
 st_kfactor_edges	networkx	real_small_bea_use71
 st_kfactor_edges	networkx	real_small_senate_month
+st_kfactor_edges_valid	networkx	real_small_bea_use71
+st_kfactor_edges_valid	networkx	real_small_senate_month
 st_kl	networkx	gnp_dir_dense
 st_polynomials	definition	davis_twomode
 st_polynomials	definition	gnp_und_dense

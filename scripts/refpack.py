@@ -94,6 +94,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from runner import declared  # noqa: E402
 from runner.sized import over_size_limit  # noqa: E402
 
 SOURCES = ROOT / "packs" / "sources.toml"
@@ -296,7 +297,7 @@ def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
                         or ("only_on" in o and gid not in o["only_on"])):
                     klass = "undefined"
                 elif (gid in o.get("pending_on", []) or gid in o.get("differs_on", [])
-                      or tags & set(o.get("differs_when", []))):
+                      or tags & declared.difference_tags(o, gid)):
                     klass = "documented"
                 elif omode in ("ge", "le"):
                     klass = "bound"

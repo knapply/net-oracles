@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The Python locks (harness/tools/locks/main.txt, harness/oracles/envs/*.txt, packs/requirements.txt,
-runner/requirements.txt) with the sha256 of every file the index serves for each pinned version.
+runner/requirements.txt, bench/requirements.txt) with the sha256 of every file the index serves for each pinned version.
 
 A version alone does not fix what is installed: a file can be added to a release after it was
 locked, and an index or a mirror can serve other bytes under the same name. Every installation of
@@ -46,7 +46,7 @@ def locks(root: Path = ROOT) -> list[Path]:
     h = root / "harness"
     return [h / "tools" / "locks" / "main.txt", h / "tools" / "locks" / "build.txt",
             *sorted((h / "oracles" / "envs").glob("*.txt")),
-            root / "packs" / "requirements.txt", root / "runner" / "requirements.txt"]
+            root / "packs" / "requirements.txt", root / "runner" / "requirements.txt", root / "bench" / "requirements.txt"]
 
 
 def parse(text: str) -> tuple[dict[str, tuple[str, str, list[str]]], list[str]]:

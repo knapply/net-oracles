@@ -212,15 +212,19 @@ ap_nx_ramsey:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (the sets are defined by NetworkX's recursion order)"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: which clique and independent sets are found follows NetworkX's iteration over Python sets; ap_nx_ramsey_valid checks them
+      call: "one node: every set and the one clique is that node, the bound 1"
+      only_on: [single_node]
+      undefined_reason: >-
+        With two nodes or more there is a choice: which of two cliques, or of two independent sets,
+        of one size is kept (Boppana and Halldorsson 1992 do not say), and the order in which the
+        cliques are taken out. The networks of only_on are those that harness/forced.py finds, not
+        a choice.
     networkx:
       call: "ramsey_R2, clique_removal, max_clique, maximum_independent_set, large_clique_size on G_sorted: each set sorted with its size first"
       expect: [{property: nx_ramsey_valid}]
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
+      held_on: [single_node]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
@@ -273,6 +277,7 @@ ap_nx_random:
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
       call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
+      expect: [{property: random_answers_valid}]
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
@@ -295,9 +300,12 @@ ap_nx_random_valid:
   params: {fn: ap_nx_random_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: random_approximations
+    lines: "one number per line: the number of nodes of the maximal independent set and those nodes; the count of closed pairs among 200 draws; the lower bound on the diameter (NA on a network in several parts); then for the randomized partition and for the one-exchange cut the size of the cut, the number of nodes on one side and those nodes"
   oracles:
     definition:
-      call: "1 for each check: the set is independent and maximal; the estimate lies in [0, 1]; the bound is at most the diameter (NA on a disconnected graph, which has none); each cut size is the number of edges leaving the cut"
+      call: "1 for each check: the set is independent and maximal; the count of closed pairs is one that 200 draws give; the bound is at least half the diameter and at most the diameter (NA on a disconnected graph, which has none); each cut size is the number of edges leaving the cut, and no one-node move enlarges the second"
     networkx:
       call: "the same checks on NetworkX's results"
 
@@ -364,15 +372,18 @@ ap_tw_min_degree:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (which decomposition follows NetworkX's set order; ap_tw_min_degree_valid checks it)"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: the elimination order breaks degree ties by NetworkX's Python set order
+      call: "complete graph: one bag of all nodes, width n - 1"
+      only_on: [complete5_dir, complete6, pair, real_small_state_migration, single_node]
+      undefined_reason: >-
+        In any other graph the elimination has two bags or more, and their order in the answer, on
+        which the numbers in the tree's edges depend, is free. The networks of only_on are those
+        that harness/forced.py finds, not a choice.
     networkx:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
       expect: [{property: tree_decomposition_valid}]
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
+      held_on: [complete5_dir, complete6, pair, real_small_state_migration, single_node]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, two_cliques, cut_node_multi,
         repeated_arc_dir, twomode_split, real_small_activsg200, real_small_bea_use71,
@@ -395,6 +406,10 @@ ap_tw_min_degree_valid:
   params: {fn: ap_tw_min_degree_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: tree_decomposition
+    lines: "a line with the width, a line per bag with its nodes, then a line (-1, i, j) per tree edge between bags i and j, counted from 0"
+    proves: "a valid tree decomposition no wider than eliminating nodes of least degree gives, not that this made it"
   oracles:
     definition:
       call: "[1, 1, 1]: every node and edge in a bag, the bags holding each node form a subtree, width = largest bag - 1"

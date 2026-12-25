@@ -1724,6 +1724,7 @@ nx_greedy_modularity_res	networkx	value	-
 nx_hk_mates	networkx	value	-
 nx_k_clique_communities	networkx	value	-
 nx_kernighan_lin	networkx	value	-
+nx_kernighan_lin_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nx_label_propagation	networkx	value	-
 nx_leiden_seeded	networkx	value	-
 nx_leiden_seeded_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
@@ -2260,15 +2261,18 @@ st_embedding	networkx	value	-
 st_embedding_euler	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_fill	networkx	value	-
 st_hampath	networkx	value	-
+st_hampath_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_intersection	networkx	value	-
 st_junction	networkx	value	-
 st_junction_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_kfactor	networkx	value	-
 st_kfactor_edges	networkx	value	-
+st_kfactor_edges_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_kl	networkx	value	-
 st_kuratowski	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_mwm	networkx	value	-
 st_mwm_pairs	networkx	value	-
+st_mwm_pairs_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_perfect	networkx	value	-
 st_planar	networkx	value	-
 st_polynomials	networkx	value	-

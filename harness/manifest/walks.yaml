@@ -46,7 +46,6 @@ walks_ppr_push_weighted:
         A negative weight is no transition probability (senate_month's votes against are -1):
         NetworkX returns scores down to -0.017 there and python-igraph positive ones, up to 0.04
         apart; neither is a personalized PageRank.
-      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops]
       reason: >-
         A convention: NetworkX counts an undirected self-loop once in its node's degree, igraph and

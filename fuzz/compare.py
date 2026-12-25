@@ -51,7 +51,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cells  # noqa: E402
+from runner import cells, declared  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
@@ -629,8 +629,8 @@ def _eigen_matrix(kind, n, edges, directed, params):
     form "max" (scaled to largest element 1), "unit" (unit 2-norm) or "pairs" (graph_eigenvectors:
     the eigenvalues, their simple flags, then each unit vector). None where not symmetric."""
     import numpy as np
-    if directed or n < 1:
-        return None
+    if directed and not (kind == "eigenvector" and params.get("mode") == "all") or n < 1:
+        return None                     # mode "all" reads the arcs without direction: A + A', symmetric
     weighted = bool(params.get("weighted"))
     a = np.zeros((n, n))
     if kind == "eigenvector":
@@ -1609,7 +1609,7 @@ def undefined(ospec: dict, graph: str, tags: set[str]) -> bool:
 
 def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
     return (graph in ospec.get("differs_on", []) or graph in ospec.get("pending_on", [])
-            or bool(tags & set(ospec.get("differs_when", []))))
+            or bool(tags & declared.difference_tags(ospec, graph)))
 
 
 def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None, cond=None) -> str:

@@ -239,11 +239,8 @@ class Within(unittest.TestCase):
         chord = [*path, (0, 2, 1.0)]                         # three nodes all tied are never missed
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts], [parts, square]))
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts, square[:3]], [parts, square]))
-        # networkx's sets stand by their node connectivity, not by networkx's word: a set of its own that is too large
-        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)
-        said = {1: [set(range(5))], 2: [set(range(5))]}
-        with mock.patch("networkx.k_components", return_value=said):
-            self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
+        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)          # the tail hangs on one node
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
         ring = [(v, (v + 1) % 5, 1.0) for v in range(5)]
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, ring, False, [wrong[0]], list(wrong)))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
@@ -1185,6 +1182,25 @@ class WhenAgainstChanged(unittest.TestCase):
         st = run({"definition": [1.0], "x": [1.0], "y": [2.0]}, [KEY, dict(KEY, tool="*", when=["weighted"])])
         self.assertEqual(st[("x", "y")], "known")
 
+
+
+class CasesNameASide(unittest.TestCase):
+    """A saved case names a side of its entry or `*`: with any other word it fails every night as not reproduced."""
+
+    @staticmethod
+    def strangers(cases: Path, manifest: dict) -> list[str]:
+        read = {d.parent.name: json.loads(d.read_text()) for d in sorted(cases.glob("*/case.json"))}
+        return [f"{name}: {c['tool']}" for name, c in read.items() if c["tool"] not in ("*", *manifest[c["entry"]]["oracles"])]
+
+    def test_the_saved_cases(self):
+        self.assertEqual(self.strangers(ROOT / "fuzz" / "cases", triage.load_manifest(ROOT / "harness" / "manifest")), [])
+
+    def test_a_planted_word(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, tool in (("a", "any"), ("b", "*"), ("c", "x")):
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / "case.json").write_text(json.dumps({"entry": "e", "tool": tool}))
+            self.assertEqual(self.strangers(Path(tmp), {"e": {"oracles": {"x": {}}}}), ["a: any"])
 
 
 class CaseOfADeclaredKey(unittest.TestCase):

@@ -77,8 +77,8 @@
      "definition_gives": "\\(C_B=0\\): the sum has no pair \\((s,t)\\) with \\(s\\ne v\\ne t\\). The normalized form divides by \\((n-1)(n-2)=0\\) and is 0/0.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized, cx_bc_sampled, cx_bc_sampled_endpoints and 1 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -97,13 +97,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
@@ -125,8 +125,8 @@
      "definition_gives": "\\(C_B=0\\): no third node can lie between the two. The normalized form is 0/0 because \\((n-1)(n-2)=0\\) for \\(n=2\\).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized, cx_bc_sampled, cx_bc_subset_nx_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -145,13 +145,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
@@ -173,8 +173,8 @@
      "definition_gives": "Raw value 0 (empty sum). Normalized value undefined (0/0) for \\(n<3\\); returning 0 is a convention, the formula does not decide.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized, cx_bc_sampled, cx_bc_subset_nx_normalized; single_node: betweenness_normalized, cx_bc_sampled, cx_bc_sampled_endpoints and 1 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -194,18 +194,18 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized; single_node: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized; single_node: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -268,7 +268,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty). It differs as the manifest declares on others (single_node: betweenness_normalized, cx_bc_sampled, cx_bc_sampled_endpoints and 1 more; two_triangles_isolate: cx_ebc_subset_nx; gnp_und_sparse: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_subset_nx and 1 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -288,12 +288,12 @@
       },
       "rustworkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate). It differs as the manifest declares on others (gnp_und_sparse: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate). It differs as the manifest declares on others (single_node: betweenness_normalized; gnp_und_sparse: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
@@ -319,7 +319,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: betweenness, betweenness_normalized, cx_bc_all_distinct and 1 more; multi_loops_dir: betweenness, betweenness_normalized, cx_bc_all_distinct and 1 more).",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: betweenness, betweenness_normalized, cx_bc_all_distinct and 5 more; multi_loops_dir: betweenness, betweenness_normalized, cx_bc_all_distinct and 4 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -460,8 +460,8 @@
      "definition_gives": "Pairs in different components have \\(\\sigma_{st}=0\\) and are not terms of the sum; each component is scored on its own pairs.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (multi_loops_und: betweenness, betweenness_normalized, cx_bc_all_distinct and 1 more).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: cx_ebc_subset_nx; gnp_und_sparse: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_subset_nx and 1 more; multi_loops_und: betweenness, betweenness_normalized, cx_bc_all_distinct and 5 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -506,8 +506,8 @@
      "definition_gives": "Ordered pairs with no directed path are not terms; \\(\\sigma_{st}\\) and \\(\\sigma_{ts}\\) are counted separately.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse). It differs as the manifest declares on others (weighted_dir: betweenness_weighted_strength; multi_loops_dir: betweenness, betweenness_normalized, cx_bc_all_distinct and 1 more).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (gnp_dir_sparse: cx_bc_sampled, cx_bc_sampled_raw, cx_ebc_subset_nx; weighted_dir: betweenness_weighted_strength, cx_bc_sampled, cx_bc_sampled_raw and 2 more; multi_loops_dir: betweenness, betweenness_normalized, cx_bc_all_distinct and 4 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -552,8 +552,8 @@
      "definition_gives": "Directed: sum over ordered pairs, normalizer \\((n-1)(n-2)\\). Undirected: each unordered pair once, normalizer \\((n-1)(n-2)/2\\); using the directed normalizer on an undirected graph halves every value.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (karate: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_subset_nx and 1 more; gnp_dir_dense: cx_bc_sampled, cx_bc_sampled_raw).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -613,8 +613,8 @@
      "definition_gives": "Weights enter as lengths: a shortest path minimizes the total length, and \\(\\sigma\\) counts paths of that minimum length. Reading weights as strengths (larger is closer) needs a stated transform such as \\(1/w\\).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (real_weights_und, real_weights_dir). It differs as the manifest declares on others (weighted_und: betweenness_weighted_strength; weighted_dir: betweenness_weighted_strength).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (weighted_und: betweenness_weighted_strength, cx_bc_sampled, cx_bc_sampled_raw and 5 more; weighted_dir: betweenness_weighted_strength, cx_bc_sampled, cx_bc_sampled_raw and 2 more; real_weights_und: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_sampled_weighted and 4 more; real_weights_dir: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_sampled_weighted and 1 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -716,7 +716,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete5_dir). It differs as the manifest declares on others (complete6: cx_ebc_subset_nx).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -761,8 +761,8 @@
      "definition_gives": "Centre \\((n-1)(n-2)/2\\) (raw, undirected), leaves 0; normalized centre 1.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (star8: cx_bc_sampled, cx_bc_sampled_raw, cx_bc_subset_nx and 1 more).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -1372,8 +1372,8 @@
      "definition_gives": "A loop is never a next step on a shortest path: load 0.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: cx_edge_load, cx_edge_load_cutoff; multi_loops_dir: cx_edge_load, cx_edge_load_cutoff).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1383,8 +1383,8 @@
      "definition_gives": "The definition is stated on nodes and neighbour sets; how parallel edges share a node-level flow is not defined by the definition.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: cx_edge_load, cx_edge_load_cutoff; multi_loops_dir: cx_edge_load, cx_edge_load_cutoff).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1394,8 +1394,8 @@
      "definition_gives": "Pairs without a path send no flow.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: cx_edge_load, cx_edge_load_cutoff; gnp_und_sparse: cx_edge_load, cx_edge_load_cutoff; multi_loops_und: cx_edge_load, cx_edge_load_cutoff).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1405,8 +1405,8 @@
      "definition_gives": "Splitting equally at each node is the definition; it differs from splitting equally among whole shortest paths (betweenness) whenever shortest paths branch and rejoin.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (karate: cx_edge_load, cx_edge_load_cutoff; kite: cx_edge_load, cx_edge_load_cutoff; les_miserables: cx_edge_load, cx_edge_load_cutoff).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1416,8 +1416,8 @@
      "definition_gives": "Next nodes are those on minimum-total-length paths when weights are lengths.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (weighted_und: cx_edge_load, cx_edge_load_cutoff; weighted_dir: cx_edge_load, cx_edge_load_cutoff; real_weights_und: cx_edge_load, cx_edge_load_cutoff; real_weights_dir: cx_edge_load, cx_edge_load_cutoff).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1742,8 +1742,8 @@
      "definition_gives": "\\(\\ell=0\\): no pair of other nodes.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1753,8 +1753,8 @@
      "definition_gives": "\\(\\ell=0\\) for both nodes.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1765,7 +1765,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1776,7 +1776,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: cx_load, cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1787,7 +1787,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: cx_load, cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1808,8 +1808,8 @@
      "definition_gives": "Unreachable ordered pairs send nothing.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (gnp_dir_sparse: cx_load, cx_load_normalized; weighted_dir: cx_load, cx_load_normalized; multi_loops_dir: cx_load, cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1831,7 +1831,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, real_weights_und). It differs as the manifest declares on others (weighted_dir: cx_load, cx_load_normalized; real_weights_dir: cx_load, cx_load_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2119,8 +2119,8 @@
        "measure": "centralization_eigenvector"
       },
       "sna": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: centralization_closeness_sna).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2136,7 +2136,7 @@
       },
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: centralization_closeness_sna).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2146,8 +2146,8 @@
      "definition_gives": "All scores equal (degree, betweenness), numerator 0: centralization 0 for \\(n\\ge 3\\). Closeness and eigenvector scores are undefined without edges, and so is their centralization.",
      "tools": {
       "igraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: centralization_eigenvector).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
@@ -2163,7 +2163,7 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: centralization_closeness).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
@@ -2197,12 +2197,12 @@
      "tools": {
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate). It differs as the manifest declares on others (gnp_dir_dense: centralization_closeness).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate). It differs as the manifest declares on others (gnp_dir_dense: centralization_closeness_sna).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3378,8 +3378,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3389,8 +3389,8 @@
      "definition_gives": "Both nodes at distance 1: raw closeness 1, normalized 1.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3409,8 +3409,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3440,8 +3440,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: closeness_wf, proximity_prestige; single_node: closeness_wf, proximity_prestige; two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3451,8 +3451,8 @@
      "definition_gives": "Distances to other components are infinite, so the raw form is 0 or undefined by convention; only the reachable-nodes, improved and harmonic forms stay defined and they rank nodes differently.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige; multi_loops_und: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3471,8 +3471,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige; multi_loops_und: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
@@ -3490,7 +3490,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_dir). It differs as the manifest declares on others (gnp_dir_sparse: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3510,7 +3510,7 @@
       },
       "rustworkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_dir). It differs as the manifest declares on others (gnp_dir_sparse: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3520,8 +3520,8 @@
      "definition_gives": "A loop never shortens a distance: no change.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3540,8 +3540,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3551,8 +3551,8 @@
      "definition_gives": "Parallel edges do not change distances.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3571,8 +3571,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -4082,13 +4082,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
@@ -4109,12 +4109,12 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair). It differs as the manifest declares on others (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair). It differs as the manifest declares on others (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
@@ -4166,12 +4166,12 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: harmonic_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
@@ -8190,7 +8190,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: walks_ppr_exact, walks_ppr_push).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {

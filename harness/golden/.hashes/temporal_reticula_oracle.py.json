@@ -1,6 +1,16 @@
 {
- "inputs": "59aad70524c440f6979823bec0a27baffb89030f872c2571508de13254afd13a",
+ "inputs": "1b2c662506ef75ee520abb96ec3caf3da181eb5ad4c7f27ba46d91d42797efdd",
  "oracles": [
   "reticula"
+ ],
+ "parts": {
+  "script": "343e62876af22165b4509dbc04b08ad3c8913ed3deb447f2cb6a7a4dc71170a0",
+  "helpers": "2299f8a9690cdf00031fca4628a6a07097b5595bd38795efb703335bf526b58c",
+  "lock": "864f51f7d2076921650de5f1e6340c0517057b77bf310b80148716c9e680e4d0",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "884dcab4ca4fb781f77cd2ba571275c3380f0e396fe17f91862312c23faf1343"
+ },
+ "tools": [
+  "reticula==0.13.0"
  ]
 }

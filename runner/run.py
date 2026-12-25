@@ -91,10 +91,11 @@ class CellFail(Exception):
 
 # ------------------------------------------------------------------- /proc
 
-def group_stats(pgid):
+def group_stats(pgid, pids=None, found=None):
     """(cpu_ticks, rss_kb) summed over the live processes of a process group;
     reaped children of those processes are included in the ticks. macOS: libproc (the ticks of
-    processes that exited are not included); Windows: `pgid` is the child's job object."""
+    processes that exited are not included); Windows: `pgid` is the child's job object. Linux finds the group by
+    reading every process of the machine: `pids` reads those alone, and the list `found` takes the group's."""
     if not portable.HAS_PROC:
         if hasattr(pgid, "stats"):
             return pgid.stats()
@@ -102,7 +103,7 @@ def group_stats(pgid):
             return portable.mac_group_stats(pgid)
         return 0, 0
     ticks = rss = 0
-    for name in os.listdir("/proc"):
+    for name in os.listdir("/proc") if pids is None else pids:
         if not name.isdigit():
             continue
         try:
@@ -113,6 +114,8 @@ def group_stats(pgid):
                 continue
             ticks += int(rest[11]) + int(rest[12]) + int(rest[13]) + int(rest[14])
             rss += int(rest[21]) * PAGE_KB
+            if found is not None:
+                found.append(name)
         except (OSError, IndexError, ValueError):
             continue
     return ticks, rss
@@ -224,6 +227,7 @@ class Child:
         self.peak_kb = 0
         self.cell_peak_kb = 0       # highest sampled resident memory since the caller last reset it
         self.cpu_ticks = 0
+        self.members, self.scanned = [], None      # the group's processes at the last scan of the machine, and when
         self.dead = False
 
     def _reader(self):
@@ -254,8 +258,22 @@ class Child:
             return None
 
     # -- sampling and limits
+    def stats(self):
+        """group_stats of this child. The whole machine is read at most once in `sample_s`: between two such scans
+        the group is the processes the last one found. A cell of a few milliseconds asked for four scans, each
+        of every process of the machine, and they were half the time of a run of short cells."""
+        now = time.monotonic()
+        if self.members and now - self.scanned < self.limits["sample_s"]:
+            got = group_stats(self.pgid, self.members)
+            if got[1]:
+                return got
+        found = []
+        got = group_stats(self.pgid, None, found)
+        self.members, self.scanned = found, now
+        return got
+
     def sample(self):
-        ticks, rss = group_stats(self.pgid)
+        ticks, rss = self.stats()
         if ticks > self.cpu_ticks or rss:
             self.cpu_ticks = max(self.cpu_ticks, ticks)
         hwm = self.job.peak_kb() if self.job is not None else hwm_kb(self.pid)
@@ -269,7 +287,7 @@ class Child:
         return self.proc.pid
 
     def cpu_s(self):
-        return group_stats(self.pgid)[0] / CLK
+        return self.stats()[0] / CLK
 
     def kill(self):
         if not self.dead:
@@ -320,7 +338,7 @@ class Child:
         # outer time on the high-resolution clock: the same CLOCK_MONOTONIC as monotonic() on Linux,
         # but monotonic() ticks in 15.6 ms on Windows (Python 3.12), too coarse for one exchange
         t_req_hr = time.perf_counter()
-        cpu0 = group_stats(self.pgid)[0]
+        cpu0 = self.stats()[0]
         last_ticks, last_progress = cpu0, t_req
         last_sample = t_req
         # the buffer grows in place and only the bytes just read are searched for the newline: a
@@ -499,6 +517,7 @@ class Executor:
         self.out_dir = out_dir or os.path.join(config.store_path(self.cfg), "runs", "tmp")
         self.run_id = run_id or config.run_id() or "local-" + datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
         self.commit = commit or config.commit()
+        self._blobs_written = set()
         self._emit_lock = threading.Lock()
         self._emit = emit or (lambda s: print(s, file=sys.stderr, flush=True))
         self.running = {}                 # cell id -> [start, cpu_s]
@@ -943,9 +962,12 @@ class Executor:
     def _blob(self, values, digest):
         held = doubles(values)
         self._hold(held, digest)
+        if digest in self._blobs_written:           # the same values: their file is there
+            return digest
         path = os.path.join(self.out_dir, "blobs")
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, digest + ".json"), "w") as f:
             for piece in schema.values_pieces(held):
                 f.write(piece)
+        self._blobs_written.add(digest)
         return digest

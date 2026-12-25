@@ -229,6 +229,12 @@ gb_cycle_count:
       call: "len(list(nx.simple_cycles(M)))"
     ergm:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
+      expect: [{same_as: definition/gb_cycle_count_as_ergm}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        The network our script builds has neither loops nor parallel edges, and the term counts cycles
+        from length 2 (directed) or 3: a loop and a pair joined by parallel undirected edges, one
+        cycle each by the definition, are not in its count.
 
 gb_mcb_weight:
   non_numbers: [NA]
@@ -276,6 +282,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
@@ -447,6 +454,10 @@ gb_spanner_ok:
   params: {fn: gb_spanner_ok, stretch: 3}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: spanner
+    lines: "one line per edge of the spanner, its two nodes"
+    proves: "a 3-spanner that leaves an edge out where one can go, not that it is a small one"
   oracles:
     definition:
       call: "a 3-spanner always exists (the graph itself); the runner checks the stretch"

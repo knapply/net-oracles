@@ -92,12 +92,12 @@ lists 2,544 rows in `cand/unanswerable.json`, all on those fixtures (none on the
 
 Reproduce: `python3 -m runner.replay prepare --out cand` on the branch.
 
-Decision: the nine networks are admitted, and the count is held as a ceiling that may only fall:
-`python3 -m runner.replay ceiling --candidate cand` (after `prepare`) fails when the number of rows
-in `cand/unanswerable.json` rises above `runner/unanswerable_pin.toml`, and asks for the pin to be
-lowered in the same change when it falls; the replay workflow proves it on a planted pin one below
-the count. Each row carries its kind (`no_golden`, `no_reference`, `shape`, `value`), printed with
-the count by kind and by fixture. Open work, in this order: a `no_golden` row (a script that skips
+Decision: the nine networks are admitted. The rows were held by their number at first
+(`runner/unanswerable_pin.toml`, 1847 down to 8); since 25 December 2026 each has its line and reason in
+`runner/unanswerable.tsv`, and `python3 -m runner.replay unanswerable --candidate cand` (after `prepare`) fails on
+a row that is not there and on a line whose row has an answer; the replay workflow proves it on a list with one row
+exchanged. Each row carries its kind (`no_golden`, `no_reference`, `shape`, `value`), printed with
+it and counted by kind. Open work, in this order: a `no_golden` row (a script that skips
 silently) becomes a computed value or an explicit declaration (`undefined_on` with the measured
 reason), never stays silent; an undeclared disagreement is checked against the reason already
 declared on the older fixtures and declared fixture by fixture, or reported as a finding.
