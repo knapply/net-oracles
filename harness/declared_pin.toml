@@ -64,4 +64,4 @@
 # 103 to 96 (after def-lock): where no definition gives an answer, any value passed. Five of NetworkX's procedures are held
 # to what each of their answers has (k-factors, matchings, halves no worse than the first, a tournament's path, the four
 # random searches), and python-igraph's two Leiden outcomes to a band that holds each of its own 200 runs.
-unchecked = 96
+unchecked = 94

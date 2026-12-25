@@ -1804,7 +1804,6 @@ items = [
   "known key louvain_seeds_resolution/*/C51: + known",
   "known key louvain_seeds_weighted/*/C51: + known",
   "known key modularity_weighted/graphtool/C33: + known",
-  "known key nxo_prominent_group_members/networkx/H15: + known",
   "known key nxp_hits/networkx/C39: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",
   "known key optimal_modularity_weighted/igraph/O48: + known",

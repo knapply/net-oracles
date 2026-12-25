@@ -282,7 +282,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
-      witness: [cx_cfb_raw--netrankr--3bf32bfd]
+      witness: [gb_stoer_wagner--networkx--ae0dd4bf]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges

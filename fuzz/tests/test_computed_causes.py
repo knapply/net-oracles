@@ -231,11 +231,14 @@ class Bounds(unittest.TestCase):
         def held(t, o):
             row = [[(x[0],), tuple(x[1:])] for x in (t, o)]
             return causes.holds("group_updated_twice", 9, edges, True, *row, 0, 0)
-        true, tool = (0.42, 4, 2, 6), (0.48, 4, 2, 7)
+        case = causes.Case(9, edges, True, [], [])
+        value, other = (causes._group_share(case, g, False, False) / 30 for g in ([4, 2, 6], [4, 2, 7]))
+        self.assertAlmostEqual(value, 0.42, delta=0.005)
+        true, tool = (value, 4, 2, 6), (0.48, 4, 2, 7)
         self.assertTrue(held(tool, true))
         self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
         for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
-                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (0.42, 4, 2, 7))):
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
             self.assertFalse(held(t, o), (t, o))
 
 
