@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.
+A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 *Definition partly written:* cat\_forest\_maximum\_random\_spanning is known by name only; the other two measures are defined.
 
@@ -80,7 +80,7 @@ Measure id: `cat_forest_maximum_random_spanning`. Original family: Traversal, tr
 
 Measure id: `rst_edge_freq`. Original family: Traversal, trees and DAGs.
 
-**Definition.** A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.
+**Definition.** A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 <p><strong>What is computed.</strong> The frequency with which each edge appears in repeated draws, to be compared with \(w(e)R_{\mathrm{eff}}(e)\).</p>
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 ## Definition {#concept-definition}
 
-Link prediction score of each listed pair of nodes: common neighbors, Jaccard, Adamic-Adar and the other neighborhood indices.
+A score for a pair of nodes from the neighbors they share: common neighbors, Jaccard, Adamic-Adar and others.
 
 <div class="formula-block"><p class="formula-name"><strong>Common neighbours (Liben-Nowell and Kleinberg 2007)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[s_{\mathrm{CN}}(u,v)=|\mathrm{CN}(u,v)|\]</div><p class="formula-where">Number of shared neighbours.</p></div>
 

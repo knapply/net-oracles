@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `m
 
 ## Definition {#concept-definition}
 
-Every maximal clique with at least min\_size members, in lexicographic order.
+Every set of nodes that are all tied to each other and that no further node could join.
 
 *Definition partly written:* cat\_clique\_detect (NetworKit) is documented only and was never run; its options (minimum size, callback) are not recorded in the sources.
 
@@ -62,7 +62,7 @@ Measure id: `cat_clique_detect`. Original family: Cohesion and subgroups.
 
 Measure id: `max_cliques`. Original family: Cohesion and subgroups.
 
-**Definition.** Every maximal clique with at least min\_size members, in lexicographic order.
+**Definition.** Every maximal clique, optionally only those of a least size.
 
 <p><strong>What is computed.</strong> The set \(\mathcal M(G)\) listed in lexicographic order with an optional minimum size (maximal cliques of at least 3 members is the usual filter).</p>
 

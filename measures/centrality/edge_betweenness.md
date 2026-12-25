@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Shortest-path betweenness of every edge (Brandes 2001 accumulation, as used by Girvan and Newman).
+How often an edge lies on shortest paths: over all pairs of nodes, the share of the shortest paths of the pair that use it (Girvan and Newman 2002).
 
 <div class="formula-block"><p class="formula-name"><strong>Edge betweenness (Girvan and Newman 2002)</strong> <span class="applies">applies to: any, raw</span></p><div class="formula">\[C_B(e)=\sum_{s\ne t}\frac{\sigma_{st}(e)}{\sigma_{st}}\]</div><p class="formula-where">Sum over ordered pairs with \(\sigma_{st}&gt;0\); an undirected graph counts each unordered pair once. An edge's value is the expected number of shortest paths through it when one shortest path is chosen uniformly for each pair.</p></div>
 
@@ -46,7 +46,7 @@ Shortest-path betweenness of every edge (Brandes 2001 accumulation, as used by G
 
 Measure id: `edge_betweenness`. Original family: Centrality.
 
-**Definition.** Shortest-path betweenness of every edge (Brandes 2001 accumulation, as used by Girvan and Newman).
+**Definition.** How often an edge lies on shortest paths: over all pairs of nodes, the share of the shortest paths of the pair that use it (Girvan and Newman 2002).
 
 <p><strong>What is computed.</strong> Shortest-path betweenness of edges: the formulas above for every edge, optionally with weights as lengths.</p>
 

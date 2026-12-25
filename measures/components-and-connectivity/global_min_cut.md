@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 ## Definition {#concept-definition}
 
-Minimum cut between a set of sources and a set of sinks: its capacity, the source side and the crossing edges.
+The smallest total weight of edges whose removal splits the network in two parts.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum s-t cut (Ford and Fulkerson 1956)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\min_{S\ni s,\,t\notin S}w(S,V\setminus S)=\max\text{ flow value from }s\text{ to }t\]</div><p class="formula-where">Capacity of a smallest cut separating the source side from the sink side; equal to the maximum flow. The cut set is not unique: the source-side set of minimal and of maximal size differ.</p></div>
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Tree decomposit
 
 ## Definition {#concept-definition}
 
-Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.
+A tree of overlapping groups of nodes that covers every edge; the treewidth is the size of the largest group, less one, in the best such tree. Most functions use a heuristic and give an upper bound.
 
 <div class="formula-block"><p class="formula-name"><strong>Tree decomposition and width (Bodlaender and Koster 2010)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\bigcup_iX_i=V;\ \forall uv\in E\ \exists i:\ u,v\in X_i;\ \forall v:\ \{i:v\in X_i\}\text{ induces a subtree of }T;\qquad\text{width}=\max_i|X_i|-1\]</div><p class="formula-where">\(\operatorname{tw}(G)\) is the least width over all decompositions (NP-hard).</p></div>
 

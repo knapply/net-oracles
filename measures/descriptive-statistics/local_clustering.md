@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Mean local clustering coefficient over the nodes.
+The share of the pairs of a node's neighbors that are tied to each other (Watts and Strogatz 1998). The average clustering of a network is the mean of this share over its nodes, and tools differ on whether nodes with fewer than two neighbors count.
 
 *Definition partly written:* cat\_clustering\_extended (graph-tool's extended clustering) is documented only and was never run; its definition is not recorded in the sources.
 

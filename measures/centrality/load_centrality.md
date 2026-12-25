@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
+Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.
 
 <div class="formula-block"><p class="formula-name"><strong>Load (Goh, Kahng and Kim 2001)</strong> <span class="applies">applies to: any, raw</span></p><div class="formula">\[\ell(v)=\sum_{s\ne v}\ \sum_{t\ne s,v} f_{st}(v),\qquad f_{st}(s)=1,\ \ f_{st}(w)=\sum_{u:\,w\in\mathrm{succ}_t(u)}\frac{f_{st}(u)}{|\mathrm{succ}_t(u)|}\]</div><p class="formula-where">Each node sends one unit to every other node; at every node the flow is split equally among the next nodes on shortest paths. Equal to betweenness when the shortest-path graph is a tree or has no branching that rejoins.</p></div>
 
@@ -44,7 +44,7 @@ Load centrality of every node: flow split equally among predecessors (Goh, Kahng
 
 Measure id: `cx_load`. Original family: Centrality.
 
-**Definition.** Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
+**Definition.** Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.
 
 <p><strong>What is computed.</strong> Load centrality of the nodes, raw or normalized.</p>
 

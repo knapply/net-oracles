@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.
+Optimum branching or spanning arborescence of a directed network (Edmonds).
 
 *Definition partly written:* cat\_branching\_dag\_to is known by name only (the branching it builds from a DAG is not specified in the sources).
 
@@ -46,7 +46,7 @@ Optimum branching or spanning arborescence of a directed network (Edmonds), as i
 
 Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.
+**Definition.** Optimum branching or spanning arborescence of a directed network (Edmonds).
 
 <p><strong>What is computed.</strong> An optimum branching or arborescence (by edge positions) and its total weight.</p>
 

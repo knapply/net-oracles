@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Hub and authority scores of every node (Kleinberg 1999), with the leading singular value.
+Two scores for every node of a directed network: a good hub points to good authorities, and a good authority is pointed to by good hubs (Kleinberg 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Hubs and authorities (Kleinberg 1999)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[a=\frac{1}{\sigma_1}A^{\mathsf T}h,\qquad h=\frac1{\sigma_1}A\,a\quad\Longleftrightarrow\quad A^{\mathsf T}A\,a=\sigma_1^2a,\ \ AA^{\mathsf T}h=\sigma_1^2h\]</div><p class="formula-where">Authorities are pointed to by good hubs; hubs point to good authorities. Both are the leading singular vectors of \(A\); the scaling (maximum 1 or unit length) is a convention.</p></div>
 
@@ -42,7 +42,7 @@ Hub and authority scores of every node (Kleinberg 1999), with the leading singul
 
 Measure id: `hits`. Original family: Centrality.
 
-**Definition.** Hub and authority scores of every node (Kleinberg 1999), with the leading singular value.
+**Definition.** Two scores for every node of a directed network: a good hub points to good authorities, and a good authority is pointed to by good hubs (Kleinberg 1999).
 
 <p><strong>What is computed.</strong> The singular-vector definition above, with scaling options.</p>
 
@@ -80,7 +80,7 @@ Measure id: `hits`. Original family: Centrality.
 
 Measure id: `nxp_hits`. Original family: Centrality.
 
-**Definition.** NetworkX's hubs and authorities iteration, reproduced step for step; reports when it does not converge.
+**Definition.** Hubs and authorities as NetworkX computes them, scaled to sum 1.
 
 <p><strong>What is computed.</strong> The alternating iteration \(a\leftarrow A^{\mathsf T}h,\ h\leftarrow Aa\) as implemented step for step in one tool, with a tolerance and an iteration limit; reports when it does not converge.</p>
 

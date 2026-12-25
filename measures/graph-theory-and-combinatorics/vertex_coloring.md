@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 ## Definition {#concept-definition}
 
-A greedy colouring: the colour of every node, from 0, by one of seven node-order strategies.
+A color for every node such that tied nodes differ. The fewest colors are hard to find, so most functions are greedy, and the number they use depends on the order of the nodes.
 
 <div class="formula-block"><p class="formula-name"><strong>Proper colouring</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[c(u)\neq c(v)\ \ \forall uv\in E,\qquad \omega(G)\le\chi(G)\le\Delta+1\]</div><p class="formula-where">\(\chi\) is the least number of colours; NP-hard to find. A loop makes a proper colouring impossible.</p></div>
 
@@ -70,7 +70,7 @@ Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 
-**Definition.** A greedy colouring: the colour of every node, from 0, by one of seven node-order strategies.
+**Definition.** A greedy coloring: the nodes are taken in an order given by a strategy, and each gets the first color free among its neighbors.
 
 <p><strong>What is computed.</strong> A greedy colouring from 0 under one of seven node-order strategies (largest first, smallest last, independent set, connected sequential BFS or DFS, saturation largest first, random sequential); different orders give different colourings, the first-fit rule is the same.</p>
 

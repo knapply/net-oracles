@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and sub
 
 ## Definition {#concept-definition}
 
-Edge connectivity between every pair of nodes, read off Gusfield's flow tree.
+Edge connectivity of every pair of nodes: the fewest edges whose removal separates the two.
 
 <div class="formula-block"><p class="formula-name"><strong>Lambda connectivity (Borgatti, Everett and Shirey 1990)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\lambda(u,v)=\min\{|F|:F\subseteq E,\ u,v\text{ in different components of }(V,E\setminus F)\}\]</div><p class="formula-where">Menger's theorem equates it with the maximum number of edge-disjoint paths; computed for all pairs from the \(n-1\) maximum flows of Gusfield's equivalent flow tree (Gusfield 1990), \(\lambda(u,v)\) being the minimum edge value on the tree path. Defined for \(u\ne v\); 0 for nodes in different components.</p></div>
 

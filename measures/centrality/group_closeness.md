@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `group_
 
 ## Definition {#concept-definition}
 
-Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Group closeness (Everett and Borgatti 1999)</strong> <span class="applies">applies to: group, normalized</span></p><div class="formula">\[C_C(S)=\frac{n-|S|}{\sum_{v\notin S}d(S,v)}\]</div><p class="formula-where">Inverse of the mean distance from the group to the non-members; 1 when every non-member is adjacent to a member. The raw form is \(1/\sum_{v\notin S}d(S,v)\).</p></div>
 
@@ -42,7 +42,7 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 Measure id: `group:closeness`. Original family: Centrality.
 
-**Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+**Definition.** Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).
 
 <p><strong>What is computed.</strong> The formula above for a given group; in-direction uses the distance from non-members to the group.</p>
 

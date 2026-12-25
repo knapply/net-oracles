@@ -1004,7 +1004,7 @@
   },
   "k_core": {
    "status": "partial",
-   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; its definition (presumably the removal order of the peeling) is not recorded in the sources.",
+   "note": "cat_core_decomposition_sequence (NetworKit's core decomposition sequence) is documented only and was never run; what the sequence contains is not recorded in the sources.",
    "notation": [
     {
      "symbol": "G=(V,E)",

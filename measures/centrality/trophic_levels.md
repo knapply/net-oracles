@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).
+Position of each node of a directed network in a hierarchy of who feeds on whom: one more than the mean level of its in-neighbors. The incoherence of the network is the standard deviation of the level differences along its edges (Johnson et al. 2014).
 
 <div class="formula-block"><p class="formula-name"><strong>Trophic levels (Levine 1980)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[s_i=1+\frac{1}{k^{\mathrm{in}}(i)}\sum_{j}A_{ji}\,s_j\quad(k^{\mathrm{in}}(i)&gt;0),\qquad s_i=1\ \text{for basal nodes } (k^{\mathrm{in}}(i)=0)\]</div><p class="formula-where">Level 1 for nodes that receive no edges; otherwise one more than the mean level of the nodes pointing at \(i\). A linear system with a unique solution when every node is reachable from a basal node.</p></div>
 

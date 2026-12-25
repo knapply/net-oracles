@@ -23,7 +23,7 @@ permalink: /measures/mixing-and-assortativity/
 
 ## Rich club
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="rich_club.html">Rich club</a></td><td>3</td><td>3</td><td>partly written</td><td>Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>In words</th></tr></thead><tbody><tr><td><a href="rich_club.html">Rich club</a></td><td>3</td><td>3</td><td>partly written</td><td>How densely the nodes of degree above k are tied to each other, for every k; often divided by the same figure in random networks with the same degrees.</td></tr></tbody></table></div>
 
 ## Segregation and homophily indices
 

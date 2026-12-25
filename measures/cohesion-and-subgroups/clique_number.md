@@ -18,7 +18,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `c
 
 ## Definition {#concept-definition}
 
-Size of the largest clique.
+Number of nodes in the largest clique, a set of nodes all tied to each other.
 
 <div class="formula-block"><p class="formula-name"><strong>Clique number</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\omega(G)=\max_{S\in\mathcal C(G)}|S|\]</div><p class="formula-where">Size of a largest clique; 0 for the empty graph, at least 1 otherwise. Maximum cliques are found among the maximal cliques of Bron and Kerbosch 1973 (worst-case bound by Tomita et al. 2006, listing in degeneracy order by Eppstein et al. 2010).</p></div>
 

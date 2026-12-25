@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Shortest-path betweenness of every node (Brandes 2001).
+How often a node lies on shortest paths between other nodes: over all pairs, the share of the shortest paths of the pair that pass through it (Freeman 1977).
 
 <div class="formula-block"><p class="formula-name"><strong>Betweenness (Freeman 1977)</strong> <span class="applies">applies to: directed, raw</span></p><div class="formula">\[C_B(v)=\sum_{\substack{s\ne v\ne t\\ s,t\in V}}\frac{\sigma_{st}(v)}{\sigma_{st}}\]</div><p class="formula-where">Sum over ordered pairs \((s,t)\) with \(\sigma_{st}&gt;0\). For an undirected graph each unordered pair is counted once, so the value is half of this sum. Pairs without a path are not terms of the sum.</p></div>
 
@@ -46,7 +46,7 @@ Shortest-path betweenness of every node (Brandes 2001).
 
 Measure id: `betweenness`. Original family: Centrality.
 
-**Definition.** Shortest-path betweenness of every node (Brandes 2001).
+**Definition.** How often a node lies on shortest paths between other nodes: over all pairs, the share of the shortest paths of the pair that pass through it (Freeman 1977).
 
 <p><strong>What is computed.</strong> The formulas above, for every node, with unit edge lengths unless weights are given as lengths.</p>
 

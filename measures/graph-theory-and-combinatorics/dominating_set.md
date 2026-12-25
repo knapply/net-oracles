@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.
+A set of nodes such that every other node has a neighbor in it.
 
 <div class="formula-block"><p class="formula-name"><strong>Dominating set (Haynes, Hedetniemi and Slater 1998)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[D\ \text{dominates}\iff\forall v\in V:\ v\in D\ \text{or}\ N(v)\cap D\ne\emptyset\qquad(\text{digraph: some }u\in D\text{ with }(u,v)\in E)\]</div><p class="formula-where">Every node is in \(D\) or next to a member (for a digraph, a successor of a member). \(\gamma(G)=\min|D|\), NP-hard.</p></div>
 

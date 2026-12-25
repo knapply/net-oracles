@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.
+The share of the other nodes that a node can reach along directed paths (Mones, Vicsek and Vicsek 2012). The global reaching centrality of a network is the mean gap between the largest of these shares and each node's.
 
 <div class="formula-block"><p class="formula-name"><strong>Local reaching centrality (Mones et al. 2012)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[C_R(i)=\frac{|R(i)|}{n-1}\quad\text{(unweighted)},\qquad C_R^{w}(i)=\frac{1}{n-1}\sum_{j\in R(i)}\bar w_{ij}\quad\text{(weighted)}\]</div><p class="formula-where">Share of the nodes that \(i\) can reach; the weighted form averages the edge weights along shortest paths.</p></div>
 
@@ -44,7 +44,7 @@ Global reaching centrality of a network (Mones et al.): the mean gap between the
 
 Measure id: `cx_reaching`. Original family: Centrality.
 
-**Definition.** Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.
+**Definition.** The global reaching centrality of a network, from the local one of every node (Mones, Vicsek and Vicsek 2012).
 
 <p><strong>What is computed.</strong> Local and global reaching centrality, unweighted or weighted as above.</p>
 

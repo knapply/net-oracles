@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Resistance and spectral di
 
 ## Definition {#concept-definition}
 
-Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).
+Electrical resistance between two nodes when every edge is a resistor of one ohm (Klein and Randic 1993).
 
 *Definition partly written:* resistance\_based (NetworKit's resistance-based and spectral edge and vertex scores) is documented only and was never run; its definition is not recorded in the sources.
 

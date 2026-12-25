@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Flows and flow tre
 
 ## Definition {#concept-definition}
 
-Maximum flow from a set of sources to a set of sinks (Dinic), with the flow on every edge.
+The largest amount that can be sent from a source to a sink when no edge carries more than its capacity.
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum flow (Ford and Fulkerson 1956)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\max_f\ \sum_{e\text{ out of }S}f(e)-\sum_{e\text{ into }S}f(e)\quad\text{s.t. capacity and conservation}\]</div><p class="formula-where">The maximum value equals the minimum cut capacity (max-flow min-cut theorem). The value is unique, the flow on individual edges is not. Algorithms: augmenting paths (Edmonds and Karp 1972), blocking flows (Dinic 1970). A multi-source, multi-sink problem is reduced to one source and one sink with infinite-capacity arcs. An unbounded value results when an \(S\)-\(T\) path has infinite capacity.</p></div>
 

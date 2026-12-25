@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-A matching of least total weight among the matchings of largest size, as input edge positions.
+The set of edges of least total weight among the largest sets in which no two edges share a node.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum-weight maximum matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\min_{M\in\mathcal M_{\max}}\sum_{e\in M}w(e)\]</div><p class="formula-where">Least total weight among maximum-cardinality matchings (not among all matchings, since the empty set would win).</p></div>
 
@@ -66,7 +66,7 @@ Measure id: `min_weight_full_matching`. Original family: Two-mode and bipartite.
 
 Measure id: `min_weight_matching`. Original family: Graph theory and combinatorics.
 
-**Definition.** A matching of least total weight among the matchings of largest size, as input edge positions.
+**Definition.** A matching of least total weight among the matchings of largest size.
 
 <p><strong>What is computed.</strong> The matching of least weight among maximum-cardinality matchings, as input edge positions.</p>
 

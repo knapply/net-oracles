@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-PageRank of every node by power iteration (Brin and Page 1998), with a GAP-suite preset.
+The share of time a random surfer spends at each node: at every step the surfer follows an outgoing edge with probability d, and otherwise jumps to a node chosen at random (Brin and Page 1998). A node without outgoing edges needs a rule of its own.
 
 <div class="formula-block"><p class="formula-name"><strong>PageRank (Brin and Page 1998)</strong> <span class="applies">applies to: any, weighted</span></p><div class="formula">\[\pi=d\Bigl(P^{\mathsf T}\pi+\bigl(\textstyle\sum_{w\in D}\pi_w\bigr)\,u\Bigr)+(1-d)\,v,\qquad \textstyle\sum_i\pi_i=1\]</div><p class="formula-where">Stationary distribution of a random surfer who follows an out-edge with probability \(d\) and teleports with probability \(1-d\); \(D\) is the set of dangling nodes. Unique for \(0\le d&lt;1\); computed by power iteration or a linear system.</p></div>
 
@@ -44,7 +44,7 @@ PageRank of every node by power iteration (Brin and Page 1998), with a GAP-suite
 
 Measure id: `pagerank`. Original family: Centrality.
 
-**Definition.** PageRank of every node by power iteration (Brin and Page 1998), with a GAP-suite preset.
+**Definition.** The share of time a random surfer spends at each node: at every step the surfer follows an outgoing edge with probability d, and otherwise jumps to a node chosen at random (Brin and Page 1998). A node without outgoing edges needs a rule of its own.
 
 <p><strong>What is computed.</strong> The stationary distribution above for the tool's damping, weights, dangling rule and tolerance.</p>
 
@@ -117,7 +117,7 @@ Measure id: `local_pagerank`. Original family: Centrality.
 
 Measure id: `nxp_pagerank`. Original family: Centrality.
 
-**Definition.** NetworkX's PageRank iteration, reproduced step for step; reports when it does not converge.
+**Definition.** PageRank as the power iteration in NetworkX computes it, with its stopping rule.
 
 <p><strong>What is computed.</strong> The power iteration as implemented step for step in one tool, stopping when the \(L^1\) change falls below \(n\) times a tolerance, so values carry an error of that order.</p>
 

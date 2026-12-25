@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 ## Definition {#concept-definition}
 
-Local-ratio vertex cover of least node cost (2-approximation), as node ids.
+A set of nodes that contains at least one end of every edge.
 
 <div class="formula-block"><p class="formula-name"><strong>Vertex cover</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[C\subseteq V:\ \forall uv\in E:\ u\in C\ \text{or}\ v\in C;\qquad \tau(G)=\min|C|\]</div><p class="formula-where">Every edge has an end in \(C\); NP-hard in general.</p></div>
 

@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connectivity numbe
 
 ## Definition {#concept-definition}
 
-Local node connectivity of every ordered pair, as an n-by-n matrix.
+The fewest nodes whose removal separates two given nodes that are not adjacent; equal to the number of paths between them that share no inner node (Menger).
 
 <div class="formula-block"><p class="formula-name"><strong>Local node connectivity</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\kappa(s,t)=\min\{|X|:X\subseteq V\setminus\{s,t\},\ s,t\text{ separated in }G-X\}\quad(s,t\text{ non-adjacent})\]</div><p class="formula-where">For adjacent nodes no node set separates them, so the separator form is not defined and the path form (counting the direct edge as one path) applies. Computed by maximum flow in a node-split digraph (Even and Tarjan 1975).</p></div>
 

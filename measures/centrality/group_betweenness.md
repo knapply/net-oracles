@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+Betweenness of a set of nodes taken together: the share of the shortest paths between nodes outside the set that pass through at least one member (Everett and Borgatti 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Group betweenness (Everett and Borgatti 1999)</strong> <span class="applies">applies to: group, raw</span></p><div class="formula">\[C_B(S)=\sum_{\substack{s,t\notin S\\ s\ne t}}\frac{\sigma_{st}(S)}{\sigma_{st}}\]</div><p class="formula-where">The share of shortest paths between non-members that pass through the group. Each unordered pair counts once in an undirected graph.</p></div>
 
@@ -44,7 +44,7 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 Measure id: `group:betweenness`. Original family: Centrality.
 
-**Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+**Definition.** Betweenness of a set of nodes taken together: the share of the shortest paths between nodes outside the set that pass through at least one member (Everett and Borgatti 1999).
 
 <p><strong>What is computed.</strong> The group formulas above for a given set \(S\); a single-node group gives ordinary betweenness.</p>
 

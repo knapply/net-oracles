@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-A random maximal independent set containing the start nodes (or one random node), nodes in increasing order.
+A set of nodes no two of which are tied and that no further node could join. A network has many of them.
 
 <div class="formula-block"><p class="formula-name"><strong>Independent set (Haynes et al. 1998)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[I\ \text{independent}\iff \forall u,v\in I,\ u\ne v:\ uv\notin E\ (\text{and no loop at a node of }I)\]</div><p class="formula-where">No two members are adjacent. Maximal: no node can be added; maximum: of size \(\alpha(G)\) (NP-hard). \(I\) is independent iff \(V\setminus I\) is a vertex cover.</p></div>
 

@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 ## Definition {#concept-definition}
 
-A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).
+A set of cycles of least total weight from which every cycle of the network can be combined.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum cycle basis (de Pina 1995; Kavitha et al. 2009)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathcal B^{*}=\arg\min_{\mathcal B\ \text{cycle basis}}\sum_{C\in\mathcal B}w(C),\qquad |\mathcal B^{*}|=m-n+c\]</div><p class="formula-where">A basis of the cycle space over GF(2) of least total weight. Cycle weights are the same multiset for every minimum basis (matroid property), so the sorted weights and the total are unique even if the cycles are not.</p></div>
 

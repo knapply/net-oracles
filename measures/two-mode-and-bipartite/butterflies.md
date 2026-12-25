@@ -18,7 +18,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 ## Definition {#concept-definition}
 
-Butterflies (4-cycles) at each node, counted over wedges of the lower-ranked endpoint.
+Number of cycles of four edges in a two-mode network, in total or through each node.
 
 <div class="formula-block"><p class="formula-name"><strong>Butterfly count at a node (Sanei-Mehri et al. 2018)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[b(u)=\sum_{w\ne u,\;w\text{ in the class of }u}\binom{c(u,w)}{2}\]</div><p class="formula-where">A butterfly is a complete bipartite subgraph \(K_{2,2}\), i.e. a 4-cycle. A node \(u\) is in a butterfly with \(w\) of its own class for each pair of common neighbours of \(u\) and \(w\).</p></div>
 

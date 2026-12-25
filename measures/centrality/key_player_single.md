@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Key players. Concept id: `key_playe
 
 ## Definition {#concept-definition}
 
-Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
+The key player criteria of Borgatti (2006) for given nodes: how much the network falls apart without them (fragmentation), or how much of it they reach.
 
 <div class="formula-block"><p class="formula-name"><strong>Fragmentation (Borgatti 2006)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[F(S)=1-\frac{\sum_k s_k(s_k-1)}{n(n-1)}\]</div><p class="formula-where">Share of ordered pairs of nodes that are disconnected after \(S\) is removed.</p></div>
 

@@ -3339,7 +3339,7 @@
     }
    ],
    "variants": {
-    "closeness": "The closeness formulas above; the tool's rule for unreachable nodes selects among the raw, reachable-nodes and improved forms, and the normalization selects the first or second.",
+    "closeness": "The closeness formulas above. An option says what happens to unreachable nodes (raw, reachable nodes only, or the improved form), and another whether the value is normalized.",
     "cat_closeness_incremental": "Same closeness values, maintained by updating distances as edges are added instead of recomputing.",
     "cat_closeness_latora": "Sum of inverse distances \\(\\sum_{u\\ne v}1/d(v,u)\\) (Latora and Marchiori 2001): the harmonic variant that stays defined on disconnected graphs.",
     "cat_closeness_newman_weighted": "Closeness with minimum-total-weight paths, the weighted extension of the first formula as documented for the tool.",
@@ -5237,7 +5237,7 @@
       "any",
       "weighted"
      ],
-     "where": "Expected number of information receivers from \\(v\\) after \\(T\\) rounds in which each tie transmits with probability \\(q\\); the tool takes \\(P=qA\\) as input and \\(T\\) defaults to the network size."
+     "where": "Expected total number of times the nodes hear a piece of news that starts at \\(v\\), in \\(T\\) rounds in which each tie passes it on with probability \\(q\\). A node that hears it several times is counted each time, and \\(v\\) itself is counted when it comes back, so the value can exceed the number of nodes; it is not the expected number of nodes reached. The tool takes \\(P=qA\\) as input and \\(T\\) defaults to the network size."
     },
     {
      "name": "Diffusion degree (Pal et al. 2014)",

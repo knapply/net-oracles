@@ -508,7 +508,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "An equivalence relation is regular when equivalent nodes have ties to and from equivalent nodes. The relation is not unique: the coarsest (all nodes) is always regular, so a procedure fixes the one it reports (for example the maximal regular relation refining a seed partition, as the CATREGE iteration yields)."
+     "where": "An equivalence relation is regular when equivalent nodes have ties to and from equivalent nodes. The relation is not unique, and a procedure fixes the one it reports, usually the coarsest one that refines a seed partition (as the CATREGE iteration yields). One class of all nodes is regular exactly when the nodes that send a tie are all or none, and the nodes that receive one are all or none: in an undirected network, when no node is isolated or all are. A node without ties is never equivalent to one with ties."
     }
    ],
    "variants": {
@@ -546,11 +546,15 @@
     },
     {
      "case": "complete_graph",
-     "definition_gives": "All nodes equivalent."
+     "definition_gives": "All nodes in one class (the coarsest relation)."
     },
     {
      "case": "star",
-     "definition_gives": "Centre and leaves form two classes."
+     "definition_gives": "Undirected: one class of all nodes is regular, since every node has a tie, and it is the coarsest; centre and leaves in two classes is regular too. With every edge directed away from the centre the two classes are forced: the centre only sends and the leaves only receive."
+    },
+    {
+     "case": "isolates",
+     "definition_gives": "Isolates are equivalent to each other and to no node with a tie."
     }
    ],
    "references": [

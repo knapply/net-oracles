@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.
+For two nodes of a directed network without cycles, a common ancestor none of whose descendants is also a common ancestor of both. There may be several, or none.
 
 <div class="formula-block"><p class="formula-name"><strong>Lowest common ancestors in a DAG (Aho, Hopcroft and Ullman 1976; Bender et al. 2005)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathrm{LCA}(u,v)=\{a\in\mathrm{anc}(u)\cap\mathrm{anc}(v):\ \text{no }b\in\mathrm{anc}(u)\cap\mathrm{anc}(v),\ b\neq a,\ a\leadsto b\}\]</div><p class="formula-where">The common ancestors that are not an ancestor of another common ancestor. In a DAG this set can have more than one element (unlike in a tree), so a single answer needs a choice rule.</p></div>
 
@@ -42,7 +42,7 @@ Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor
 
 Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.
+**Definition.** One lowest common ancestor of each given pair of nodes; none where the pair has no common ancestor.
 
 <p><strong>What is computed.</strong> One lowest common ancestor for each pair, or a none mark when the pair has no common ancestor.</p>
 

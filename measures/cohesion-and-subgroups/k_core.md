@@ -20,7 +20,7 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cores, trusses and cohe
 
 
 
-*Definition partly written:* cat\_core\_decomposition\_sequence (NetworKit's core decomposition sequence) is documented only and was never run; its definition (presumably the removal order of the peeling) is not recorded in the sources.
+*Definition partly written:* cat\_core\_decomposition\_sequence (NetworKit's core decomposition sequence) is documented only and was never run; what the sequence contains is not recorded in the sources.
 
 <div class="formula-block"><p class="formula-name"><strong>Core number (Seidman 1983)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[c(v)=\max\{k: v\in H_k\},\qquad H_k=\text{the largest }S\text{ with }\min_{u\in S}\deg_S(u)\ge k\]</div><p class="formula-where">Every graph has a unique \(k\)-core for each \(k\), possibly empty. Computed in \(O(m)\) by repeated removal of the minimum-degree node (Batagelj and Zaversnik 2003). The definition is for simple graphs; counting loops and parallel edges in the degree is a convention.</p></div>
 

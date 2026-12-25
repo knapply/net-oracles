@@ -18,7 +18,7 @@ Family: [Generators and rewiring](index.html). Subfamily: Rewiring and randomiza
 
 ## Definition {#concept-definition}
 
-Connectivity-preserving double edge swaps of a connected undirected network, as the rewired edge list and the number of swaps kept.
+Two operations on edges: exchanging the ends of two edges, which keeps every degree, and merging the two ends of an edge into one node.
 
 *Definition partly written:* Only the degree-preserving double edge swap is written (Maslov and Sneppen 2002). The windowed connected swap of NetworkX and the directed three-edge swap are named in the sources and their rules are not written here; the checked contract is stated as a property of the result.
 

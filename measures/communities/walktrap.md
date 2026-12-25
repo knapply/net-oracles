@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.
+Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).
 
 <div class="formula-block"><p class="formula-name"><strong>Walktrap distance (Pons and Latapy 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[r_{ij}^2=\sum_{k}\frac{(P^t_{ik}-P^t_{jk})^2}{d(k)},\qquad r^2_{C_1C_2}=\sum_k\frac{(P^t_{C_1k}-P^t_{C_2k})^2}{d(k)}\]</div><p class="formula-where">Distance between the walk distributions of two nodes or communities; \(P^t_{Ck}\) is the average over members of \(C\).</p></div>
 
@@ -44,7 +44,7 @@ Walktrap communities by merging nodes whose random-walk distributions are close;
 
 Measure id: `walktrap`. Original family: Communities.
 
-**Definition.** Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.
+**Definition.** Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).
 
 <p><strong>What is computed.</strong> Walktrap communities: merging by the smallest \(\Delta\sigma\) with walk length \(t\); returns the best level, its modularity, the mergers and the modularity path.</p>
 

@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 ## Definition {#concept-definition}
 
-Levels, parents and counts of a breadth-first search from one node (direction-optimizing).
+Visit of the nodes in order of their distance from a start node; it gives every node a level and a parent.
 
 *Definition partly written:* Three documented-only entries (cat\_bfs\_iterator, cat\_bfs\_random, cat\_bfs\_reverse) are described from their names; the exact output of the beam search depends on its score function and width.
 
@@ -125,7 +125,7 @@ Measure id: `trav_bfs_labeled`. Original family: Traversal, trees and DAGs.
 
 Measure id: `trav_bfs_layers`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Levels, parents and counts of a breadth-first search from one node (direction-optimizing).
+**Definition.** Levels, parents and counts of a breadth-first search from one node.
 
 <p><strong>What is computed.</strong> The layers \(L_0,L_1,\dots\) as lists of nodes.</p>
 

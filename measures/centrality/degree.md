@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `d
 
 ## Definition {#concept-definition}
 
-Degree of every node: edge endpoints by direction, loops counted twice.
+Number of edge ends at a node; in a directed network counted as in-degree, out-degree or their sum. A loop has both its ends at the node.
 
 <div class="formula-block"><p class="formula-name"><strong>Degree (Freeman 1978)</strong> <span class="applies">applies to: undirected, raw</span></p><div class="formula">\[k(v)=\sum_{u\in V}A_{vu}\ \ (+\,A_{vv}\ \text{for an undirected loop, so a loop counts twice})\]</div><p class="formula-where">Number of edge ends at \(v\); parallel edges count separately.</p></div>
 
@@ -46,7 +46,7 @@ Degree of every node: edge endpoints by direction, loops counted twice.
 
 Measure id: `degree`. Original family: Descriptive statistics.
 
-**Definition.** Degree of every node: edge endpoints by direction, loops counted twice.
+**Definition.** Number of edge ends at a node; in a directed network counted as in-degree, out-degree or their sum. A loop has both its ends at the node.
 
 <p><strong>What is computed.</strong> The degree formulas above, for total, in- or out-degree, raw or normalized.</p>
 

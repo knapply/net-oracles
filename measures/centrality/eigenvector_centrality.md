@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Eigenvector centrality of every node, with the principal eigenvalue and a connectedness flag.
+A node is central when its neighbors are: its score is proportional to the sum of their scores, which makes the scores the leading eigenvector of the adjacency matrix (Bonacich 1972). Tools scale the vector in different ways.
 
 <div class="formula-block"><p class="formula-name"><strong>Eigenvector centrality (Bonacich 1972)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[Ax=\lambda_1x\ \ \text{(undirected)},\qquad x_v=\frac1{\lambda_1}\sum_{u}A_{uv}x_u\ \ \text{(directed, in-edges)},\qquad x\ge 0\]</div><p class="formula-where">The principal eigenvector: a node's score is proportional to the sum of the scores of the nodes pointing to it. By the Perron-Frobenius theorem a non-negative eigenvector exists; it is unique up to scale when the graph (strongly) connected components containing \(\lambda_1\) are one.</p></div>
 
@@ -46,7 +46,7 @@ Eigenvector centrality of every node, with the principal eigenvalue and a connec
 
 Measure id: `eigenvector`. Original family: Centrality.
 
-**Definition.** Eigenvector centrality of every node, with the principal eigenvalue and a connectedness flag.
+**Definition.** A node is central when its neighbors are: its score is proportional to the sum of their scores, which makes the scores the leading eigenvector of the adjacency matrix (Bonacich 1972). Tools scale the vector in different ways.
 
 <p><strong>What is computed.</strong> The principal eigenvector with a connectedness flag and the eigenvalue; scaling and direction are options.</p>
 
@@ -87,7 +87,7 @@ Measure id: `eigenvector`. Original family: Centrality.
 
 Measure id: `nxp_eigenvector`. Original family: Centrality.
 
-**Definition.** NetworkX's power-iteration eigenvector centrality, reproduced step for step; reports when it does not converge.
+**Definition.** Eigenvector centrality as the power iteration in NetworkX computes it, with its starting vector and stopping rule.
 
 <p><strong>What is computed.</strong> The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</p>
 

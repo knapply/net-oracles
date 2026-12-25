@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <div class="formula-block"><p class="formula-name"><strong>Center</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[\mathrm{Cen}(G)=\{v:\varepsilon(v)=\mathrm{rad}(G)\}\]</div><p class="formula-where">Nodes of smallest eccentricity. Defined for connected (strongly connected for directed) graphs, where all eccentricities are finite; otherwise the eccentricities are infinite or conventionally restricted, and the set is empty by convention in some tools.</p></div>
 
@@ -42,7 +42,7 @@ Nodes of smallest eccentricity; empty unless the network is (strongly) connected
 
 Measure id: `dm_center`. Original family: Paths and distances.
 
-**Definition.** Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+**Definition.** The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <p><strong>What is computed.</strong> The set of nodes whose eccentricity equals the radius; empty unless the network is (strongly) connected, with a reached-nodes variant that takes the smallest eccentricity over the nodes each node reaches.</p>
 

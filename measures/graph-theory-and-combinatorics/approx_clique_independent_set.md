@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Ramsey-based clique removal: a large independent set and the disjoint cliques removed.
+Heuristics for a large clique or a large independent set, both hard to find exactly (Boppana and Halldorsson 1992).
 
 <div class="formula-block"><p class="formula-name"><strong>Ramsey procedure (Boppana and Halldorsson 1992)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{Ram}(G)=\bigl(\text{larger clique of }C_1\cup\{v\},C_2;\ \text{larger independent set of }I_1,\ I_2\cup\{v\}\bigr),\ (C_1,I_1)=\mathrm{Ram}(G[N(v)]),\ (C_2,I_2)=\mathrm{Ram}(G[V\setminus N[v]])\]</div><p class="formula-where">Pick a node \(v\), recurse on its neighbours and on its non-neighbours, and combine; Ramsey's theorem guarantees a clique or an independent set of size \(\Omega(\log n)\); and \(\mathrm{Ram}(\emptyset)=(\emptyset,\emptyset)\). The choice of \(v\) is arbitrary and changes the output.</p></div>
 

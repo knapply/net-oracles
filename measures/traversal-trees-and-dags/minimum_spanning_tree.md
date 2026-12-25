@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 ## Definition {#concept-definition}
 
-Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.
+Minimum or maximum spanning forest of an undirected network.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum spanning forest (Boruvka 1926; Kruskal 1956; Prim 1957)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T^{*}=\arg\min_{T\ \text{spanning forest}}\sum_{e\in T}w(e),\qquad W(T^{*})=\sum_{e\in T^{*}}w(e)\]</div><p class="formula-where">The tree edges have \(n-c\) edges for \(c\) components. The weight \(W\) is unique; the tree is unique when the weights are distinct. The maximum spanning forest is the same with \(\max\), or with \(-w\).</p></div>
 
@@ -60,7 +60,7 @@ Measure id: `gb_mst_weight`. Original family: Traversal, trees and DAGs.
 
 Measure id: `spanning_tree`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.
+**Definition.** Minimum or maximum spanning forest of an undirected network.
 
 <p><strong>What is computed.</strong> The edge set of a minimum or maximum spanning forest, by input edge positions.</p>
 
@@ -92,7 +92,7 @@ Measure id: `spanning_tree`. Original family: Traversal, trees and DAGs.
 
 Measure id: `spanning_weight`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.
+**Definition.** Minimum or maximum spanning forest of an undirected network.
 
 <p><strong>What is computed.</strong> The total weight of the minimum (or maximum) spanning forest.</p>
 

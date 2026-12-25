@@ -75,7 +75,7 @@ Measure id: `information_centrality`. Original family: Centrality.
 
 Measure id: `cx_current_flow_closeness`. Original family: Centrality.
 
-**Definition.** Current-flow closeness of every node: the inverse of its mean resistance distance to the others (information centrality, Brandes and Fleischer 2005).
+**Definition.** Current-flow closeness: the inverse of a node's mean resistance distance to the others. Equal to information centrality up to scale (Brandes and Fleischer 2005).
 
 <p><strong>What is computed.</strong> Current-flow closeness, second formula.</p>
 

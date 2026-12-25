@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Modularity-based detection. Concep
 
 ## Definition {#concept-definition}
 
-A partition of maximum modularity found exactly by Russian doll search.
+Search for the partition of the nodes into communities with the largest modularity. Finding the largest value is NP-hard, so most methods (Louvain, Leiden, greedy, spectral) return a good partition and not always the best one.
 
 *Definition partly written:* cat\_hierarchy\_louvain and cat\_iteration\_louvain (scikit-network's Louvain hierarchy and iteration) are documented only and were never run; what levels or iterations they return is not recorded in the sources.
 

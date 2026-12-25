@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.
+Classes for unlabeled nodes, spread from the nodes with a known class along the edges.
 
 <div class="formula-block"><p class="formula-name"><strong>Harmonic function (Zhu, Ghahramani and Lafferty 2003)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[f_u=(I-P_{uu})^{-1}P_{ul}f_l\]</div><p class="formula-where">Labels of the unlabelled nodes are the weighted average of their neighbours' values with the labelled values fixed; the probability that a random walk first hits each class. Needs every component to contain a labelled node.</p></div>
 
@@ -40,7 +40,7 @@ NetworkX's label spreading (harmonic function or local and global consistency): 
 
 Measure id: `nxo_label_spreading`. Original family: Communities.
 
-**Definition.** NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.
+**Definition.** Classes for unlabeled nodes, spread from the nodes with a known class along the edges.
 
 <p><strong>What is computed.</strong> The best class of every node and whether its top score ties: from the harmonic function (labelled nodes fixed) or from local and global consistency with \(\alpha\) and a fixed number of iterations.</p>
 

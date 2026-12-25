@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 ## Definition {#concept-definition}
 
-A maximum-weight matching of an undirected network, as input edge positions (blossom algorithm).
+The set of edges with the largest total weight among those in which no two edges share a node.
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum-weight matching (Edmonds 1965; Galil 1986)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[M^{*}=\arg\max_{M\ \text{matching}}\sum_{e\in M}w(e)\]</div><p class="formula-where">Found in polynomial time by the blossom algorithm. With the cardinality option it is the maximum weight among maximum-cardinality matchings, \(\max_{M\in\mathcal M_{\max}}w(M)\).</p></div>
 
@@ -42,7 +42,7 @@ A maximum-weight matching of an undirected network, as input edge positions (blo
 
 Measure id: `max_weight_matching`. Original family: Graph theory and combinatorics.
 
-**Definition.** A maximum-weight matching of an undirected network, as input edge positions (blossom algorithm).
+**Definition.** A maximum-weight matching of an undirected network (blossom algorithm).
 
 <p><strong>What is computed.</strong> A maximum-weight matching, as input edge positions.</p>
 

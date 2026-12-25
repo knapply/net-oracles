@@ -18,7 +18,7 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `stress_
 
 ## Definition {#concept-definition}
 
-Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+Positions for drawing in which the distance between two nodes is as close as possible to their shortest-path distance.
 
 *Definition partly written:* The stress and Kamada-Kawai objectives and the optimal scaling are written. The constrained, three-dimensional and maximum-entropy variants and the sparse stress model are named in the sources only: their objectives and constraints are not written here, so their variants have no entry. The comparison builds the distances on the undirected skeleton of the input (loops dropped, parallel edges keep the smallest weight).
 
@@ -80,7 +80,7 @@ Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 
 Measure id: `layout_stress_quality`. Original family: Layout.
 
-**Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+**Definition.** How well a drawing keeps the shortest-path distances: its stress after the best rescaling.
 
 <p><strong>What is computed.</strong> The optimally scaled stress \(\sigma^\ast(X)\) of a layout, hop or weighted distances; set to 0 when the layout has fewer than three nodes.</p>
 
@@ -106,7 +106,7 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 Measure id: `layout_stress_value`. Original family: Layout.
 
-**Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
+**Definition.** The stress of a given drawing: the squared differences between drawn and shortest-path distances, summed with weights.
 
 <p><strong>What is computed.</strong> The number \(\sigma(X)\) of a given layout, with \(w_{ij}=d_{ij}^{-2}\) and distances in hops or by edge weights, over pairs inside one component.</p>
 

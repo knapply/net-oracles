@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-The smallest eccentricity (NaN for a network without nodes).
+The smallest eccentricity of any node.
 
 <div class="formula-block"><p class="formula-name"><strong>Radius (Harary 1969)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{rad}(G)=\min_{v\in V}\varepsilon(v)\]</div><p class="formula-where">Smallest eccentricity. With the connected-graph eccentricity it is infinite for a disconnected graph; with the reached-nodes eccentricity isolated nodes contribute 0. Not defined for the empty graph (minimum over no nodes).</p></div>
 
@@ -42,7 +42,7 @@ The smallest eccentricity (NaN for a network without nodes).
 
 Measure id: `radius`. Original family: Paths and distances.
 
-**Definition.** The smallest eccentricity (NaN for a network without nodes).
+**Definition.** The smallest eccentricity of any node.
 
 <p><strong>What is computed.</strong> The minimum of the node eccentricities (a network without nodes has none, so NaN is reported).</p>
 

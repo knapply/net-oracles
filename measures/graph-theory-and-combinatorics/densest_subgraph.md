@@ -18,7 +18,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 ## Definition {#concept-definition}
 
-Densest subgraph of a simple undirected network by Greedy++ peeling, as the best density and its nodes.
+The set of nodes with the most edges among them per node.
 
 *Definition partly written:* The exact density of the four Goldberg entries (base, node weights, edge weights) is known by name only, and Goldberg's original paper is not among the checked sources; the unweighted objective and Greedy++ are defined.
 

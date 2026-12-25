@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 ## Definition {#concept-definition}
 
-Katz centrality of every node by fixed-point iteration (Katz 1953).
+Number of walks of every length that end at a node, each step of a walk discounted by a factor alpha, plus a constant (Katz 1953).
 
 <div class="formula-block"><p class="formula-name"><strong>Katz status index (Katz 1953)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[x=\sum_{k=1}^{\infty}\alpha^k(A^{\mathsf T})^k\mathbf 1\]</div><p class="formula-where">Counts walks ending at a node, attenuated by \(\alpha\) per step.</p></div>
 
@@ -44,7 +44,7 @@ Katz centrality of every node by fixed-point iteration (Katz 1953).
 
 Measure id: `katz`. Original family: Centrality.
 
-**Definition.** Katz centrality of every node by fixed-point iteration (Katz 1953).
+**Definition.** Number of walks of every length that end at a node, each step of a walk discounted by a factor alpha, plus a constant (Katz 1953).
 
 <p><strong>What is computed.</strong> The fixed-point form, with options for \(\alpha\), \(\beta\), weights and normalization.</p>
 
@@ -79,7 +79,7 @@ Measure id: `katz`. Original family: Centrality.
 
 Measure id: `nxp_katz`. Original family: Centrality.
 
-**Definition.** NetworkX's Katz centrality iteration, reproduced step for step; reports when it does not converge.
+**Definition.** Katz centrality as the fixed-point iteration in NetworkX computes it, with its stopping rule.
 
 <p><strong>What is computed.</strong> The fixed-point iteration as implemented step for step in one tool, with a stopping rule on a tolerance; reports when it does not converge.</p>
 

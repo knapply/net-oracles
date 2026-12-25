@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
+Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.
 
 <div class="formula-block"><p class="formula-name"><strong>Flow reaching a node (Goh et al. 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[f_{st}(s)=1,\qquad f_{st}(w)=\sum_{u:\,w\in\mathrm{succ}_t(u)}\frac{f_{st}(u)}{|\mathrm{succ}_t(u)|}\]</div><p class="formula-where">A unit of flow is sent from \(s\) to \(t\); at every node it is split equally among the next nodes on shortest paths to \(t\).</p></div>
 
@@ -44,7 +44,7 @@ Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjac
 
 Measure id: `cx_edge_load`. Original family: Centrality.
 
-**Definition.** Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
+**Definition.** Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.
 
 <p><strong>What is computed.</strong> The edge load above for every edge, optionally with the paths limited to a cutoff length.</p>
 

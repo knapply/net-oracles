@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).
+Betweenness for a flow that spreads over all paths as an electric current does: the current through a node, averaged over all pairs of a source and a target (Newman 2005; Brandes and Fleischer 2005).
 
 <div class="formula-block"><p class="formula-name"><strong>Throughput of a node (Newman 2005)</strong> <span class="applies">applies to: undirected, connected</span></p><div class="formula">\[\tau_{st}(i)=\tfrac12\sum_{j}A_{ij}\,\bigl|V^{(st)}_i-V^{(st)}_j\bigr|\quad (i\ne s,t),\qquad \tau_{st}(s)=\tau_{st}(t)=1\]</div><p class="formula-where">Half the total absolute current on the edges at \(i\) when a unit current is driven from \(s\) to \(t\) (Kirchhoff's laws, unit resistances; weights are conductances).</p></div>
 
@@ -102,7 +102,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 Measure id: `cx_current_flow`. Original family: Centrality.
 
-**Definition.** Current-flow (random-walk) betweenness of every node and edge, from the grounded inverse of the Laplacian.
+**Definition.** Current-flow (random-walk) betweenness of every node and edge, over all pairs of a source and a target.
 
 <p><strong>What is computed.</strong> Node and edge current-flow betweenness over all pairs (raw or normalized).</p>
 

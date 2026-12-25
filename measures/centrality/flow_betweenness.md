@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 ## Definition {#concept-definition}
 
-Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.
+The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
 
 <div class="formula-block"><p class="formula-name"><strong>Flow betweenness (Freeman, Borgatti and White 1991)</strong> <span class="applies">applies to: directed, raw</span></p><div class="formula">\[C_F(v)=\sum_{\substack{s\ne v\ne t}}\bigl(m_{st}-m_{st}^{-v}\bigr)\]</div><p class="formula-where">The part of the maximum flow between other pairs that cannot avoid \(v\). For undirected graphs each unordered pair counts once.</p></div>
 
@@ -44,7 +44,7 @@ Flow betweenness of every node: the share of maximum flow between other pairs th
 
 Measure id: `flow_betweenness`. Original family: Centrality.
 
-**Definition.** Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.
+**Definition.** The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.
 
 <p><strong>What is computed.</strong> The formulas above; capacities are 1 per edge or the edge value; the norm uses the total maximum flow between other pairs.</p>
 

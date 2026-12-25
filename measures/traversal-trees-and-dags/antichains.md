@@ -18,7 +18,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 ## Definition {#concept-definition}
 
-The width of a DAG: the size of a largest antichain (Dilworth), by a maximum matching on the reachability pairs.
+Sets of nodes of a directed network without cycles none of which reaches another; the width is the size of the largest (Dilworth).
 
 *Definition partly written:* The documented entry cat\_antichains is known by name only: whether it enumerates antichains or returns their width is not recorded.
 

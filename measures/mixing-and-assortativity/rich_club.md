@@ -18,7 +18,7 @@ Family: [Mixing and assortativity](index.html). Subfamily: Rich club. Concept id
 
 ## Definition {#concept-definition}
 
-Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.
+How densely the nodes of degree above k are tied to each other, for every k; often divided by the same figure in random networks with the same degrees.
 
 *Definition partly written:* The two weighted variants are documented only (tnet), with no formula in the sources checked.
 

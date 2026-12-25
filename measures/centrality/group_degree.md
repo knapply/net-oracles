@@ -18,7 +18,7 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `g
 
 ## Definition {#concept-definition}
 
-Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+Degree of a set of nodes taken together: the number, or share, of the nodes outside the set that are tied to at least one member (Everett and Borgatti 1999).
 
 <div class="formula-block"><p class="formula-name"><strong>Group degree (Everett and Borgatti 1999)</strong> <span class="applies">applies to: group, raw</span></p><div class="formula">\[C_D(S)=\bigl|N(S)\bigr|=\bigl|\{v\notin S:\ \exists u\in S,\ \{u,v\}\in E\}\bigr|\]</div><p class="formula-where">Number of non-members that are adjacent to the group. Members are not counted; each non-member counts once however many members it is adjacent to.</p></div>
 
@@ -44,7 +44,7 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 Measure id: `group:degree`. Original family: Centrality.
 
-**Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
+**Definition.** Degree of a set of nodes taken together: the number, or share, of the nodes outside the set that are tied to at least one member (Everett and Borgatti 1999).
 
 <p><strong>What is computed.</strong> The formulas above for undirected or in-direction adjacency.</p>
 

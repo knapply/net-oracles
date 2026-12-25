@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Connectivity numbe
 
 ## Definition {#concept-definition}
 
-Approximate node connectivity of the whole network by greedy node-disjoint shortest paths.
+The fewest nodes whose removal disconnects the network or leaves a single node; some functions compute only a lower bound of it.
 
 <div class="formula-block"><p class="formula-name"><strong>Node connectivity (Whitney 1932)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\kappa(G)=\min_{s,t\text{ non-adjacent}}\kappa(s,t)\qquad(\kappa(K_n)=n-1)\]</div><p class="formula-where">Menger's theorem equates \(\kappa(s,t)\) with the maximum number of internally node-disjoint \(s\)-\(t\) paths.</p></div>
 

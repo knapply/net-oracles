@@ -18,7 +18,7 @@ Family: [Descriptive statistics](index.html). Subfamily: Clustering and transiti
 
 ## Definition {#concept-definition}
 
-Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).
+How far a network combines the clustering of a lattice with the short paths of a random network. Sigma (Humphries and Gurney 2008) compares both with random networks; omega (Telesford et al. 2011) compares clustering with a lattice and distance with a random network.
 
 <div class="formula-block"><p class="formula-name"><strong>Small-world coefficient sigma (Humphries and Gurney 2008)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\sigma=\frac{C/C_r}{L/L_r}\]</div><p class="formula-where">Small-world when \(\sigma&gt;1\). The random reference is a stochastic ensemble average, so values depend on the randomization.</p></div>
 

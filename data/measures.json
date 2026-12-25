@@ -5,7 +5,7 @@
   "family": "Centrality",
   "concept": "betweenness",
   "variant": "Betweenness",
-  "definition": "Shortest-path betweenness of every node (Brandes 2001).",
+  "definition": "How often a node lies on shortest paths between other nodes: over all pairs, the share of the shortest paths of the pair that pass through it (Freeman 1977).",
   "references": [
    "brandes2001faster"
   ]
@@ -357,7 +357,7 @@
   "family": "Centrality",
   "concept": "closeness",
   "variant": "Closeness",
-  "definition": "Closeness of every node: the inverse of its mean distance to the nodes it reaches, with the unreachable-node rule of the chosen tool.",
+  "definition": "How near a node is to all others: the inverse of its mean shortest-path distance to them (Freeman 1978). Where some nodes cannot be reached the formula has no value, and tools follow different rules.",
   "references": [
    "boldi2014axioms",
    "freeman1978centrality",
@@ -422,7 +422,7 @@
   "family": "Centrality",
   "concept": "current_flow_betweenness",
   "variant": "Cx current flow",
-  "definition": "Current-flow (random-walk) betweenness of every node and edge, from the grounded inverse of the Laplacian.",
+  "definition": "Current-flow (random-walk) betweenness of every node and edge, over all pairs of a source and a target.",
   "references": [
    "brandes2005centrality",
    "ellens2011effective",
@@ -458,7 +458,7 @@
   "family": "Centrality",
   "concept": "information_centrality",
   "variant": "Current flow closeness",
-  "definition": "Current-flow closeness of every node: the inverse of its mean resistance distance to the others (information centrality, Brandes and Fleischer 2005).",
+  "definition": "Current-flow closeness: the inverse of a node's mean resistance distance to the others. Equal to information centrality up to scale (Brandes and Fleischer 2005).",
   "references": [
    "brandes2005centrality",
    "ellens2011effective",
@@ -506,7 +506,7 @@
   "family": "Centrality",
   "concept": "edge_load_centrality",
   "variant": "Edge load",
-  "definition": "Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.",
+  "definition": "Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.",
   "references": [
    "brandes2001faster",
    "brandes2007centrality",
@@ -530,7 +530,7 @@
   "family": "Centrality",
   "concept": "load_centrality",
   "variant": "Load",
-  "definition": "Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).",
+  "definition": "Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.",
   "references": [
    "brandes2001faster",
    "brandes2007centrality",
@@ -560,7 +560,7 @@
   "family": "Centrality",
   "concept": "local_reaching_centrality",
   "variant": "Reaching",
-  "definition": "Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.",
+  "definition": "The global reaching centrality of a network, from the local one of every node (Mones, Vicsek and Vicsek 2012).",
   "references": [
    "johnson2014trophic",
    "levine1980several",
@@ -645,7 +645,7 @@
   "family": "Centrality",
   "concept": "edge_betweenness",
   "variant": "Edge betweenness",
-  "definition": "Shortest-path betweenness of every edge (Brandes 2001 accumulation, as used by Girvan and Newman).",
+  "definition": "How often an edge lies on shortest paths: over all pairs of nodes, the share of the shortest paths of the pair that use it (Girvan and Newman 2002).",
   "references": [
    "brandes2008variants"
   ]
@@ -656,7 +656,7 @@
   "family": "Centrality",
   "concept": "eigenvector_centrality",
   "variant": "Eigenvector",
-  "definition": "Eigenvector centrality of every node, with the principal eigenvalue and a connectedness flag.",
+  "definition": "A node is central when its neighbors are: its score is proportional to the sum of their scores, which makes the scores the leading eigenvector of the adjacency matrix (Bonacich 1972). Tools scale the vector in different ways.",
   "references": [
    "bonacich1972factoring",
    "bonacich1987power",
@@ -674,7 +674,7 @@
   "family": "Centrality",
   "concept": "flow_betweenness",
   "variant": "Flow betweenness",
-  "definition": "Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all_pairs and max scales are offered as other readings.",
+  "definition": "The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.",
   "references": [
    "borgatti2006identifying",
    "brandes2008variants",
@@ -692,7 +692,7 @@
   "family": "Centrality",
   "concept": "group_betweenness",
   "variant": "Group / betweenness",
-  "definition": "Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).",
+  "definition": "Betweenness of a set of nodes taken together: the share of the shortest paths between nodes outside the set that pass through at least one member (Everett and Borgatti 1999).",
   "references": [
    "borgatti2006identifying",
    "brandes2008variants",
@@ -710,7 +710,7 @@
   "family": "Centrality",
   "concept": "group_closeness",
   "variant": "Group / closeness",
-  "definition": "Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).",
+  "definition": "Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).",
   "references": [
    "borgatti2006identifying",
    "brandes2008variants",
@@ -728,7 +728,7 @@
   "family": "Centrality",
   "concept": "group_degree",
   "variant": "Group / degree",
-  "definition": "Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).",
+  "definition": "Degree of a set of nodes taken together: the number, or share, of the nodes outside the set that are tied to at least one member (Everett and Borgatti 1999).",
   "references": [
    "borgatti2006identifying",
    "brandes2008variants",
@@ -764,7 +764,7 @@
   "family": "Centrality",
   "concept": "hits",
   "variant": "Hits",
-  "definition": "Hub and authority scores of every node (Kleinberg 1999), with the leading singular value.",
+  "definition": "Two scores for every node of a directed network: a good hub points to good authorities, and a good authority is pointed to by good hubs (Kleinberg 1999).",
   "references": [
    "bonacich1972factoring",
    "bonacich1987power",
@@ -809,7 +809,7 @@
   "family": "Centrality",
   "concept": "katz_centrality",
   "variant": "Katz",
-  "definition": "Katz centrality of every node by fixed-point iteration (Katz 1953).",
+  "definition": "Number of walks of every length that end at a node, each step of a walk discounted by a factor alpha, plus a constant (Katz 1953).",
   "references": [
    "bonacich1972factoring",
    "bonacich1987power",
@@ -980,7 +980,7 @@
   "family": "Centrality",
   "concept": "eigenvector_centrality",
   "variant": "Nxp eigenvector",
-  "definition": "NetworkX's power-iteration eigenvector centrality, reproduced step for step; reports when it does not converge.",
+  "definition": "Eigenvector centrality as the power iteration in NetworkX computes it, with its starting vector and stopping rule.",
   "references": []
  },
  {
@@ -998,7 +998,7 @@
   "family": "Centrality",
   "concept": "hits",
   "variant": "Nxp hits",
-  "definition": "NetworkX's hubs and authorities iteration, reproduced step for step; reports when it does not converge.",
+  "definition": "Hubs and authorities as NetworkX computes them, scaled to sum 1.",
   "references": []
  },
  {
@@ -1007,7 +1007,7 @@
   "family": "Centrality",
   "concept": "katz_centrality",
   "variant": "Nxp katz",
-  "definition": "NetworkX's Katz centrality iteration, reproduced step for step; reports when it does not converge.",
+  "definition": "Katz centrality as the fixed-point iteration in NetworkX computes it, with its stopping rule.",
   "references": []
  },
  {
@@ -1016,7 +1016,7 @@
   "family": "Centrality",
   "concept": "pagerank",
   "variant": "Nxp pagerank",
-  "definition": "NetworkX's PageRank iteration, reproduced step for step; reports when it does not converge.",
+  "definition": "PageRank as the power iteration in NetworkX computes it, with its stopping rule.",
   "references": []
  },
  {
@@ -1034,7 +1034,7 @@
   "family": "Centrality",
   "concept": "pagerank",
   "variant": "Pagerank",
-  "definition": "PageRank of every node by power iteration (Brin and Page 1998), with a GAP-suite preset.",
+  "definition": "The share of time a random surfer spends at each node: at every step the surfer follows an outgoing edge with probability d, and otherwise jumps to a node chosen at random (Brin and Page 1998). A node without outgoing edges needs a rule of its own.",
   "references": [
    "bonacich1972factoring",
    "bonacich1987power",
@@ -1463,7 +1463,7 @@
   "family": "Cohesion and subgroups",
   "concept": "maximal_cliques",
   "variant": "Max cliques",
-  "definition": "Every maximal clique with at least min_size members, in lexicographic order.",
+  "definition": "Every maximal clique, optionally only those of a least size.",
   "references": [
    "bron1973algorithm",
    "eppstein2010listing",
@@ -2065,7 +2065,7 @@
   "family": "Communities",
   "concept": "girvan_newman",
   "variant": "Girvan newman",
-  "definition": "Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.",
+  "definition": "Communities found by removing the edge of highest betweenness again and again; the division of largest modularity among the steps.",
   "references": [
    "girvan2002community"
   ]
@@ -2175,7 +2175,7 @@
   "family": "Communities",
   "concept": "label_spreading",
   "variant": "Label spreading",
-  "definition": "NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.",
+  "definition": "Classes for unlabeled nodes, spread from the nodes with a known class along the edges.",
   "references": []
  },
  {
@@ -2234,7 +2234,7 @@
   "family": "Communities",
   "concept": "walktrap",
   "variant": "Walktrap",
-  "definition": "Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.",
+  "definition": "Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).",
   "references": [
    "pons2006computing"
   ]
@@ -3210,7 +3210,7 @@
   "family": "Descriptive statistics",
   "concept": "degree",
   "variant": "Degree",
-  "definition": "Degree of every node: edge endpoints by direction, loops counted twice.",
+  "definition": "Number of edge ends at a node; in a directed network counted as in-degree, out-degree or their sum. A loop has both its ends at the node.",
   "references": [
    "lanczos1950iteration",
    "newman2006modularity",
@@ -10843,7 +10843,7 @@
   "family": "Graph theory and combinatorics",
   "concept": "vertex_coloring",
   "variant": "Greedy color",
-  "definition": "A greedy colouring: the colour of every node, from 0, by one of seven node-order strategies.",
+  "definition": "A greedy coloring: the nodes are taken in an order given by a strategy, and each gets the first color free among its neighbors.",
   "references": [
    "brelaz1979new",
    "hagberg2008exploring",
@@ -10893,7 +10893,7 @@
   "family": "Graph theory and combinatorics",
   "concept": "maximum_weight_matching",
   "variant": "Max weight matching",
-  "definition": "A maximum-weight matching of an undirected network, as input edge positions (blossom algorithm).",
+  "definition": "A maximum-weight matching of an undirected network (blossom algorithm).",
   "references": [
    "edmonds1965maximum",
    "edmonds1965paths",
@@ -10952,7 +10952,7 @@
   "family": "Graph theory and combinatorics",
   "concept": "minimum_weight_matching",
   "variant": "Min weight matching",
-  "definition": "A matching of least total weight among the matchings of largest size, as input edge positions.",
+  "definition": "A matching of least total weight among the matchings of largest size.",
   "references": [
    "edmonds1965maximum",
    "edmonds1965paths",
@@ -12432,7 +12432,7 @@
   "family": "Layout",
   "concept": "stress_layout",
   "variant": "Layout stress quality",
-  "definition": "Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.",
+  "definition": "How well a drawing keeps the shortest-path distances: its stress after the best rescaling.",
   "references": [
    "brandes2007eigensolver",
    "brandes2009experimental",
@@ -12448,7 +12448,7 @@
   "family": "Layout",
   "concept": "stress_layout",
   "variant": "Layout stress value",
-  "definition": "Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.",
+  "definition": "The stress of a given drawing: the squared differences between drawn and shortest-path distances, summed with weights.",
   "references": [
    "brandes2007eigensolver",
    "brandes2009experimental",
@@ -13166,7 +13166,7 @@
   "family": "Paths and distances",
   "concept": "graph_center",
   "variant": "Center",
-  "definition": "Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.",
+  "definition": "The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.",
   "references": [
    "gutman1994selected",
    "hage1995eccentricity",
@@ -13238,7 +13238,7 @@
   "family": "Paths and distances",
   "concept": "graph_periphery",
   "variant": "Periphery",
-  "definition": "Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.",
+  "definition": "The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.",
   "references": [
    "gutman1994selected",
    "hage1995eccentricity",
@@ -13490,7 +13490,7 @@
   "family": "Paths and distances",
   "concept": "radius",
   "variant": "Radius",
-  "definition": "The smallest eccentricity (NaN for a network without nodes).",
+  "definition": "The smallest eccentricity of any node.",
   "references": [
    "barrat2004architecture",
    "chiba1985arboricity",
@@ -14520,7 +14520,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "maximum_branching",
   "variant": "Branching",
-  "definition": "Optimum branching or spanning arborescence of a directed network (Edmonds), as input edge positions and total weight.",
+  "definition": "Optimum branching or spanning arborescence of a directed network (Edmonds).",
   "references": [
    "boruvka1926jistem",
    "camerini1979note",
@@ -14754,7 +14754,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "dag_lca",
   "variant": "Dag lca",
-  "definition": "Lowest common ancestor of each node pair in a DAG; pairs with no common ancestor get the none mark u32::MAX.",
+  "definition": "One lowest common ancestor of each given pair of nodes; none where the pair has no common ancestor.",
   "references": [
    "aho1972transitive",
    "aho1976finding",
@@ -15057,7 +15057,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "dominators",
   "variant": "Idom",
-  "definition": "Immediate dominator of every node reachable from the start node (the start's is itself); unreachable nodes get the none mark u32::MAX.",
+  "definition": "The immediate dominator of every node that the start node reaches; the other nodes have none.",
   "references": [
    "cooper2001simple"
   ]
@@ -15212,7 +15212,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "random_spanning_tree",
   "variant": "Rst edge freq",
-  "definition": "A random spanning tree of a connected undirected network by Wilson's algorithm, as input edge positions.",
+  "definition": "A random spanning tree of a connected undirected network by Wilson's algorithm.",
   "references": [
    "wilson1996generating"
   ]
@@ -15223,7 +15223,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "minimum_spanning_tree",
   "variant": "Spanning tree",
-  "definition": "Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.",
+  "definition": "Minimum or maximum spanning forest of an undirected network.",
   "references": [
    "boruvka1926jistem",
    "camerini1979note",
@@ -15241,7 +15241,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "minimum_spanning_tree",
   "variant": "Spanning weight",
-  "definition": "Minimum or maximum spanning forest of an undirected network, as input edge positions and total weight.",
+  "definition": "Minimum or maximum spanning forest of an undirected network.",
   "references": [
    "boruvka1926jistem",
    "camerini1979note",
@@ -15304,7 +15304,7 @@
   "family": "Traversal, trees and DAGs",
   "concept": "breadth_first_search",
   "variant": "Bfs layers",
-  "definition": "Levels, parents and counts of a breadth-first search from one node (direction-optimizing).",
+  "definition": "Levels, parents and counts of a breadth-first search from one node.",
   "references": [
    "luby1986simple",
    "magnien2009fast",

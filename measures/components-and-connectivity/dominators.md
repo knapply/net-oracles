@@ -18,7 +18,7 @@ Family: [Components and connectivity](index.html). Subfamily: Dominators. Concep
 
 ## Definition {#concept-definition}
 
-Immediate dominator of every node reachable from the start node (the start's is itself); unreachable nodes get the none mark u32::MAX.
+In a directed network with a start node, node u dominates v when every path from the start to v passes through u. The immediate dominator is the closest one.
 
 *Definition partly written:* cat\_dominator (python-igraph's dominator tree) is documented only and was never run; its return convention is not recorded.
 
@@ -82,7 +82,7 @@ Measure id: `frontiers`. Original family: Traversal, trees and DAGs.
 
 Measure id: `idom`. Original family: Traversal, trees and DAGs.
 
-**Definition.** Immediate dominator of every node reachable from the start node (the start's is itself); unreachable nodes get the none mark u32::MAX.
+**Definition.** The immediate dominator of every node that the start node reaches; the other nodes have none.
 
 <p><strong>What is computed.</strong> The immediate dominator of every node reachable from the start (the start's is itself); unreachable nodes get a none mark.</p>
 

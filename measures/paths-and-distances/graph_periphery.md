@@ -18,7 +18,7 @@ Family: [Paths and distances](index.html). Subfamily: Distance summaries. Concep
 
 ## Definition {#concept-definition}
 
-Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <div class="formula-block"><p class="formula-name"><strong>Periphery</strong> <span class="applies">applies to: connected</span></p><div class="formula">\[\mathrm{Per}(G)=\{v:\varepsilon(v)=\mathrm{diam}(G)\}\]</div><p class="formula-where">Nodes of largest eccentricity. Defined for connected (strongly connected) graphs.</p></div>
 
@@ -42,7 +42,7 @@ Nodes of largest eccentricity; empty unless the network is (strongly) connected,
 
 Measure id: `dm_periphery`. Original family: Paths and distances.
 
-**Definition.** Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
+**Definition.** The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.
 
 <p><strong>What is computed.</strong> The set of nodes whose eccentricity equals the diameter; empty unless the network is (strongly) connected, with a reached-nodes variant.</p>
 

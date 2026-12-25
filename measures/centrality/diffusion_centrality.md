@@ -18,11 +18,11 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 ## Definition {#concept-definition}
 
-
+Expected number of times a piece of news from a node is heard, over all nodes, when each tie passes it on with a fixed probability in each of T rounds (Banerjee et al. 2013). A node that hears it again counts again.
 
 *Definition partly written:* The diffusion-efficiency entry and the second tool's function of the same name are described by name and documentation summary only.
 
-<div class="formula-block"><p class="formula-name"><strong>Diffusion centrality (Banerjee et al. 2013)</strong> <span class="applies">applies to: any, weighted</span></p><div class="formula">\[\mathrm{DC}(v)=\Bigl[\sum_{t=1}^{T}(qA)^{t}\,\mathbf 1\Bigr]_v\]</div><p class="formula-where">Expected number of information receivers from \(v\) after \(T\) rounds in which each tie transmits with probability \(q\); the tool takes \(P=qA\) as input and \(T\) defaults to the network size.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Diffusion centrality (Banerjee et al. 2013)</strong> <span class="applies">applies to: any, weighted</span></p><div class="formula">\[\mathrm{DC}(v)=\Bigl[\sum_{t=1}^{T}(qA)^{t}\,\mathbf 1\Bigr]_v\]</div><p class="formula-where">Expected total number of times the nodes hear a piece of news that starts at \(v\), in \(T\) rounds in which each tie passes it on with probability \(q\). A node that hears it several times is counted each time, and \(v\) itself is counted when it comes back, so the value can exceed the number of nodes; it is not the expected number of nodes reached. The tool takes \(P=qA\) as input and \(T\) defaults to the network size.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Diffusion degree (Pal et al. 2014)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\mathrm{DD}(v)=\lambda_v k^{\mathrm{out}}(v)+\sum_{u\in N^{\mathrm{out}}(v)}\lambda_u k^{\mathrm{out}}(u)\]</div><p class="formula-where">As described in the documentation: the contribution of the node itself plus that of its neighbours, each a propagation probability times degree; \(\lambda\) defaults to 1.</p></div>
 

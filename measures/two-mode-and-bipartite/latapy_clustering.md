@@ -20,7 +20,7 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 
 
-*Definition partly written:* The definition is given from memory of the sum over the nodes at distance two; whether \\(u\\) itself belongs to \\(N(N(u))\\) in the original paper was not checked against its text, so the divisor in the edge cases is stated for nodes other than \\(u\\).
+*Definition partly written:* The formulas are those that the documentation of NetworkX's latapy\_clustering states and attributes to Latapy, Magnien and Del Vecchio (2008), with \\(N\_2(u)=N(N(u))\\) taken without \\(u\\) itself, as it says. They were not compared with the text of the paper.
 
 <div class="formula-block"><p class="formula-name"><strong>Pairwise clustering (Latapy, Magnien and Del Vecchio 2008)</strong> <span class="applies">applies to: bipartite, simple</span></p><div class="formula">\[cc_{\mathrm{dot}}(u,v)=\frac{|N(u)\cap N(v)|}{|N(u)\cup N(v)|},\quad cc_{\min}(u,v)=\frac{|N(u)\cap N(v)|}{\min(|N(u)|,|N(v)|)},\quad cc_{\max}(u,v)=\frac{|N(u)\cap N(v)|}{\max(|N(u)|,|N(v)|)}\]</div><p class="formula-where">Three ways to normalize the overlap of the neighbourhoods of two nodes of the same class (Jaccard, overlap relative to the smaller, relative to the larger).</p></div>
 

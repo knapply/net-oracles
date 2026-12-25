@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.
+Communities found by removing the edge of highest betweenness again and again, so that the network falls apart into its communities (Girvan and Newman 2002).
 
 <div class="formula-block"><p class="formula-name"><strong>Girvan-Newman procedure (Girvan and Newman 2002)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\text{repeat: remove }e^\star=\arg\max_{e}B(e)\text{ (recomputed after every removal)};\ \text{communities}=\text{components}\]</div><p class="formula-where">Edges between communities carry many shortest paths and are removed first; the removal sequence defines a dendrogram. The level of the dendrogram with highest modularity (Newman and Girvan 2004) or a requested number of groups is reported. Edges of equal betweenness are removed in an order the definition does not fix, and different orders can give different divisions. The comparison holds a tool to one division only where every order gives the same; elsewhere any division that some lawful sequence of removals gives is accepted.</p></div>
 
@@ -44,7 +44,7 @@ Girvan-Newman clustering by removing the edge of highest betweenness one at a ti
 
 Measure id: `girvan_newman`. Original family: Communities.
 
-**Definition.** Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.
+**Definition.** Communities found by removing the edge of highest betweenness again and again; the division of largest modularity among the steps.
 
 <p><strong>What is computed.</strong> Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</p>
 
