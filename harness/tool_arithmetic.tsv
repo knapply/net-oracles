@@ -379,6 +379,7 @@ r_inference.R	w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]	input	-	input, numberin
 r_latentnet.R	b <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_latentnet.R	gz <- rep(NA_real_, n * d)	input	-	input, numbering or bound: no answer is changed
 r_latentnet.R	lo <- pmin(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
+r_latentnet.R	start <- list(Z = matrix(sin(seq_len(fx$n * d)^2), fx$n, d), beta = 0)	input	-	the start of the fit, whose estimates are replaced before anything is read
 r_lib/declared.R	m <- length(readLines(file.path(dir, name, "edges.csv"), warn = FALSE)) - 1	input	-	size, count or bound
 r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")	input	-	size, count or bound
 r_lib/pair.R	if (is.na(limit)) limit <- 0	input	-	input, numbering or bound: no answer is changed

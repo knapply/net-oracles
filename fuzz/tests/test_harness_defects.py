@@ -1630,5 +1630,28 @@ class WhatErgmWritesWhereATermHasNothingToCount(unittest.TestCase):
         self.assertEqual(list(readings.cell("gb_cycle_count_as_ergm", man["gb_cycle_count_as_ergm"], fx)), [1])
 
 
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class ATermThatFailsIsNoValue(unittest.TestCase):
+    """r_ergm.R wrote NaN for a term that failed or ran into its limit of 20 seconds, and the manifest took the NaN of
+    hamming() for ergm's own answer, one that changes from run to run (real_small_activsg200, real_small_go_slim).
+    The entry now has no value there, and the reason names the term. The function is run as it stands in the script,
+    with a summary() in ergm's place that answers one term and stops at the other."""
+
+    def test_the_entry_names_the_term_and_writes_nothing(self):
+        code = """
+        for (e in parse("harness/oracles/r_ergm.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("catalog_value"))) eval(e)
+        fixtures_dir <- ""; catalog_errors <- new.env()
+        elsewhere <- function(...) FALSE
+        catalog_network <- function(...) globalenv()
+        summary <- function(f) if (grepl("slow", deparse(f))) stop("reached elapsed time limit") else 7
+        try_terms <- function(...) tryCatch(unlist(catalog_value("e", list(params = list(kind = "stats", terms = list(...)),
+          oracles = list(ergm = list())), list(name = "g", n = 5))), error = conditionMessage)
+        cat(try_terms("quick"), "\n", try_terms("quick", "slow"), "\n", sep = "")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["7", "the term slow: reached elapsed time limit"])
+
+
 if __name__ == "__main__":
     unittest.main()

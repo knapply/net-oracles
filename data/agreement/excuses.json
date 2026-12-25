@@ -15,10 +15,10 @@
    "bound": 843,
    "tested": 888,
    "untested": 313,
-   "missing": 361,
+   "missing": 364,
    "not_computed": 662,
    "outside": 179,
-   "undefined": 1968,
+   "undefined": 1965,
    "elsewhere": 3594
   },
   "sides": {
@@ -26,10 +26,10 @@
    "bound": 1050,
    "tested": 3768,
    "untested": 762,
-   "missing": 7861,
+   "missing": 7865,
    "not_computed": 2560,
    "outside": 303,
-   "undefined": 7545,
+   "undefined": 7541,
    "elsewhere": 8184
   }
  },

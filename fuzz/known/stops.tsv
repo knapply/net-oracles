@@ -494,3 +494,6 @@ r_ergm.R	time limit		201	the time limit of one graph or the budget of the script
 r_rem.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_temporal.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 temporal_reticula_oracle.py	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+ergm_definition_oracle.py	time limit		69	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_ergm.R	^refused: the term .*(time limit|elapsed)		201	time limit of the script: a term gets 20 seconds
+temporal_definition_oracle.py	time limit		801	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

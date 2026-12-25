@@ -129,6 +129,7 @@ MAX_NODES: dict[str, tuple[int, str]] = {
                           "45 seconds on 27 nodes and three minutes on 72"),
     "r_rem.R": (100, "remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute "
                      "on 81 nodes with 278 events and four minutes on 148 with 147"),
+    "rem_definition_oracle.py": (100, "remstats, the only tool it is compared with, gets no larger graph"),
 }
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000

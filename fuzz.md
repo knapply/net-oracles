@@ -70,6 +70,7 @@ Scripts that get graphs up to a size only:
 
 - `r_latentnet.R`: graphs of at most 40 nodes; every entry fits a position for each node before its likelihood is read: five entries take 45 seconds on 27 nodes and three minutes on 72.
 - `r_rem.R`: graphs of at most 100 nodes; remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute on 81 nodes with 278 events and four minutes on 148 with 147.
+- `rem_definition_oracle.py`: graphs of at most 100 nodes; remstats, the only tool it is compared with, gets no larger graph.
 
 Entries that two tools or more give on the committed networks and fewer than two on a random graph (165 of 1454 that have two), by the reason of the sides that are missing:
 

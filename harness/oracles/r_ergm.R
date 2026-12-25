@@ -430,8 +430,11 @@ catalog_network <- function(fx, type) {
   env$dmat <- clean((i + 2 * j) %% 5)
   env$amats <- (row(matrix(0, 3, 3)) + col(matrix(0, 3, 3)) - 2) %% 4
   env$amatd <- (row(matrix(0, 3, 3)) - 1 + 2 * (col(matrix(0, 3, 3)) - 1)) %% 5
-  env$sbin <- clean(((i + j) %% 3 == 0) * 1)
-  env$dbin <- clean(((i + 2 * j) %% 3 == 0) * 1)
+  # As networks: given a matrix, hamming() takes 5 s on 90 nodes and 49 s on 148, given a network 0.1 s,
+  # and the statistics and change statistics are the same (compared on 4 to 148 nodes).
+  held <- function(m, directed) if (n < 2) m else network::network(m, directed = directed, matrix.type = "adjacency")
+  env$sbin <- held(clean(((i + j) %% 3 == 0) * 1), FALSE)
+  env$dbin <- held(clean(((i + 2 * j) %% 3 == 0) * 1), TRUE)
   if (!is.null(type)) {
     i <- row(matrix(0, n1, n - n1)) - 1
     j <- col(matrix(0, n1, n - n1)) - 1
@@ -462,7 +465,9 @@ catalog_value <- function(variant, spec, fx) {
       if (d > 3) message(sprintf("  slow: %s on %s: %s %.0f s", variant, fx$name, term, d))
     })
     tryCatch({
-      # A term that takes more than 20 s on one fixture counts as rejected.
+      # A term that fails, or takes more than 20 s, leaves the entry without a value and is named in the
+      # reason. It was written as NaN before, which reads as ergm's answer: hamming() ran into the limit
+      # on real_small_activsg200, and in one of two runs on real_small_go_slim.
       setTimeLimit(elapsed = 20, transient = TRUE)
       f <- stats::as.formula(paste("nw ~", term), env = env)
       if (identical(e$kind, "change_sums")) {
@@ -479,7 +484,7 @@ catalog_value <- function(variant, spec, fx) {
       catalog_errors[[key]] <- list(n = (if (is.null(old)) 0L else old$n) + 1L,
         first = if (is.null(old)) paste0(fx$name, ": ", substr(conditionMessage(err), 1, 90))
                 else old$first)
-      NaN
+      stop(sprintf("the term %s: %s", term, conditionMessage(err)))
     })
   })
 }
