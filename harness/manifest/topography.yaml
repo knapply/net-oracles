@@ -82,7 +82,6 @@ density:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
       expect: [{same_as: definition/density_as_igraph}, {values: [inf]}]
-      witness: [kpp_distance_reach_single--keyplayer--737241fd]
       differs_when: [one_node, loops]
       reason: >-
         Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition
@@ -705,6 +704,7 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -723,6 +723,7 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
