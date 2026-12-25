@@ -30239,7 +30239,6 @@
    "two_cliques",
    "two_triangles_isolate",
    "twomode_random",
-   "twomode_split",
    "twomode_weighted",
    "uniform_weights",
    "weighted_dir",

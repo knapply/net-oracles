@@ -1124,7 +1124,7 @@ why = "NetworkX's answer follows its node order there: its own procedure, run wi
 items = [
   "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
   "st_chordal_order/networkx: differs_on: + twomode_split",
-  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
+  "st_mwm_pairs/networkx: differs_on: + two_cliques",
 ]
 
 [[loosened]]
