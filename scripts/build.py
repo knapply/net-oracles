@@ -10,9 +10,9 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 
 from pathlib import Path
 import defects
-import provenance
 import reasons as reason_text
 import reproductions
+import value_trail
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -521,7 +521,7 @@ def legend_html(rel=""):
 
 
 def value_links(conv_rows, trail, tid):
-    """The script that writes the values of each variant and tool, and a file of them (scripts/provenance.py)."""
+    """The script that writes the values of each variant and tool, and a file of them (scripts/value_trail.py)."""
     base = "https://github.com/knapply/net-oracles/blob/main/"
     rows = []
     for x in conv_rows:
@@ -635,7 +635,7 @@ def build(d):
     caps_by_m = collections.defaultdict(list); caps_by_t = collections.defaultdict(list)
     for r in d["capabilities"]: caps_by_m[r["measure"]].append(r); caps_by_t[r["tool"]].append(r)
     conv_by_m = collections.defaultdict(list)
-    trail = provenance.Trail(Path(HARNESS).parent) if os.path.isdir(HARNESS) else None
+    trail = value_trail.Trail(Path(HARNESS).parent) if os.path.isdir(HARNESS) else None
     for c in d["conventions"]: conv_by_m[c["measure"]].append(c)
     fnd_by_m = collections.defaultdict(list); fnd_by_t = collections.defaultdict(list)
     for f in d["findings"]:
