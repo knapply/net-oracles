@@ -6,7 +6,8 @@ oracles. It is deliberately slow and simple, so it only runs on small
 fixtures. For betweenness it evaluates Freeman's definition (Freeman 1977)
 over all ordered pairs, counting shortest paths with exact rational
 arithmetic. Parallel edges count as distinct paths, which arbitrates between
-the igraph and NetworkX conventions on multigraphs.
+the igraph and NetworkX conventions on multigraphs. With an edge of length 0
+the paths are listed one by one (listed_paths): a path visits no node twice.
 
     python3 oracles/core_definition_oracle.py
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -79,7 +81,19 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
     n = fx.n
     table = [shortest(adj, s) for s in range(n)]
     bc = [Fraction(0)] * n
-    for s in range(n):
+    listed = any(length == 0 for row in adj for _, length in row)
+    if listed:
+        ones, budget = [[(b, w, 1) for b, w in row] for row in adj], [listed_paths.MAX_STEPS]
+        try:
+            for s in range(n):
+                count, through = listed_paths.from_source(n, ones, table[s][0], s, budget)
+                for t in range(n):
+                    for v, k in through[t].items():
+                        if isinstance(v, int):
+                            bc[v] += Fraction(k, count[t])
+        except listed_paths.TooMany:
+            return None
+    for s in range(0 if listed else n):
         ds, ss = table[s]
         for t in range(n):
             if t == s or ds[t] is None:

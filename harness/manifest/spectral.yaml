@@ -32,7 +32,7 @@ pagerank:
       expect: [{same_as: definition/pagerank_as_gephi}]
       differs_when: [loops, multi_edges]
       reason: >-
-        Gephi defects F017 and F105: rank goes to each distinct neighbour but the node itself in shares
+        Gephi defect F017: rank goes to each distinct neighbour but the node itself in shares
         of 1 / its degree, which counts loops and every parallel edge, so with them the shares of the
         rest are lost and the scores do not sum to 1; the iteration ends at the first step in which no
         score grows, after one step where all fall. The reading gives the tool's scores on every fixture
@@ -56,7 +56,7 @@ pagerank:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068). The entry counts an
         undirected self-loop twice (loops: twice); NetworKit counts it once, as pagerank_networkx
         does.
     rustworkx:
@@ -123,7 +123,7 @@ pagerank_networkx:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect).
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068).
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)"
@@ -230,7 +230,7 @@ pagerank_weighted:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068). The entry counts an
         undirected self-loop twice (loops: twice); NetworKit counts it once.
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
@@ -434,7 +434,7 @@ pagerank_undirected:
       reason: >-
         Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge,
         where the entry's undirected reading counts each arc; and with loops or parallel arcs rank is
-        lost, as for pagerank (F017, F105). The reading gives the tool's scores on every fixture and on
+        lost, as for pagerank (F017). The reading gives the tool's scores on every fixture and on
         all graphs of a fuzz run it was tried on.
     definition:
       call: "as pagerank on the network with directions ignored"
@@ -1448,7 +1448,7 @@ assortativity_degree:
         same holds (state_migration is a complete digraph, every degree equal: NaN). The directed
         values equal Newman's undirected formula applied to the arcs with the source's out-degree
         and the target's in-degree pooled into one mean and variance, exactly, on every directed
-        fixture (F058).
+        fixture, which is not the correlation its help names (F058, a defect).
     graphtool:
       call: "gt.scalar_assortativity(g, 'total')[0] (undirected graphs)
         (graphtool_core_oracle.py)"

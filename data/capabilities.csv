@@ -21,7 +21,7 @@ ap_vertex_cover,networkx,not-judged,,0,0,
 assort,bctpy,checked-convention,,26,2,
 assort,netseg,reported-in-docs,assort,0,0,API listing
 assort,networkx,checked-agrees,degree_pearson_correlation_coefficient,297,0,
-assortativity_degree,bct,checked-convention,,25,12,
+assortativity_degree,bct,checked-defect,,25,12,
 assortativity_degree,igraph,checked-agrees,,53,0,
 assortativity_degree,networkx,checked-agrees,,37,0,
 assortativity_degree,pyigraph,checked-defect,,53,0,
@@ -70,7 +70,7 @@ betweenness,igraph,checked-convention,betweenness,91,2,
 betweenness,jgrapht,checked-convention,BetweennessCentrality,65,18,
 betweenness,netrankr,checked-convention,aggregate_positions,19,1,
 betweenness,networkit,checked-agrees,Betweenness,81,0,
-betweenness,networkx,checked-convention,betweenness_centrality,86,7,
+betweenness,networkx,checked-defect,betweenness_centrality,86,7,
 betweenness,pyigraph,checked-defect,betweenness,55,0,
 betweenness,rsiena,reported-in-docs,between,0,0,API listing
 betweenness,rustworkx,checked-agrees,betweenness_centrality; digraph_betweenness_centrality; graph_betweenness_centrality,74,0,
@@ -589,7 +589,7 @@ cat_deg_diff_neg_x,rsiena,reported-in-docs,degNegDiffX,0,0,API listing
 cat_deg_diff_pos_x,rsiena,reported-in-docs,degPosDiffX,0,0,API listing
 cat_deg_recip,rsiena,reported-in-docs,recipDeg,0,0,API listing
 cat_degcor,ergm,reported-in-docs,degcor,0,0,API listing
-cat_degcrossprod,ergm,reported-in-docs,degcrossprod,0,0,API listing
+cat_degcrossprod,ergm,checked-defect,degcrossprod,0,0,API listing
 cat_degrange,ergm,reported-in-docs,degrange,0,0,API listing
 cat_degree_diffusion,centiserve,reported-in-docs,diffusion.degree,0,0,API listing
 cat_degree_directed_joint,networkx,reported-in-docs,directed_joint_degree_graph,0,0,API listing
@@ -1351,7 +1351,7 @@ cx_current_flow_closeness,networkx,checked-agrees,current_flow_closeness_central
 cx_current_flow_subset,networkx,checked-defect,current_flow_betweenness_centrality_subset; edge_current_flow_betweenness_centrality_subset,34,0,
 cx_dispersion,networkx,not-judged,dispersion,57,0,
 cx_edge_load,networkx,not-judged,edge_load_centrality,0,0,
-cx_effective_resistance,networkx,checked-defect,effective_graph_resistance,27,0,
+cx_effective_resistance,networkx,checked-agrees,effective_graph_resistance,27,0,
 cx_kemeny,networkx,checked-agrees,kemeny_constant,24,0,
 cx_laplacian,networkit,checked-defect,LaplacianCentrality,40,0,
 cx_laplacian,networkx,checked-agrees,laplacian_centrality,48,0,
@@ -2100,7 +2100,7 @@ modularity,graphtool,reported-in-docs,modularity,0,0,API listing
 modularity,graspologic,checked-convention,,45,2,
 modularity,igraph,checked-agrees,modularity,84,0,
 modularity,jgrapht,reported-in-docs,NaiveGreedyModularityAlgorithm; UndirectedModularityMeasurer,0,0,API listing
-modularity,networkit,checked-defect,Modularity,26,0,
+modularity,networkit,checked-agrees,Modularity,26,0,
 modularity,networkx,checked-convention,modularity,82,4,
 modularity,pyigraph,checked-agrees,modularity,84,0,
 modularity,sknetwork,checked-convention,get_modularity,79,2,
@@ -2234,7 +2234,7 @@ pagerank,graphblas,checked-defect,,170,25,
 pagerank,graphtool,reported-in-docs,pagerank,0,0,API listing
 pagerank,igraph,checked-agrees,page_rank,100,0,
 pagerank,jgrapht,checked-defect,PageRank,47,0,
-pagerank,networkit,checked-defect,PageRank,75,0,
+pagerank,networkit,not-judged,PageRank,75,0,
 pagerank,networkx,checked-agrees,pagerank,242,0,
 pagerank,pyigraph,checked-agrees,pagerank; personalized_pagerank,100,0,
 pagerank,rustworkx,checked-convention,pagerank,193,2,
@@ -2267,7 +2267,7 @@ paths_count,networkx,checked-agrees,,46,0,
 paths_floyd_warshall,boost,reported-in-docs,floyd_warshall_all_pairs_shortest_paths,0,0,API listing
 paths_floyd_warshall,jgrapht,reported-in-docs,FloydWarshallShortestPaths,0,0,API listing
 paths_floyd_warshall,networkx,checked-agrees,floyd_warshall; floyd_warshall_predecessor_and_distance; floyd_warshall_tree,60,0,
-paths_floyd_warshall,rustworkx,checked-defect,digraph_floyd_warshall; digraph_floyd_warshall_successor_and_distance; floyd_warshall; floyd_warshall_successor_and_distance; graph_floyd_warshall; graph_floyd_warshall_successor_and_distance,0,0,API listing
+paths_floyd_warshall,rustworkx,reported-in-docs,digraph_floyd_warshall; digraph_floyd_warshall_successor_and_distance; floyd_warshall; floyd_warshall_successor_and_distance; graph_floyd_warshall; graph_floyd_warshall_successor_and_distance,0,0,API listing
 paths_hierarchy,jgrapht,reported-in-docs,CHManyToManyShortestPaths; ContractionHierarchyPrecomputation; DefaultManyToManyShortestPaths; TransitNodeRoutingShortestPath,0,0,API listing
 paths_johnson,boost,reported-in-docs,johnson_all_pairs_shortest_paths,0,0,API listing
 paths_johnson,jgrapht,reported-in-docs,JohnsonShortestPaths,0,0,API listing
@@ -2420,7 +2420,7 @@ spanning_weight,networkit,checked-agrees,,28,0,
 spanning_weight,networkx,checked-agrees,,35,0,
 spanning_weight,rustworkx,checked-agrees,,28,0,
 spectral_bipartivity,networkx,checked-agrees,spectral_bipartivity,37,0,
-spinglass,igraph,not-judged,cluster_spinglass,0,0,
+spinglass,igraph,checked-defect,cluster_spinglass,0,0,
 spinglass,pyigraph,checked-convention,community_spinglass,15,7,
 square_clustering,graphblas,checked-convention,,20,1,
 square_clustering,networkx,not-judged,square_clustering,21,0,

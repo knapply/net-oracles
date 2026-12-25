@@ -78,8 +78,63 @@
    ]
   },
   "blockmodel_criterion": {
-   "status": "name_only",
-   "note": "Documented only (blockmodeling crit.fun.c), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "n_r,n_c",
+     "meaning": "Rows and columns of a block."
+    },
+    {
+     "symbol": "s_t",
+     "meaning": "Cells of the block that hold a tie."
+    },
+    {
+     "symbol": "s_d",
+     "meaning": "Ties on the diagonal of a diagonal block."
+    },
+    {
+     "symbol": "p_r,p_c",
+     "meaning": "Rows and columns that hold at least one tie."
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Criterion (Doreian, Batagelj and Ferligoj 2005)",
+     "latex": "P(C)=\\sum_{B}\\min_{T}\\delta(B,T)",
+     "applies_to": [
+      "any"
+     ],
+     "where": "For a partition, the sum over the blocks of the fewest cells that disagree with an allowed ideal block type; 0 when every block is ideal."
+    },
+    {
+     "name": "Inconsistencies per block type",
+     "latex": "\\delta_{\\text{null}}=s_t,\\quad \\delta_{\\text{com}}=n_rn_c-s_t,\\quad \\delta_{\\text{reg}}=(n_c-p_c)n_r+(n_r-p_r)p_c",
+     "applies_to": [
+      "any"
+     ],
+     "where": "On a diagonal block the diagonal is judged apart, at the smaller of \\(s_d\\) and \\(n_r-s_d\\), for null and complete blocks."
+    }
+   ],
+   "variants": {
+    "cat_c_crit_fun": "The criterion of a given partition for the block types null and complete (structural equivalence), null and regular (regular equivalence), or these with row-regular and column-regular."
+   },
+   "edge_cases": [
+    {
+     "case": "zero_weights",
+     "definition_gives": "The criterion is binary: every arc is a tie whatever its weight, as in the density of blocks."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "A cell is tied or not: parallel edges count once."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "Every block is a null block: 0."
+    }
+   ],
+   "references": [
+    "doreian2005generalized"
+   ]
   },
   "blockmodel_from_partition": {
    "status": "name_only",
@@ -518,15 +573,15 @@
      "applies_to": [
       "any"
      ],
-     "where": "0 exactly for structurally equivalent nodes; row and column profiles are both used for directed data."
+     "where": "The measure of Burt (1976). 0 exactly for structurally equivalent nodes; row and column profiles are both used for directed data."
     },
     {
-     "name": "Correlation of profiles (Burt 1976)",
+     "name": "Correlation of profiles (Breiger, Boorman and Arabie 1975)",
      "latex": "r_{ij}=\\mathrm{corr}\\bigl((x_{ik},x_{ki})_{k\\in K_{ij}},(x_{jk},x_{kj})_{k\\in K_{ij}}\\bigr)",
      "applies_to": [
       "any"
      ],
-     "where": "Pearson correlation between the stacked row and column profiles; 0/0 when a profile is constant."
+     "where": "Pearson correlation between the stacked row and column profiles; 0/0, not defined, when a profile is constant (a node tied to nobody else, or to everybody)."
     },
     {
      "name": "Hamming distance",
@@ -569,7 +624,7 @@
      "tools": {
       "blockmodeling": {
        "status": "differs",
-       "behaviour": "On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees with the reference.",
+       "behaviour": "On an asymmetric matrix blockmodeling::sedist keeps the entries for the two nodes themselves in the profiles, where the reference leaves them out: 2 for nodes 0 and 1 of the directed cycle of 7 nodes against sqrt(2). On a symmetric matrix the two agree.",
        "source": "conventions.json structural_equivalence / structural_equivalence_euclidean",
        "measure": "structural_equivalence",
        "finding": "F084"
@@ -582,7 +637,7 @@
     },
     {
      "case": "complete_graph",
-     "definition_gives": "All profiles are equal off the diagonal: distance 0."
+     "definition_gives": "All profiles are equal off the diagonal: distance 0. They are constant, so the correlation is 0/0."
     }
    ],
    "references": [
@@ -958,11 +1013,11 @@
    "edge_cases": [
     {
      "case": "isolates",
-     "definition_gives": "No contacts: the sum is empty, so \\(\\mathrm{ES}=0\\) in the formula; the shares \\(p\\) are not needed."
+     "definition_gives": "No contacts: the shares \\(p_{iq}\\) are 0/0 and so is \\(2t_i/d_i\\) in the closed form: not defined."
     },
     {
      "case": "single_node",
-     "definition_gives": "No contacts: empty sum."
+     "definition_gives": "No contacts: not defined, as for any isolate."
     },
     {
      "case": "self_loops",
@@ -972,15 +1027,13 @@
        "status": "differs",
        "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops.",
        "source": "conventions.json effective_size / effective_size",
-       "measure": "effective_size",
-       "finding": "F025"
+       "measure": "effective_size"
       },
       "manynet": {
        "status": "differs",
        "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json effective_size / effective_size",
-       "measure": "effective_size",
-       "finding": "F082"
+       "measure": "effective_size"
       }
      }
     },
@@ -1193,8 +1246,64 @@
    ]
   },
   "hierarchy_krackhardt": {
-   "status": "name_only",
-   "note": "Documented only (igraph, sna, UCINET), never run. The sources give the name 'hierarchy', which is used both for Krackhardt's graph-theoretic hierarchy and for Burt's Coleman-Theil hierarchy index of the constraint terms; which definition each tool implements is not recorded."
+   "status": "partial",
+   "note": "Two indices share the name. The entry compared here is Burt's; Krackhardt's is given in the form of one tool's documentation, his 1994 chapter was not read.",
+   "notation": [
+    {
+     "symbol": "c_{ij}",
+     "meaning": "Burt's constraint of contact \\(j\\) on \\(i\\), \\((p_{ij}+\\sum_q p_{iq}p_{qj})^2\\)."
+    },
+    {
+     "symbol": "N_i",
+     "meaning": "The number of contacts of \\(i\\)."
+    },
+    {
+     "symbol": "\\bar c_i",
+     "meaning": "The mean of \\(c_{ij}\\) over the contacts of \\(i\\)."
+    },
+    {
+     "symbol": "V_{1},V_{2}",
+     "meaning": "Unordered pairs of nodes of which at least one reaches the other, and of which each reaches the other."
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Hierarchy of constraint, Coleman-Theil index (Burt 1992)",
+     "latex": "H_i=\\frac{\\sum_j \\frac{c_{ij}}{\\bar c_i}\\ln\\frac{c_{ij}}{\\bar c_i}}{N_i\\ln N_i}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "0 when all contacts constrain the node equally, larger the more the constraint sits in one contact. Defined for two contacts or more: with one, the divisor is 0."
+    },
+    {
+     "name": "Graph hierarchy (Krackhardt 1994)",
+     "latex": "H=1-\\frac{V_2}{V_1}",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "The share of connected pairs that are connected one way only; not defined when no node reaches another."
+    }
+   ],
+   "variants": {
+    "hierarchy": "Burt's index per node, on the graph without loops."
+   },
+   "edge_cases": [
+    {
+     "case": "isolates",
+     "definition_gives": "No contacts: 0/0, not defined."
+    },
+    {
+     "case": "star",
+     "definition_gives": "The centre's contacts constrain it equally: 0. A leaf has one contact: not defined."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A node is no contact of itself: loops are left out."
+    }
+   ],
+   "references": [
+    "burt1992structural"
+   ]
   },
   "structural_holes": {
    "status": "partial",

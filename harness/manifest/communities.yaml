@@ -34,7 +34,7 @@
 # sequence is computed independently by the definition oracle; these
 # departures are listed as documented differences.
 # The same happens on the seeded mid-size random networks (finding
-# F-SIZES-1, replayed with sizes/walktrap_replay.R).
+# F010, replayed with sizes/walktrap_replay.R).
 
 walktrap:
   non_numbers: [nan]

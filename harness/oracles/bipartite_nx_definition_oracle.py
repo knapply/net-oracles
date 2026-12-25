@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import sys
 from fractions import Fraction
 from functools import lru_cache
@@ -146,7 +147,7 @@ def _lat(fx, e):
             denom = {"dot": len(succ[u] | succ[v]), "min": min(len(succ[u]), len(succ[v])),
                      "max": max(len(succ[u]), len(succ[v]))}[e["mode"]]
             total += Fraction(inter, denom)
-        out.append(float(total / len(far)) if far and total else 0.0)
+        out.append(float(total / len(far)) if far else math.nan)      # a mean over no node: 0/0
     return out
 
 
@@ -278,7 +279,7 @@ def _bm(fx, e):
     deg = {v: len(succ[v]) for v in range(fx.n)}
     m = sum(deg[v] for v in red)
     if m == 0:
-        return [0.0]
+        return [math.nan]       # shares of no edges: 0/0
     q = Fraction(0)
     for c in set(label):
         members = {v for v in range(fx.n) if label[v] == c}

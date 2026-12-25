@@ -202,8 +202,8 @@ def neighbour_degrees(fx, e):
     each degree (avg_deg_conn), by avg_neighbor_corr with one bin per node or degree; every edge
     is weighed by its weight where the entry says so. The edges are given as arcs from the node to
     its neighbour: an undirected edge from both ends (a loop is met from both), a directed one from
-    its tail (source out), its head (in) or both. Without edges there is no neighbour to
-    average over, and the entry writes 0."""
+    its tail (source out), its head (in) or both. A bin without
+    edges holds no neighbour to average over: nan."""
     per_node = e["fn"] == "avg_nbr_deg"
     kinds = [e.get(k, "out" if per_node else "in+out") if fx.directed else "in+out" for k in ("source", "target")]
     whole = build(fx)
@@ -227,7 +227,7 @@ def neighbour_degrees(fx, e):
         mean = {k: float(mean[k]) for k in used}
         if not all(math.isfinite(x) for x in mean.values()):
             return None                     # the weights at some degree add up to 0: 0/0
-    return [mean.get(k, 0.0) if per_node else (k, mean.get(k, 0.0)) for k in here]
+    return [mean.get(k, math.nan) if per_node else (k, mean.get(k, math.nan)) for k in here]
 
 
 def centralization(fx, e):

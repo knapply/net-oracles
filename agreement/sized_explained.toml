@@ -10,7 +10,7 @@
 entry = "betweenness_networkx_weighted"
 tools = ["networkx"]
 fixtures = ["real_mid_activsg2000"]
-class = "limitation"
+class = "tool_defect"
 # the largest seen is 22.75 (node 743 is 22.5 below); the sum over all nodes is 88.75 below
 within = {abs = 25.0}
 direction = "either"

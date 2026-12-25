@@ -81,24 +81,34 @@ projection_min:
       call: "nx.bipartite.overlap_weighted_projected_graph(G, top, jaccard = False)"
 
 latapy_clustering_dot:
+  non_numbers: [nan]
   params: {fn: latapy_clustering, mode: dot}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "mean over nodes two steps away of |N(u) & N(v)| / |N(u) | N(v)|, exact rationals"
+      call: "mean over nodes two steps away of |N(u) & N(v)| / |N(u) | N(v)|, exact rationals; nan for a node with none two steps away"
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'dot')"
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: >-
+        no tag says that some node has no other two steps away: the hub of a star, a pair of its
+        own, an isolate
+      reason: >-
+        A node with no node two steps away has no pair to average over (0/0, nan); NetworkX gives it
+        0.
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
 
 latapy_clustering_min:
+  non_numbers: [nan]
   params: {fn: latapy_clustering, mode: min}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -111,12 +121,21 @@ latapy_clustering_min:
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'min')"
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: >-
+        no tag says that some node has no other two steps away: the hub of a star, a pair of its
+        own, an isolate
+      reason: >-
+        A node with no node two steps away has no pair to average over (0/0, nan); NetworkX gives it
+        0.
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
 
 latapy_clustering_max:
+  non_numbers: [nan]
   params: {fn: latapy_clustering, mode: max}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -129,6 +148,14 @@ latapy_clustering_max:
         only, and NetworkX raises. Both scripts wrote -1 here as a value until 23 December 2026.
     networkx:
       call: "nx.bipartite.latapy_clustering(G, mode = 'max')"
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: >-
+        no tag says that some node has no other two steps away: the hub of a star, a pair of its
+        own, an isolate
+      reason: >-
+        A node with no node two steps away has no pair to average over (0/0, nan); NetworkX gives it
+        0.
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
         The graph is not bipartite (an odd cycle): Latapy clustering is defined on a bipartite graph
@@ -232,6 +259,7 @@ birank:
         triage compared as a value.
 
 bipartite_modularity:
+  non_numbers: [nan]
   params: {fn: bipartite_modularity}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -240,6 +268,10 @@ bipartite_modularity:
       call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals"
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless]
+      reason: >-
+        Without edges every share is 0/0 and the modularity undefined; NetworkX gives 0.
 
 vertex_cover:
   params: {fn: vertex_cover}

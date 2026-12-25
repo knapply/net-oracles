@@ -9,7 +9,8 @@ How each is computed:
   the recurrence over predecessors, and for every pair (s, t) the share
   sigma_sv sigma_vt / sigma_st of each node (sigma_su sigma_vt / sigma_st
   of each arc) on a shortest path, summed pair by pair (not Brandes'
-  accumulation per source);
+  accumulation per source); with an arc of length 0 or below, where that
+  product counts walks, the paths are listed one by one (listed_paths);
 - load centrality: for every pair (s, t) separately, a unit of flow
   pushed back from t to s and split equally among predecessors, in
   rational arithmetic (no accumulation over all targets of a source at
@@ -64,6 +65,7 @@ import scipy.linalg
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
 import laplacian  # noqa: E402
+import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -143,7 +145,9 @@ class Paths:
     negative; an undirected edge of negative length is such a cycle, walked along
     and back): a walk round it can be repeated without end, so no shortest path
     exists, and Floyd-Warshall's numbers then depend on its order of updates.
-    The measures built on these paths give no value (nan) there."""
+    The measures built on these paths give no value (nan) there. With an arc of length 0
+    or below the shares come from the shortest paths listed one by one (listed_paths), `listed`;
+    `too_many` is True when there are more than it lists, and no value is written."""
 
     def __init__(self, fx, weighted, distinct):
         n = fx.n
@@ -187,8 +191,19 @@ class Paths:
         self.negative_cycle = negative_loop or any(d[v][v] < 0 for v in range(n))
         self.sigma = []
         self.order = []
+        self.listed = None
+        self.too_many = False
+        self.cyclic = False             # shortest-path arcs of some source close a cycle (of length 0)
         if self.negative_cycle:
             return
+        if any(L <= 0 for L, _ in arcs.values()):
+            out, budget = [[] for _ in range(n)], [listed_paths.MAX_STEPS]
+            for (a, b), (L, m) in arcs.items():
+                out[a].append((b, L, m))
+            try:
+                self.listed = [listed_paths.from_source(n, out, d[s], s, budget) for s in range(n)]
+            except listed_paths.TooMany:
+                self.too_many = True
         for s in range(n):
             order = self.dag_order(s)
             self.order.append(order)
@@ -227,6 +242,7 @@ class Paths:
                 if indeg[w] == 0:
                     heapq.heappush(heap, (d[w], w))
         if len(order) < len(reach):
+            self.cyclic = True
             return sorted(reach, key=lambda v: (d[v], v))
         return order
 
@@ -235,13 +251,21 @@ class Paths:
         return (d[s][v] is not None and d[v][t] is not None and d[s][t] is not None
                 and d[s][v] + d[v][t] == d[s][t])
 
+    def listed_share(self, s, x, t):
+        count, through = self.listed[s]
+        return Fraction(through[t].get(x, 0), count[t]) if count[t] else Fraction(0)
+
     def node_share(self, s, v, t):
+        if self.listed is not None:
+            return self.listed_share(s, v, t)
         if v in (s, t) or not self.on_path(s, v, t):
             return Fraction(0)
         return Fraction(self.sigma[s][v] * self.sigma[v][t], self.sigma[s][t])
 
     def arc_share(self, s, u, v, t):
         """Share of one shortest arc u -> v in the shortest s-t paths."""
+        if self.listed is not None:
+            return self.listed_share(s, (u, v), t) / self.arcs[(u, v)][1]
         d = self.d
         L = self.arcs[(u, v)][0]
         if d[s][u] is None or d[v][t] is None or d[s][t] is None or d[s][u] + L + d[v][t] != d[s][t]:
@@ -333,6 +357,8 @@ def betweenness(fx, e):
     p = Paths(fx, weighted, distinct)
     if p.negative_cycle:
         return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
+    if p.too_many or (p.cyclic and e.get("edge_split") == "networkx"):    # the split walks predecessors
+        return None
     sampled = None
     if "sample" in e:
         k = min(int(e["sample"]), n)
@@ -398,6 +424,8 @@ def percolation(fx, e):
     p = Paths(fx, bool(e.get("weighted")), e.get("parallel", "collapse") == "distinct")
     if p.negative_cycle:
         return [UNDEFINED] * n
+    if p.too_many:
+        return None
     x = [Fraction(v).limit_denominator(1000) for v in states(n)]
     total = sum(x)
     out = []
@@ -423,6 +451,8 @@ def load(fx, e):
     p = Paths(fx, bool(e.get("weighted")), False)
     if p.negative_cycle:
         return [UNDEFINED] * n
+    if p.cyclic:
+        return None         # the unit passed to every predecessor would go round a cycle of length 0
     cutoff = e.get("cutoff")
     lim = None if cutoff is None else Fraction(cutoff)
     vals = [Fraction(0)] * n

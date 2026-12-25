@@ -35,7 +35,7 @@ nxo_triangles_sorted:
       differs_when: [loops]
       reason: >-
         At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
-        for some of its neighbours and not for others (F204); 2 is the largest difference seen
+        for some of its neighbours and not for others (F235); 2 is the largest difference seen
         (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
         simple-graph definition.
     definition:
@@ -263,29 +263,34 @@ nxo_directed_clustering_weighted:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as nxo_directed_clustering with cube roots of weight products over the largest weight"
+      call: "as nxo_directed_clustering with the cube roots of the products of the three weights, each the total weight of the parallel arcs of an ordered pair over the largest such total; loops are out of the triangles and of the scale, as in clustering_onnela"
       undefined_when: [negative_weights]
       undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, loops]
       reason: >-
-        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the
-        definition keeps the first.
+        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the definition adds
+        them up. NetworkX divides by the largest weight of the network, a self-loop's included (its
+        documentation: "normalized by the maximum weight in the network", F403), as in clustering_onnela:
+        on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives
+        0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
+        the largest weight is a loop (3,356,273 against 93,970 between two states), so its values
+        are 35.7 times smaller.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
       differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. With self-loops two of
+        one (the last weight wins); the definition adds their weights. With self-loops two of
         its three triangle products keep the diagonal, so a loop counts as a triangle side
         and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
         1e-17).
     bctpy:
       call: >-
-        bct.clustering_coef_wd(W / max(weights)), W the first of parallel arcs, loops left out
+        bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_bctpy}]
       differs_when: [zero_weights]
       reason: >-

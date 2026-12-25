@@ -30,8 +30,8 @@ through 11ef8ef0 (N11a). Pin after the merge: 300 uncorroborated entries,
 ## Disagreements, explained
 
 - F098: ergm's degcrossprod is half the mean over ties of d(i) d(j)
-  (convention, measured on 18 fixtures).
-- F099: ergm's tripercent is accurate only to about 5e-8 relative (defect,
+  that its help page states (a defect; measured on 18 fixtures).
+- F099: ergm's tripercent is accurate only to about 5e-8 relative (a limitation,
   5 of 19 fixtures).
 - ergm_terms_change_sums_directed on multi_loops_dir: ergm gives 332 and
   the definition gives 382 on the Symmetrize term (declared `differs_on`;

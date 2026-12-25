@@ -62,7 +62,7 @@ Measure id: `cut_measures`. Original family: Components and connectivity.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f280">F280</a></td><td>NetworkX</td><td>convention</td><td>mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight</td></tr><tr><td><a href="../../findings.html#f340">F340</a></td><td>NetworkX</td><td>convention</td><td>cut_size counts an arc of a directed graph twice where the two sets overlap</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f280">F280</a></td><td>NetworkX</td><td>convention</td><td>mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight</td></tr><tr><td><a href="../../findings.html#f340">F340</a></td><td>NetworkX</td><td>limitation</td><td>cut_size counts an arc of a directed graph twice where the two sets overlap</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

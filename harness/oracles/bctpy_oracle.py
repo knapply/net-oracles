@@ -86,11 +86,8 @@ def compute(variant: str, spec: dict, fx):
         return None
     if fn == "nxo_directed_clustering" and fx.directed:
         if wt:
-            # as the definition: the first of parallel arcs, over the largest weight of any arc
-            w = np.zeros((n, n))
-            for a, b, x in simple_edges(fx, keep="first"):
-                w[a, b] = x
-            top = max(fx.weights, default=0.0)
+            w = summed(fx)
+            top = w.max()
             return vec(bct.clustering_coef_wd(w / top if top else w))
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":

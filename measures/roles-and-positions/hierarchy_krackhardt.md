@@ -14,11 +14,31 @@ nav_exclude: true
 
 Family: [Roles and positions](index.html). Subfamily: Structural holes and brokerage. Concept id: `hierarchy_krackhardt`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(c_{ij}\)</td><td>Burt's constraint of contact \(j\) on \(i\), \((p_{ij}+\sum_q p_{iq}p_{qj})^2\).</td></tr><tr><td>\(N_i\)</td><td>The number of contacts of \(i\).</td></tr><tr><td>\(\bar c_i\)</td><td>The mean of \(c_{ij}\) over the contacts of \(i\).</td></tr><tr><td>\(V_{1},V_{2}\)</td><td>Unordered pairs of nodes of which at least one reaches the other, and of which each reaches the other.</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Hierarchy. Entries grouped here: Hierarchy.
 
-*Definition not yet written.* Documented only (igraph, sna, UCINET), never run. The sources give the name 'hierarchy', which is used both for Krackhardt's graph-theoretic hierarchy and for Burt's Coleman-Theil hierarchy index of the constraint terms; which definition each tool implements is not recorded.
+*Definition partly written:* Two indices share the name. The entry compared here is Burt's; Krackhardt's is given in the form of one tool's documentation, his 1994 chapter was not read.
+
+<div class="formula-block"><p class="formula-name"><strong>Hierarchy of constraint, Coleman-Theil index (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[H_i=\frac{\sum_j \frac{c_{ij}}{\bar c_i}\ln\frac{c_{ij}}{\bar c_i}}{N_i\ln N_i}\]</div><p class="formula-where">0 when all contacts constrain the node equally, larger the more the constraint sits in one contact. Defined for two contacts or more: with one, the divisor is 0.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Graph hierarchy (Krackhardt 1994)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[H=1-\frac{V_2}{V_1}\]</div><p class="formula-where">The share of connected pairs that are connected one way only; not defined when no node reaches another.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hierarchy">Hierarchy</a></td><td><code>hierarchy</code></td><td>4</td><td>Burt's index per node, on the graph without loops.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/networkx.html">NetworkX</a></th><th><a href="../../tools/igraph.html">igraph (R)</a></th><th><a href="../../tools/sna.html">sna</a></th><th><a href="../../tools/ucinet.html">UCINET</a></th></tr></thead><tbody><tr><td title="At least one node has no edge to any other node (degree 0), in a graph that has other edges."><strong>Isolated nodes</strong></td><td class="def">No contacts: 0/0, not defined.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="One centre joined to every other node and no other edges."><strong>Star</strong></td><td class="def">The centre's contacts constrain it equally: 0. A leaf has one contact: not defined.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="An edge whose source and target are the same node."><strong>Self-loops</strong></td><td class="def">A node is no contact of itself: loops are left out.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
 ## Hierarchy {#hierarchy}
 

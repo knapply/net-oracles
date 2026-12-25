@@ -6,11 +6,7 @@ assortativity_networkx_oracle.py	return [UNDEFINED if math.isnan(r) else r]	inpu
 automorphisms_nauty_oracle.py	order *= sizes[orbits[node]]	formula	-	group order: product of orbit sizes
 automorphisms_nauty_oracle.py	sizes[rep] = sizes.get(rep, 0) + 1	input	-	input, numbering or bound: no answer is changed
 automorphisms_networkx_oracle.py	order *= orbit	formula	-	group order: product of orbit sizes
-bctpy_oracle.py	return [float(np.mean(bct.clustering_coef_wu(w / top if top else w)))]	formula	-	mean of the clustering coefficients
-bctpy_oracle.py	return np.maximum(a, a.T)	input	-	input, numbering or bound: no answer is changed
 bctpy_oracle.py	return vec(b) if fx.directed else vec(np.asarray(b) / 2)	scale	betweenness,betweenness_weighted	halved when undirected
-bctpy_oracle.py	return vec(bct.clustering_coef_wd(w / top if top else w))	input	-	input, numbering or bound: no answer is changed
-bctpy_oracle.py	return vec(bct.clustering_coef_wu(w / top if top else w))	input	-	input, numbering or bound: no answer is changed
 bipartite_nx_networkx_oracle.py	g[a][b]["weight"] = float((min(a, b) + 2 * max(a, b)) % 7 + 1)	input	-	attribute or weight given to the tool
 bipartite_nx_networkx_oracle.py	h.add_edges_from([(2 * a, 2 * b + 1), (2 * b, 2 * a + 1)])	input	-	numbering of nodes, edges or pairs
 bipartite_nx_networkx_oracle.py	return None if any((a in t) == (b in t) for a, b in g.edges()) else t	input	-	input, numbering or bound: no answer is changed

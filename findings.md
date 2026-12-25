@@ -8,19 +8,40 @@ nav_order: 6
 
 # Findings
 
-Bugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition or the tool's own documentation), *convention* (follows another reading) or *limitation* (the input lies outside what the tool or the definition covers). Every defect carries a complete program that shows it and what it prints; the `reproductions` workflow runs them with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one.
+What was found in other tools: 99 defects, 56 conventions and 34 limitations, told apart by [one rule](#rule). Every defect says who is affected and carries a complete program that shows it, with what it prints; the `reproductions` workflow runs the programs with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared set of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one. Earlier wordings are kept in `data/findings_history.json`.
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Version</th><th>Last tested</th><th>Measure</th><th>Kind</th><th>Status</th><th>Title</th></tr></thead><tbody><tr><td><a href="#f001">F001</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_betweenness.html#group-betweenness">Group / betweenness</a></td><td>defect</td><td>reproduced</td><td>group_betweenness_centrality compares float path lengths exactly</td></tr><tr><td><a href="#f002">F002</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group misses the best group on disconnected graphs</td></tr><tr><td><a href="#f003">F003</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/graph_edit_distance.html#ged">Graph edit distance</a></td><td>defect</td><td>reproduced</td><td>graph_edit_distance substitutes a self-loop for an ordinary edge at no cost</td></tr><tr><td><a href="#f004">F004</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/shortest_paths.html#ord_bellman_ford">Bellman ford</a></td><td>defect</td><td>reproduced</td><td>goldberg_radzik raises NetworkXUnbounded for any negative self-loop</td></tr><tr><td><a href="#f005">F005</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>PageRank stops on an L1 change below n * tol</td></tr><tr><td><a href="#f006">F006</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>PageRank stops on an L1 change below n * tol</td></tr><tr><td><a href="#f007">F007</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>reproduced</td><td>Undirected self-loop is one arc</td></tr><tr><td><a href="#f008">F008</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>Undirected self-loop is one arc</td></tr><tr><td><a href="#f009">F009</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>Undirected self-loop is one arc</td></tr><tr><td><a href="#f010">F010</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/walktrap.html#walktrap">Walktrap</a></td><td>defect</td><td>reproduced</td><td>Walktrap passes over the pair of smallest delta sigma when it holds the group just made</td></tr><tr><td><a href="#f011">F011</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#leading_eigen">Leading eigen</a></td><td>convention</td><td>observed</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="#f012">F012</a></td><td>keyplayer</td><td>1.0.4</td><td>1.0.4</td><td><a href="measures/centrality/key_player_single.html#kpp_single-distance_reach">Kpp_single / distance_reach</a></td><td>convention</td><td>reproduced</td><td>Weighted scores are taken on distances divided by the smallest tie value</td></tr><tr><td><a href="#f013">F013</a></td><td>centiserve</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/communicability_betweenness.html#cx_communicability_betweenness">Communicability betweenness</a></td><td>defect</td><td>reproduced</td><td>communibet() cannot find an installed expm</td></tr><tr><td><a href="#f014">F014</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>Eigenvector centrality is not converged</td></tr><tr><td><a href="#f015">F015</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>fixed in 0.11.4</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>defect</td><td>reproduced</td><td>Louvain with setRandom(false) is not reproducible</td></tr><tr><td><a href="#f016">F016</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>fixed in 0.11.4</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>defect</td><td>reproduced</td><td>Louvain sometimes does not return</td></tr><tr><td><a href="#f017">F017</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank loses probability mass at self-loops</td></tr><tr><td><a href="#f018">F018</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is reached/sum of distances; 0 for a node reaching nobody</td></tr><tr><td><a href="#f019">F019</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>convention</td><td>observed</td><td>HITS uses unit Euclidean scaling and ignores self-loops</td></tr><tr><td><a href="#f020">F020</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Degree counts a self-loop twice</td></tr><tr><td><a href="#f021">F021</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/descriptive-statistics/local_clustering.html#average_clustering">Average clustering</a></td><td>convention</td><td>observed</td><td>Average clustering leaves out nodes of degree below 2</td></tr><tr><td><a href="#f022">F022</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>convention</td><td>observed</td><td>Louvain resolution acts as the reciprocal of gamma</td></tr><tr><td><a href="#f023">F023</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/wiener_index.html#dm_index">Index</a></td><td>convention</td><td>reproduced</td><td>hyper_wiener_index sums over ordered pairs and is twice the published value</td></tr><tr><td><a href="#f024">F024</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#cx_betweenness_subset">Betweenness subset</a></td><td>defect</td><td>reproduced</td><td>edge_betweenness_centrality_subset deviates from its documented formula</td></tr><tr><td><a href="#f025">F025</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/roles-and-positions/effective_size.html#effective_size">Effective size</a></td><td>defect</td><td>reproduced</td><td>effective_size gives two values for one weighted graph, depending on whether nodes are named</td></tr><tr><td><a href="#f026">F026</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td></td><td>limitation</td><td>reproduced</td><td>Network simplex calls a feasible problem with float demands infeasible</td></tr><tr><td><a href="#f028">F028</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/k_edge_components.html#k_edge_components">K edge components</a></td><td>limitation</td><td>observed</td><td>k_edge_components hits the recursion limit near n = 1000</td></tr><tr><td><a href="#f029">F029</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/label_propagation.html#label_propagation">Label propagation</a></td><td>convention</td><td>observed</td><td>Ties are broken by Python set or insertion order</td></tr><tr><td><a href="#f030">F030</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_betweenness.html#group-betweenness">Group / betweenness</a></td><td>defect</td><td>reproduced</td><td>group_betweenness_centrality depends on the order in which Python iterates the group</td></tr><tr><td><a href="#f031">F031</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity">Node connectivity</a></td><td>defect</td><td>reproduced</td><td>approximation.node_connectivity starts from a bound that can exceed the connectivity</td></tr><tr><td><a href="#f032">F032</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/cd_index.html#nxs_cd_index">CD index</a></td><td>convention</td><td>observed</td><td>cd_index pools every citer of the references, whatever its time</td></tr><tr><td><a href="#f033">F033</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Weighted betweenness counts one shortest path per neighbour pair with parallel edges</td></tr><tr><td><a href="#f034">F034</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/generators-and-rewiring/circulant_ring_graphs.html#implicit_family">Implicit family</a></td><td>convention</td><td>observed</td><td>hypercube_graph nodes are bit tuples; dimension 0 is the null graph</td></tr><tr><td><a href="#f035">F035</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>convention</td><td>observed</td><td>Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input</td></tr><tr><td><a href="#f036">F036</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/compare_partitions.html#compare_partitions">Compare partitions</a></td><td>convention</td><td>observed</td><td>Adjusted Rand index is NaN on all-singleton partitions</td></tr><tr><td><a href="#f037">F037</a></td><td>cdlib</td><td>0.4.1</td><td>0.4.1</td><td><a href="measures/communities/compare_partitions.html#compare_partitions">Compare partitions</a></td><td>convention</td><td>observed</td><td>Adjusted Rand index is 1 on degenerate partitions</td></tr><tr><td><a href="#f038">F038</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/spinglass.html#spinglass">Spinglass</a></td><td>convention</td><td>observed</td><td>Spinglass reads the network as simple</td></tr><tr><td><a href="#f039">F039</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/descriptive-statistics/triad_census.html#triad_census">Triad census</a></td><td>limitation</td><td>reproduced</td><td>Triad census counts a doubled arc as a mutual tie</td></tr><tr><td><a href="#f040">F040</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>convention</td><td>observed</td><td>HITS returns 1 for an edgeless network</td></tr><tr><td><a href="#f041">F041</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/information_centrality.html#information_centrality">Information centrality</a></td><td>limitation</td><td>reproduced</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="#f042">F042</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Degree reads an adjacency matrix: parallel edges collapse and the diagonal is ignored by default</td></tr><tr><td><a href="#f043">F043</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness centralization of a directed network is divided by the maximum over directed networks</td></tr><tr><td><a href="#f044">F044</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/descriptive-statistics/reciprocity.html#reciprocity">Reciprocity</a></td><td>convention</td><td>observed</td><td>Reciprocity by correlation is 0 on two nodes with one arc</td></tr><tr><td><a href="#f045">F045</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Normalized betweenness divides by (n-1)(n-2) in undirected graphs</td></tr><tr><td><a href="#f046">F046</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>relative_betweenness_centrality is twice the standard value on directed graphs</td></tr><tr><td><a href="#f047">F047</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is 0 for a node that cannot reach every other node</td></tr><tr><td><a href="#f048">F048</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is 1 / sum of distances, with DBL_MAX for an unreachable pair</td></tr><tr><td><a href="#f049">F049</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>Eccentricity, radius and diameter follow edge direction and return Infinity when a node is unreachable</td></tr><tr><td><a href="#f050">F050</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>Eccentricity, radius and diameter return DBL_MAX when a node is unreachable</td></tr><tr><td><a href="#f051">F051</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>Local clustering counts ordered neighbour pairs on directed input; counts loops and parallel edges in pseudographs</td></tr><tr><td><a href="#f052">F052</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>Clustering counts loops and parallel edges as extra neighbours</td></tr><tr><td><a href="#f053">F053</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/descriptive-statistics/global_transitivity.html#transitivity">Transitivity</a></td><td>limitation</td><td>observed</td><td>Transitivity refuses directed input</td></tr><tr><td><a href="#f054">F054</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/cohesion-and-subgroups/k_core.html#coreness">Coreness</a></td><td>limitation</td><td>observed</td><td>Coreness and clique finders refuse non-simple input</td></tr><tr><td><a href="#f055">F055</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Betweenness counts ordered pairs on undirected networks</td></tr><tr><td><a href="#f056">F056</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>clustering_coef_bd and transitivity_bd are Fagiolo's directed coefficients</td></tr><tr><td><a href="#f057">F057</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>charpath takes the longest finite distance; NaN for a node reaching nobody</td></tr><tr><td><a href="#f058">F058</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree">Assortativity degree</a></td><td>convention</td><td>observed</td><td>Degree assortativity is NaN for regular networks; the directed variant differs from the Pearson correlation of out-degree at the source and in-degree at the target</td></tr><tr><td><a href="#f059">F059</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Matrix-input calls carry no loops or parallel edges</td></tr><tr><td><a href="#f060">F060</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Undirected betweenness scores both orderings of a pair</td></tr><tr><td><a href="#f061">F061</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>defect</td><td>reproduced</td><td>Closeness ignores normalized = False</td></tr><tr><td><a href="#f062">F062</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/edge_betweenness.html#edge_betweenness">Edge betweenness</a></td><td>convention</td><td>observed</td><td>edgeScores() follow NetworKit's own edge numbering</td></tr><tr><td><a href="#f063">F063</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/katz_centrality.html#katz">Katz</a></td><td>defect</td><td>reproduced</td><td>Katz scores solve another equation than the documented one</td></tr><tr><td><a href="#f064">F064</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance</td></tr><tr><td><a href="#f065">F065</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Core numbers of a directed graph ignore directions, and a loop adds 1 to a degree</td></tr><tr><td><a href="#f068">F068</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank of an undirected graph with isolated nodes does not sum to 1</td></tr><tr><td><a href="#f069">F069</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/strength.html#strength">Strength</a></td><td>convention</td><td>observed</td><td>weightedDegree counts out-links only</td></tr><tr><td><a href="#f070">F070</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/descriptive-statistics/density.html#density">Density</a></td><td>convention</td><td>observed</td><td>A network object holds each tie once and no loops</td></tr><tr><td><a href="#f071">F071</a></td><td>nauty</td><td>2.8.8</td><td>2.8.8</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>limitation</td><td>observed</td><td>Parallel edges are not representable</td></tr><tr><td><a href="#f072">F072</a></td><td>graspologic</td><td>3.4.4</td><td>3.4.4</td><td><a href="measures/matrices-and-spectra/laplacian_matrix.html#gm_laplacian">Gm laplacian</a></td><td>convention</td><td>observed</td><td>The I-DAD normalized Laplacian normalizes by in-degrees on directed graphs</td></tr><tr><td><a href="#f073">F073</a></td><td>egor</td><td>1.25.10</td><td>1.25.10</td><td><a href="measures/mixing-and-assortativity/ei_index.html#ei_index">Ei index</a></td><td>convention</td><td>observed</td><td>comp_ei counts each neighbour once</td></tr><tr><td><a href="#f074">F074</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_nominal">Assortativity nominal</a></td><td>defect</td><td>reproduced</td><td>assortativity_nominal(normalized=False) raises SystemError</td></tr><tr><td><a href="#f075">F075</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/katz_centrality.html#katz">Katz</a></td><td>limitation</td><td>observed</td><td>Alpha and power centrality are functions of the R package only</td></tr><tr><td><a href="#f076">F076</a></td><td>influenceR</td><td>0.1.5</td><td>0.1.5</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>influenceR betweenness counts each undirected pair twice, and bridging halves the published value</td></tr><tr><td><a href="#f077">F077</a></td><td>centiserve</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/information_centrality.html#cx_current_flow_closeness">Current flow closeness</a></td><td>convention</td><td>observed</td><td>Flow closeness is larger by a factor near n - 1; closeness vitality is twice the standard value on undirected networks</td></tr><tr><td><a href="#f078">F078</a></td><td>tnet</td><td>3.0.16</td><td>3.0.16</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>convention</td><td>reproduced</td><td>Weighted distance and closeness are taken on weights divided by their mean</td></tr><tr><td><a href="#f079">F079</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>depend_sp and depend_curflow count both orderings of an unordered pair</td></tr><tr><td><a href="#f080">F080</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/information_centrality.html#information_centrality">Information centrality</a></td><td>convention</td><td>observed</td><td>dist_resist with invsum is the standard value divided by n</td></tr><tr><td><a href="#f081">F081</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Empty distance sum inverts to 0</td></tr><tr><td><a href="#f082">F082</a></td><td>manynet</td><td>2.5.0 (netrics 1.2.0)</td><td>2.5.0 (netrics 1.2.0)</td><td><a href="measures/roles-and-positions/effective_size.html#effective_size">Effective size</a></td><td>convention</td><td>reproduced</td><td>Effective size counts outgoing ties only</td></tr><tr><td><a href="#f083">F083</a></td><td>manynet</td><td>2.5.0 (netrics 1.2.0)</td><td>2.5.0 (netrics 1.2.0)</td><td><a href="measures/roles-and-positions/hierarchy_krackhardt.html#hierarchy">Hierarchy</a></td><td>defect</td><td>reproduced</td><td>Hierarchy is taken over the contacts' own constraint, not over their shares of the node's constraint</td></tr><tr><td><a href="#f084">F084</a></td><td>blockmodeling</td><td>1.1.8</td><td>1.1.8</td><td><a href="measures/roles-and-positions/structural_equivalence.html#structural_equivalence">Structural equivalence</a></td><td>convention</td><td>observed</td><td>Profiles keep the entries for the two nodes themselves on asymmetric matrices</td></tr><tr><td><a href="#f085">F085</a></td><td>RSiena</td><td>1.6.6</td><td>1.6.6</td><td><a href="measures/statistical-fitting/saom_simulated_mean.html#saom_sim_mean">Saom sim mean</a></td><td>convention</td><td>reproduced</td><td>When every wave is symmetric the undirected model is simulated without a word</td></tr><tr><td><a href="#f086">F086</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/katz_centrality.html#katz">Katz</a></td><td>defect</td><td>reproduced</td><td>Katz centrality loses beta at nodes without in-links</td></tr><tr><td><a href="#f087">F087</a></td><td>scikit-network</td><td>0.33.5</td><td>0.33.5</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank gives a node without out-links a larger restart weight instead of spreading its rank</td></tr><tr><td><a href="#f088">F088</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>Rank held by dangling vertices is not passed on</td></tr><tr><td><a href="#f089">F089</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>The BC verifier uses a float-epsilon tolerance against its own float accumulation</td></tr><tr><td><a href="#f091">F091</a></td><td>keyplayer</td><td>1.0.4</td><td>1.0.4</td><td><a href="measures/centrality/key_player_set.html#kpp_optimum-distance_reach">Kpp_optimum / distance_reach</a></td><td>limitation</td><td>reproduced</td><td>Distance-weighted reach has no value on a network without edges</td></tr><tr><td><a href="#f092">F092</a></td><td>remstats / remify</td><td>4.1.0 (remify 4.1.0)</td><td>4.1.0 (remify 4.1.0)</td><td><a href="measures/temporal-and-events/rem_statistic.html#rem_statistic">Rem statistic</a></td><td>defect</td><td>reproduced</td><td>recencyContinue leaves the first time point out of the history when events are simultaneous</td></tr><tr><td><a href="#f093">F093</a></td><td>remstats / remify</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td><a href="measures/temporal-and-events/rem_fit.html#rem_fit">Rem fit</a></td><td>convention</td><td>observed</td><td>remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point</td></tr><tr><td><a href="#f094">F094</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/load_centrality.html#cx_load">Load</a></td><td>defect</td><td>reproduced</td><td>geodist counts shortest paths wrongly on valued networks</td></tr><tr><td><a href="#f095">F095</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/current_flow_betweenness.html#cx_current_flow_subset">Current flow subset</a></td><td>defect</td><td>reproduced</td><td>current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values</td></tr><tr><td><a href="#f096">F096</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/components-and-connectivity/k_components.html#k_components">K components</a></td><td>defect</td><td>reproduced</td><td>cohesive_blocks returns blocks that are not maximal k-cohesive sets</td></tr><tr><td><a href="#f097">F097</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/kl_connected_subgraph.html#st_kl">Kl</a></td><td>defect</td><td>reproduced</td><td>kl_connected_subgraph ignores the path length bound k it documents</td></tr><tr><td><a href="#f098">F098</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_degree_terms.html#cat_degcrossprod">Degcrossprod</a></td><td>convention</td><td>observed</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr><tr><td><a href="#f099">F099</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_triad_percent.html#cat_tripercent">Tripercent</a></td><td>convention</td><td>reproduced</td><td>tripercent is computed in about single precision (5e-8 relative)</td></tr><tr><td><a href="#f100">F100</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>defect</td><td>reproduced</td><td>Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more</td></tr><tr><td><a href="#f101">F101</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/load_centrality.html#cx_load">Load</a></td><td>defect</td><td>reproduced</td><td>loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit</td></tr><tr><td><a href="#f102">F102</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/resistance_distance.html#cx_resistance">Resistance</a></td><td>defect</td><td>reproduced</td><td>resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative</td></tr><tr><td><a href="#f103">F103</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#cx_betweenness_subset">Betweenness subset</a></td><td>limitation</td><td>reproduced</td><td>Betweenness of an edge of weight 0 is outside the documented domain and is not refused</td></tr><tr><td><a href="#f104">F104</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigen_centrality gives 0 at every node of a weighted directed cycle</td></tr><tr><td><a href="#f105">F105</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank loses probability mass at parallel edges</td></tr><tr><td><a href="#f106">F106</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/descriptive-statistics/local_clustering.html#nxo_directed_clustering">Directed clustering</a></td><td>defect</td><td>reproduced</td><td>Directed clustering counts self-loops as triangle sides and exceeds 1</td></tr><tr><td><a href="#f107">F107</a></td><td>remstats / remify</td><td>4.1.0</td><td>4.1.0</td><td><a href="measures/temporal-and-events/rem_statistic.html#rem_statistic">Rem statistic</a></td><td>limitation</td><td>observed</td><td>Binary closure statistics with decay memory forget events whose decay weight underflows</td></tr><tr><td><a href="#f108">F108</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/statistical-fitting/power_law_fit.html#power_law_fit">Power-law fit of a degree distribution</a></td><td>defect</td><td>reproduced</td><td>power_law_fit's cut-off search does not return the cut-off of smallest distance</td></tr><tr><td><a href="#f109">F109</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/communicability_betweenness.html#cx_communicability_betweenness">Communicability betweenness</a></td><td>limitation</td><td>observed</td><td>Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks</td></tr><tr><td><a href="#f110">F110</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#leading_eigen">Leading eigen</a></td><td>defect</td><td>reproduced</td><td>Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity</td></tr><tr><td><a href="#f112">F112</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/components-and-connectivity/global_min_cut.html#gb_stoer_wagner">Stoer wagner</a></td><td>limitation</td><td>reproduced</td><td>mincut_value accepts negative capacities, outside the domain of its method</td></tr><tr><td><a href="#f113">F113</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>limitation</td><td>reproduced</td><td>Weighted eigenvector centrality is 0 at every node when only arcs of weight 0 close the cycles</td></tr><tr><td><a href="#f114">F114</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/maximum_branching.html#branching">Branching</a></td><td>defect</td><td>reproduced</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr><tr><td><a href="#f115">F115</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group overstates the best group on directed graphs</td></tr><tr><td><a href="#f116">F116</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/communicability.html#cx_communicability">Communicability</a></td><td>limitation</td><td>reproduced</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="#f117">F117</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/communicability.html#cx_communicability">Communicability</a></td><td>limitation</td><td>reproduced</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="#f118">F118</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/descriptive-statistics/square_clustering.html#square_clustering">Square clustering</a></td><td>limitation</td><td>reproduced</td><td>square_clustering accepts a DiGraph, for which the measure is not defined</td></tr><tr><td><a href="#f119">F119</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>defect</td><td>reproduced</td><td>VF2++ misses isomorphisms of directed graphs with self-loops</td></tr><tr><td><a href="#f120">F120</a></td><td>scikit-network</td><td>0.33.5</td><td>0.33.5</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>defect</td><td>reproduced</td><td>HITS can return normalized rounding noise instead of the scores</td></tr><tr><td><a href="#f121">F121</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error</td></tr><tr><td><a href="#f122">F122</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>defect</td><td>reproduced</td><td>hub_score and authority_score on the two-node digraph 1 -&gt; 0 return hubs (1, 0) and authorities (0, 0)</td></tr><tr><td><a href="#f123">F123</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/mean_distance.html#mean_distance">Mean distance</a></td><td>limitation</td><td>reproduced</td><td>average_shortest_path_length has no input check: it does not return on an undirected graph with a negative edge length</td></tr><tr><td><a href="#f124">F124</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>defect</td><td>reproduced</td><td>All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair</td></tr><tr><td><a href="#f125">F125</a></td><td>graph-tool</td><td>4.1</td><td>fixed in 4.6</td><td><a href="measures/paths-and-distances/shortest_paths.html#paths_negative">Paths negative</a></td><td>defect</td><td>reproduced</td><td>Bellman-Ford search reports an undirected graph with a negative edge as minimized</td></tr><tr><td><a href="#f126">F126</a></td><td>graph-tool</td><td>4.1</td><td>fixed in 4.6</td><td><a href="measures/paths-and-distances/path_counts.html#paths_count">Paths count</a></td><td>defect</td><td>reproduced</td><td>Counting shortest paths on a weighted graph misses paths</td></tr><tr><td><a href="#f127">F127</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/wiener_index.html#dm_index">Index</a></td><td>limitation</td><td>reproduced</td><td>wiener_index has no input check: a negative edge length in an undirected graph exhausts memory and ends the process</td></tr><tr><td><a href="#f128">F128</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>defect</td><td>reproduced</td><td>VF2 finds no isomorphism of an undirected graph with a self-loop onto itself</td></tr><tr><td><a href="#f129">F129</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td></td><td>defect</td><td>reproduced</td><td>The terms transitive, intransitive and nodecovrange of a directed network are not what their help pages describe</td></tr><tr><td><a href="#f130">F130</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/input-and-output/graph_markup_io.html#io_tsplib">TSPLIB read and write</a></td><td>convention</td><td>reproduced</td><td>TSPLIBImporter rounds the degrees of GEO coordinates to the nearest integer</td></tr><tr><td><a href="#f131">F131</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg">Avg nbr deg</a></td><td>defect</td><td>reproduced</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr><tr><td><a href="#f132">F132</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/intersection_array.html#st_intersection">Intersection</a></td><td>defect</td><td>reproduced</td><td>is_distance_regular is False and intersection_array raises for every cycle of 26 or more nodes</td></tr><tr><td><a href="#f133">F133</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/mixing_matrix.html#mixing">Mixing</a></td><td>defect</td><td>reproduced</td><td>node_degree_xy(nodes=...) leaves out the edges that go to a node outside the set</td></tr><tr><td><a href="#f134">F134</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/simrank.html#simrank">Simrank</a></td><td>convention</td><td>reproduced</td><td>simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point</td></tr><tr><td><a href="#f135">F135</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/label_spreading.html#nxo_label_spreading">Label spreading</a></td><td>convention</td><td>reproduced</td><td>harmonic_function and local_and_global_consistency stop after a fixed number of steps, 30 by default</td></tr><tr><td><a href="#f136">F136</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/matrices-and-spectra/bethe_hessian.html#gm_bethe_hessian">Bethe hessian</a></td><td>convention</td><td>reproduced</td><td>bethe_hessian_matrix's default regularizer is without the square root of the papers it cites</td></tr><tr><td><a href="#f137">F137</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>limitation</td><td>reproduced</td><td>Weighted betweenness on decimal lengths: ties between paths are lost or found by rounding</td></tr><tr><td><a href="#f138">F138</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/pagerank.html#nxp_pagerank">Nxp pagerank</a></td><td>convention</td><td>reproduced</td><td>pagerank, eigenvector_centrality, katz_centrality and hits stop on the size of the last step, so the result is off the fixed point by more than tol</td></tr><tr><td><a href="#f139">F139</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn">Avg deg conn</a></td><td>defect</td><td>reproduced</td><td>average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr><tr><td><a href="#f140">F140</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/paths-and-distances/diameter.html#diameter">Diameter</a></td><td>defect</td><td>reproduced</td><td>Exact weighted diameter is cut to a whole number</td></tr><tr><td><a href="#f160">F160</a></td><td>concorR</td><td>0.2.1</td><td>0.2.1</td><td><a href="measures/roles-and-positions/concor.html#concor">Concor</a></td><td>defect</td><td>reproduced</td><td>concor returns no block for the nodes whose correlation with the first node is missing</td></tr><tr><td><a href="#f161">F161</a></td><td>concorR</td><td>0.2.1</td><td>0.2.1</td><td><a href="measures/roles-and-positions/concor.html#concor">Concor</a></td><td>convention</td><td>observed</td><td>A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart</td></tr><tr><td><a href="#f162">F162</a></td><td>signnet</td><td>1.1.0</td><td>1.1.0</td><td><a href="measures/signed-and-multilayer/pn_centrality.html#pn_centrality">Positive-negative centrality (signed ties)</a></td><td>convention</td><td>observed</td><td>pn_index on a directed graph couples sent and received ties</td></tr><tr><td><a href="#f170">F170</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/group_closeness.html#group-closeness">Group / closeness</a></td><td>defect</td><td>reproduced</td><td>GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score</td></tr><tr><td><a href="#f171">F171</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/roles-and-positions/burt_constraint.html#constraint">Constraint</a></td><td>defect</td><td>reproduced</td><td>constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours</td></tr><tr><td><a href="#f172">F172</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/descriptive-statistics/global_transitivity.html#transitivity">Transitivity</a></td><td>defect</td><td>reproduced</td><td>ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added</td></tr><tr><td><a href="#f173">F173</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0</td></tr><tr><td><a href="#f174">F174</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>defect</td><td>reproduced</td><td>Modularity counts only one of several loops at a node twice</td></tr><tr><td><a href="#f190">F190</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/harmonic_centrality.html#harmonic">Harmonic</a></td><td>defect</td><td>reproduced</td><td>Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1</td></tr><tr><td><a href="#f191">F191</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/resistance_distance.html#cx_effective_resistance">Effective resistance</a></td><td>defect</td><td>reproduced</td><td>Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude</td></tr><tr><td><a href="#f200">F200</a></td><td>bctpy</td><td>0.6.1</td><td>0.6.1</td><td><a href="measures/paths-and-distances/diameter.html#diameter">Diameter</a></td><td>defect</td><td>reproduced</td><td>charpath without infinite distances reports 1e20 as the eccentricity of a node that reaches no other node, and as the diameter</td></tr><tr><td><a href="#f201">F201</a></td><td>Boost Graph Library</td><td>1.92.0</td><td>1.92.0</td><td><a href="measures/paths-and-distances/cycle_ratio.html#cycle_ratio">Minimum/maximum cycle ratio and mean cycle</a></td><td>defect</td><td>reproduced</td><td>maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0</td></tr><tr><td><a href="#f202">F202</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank gives NaN on a weighted graph where the edges of some node all weigh 0</td></tr><tr><td><a href="#f203">F203</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight</td></tr><tr><td><a href="#f204">F204</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>defect</td><td>reproduced</td><td>Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others</td></tr><tr><td><a href="#f205">F205</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step</td></tr><tr><td><a href="#f206">F206</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/graph-theory-and-combinatorics/simple_cycles.html#simple_cycles">Simple cycles</a></td><td>defect</td><td>reproduced</td><td>simple_cycles leaves out cycles of some directed graphs</td></tr><tr><td><a href="#f210">F210</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/matrices-and-spectra/adjacency_matrix.html#gm_adjacency">Adjacency</a></td><td>defect</td><td>reproduced</td><td>Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice</td></tr><tr><td><a href="#f211">F211</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg">Avg nbr deg</a></td><td>defect</td><td>reproduced</td><td>The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor</td></tr><tr><td><a href="#f212">F212</a></td><td>igraph (R)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/roles-and-positions/multidimensional_scaling.html#classical_mds">Classical mds</a></td><td>defect</td><td>reproduced</td><td>layout_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats</td></tr><tr><td><a href="#f220">F220</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/vertex_coloring.html#greedy_color">Greedy color</a></td><td>defect</td><td>reproduced</td><td>greedy_color on a DiGraph gives both ends of an arc one colour</td></tr><tr><td><a href="#f221">F221</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/trophic_levels.html#cx_trophic">Trophic</a></td><td>defect</td><td>reproduced</td><td>trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16</td></tr><tr><td><a href="#f230">F230</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_values">Assortativity values</a></td><td>defect</td><td>reproduced</td><td>Assortativity of an undirected graph depends on how its nodes are numbered</td></tr><tr><td><a href="#f231">F231</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/laplacian_centrality.html#cx_laplacian">Cx laplacian</a></td><td>defect</td><td>reproduced</td><td>Normalized Laplacian centrality exceeds 1 on a graph with self-loops</td></tr><tr><td><a href="#f232">F232</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#fast_greedy">Fast greedy</a></td><td>defect</td><td>reproduced</td><td>Greedy communities: membership() stops before the last merger where the last one is the best</td></tr><tr><td><a href="#f233">F233</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>limitation</td><td>reproduced</td><td>Modularity of a directed graph is computed with the undirected formula</td></tr><tr><td><a href="#f234">F234</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_open_triad.html#cat_opentriad">Opentriad</a></td><td>defect</td><td>reproduced</td><td>The change statistic of opentriad is off by 2^32</td></tr><tr><td><a href="#f235">F235</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>defect</td><td>reproduced</td><td>Clustering coefficients change when self-loops are added</td></tr><tr><td><a href="#f236">F236</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/paths-and-distances/geodesic_distances.html#paths_floyd_warshall">Paths floyd warshall</a></td><td>defect</td><td>reproduced</td><td>Floyd-Warshall returns numbers on a graph with a negative cycle, without a sign</td></tr><tr><td><a href="#f237">F237</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/matrices-and-spectra/graph_spectrum.html#graph_spectrum">Graph spectrum (eigenvalues of a graph matrix)</a></td><td>defect</td><td>reproduced</td><td>adjacencyEigenvectors sometimes misses the second copy of a repeated eigenvalue</td></tr><tr><td><a href="#f238">F238</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/all_shortest_paths.html#paths_all_shortest">Paths all shortest</a></td><td>defect</td><td>reproduced</td><td>all_shortest_paths lists a path twice when an edge has weight 0</td></tr><tr><td><a href="#f239">F239</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank of an undirected unweighted graph with a self-loop grows without bound</td></tr><tr><td><a href="#f240">F240</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank is 0 at every node of a graph without edges</td></tr><tr><td><a href="#f241">F241</a></td><td>bctpy</td><td>0.6.1</td><td>0.6.1</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>limitation</td><td>reproduced</td><td>distance_wei has no input check: a negative connection length gives wrong distances</td></tr><tr><td><a href="#f242">F242</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality(directed=False) fails on a directed graph</td></tr><tr><td><a href="#f243">F243</a></td><td>influenceR</td><td>0.1.5</td><td>0.1.5</td><td><a href="measures/roles-and-positions/burt_constraint.html#constraint">Constraint</a></td><td>defect</td><td>reproduced</td><td>Burt's constraint multiplies the wrong tie strengths along indirect paths</td></tr><tr><td><a href="#f245">F245</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/descriptive-statistics/local_clustering.html#nxo_directed_clustering">Directed clustering</a></td><td>defect</td><td>reproduced</td><td>Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT</td></tr><tr><td><a href="#f250">F250</a></td><td>remstats / remify</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td><a href="measures/temporal-and-events/rem_fit.html#rem_fit">Rem fit</a></td><td>limitation</td><td>observed</td><td>remstimate stops short of the maximum of its own likelihood on some event streams</td></tr><tr><td><a href="#f251">F251</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/modularity_maximization.html#leiden">Leiden</a></td><td>defect</td><td>reproduced</td><td>leiden_communities makes one iteration and can return two communities whose merge gains</td></tr><tr><td><a href="#f260">F260</a></td><td>sna</td><td>2.8</td><td>2.7.2</td><td><a href="measures/descriptive-statistics/krackhardt_dimensions.html#krackhardt_dimensions">Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)</a></td><td>defect</td><td>reproduced</td><td>lubness counts pairs that have a least upper bound by its own help page as violations</td></tr><tr><td><a href="#f261">F261</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/voterank.html#cx_voterank">Voterank</a></td><td>defect</td><td>reproduced</td><td>voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0</td></tr><tr><td><a href="#f262">F262</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/descriptive-statistics/triad_census.html#triad_census">Triad census</a></td><td>defect</td><td>reproduced</td><td>The triad census of a node subset counts two self-loops outside the subset as a mutual dyad</td></tr><tr><td><a href="#f270">F270</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/maximum_branching.html#branching">Branching</a></td><td>defect</td><td>reproduced</td><td>minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph</td></tr><tr><td><a href="#f280">F280</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/global_min_cut.html#cut_measures">Cut measures</a></td><td>convention</td><td>reproduced</td><td>mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight</td></tr><tr><td><a href="#f290">F290</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group raises KeyError on directed graphs that are not strongly connected</td></tr><tr><td><a href="#f291">F291</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path</td></tr><tr><td><a href="#f300">F300</a></td><td>EoN</td><td>2.0</td><td>2.0</td><td></td><td>defect</td><td>reproduced</td><td>Gillespie_simple_contagion fails with TypeError as soon as the transmission carries a weight</td></tr><tr><td><a href="#f320">F320</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/components-and-connectivity/connected_components.html#components">Components</a></td><td>limitation</td><td>reproduced</td><td>Nodes without an edge at the end of the id range are lost when a graph is built from edges</td></tr><tr><td><a href="#f340">F340</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/global_min_cut.html#cut_measures">Cut measures</a></td><td>convention</td><td>reproduced</td><td>cut_size counts an arc of a directed graph twice where the two sets overlap</td></tr><tr><td><a href="#f350">F350</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/graph-theory-and-combinatorics/feedback_sets.html#feedback_sets">Feedback arc and vertex sets</a></td><td>defect</td><td>reproduced</td><td>feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop</td></tr><tr><td><a href="#f351">F351</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/max_flow.html#max_flow">Max flow</a></td><td>defect</td><td>reproduced</td><td>maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities</td></tr><tr><td><a href="#f360">F360</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_values">Assortativity values</a></td><td>defect</td><td>reproduced</td><td>numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value</td></tr><tr><td><a href="#f361">F361</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree">Assortativity degree</a></td><td>defect</td><td>reproduced</td><td>assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number</td></tr><tr><td><a href="#f362">F362</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs</td></tr><tr><td><a href="#f370">F370</a></td><td>Boost Graph Library</td><td>1.92.0</td><td>1.92.0</td><td><a href="measures/paths-and-distances/cycle_ratio.html#cycle_ratio">Minimum/maximum cycle ratio and mean cycle</a></td><td>defect</td><td>reproduced</td><td>minimum_ and maximum_cycle_mean (and _ratio) stop up to 0.005 from the right value, whatever the scale of the costs</td></tr><tr><td><a href="#f371">F371</a></td><td>powerlaw</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/statistical-fitting/power_law_fit.html#power_law_fit">Power-law fit of a degree distribution</a></td><td>defect</td><td>reproduced</td><td>the Kolmogorov-Smirnov distance D leaves out the gap at the data points, so it can be too small and the cut-off chosen by it another one</td></tr><tr><td><a href="#f380">F380</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/betweenness.html#betweenness_approx">Approximate betweenness (sampling)</a></td><td>defect</td><td>reproduced</td><td>EstimateBetweenness draws one source more than asked for and divides by the number asked for: every score is too large by (k + 1) / k on average</td></tr></tbody></table></div>
+## What is a defect, a limitation or a convention {#rule}
+
+A finding is judged by two texts: the published definition of the measure and the tool's own documentation. The questions are asked in this order, and the first that applies decides.
+
+1. **Does the documentation describe the behaviour, or, where it is silent, is it another reading in use?** Then it is a *convention*, also where the published definition reads otherwise: a documented formula, a factor that is the same for every node, what a self-loop counts for, a value for 0 / 0. Where the documentation says two things, a value that follows one of them is a convention, and the finding quotes both.
+2. **Does the input or the precision lie outside what the documentation or the definition covers?** Then it is a *limitation*, whether the tool refuses the input or accepts it without a word.
+   - *A missing input check* is a limitation: negative lengths for a method that needs lengths of 0 or more, a negative cycle, sets that overlap where a partition is asked for.
+   - *Self-loops and parallel edges* are outside where the documentation says so or the measure is defined for simple graphs only. Where the tool's graphs support them and the page of the function does not exclude them, they are covered.
+   - *Rounding* is a limitation where the digits lost are those that the ordinary method in double precision loses on such an input, or that a documented tolerance, step limit or stopping rule leaves.
+   - *A limit of a library underneath* is a limitation where the tool returns the library's result unchanged and the library alone gives the same; the finding names the library.
+3. **Otherwise it is a** *defect*: on an input that both texts cover the tool fails, does not return, or gives a value that is wrong under each of them. This includes
+   - a value that contradicts the tool's own documentation, even where another reading would explain it;
+   - a result that depends on the order of the nodes, the way the function is called or nodes that play no part, whatever a loop or a parallel edge counts for;
+   - rounding that decides a yes or no and so gives a value far from the right one on an ordinary input (whether two paths tie, whether an eigenvalue is 0, whether a node has a vote left), and rounding from a step the method does not need.
+
+A defect has a program that shows it, printed below with its output, and a line that says who is affected. The program prints what the tool returns: where a value is missing it must not print one of its own.
+
+## All findings {#all}
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Version</th><th>Last tested</th><th>Measure</th><th>Kind</th><th>Status</th><th>Title</th></tr></thead><tbody><tr><td><a href="#f001">F001</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_betweenness.html#group-betweenness">Group / betweenness</a></td><td>defect</td><td>reproduced</td><td>group_betweenness_centrality compares float path lengths exactly</td></tr><tr><td><a href="#f002">F002</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group misses the best group on disconnected graphs</td></tr><tr><td><a href="#f003">F003</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/graph_edit_distance.html#ged">Graph edit distance</a></td><td>defect</td><td>reproduced</td><td>graph_edit_distance substitutes a self-loop for an ordinary edge at no cost</td></tr><tr><td><a href="#f004">F004</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/shortest_paths.html#ord_bellman_ford">Bellman ford</a></td><td>defect</td><td>reproduced</td><td>goldberg_radzik raises NetworkXUnbounded for any negative self-loop</td></tr><tr><td><a href="#f006">F006</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>limitation</td><td>observed</td><td>PageRank stops on an L1 change below n * tol</td></tr><tr><td><a href="#f007">F007</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>reproduced</td><td>Undirected self-loop is one arc</td></tr><tr><td><a href="#f009">F009</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>Undirected self-loop is one arc in a weighted graph</td></tr><tr><td><a href="#f010">F010</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/walktrap.html#walktrap">Walktrap</a></td><td>defect</td><td>reproduced</td><td>Walktrap passes over the pair of smallest delta sigma when it holds the group just made</td></tr><tr><td><a href="#f011">F011</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#leading_eigen">Leading eigen</a></td><td>limitation</td><td>observed</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="#f012">F012</a></td><td>keyplayer</td><td>1.0.4</td><td>1.0.4</td><td><a href="measures/centrality/key_player_single.html#kpp_single-distance_reach">Kpp_single / distance_reach</a></td><td>convention</td><td>reproduced</td><td>Weighted scores are taken on distances divided by the smallest tie value</td></tr><tr><td><a href="#f013">F013</a></td><td>centiserve</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/communicability_betweenness.html#cx_communicability_betweenness">Communicability betweenness</a></td><td>defect</td><td>reproduced</td><td>communibet() says that an installed expm is missing</td></tr><tr><td><a href="#f014">F014</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>Eigenvector centrality adds up its iterations instead of converging: more iterations barely help</td></tr><tr><td><a href="#f015">F015</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>fixed in 0.11.4</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>defect</td><td>reproduced</td><td>Louvain with setRandom(false) is not reproducible</td></tr><tr><td><a href="#f016">F016</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>fixed in 0.11.4</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>defect</td><td>reproduced</td><td>Louvain sometimes does not return</td></tr><tr><td><a href="#f017">F017</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank loses probability mass at self-loops and parallel edges</td></tr><tr><td><a href="#f018">F018</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is reached/sum of distances; 0 for a node reaching nobody</td></tr><tr><td><a href="#f019">F019</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>convention</td><td>observed</td><td>HITS uses unit Euclidean scaling and ignores self-loops</td></tr><tr><td><a href="#f021">F021</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/descriptive-statistics/local_clustering.html#average_clustering">Average clustering</a></td><td>convention</td><td>observed</td><td>Average clustering leaves out nodes of degree below 2</td></tr><tr><td><a href="#f022">F022</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.3</td><td><a href="measures/communities/modularity_maximization.html#louvain_quality">Louvain quality</a></td><td>convention</td><td>observed</td><td>Louvain resolution acts as the reciprocal of gamma</td></tr><tr><td><a href="#f023">F023</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/wiener_index.html#dm_index">Index</a></td><td>convention</td><td>reproduced</td><td>hyper_wiener_index sums over ordered pairs and is twice the published value</td></tr><tr><td><a href="#f024">F024</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#cx_betweenness_subset">Betweenness subset</a></td><td>defect</td><td>reproduced</td><td>edge_betweenness_centrality_subset splits a dependency equally between predecessors, not by their path counts</td></tr><tr><td><a href="#f025">F025</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/roles-and-positions/effective_size.html#effective_size">Effective size</a></td><td>defect</td><td>reproduced</td><td>effective_size gives two values for one weighted graph, depending on whether nodes are named</td></tr><tr><td><a href="#f026">F026</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td></td><td>limitation</td><td>reproduced</td><td>Network simplex calls a feasible problem with float demands infeasible</td></tr><tr><td><a href="#f028">F028</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/k_edge_components.html#k_edge_components">K edge components</a></td><td>limitation</td><td>observed</td><td>k_edge_components hits the recursion limit near n = 1000</td></tr><tr><td><a href="#f029">F029</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/label_propagation.html#label_propagation">Label propagation</a></td><td>convention</td><td>observed</td><td>Ties are broken by Python set or insertion order</td></tr><tr><td><a href="#f030">F030</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_betweenness.html#group-betweenness">Group / betweenness</a></td><td>defect</td><td>reproduced</td><td>group_betweenness_centrality depends on the order in which Python iterates the group</td></tr><tr><td><a href="#f031">F031</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity">Node connectivity</a></td><td>defect</td><td>reproduced</td><td>approximation.node_connectivity starts from a bound that can exceed the connectivity</td></tr><tr><td><a href="#f032">F032</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/cd_index.html#nxs_cd_index">CD index</a></td><td>convention</td><td>observed</td><td>cd_index pools every citer of the references, whatever its time</td></tr><tr><td><a href="#f033">F033</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Weighted betweenness counts one shortest path per neighbour pair with parallel edges</td></tr><tr><td><a href="#f034">F034</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/generators-and-rewiring/circulant_ring_graphs.html#implicit_family">Implicit family</a></td><td>convention</td><td>observed</td><td>hypercube_graph nodes are bit tuples; dimension 0 is the null graph</td></tr><tr><td><a href="#f035">F035</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>convention</td><td>observed</td><td>Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input</td></tr><tr><td><a href="#f036">F036</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/compare_partitions.html#compare_partitions">Compare partitions</a></td><td>convention</td><td>observed</td><td>Adjusted Rand index is NaN on all-singleton partitions</td></tr><tr><td><a href="#f037">F037</a></td><td>cdlib</td><td>0.4.1</td><td>0.4.1</td><td><a href="measures/communities/compare_partitions.html#compare_partitions">Compare partitions</a></td><td>convention</td><td>observed</td><td>Adjusted Rand index is 1 on degenerate partitions</td></tr><tr><td><a href="#f038">F038</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/spinglass.html#spinglass">Spinglass</a></td><td>convention</td><td>observed</td><td>Spinglass reads the network as simple</td></tr><tr><td><a href="#f039">F039</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/descriptive-statistics/triad_census.html#triad_census">Triad census</a></td><td>limitation</td><td>reproduced</td><td>Triad census counts a doubled arc as a mutual tie</td></tr><tr><td><a href="#f040">F040</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>convention</td><td>observed</td><td>HITS returns 1 for an edgeless network</td></tr><tr><td><a href="#f041">F041</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/information_centrality.html#information_centrality">Information centrality</a></td><td>limitation</td><td>reproduced</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="#f042">F042</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Degree reads an adjacency matrix: parallel edges collapse and the diagonal is ignored by default</td></tr><tr><td><a href="#f043">F043</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness centralization of a directed network is divided by the maximum over directed networks</td></tr><tr><td><a href="#f044">F044</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/descriptive-statistics/reciprocity.html#reciprocity">Reciprocity</a></td><td>convention</td><td>observed</td><td>Reciprocity by correlation is 0 on two nodes with one arc</td></tr><tr><td><a href="#f045">F045</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Normalized betweenness divides by (n-1)(n-2) in undirected graphs</td></tr><tr><td><a href="#f046">F046</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>relative_betweenness_centrality is twice the standard value on directed graphs</td></tr><tr><td><a href="#f047">F047</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is 0 for a node that cannot reach every other node</td></tr><tr><td><a href="#f048">F048</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Closeness is 1 / sum of distances, with DBL_MAX for an unreachable pair</td></tr><tr><td><a href="#f049">F049</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>Eccentricity, radius and diameter follow edge direction and return Infinity when a node is unreachable</td></tr><tr><td><a href="#f050">F050</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>Eccentricity, radius and diameter return DBL_MAX when a node is unreachable</td></tr><tr><td><a href="#f051">F051</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>Local clustering counts ordered neighbour pairs on directed input; counts loops and parallel edges in pseudographs</td></tr><tr><td><a href="#f052">F052</a></td><td>Boost Graph Library</td><td>1.92</td><td>1.92</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>Clustering counts loops and parallel edges as extra neighbours</td></tr><tr><td><a href="#f053">F053</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/descriptive-statistics/global_transitivity.html#transitivity">Transitivity</a></td><td>limitation</td><td>observed</td><td>Transitivity refuses directed input</td></tr><tr><td><a href="#f054">F054</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.2</td><td><a href="measures/cohesion-and-subgroups/k_core.html#coreness">Coreness</a></td><td>limitation</td><td>observed</td><td>Coreness and clique finders refuse non-simple input</td></tr><tr><td><a href="#f055">F055</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Betweenness counts ordered pairs on undirected networks</td></tr><tr><td><a href="#f056">F056</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>observed</td><td>clustering_coef_bd and transitivity_bd are Fagiolo's directed coefficients</td></tr><tr><td><a href="#f057">F057</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/paths-and-distances/eccentricity.html#eccentricity">Eccentricity</a></td><td>convention</td><td>observed</td><td>charpath takes the longest finite distance; NaN for a node reaching nobody</td></tr><tr><td><a href="#f058">F058</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree">Assortativity degree</a></td><td>defect</td><td>reproduced</td><td>Degree assortativity of a directed network is not the correlation its help names</td></tr><tr><td><a href="#f059">F059</a></td><td>BCT (Octave)</td><td>2019-03-03</td><td>2019-03-03</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Matrix-input calls carry no loops or parallel edges</td></tr><tr><td><a href="#f060">F060</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>Undirected betweenness scores both orderings of a pair</td></tr><tr><td><a href="#f061">F061</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>defect</td><td>reproduced</td><td>Closeness ignores normalized = False</td></tr><tr><td><a href="#f063">F063</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/katz_centrality.html#katz">Katz</a></td><td>defect</td><td>reproduced</td><td>Katz scores do not solve Katz's equation: each link passes on alpha more than it should</td></tr><tr><td><a href="#f064">F064</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>Eigenvector power iteration alternates on bipartite graphs and returns one of the two vectors</td></tr><tr><td><a href="#f065">F065</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/degree.html#degree">Degree</a></td><td>convention</td><td>observed</td><td>Core numbers of a directed graph ignore directions, and a loop adds 1 to a degree</td></tr><tr><td><a href="#f068">F068</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>reproduced</td><td>PageRank of an undirected graph with isolated nodes does not sum to 1, with or without distributeSinks</td></tr><tr><td><a href="#f069">F069</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/strength.html#strength">Strength</a></td><td>convention</td><td>observed</td><td>weightedDegree counts out-links only</td></tr><tr><td><a href="#f070">F070</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/descriptive-statistics/density.html#density">Density</a></td><td>convention</td><td>observed</td><td>A network object holds each tie once and no loops</td></tr><tr><td><a href="#f071">F071</a></td><td>nauty</td><td>2.8.8</td><td>2.8.8</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>limitation</td><td>observed</td><td>Parallel edges are not representable</td></tr><tr><td><a href="#f072">F072</a></td><td>graspologic</td><td>3.4.4</td><td>3.4.4</td><td><a href="measures/matrices-and-spectra/laplacian_matrix.html#gm_laplacian">Gm laplacian</a></td><td>convention</td><td>observed</td><td>The I-DAD normalized Laplacian normalizes by in-degrees on directed graphs</td></tr><tr><td><a href="#f073">F073</a></td><td>egor</td><td>1.25.10</td><td>1.25.10</td><td><a href="measures/mixing-and-assortativity/ei_index.html#ei_index">Ei index</a></td><td>convention</td><td>observed</td><td>comp_ei counts each neighbour once</td></tr><tr><td><a href="#f074">F074</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_nominal">Assortativity nominal</a></td><td>defect</td><td>reproduced</td><td>assortativity_nominal(normalized=False) raises SystemError</td></tr><tr><td><a href="#f076">F076</a></td><td>influenceR</td><td>0.1.5</td><td>0.1.5</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>influenceR betweenness counts each undirected pair twice, and bridging halves the published value</td></tr><tr><td><a href="#f077">F077</a></td><td>centiserve</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/information_centrality.html#cx_current_flow_closeness">Current flow closeness</a></td><td>convention</td><td>reproduced</td><td>Flow closeness is normalized by n - 1; closeness vitality counts ordered pairs</td></tr><tr><td><a href="#f078">F078</a></td><td>tnet</td><td>3.0.16</td><td>3.0.16</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>convention</td><td>reproduced</td><td>Weighted distance and closeness are taken on weights divided by their mean</td></tr><tr><td><a href="#f079">F079</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>convention</td><td>observed</td><td>depend_sp and depend_curflow count both orderings of an unordered pair</td></tr><tr><td><a href="#f080">F080</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/information_centrality.html#information_centrality">Information centrality</a></td><td>convention</td><td>observed</td><td>dist_resist with invsum is the standard value divided by n</td></tr><tr><td><a href="#f081">F081</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/closeness.html#closeness">Closeness</a></td><td>convention</td><td>observed</td><td>Empty distance sum inverts to 0</td></tr><tr><td><a href="#f082">F082</a></td><td>manynet</td><td>2.5.0 (netrics 1.2.0)</td><td>2.5.0 (netrics 1.2.0)</td><td><a href="measures/roles-and-positions/effective_size.html#effective_size">Effective size</a></td><td>convention</td><td>reproduced</td><td>Effective size counts outgoing ties only</td></tr><tr><td><a href="#f083">F083</a></td><td>manynet</td><td>2.5.0 (netrics 1.2.0)</td><td>2.5.0 (netrics 1.2.0)</td><td><a href="measures/roles-and-positions/hierarchy_krackhardt.html#hierarchy">Hierarchy</a></td><td>defect</td><td>reproduced</td><td>Hierarchy is taken over the contacts' own constraint, not over their shares of the node's constraint</td></tr><tr><td><a href="#f084">F084</a></td><td>blockmodeling</td><td>1.1.8</td><td>1.1.8</td><td><a href="measures/roles-and-positions/structural_equivalence.html#structural_equivalence">Structural equivalence</a></td><td>convention</td><td>observed</td><td>Profiles keep the entries for the two nodes themselves on asymmetric matrices</td></tr><tr><td><a href="#f085">F085</a></td><td>RSiena</td><td>1.6.6</td><td>1.6.6</td><td><a href="measures/statistical-fitting/saom_simulated_mean.html#saom_sim_mean">Saom sim mean</a></td><td>convention</td><td>reproduced</td><td>When every wave is symmetric the undirected model is simulated without a word</td></tr><tr><td><a href="#f086">F086</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/katz_centrality.html#katz">Katz</a></td><td>defect</td><td>reproduced</td><td>Katz centrality leaves out nodes without in-links, and the scores of the others are too small</td></tr><tr><td><a href="#f087">F087</a></td><td>scikit-network</td><td>0.33.5</td><td>0.33.5</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank</td></tr><tr><td><a href="#f088">F088</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>convention</td><td>observed</td><td>Rank held by dangling vertices is not passed on</td></tr><tr><td><a href="#f089">F089</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>limitation</td><td>observed</td><td>The BC verifier uses a float-epsilon tolerance against its own float accumulation</td></tr><tr><td><a href="#f091">F091</a></td><td>keyplayer</td><td>1.0.4</td><td>1.0.4</td><td><a href="measures/centrality/key_player_set.html#kpp_optimum-distance_reach">Kpp_optimum / distance_reach</a></td><td>limitation</td><td>reproduced</td><td>Distance-weighted reach has no value on a network without edges</td></tr><tr><td><a href="#f092">F092</a></td><td>remstats / remify</td><td>4.1.0 (remify 4.1.0)</td><td>4.1.0 (remify 4.1.0)</td><td><a href="measures/temporal-and-events/rem_statistic.html#rem_statistic">Rem statistic</a></td><td>defect</td><td>reproduced</td><td>recencyContinue leaves the first time point out of the history when events are simultaneous</td></tr><tr><td><a href="#f093">F093</a></td><td>remstats / remify</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td>remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)</td><td><a href="measures/temporal-and-events/rem_fit.html#rem_fit">Rem fit</a></td><td>convention</td><td>observed</td><td>remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point</td></tr><tr><td><a href="#f094">F094</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/load_centrality.html#cx_load">Load</a></td><td>defect</td><td>reproduced</td><td>geodist counts shortest paths wrongly on valued networks</td></tr><tr><td><a href="#f095">F095</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/current_flow_betweenness.html#cx_current_flow_subset">Current flow subset</a></td><td>defect</td><td>reproduced</td><td>current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values</td></tr><tr><td><a href="#f096">F096</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/components-and-connectivity/k_components.html#k_components">K components</a></td><td>defect</td><td>reproduced</td><td>cohesive_blocks returns blocks that are not maximal k-cohesive sets</td></tr><tr><td><a href="#f097">F097</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/kl_connected_subgraph.html#st_kl">Kl</a></td><td>defect</td><td>reproduced</td><td>kl_connected_subgraph ignores the path length bound k it documents</td></tr><tr><td><a href="#f098">F098</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_degree_terms.html#cat_degcrossprod">Degcrossprod</a></td><td>defect</td><td>reproduced</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr><tr><td><a href="#f099">F099</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_triad_percent.html#cat_tripercent">Tripercent</a></td><td>limitation</td><td>reproduced</td><td>tripercent is computed in about single precision (5e-8 relative)</td></tr><tr><td><a href="#f100">F100</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>defect</td><td>reproduced</td><td>Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more</td></tr><tr><td><a href="#f101">F101</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/centrality/load_centrality.html#cx_load">Load</a></td><td>defect</td><td>reproduced</td><td>loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault</td></tr><tr><td><a href="#f102">F102</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/resistance_distance.html#cx_resistance">Resistance</a></td><td>defect</td><td>reproduced</td><td>resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative</td></tr><tr><td><a href="#f103">F103</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#cx_betweenness_subset">Betweenness subset</a></td><td>limitation</td><td>reproduced</td><td>Betweenness of an edge of weight 0 is outside the documented domain and is not refused</td></tr><tr><td><a href="#f104">F104</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigen_centrality gives 0 at every node of a weighted directed cycle</td></tr><tr><td><a href="#f106">F106</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/descriptive-statistics/local_clustering.html#nxo_directed_clustering">Directed clustering</a></td><td>defect</td><td>reproduced</td><td>Directed clustering counts self-loops as triangle sides and exceeds 1</td></tr><tr><td><a href="#f107">F107</a></td><td>remstats / remify</td><td>4.1.0</td><td>4.1.0</td><td><a href="measures/temporal-and-events/rem_statistic.html#rem_statistic">Rem statistic</a></td><td>limitation</td><td>observed</td><td>Binary closure statistics with decay memory forget events whose decay weight underflows</td></tr><tr><td><a href="#f108">F108</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/statistical-fitting/power_law_fit.html#power_law_fit">Power-law fit of a degree distribution</a></td><td>defect</td><td>reproduced</td><td>power_law_fit's cut-off search does not return the cut-off of smallest distance</td></tr><tr><td><a href="#f109">F109</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/communicability_betweenness.html#cx_communicability_betweenness">Communicability betweenness</a></td><td>limitation</td><td>observed</td><td>Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks</td></tr><tr><td><a href="#f110">F110</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#leading_eigen">Leading eigen</a></td><td>defect</td><td>reproduced</td><td>Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity</td></tr><tr><td><a href="#f112">F112</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/components-and-connectivity/global_min_cut.html#gb_stoer_wagner">Stoer wagner</a></td><td>limitation</td><td>reproduced</td><td>mincut_value accepts negative capacities, outside the domain of its method</td></tr><tr><td><a href="#f113">F113</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>limitation</td><td>reproduced</td><td>Weighted eigenvector centrality is 0 at every node when only arcs of weight 0 close the cycles</td></tr><tr><td><a href="#f114">F114</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/maximum_branching.html#branching">Branching</a></td><td>defect</td><td>reproduced</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr><tr><td><a href="#f115">F115</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group overstates the best group on directed graphs</td></tr><tr><td><a href="#f116">F116</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/communicability.html#cx_communicability">Communicability</a></td><td>limitation</td><td>reproduced</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="#f117">F117</a></td><td>netrankr</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/centrality/communicability.html#cx_communicability">Communicability</a></td><td>limitation</td><td>observed</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="#f118">F118</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/descriptive-statistics/square_clustering.html#square_clustering">Square clustering</a></td><td>limitation</td><td>reproduced</td><td>square_clustering accepts a DiGraph, for which the measure is not defined</td></tr><tr><td><a href="#f119">F119</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>defect</td><td>reproduced</td><td>VF2++ misses isomorphisms of directed graphs with self-loops</td></tr><tr><td><a href="#f120">F120</a></td><td>scikit-network</td><td>0.33.5</td><td>0.33.5</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>defect</td><td>reproduced</td><td>HITS can return normalized rounding noise instead of the scores, at random from call to call</td></tr><tr><td><a href="#f121">F121</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error</td></tr><tr><td><a href="#f122">F122</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/hits.html#hits">Hits</a></td><td>defect</td><td>reproduced</td><td>hub_score and authority_score on the two-node digraph 1 -&gt; 0 return hubs (1, 0) and authorities (0, 0)</td></tr><tr><td><a href="#f123">F123</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/mean_distance.html#mean_distance">Mean distance</a></td><td>limitation</td><td>reproduced</td><td>average_shortest_path_length has no input check: it does not return on an undirected graph with a negative edge length</td></tr><tr><td><a href="#f124">F124</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>defect</td><td>reproduced</td><td>All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair</td></tr><tr><td><a href="#f125">F125</a></td><td>graph-tool</td><td>4.1</td><td>fixed in 4.6</td><td><a href="measures/paths-and-distances/shortest_paths.html#paths_negative">Paths negative</a></td><td>defect</td><td>reproduced</td><td>Bellman-Ford search reports an undirected graph with a negative edge as minimized</td></tr><tr><td><a href="#f126">F126</a></td><td>graph-tool</td><td>4.1</td><td>fixed in 4.6</td><td><a href="measures/paths-and-distances/path_counts.html#paths_count">Paths count</a></td><td>defect</td><td>reproduced</td><td>Counting shortest paths on a weighted graph misses paths</td></tr><tr><td><a href="#f127">F127</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/paths-and-distances/wiener_index.html#dm_index">Index</a></td><td>limitation</td><td>reproduced</td><td>wiener_index has no input check: a negative edge length in an undirected graph exhausts memory and ends the process</td></tr><tr><td><a href="#f128">F128</a></td><td>graph-tool</td><td>4.1</td><td>4.6</td><td><a href="measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp">Vf2pp</a></td><td>defect</td><td>reproduced</td><td>VF2 finds no isomorphism of an undirected graph with a self-loop onto itself</td></tr><tr><td><a href="#f129">F129</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td></td><td>defect</td><td>reproduced</td><td>The terms transitive, intransitive and nodecovrange of a directed network are not what their help pages describe</td></tr><tr><td><a href="#f130">F130</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/input-and-output/graph_markup_io.html#io_tsplib">TSPLIB read and write</a></td><td>convention</td><td>reproduced</td><td>TSPLIBImporter rounds the degrees of GEO coordinates to the nearest integer</td></tr><tr><td><a href="#f131">F131</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg">Avg nbr deg</a></td><td>defect</td><td>reproduced</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr><tr><td><a href="#f132">F132</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/intersection_array.html#st_intersection">Intersection</a></td><td>defect</td><td>reproduced</td><td>is_distance_regular is False and intersection_array raises for every cycle of 26 or more nodes</td></tr><tr><td><a href="#f133">F133</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/mixing_matrix.html#mixing">Mixing</a></td><td>defect</td><td>reproduced</td><td>node_degree_xy(nodes=...) leaves out the edges that go to a node outside the set</td></tr><tr><td><a href="#f134">F134</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/simrank.html#simrank">Simrank</a></td><td>limitation</td><td>reproduced</td><td>simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point</td></tr><tr><td><a href="#f135">F135</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/label_spreading.html#nxo_label_spreading">Label spreading</a></td><td>limitation</td><td>reproduced</td><td>harmonic_function and local_and_global_consistency stop after a fixed number of steps, 30 by default</td></tr><tr><td><a href="#f136">F136</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/matrices-and-spectra/bethe_hessian.html#gm_bethe_hessian">Bethe hessian</a></td><td>convention</td><td>reproduced</td><td>bethe_hessian_matrix's default regularizer is without the square root of the papers it cites</td></tr><tr><td><a href="#f137">F137</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/betweenness.html#betweenness">Betweenness</a></td><td>defect</td><td>reproduced</td><td>Weighted betweenness compares float path lengths exactly, so ties are lost or found by rounding</td></tr><tr><td><a href="#f138">F138</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/pagerank.html#nxp_pagerank">Nxp pagerank</a></td><td>limitation</td><td>reproduced</td><td>pagerank, eigenvector_centrality, katz_centrality and hits stop on the size of the last step, so the result is off the fixed point by more than tol</td></tr><tr><td><a href="#f139">F139</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn">Avg deg conn</a></td><td>defect</td><td>reproduced</td><td>average_degree_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr><tr><td><a href="#f140">F140</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/paths-and-distances/diameter.html#diameter">Diameter</a></td><td>defect</td><td>reproduced</td><td>Exact weighted diameter is cut to a whole number</td></tr><tr><td><a href="#f160">F160</a></td><td>concorR</td><td>0.2.1</td><td>0.2.1</td><td><a href="measures/roles-and-positions/concor.html#concor">Concor</a></td><td>defect</td><td>reproduced</td><td>concor returns no block for the nodes whose correlation with the first node is missing</td></tr><tr><td><a href="#f161">F161</a></td><td>concorR</td><td>0.2.1</td><td>0.2.1</td><td><a href="measures/roles-and-positions/concor.html#concor">Concor</a></td><td>convention</td><td>observed</td><td>A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart</td></tr><tr><td><a href="#f162">F162</a></td><td>signnet</td><td>1.1.0</td><td>1.1.0</td><td><a href="measures/signed-and-multilayer/pn_centrality.html#pn_centrality">Positive-negative centrality (signed ties)</a></td><td>convention</td><td>observed</td><td>pn_index on a directed graph couples sent and received ties</td></tr><tr><td><a href="#f170">F170</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/group_closeness.html#group-closeness">Group / closeness</a></td><td>defect</td><td>reproduced</td><td>GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score</td></tr><tr><td><a href="#f171">F171</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/roles-and-positions/burt_constraint.html#constraint">Constraint</a></td><td>defect</td><td>reproduced</td><td>constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours</td></tr><tr><td><a href="#f172">F172</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/descriptive-statistics/global_transitivity.html#transitivity">Transitivity</a></td><td>defect</td><td>reproduced</td><td>ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added</td></tr><tr><td><a href="#f173">F173</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0</td></tr><tr><td><a href="#f174">F174</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>limitation</td><td>reproduced</td><td>Modularity counts only the first of several loops at a node twice</td></tr><tr><td><a href="#f190">F190</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/harmonic_centrality.html#harmonic">Harmonic</a></td><td>defect</td><td>reproduced</td><td>Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1</td></tr><tr><td><a href="#f191">F191</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/resistance_distance.html#cx_effective_resistance">Effective resistance</a></td><td>limitation</td><td>reproduced</td><td>Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude</td></tr><tr><td><a href="#f200">F200</a></td><td>bctpy</td><td>0.6.1</td><td>0.6.1</td><td><a href="measures/paths-and-distances/diameter.html#diameter">Diameter</a></td><td>defect</td><td>reproduced</td><td>charpath without infinite distances reports 1e20 as the eccentricity of a node that reaches no other node, and as the diameter</td></tr><tr><td><a href="#f201">F201</a></td><td>Boost Graph Library</td><td>1.92.0</td><td>1.92.0</td><td><a href="measures/paths-and-distances/cycle_ratio.html#cycle_ratio">Minimum/maximum cycle ratio and mean cycle</a></td><td>defect</td><td>reproduced</td><td>maximum_ and minimum_cycle_mean (and _ratio) return the value for a graph without cycles on graphs that have one</td></tr><tr><td><a href="#f202">F202</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank gives NaN on a weighted graph where the edges of some node all weigh 0</td></tr><tr><td><a href="#f203">F203</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight</td></tr><tr><td><a href="#f205">F205</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step</td></tr><tr><td><a href="#f206">F206</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/graph-theory-and-combinatorics/simple_cycles.html#simple_cycles">Simple cycles</a></td><td>defect</td><td>reproduced</td><td>simple_cycles leaves out cycles of some directed graphs</td></tr><tr><td><a href="#f210">F210</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/matrices-and-spectra/adjacency_matrix.html#gm_adjacency">Adjacency</a></td><td>defect</td><td>reproduced</td><td>Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice</td></tr><tr><td><a href="#f211">F211</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg">Avg nbr deg</a></td><td>defect</td><td>reproduced</td><td>The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor</td></tr><tr><td><a href="#f212">F212</a></td><td>igraph (R)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/roles-and-positions/multidimensional_scaling.html#classical_mds">Classical mds</a></td><td>defect</td><td>reproduced</td><td>layout_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats</td></tr><tr><td><a href="#f220">F220</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/graph-theory-and-combinatorics/vertex_coloring.html#greedy_color">Greedy color</a></td><td>defect</td><td>reproduced</td><td>greedy_color on a DiGraph gives both ends of an arc one colour</td></tr><tr><td><a href="#f221">F221</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/trophic_levels.html#cx_trophic">Trophic</a></td><td>defect</td><td>reproduced</td><td>trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16</td></tr><tr><td><a href="#f230">F230</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_values">Assortativity values</a></td><td>defect</td><td>reproduced</td><td>Assortativity of an undirected graph depends on how its nodes are numbered</td></tr><tr><td><a href="#f231">F231</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/laplacian_centrality.html#cx_laplacian">Cx laplacian</a></td><td>defect</td><td>reproduced</td><td>Normalized Laplacian centrality exceeds 1 on a graph with self-loops</td></tr><tr><td><a href="#f232">F232</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/modularity_maximization.html#fast_greedy">Fast greedy</a></td><td>defect</td><td>reproduced</td><td>Greedy communities: membership() stops before the last merger where the last one is the best</td></tr><tr><td><a href="#f233">F233</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/communities/modularity.html#modularity">Modularity</a></td><td>limitation</td><td>reproduced</td><td>Modularity of a directed graph is computed with the undirected formula</td></tr><tr><td><a href="#f234">F234</a></td><td>ergm (statnet)</td><td>4.12.0</td><td>4.12.0</td><td><a href="measures/statistical-fitting/ergm_open_triad.html#cat_opentriad">Opentriad</a></td><td>defect</td><td>reproduced</td><td>The change statistic of opentriad is off by 2^32</td></tr><tr><td><a href="#f235">F235</a></td><td>Gephi toolkit</td><td>0.11.3</td><td>0.11.4</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>defect</td><td>reproduced</td><td>Clustering coefficients with self-loops depend on the order of the nodes</td></tr><tr><td><a href="#f236">F236</a></td><td>rustworkx</td><td>0.18.1</td><td>0.18.1</td><td><a href="measures/paths-and-distances/geodesic_distances.html#paths_floyd_warshall">Paths floyd warshall</a></td><td>limitation</td><td>reproduced</td><td>Floyd-Warshall does not check for a negative cycle</td></tr><tr><td><a href="#f237">F237</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/matrices-and-spectra/graph_spectrum.html#graph_spectrum">Graph spectrum (eigenvalues of a graph matrix)</a></td><td>limitation</td><td>reproduced</td><td>adjacencyEigenvectors can miss the second copy of a repeated eigenvalue, as SciPy's eigsh does</td></tr><tr><td><a href="#f238">F238</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/paths-and-distances/all_shortest_paths.html#paths_all_shortest">Paths all shortest</a></td><td>defect</td><td>reproduced</td><td>all_shortest_paths lists a path twice where a cycle has weight 0</td></tr><tr><td><a href="#f239">F239</a></td><td>JGraphT</td><td>1.5.2</td><td>1.5.3</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank of an undirected unweighted graph with a self-loop grows without bound</td></tr><tr><td><a href="#f240">F240</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank is 0 at every node of a graph without edges</td></tr><tr><td><a href="#f241">F241</a></td><td>bctpy</td><td>0.6.1</td><td>0.6.1</td><td><a href="measures/paths-and-distances/geodesic_distances.html#distances">Distances</a></td><td>limitation</td><td>reproduced</td><td>distance_wei has no input check: a negative connection length gives wrong distances</td></tr><tr><td><a href="#f242">F242</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality(directed=False) fails on a directed graph</td></tr><tr><td><a href="#f243">F243</a></td><td>influenceR</td><td>0.1.5</td><td>0.1.5</td><td><a href="measures/roles-and-positions/burt_constraint.html#constraint">Constraint</a></td><td>defect</td><td>reproduced</td><td>Burt's constraint multiplies the wrong tie strengths along indirect paths</td></tr><tr><td><a href="#f245">F245</a></td><td>GraphBLAS algorithms</td><td>2023.10.0</td><td>2023.10.0</td><td><a href="measures/descriptive-statistics/local_clustering.html#nxo_directed_clustering">Directed clustering</a></td><td>defect</td><td>reproduced</td><td>Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT</td></tr><tr><td><a href="#f251">F251</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/communities/modularity_maximization.html#leiden">Leiden</a></td><td>defect</td><td>reproduced</td><td>leiden_communities can return two communities whose merge raises the quality</td></tr><tr><td><a href="#f260">F260</a></td><td>sna</td><td>2.8</td><td>2.8</td><td><a href="measures/descriptive-statistics/krackhardt_dimensions.html#krackhardt_dimensions">Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)</a></td><td>defect</td><td>reproduced</td><td>lubness counts pairs that have a least upper bound by its own help page as violations</td></tr><tr><td><a href="#f261">F261</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/voterank.html#cx_voterank">Voterank</a></td><td>defect</td><td>reproduced</td><td>voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0</td></tr><tr><td><a href="#f262">F262</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/descriptive-statistics/triad_census.html#triad_census">Triad census</a></td><td>defect</td><td>reproduced</td><td>The triad census of a node subset counts two self-loops outside the subset as a mutual dyad</td></tr><tr><td><a href="#f270">F270</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/traversal-trees-and-dags/maximum_branching.html#branching">Branching</a></td><td>defect</td><td>reproduced</td><td>minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph</td></tr><tr><td><a href="#f280">F280</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/global_min_cut.html#cut_measures">Cut measures</a></td><td>convention</td><td>reproduced</td><td>mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight</td></tr><tr><td><a href="#f290">F290</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group raises KeyError on directed graphs that are not strongly connected</td></tr><tr><td><a href="#f291">F291</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/group_prominence.html#nxo_prominent">Prominent group</a></td><td>defect</td><td>reproduced</td><td>prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path</td></tr><tr><td><a href="#f300">F300</a></td><td>EoN</td><td>2.0</td><td>2.0</td><td></td><td>defect</td><td>reproduced</td><td>Gillespie_simple_contagion fails with TypeError as soon as the transmission carries a weight</td></tr><tr><td><a href="#f320">F320</a></td><td>GAP Benchmark Suite</td><td>941462c7c42e</td><td>941462c7c42e</td><td><a href="measures/components-and-connectivity/connected_components.html#components">Components</a></td><td>limitation</td><td>reproduced</td><td>Nodes without an edge at the end of the id range are lost when a graph is built from edges</td></tr><tr><td><a href="#f340">F340</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/global_min_cut.html#cut_measures">Cut measures</a></td><td>limitation</td><td>reproduced</td><td>cut_size counts an arc of a directed graph twice where the two sets overlap</td></tr><tr><td><a href="#f350">F350</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/graph-theory-and-combinatorics/feedback_sets.html#feedback_sets">Feedback arc and vertex sets</a></td><td>defect</td><td>reproduced</td><td>feedback_arc_set(method='eades') removes more than its guarantee when a node has a self-loop</td></tr><tr><td><a href="#f351">F351</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/components-and-connectivity/max_flow.html#max_flow">Max flow</a></td><td>defect</td><td>reproduced</td><td>maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities</td></tr><tr><td><a href="#f360">F360</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_values">Assortativity values</a></td><td>defect</td><td>reproduced</td><td>numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value</td></tr><tr><td><a href="#f361">F361</a></td><td>igraph (Python)</td><td>1.0.0</td><td>1.0.0</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree">Assortativity degree</a></td><td>defect</td><td>reproduced</td><td>assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number</td></tr><tr><td><a href="#f362">F362</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/centrality/eigenvector_centrality.html#eigenvector">Eigenvector</a></td><td>defect</td><td>reproduced</td><td>eigenvector_centrality_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs</td></tr><tr><td><a href="#f370">F370</a></td><td>Boost Graph Library</td><td>1.92.0</td><td>1.92.0</td><td><a href="measures/paths-and-distances/cycle_ratio.html#cycle_ratio">Minimum/maximum cycle ratio and mean cycle</a></td><td>limitation</td><td>reproduced</td><td>minimum_ and maximum_cycle_mean (and _ratio) work to a tolerance of 0.005 that does not scale with the costs</td></tr><tr><td><a href="#f371">F371</a></td><td>powerlaw</td><td>2.0.0</td><td>2.0.0</td><td><a href="measures/statistical-fitting/power_law_fit.html#power_law_fit">Power-law fit of a degree distribution</a></td><td>defect</td><td>reproduced</td><td>The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one</td></tr><tr><td><a href="#f380">F380</a></td><td>NetworKit</td><td>11.3</td><td>11.3</td><td><a href="measures/centrality/betweenness.html#betweenness_approx">Approximate betweenness (sampling)</a></td><td>defect</td><td>reproduced</td><td>EstimateBetweenness draws one source more than asked for and divides by the number asked for</td></tr><tr><td><a href="#f390">F390</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn">Avg deg conn</a></td><td>defect</td><td>reproduced</td><td>average_degree_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes</td></tr><tr><td><a href="#f400">F400</a></td><td>igraph (R)</td><td>2.3.4</td><td>2.3.4</td><td><a href="measures/communities/spinglass.html#spinglass">Spinglass</a></td><td>defect</td><td>reproduced</td><td>cluster_spinglass reports a modularity that is not that of its partition</td></tr><tr><td><a href="#f401">F401</a></td><td>bctpy</td><td>0.6.1</td><td>0.6.1</td><td><a href="measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree">Assortativity degree</a></td><td>defect</td><td>reproduced</td><td>Degree assortativity of a directed network is not the correlation its help names</td></tr><tr><td><a href="#f402">F402</a></td><td>scikit-network</td><td>0.33.5</td><td>0.33.5</td><td><a href="measures/centrality/pagerank.html#pagerank">Pagerank</a></td><td>defect</td><td>reproduced</td><td>PageRank with solver='diteration' loses rank at random where it runs on several threads</td></tr><tr><td><a href="#f403">F403</a></td><td>NetworkX</td><td>3.7</td><td>3.7</td><td><a href="measures/descriptive-statistics/local_clustering.html#clustering">Clustering</a></td><td>convention</td><td>reproduced</td><td>Weighted clustering is scaled by the largest weight, a self-loop's included</td></tr></tbody></table></div>
 
 ## F001 group\_betweenness\_centrality compares float path lengths exactly {#f001}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use group\_betweenness\_centrality with weights that are not whole numbers, on a graph where two paths can tie.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Group / betweenness](measures/centrality/group_betweenness.html#group-betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: group\_betweenness\_centrality compares float path lengths exactly (F001); group\_betweenness\_centrality depends on the order in which Python iterates the group (F030). [Full reason](measures/centrality/group_betweenness.html#why-group-betweenness-networkx).
 
-**Observed:** 7.0 on the directed 8-node graph in the reproduction; the 12-cycle with random weights gave 16 where the exact count is 14
+**Observed:** 7.0 on the directed 8-node graph of the program.
 
 **Expected:** 6.0 (pairs outside {0,1,2} with a shortest path through the group: (5,3),(5,4),(5,6),(7,3),(7,4),(7,6), one path each)
 
@@ -47,11 +68,13 @@ Prints (environment `main`):
 6.0
 ```
 
-**Notes:** Rounding of floating-point path lengths adds or drops shortest paths; scaling weights to integers gives the exact count.
+**Notes:** Two sums of the same lengths taken in another order can differ in the last bit, so a shortest path is added or dropped. In this graph every pair has one shortest path, so 6 is right for the decimal lengths and also for the double-precision numbers they are stored as. With the lengths scaled to whole numbers the function gives 6. The same comparison in betweenness\_centrality is F137.
 
 ## F002 prominent\_group misses the best group on disconnected graphs {#f002}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use prominent\_group on a disconnected graph.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -84,6 +107,8 @@ Prints (environment `main`):
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use graph\_edit\_distance on graphs with self-loops.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Graph edit distance](measures/graph-theory-and-combinatorics/graph_edit_distance.html#ged) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: graph\_edit\_distance substitutes a self-loop for an ordinary edge at no cost (F003). [Full reason](measures/graph-theory-and-combinatorics/graph_edit_distance.html#why-ged-networkx).
@@ -108,13 +133,15 @@ Prints (environment `main`):
 0.0 False
 ```
 
-**Notes:** Observed on a loop-bearing graph pair of the shared fixture corpus. A distance of 0 says the two graphs are the same up to renaming, and is\_isomorphic says they are not: the documentation defines the distance as the least cost of the edits that make the graphs isomorphic. It is a defect of the function whatever cost one gives a loop.
+**Notes:** A distance of 0 says the two graphs are the same up to renaming, and is\_isomorphic says they are not. The documentation defines the distance as the least cost of the edits that make the graphs isomorphic, so 0 is wrong whatever cost one gives a loop.
 
 ## F004 goldberg\_radzik raises NetworkXUnbounded for any negative self-loop {#f004}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-Last tested: 3.7, 2026-12-24.
+**You are affected if** you use goldberg\_radzik or bellman\_ford\_predecessor\_and\_distance on a graph with a self-loop of negative weight.
+
+Last tested: 3.7, 2026-12-25.
 
 **Entry:** [Bellman ford](measures/paths-and-distances/shortest_paths.html#ord_bellman_ford) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: goldberg\_radzik raises NetworkXUnbounded for any negative self-loop (F004). [Full reason](measures/paths-and-distances/shortest_paths.html#why-ord_bellman_ford-networkx).
 
@@ -148,35 +175,21 @@ NetworkXUnbounded Negative cycle detected.
 {0: 0}
 ```
 
-**Notes:** The documentation of goldberg\_radzik says: "If the graph contains a negative (di)cycle but the component not containing the source contains it, it will not be detected". bellman\_ford\_predecessor\_and\_distance behaves the same way.
-
-## F005 PageRank stops on an L1 change below n \* tol {#f005}
-
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
-
-Last tested: 3.7, 2026-12-24.
-
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
-
-**Observed:** absolute error 3.4e-11 (relative 4.2e-9) against the exact solution on a 2000-node directed graph, damping 0.85
-
-**Expected:** a tighter error is available from the same iteration; rustworkx shows the same stopping rule
-
-**Notes:** The stopping rule scales the tolerance with the number of nodes. A call with tol divided by the number of nodes repairs it: at n \* tol = 1e-13 the residual of the returned vector bounds the error at 5.6e-13 on 2,000 and 4,000 nodes at damping 0.85, where tol = 1e-14 left up to 2.3e-10.
+**Notes:** The documentation of goldberg\_radzik says: "In the case where the (di)graph is not connected, if a component not containing the source contains a negative (di)cycle, it will not be detected." bellman\_ford\_predecessor\_and\_distance behaves the same way.
 
 ## F006 PageRank stops on an L1 change below n \* tol {#f006}
 
-Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: convention. Status: observed.
+Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: limitation. Status: observed.
 
 Last tested: 0.18.1, 2026-12-24.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (self-loops): rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice. [Full reason](measures/centrality/pagerank.html#why-pagerank-rustworkx).
 
-**Observed:** same stopping rule as NetworkX
+**Observed:** The iteration ends when the last step is below n \* tol in the 1-norm: with tol 1e-6 on a random directed graph of 2,000 nodes, damping 0.85, the scores are 1.8e-3 from the exact ones in the 1-norm.
 
-**Expected:** exact solution
+**Expected:** The exact solution. The documentation states the rule: the function stops when the error "is smaller than the error tolerance multiplied by the number of nodes".
 
-**Notes:** Compared with an exact linear solve on a 2000-node directed graph.
+**Notes:** The same rule as in NetworkX (F138). Compared with an exact linear solve.
 
 ## F007 Undirected self-loop is one arc {#f007}
 
@@ -209,21 +222,7 @@ Prints (environment `main`):
 
 **Notes:** rustworkx and JGraphT follow the one-arc reading; Graph and MultiGraph agree in NetworkX.
 
-## F008 Undirected self-loop is one arc {#f008}
-
-Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: convention. Status: observed.
-
-Last tested: 0.18.1, 2026-12-24.
-
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (self-loops): rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice. [Full reason](measures/centrality/pagerank.html#why-pagerank-rustworkx).
-
-**Observed:** same as NetworkX: the loop adds 1 to the node's out-degree
-
-**Expected:** two edge ends on the diagonal (igraph)
-
-**Notes:** See the NetworkX entry.
-
-## F009 Undirected self-loop is one arc {#f009}
+## F009 Undirected self-loop is one arc in a weighted graph {#f009}
 
 Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: convention. Status: observed.
 
@@ -231,21 +230,23 @@ Last tested: 1.5.2, 2026-12-24.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 (F202); PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight (F203); PageRank of an undirected unweighted graph with a self-loop grows without bound (F239). [Full reason](measures/centrality/pagerank.html#why-pagerank-jgrapht).
 
-**Observed:** same as NetworkX
+**Observed:** On the path 0 - 1 - 2 with a loop at node 1, every edge of weight 1, the score of node 1 is 0.5745, as in NetworkX (F007).
 
-**Expected:** two edge ends on the diagonal (igraph)
+**Expected:** 0.6316 where the loop counts as two edge ends (igraph).
 
-**Notes:** See the NetworkX entry.
+**Notes:** For weighted graphs only: on an unweighted undirected graph with a loop the scores grow without bound (F239).
 
 ## F010 Walktrap passes over the pair of smallest delta sigma when it holds the group just made {#f010}
 
 Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: defect. Status: reproduced.
 
+**You are affected if** you use cluster\_walktrap: the hierarchy, and sometimes the best partition, differs from the published method's.
+
 Last tested: 2.3.4, 2026-12-24.
 
 **Entry:** [Walktrap](measures/communities/walktrap.html#walktrap) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010). [Full reason](measures/communities/walktrap.html#why-walktrap-igraph).
 
-**Observed:** merges {1, 3} and then {4, 6} on the 6-node graph of the reproduction, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126; on larger graphs a pair above the minimum (by more than a relative 1e-9) in 179 of 1999 merges (2000-node G(n,m)), 23 of 2498, 557 of 999 (dense, 1000 nodes) and 771 of 3999 (4000-node block model)
+**Observed:** On the 6-node graph of the program it merges {1, 3} and then {4, 6}, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126.
 
 **Expected:** merge the pair with the minimum delta sigma = \|C1\|\|C2\|/(\|C1\|+\|C2\|) r^2 / n (Pons and Latapy 2006)
 
@@ -273,13 +274,13 @@ merges 1 3 then 4 6
 delta sigma of the second merge 0.00036197, of 6 with the first group 0.00012630
 ```
 
-**Notes:** Found by replaying igraph's merge sequence and evaluating the definition; the 6-node graph is the smallest among 13,802 random graphs of 6 to 30 nodes, of which 2,559 show it. The skipped pair joins a node to the group created by the preceding merge. Greedy-minimum sequence best level modularity 0.21065583 against igraph 0.21138759 on the 2000-node case; the direction of the difference varies. Mechanism unknown (the tool was used as a black box).
+**Notes:** Found by replaying the merge sequence and evaluating the definition at each step. The pair passed over joins a node to the group made by the merge just before. It happened on 2,559 of 13,802 random graphs of 6 to 30 nodes, and on larger graphs in 1 to 60 percent of the merges. The modularity of the best level can come out higher or lower than with the published rule: 0.21138759 against 0.21065583 on a random graph of 2,000 nodes. The cause is not known: the tool was run as a black box.
 
 References: [pons2006computing](references.html#pons2006computing)
 
 ## F011 Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance {#f011}
 
-Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: convention. Status: observed.
+Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: limitation. Status: observed.
 
 Last tested: 2.3.4, 2026-12-24.
 
@@ -324,25 +325,27 @@ keyplayer 0.447619
 mean of 1 / d 0.895238 times the smallest tie value 0.447619
 ```
 
-**Notes:** On 595 random weighted networks of 3 to 8 nodes keyplayer's M-reach closeness with binary = FALSE equals the mean of 1/d times the smallest tie value to 1e-9; its weighted fragmentation index is shifted by the same factor on every fixture. The factor keeps the scores in \[0, 1\] (recorded as a defect without a cause until 23 December 2026: the first reading compared the two values without it). It is the division by the largest 1/d of the paper (An and Liu 2016, eq. 7), taken over the whole network and not over the nodes left. It is the division by the largest 1/d of the paper (An and Liu 2016, eq. 7), taken over the whole network and not over the nodes left. The tool was used as a black box.
+**Notes:** On 595 random weighted networks of 3 to 8 nodes keyplayer's M-reach closeness with binary = FALSE equals the mean of 1/d times the smallest tie value to 1e-9; its weighted fragmentation index is shifted by the same factor. The factor keeps the scores in \[0, 1\]. It is the division by the largest 1/d of the paper (An and Liu 2016, eq. 7), taken over the whole network and not over the nodes left. The tool was used as a black box.
 
-## F013 communibet() cannot find an installed expm {#f013}
+## F013 communibet() says that an installed expm is missing {#f013}
 
 Tool: [centiserve](tools/centiserve.html) 1.0.0. Kind: defect. Status: reproduced.
 
-Last tested: 1.0.0, 2026-12-14.
+**You are affected if** you call communibet() of centiserve 1.0.0.
 
-**Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: communibet() cannot find an installed expm (F013). [Full reason](measures/centrality/communicability_betweenness.html#why-cx_communicability_betweenness-centiserve).
+Last tested: 1.0.0, 2026-12-25.
 
-**Observed:** the error 'The 'expm' package needed for this function to work. Please install it.' with expm 1.0-1 installed
+**Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: communibet() says that an installed expm is missing (F013). [Full reason](measures/centrality/communicability_betweenness.html#why-cx_communicability_betweenness-centiserve).
 
-**Expected:** a value; a patched copy gives matching values on connected networks and NaN on disconnected ones
+**Observed:** With expm 1.0-1 installed: "The 'expm' package needed for this function to work. Please install it."
+
+**Expected:** A value: the package is installed.
 
 **Reproduction:**
 
 ```
 library(igraph)
-cat("expm is installed:", requireNamespace("expm", quietly = TRUE), "\n")
+cat("expm is installed:", "expm" %in% rownames(installed.packages()), "\n")
 cat(tryCatch(centiserve::communibet(make_ring(4)), error = conditionMessage), "\n")
 ```
 
@@ -353,17 +356,19 @@ expm is installed: TRUE
 The 'expm' package needed for this function to work. Please install it. 
 ```
 
-**Notes:** The function passes library() arguments to requireNamespace, which rejects them.
+**Notes:** A trace of requireNamespace shows the call it is given: with logical.return, warn.conflicts and verbose, which are arguments of library() and which it cannot use, so it reports the package as missing. In R 4.3.3 the call works once expm is loaded, in R 4.6.2 not even then. With a requireNamespace that drops the three arguments the same function gives the definition's values on connected networks. Run as a black box.
 
-## F014 Eigenvector centrality is not converged {#f014}
+## F014 Eigenvector centrality adds up its iterations instead of converging: more iterations barely help {#f014}
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you use Gephi's eigenvector centrality: the values are 1e-5 to 1e-1 off at any practical number of iterations.
+
 Last tested: 0.11.4, 2026-12-24.
 
-**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector centrality is not converged (F014). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-gephi).
+**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector centrality adds up its iterations instead of converging: more iterations barely help (F014). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-gephi).
 
-**Observed:** karate, node 0: k=1: 0.941; k=100: 0.957540; k=1000: 0.953256; k=10^5: 0.952067; k=10^6: 0.952061; k=10^8: 0.952103
+**Observed:** Zachary's karate club, node 0, by the number of iterations set: 0.941 after 1, 0.957540 after 100, 0.953256 after 1,000, 0.952067 after 100,000 and 0.952103 after 100,000,000.
 
 **Expected:** 0.952132
 
@@ -411,13 +416,15 @@ default 100 runs: 0.854024
 eigenvector: 0.854638
 ```
 
-**Notes:** Its rule, found from the values after 1, 2, 3 and more steps: the sums of the power iteration are never cleared, z = z + A x, x = z / max z from z = 0 and x = 1, so what is left of another eigenvalue falls as a power of the number of steps and not geometrically. The rule gives those values to the last digit and all 53 vectors of the corpus after a million steps within 3e-10. Measured against the eigenvector the error is of order 1e-3 to 1e-5 on small connected networks, 1.3e-2 on les\_miserables, 0.42 on osm\_village and 0.50 on activsg200.
+**Notes:** The rule, found from the values after 1, 2, 3 and more steps: the sums of the iteration are never cleared (z = z + A x, x = z / max z), so what is left of another eigenvalue falls as a power of the number of steps and not geometrically. The rule gives the tool's values to the last digit. The error is 1e-3 to 1e-5 on small connected networks and reached 0.5 on a power grid of 200 nodes. Run as a black box; the rule and the values are the same in version 0.11.4.
 
 References: [bonacich1987power](references.html#bonacich1987power)
 
 ## F015 Louvain with setRandom(false) is not reproducible {#f015}
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
+
+**You are affected if** you need the same Louvain partition twice from one JVM.
 
 Last tested: 0.11.4, 2026-12-24. **Fixed in 0.11.4:** 200 runs of the program give one modularity.
 
@@ -466,7 +473,7 @@ Prints (environment `gephi`):
 more than one modularity in 200 runs: true
 ```
 
-**Notes:** Results follow the identity hash order of objects the statistic creates, so a fresh JVM's main thread repeats; pooled threads or earlier work do not. Means of 20 runs ranged 0.3522 to 0.3632 on a weighted graph.
+**Notes:** The result follows the identity hash order of objects the statistic creates, so the main thread of a fresh JVM repeats its values, and pooled threads or earlier work do not.
 
 References: [blondel2008fast](references.html#blondel2008fast)
 
@@ -474,11 +481,13 @@ References: [blondel2008fast](references.html#blondel2008fast)
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you run Gephi's modularity many times in one JVM: a run may never return.
+
 Last tested: 0.11.4, 2026-12-24. **Fixed in 0.11.4:** every run of the program returned.
 
 **Entry:** [Louvain quality](measures/communities/modularity_maximization.html#louvain_quality) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Louvain with setRandom(false) is not reproducible (F015, fixed in 0.11.4); Louvain sometimes does not return (F016, fixed in 0.11.4). [Full reason](measures/communities/modularity_maximization.html#why-louvain_quality-gephi).
 
-**Observed:** on a triangle, the ninth to thirteenth of the runs on the main thread of a fresh JVM does not return within 6 s; from pooled threads 2 of 100 did not return within 3 s (8 of 100 on a triangle plus an isolated node)
+**Observed:** On a triangle one of the ninth to thirteenth runs on the main thread of a fresh JVM does not return within 6 s; from pooled threads 2 of 100 runs did not return within 3 s.
 
 **Expected:** a result on every run
 
@@ -538,17 +547,19 @@ a run did not return within 20 s
 
 References: [blondel2008fast](references.html#blondel2008fast)
 
-## F017 PageRank loses probability mass at self-loops {#f017}
+## F017 PageRank loses probability mass at self-loops and parallel edges {#f017}
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
 
-Last tested: 0.11.4, 2026-12-24.
+**You are affected if** you use Gephi's PageRank on a graph with self-loops or parallel edges.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank loses probability mass at self-loops (F017); PageRank loses probability mass at parallel edges (F105); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). [Full reason](measures/centrality/pagerank.html#why-pagerank-gephi).
+Last tested: 0.11.4, 2026-12-25.
 
-**Observed:** undirected edges 0-0, 0-1, 1-2, damping 0.85: scores 0.1375, 0.2058, 0.1375 (sum 0.4807); directed arcs 0&gt;0, 0&gt;1, 1&gt;0: 0.5, 0.2875 (sum 0.7875)
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank loses probability mass at self-loops and parallel edges (F017); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). [Full reason](measures/centrality/pagerank.html#why-pagerank-gephi).
 
-**Expected:** scores that sum to 1 (they do without the loop)
+**Observed:** Undirected edges 0-0, 0-1, 1-2 with damping 0.85: the scores sum to 0.4807; directed arcs 0 -&gt; 0, 0 -&gt; 1, 1 -&gt; 0: 0.7875. With 0-1 doubled in place of the loop the sum is 0.3790, and 0.5080 for a directed graph with a doubled arc.
+
+**Expected:** Scores that sum to 1, as they do without the loop and the doubled edge. A parallel edge is two transitions or one, and a loop is one transition or none; under each reading the scores sum to 1.
 
 **Reproduction:**
 
@@ -579,6 +590,8 @@ public class Repro {
         pagerank(3, false, new int[][] {{0, 1}, {1, 2}});          // no loop: the scores sum to 1
         pagerank(3, false, new int[][] {{0, 0}, {0, 1}, {1, 2}});  // with a self-loop they do not
         pagerank(2, true, new int[][] {{0, 0}, {0, 1}, {1, 0}});
+        pagerank(3, false, new int[][] {{0, 1}, {0, 1}, {1, 2}});  // with a parallel edge
+        pagerank(3, true, new int[][] {{0, 1}, {0, 1}, {0, 2}, {1, 0}, {2, 0}});
     }
 }
 ```
@@ -589,9 +602,11 @@ Prints (environment `gephi`):
 1.000000
 0.480707
 0.787500
+0.378995
+0.508039
 ```
 
-**Notes:** The scores of a random walk sum to 1. Two larger fixtures with loops sum to 0.545 and 0.496. The scores follow one rule on the graphs of up to 60 nodes of a fuzz run (about 180, no difference above 1e-9): a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, which counts loops and every parallel edge, and the iteration from 1 / n ends at the first step in which no score grows, so where all fall it ends after one step. The same in version 0.11.4; F105 is the same loss at parallel edges.
+**Notes:** One rule gives the scores on about 180 random graphs of up to 60 nodes, to 1e-9: a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, and that degree counts loops and every parallel edge. The iteration also ends at the first step in which no score grows, so where all fall it ends after one step. Run as a black box; the same in version 0.11.4.
 
 ## F018 Closeness is reached/sum of distances; 0 for a node reaching nobody {#f018}
 
@@ -624,20 +639,6 @@ Last tested: 0.11.3, 2026-12-24.
 **Notes:** Arcs 0 -&gt; 1, 0 -&gt; 2 and a loop at 1: hubs 1, 0, 0 and authorities 0, 0.707107, 0.707107; three nodes without arcs: 0 everywhere. Entries hits\_hubs and hits\_authorities rescale before they compare.
 
 References: [kleinberg1999authoritative](references.html#kleinberg1999authoritative)
-
-## F020 Degree counts a self-loop twice {#f020}
-
-Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: convention. Status: observed.
-
-Last tested: 0.11.3, 2026-12-24.
-
-**Entry:** [Degree](measures/centrality/degree.html#degree) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
-
-**Observed:** loop adds 2
-
-**Expected:** the same: two ends of a loop
-
-**Notes:** Betweenness, eccentricity, radius, diameter, density and components agree with the definition.
 
 ## F021 Average clustering leaves out nodes of degree below 2 {#f021}
 
@@ -698,21 +699,23 @@ Prints (environment `main`):
 15.0
 ```
 
-**Notes:** Its documentation states the formula it computes, so this is a convention (recorded as a defect until 23 December 2026). schultz\_index and gutman\_index state theirs too.
+**Notes:** Its documentation states the formula it computes, so this is a convention. schultz\_index and gutman\_index state theirs too.
 
 References: [randic1993novel](references.html#randic1993novel)
 
-## F024 edge\_betweenness\_centrality\_subset deviates from its documented formula {#f024}
+## F024 edge\_betweenness\_centrality\_subset splits a dependency equally between predecessors, not by their path counts {#f024}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-Last tested: 3.7, 2026-12-24.
+**You are affected if** you use edge\_betweenness\_centrality\_subset with targets that are not all nodes.
 
-**Entry:** [Betweenness subset](measures/centrality/betweenness.html#cx_betweenness_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: edge\_betweenness\_centrality\_subset deviates from its documented formula (F024). [Full reason](measures/centrality/betweenness.html#why-cx_betweenness_subset-networkx).
+Last tested: 3.7, 2026-12-25.
 
-**Observed:** 0.25 for edges (2,6) and (5,6) in the reproduction (normalized=False halves undirected values), and the edges (0,1), (1,2), (0,3), (0,4), (3,5), (4,5) get 0.25, 0.25, 0.125, 0.125, 0.125, 0.125: the dependency of the non-target node 6 is split equally between its two shortest-path predecessors
+**Entry:** [Betweenness subset](measures/centrality/betweenness.html#cx_betweenness_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: edge\_betweenness\_centrality\_subset splits a dependency equally between predecessors, not by their path counts (F024). [Full reason](measures/centrality/betweenness.html#why-cx_betweenness_subset-networkx).
 
-**Expected:** 1/6 for (2,6) and 1/3 for (5,6), and 1/6 for each of the other six edges listed: the documented sum over s in sources, t in targets of sigma(s, t \| e) / sigma(s, t), halved for undirected graphs; the single pair (0, 7) has 3 shortest paths, 1 through node 2 and 2 through node 5
+**Observed:** 0.25 for the edge (2, 6) and 0.25 for (5, 6) in the program, with source 0 and target 7.
+
+**Expected:** Values in the ratio 1 to 2: the documented sum of sigma(s, t \| e) / sigma(s, t) is 1/3 for (2, 6) and 2/3 for (5, 6), since 1 of the 3 shortest paths from 0 to 7 passes through node 2 and 2 pass through node 5. NetworkX halves values of undirected graphs, which makes them 1/6 and 1/3; the halving is not the fault.
 
 **Reproduction:**
 
@@ -734,13 +737,15 @@ Prints (environment `main`):
 (5, 6) 0.25 0.3333333333333333
 ```
 
-**Notes:** NetworkX 3.7 \_accumulate\_edges\_subset passes a non-target node's dependency delta\_w to each predecessor as delta\_w / len(P\[w\]) instead of sigma\_v / sigma\_w \* delta\_w; the two agree only when every predecessor of a non-target node has the same path count. A direct evaluation of the definition that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx\_ebc\_subset\_nx), while the documented formula (entry cx\_ebc\_subset\_proportional) matches igraph's edge\_betweenness with sources and targets.
+**Notes:** NetworkX's source was read (BSD): \_accumulate\_edges\_subset passes the dependency of a node that is no target to each predecessor in equal parts, instead of in proportion to the predecessors' path counts. The two agree only where the predecessors have equal counts. igraph's edge\_betweenness with sources and targets follows the formula.
 
 References: [brandes2008variants](references.html#brandes2008variants)
 
 ## F025 effective\_size gives two values for one weighted graph, depending on whether nodes are named {#f025}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you call effective\_size without naming nodes on a weighted graph, or on a directed graph with a node without out-links.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -772,7 +777,7 @@ Prints (environment `main`):
 {0: 1.0, 1: nan}
 ```
 
-**Notes:** Found by comparing the two paths on random graphs of 2 to 4 nodes: they agree on every unweighted undirected graph without loops, and differ on weighted ones and on directed ones with a sink.
+**Notes:** The two code paths, with and without `nodes`, agree on every unweighted undirected graph of 2 to 4 nodes without loops that was tried, and differ on weighted ones and on directed ones with a sink.
 
 References: [burt1992structural](references.html#burt1992structural)
 
@@ -814,7 +819,7 @@ NetworkXUnfeasible total node demand is not zero
 {0: {}, 1: {}, 2: {0: 1, 1: 2}}
 ```
 
-**Notes:** Its documentation warns that floating-point weights or demands can fail through roundoff, so this is a limitation (recorded as a defect until 23 December 2026).
+**Notes:** Its documentation warns that floating-point weights or demands can fail through roundoff, so this is a limitation.
 
 ## F028 k\_edge\_components hits the recursion limit near n = 1000 {#f028}
 
@@ -848,6 +853,8 @@ Last tested: 3.7, 2026-12-24.
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use group\_betweenness\_centrality with node labels that are not 0 to n - 1, string labels for example.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Group / betweenness](measures/centrality/group_betweenness.html#group-betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: group\_betweenness\_centrality compares float path lengths exactly (F001); group\_betweenness\_centrality depends on the order in which Python iterates the group (F030). [Full reason](measures/centrality/group_betweenness.html#why-group-betweenness-networkx).
@@ -872,11 +879,13 @@ Prints (environment `main`):
 1.0
 ```
 
-**Notes:** The matrix updates walk the group as a set in one loop and as an intersection of sets in the loop inside it, and the two can iterate in different orders: when labels collide in Python's hash table (3 and 11), and for string labels from one hash seed to the next (six nodes named a to f with a group of three: 0, 1.0, 1.5 and 0 under PYTHONHASHSEED 0 to 3). Over 119,317 random graphs of 4 to 6 nodes labelled by integers below 24 with a group of three, 9,930 differ from the definition; on nodes labelled 0 to n - 1 none of 18,000 did, which is how the corpus labels them. The tool's code (BSD) was read to find the cause.
+**Notes:** NetworkX's source was read (BSD): the matrix updates walk the group as a set in one loop and as an intersection of sets in the loop inside it, and the two can iterate in different orders: when labels collide in Python's hash table (3 and 11), and for string labels from one process to the next. On 9,930 of 119,317 random graphs of 4 to 6 nodes labelled by integers below 24 the value of a group of three is wrong; on graphs labelled 0 to n - 1 none of 18,000 was.
 
 ## F031 approximation.node\_connectivity starts from a bound that can exceed the connectivity {#f031}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use approximation.node\_connectivity on a directed graph or on one with self-loops.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -913,11 +922,11 @@ Last tested: 3.7, 2026-12-24.
 
 **Entry:** [CD index](measures/traversal-trees-and-dags/cd_index.html#nxs_cd_index) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (the window of citers): NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date. [Full reason](measures/traversal-trees-and-dags/cd_index.html#why-nxs_cd_index-networkx).
 
-**Observed:** on nodes 0, 1 with the arc 0 -&gt; 1 NetworkX gives 1
+**Observed:** On nodes 0 and 1 with the times 0 and 1 and the arc 0 -&gt; 1, cd\_index(G, 1, time\_delta=5) is 1.0, though the only citer of node 1 is earlier than node 1. For node 0 the function raises NetworkXError, since it has no citer in the window.
 
-**Expected:** undefined in the published definition (Funk and Owen-Smith 2017), whose window excludes earlier citers
+**Expected:** Undefined for node 1 in the published definition (Funk and Owen-Smith 2017), whose window excludes earlier citers.
 
-**Notes:** Publication times were a fixed function of the node id.
+**Notes:** The documentation: "considering only its predecessors who have the `time` attribute smaller than or equal to the `time` attribute of the `node` plus `time_delta`". Earlier citers meet that, so the function does what it says.
 
 References: [funk2017dynamic](references.html#funk2017dynamic)
 
@@ -927,7 +936,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and rounding): NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. [Full reason](measures/centrality/betweenness.html#why-betweenness-networkx).
+**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted betweenness compares float path lengths exactly, so ties are lost or found by rounding (F137). [Full reason](measures/centrality/betweenness.html#why-betweenness-networkx).
 
 **Observed:** node 1 gets 1/2 on arcs 0-&gt;1 twice, 1-&gt;2, 0-&gt;3, 3-&gt;2
 
@@ -977,7 +986,7 @@ Last tested: 2.3.4, 2026-12-24.
 
 **Expected:** 0/0 in the definition of Hubert and Arabie (1985); scikit-learn returns 1
 
-**Notes:** compare(1:4, 1:4, method = "adjusted.rand") gives NaN: index and expected index are both 0 and the largest index is 0.
+**Notes:** On two partitions of four nodes into four groups, compared with adjusted.rand: index and expected index are both 0 and the largest index is 0. python-igraph 1.0.0 gives nan as well.
 
 References: [hubert1985comparing](references.html#hubert1985comparing)
 
@@ -1003,13 +1012,13 @@ Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: convention. Status: observed.
 
 Last tested: 2.3.4, 2026-12-24.
 
-**Entry:** [Spinglass](measures/communities/spinglass.html#spinglass) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: there is no independent value to compare it with. [Full reason](measures/communities/spinglass.html#why-spinglass-igraph).
+**Entry:** [Spinglass](measures/communities/spinglass.html#spinglass) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: cluster\_spinglass reports a modularity that is not that of its partition (F400). [Full reason](measures/communities/spinglass.html#why-spinglass-igraph).
 
 **Observed:** two parallel edges on two nodes give -0.5
 
 **Expected:** -1 for the multigraph Hamiltonian
 
-**Notes:** The reference value counts both edges. On two nodes joined by two edges igraph 2.3.4 reports $modularity 0.25 for the one group of both nodes, whose modularity is 0; the value for one edge is 0. Not looked into further.
+**Notes:** The reference value counts both edges. The modularity that the result reports is F400.
 
 ## F039 Triad census counts a doubled arc as a mutual tie {#f039}
 
@@ -1041,7 +1050,7 @@ one arc: 012
 the arc twice: 102
 ```
 
-**Notes:** igraph's triad census is defined for graphs without parallel arcs, and it does not refuse one that has them (recorded as a defect until 24 December 2026).
+**Notes:** igraph's triad census is defined for graphs without parallel arcs, and it does not refuse one that has them.
 
 ## F040 HITS returns 1 for an edgeless network {#f040}
 
@@ -1085,7 +1094,7 @@ Prints (environment `r`):
 Lapack routine dgesv: system is exactly singular: U[4,4] = 0
 ```
 
-**Notes:** Stephenson and Zelen (1989) define the measure through the inverse of a matrix that is singular when the network is disconnected, so refusing is a limitation, not a wrong value (recorded as a defect until 23 December 2026). The directed valued case is no singular matrix: with cmode = 'weak' the tie values are lost, and the scores are Stephenson and Zelen's for the 0/1 network of the pairs joined by a tie of non-zero weight, to 3e-15 on weighted\_dir, real\_weights\_dir, osm\_village and state\_migration.
+**Notes:** Stephenson and Zelen (1989) define the measure through the inverse of a matrix that is singular when the network is disconnected, so refusing is a limitation, not a wrong value. The directed valued case is no singular matrix: with cmode = 'weak' the tie values are lost, and the scores are Stephenson and Zelen's for the 0/1 network of the pairs joined by a tie of non-zero weight, to 3e-15 on weighted\_dir, real\_weights\_dir, osm\_village and state\_migration.
 
 ## F042 Degree reads an adjacency matrix: parallel edges collapse and the diagonal is ignored by default {#f042}
 
@@ -1329,19 +1338,45 @@ Last tested: 2019-03-03, 2026-12-18.
 
 **Notes:** Entries eccentricity, radius and diameter: an isolated node has no finite distance, and the largest of an empty list is NaN.
 
-## F058 Degree assortativity is NaN for regular networks; the directed variant differs from the Pearson correlation of out-degree at the source and in-degree at the target {#f058}
+## F058 Degree assortativity of a directed network is not the correlation its help names {#f058}
 
-Tool: [BCT (Octave)](tools/bct.html) 2019-03-03. Kind: convention. Status: observed.
+Tool: [BCT (Octave)](tools/bct.html) 2019-03-03. Kind: defect. Status: reproduced.
+
+**You are affected if** you use assortativity\_bin on a directed network (flag 1 to 4).
 
 Last tested: 2019-03-03, 2026-12-18.
 
-**Entry:** [Assortativity degree](measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (direction): BCT puts out-degree and in-degree into Newman's formula for undirected networks, which pools both ends of every arc; the reference value is the correlation of the out-degree at the source with the in-degree at the target (F058). [Full reason](measures/mixing-and-assortativity/assortativity_coefficient.html#why-assortativity_degree-bct).
+**Entry:** [Assortativity degree](measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_degree) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Degree assortativity of a directed network is not the correlation its help names (F058). [Full reason](measures/mixing-and-assortativity/assortativity_coefficient.html#why-assortativity_degree-bct).
 
-**Observed:** differences of 0.1% to 14% on the 4 directed fixtures and up to 137% on the real networks (bea\_use71: -0.360 against the Pearson correlation -0.152; glottolog\_chibchan, a tree whose every target has in-degree 1: -0.670 where the correlation is undefined)
+**Observed:** 0.025156 on the directed network of the program, 20 nodes and 53 links.
 
-**Expected:** the "out-degree/in-degree correlation" its help names: the correlation of the out-degree of the source with the in-degree of the target (Newman 2003)
+**Expected:** 0.049004, the "out-degree/in-degree correlation" of the help text: the Pearson correlation, over the links, of the out-degree at the source with the in-degree at the target (Newman 2003).
 
-**Notes:** Settled on 24 December 2026. The toolbox puts out-degree and in-degree into Newman's formula for undirected networks (2002, eq. 4), whose means and variances run over both ends together; the directed coefficient of Newman (2003) has a mean and a variance for each end. On the arcs 0 -&gt; 1, 0 -&gt; 2, 0 -&gt; 3, 1 -&gt; 2 the first gives -2/3 and the second -0.577; the Python port bctpy 0.6.1 returns -2/3. The formula gives the toolbox's value to the last digit on all nine directed fixtures with arcs between distinct nodes (reading assortativity\_degree\_as\_bct). In a regular network every variance is 0, so NaN is 0 / 0.
+**Reproduction:**
+
+```
+addpath(genpath(getenv('BCT')));                  % the unpacked toolbox
+links = [1 2; 1 13; 1 14; 2 12; 2 16; 2 18; 3 10; 3 17; 4 1; ...
+         4 3; 4 7; 5 7; 5 9; 5 14; 5 18; 6 7; 6 14; 7 10; ...
+         8 4; 8 13; 8 17; 9 3; 9 5; 9 7; 9 11; 9 13; 10 6; ...
+         10 11; 10 12; 10 14; 11 2; 11 4; 11 6; 11 18; 12 1; 12 2; ...
+         12 19; 13 5; 13 16; 14 9; 15 9; 16 1; 16 2; 16 20; 17 5; ...
+         17 11; 17 14; 18 2; 18 7; 18 9; 19 13; 20 18; 20 19];
+A = accumarray(links, 1, [20 20]);
+out = sum(A, 2); into = sum(A, 1)';
+printf('%.6f\n', assortativity_bin(A, 1));
+r = corrcoef(out(links(:, 1)), into(links(:, 2)));
+printf('correlation of out-degree at the source and in-degree at the target %.6f\n', r(1, end));
+```
+
+Prints (environment `octave`):
+
+```
+0.025156
+correlation of out-degree at the source and in-degree at the target 0.049004
+```
+
+**Notes:** The toolbox puts out-degree and in-degree into Newman's formula for undirected networks (2002, eq. 4), whose means and variances run over both ends together; the directed coefficient has a mean and a variance for each end. That formula gives the toolbox's value to the last digit on all nine directed networks compared. On an input-output network of 71 sectors the toolbox gives -0.360 for -0.152. Undirected networks (flag 0) are right. For a regular network the value is NaN, 0 / 0 by definition, which is no fault. The Python port bctpy has the same formula (F401).
 
 References: [newman2002assortative](references.html#newman2002assortative)
 
@@ -1379,6 +1414,8 @@ References: [brandes2001faster](references.html#brandes2001faster)
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you call closeness with normalized=False.
+
 Last tested: 11.3, 2026-12-24.
 
 **Entry:** [Closeness](measures/centrality/closeness.html#closeness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Closeness ignores normalized = False (F061). [Full reason](measures/centrality/closeness.html#why-closeness-networkit).
@@ -1406,31 +1443,19 @@ True [0.666667, 1.0, 0.666667]
 False [0.666667, 1.0, 0.666667]
 ```
 
-**Notes:** The entry closeness multiplies the reference by n - 1 for NetworKit. Recorded as a convention until 24 December 2026, with version 11.2.2; the same there.
+**Notes:** The argument has no effect: the values with True are right.
 
 References: [freeman1978centrality](references.html#freeman1978centrality)
 
-## F062 edgeScores() follow NetworKit's own edge numbering {#f062}
-
-Tool: [NetworKit](tools/networkit.html) 11.3. Kind: convention. Status: observed.
-
-Last tested: 11.3, 2026-12-24.
-
-**Entry:** [Edge betweenness](measures/centrality/edge_betweenness.html#edge_betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
-
-**Observed:** not the input edge order
-
-**Expected:** no order is documented; the scores follow G.edgeId(u, v)
-
-**Notes:** Scores agree to 1e-14 after mapping by endpoints.
-
-## F063 Katz scores solve another equation than the documented one {#f063}
+## F063 Katz scores do not solve Katz's equation: each link passes on alpha more than it should {#f063}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you use NetworKit's Katz scores on a graph whose nodes do not all have the same degree.
+
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Katz](measures/centrality/katz_centrality.html#katz) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Katz scores solve another equation than the documented one (F063). [Full reason](measures/centrality/katz_centrality.html#why-katz-networkit).
+**Entry:** [Katz](measures/centrality/katz_centrality.html#katz) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Katz scores do not solve Katz's equation: each link passes on alpha more than it should (F063). [Full reason](measures/centrality/katz_centrality.html#why-katz-networkit).
 
 **Observed:** With alpha 0.1 and beta 1 on the path of 3 nodes the middle node has 1.163934 times the score of an end.
 
@@ -1456,55 +1481,44 @@ Prints (environment `networkit`):
 Katz, middle over end: 1.163934, by the definition 1.090909
 ```
 
-**Notes:** NetworKit iterates x &lt;- alpha A^T (x + 1) + beta from x = 0, so it ends at the solution of x = alpha A^T x + beta + alpha s with s the in-strengths: every link passes on alpha more than the definition gives it. That formula equals its scores to 4e-16 on 400 random graphs (reading katz\_as\_networkit). The ratio of two scores changes with beta (1.478 for beta 0.1), which the definition's cannot. On the fixtures the scores are up to 42 percent off (glottolog\_chibchan). Regular graphs hide it: there both vectors are constant.
+**Notes:** NetworKit iterates x &lt;- alpha A^T (x + 1) + beta from x = 0, so it ends at the solution of x = alpha A^T x + beta + alpha s with s the in-strengths. That formula equals its scores to 4e-16 on 400 random graphs. The ratio of two scores changes with beta (1.478 for beta 0.1), which Katz's cannot. The documentation names alpha a damping and beta a constant added to each node and gives no equation, so the comparison is with Katz (1953) and the form every other tool computes. The scores were up to 42 percent off on real networks. Regular graphs hide it: there both vectors are constant.
 
 References: [katz1953new](references.html#katz1953new)
 
-## F064 Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance {#f064}
+## F064 Eigenvector power iteration alternates on bipartite graphs and returns one of the two vectors {#f064}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
-Last tested: 11.3, 2026-12-24.
+**You are affected if** you use EigenvectorCentrality on a bipartite graph, a tree or a two-mode network for example.
 
-**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance (F064). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-networkit).
+Last tested: 11.3, 2026-12-25.
 
-**Observed:** 0.408248, 0.816497, 0.408248 on the path of 3 nodes for any tol; with tol 1e-15 an error of 2e-8 on a triangle with a pendant node
+**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector power iteration alternates on bipartite graphs and returns one of the two vectors (F064). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-networkit).
 
-**Expected:** 0.5, 0.707107, 0.5, the leading eigenvector of the path; an error near rounding for tol 1e-15
+**Observed:** 0.408248, 0.816497, 0.408248 on the path of 3 nodes, for any tolerance.
+
+**Expected:** 0.5, 0.707107, 0.5, the leading eigenvector of the path; or an error that the iteration did not converge.
 
 **Reproduction:**
 
 ```
 import networkit as nk
-import numpy as np
-
-
-def scores(edges, n, tol):
-    G = nk.Graph(n)
-    for a, b in edges:
-        G.addEdge(a, b)
-    return np.array(nk.centrality.EigenvectorCentrality(G, tol).run().scores())
-
-
-path = scores([(0, 1), (1, 2)], 3, 1e-14)         # bipartite: the iteration alternates between two vectors
-print("path: %.6f %.6f %.6f, eigenvector 0.500000 0.707107 0.500000" % tuple(path))
-edges = [(0, 1), (0, 2), (1, 2), (2, 3)]
-A = np.zeros((4, 4))
-for a, b in edges:
-    A[a, b] = A[b, a] = 1
-v = abs(np.linalg.eigh(A)[1][:, -1])
-error = abs(scores(edges, 4, 1e-15) - v).max()
-print("error with tol 1e-15 above 1e-9:", bool(error > 1e-9))
+G = nk.Graph(3)
+G.addEdge(0, 1)
+G.addEdge(1, 2)
+for tol in (1e-6, 1e-14):
+    x = nk.centrality.EigenvectorCentrality(G, tol).run().scores()
+    print("path: %.6f %.6f %.6f, eigenvector 0.500000 0.707107 0.500000" % tuple(x))
 ```
 
 Prints (environment `networkit`):
 
 ```
 path: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000
-error with tol 1e-15 above 1e-9: True
+path: 0.408248 0.816497 0.408248, eigenvector 0.500000 0.707107 0.500000
 ```
 
-**Notes:** Seen first as differences of 6% to 90% on 7 to 11 fixtures with version 11.2.2.
+**Notes:** On a bipartite graph the adjacency matrix has the eigenvalues r and -r, and an iteration x &lt;- A x swings between two vectors. The function returns the vector it is at, without a sign.
 
 References: [bonacich1987power](references.html#bonacich1987power)
 
@@ -1522,17 +1536,17 @@ Last tested: 11.3, 2026-12-24.
 
 **Notes:** Entries coreness and degree compare it with these readings.
 
-## F068 PageRank of an undirected graph with isolated nodes does not sum to 1 {#f068}
+## F068 PageRank of an undirected graph with isolated nodes does not sum to 1, with or without distributeSinks {#f068}
 
-Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+Tool: [NetworKit](tools/networkit.html) 11.3. Kind: convention. Status: reproduced.
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank of an undirected graph with isolated nodes does not sum to 1 (F068). [Full reason](measures/centrality/pagerank.html#why-pagerank-networkit).
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: it is documented to differ, and no other source can confirm its value. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkit).
 
 **Observed:** 0.25, 0.25, 0.0375, 0.0375, sum 0.575, on an edge and two isolated nodes, with or without distributeSinks.
 
-**Expected:** 0.434783, 0.434783, 0.065217, 0.065217, sum 1: an isolated node has no link to follow, so its rank is spread over all nodes, as NetworKit does on the same graph with directed arcs.
+**Expected:** 0.434783, 0.434783, 0.065217, 0.065217, sum 1, where the rank of an isolated node is spread over all nodes, as NetworKit does on the same graph with directed arcs and distributeSinks.
 
 **Reproduction:**
 
@@ -1555,7 +1569,7 @@ undirected [0.25, 0.25, 0.0375, 0.0375] sum 0.575
 directed [0.434783, 0.434783, 0.065217, 0.065217] sum 1.0
 ```
 
-**Notes:** The handling of nodes without links runs on directed graphs only; on undirected graphs their rank is lost at every step. Without isolated nodes the scores are right. On the fixtures with isolated nodes the values are the loss of rank worked out by a separate evaluation (reading pagerank\_as\_networkit). Recorded as a convention ("spread differently") until 24 December 2026.
+**Notes:** The class documentation says that sink-node handling "was added for directed graphs" and is off by default, "since it is an addition to the original definition". So the loss of rank is documented, for undirected graphs whatever the argument; the argument is ignored there without a word. Without isolated nodes the scores sum to 1.
 
 ## F069 weightedDegree counts out-links only {#f069}
 
@@ -1579,11 +1593,11 @@ Last tested: 4.12.0, 2026-12-24.
 
 **Entry:** [Density](measures/descriptive-statistics/density.html#density) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and self-loops): A network object of statnet holds each tie once and no self-loops, so its edge count is lower than the reference value's where there are parallel edges or loops. [Full reason](measures/descriptive-statistics/density.html#why-density-ergm).
 
-**Observed:** edge count lower than a multigraph's
+**Observed:** summary(nw ~ edges) is 2 for a network object made from the ties 1-2, 1-2 and 2-3.
 
-**Expected:** edge count including parallel edges
+**Expected:** 3 where parallel edges are counted.
 
-**Notes:** A network object with the ties 1-2, 1-2, 2-3 keeps three (network.edgecount), and summary(nw ~ edges) is 2, density 1/3.
+**Notes:** The density is then 1/3 and not a multigraph's.
 
 ## F071 Parallel edges are not representable {#f071}
 
@@ -1631,6 +1645,8 @@ Last tested: 1.25.10, 2026-12-14.
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you pass the argument normalized to assortativity\_nominal.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Assortativity nominal](measures/mixing-and-assortativity/assortativity_coefficient.html#assortativity_nominal) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: assortativity\_nominal(normalized=False) raises SystemError (F074). [Full reason](measures/mixing-and-assortativity/assortativity_coefficient.html#why-assortativity_nominal-pyigraph).
@@ -1658,23 +1674,7 @@ Prints (environment `pyigraph`):
 SystemError: More keyword list entries (4) than format specifiers (3)
 ```
 
-**Notes:** The fault lies in how the function reads its arguments, so no input reaches the computation. Recorded as a limitation until 24 December 2026.
-
-## F075 Alpha and power centrality are functions of the R package only {#f075}
-
-Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: limitation. Status: observed.
-
-Last tested: 1.0.0, 2026-12-24.
-
-**Entry:** none. The matrix has no entry for this measure and tool.
-
-**Observed:** no Python function
-
-**Expected:** the same functions in both packages
-
-**Notes:** dir(igraph.Graph) has no name with katz or power; the one with alpha is the independence number.
-
-References: [katz1953new](references.html#katz1953new)
+**Notes:** The error comes from reading the arguments, so no input reaches the computation. The call without the argument works.
 
 ## F076 influenceR betweenness counts each undirected pair twice, and bridging halves the published value {#f076}
 
@@ -1688,23 +1688,47 @@ Last tested: 0.1.5, 2026-12-24.
 
 **Expected:** 0, 1, 0; and Valente and Fujimoto's mean drop in the average inverse distance when a link of the node is removed, 0.5
 
-**Notes:** Settled on 24 December 2026 by running influenceR 0.1.5. Twice the standard betweenness on 112 of 114 random graphs; on the other two the result had another length than the number of nodes. Bridging was exactly half on the four graphs worked out. Effective size agrees with Burt's formula on 300 random simple graphs. The difference in constraint is a defect: F243.
+**Notes:** Twice the standard betweenness on 112 of 114 random graphs; on the other two the result had another length than the number of nodes. Bridging was exactly half on the four graphs worked out. Effective size agrees with Burt's formula on 300 random simple graphs. The difference in constraint is a defect: F243.
 
 References: [brandes2001faster](references.html#brandes2001faster)
 
-## F077 Flow closeness is larger by a factor near n - 1; closeness vitality is twice the standard value on undirected networks {#f077}
+## F077 Flow closeness is normalized by n - 1; closeness vitality counts ordered pairs {#f077}
 
-Tool: [centiserve](tools/centiserve.html) 1.0.0. Kind: convention. Status: observed.
+Tool: [centiserve](tools/centiserve.html) 1.0.0. Kind: convention. Status: reproduced.
 
-Last tested: 1.0.0, day not recorded.
+Last tested: 1.0.0, 2026-12-25.
 
 **Entry:** [Current flow closeness](measures/centrality/information_centrality.html#cx_current_flow_closeness) <a class="st st-t st-docs" href="method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet: the tool lists the measure, and its values have not been compared. [Full reason](measures/centrality/information_centrality.html#why-cx_current_flow_closeness-centiserve).
 
-**Observed:** ratio 31 to the reference on a two-mode fixture (flow closeness); ratio 2.0 on a dense random graph (vitality)
+**Observed:** On a square with one diagonal: closeness.currentflow 1.714286, 1.333333, 1.714286, 1.333333 and closeness.vitality 6, 8, 6, 8.
 
-**Expected:** the inverse of the summed current-flow distances (Brandes and Fleischer 2005); the drop in the sum of distances over unordered pairs
+**Expected:** 0.571429, 0.444444, 0.571429, 0.444444, the inverse of the summed current-flow distances (Brandes and Fleischer 2005), and 3, 4, 3, 4, the drop in the sum of distances over unordered pairs.
 
-**Notes:** Not settled: centiserve is not in the package sources this could be run from on 24 December 2026, and the reference outputs hold neither measure, so the ratios rest on an earlier run without a recorded program.
+**Reproduction:**
+
+```
+library(igraph)
+g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 3), directed = FALSE)      # a square with one diagonal
+cat("current-flow closeness", centiserve::closeness.currentflow(g), "\n")
+L <- diag(degree(g)) - as_adjacency_matrix(g, sparse = FALSE)
+P <- solve(L + 1 / 4)
+R <- outer(diag(P), diag(P), "+") - 2 * P
+cat("1 / sum of resistances", 1 / rowSums(R), "\n")
+cat("closeness vitality", centiserve::closeness.vitality(g), "\n")
+W <- function(h) sum(distances(h)) / 2
+cat("drop in the sum of distances", sapply(1:4, function(v) W(g) - W(delete_vertices(g, v))), "\n")
+```
+
+Prints (environment `r`):
+
+```
+current-flow closeness 1.714286 1.333333 1.714286 1.333333 
+1 / sum of resistances 0.5714286 0.4444444 0.5714286 0.4444444 
+closeness vitality 6 8 6 8 
+drop in the sum of distances 3 4 3 4 
+```
+
+**Notes:** The factors are exactly n - 1 = 3, the usual normalization of closeness, and 2, both orderings of a pair.
 
 ## F078 Weighted distance and closeness are taken on weights divided by their mean {#f078}
 
@@ -1735,7 +1759,7 @@ tnet 1.5 0.75 2.25
 sums of 1 / w 0.5 0.25 0.75 times the mean weight 1.5 0.75 2.25
 ```
 
-**Notes:** Opsahl, Agneessens and Skvoretz (2010) define the distance by 1/w^alpha with no such factor. The factor is the same for every pair of one network, so ranks are unchanged (recorded as a defect without a cause until 23 December 2026).
+**Notes:** Opsahl, Agneessens and Skvoretz (2010) define the distance by 1/w^alpha with no such factor. The factor is the same for every pair of one network, so ranks are unchanged.
 
 ## F079 depend\_sp and depend\_curflow count both orderings of an unordered pair {#f079}
 
@@ -1819,13 +1843,15 @@ both directions 2 2 2 2
 two parallel ties, node 1: 1.333333 1.333333
 ```
 
-**Notes:** The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z\_j of them to contact j, it is k - sum\_j z\_j^2 d\_j / (sum\_q z\_q max\_q z\_q), d\_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).
+**Notes:** The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z\_j of them to contact j, it is k - sum\_j z\_j^2 d\_j / (sum\_q z\_q max\_q z\_q), d\_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out.
 
 References: [burt1992structural](references.html#burt1992structural)
 
 ## F083 Hierarchy is taken over the contacts' own constraint, not over their shares of the node's constraint {#f083}
 
 Tool: [manynet](tools/manynet.html) 2.5.0 (netrics 1.2.0). Kind: defect. Status: reproduced.
+
+**You are affected if** you use node\_by\_hierarchy().
 
 Last tested: 2.5.0 (netrics 1.2.0), 2026-12-14.
 
@@ -1859,7 +1885,7 @@ Burt, over C[i, j] 0.009938 0.009938 0.052205
 over the contacts' own constraint 0.043611 0.043611 0.000005
 ```
 
-**Notes:** Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c\_ij, what contact j adds to the constraint of i. The tool's value is the same index over c\_j, the contacts' own totals. On karate's first node it gives 0.0285 for 0.0875.
+**Notes:** Burt (1992) measures how far a node's constraint is concentrated in one contact, so the index runs over c\_ij, what contact j adds to the constraint of i. The tool's value is the same index over c\_j, the contacts' own totals. The help page states no formula. On the first node of Zachary's karate club it gives 0.0285 for 0.0875. Run as a black box.
 
 References: [burt1992structural](references.html#burt1992structural)
 
@@ -1922,50 +1948,57 @@ degree (density) | arcs always even: TRUE | mean within 0.2 of 9.288: FALSE
 outdegree (density) | arcs always even: FALSE | mean within 0.2 of 9.288: TRUE
 ```
 
-**Notes:** The second wave does not enter a simulation with fixed parameters, so the two calls differ only in the model RSiena chooses: the effects object names "degree (density)" for the first and "outdegree (density)" for the second. The empty network behaves the same (3.76 against 3.27). With one arc of the second wave flipped, as the oracle now asks, RSiena gives 9.285, 3.287 and 2498.59 on complete5\_dir, empty and real\_small\_state\_migration against 9.288, 3.269 and 2498.43 exactly (hosted run 51555437060). Recorded as a defect without a cause until 23 December 2026.
+**Notes:** The second wave does not enter a simulation with fixed parameters, so the two calls differ only in the model RSiena chooses: the effects object names "degree (density)" for the first and "outdegree (density)" for the second. The empty network behaves the same (3.76 against 3.27). With one arc of the second wave flipped, as the oracle now asks, RSiena gives 9.285, 3.287 and 2498.59 on complete5\_dir, empty and real\_small\_state\_migration against 9.288, 3.269 and 2498.43 exactly (hosted run 51555437060).
 
-## F086 Katz centrality loses beta at nodes without in-links {#f086}
+## F086 Katz centrality leaves out nodes without in-links, and the scores of the others are too small {#f086}
 
 Tool: [GraphBLAS algorithms](tools/graphblas.html) 2023.10.0. Kind: defect. Status: reproduced.
 
-Last tested: 2023.10.0, 2026-12-24.
+**You are affected if** you use the graphblas backend for Katz centrality on a directed graph in which some node has no in-link.
 
-**Entry:** [Katz](measures/centrality/katz_centrality.html#katz) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Katz centrality loses beta at nodes without in-links (F086). [Full reason](measures/centrality/katz_centrality.html#why-katz-graphblas).
+Last tested: 2023.10.0, 2026-12-25.
 
-**Observed:** 0 at both nodes for the arc 0 -&gt; 1 with alpha 0.1 and beta 1.
+**Entry:** [Katz](measures/centrality/katz_centrality.html#katz) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Katz centrality leaves out nodes without in-links, and the scores of the others are too small (F086). [Full reason](measures/centrality/katz_centrality.html#why-katz-graphblas).
 
-**Expected:** 1 and 1.1: x = alpha A^T x + beta gives every node at least beta.
+**Observed:** An empty mapping for the arc 0 -&gt; 1. With 1 -&gt; 2 and 2 -&gt; 1 added: 1.1111 for nodes 1 and 2, and nothing for node 0.
+
+**Expected:** 1 and 1.1 for the one arc; 1, 1.2121 and 1.1212 for the three. x = alpha A^T x + beta gives every node at least beta, and NetworkX returns every node.
 
 **Reproduction:**
 
 ```
 import networkx as nx
-G = nx.DiGraph([(0, 1)])
-for backend in ('graphblas', None):
-    x = nx.katz_centrality(G, alpha=0.1, beta=1.0, normalized=False, backend=backend)
-    print(backend or 'networkx', [round(float(x[v]), 6) if v in x else 0.0 for v in G])
+for arcs in ([(0, 1)], [(0, 1), (1, 2), (2, 1)]):
+    G = nx.DiGraph(arcs)
+    for backend in ('graphblas', None):
+        x = nx.katz_centrality(G, alpha=0.1, beta=1.0, normalized=False, backend=backend)
+        print(backend or 'networkx', {v: round(float(s), 6) for v, s in x.items()})
 ```
 
 Prints (environment `graphblas`):
 
 ```
-graphblas [0.0, 0.0]
-networkx [1.0, 1.1]
+graphblas {}
+networkx {0: 1.0, 1: 1.1}
+graphblas {1: 1.111111, 2: 1.111111}
+networkx {0: 1.0, 1: 1.212121, 2: 1.121212}
 ```
 
-**Notes:** Also 0 at every node of a graph without edges. PageRank on such a graph is F240.
+**Notes:** A node without in-links receives no entry in the matrix product, beta is added to the entries only, and what the node would pass on is lost. A graph without edges gives an empty mapping too. PageRank on such a graph is F240.
 
 References: [katz1953new](references.html#katz1953new)
 
-## F087 PageRank gives a node without out-links a larger restart weight instead of spreading its rank {#f087}
+## F087 PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank {#f087}
 
 Tool: [scikit-network](tools/sknetwork.html) 0.33.5. Kind: defect. Status: reproduced.
 
-Last tested: 0.33.5, 2026-12-24.
+**You are affected if** you use PageRank with the default solver (or 'bicgstab') on a graph with a node without out-links; the solver 'RH' is right.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank gives a node without out-links a larger restart weight instead of spreading its rank (F087). [Full reason](measures/centrality/pagerank.html#why-pagerank-sknetwork).
+Last tested: 0.33.5, 2026-12-25.
 
-**Observed:** 0.111918, 0.888082 for the arc 0 -&gt; 1 with damping 0.85
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087); PageRank with solver='diteration' loses rank at random where it runs on several threads (F402). [Full reason](measures/centrality/pagerank.html#why-pagerank-sknetwork).
+
+**Observed:** 0.111918, 0.888082 for the arc 0 -&gt; 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'RH' of the same class gives the expected values.
 
 **Expected:** 0.350877, 0.649123, the stationary distribution of the Google matrix, in which a node without out-links jumps to every node alike (Page et al. 1999; Langville and Meyer 2004)
 
@@ -1976,21 +2009,23 @@ import numpy as np
 from scipy import sparse
 from sknetwork.ranking import PageRank
 A = sparse.csr_matrix(np.array([[0.0, 1.0], [0.0, 0.0]]))     # one arc 0 -> 1; node 1 has no way out
-x = PageRank(damping_factor=0.85, solver='piteration', n_iter=100000, tol=1e-15).fit_predict(A)
+for solver in ('piteration', 'bicgstab', 'RH'):
+    x = PageRank(damping_factor=0.85, solver=solver, n_iter=100000, tol=1e-12).fit_predict(A)
+    print(solver, "%.6f %.6f" % tuple(x))
 G = 0.85 * np.array([[0, 1], [0.5, 0.5]]) + 0.15 / 2          # the Google matrix: node 1 jumps anywhere
-y = np.linalg.matrix_power(G, 1000)[0]
-print("%.6f %.6f" % tuple(x))
-print("%.6f %.6f" % tuple(y))
+print("Google matrix %.6f %.6f" % tuple(np.linalg.matrix_power(G, 1000)[0]))
 ```
 
 Prints (environment `sknetwork`):
 
 ```
-0.111918 0.888082
-0.350877 0.649123
+piteration 0.111918 0.888082
+bicgstab 0.117417 0.882583
+RH 0.350877 0.649123
+Google matrix 0.350877 0.649123
 ```
 
-**Notes:** The scores are the stationary vector of d P^T + b 1^T with b\_i = (1 - d) y\_i at a node with out-links and b\_i = y\_i at one without; it agrees with the definition where every node has an out-link.
+**Notes:** The scores of the default solver are the stationary vector of d P^T + b 1^T with b\_i = (1 - d) y\_i at a node with out-links and b\_i = y\_i at one without; it agrees with the definition where every node has an out-link. 'diteration' treats such nodes rightly too, but has a fault of its own (F402).
 
 ## F088 Rank held by dangling vertices is not passed on {#f088}
 
@@ -2000,17 +2035,17 @@ Last tested: 941462c7c42e, day not recorded.
 
 **Entry:** none. The matrix has no entry for this measure and tool.
 
-**Observed:** scores sum to less than 1 on graphs with sinks (0.85, 0.34 and 0.18 on three benchmark graphs)
+**Observed:** Scores sum to less than 1 on graphs with vertices without out-links (0.85, 0.34 and 0.18 on three benchmark graphs).
 
 **Expected:** scores summing to 1
 
-**Notes:** Reproduced bit for bit on one thread by a convention that drops the dangling mass.
+**Notes:** The definition with the rank of those vertices dropped gives the scores bit for bit on one thread.
 
 References: [beamer2015gap](references.html#beamer2015gap)
 
 ## F089 The BC verifier uses a float-epsilon tolerance against its own float accumulation {#f089}
 
-Tool: [GAP Benchmark Suite](tools/gapbs.html) 941462c7c42e. Kind: convention. Status: observed.
+Tool: [GAP Benchmark Suite](tools/gapbs.html) 941462c7c42e. Kind: limitation. Status: observed.
 
 Last tested: 941462c7c42e, day not recorded.
 
@@ -2032,7 +2067,7 @@ Last tested: 1.0.4, 2026-12-24.
 
 **Entry:** [Kpp\_optimum / distance\_reach](measures/centrality/key_player_set.html#kpp_optimum-distance_reach) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. [Full reason](measures/centrality/key_player_set.html#why-kpp_optimum-distance_reach-keyplayer).
 
-**Observed:** no number for every set of two nodes on edgeless networks, such as the 5-node fixture `empty` and the 3-node edgeless graphs of fuzz seed 20261214000 (kpcent 'mreach.closeness', M = Inf, binary = TRUE); the -Inf first recorded here was the start value of the oracle script's search over the sets, which it returned when no set scored a number (corrected 14 December 2026)
+**Observed:** No number (0 / 0) for any set of nodes on a network without edges.
 
 **Expected:** 0.4: (\|S\| + sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5, since no other node is reachable
 
@@ -2053,19 +2088,21 @@ keyplayer NaN
 by the formula 0.4
 ```
 
-**Notes:** keyplayer divides by the largest inverse distance in the network, which is 0 without edges, so it returns 0 / 0. It gives no wrong number, and a network without edges is a corner case (recorded as a defect until 24 December 2026). On every network with an edge that was compared it agrees with the definition.
+**Notes:** keyplayer divides by the largest inverse distance in the network, which is 0 without edges. On every network with an edge that was compared it agrees with the definition.
 
 ## F092 recencyContinue leaves the first time point out of the history when events are simultaneous {#f092}
 
 Tool: [remstats / remify](tools/remstats.html) 4.1.0 (remify 4.1.0). Kind: defect. Status: reproduced.
 
+**You are affected if** you use recencyContinue() on event data in which events share a time point.
+
 Last tested: 4.1.0 (remify 4.1.0), 2026-12-24.
 
 **Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats).
 
-**Observed:** On the ordinal event streams of harness/derived/rem.py with events in simultaneous pairs (time floor(k / 2) + 1), remstats(reh, tie\_effects = ~ recencyContinue()) gives, at every time point, the dyad recencies 1 / (1 + t - t\_last) computed with the two events of time 1 left out of the history: on cycle7\_dir, 0 at time 2 where the events 6 -&gt; 5 and 2 -&gt; 3 of time 1 give 1/2 each, and the dyad 6 -&gt; 5 (whose only event is at time 1) missing from every later sum. Line by line on all 25 fixtures with more than one time point (hosted run 48789087007; manifest entry rem\_recency\_dyad\_ties).
+**Observed:** With two events at every time point, the events of the first time point are missing from the history: a dyad whose only event is at time 1 has recency 0 at time 2, where 1 / (1 + 2 - 1) = 1/2 is right, and is missing from every later sum.
 
-**Expected:** The events of time 1 are in the history of every later time point, as remstats itself keeps them for the counts with simultaneous events (reciprocity and otp agree with the definition on the same streams) and for recencyContinue without simultaneous events (rem\_recency\_dyad agrees on every fixture).
+**Expected:** The events of time 1 in the history of every later time point, as remstats itself keeps them for its counts (reciprocity, otp) with simultaneous events and for recencyContinue without them.
 
 **Reproduction:**
 
@@ -2090,7 +2127,7 @@ events in pairs, at time 2: 0 0 0 0 0 0
 one event at a time, at time 2: 0.5 0 0 0 0 0
 ```
 
-**Notes:** Recomputing the definition with only the events of time 1 removed from the history reproduces remstats' values exactly on all 27 fixtures with an event; the counts and the recency without ties keep the first time point.
+**Notes:** The definition with only the events of time 1 removed gives the tool's values exactly on all 27 event streams that were compared. Run as a black box.
 
 References: [arena2026remstats](references.html#arena2026remstats), [butts2008relational](references.html#butts2008relational)
 
@@ -2114,13 +2151,15 @@ References: [butts2008relational](references.html#butts2008relational)
 
 Tool: [sna](tools/sna.html) 2.8. Kind: defect. Status: reproduced.
 
+**You are affected if** you use geodist, betweenness or loadcent of sna with tie values (ignore.eval = FALSE).
+
 Last tested: 2.8, 2026-12-24.
 
-**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
+**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
 
-**Observed:** counts\[2, 3\] = 2 for the undirected valued 4-node network in the reproduction, with gdist\[2, 3\] = 4; on the fixture real\_weights\_und, 31 node pairs are reported with 2 shortest paths. sna's loadcent and betweenness with ignore.eval = FALSE inherit the counts
+**Observed:** counts\[2, 3\] = 2 for the undirected valued 4-node network of the program, with gdist\[2, 3\] = 4. loadcent and betweenness with ignore.eval = FALSE take over the counts.
 
-**Expected:** 1: from node 2 to node 3 the walks 2-3 (5), 2-1-3 (5), 2-4-3 (6) and 2-1-4-3 (2 + 1 + 1 = 4) give a single shortest path of length 4, so sigma(2, 3) = 1 under the definition of shortest-path counts used by betweenness (Brandes 2001)
+**Expected:** 1: the walks from node 2 to node 3 are 2-3 (5), 2-1-3 (5), 2-4-3 (6) and 2-1-4-3 (2 + 1 + 1 = 4), so one shortest path, of length 4.
 
 **Reproduction:**
 
@@ -2142,7 +2181,7 @@ from 2 to 3: distance 4 over 2 paths
 5 5 6 4 9
 ```
 
-**Notes:** The distances are right and only the path counts are wrong; the direct evaluation of the definition (exact rationals, all-pairs) and NetworkX's weighted load agree with each other on every weighted fixture. Seen in sna 2.8 in the oracle runs and in sna 2.7.2 locally; the tool was used as a black box and the cause is unknown.
+**Notes:** The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same; the cause is not known: the tool was run as a black box.
 
 References: [brandes2001faster](references.html#brandes2001faster), [butts2008sna](references.html#butts2008sna)
 
@@ -2150,11 +2189,13 @@ References: [brandes2001faster](references.html#brandes2001faster), [butts2008sn
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use current\_flow\_betweenness\_centrality\_subset with normalized=True.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Current flow subset](measures/centrality/current_flow_betweenness.html#cx_current_flow_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: current\_flow\_betweenness\_centrality\_subset subtracts the all-pairs endpoint correction and returns negative values (F095). [Full reason](measures/centrality/current_flow_betweenness.html#why-cx_current_flow_subset-networkx).
 
-**Observed:** -1/3 for the inner nodes 1 and 2 of the path 0-1-2-3 with source 0 and target 3 (normalized), and 0 without normalization; the endpoints get -5/12 and -1/4. On the fixture corpus every value equals the subset throughput with each endpoint credited 1/2 per pair, over (n - 1)(n - 2), less 1/(n - 2), to 1e-15
+**Observed:** -1/3 for the inner nodes 1 and 2 of the path 0-1-2-3 with source 0 and target 3 (normalized), and 0 without normalization; the endpoints get -5/12 and -1/4.
 
 **Expected:** 1/6 for nodes 1 and 2 (normalized) and 1 without normalization: the whole unit current from 0 to 3 passes through each of them (Brandes and Fleischer 2005, restricted to the given sources and targets, divided by (n - 1)(n - 2) as documented); 0 for the endpoints
 
@@ -2175,7 +2216,7 @@ Prints (environment `main`):
 [-0.25, -0.0, -0.0, -0.25]
 ```
 
-**Notes:** The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The direct evaluation of the definition reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx\_cfb\_subset\_nx) and computes the documented measure in cx\_cfb\_subset.
+**Notes:** The function subtracts 1/(n - 2) from every node, the endpoint correction of the measure over all pairs, in which every node ends 2(n - 1) of the ordered pairs. With subsets a node ends only the pairs of its own sources and targets, so the correction is too large and pushes values below 0. The definition with this one change gives NetworkX's values on 15 connected networks.
 
 References: [brandes2005centrality](references.html#brandes2005centrality)
 
@@ -2183,13 +2224,15 @@ References: [brandes2005centrality](references.html#brandes2005centrality)
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use cohesive\_blocks: a block can be smaller than the maximal one, or cut in two.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [K components](measures/components-and-connectivity/k_components.html#k_components) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: cohesive\_blocks returns blocks that are not maximal k-cohesive sets (F096). [Full reason](measures/components-and-connectivity/k_components.html#why-k_components-pyigraph).
 
-**Observed:** On the 6-node graph of the reproduction the blocks of cohesion 2 are the triangles {0, 1, 2} and {0, 1, 3}; on the 15-node fixture florentine the only block of cohesion 2 is {1, 2, 3, 4, 5, 6, 7, 11, 12}, although {1, 2, 3, 4, 5, 6, 7, 8, 11, 12} has vertex connectivity 2
+**Observed:** On the 6-node graph of the program the blocks of cohesion 2 are the triangles {0, 1, 2} and {0, 1, 3}.
 
-**Expected:** One block {0, 1, 2, 3} of cohesion 2: Moody and White (2003) define a k-cohesive block as a maximal subgraph of vertex connectivity at least k, and the diamond {0, 1, 2, 3} stays connected after removing any one node, so it is 2-connected and contains both triangles; it is the only maximal 2-connected set, since nodes 4 and 5 have degree 1 and so belong to no 2-connected set. NetworkX's k\_components gives {2: \[{0, 1, 2, 3}\], 1: \[{0, ..., 5}\]}
+**Expected:** One block {0, 1, 2, 3} of cohesion 2. Moody and White (2003) define a k-cohesive block as a maximal subgraph of vertex connectivity at least k; {0, 1, 2, 3} stays connected after removing any one node and contains both triangles. NetworkX's k\_components gives it.
 
 **Reproduction:**
 
@@ -2209,13 +2252,15 @@ Prints (environment `pyigraph`):
 2
 ```
 
-**Notes:** Every labelled graph of at most 5 nodes gives maximal blocks (each reported block checked against every superset of it); this 6-node case is the smallest found on random graphs of 6 to 8 nodes, and the diamond with one pendant node gives the right block. Also seen on florentine, gnp\_und\_sparse, karate, les\_miserables and weighted\_und: each block igraph reports at level k and NetworkX does not lies strictly inside a NetworkX k-component whose induced connectivity is at least k. The tool was used as a black box and the cause is unknown.
+**Notes:** Every graph of at most 5 nodes gives maximal blocks; this 6-node case is the smallest found. It happens on real networks too: on the Florentine families one node of a 10-node block of cohesion 2 is left out. The cause is not known: the tool was run as a black box.
 
 References: [moody2003structural](references.html#moody2003structural)
 
 ## F097 kl\_connected\_subgraph ignores the path length bound k it documents {#f097}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use kl\_connected\_subgraph or is\_kl\_connected with the default low\_memory=False.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -2242,27 +2287,50 @@ Prints (environment `main`):
 [[0, 1]]
 ```
 
-**Notes:** In the default mode each edge is tested by finding shortest paths one after another in a copy of the whole input graph, with no length limit, so k plays no part and edges already removed still carry paths. Re-running that reading reproduces NetworkX's st\_kl on all 27 fixtures; the definition (edges removed until each has l - 1 common neighbours left) differs on 17 of them.
+**Notes:** In the default mode each edge is tested by finding shortest paths one after another in a copy of the whole input graph, with no length limit, so k plays no part and edges already removed still carry paths. That reading gives NetworkX's result on all 27 networks compared; the definition differs on 17 of them.
 
 References: [chung2004small](references.html#chung2004small)
 
 ## F098 degcrossprod is half the mean over ties of the product of the end degrees {#f098}
 
-Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: convention. Status: observed.
+Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: defect. Status: reproduced.
 
-Last tested: 4.12.0, 2026-12-24.
+**You are affected if** you fit or read ergm models with the term degcrossprod: the statistic is half of what its help page says.
 
-**Entry:** [Degcrossprod](measures/statistical-fitting/ergm_degree_terms.html#cat_degcrossprod) <a class="st st-t st-docs" href="method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet: the tool lists the measure, and its values have not been compared. [Full reason](measures/statistical-fitting/ergm_degree_terms.html#why-cat_degcrossprod-ergm).
+Last tested: 4.12.0, 2026-12-25.
 
-**Observed:** summary(nw ~ degcrossprod) is 12.5 on the complete graph on six nodes, where every tie joins two nodes of degree 5; 0 on one node with no ties
+**Entry:** [Degcrossprod](measures/statistical-fitting/ergm_degree_terms.html#cat_degcrossprod) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: degcrossprod is half the mean over ties of the product of the end degrees (F098). [Full reason](measures/statistical-fitting/ergm_degree_terms.html#why-cat_degcrossprod-ergm).
 
-**Expected:** 25, the mean over ties of d(i) d(j); undefined (0/0) without ties
+**Observed:** summary(nw ~ degcrossprod) is 12.5 on the complete graph on six nodes, where every tie joins two nodes of degree 5, and 1.333333 on the path of 4 nodes.
 
-**Notes:** Measured on the 18 undirected fixtures with ties: ergm's value equals exactly half the mean over ties of d(i) d(j) on every one (ratio 0.5 within 3e-16), counted directly from the fixture's ties. Whether the half is the documented definition was not checked; the tool was used as a black box.
+**Expected:** 25 and 2.666667. The help page: the statistic is "equal to the mean of the cross-products of the degrees of all pairs of nodes in the network which are tied".
+
+**Reproduction:**
+
+```
+suppressPackageStartupMessages(library(ergm))
+mean_product <- function(nw) {                    # the help page's words
+  ties <- as.edgelist(nw)
+  d <- tabulate(ties, network.size(nw))
+  mean(d[ties[, 1]] * d[ties[, 2]])
+}
+K6 <- network(1 - diag(6), directed = FALSE)
+path <- network(rbind(c(1, 2), c(2, 3), c(3, 4)), directed = FALSE, matrix.type = "edgelist")
+for (nw in list(K6, path)) cat(summary(nw ~ degcrossprod), "mean over ties", mean_product(nw), "\n")
+```
+
+Prints (environment `r`):
+
+```
+12.5 mean over ties 25 
+1.333333 mean over ties 2.666667 
+```
+
+**Notes:** On 18 undirected networks the value is exactly half that mean. A coefficient fitted with the term is twice what it would be for the documented statistic; fits and simulations by ergm are consistent with each other. Run as a black box.
 
 ## F099 tripercent is computed in about single precision (5e-8 relative) {#f099}
 
-Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: convention. Status: reproduced.
+Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: limitation. Status: reproduced.
 
 Last tested: 4.12.0, 2026-12-24.
 
@@ -2289,17 +2357,19 @@ off by more than 1e-8: TRUE
 off by more than 1e-6: FALSE
 ```
 
-**Notes:** 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths), counted from the fixture's ties, equals ergm's value exactly on 14 of the 19 undirected fixtures and within 4.5e-8 relative on the other five. A bound of this size is wider than that of other findings called conventions (F011, F138), so this is one too (recorded as a defect until 24 December 2026).
+**Notes:** 100 t / (k2 - 2 t) over the ties inside each level (t triangles, k2 two-paths) equals ergm's value exactly on 14 of 19 undirected networks and within 4.5e-8 relative on the other five: the digits of single precision. The help page promises no precision.
 
 ## F100 Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more {#f100}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use weighted betweenness with edge lengths that differ by a factor of 1e10 or more, very small strengths turned into lengths for example.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted betweenness exceeds its maximum when edge lengths differ by a factor of 1e10 or more (F100). [Full reason](measures/centrality/betweenness.html#why-betweenness-pyigraph).
 
-**Observed:** 1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10 (and for every larger ratio up to 1e300, and for an infinite length); 1.0 for ratios up to 1e9. With weights read as strengths (lengths 1/w) a tie of weight 0 has infinite length, and the fuzz runs see igraph's 1.5 against 0 elsewhere (entry betweenness\_weighted\_strength, fuzz run 48888001837).
+**Observed:** 1.5 at node 0 of the path 1-0-2 when the lengths are 1 and 1e10, and for every larger ratio and an infinite length; 1.0 for ratios up to 1e9.
 
 **Expected:** 1 at node 0 for any positive lengths: the only path between nodes 1 and 2 passes through node 0, and the centre of a three-node path has betweenness 1 (the largest value possible with one pair). With an infinite length, nodes 1 and 2 are not connected (as igraph's own distances say), so 0.
 
@@ -2320,17 +2390,19 @@ Prints (environment `pyigraph`):
 inf [1.5, 0.0, 0.0]
 ```
 
-**Notes:** The threshold lies between the ratios 1e9 and 1e10, where 1e10 + 1 and 1e10 differ by 1e-10 relative: consistent with a comparison of path lengths under a relative tolerance near 1e-10, which takes node 1 to lie at the same distance from node 2 as node 0 and credits both directions of the edge 0-1. Reproduced with python-igraph 1.0.0 (the pinned version) and R igraph 1.6.0 locally; the tool was used as a black box and the cause is unknown.
+**Notes:** The threshold fits the tolerance that igraph itself names in a warning, "Some weights are smaller than the path length comparison tolerance (1e-10)". That warning is given for weights below 1e-10 and not for the lengths here, where 1e10 + 1 and 1e10 differ by less than the tolerance: node 1 is taken to lie as far from node 2 as node 0 does, and the edge 0-1 is credited in both directions. A value above the maximum is wrong under any tolerance. R igraph 1.6.0 gives the same. Run as a black box.
 
-## F101 loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit {#f101}
+## F101 loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault {#f101}
 
 Tool: [sna](tools/sna.html) 2.8. Kind: defect. Status: reproduced.
 
+**You are affected if** you use loadcent on a directed network with exactly one arc.
+
 Last tested: 2.8, 2026-12-24.
 
-**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
+**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc leaves out its own endpoint credit, and can end R with a segmentation fault (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
 
-**Observed:** 1 1 for the single arc 1 -&gt; 2, and 1 1 1 when a third node is isolated; with a second arc sna gives its usual credits (3 2 2 for the out-star of node 1, 3 4 3 1 for the path 1 -&gt; 2 -&gt; 3 and an isolated node, 3 3 for one undirected edge). The single arc also ends R with a segmentation fault in some runs: sna 2.8 in the hosted run 51408022635 on the matrix of the reproduction, which gave 1 1 1 before, and sna 2.7.2 on an arc of value 3 with ignore.eval = FALSE.
+**Observed:** 1 1 for the single arc 1 -&gt; 2, and 1 1 1 when a third node is isolated. With a second arc sna gives its usual credits (3 2 2 for the out-star of node 1). The same call ended R with a segmentation fault in some runs, with sna 2.8 and with 2.7.2.
 
 **Expected:** 2 2 (and 2 2 1): sna's load credits each node once for itself, once for each node it reaches and once for each node that reaches it, as its values on every other network show; the interior load is 0 at both ends.
 
@@ -2354,7 +2426,7 @@ two arcs: 3 2 2
 one arc gives 2 2 1: FALSE
 ```
 
-**Notes:** The oracle script r\_centrality\_extra.R subtracts that endpoint credit (one per node reached, one per node reaching, one for the node itself), so on the eight fuzz graphs whose digraph has a single arc after zero weights are dropped it reports -1 at both ends where the direct evaluation of the definition gives 0 (fuzz run 48888001837, entry cx\_load\_weighted\_definition). sna 2.8 in the hosted run and sna 2.7.2 locally give the same values; the same call gives 1 1 1 or a segmentation fault from run to run, so what it reads there is not defined. The tool was used as a black box and the cause is unknown.
+**Notes:** The value read there is not defined: the same call gives 1 1 1 or a crash from run to run. The expected value rests on sna's own values on all other networks, not on a sentence of its help page. The cause is not known: the tool was run as a black box.
 
 References: [butts2008sna](references.html#butts2008sna)
 
@@ -2362,13 +2434,15 @@ References: [butts2008sna](references.html#butts2008sna)
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use resistance\_distance: about 1 dense graph in 40 of 12 nodes is off by up to 1 percent, which graph depends on the CPU.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Resistance](measures/paths-and-distances/resistance_distance.html#cx_resistance) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: resistance\_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative (F102). [Full reason](measures/paths-and-distances/resistance_distance.html#why-cx_resistance-networkx).
 
 **Observed:** 0.185546875 for nodes 0 and 1 of a connected 12-node graph with 57 edges, and every other pair within about 2e-3 of its value but only on multiples of 2^-9 (0.166015625 where the value is 1/6).
 
-**Expected:** 0.18539540914665847 (the direct evaluation of the definition, numpy's SVD pseudo-inverse and netrankr agree to 1e-16): R\_ij = L+\_ii + L+\_jj - 2 L+\_ij with L+ the Moore-Penrose inverse of the Laplacian, whose null space is the constant vector.
+**Expected:** 0.18539540914665847, on which numpy's SVD pseudo-inverse, netrankr and an evaluation of the definition agree to 1e-16.
 
 **Reproduction:**
 
@@ -2392,7 +2466,7 @@ Prints (environment `main`):
 some of 2000 graphs of 12 nodes off by more than 1e-9: True
 ```
 
-**Notes:** NetworkX 3.7 computes numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). numpy's eigh returns the zero eigenvalue as -1.42e-14, just outside the cutoff, so pinv adds about -6e12 times the all-ones matrix to L+; the sums of R\_ij cancel it only to the rounding of 6e12, about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right; the hosted fuzz run 48888001837 and a local run give the same values. On 2,000 random connected graphs 51 are off by more than 1e-6, the worst by 1.8e-3.
+**Notes:** NetworkX calls numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). The zero eigenvalue comes out as -1.42e-14, outside the cutoff, so it is inverted and adds about -6e12 to every entry; the resistances cancel that only to about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right. Of 2,000 random connected graphs 51 were off by more than 1e-6, the worst by 1.8e-3.
 
 ## F103 Betweenness of an edge of weight 0 is outside the documented domain and is not refused {#f103}
 
@@ -2400,7 +2474,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Betweenness subset](measures/centrality/betweenness.html#cx_betweenness_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: edge\_betweenness\_centrality\_subset deviates from its documented formula (F024). [Full reason](measures/centrality/betweenness.html#why-cx_betweenness_subset-networkx).
+**Entry:** [Betweenness subset](measures/centrality/betweenness.html#cx_betweenness_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: edge\_betweenness\_centrality\_subset splits a dependency equally between predecessors, not by their path counts (F024). [Full reason](measures/centrality/betweenness.html#why-cx_betweenness_subset-networkx).
 
 **Observed:** 0.25 for the only edge of two nodes joined by an edge of weight 0, with sources {0} and targets {0}; 0 with weight 1.
 
@@ -2423,11 +2497,13 @@ Prints (environment `main`):
 1 {(0, 1): 0.0}
 ```
 
-**Notes:** The documentation says: "For weighted graphs the edge weights must be greater than zero. Zero edge weights can produce an infinite number of equal length paths between pairs of nodes" (recorded as a defect until 24 December 2026). With a zero-length edge each of its ends is recorded as the predecessor of the other at a tied distance, and the accumulation passes the source's own share back over the edge.
+**Notes:** The documentation says: "For weighted graphs the edge weights must be greater than zero. Zero edge weights can produce an infinite number of equal length paths between pairs of nodes". With a zero-length edge each of its ends is recorded as the predecessor of the other at a tied distance, and the accumulation passes the source's own share back over the edge.
 
 ## F104 eigen\_centrality gives 0 at every node of a weighted directed cycle {#f104}
 
 Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: defect. Status: reproduced.
+
+**You are affected if** you use eigen\_centrality of R igraph on a directed graph whose cycles share a common length factor, a directed cycle for example.
 
 Last tested: 2.3.4, 2026-12-24.
 
@@ -2435,7 +2511,7 @@ Last tested: 2.3.4, 2026-12-24.
 
 **Observed:** 0 at all seven nodes, without a warning.
 
-**Expected:** The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999 (the direct evaluation of the definition's dense eigendecomposition; python-igraph 1.0.0 agrees to 1e-15). The weighted adjacency matrix of a directed cycle is irreducible, so the eigenvector of its positive eigenvalue is unique.
+**Expected:** The Perron vector, scaled to maximum 1: 0.6046, 0.8484, 0.3830, 1, 0.6027, 0.6006, 0.8999. The weighted adjacency matrix of a directed cycle is irreducible, so this vector is unique; python-igraph 1.0.0 and a dense eigendecomposition give it.
 
 **Reproduction:**
 
@@ -2459,66 +2535,13 @@ Prints (environment `r`):
 0.604642 0.848409 0.382995 1.000000 0.602716 0.600595 0.899925 
 ```
 
-**Notes:** Every eigenvalue of a directed cycle's weighted adjacency matrix has the same modulus, so ARPACK's iteration cannot separate the positive one. The same on a real network: on real\_small\_osm\_village (106 nodes, strongly connected; its directed cycles all have even length, so the matrix has the eigenvalues 72.34 and -72.34) eigen\_centrality gives 0 at all 106 nodes, where python-igraph 1.0.0 and a dense eigendecomposition agree on the Perron vector to 1e-15. igraph 1.6.0 stops with an ARPACK error on the seven-node cycle.
-
-## F105 PageRank loses probability mass at parallel edges {#f105}
-
-Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
-
-Last tested: 0.11.4, 2026-12-24.
-
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank loses probability mass at self-loops (F017); PageRank loses probability mass at parallel edges (F105); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). [Full reason](measures/centrality/pagerank.html#why-pagerank-gephi).
-
-**Observed:** Undirected the scores sum to 0.9491, directed to 0.9855. The undirected scores equal, within 3e-16 on every node, the iteration that passes a node's rank to each distinct neighbour once while dividing it by the degree that counts both parallel edges (dangling rank spread uniformly). The directed scores differ most at the same four endpoints; that reading gives a sum of 0.978 there, so the directed rule is not fully identified.
-
-**Expected:** scores that sum to 1: a parallel edge is either two transitions or one, and either reading is a stochastic matrix (NetworkX counts each edge).
-
-**Reproduction:**
-
-```
-import java.util.*;
-import org.gephi.graph.api.*;
-import org.gephi.statistics.plugin.*;
-
-public class Repro {
-    static GraphModel graph(int n, boolean directed, int[][] edges) {
-        GraphModel gm = GraphModel.Factory.newInstance(
-            Configuration.builder().enableParallelEdgesSameType(true).build());
-        Node[] v = new Node[n];
-        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode("" + i); gm.getGraph().addNode(v[i]); }
-        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));
-        return gm;
-    }
-    static void pagerank(int n, boolean directed, int[][] edges) {
-        GraphModel gm = graph(n, directed, edges);
-        PageRank pr = new PageRank();
-        pr.setDirected(directed); pr.setProbability(0.85); pr.setEpsilon(1e-14);
-        pr.execute(gm);
-        double sum = 0;
-        for (Node v : gm.getGraph().getNodes()) sum += (Double) v.getAttribute(PageRank.PAGERANK);
-        System.out.printf("%.6f%n", sum);
-    }
-    public static void main(String[] a) {
-        pagerank(3, false, new int[][] {{0, 1}, {1, 2}});          // the scores sum to 1
-        pagerank(3, false, new int[][] {{0, 1}, {0, 1}, {1, 2}});  // with a parallel edge they do not
-        pagerank(3, true, new int[][] {{0, 1}, {0, 1}, {0, 2}, {1, 0}, {2, 0}});
-    }
-}
-```
-
-Prints (environment `gephi`):
-
-```
-1.000000
-0.378995
-0.508039
-```
-
-**Notes:** Without parallel edges and loops Gephi matches the stationary distribution within the entry's tolerance on every fixture (the small corpus and activsg200, borders\_africa, borders\_europe, glottolog\_chibchan, osm\_village); the mass is lost exactly at the doubled edges. See also F017, the same loss at self-loops. The same in version 0.11.4.
+**Notes:** Every eigenvalue of such a matrix has the same modulus, so an iterative solver cannot separate the positive one. It happens on a real network: a street network of 106 nodes, strongly connected, whose directed cycles all have even length, gets 0 at every node. igraph 1.6.0 stops with an ARPACK error on the seven-node cycle. F121 is the same difficulty in the Python package.
 
 ## F106 Directed clustering counts self-loops as triangle sides and exceeds 1 {#f106}
 
 Tool: [GraphBLAS algorithms](tools/graphblas.html) 2023.10.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you use the graphblas backend for clustering of a directed graph with self-loops.
 
 Last tested: 2023.10.0, 2026-12-24.
 
@@ -2546,7 +2569,7 @@ graphblas [1.5, 1.125, 1.125]
 networkx [1.0, 1.0, 1.0]
 ```
 
-**Notes:** Two of its three triangle products take the transpose with its diagonal while the third and the degrees leave self-loops out. That reading reproduces the backend on real\_small\_bea\_use71 and real\_small\_state\_migration to 1e-17, unweighted and weighted (state\_migration, a complete digraph with a loop at every node, gives 203/200 at every node). Without loops it agrees with NetworkX.
+**Notes:** Two of its three triangle products take the transpose with its diagonal, while the third and the degrees leave self-loops out. That reading gives the backend's values on two real networks to 1e-17. Without loops it agrees with NetworkX.
 
 ## F107 Binary closure statistics with decay memory forget events whose decay weight underflows {#f107}
 
@@ -2566,13 +2589,15 @@ Last tested: 4.1.0, 2026-12-24.
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you let power\_law\_fit choose the cut-off (xmin not given) on a small sample or a short range of degrees.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Power-law fit of a degree distribution](measures/statistical-fitting/power_law_fit.html#power_law_fit) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: power\_law\_fit's cut-off search does not return the cut-off of smallest distance (F108). [Full reason](measures/statistical-fitting/power_law_fit.html#why-power_law_fit-pyigraph).
 
-**Observed:** xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). On real\_small\_osm\_village it returns 2 (D 0.2086) where its fit at 6 has D 0.0537.
+**Observed:** xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553).
 
-**Expected:** the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm\_village, as the definition finds
+**Expected:** The cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5.
 
 **Reproduction:**
 
@@ -2595,7 +2620,7 @@ Prints (environment `pyigraph`):
 5 0.14
 ```
 
-**Notes:** The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists, and the maximum-likelihood fit computed here gives it on 1,481 of 1,483 further ones (on the other two igraph's fit of two and three values near 135 and 170 stops short of the maximum). Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it. On southern\_women that makes the distance of the cut-off 8 0.124 for 0.171. On 97 degrees of 2 and two of 3 it gives 0.00094723 at the cut-off 2 for 0.00120356.
+**Notes:** The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists. Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it (0.124 for 0.171 on the degrees of the southern women network from 8 on). Run as a black box.
 
 ## F109 Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks {#f109}
 
@@ -2605,23 +2630,25 @@ Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Communicability betweenness](measures/centrality/communicability_betweenness.html#cx_communicability_betweenness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (rounding): NetworkX subtracts two matrix exponentials of nearly equal size, so on a network with a large leading eigenvalue its scores are rounding: up to 0.126 off on the Senate network, where the entries are near e^52.6 (F109). [Full reason](measures/centrality/communicability_betweenness.html#why-cx_communicability_betweenness-networkx).
 
-**Observed:** The oracle run's scores are up to 0.126 (55 percent) from the extended-precision series of the direct evaluation of the definition; the same call on another machine agrees with it to 3e-13. Each score is a sum of (e^A - e^B)\_pq / (e^A)\_pq with entries near e^52.6 = 7e22, so the result depends on the rounding of the two exponentials.
+**Observed:** On a dense network of 130 nodes and 2,791 edges (largest eigenvalue 52.6) scores are up to 0.126 (55 percent) off; the same call on another machine is right to 3e-13.
 
-**Expected:** the values of the direct evaluation of the definition's series of non-negative terms in extended precision, which centiserve (an independent lineage) matches to 1e-10
+**Expected:** The values of the definition's series in extended precision, which centiserve matches to 1e-10.
 
-**Notes:** Seen with nx.communicability\_betweenness\_centrality(G) on real\_small\_senate\_month (130 nodes, 2,791 edges, largest eigenvalue 52.6), in the oracle run of the update workflow and on another machine with the same locked NetworkX and SciPy. On activsg200, the other undirected real network (largest eigenvalue 3.9), NetworkX and centiserve agree within the entry's tolerance.
+**Notes:** Each score is a sum of (e^A - e^B)\_pq / (e^A)\_pq with entries near e^52.6 = 7e22, so the result depends on the rounding of the two exponentials. On a network with largest eigenvalue 3.9 NetworkX is right. No program is recorded, since which machine loses the digits cannot be told beforehand.
 
 ## F110 Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity {#f110}
 
 Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: defect. Status: reproduced.
 
+**You are affected if** you use cluster\_leading\_eigen: a community of two nodes stays whole where the method divides it; the loss of modularity is small.
+
 Last tested: 2.3.4, 2026-12-24.
 
 **Entry:** [Leading eigen](measures/communities/modularity_maximization.html#leading_eigen) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity (F110). [Full reason](measures/communities/modularity_maximization.html#why-leading_eigen-igraph).
 
-**Observed:** On the 8-node graph of the reproduction nodes 4 and 6, two pendant nodes that share no edge, stay together: the generalized modularity matrix of the pair has leading eigenvalue 1/9, and dividing them raises the modularity from 0.104938 to 0.111111. On real\_small\_activsg200 with weights, nodes 3 and 188 stay together with leading eigenvalue 1.0e-6, and dividing them raises the modularity from 0.8243233898 to 0.8243234091. On les\_miserables with weights one such pair costs 1.5e-6 (0.5404499 against 0.5404514). The rule is one of size: two nodes with a loop each and an edge between them stay together as well.
+**Observed:** On the 8-node graph of the program nodes 4 and 6, two pendant nodes that share no edge, stay together: the generalized modularity matrix of the pair has the leading eigenvalue 1/9, and dividing them raises the modularity from 0.104938 to 0.111111.
 
-**Expected:** Newman's (2006) method divides a community while the leading eigenvalue of its generalized modularity matrix is positive, as the direct evaluation of the definition does (21 communities)
+**Expected:** Newman's (2006) method divides a community while the leading eigenvalue of its generalized modularity matrix is positive.
 
 **Reproduction:**
 
@@ -2648,7 +2675,7 @@ leading eigenvalue 0.111111
 modularity after dividing them 0.111111
 ```
 
-**Notes:** Among 90,103 random graphs of 3 to 9 nodes, 210 end with a community whose leading eigenvalue is positive and simple and whose division raises the modularity. python-igraph 1.0.0's community\_leading\_eigenvector gives the same partitions. Multiplying every weight by 10, 100 or 1000 leaves the partition of activsg200 unchanged. The tool was used as a black box. The other 19 communities are identical in both partitions. Unweighted, on connected simple graphs: of 881 random connected graphs (G(n, m), 8 to 60 nodes) python-igraph's partition differs from Newman's method (the direct evaluation of the definition) on 2, each by one community of two unlinked nodes left undivided (modularity 0.300653 against 0.300953, 0.317417 against 0.317462). The push fuzz of leiden-second-source (run 51185355566, seed 20261222202) met it on m008\_power\_law (166 nodes): nodes 116 and 124, degree 2 each, unlinked, one community in igraph, two in the definition (modularity 0.4163224 against 0.4163416); the leading eigenvalue of that two-node community is k\_116 k\_124 / m &gt; 0. Disconnected networks behave the same once igraph is started from one community (start = rep(1, n), R igraph 1.6.0): on 7 of 716 random weighted graphs of 4 to 25 nodes and 2 of 1,588 unweighted ones of 4 to 16 where both have a value, one such pair stays together and nothing else differs. On 1,500 random networks of 2 to 10 nodes with loops and parallel edges, half of them weighted, Newman's method with every community of two nodes left whole gives R igraph 1.6.0's modularity on all 1,491 where both have a value, and Newman's method itself on 1,271. Known keys O28 (fuzz.md), case leading\_eigen--igraph--b5f54d8c.
+**Notes:** It is not the documented stop where all signs agree: the signs of the two nodes differ. The rule is one of size: with every community of two nodes left whole, Newman's method gives igraph's modularity on all 1,491 random networks of 2 to 10 nodes where both have a value, and the method itself on 1,271. Larger graphs meet it rarely (2 of 881 random connected graphs of 8 to 60 nodes), at a loss of 1e-8 to 6e-3 of modularity. python-igraph 1.0.0 gives the same partitions. Run as a black box.
 
 ## F112 mincut\_value accepts negative capacities, outside the domain of its method {#f112}
 
@@ -2686,7 +2713,7 @@ Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: eigenvector\_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector\_centrality(directed=False) fails on a directed graph (F242). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-pyigraph).
 
-**Observed:** \[0.0, 0.0\] with eigenvalue 0 (return\_eigenvalue=True), and a warning that some centralities are nearly zero. The zero vector is not an eigenvector. Without the arc of weight 0 the same weighted matrix gives \[0.0, 1.0\] by igraph's own rule for acyclic graphs (1 at the sinks, 0 elsewhere). R igraph 2.3.4 gives 0 0 on the same graph (fuzz run 49783139077).
+**Observed:** \[0.0, 0.0\] with eigenvalue 0, and a warning that some centralities are nearly zero. Without the arc of weight 0 the same weighted matrix gives \[0.0, 1.0\] by igraph's own rule for acyclic graphs. R igraph 2.3.4 gives 0 0 on the same graph.
 
 **Expected:** \[0.0, 1.0\]: the weighted matrix of in-scores is \[\[0, 0\], \[1, 0\]\], nilpotent, and its eigenvalue 0 has the single eigenvector (0, 1) up to scale; it is also igraph's answer for the graph without the zero-weight arc, which has the same matrix.
 
@@ -2709,17 +2736,19 @@ Prints (environment `pyigraph`):
 [0.0, 1.0]
 ```
 
-**Notes:** Such a matrix has no positive eigenvalue, so eigenvector centrality is not defined there, and igraph warns; the program silences the warning (recorded as a defect until 24 December 2026). What remains is that igraph treats two graphs with the same weighted matrix differently: it looks for a cycle among the arcs whatever their weights, and applies its rule for acyclic graphs only where there is none. Over the 4110 loopless directed graphs of two and three nodes with weights 0, 1 and 2, the two answers differ on the 635 where only an arc of weight 0 closes a cycle.
+**Notes:** Such a matrix has no positive eigenvalue, so eigenvector centrality is not defined there, and igraph warns; the program silences the warning. What remains is that igraph treats two graphs with the same weighted matrix differently: it looks for a cycle among the arcs whatever their weights, and applies its rule for acyclic graphs only where there is none. Over the 4110 loopless directed graphs of two and three nodes with weights 0, 1 and 2, the two answers differ on the 635 where only an arc of weight 0 closes a cycle.
 
 ## F114 minimum\_spanning\_arborescence and maximum\_spanning\_arborescence raise on graphs that have a spanning arborescence {#f114}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use minimum\_ or maximum\_spanning\_arborescence: about 1 small random digraph in 1,000 that has one raises.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Branching](measures/traversal-trees-and-dags/maximum_branching.html#branching) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: minimum\_spanning\_arborescence and maximum\_spanning\_arborescence raise on graphs that have a spanning arborescence (F114); minimum\_spanning\_arborescence, maximum\_spanning\_arborescence and minimal\_branching return weights that lost digits, and leave them in the caller's graph (F270). [Full reason](measures/traversal-trees-and-dags/maximum_branching.html#why-branching-networkx).
 
-**Observed:** NetworkXException ('No maximum spanning arborescence in G.', 'No minimum spanning arborescence in G.'); the same with nx.DiGraph. The documentation says the exception is raised if the graph does not contain one.
+**Observed:** NetworkXException ('No maximum spanning arborescence in G.', 'No minimum spanning arborescence in G.'); the same with nx.DiGraph. The documentation says that the exception is raised if the graph does not contain one.
 
 **Expected:** The arborescence 2 -&gt; 1 -&gt; 3 -&gt; 0 of weight 3 (the only one of the first graph: node 2 has no incoming arc) and 1 -&gt; 0, 1 -&gt; 2, 0 -&gt; 3, 3 -&gt; 4 of weight 12 (the only one of the second); nx.is\_arborescence accepts both.
 
@@ -2753,11 +2782,13 @@ NetworkXException No minimum spanning arborescence in G.
 True True
 ```
 
-**Notes:** Both functions shift the weights (w - 2 min + max + 1 for the maximum, 2 max - min + 1 - w for the minimum), take the heaviest branching, and raise unless it is an arborescence; the shift keeps every weight positive but does not make a spanning branching outweigh every branching with fewer arcs. In the first graph the shifted weights are 5, 3, 3, 3, 4, and the branching 0 -&gt; 3 -&gt; 1 (9) ties with the arborescence (9); NetworkX's Edmonds pass ends on the branching. Over 16 201 random digraphs of three to five nodes with weights 1 to 3 that have a spanning arborescence (exhaustive search), minimum\_spanning\_arborescence raised on 13 and maximum\_spanning\_arborescence on 12: 22 of the 25 at a tie under the shifted weights, 3 where a branching that does not span scores strictly higher. Fuzz: a deep fuzz on a 32-core Linux workstation, seed 20261216101 on main 855fdea8c, s065\_mutual (12 nodes, 27 arcs): the minimum arborescence from node 5 has weight 15 (enumeration over all 201 170 branchings), NetworkX raises. The tool's code (BSD) was read to find the cause. An earlier record, F027 (maximum\_spanning\_arborescence returning a lighter arborescence than the maximum), was withdrawn on 23 December 2026: over 18,540 random digraphs of 4 to 6 nodes, minimum and maximum, no returned arborescence was lighter or heavier than the optimum by enumeration, and 52 calls raised as above.
+**Notes:** NetworkX's source was read (BSD): both functions shift the weights (w - 2 min + max + 1 for the maximum, 2 max - min + 1 - w for the minimum), take the heaviest branching, and raise unless it is an arborescence. The shift keeps every weight positive but does not make a spanning branching outweigh every branching with fewer arcs. In the first graph the branching 0 -&gt; 3 -&gt; 1 ties with the arborescence at 9, and the search ends on the branching. Over 16,201 random digraphs of three to five nodes with weights 1 to 3 that have a spanning arborescence (exhaustive search), the minimum raised on 13 and the maximum on 12.
 
 ## F115 prominent\_group overstates the best group on directed graphs {#f115}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use prominent\_group on a directed graph.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -2786,7 +2817,7 @@ Prints (environment `main`):
 20.0
 ```
 
-**Notes:** The branch-and-bound (Puzis, Elovici and Dolev 2007) updates the path-betweenness matrix after each added member v with three corrections, for v between x and y, y between x and v, and x between v and y, under one guard that sigma(x, y), sigma(x, v) and sigma(v, y) be nonzero; the second needs sigma(y, v) and the third sigma(v, x), the same counts only when the graph is undirected. The update also zeroes sigma(x, y) for pairs whose every shortest path runs through v, so from the second member on, corrections are skipped and the next member's contribution is overstated (here, after 2 and 3, the contribution of 0 is taken as 6; it is 2). Giving each term its own guard returns 20 (85 on the cycle), and the exhaustive maximum on 160 random strongly connected digraphs of five to eight nodes, weighted and unweighted (the unchanged code: 225 of 320 wrong). Undirected graphs are not affected. Fuzz: run 50191205342 (seed 20261218000, s014\_mutual: 45.17 where the exact best is 40) and deep fuzzes of seeds 20261218101 (s007\_gnp\_sparse, the reproduction) and 20261218202 (s004\_cycle, a directed 10-cycle: 101, where by hand a group misses only the pairs inside the gaps its members leave, at best 1 + 1 + 3 of the 90, so 85; 101 exceeds the 90 ordered pairs). The tool's code (BSD) was read to find the cause.
+**Notes:** NetworkX's source was read (BSD): the branch-and-bound (Puzis, Elovici and Dolev 2007) updates the path-betweenness matrix after each added member with three corrections under one guard; two of them need path counts in the other direction, which are the same only when the graph is undirected. From the second member on, corrections are skipped and the next member's contribution is overstated. With a guard for each term the search returns the exhaustive maximum on 160 random strongly connected digraphs of five to eight nodes; the unchanged code is wrong in 225 of 320 searches there. Undirected graphs are not affected.
 
 ## F116 communicability leaves rounding noise where the exact value is 0 (pairs in different components) {#f116}
 
@@ -2796,7 +2827,7 @@ Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Communicability](measures/centrality/communicability.html#cx_communicability) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
-**Observed:** On m000\_isolates of fuzz seed 20261218303 (108 nodes: a 60-node component and 48 isolates; exp(A) up to 6.75e11), 4.69e-4 between components; the same graph's 11 664 entries within components lie within 2.4e-14 (relative) of exp(A) in 40-digit arithmetic, the isolates' diagonal of 1 included
+**Observed:** 4.7e-4 between two components of a graph of 108 nodes whose exp(A) reaches 6.75e11; the entries within components are right to 2.4e-14 (relative).
 
 **Expected:** 0 between components: exp(A) is block diagonal over the connected components
 
@@ -2820,23 +2851,23 @@ Prints (environment `main`):
 largest entry between two components, exactly 0, above 1e-12: True
 ```
 
-**Notes:** NetworkX computes exp(A) from the eigendecomposition A = V diag(w) V^T as sum\_k V\_uk V\_vk exp(w\_k) over the whole matrix; the eigenvectors of a disconnected graph are mixed between components to rounding (an eigenvalue shared by two components, 0 at every isolate, is a degenerate eigenspace spanning both), so an entry that is 0 comes out as rounding of the size of eps \|\|exp(A)\|\|\_2 = eps exp(lambda\_max). Measured at most 0.23 eps exp(lambda\_max) over 60 random graphs of 20 to 700 nodes with several components (0.08 on m000\_isolates). Accurate to double precision: no absolute tolerance holds for such an entry, which grows as exp(lambda\_max); the harness judges it against 0 at (n + lambda) eps exp(lambda) (fuzz.md, H5). scipy's expm of the whole matrix leaves it exactly 0. Run 50300082496.
+**Notes:** NetworkX computes exp(A) from the eigendecomposition of the whole matrix, and the eigenvectors of a disconnected graph are mixed between components to rounding, so an entry that is 0 comes out as rounding of the size of eps exp(lambda\_max): at most 0.23 times that over 60 random graphs of 20 to 700 nodes. That is what double precision holds of exp(A). scipy's expm of the whole matrix leaves the entry exactly 0.
 
 References: [estrada2008communicability](references.html#estrada2008communicability)
 
 ## F117 indirect\_relations(type = 'walks', FUN = walks\_exp) leaves rounding noise where the exact value is 0 (pairs in different components) {#f117}
 
-Tool: [netrankr](tools/netrankr.html) 2.0.0. Kind: limitation. Status: reproduced.
+Tool: [netrankr](tools/netrankr.html) 2.0.0. Kind: limitation. Status: observed.
 
 Last tested: 2.0.0, 2026-12-12.
 
 **Entry:** [Communicability](measures/centrality/communicability.html#cx_communicability) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and self-loops): netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them. [Full reason](measures/centrality/communicability.html#why-cx_communicability-netrankr).
 
-**Observed:** On m000\_isolates of fuzz seed 20261218303 (108 nodes: a 60-node component and 48 isolates; exp(A) up to 6.75e11), 4.69e-4 between components, equal to NetworkX's to 10 digits; the entries within components lie within 9.1e-15 (relative) of exp(A) in 40-digit arithmetic, the isolates' diagonal of 1 included
+**Observed:** 4.7e-4 between two components of a graph of 108 nodes whose exp(A) reaches 6.75e11, equal to NetworkX's value (F116) to 10 digits; the entries within components are right to 9e-15 (relative).
 
 **Expected:** 0 between components: exp(A) is block diagonal over the connected components
 
-**Notes:** Run as a black box (GPL): its values between components match NetworkX's eigendecomposition noise digit for digit, as if computed the same way, and are of the size of eps exp(lambda\_max), the rounding scale of exp(A) in double precision. Accurate to double precision: no absolute tolerance holds for such an entry; the harness judges it against 0 at (n + lambda) eps exp(lambda) (fuzz.md, H5). Fuzz run 50300082496.
+**Notes:** The size is that of eps exp(lambda\_max), the rounding of exp(A) in double precision. Run as a black box.
 
 References: [estrada2008communicability](references.html#estrada2008communicability)
 
@@ -2877,13 +2908,15 @@ Prints (environment `main`):
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use the vf2pp functions on a directed graph with self-loops.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Vf2pp](measures/graph-theory-and-combinatorics/graph_isomorphism.html#vf2pp) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: VF2++ misses isomorphisms of directed graphs with self-loops (F119). [Full reason](measures/graph-theory-and-combinatorics/graph_isomorphism.html#why-vf2pp-networkx).
 
-**Observed:** One label-preserving automorphism (the identity), where the swap 0 &lt;-&gt; 2 maps every arc onto an arc and keeps the labels (nodes 0 and 2 both have label 0, a loop and an arc into 1): nx.is\_isomorphic with DiGraphMatcher and a label match finds both, and so do the direct evaluation of the definition and nauty. A deep fuzz of seed 20261220404 (main d75614626, s015\_messy: arcs 1 -&gt; 2, 1 -&gt; 0 and loops at 0 and 2, labels v mod 2) gave definition 2, NetworkX 1 on vf2pp\_iso\_labels. In 3000 random digraphs of 2 to 6 nodes VF2++ undercounted only on digraphs with a self-loop (9 of 1556, with or without labels); none without loops, none on undirected graphs, and none for the subgraph and monomorphism searches of loop-free patterns.
+**Observed:** One label-preserving automorphism of the graph of the program, the identity.
 
-**Expected:** 2: the identity and the swap of 0 and 2
+**Expected:** 2: the identity and the swap of 0 and 2, which maps every arc onto an arc and keeps the labels. nx.is\_isomorphic with DiGraphMatcher and nauty find both.
 
 **Reproduction:**
 
@@ -2902,17 +2935,19 @@ Prints (environment `main`):
 1 2
 ```
 
-**Notes:** NetworkX's BSD source (isomorphism/vf2pp.py, \_restore\_Tinout\_Di): when the pair (u, v) is popped while backtracking, a successor of u is put back in T1\_tilde if it is in neither T1 nor T1\_in, and u itself is put in T1\_in only when the loop over u's successors reaches a covered one. With a loop, u is its own successor; when the loop visits u before the covered successor, u is added to T1\_tilde and then to T1\_in, so it ends up in both (traced on the case: after the identity is popped, T1\_tilde = T2\_tilde = {0} while 0 is in T1\_in). \_feasible\_look\_ahead then compares \|T1\_tilde & succ(0)\| = 1 with \|T2\_tilde & succ(2)\| = 0 and rejects 0 -&gt; 2. Discarding the popped node from T1\_tilde (T2\_tilde) after the restore when it is in T1 or T1\_in (T2 or T2\_in) finds both automorphisms here and the isomorphism of F111 (which this explains), and agrees with DiGraphMatcher on 3000 random digraphs. Found first on real\_small\_bea\_use71 (64 self-loops, F111 until 24 December 2026): vf2pp finds no isomorphism to the node-reversed copy, where nauty counts 2, and none on a 6-node reduction with its nodes numbered backwards.
+**Notes:** In 3,000 random digraphs of 2 to 6 nodes VF2++ missed isomorphisms on 9 of the 1,556 with a self-loop and on none without; undirected graphs are not affected. On a real network with 64 self-loops it finds no isomorphism to a renumbered copy. NetworkX's source was read (BSD): when a node with a loop is popped while backtracking (isomorphism/vf2pp.py, \_restore\_Tinout\_Di) it is its own successor and ends up in two sets that should be disjoint, T1\_tilde and T1\_in, and the look-ahead then rejects a valid pair. Discarding it from the first set finds both automorphisms here and agrees with DiGraphMatcher on 3,000 random digraphs.
 
-## F120 HITS can return normalized rounding noise instead of the scores {#f120}
+## F120 HITS can return normalized rounding noise instead of the scores, at random from call to call {#f120}
 
 Tool: [scikit-network](tools/sknetwork.html) 0.33.5. Kind: defect. Status: reproduced.
 
+**You are affected if** you use HITS on a graph where few nodes are hubs, or few are authorities: a call can return noise, and the next call the right scores.
+
 Last tested: 0.33.5, 2026-12-24.
 
-**Entry:** [Hits](measures/centrality/hits.html#hits) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: HITS can return normalized rounding noise instead of the scores (F120). [Full reason](measures/centrality/hits.html#why-hits-sknetwork).
+**Entry:** [Hits](measures/centrality/hits.html#hits) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: HITS can return normalized rounding noise instead of the scores, at random from call to call (F120). [Full reason](measures/centrality/hits.html#why-hits-sknetwork).
 
-**Observed:** In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0 and the largest score is noise of the size 1e-17 brought to unit length. On the real network go\_slim the default solver is wrong in 85 of 300 calls. The two signs are also chosen apart: on the undirected path 0 - 1 - 2, where the leading singular value is repeated, 212 of 400 default calls return hubs that are no multiple of A times the authorities, so the two are not one answer.
+**Observed:** In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0, and the largest score is noise of the size 1e-17 brought to unit length. On an ontology graph the default solver is wrong in 85 of 300 calls.
 
 **Expected:** The nonnegative leading singular vectors of A: the vector whose nonzero entries are positive
 
@@ -2935,17 +2970,19 @@ Prints (environment `sknetwork`):
 some of 400 calls give node 0 less than half: True
 ```
 
-**Notes:** HITS.fit takes the leading singular pair from the solver and flips it when more entries are negative than positive, counting entries that are 0 in exact arithmetic but carry rounding residue of either sign (about 1e-16); it then clips negative entries to 0, so a vector of the wrong sign becomes its own residue, normalized. Read from the source (BSD), version 0.33.0, identical in 0.33.5. The harness pins the start vector to ones (harness/oracles/sknetwork\_oracle.py), which makes the oracle deterministic and, on Linux, right on every fixture whose vectors are unique; on Windows the same pinned call lands off the leading vector on real\_small\_go\_slim, whose leading singular value is unique (3.8847 against 3.1623): platforms run 50983017319 gave hubs with Rayleigh quotient 9.73 under A A^T against 15.09 and residual 1.32, authorities 8.96 and 2.63, so where the solver ends depends on the arithmetic path and nothing in HITS.fit checks it (recorded as a wrong value, not a platform convention, in harness/platforms/reasons.tsv). The harness also declares the fixtures whose leading singular value is repeated (runner/hits\_spectrum.py, harness/hits\_uniqueness.tsv), where the vector is judged by the subspace property
+**Notes:** The source was read (BSD): HITS.fit takes the leading singular pair from the solver and flips its sign when more entries are negative than positive, counting entries that are 0 in exact arithmetic but carry rounding residue of either sign. It then clips negative entries to 0, so a vector of the wrong sign becomes its own residue, normalized. The solver starts from a random vector. The signs of hubs and authorities are also chosen apart.
 
 ## F121 eigenvector\_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error {#f121}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use eigenvector\_centrality of python-igraph on a directed cycle of more than about 114 nodes.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: eigenvector\_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector\_centrality(directed=False) fails on a directed graph (F242). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-pyigraph).
 
-**Observed:** With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes) with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds (2, 3, 4) give all ones at 134 nodes.
+**Observed:** With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes), with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds give all ones at 134 nodes.
 
 **Expected:** All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate
 
@@ -2972,19 +3009,21 @@ Prints (environment `pyigraph`):
 every score equal: False
 ```
 
-**Notes:** Run as a black box (GPL: its code was not read). The fuzz triage met it on m002\_cycle of seed 20261221404 (134 nodes, relabelled): python-igraph 0 at node 0 where the direct evaluation of the definition's dense eigendecomposition gives 1 to 3e-14. Not a question of uniqueness: the leading eigenvalue is simple, so the value is defined and the definition is right. Known key O26 (fuzz.md), case eigenvector--pyigraph--06a54633
+**Notes:** The value is unique, so this is a wrong value and not another choice. F104 is the same difficulty in the R package. Run as a black box.
 
 ## F122 hub\_score and authority\_score on the two-node digraph 1 -&gt; 0 return hubs (1, 0) and authorities (0, 0) {#f122}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use hub\_score or authority\_score on a graph of two nodes and one arc 1 -&gt; 0.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Hits](measures/centrality/hits.html#hits) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: hub\_score and authority\_score on the two-node digraph 1 -&gt; 0 return hubs (1, 0) and authorities (0, 0) (F122). [Full reason](measures/centrality/hits.html#why-hits-pyigraph).
 
-**Observed:** hubs (1, 0) and authorities (0, 0) on 1 -&gt; 0; R igraph (the harness's pinned build) gives hub 1 and authority NaN at node 0 on the same graph. On 0 -&gt; 1 both are right, and so is python-igraph on every one-arc digraph of three or four nodes tried (2 -&gt; 0, 0 -&gt; 2, 1 -&gt; 2, 3 -&gt; 1) and on two- and three-arc digraphs
+**Observed:** Hubs (1, 0) and authorities (0, 0) on 1 -&gt; 0. On 0 -&gt; 1 both are right, and so is every one-arc digraph of three or four nodes that was tried. R igraph gives hub 1 and authority NaN at node 0 on the same graph.
 
-**Expected:** hubs (0, 1) and authorities (1, 0): A = \[\[0, 0\], \[1, 0\]\] has the single nonzero singular value 1, left vector e\_1 (the hub, node 1) and right vector e\_0 (the authority, node 0); the value is unique (runner/hits\_spectrum.py: unique, gap 1)
+**Expected:** Hubs (0, 1) and authorities (1, 0): node 1 has the only link and node 0 receives it. A = \[\[0, 0\], \[1, 0\]\] has the single nonzero singular value 1, so the vectors are unique.
 
 **Reproduction:**
 
@@ -3005,7 +3044,7 @@ Prints (environment `pyigraph`):
 [1.0, 0.0] [0.0, 1.0]
 ```
 
-**Notes:** Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective\_size\_weighted--any--0c6c6dc7 (the arc 1 -&gt; 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric\_nodes and not\_strongly\_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits\_hubs--pyigraph--bf63f8ee
+**Notes:** Run as a black box.
 
 ## F123 average\_shortest\_path\_length has no input check: it does not return on an undirected graph with a negative edge length {#f123}
 
@@ -3047,11 +3086,13 @@ average_shortest_path_length: no answer within 20 s
 diameter: The edge weights must be non-negative.
 ```
 
-**Notes:** Seen first on real\_small\_senate\_month (836 negative weights) and bea\_use71 by harness/oracles/graphtool\_core\_oracle.py, which therefore raises before calling the function when a length is negative; the manifest declares those rows undefined (mean\_distance\_weighted, mean\_distance\_weighted\_strength).
+**Notes:** Seen on an undirected network with 836 negative weights. The documentation names no limit on the sign. The library's other distance functions raise.
 
 ## F124 All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair {#f124}
 
 Tool: [graph-tool](tools/graphtool.html) 4.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use shortest\_distance between all pairs with weights and test for inf.
 
 Last tested: 4.6, 2026-12-24.
 
@@ -3059,7 +3100,7 @@ Last tested: 4.6, 2026-12-24.
 
 **Observed:** 1.7976931348623157e+308 (DBL\_MAX) for the unreachable pair
 
-**Expected:** inf, as the function's documentation states for floating point types ('If there is no path between two vertices, the computed distance will correspond to the maximum value allowed by the value type of dist\_map, or inf in case of floating point types') and as the single-source form returns
+**Expected:** inf, as the documentation states for floating point types and as the single-source form returns.
 
 **Reproduction:**
 
@@ -3082,11 +3123,13 @@ all pairs, row of node 1: 1.7976931348623157e+308 0.0
 from node 1: inf 0.0
 ```
 
-**Notes:** Found by harness/oracles/graphtool\_core\_oracle.py on every disconnected weighted fixture (distances\_weighted, distances\_weighted\_strength); the script maps the value back to inf before writing, so its reference outputs agree with the definition.
+**Notes:** The documentation: "If there is no path between two vertices, the computed distance will correspond to the maximum value allowed by the value type of dist\_map, or inf in case of floating point types". Every disconnected weighted network compared shows it. Run as a black box.
 
 ## F125 Bellman-Ford search reports an undirected graph with a negative edge as minimized {#f125}
 
 Tool: [graph-tool](tools/graphtool.html) 4.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use bellman\_ford\_search of graph-tool before 4.6 on an undirected graph with a negative edge.
 
 Last tested: 4.6, 2026-12-24. **Fixed in 4.6:** the program prints minimized: False and the distances 0, 0, -0.5; the first version with the repair is not known.
 
@@ -3117,11 +3160,13 @@ minimized: True distances: 0.0 0.0 -0.5
 d(2) - 0.5 = -1.0 is below d(1) = 0.0
 ```
 
-**Notes:** Found by harness/oracles/graphtool\_more\_oracle.py on kite, two\_triangles\_isolate and twomode\_weighted (paths\_bellman\_ford\_shift, paths\_goldberg\_radzik\_shift: the shift lengths make every third edge negative), where the direct evaluation of the definition and NetworkX report the negative cycle (NA). The script therefore asks gt.find\_negative\_cycle first and reads only the distances of bellman\_ford\_search; its reference outputs then agree with both.
+**Notes:** A negative edge of an undirected graph is a negative cycle: it can be walked back and forth. gt.find\_negative\_cycle finds it on the same graph. Run as a black box.
 
 ## F126 Counting shortest paths on a weighted graph misses paths {#f126}
 
 Tool: [graph-tool](tools/graphtool.html) 4.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use count\_shortest\_paths of graph-tool before 4.6 with weights.
 
 Last tested: 4.6, 2026-12-24. **Fixed in 4.6:** the program counts 2 paths; the first version with the repair is not known.
 
@@ -3156,7 +3201,7 @@ all_shortest_paths: 2
 0 6 3 4 5 7 1 length 10.0
 ```
 
-**Notes:** Found by harness/oracles/graphtool\_more\_oracle.py on weighted\_und, weighted\_dir, les\_miserables, uniform\_weights and other weighted fixtures (paths\_count\_weighted: e.g. 2 against 8 on weighted\_und at node 3), where the direct evaluation of the definition (exact arithmetic) and NetworkX agree; the reproduction is the edge-minimal subgraph of weighted\_und that keeps the miss. The unweighted count agrees. The script counts the paths all\_shortest\_paths lists instead; its reference outputs then agree with both.
+**Notes:** The program is the smallest subgraph of a weighted network that keeps the miss; on the whole network one count is 2 where 8 is right. The count without weights agrees with the definition. Run as a black box.
 
 ## F127 wiener\_index has no input check: a negative edge length in an undirected graph exhausts memory and ends the process {#f127}
 
@@ -3208,11 +3253,13 @@ wiener_index with 3 GB of address space: the process ends by signal 6
 diameter: The edge weights must be non-negative.
 ```
 
-**Notes:** Found by harness/oracles/graphtool\_more\_oracle.py on real\_small\_senate\_month (836 negative weights; dm\_wiener\_weighted, dm\_wiener\_strength), where it ended the run. The script therefore raises before calling any graph-tool distance measure when a length is negative, and the manifest declares those rows undefined, as for the direct evaluation of the definition and NetworkX. Related to F123 (average\_shortest\_path\_length does not return on the same input).
+**Notes:** Seen on an undirected network with 836 negative weights, where it ended the process. F123 is the same missing check in average\_shortest\_path\_length.
 
 ## F128 VF2 finds no isomorphism of an undirected graph with a self-loop onto itself {#f128}
 
 Tool: [graph-tool](tools/graphtool.html) 4.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you search for isomorphisms with subgraph\_isomorphism on undirected graphs with self-loops.
 
 Last tested: 4.6, 2026-12-24.
 
@@ -3241,11 +3288,13 @@ undirected mappings: 0 isomorphism: True
 directed mappings: 1 isomorphism: True
 ```
 
-**Notes:** Found by harness/oracles/graphtool\_more\_oracle.py on multi\_loops\_und (vf2pp\_iso: no isomorphism to its node-reversed copy, where NetworkX counts one); the loopless graph gives the mapping. On 4,000 random graphs of up to 6 nodes the count of isomorphisms to the node-reversed copy differs from the direct evaluation of the definition's on 605 without node labels and on 332 with them, every one an undirected graph with a self-loop, and graph-tool gives 0 on each. The manifest declares the difference on graphs with loops, held to the value 0.
+**Notes:** On 4,000 random graphs of up to 6 nodes the number of isomorphisms to a renumbered copy is wrong on 605, every one an undirected graph with a self-loop, and graph-tool gives 0 on each. Run as a black box.
 
 ## F129 The terms transitive, intransitive and nodecovrange of a directed network are not what their help pages describe {#f129}
 
 Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you fit or read ergm models with transitive or nodecovrange on a directed network, or intransitive where a triad holds several open two-paths.
 
 Last tested: 4.12.0, 2026-12-24.
 
@@ -3278,7 +3327,7 @@ nodecovrange: 88
 sum of the ranges of the neighbours' values: 44
 ```
 
-**Notes:** Oracle outputs harness/golden/ergm/\*/ergm\_terms\_stats\_directed\_contested.csv and ergm\_terms\_change\_sums\_directed\_contested.csv, against the definition's count of triads by type and known answers worked by hand (answers/families/ergm\_directed\_terms\_contested.toml). The values fit other statistics: transitive the number of transitive triples, intransitive the number of open two-paths i -&gt; j -&gt; k without i -&gt; k, nodecovrange the range over the in-neighbours plus the range over the out-neighbours. The help pages were read in the installed package; the code was not.
+**Notes:** The values fit other statistics: transitive the number of transitive triples, intransitive the number of open two-paths i -&gt; j -&gt; k without i -&gt; k, nodecovrange the range over the in-neighbours plus the range over the out-neighbours. The help pages were read in the installed package. Run as a black box.
 
 ## F130 TSPLIBImporter rounds the degrees of GEO coordinates to the nearest integer {#f130}
 
@@ -3339,6 +3388,8 @@ degrees cut to their integer part: 509
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use average\_neighbor\_degree with weight on a MultiGraph or MultiDiGraph.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Avg nbr deg](measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted average neighbor degree ignores the weights on a multigraph, but divides by them (F131); The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor (F211). [Full reason](measures/mixing-and-assortativity/average_neighbor_degree.html#why-avg_nbr_deg-networkx).
@@ -3370,11 +3421,13 @@ Prints (environment `main`):
 [(1, 2.0), (2, 1.25)]
 ```
 
-**Notes:** The weight is looked up in the dictionary from edge key to edge data, not in an edge's data, so the default of 1 is used. The rule gives NetworkX's values on all 12 weighted networks with parallel edges it was tried on (fuzz seed 20261223000).
+**Notes:** NetworkX's source was read (BSD): the weight is looked up in the dictionary from edge key to edge data, not in an edge's data, so the default of 1 is used. The rule gives NetworkX's values on all 12 weighted networks with parallel edges it was tried on.
 
 ## F132 is\_distance\_regular is False and intersection\_array raises for every cycle of 26 or more nodes {#f132}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you test a cycle of 26 or more nodes, or another graph of degree 2 and large diameter.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3404,11 +3457,13 @@ Prints (environment `main`):
 26 False Graph is not distance regular.
 ```
 
-**Notes:** The source (networkx 3.7, algorithms/distance\_regular.py) stops with the error once a distance exceeds max\_diameter\_for\_dr\_graphs = 8 log2(n) / 3. The diameter of a cycle is floor(n / 2): 12 against 12.38 at 25 nodes, 13 against 12.53 at 26. The comment there takes the bound from Theorem 1.5 of doi:10.1016/j.ejc.2004.07.004 for every distance-regular graph; the cycles, whose diameter grows as n / 2, exceed it, so it cannot be applied to graphs of degree 2. The direct evaluation of the definition gives the array on a 60-node cycle; the fuzz found the difference (fuzz.md, O8).
+**Notes:** The source (algorithms/distance\_regular.py, BSD) stops with the error once a distance exceeds 8 log2(n) / 3. The diameter of a cycle is floor(n / 2): 12 against 12.38 at 25 nodes, 13 against 12.53 at 26. The comment there takes the bound from Theorem 1.5 of doi:10.1016/j.ejc.2004.07.004 for every distance-regular graph; the cycles, whose diameter grows as n / 2, exceed it, so it cannot be applied to graphs of degree 2.
 
 ## F133 node\_degree\_xy(nodes=...) leaves out the edges that go to a node outside the set {#f133}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use node\_degree\_xy, degree\_mixing\_dict, degree\_mixing\_matrix or degree\_assortativity\_coefficient with the argument nodes.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3435,11 +3490,11 @@ Prints (environment `main`):
 3
 ```
 
-**Notes:** NetworkX's source was read (BSD): node\_degree\_xy keeps a neighbour only if it is in nodes. degree\_mixing\_matrix, degree\_assortativity\_coefficient and average\_neighbor\_degree build on it; NetworkX differs from the documented rule on 35 and 27 fixtures of mixing\_degree\_subset and assort\_degree\_subset. That numeric\_assortativity\_coefficient drops the edges to values no node of the set holds is documented ("only for attributes of nodes in container") and is no longer counted here.
+**Notes:** NetworkX's source was read (BSD): node\_degree\_xy keeps a neighbour only if it is in nodes; degree\_mixing\_matrix, degree\_assortativity\_coefficient and average\_neighbor\_degree build on it. That numeric\_assortativity\_coefficient drops the edges to values no node of the set holds is documented ("only for attributes of nodes in container") and is not part of this.
 
 ## F134 simrank\_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point {#f134}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3471,7 +3526,7 @@ References: [jeh2002simrank](references.html#jeh2002simrank)
 
 ## F135 harmonic\_function and local\_and\_global\_consistency stop after a fixed number of steps, 30 by default {#f135}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3501,7 +3556,7 @@ abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa
 abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ```
 
-**Notes:** NetworkX's source was read (BSD): both functions run `for _ in range(max_iter)` with no convergence test and take the argmax of the scores, which is index 0 where all are 0. The iteration count is documented as a parameter, so a call with a small max\_iter does what it says; the defect is that the result is presented as the method's classification with no sign that it has not converged, and that an unreached node gets a class at all. The direct evaluation of the definition solves the harmonic system in exact integer arithmetic and the consistency system densely with a residual bound; manifest entries nxo\_harmonic\_function and nxo\_local\_global\_weighted declare the difference
+**Notes:** NetworkX's source was read (BSD): both functions run max\_iter steps with no convergence test and take the argmax of the scores, which is index 0 where all are 0. The number of steps is a documented parameter, so the function does what it says; the result does not say that it has not converged, and a node out of reach of every seed gets a class.
 
 References: [zhu2003semi](references.html#zhu2003semi), [zhou2004learning](references.html#zhou2004learning)
 
@@ -3540,17 +3595,19 @@ Prints (environment `main`):
 
 References: [le2015estimating](references.html#le2015estimating), [saade2014spectral](references.html#saade2014spectral)
 
-## F137 Weighted betweenness on decimal lengths: ties between paths are lost or found by rounding {#f137}
+## F137 Weighted betweenness compares float path lengths exactly, so ties are lost or found by rounding {#f137}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-Last tested: 3.7, 2026-12-24.
+**You are affected if** you use weighted betweenness with lengths that are not whole numbers, on a graph where two paths can tie, a street grid for example.
 
-**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and rounding): NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. [Full reason](measures/centrality/betweenness.html#why-betweenness-networkx).
+Last tested: 3.7, 2026-12-25.
 
-**Observed:** With the lengths 1, 2, 3, 3, 3 divided by 10: 1.0, 1.25, 1.25, 0.75, 1.0 at nodes 0 to 4 of the 5-cycle. On the power network real\_mid\_activsg2000 (2,000 nodes, line lengths of at most five decimals) 548153 at node 743
+**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted betweenness compares float path lengths exactly, so ties are lost or found by rounding (F137). [Full reason](measures/centrality/betweenness.html#why-betweenness-networkx).
 
-**Expected:** 1.5, 2.0, 1.5, 0.5, 0.5, NetworkX's own values with the lengths 1, 2, 3, 3, 3: dividing every length by 10 changes no shortest path. 548175.5 at node 743 with the lengths as whole numbers of 1e-5
+**Observed:** With the lengths 1, 2, 3, 3, 3 divided by 10: 1.0, 1.25, 1.25, 0.75, 1.0 at nodes 0 to 4 of a 5-cycle.
+
+**Expected:** 1.5, 2.0, 1.5, 0.5, 0.5, NetworkX's own values with the lengths 1, 2, 3, 3, 3: dividing every length by 10 changes no shortest path.
 
 **Reproduction:**
 
@@ -3570,11 +3627,11 @@ Prints (environment `main`):
 [(0, 1.5), (1, 2.0), (2, 1.5), (3, 0.5), (4, 0.5)]
 ```
 
-**Notes:** The search counts another shortest path when a path length equals (==) the one seen. 0.1 + 0.2 + 0.3 rounds to 0.6000000000000001 in one direction and to 0.6 in the other, so one pair of nodes counts two shortest paths from one end and one from the other: the quarters at nodes 1, 2 and 3 cannot arise from any consistent reading of an undirected network this small. python-igraph gives the whole-number values with either set of lengths, on the 5-cycle and at every sampled node of the power network. Reading the floating-point lengths as exact binary fractions, where the decimal ties do not exist, gives a third value (547783 at node 743). The same cause as F001. Found by the cross-tool comparison of the mid-size networks (scripts/sized\_agreement.py).
+**Notes:** 0.1 + 0.2 + 0.3 rounds to 0.6000000000000001 in one direction and to 0.6 in the other, so one pair of nodes counts two shortest paths from one end and one from the other. The quarters cannot arise from any reading of the lengths, decimal or as stored in double precision, so the value is wrong and not a matter of which ties one accepts. python-igraph gives the whole-number values with either set of lengths. On a power network of 2,000 nodes with lengths of five decimals one node gets 548153 for 548175.5. The same cause as F001. Lengths scaled to whole numbers avoid it.
 
 ## F138 pagerank, eigenvector\_centrality, katz\_centrality and hits stop on the size of the last step, so the result is off the fixed point by more than tol {#f138}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3610,19 +3667,21 @@ pagerank: 1-norm of the error 2.810e-04 n tol 6e-05
 eigenvector: largest error 1.368e-05 tol 1e-06
 ```
 
-**Notes:** NetworkX's source was read (BSD): each function compares the 1-norm of x\_k - x\_(k-1) with n tol (tol for hits) and returns x\_k; its documentation calls tol the error tolerance used to check convergence. The harness derives the bound the rule leaves on each graph (fuzz/compare.py \_nx\_power\_bound, manifest conditioned: nx\_power) and holds NetworkX to it; every fixture is inside its bound (the measured distance is at most 0.49 of it). This widens F005, which recorded the PageRank rule alone. The same rule leaves no value at all where the iteration has not met it within max\_iter steps (PowerIterationFailedConvergence): 20 of the nx\_power fixture rows on which the fixed point exists and the definition gives it
+**Notes:** NetworkX's source was read (BSD): each function compares the 1-norm of the last step with n tol (tol for hits). The documentation of pagerank states the rule ("a tolerance of len(G) \* tol"). The measured distances are inside the bound the rule leaves on each graph, at most 0.49 of it. For PageRank a call with tol divided by the number of nodes gives a bound that does not grow with the graph: at n \* tol = 1e-13 the error is at most 5.6e-13 on 2,000 and 4,000 nodes at damping 0.85. The same rule leaves no value at all where the iteration has not met it within max\_iter steps (PowerIterationFailedConvergence).
 
-## F139 average\_degree\_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree {#f139}
+## F139 average\_degree\_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree {#f139}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use average\_degree\_connectivity on a directed graph without setting source.
+
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Avg deg conn](measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: average\_degree\_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree (F139). [Full reason](measures/mixing-and-assortativity/average_neighbor_degree.html#why-avg_deg_conn-networkx).
+**Entry:** [Avg deg conn](measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: average\_degree\_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree (F139); average\_degree\_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes (F390). [Full reason](measures/mixing-and-assortativity/average_neighbor_degree.html#why-avg_deg_conn-networkx).
 
-**Observed:** k\_nn(1) = 1.0 and k\_nn(2) = 0.5 on the arcs 0 -&gt; 1, 2 -&gt; 0. Node 0 (total degree 2) is credited with its successor 1 alone, of degree 1: 1 / 2. Nodes 1 and 2 (total degree 1): node 1 has no successor, 0 / 1, and node 2 has the successor 0, 2 / 1; their mean is 1.0. The same on the weighted and nodes= variants. On every directed fixture with an arc the value differs from the definition (15 fixtures, complete5\_dir included: 4 against 8)
+**Observed:** k\_nn(1) = 1.0 and k\_nn(2) = 0.5 on the arcs 0 -&gt; 1, 2 -&gt; 0. Node 0 (total degree 2) is credited with its successor 1 alone, of degree 1: 1 / 2. Nodes 1 and 2 (total degree 1): node 1 has no successor, 0 / 1, and node 2 has the successor 0, 2 / 1; their mean is 1.0.
 
-**Expected:** k\_nn(1) = 2 and k\_nn(2) = 1: the average degree of the nearest neighbours of the nodes of degree k (Pastor-Satorras, Vazquez and Vespignani 2001; Barrat et al. 2004 for the weighted form). With total degrees a node's neighbours are its predecessors and its successors: nodes 1 and 2 each have the one neighbour 0, of degree 2, and node 0 has the neighbours 1 and 2, each of degree 1. A sum over successors alone divided by the out-degree is the out variant, which NetworkX computes correctly when source = 'out' is asked for
+**Expected:** k\_nn(1) = 2 and k\_nn(2) = 1, the average degree of the neighbours of the nodes of degree k: nodes 1 and 2 each have the one neighbour 0, of degree 2, and node 0 has the neighbours 1 and 2, each of degree 1.
 
 **Reproduction:**
 
@@ -3645,13 +3704,15 @@ Prints (environment `main`):
 [(1, 2.0), (2, 1.0)]
 ```
 
-**Notes:** NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg\_deg\_conn\_out\_out and avg\_deg\_conn\_in\_in, where the two match, agree with the definition on every network without parallel edges. Manifest entries avg\_deg\_conn, avg\_deg\_conn\_weighted, avg\_deg\_conn\_subset (differs\_when directed); test scripts/tests/test\_definition\_fixed\_points.py works the two-arc example by hand
+**Notes:** The documentation calls source the degree used for the source node and N(i) the neighbours of i, and does not say that these are the successors. If they are, the sum has to be divided by the number of successors: a sum over the successors divided by in-degree plus out-degree is no average under any reading. NetworkX's source was read (BSD): the neighbours come from G.neighbors (successors) whatever source says, while the divisor follows source. With source = 'out' or 'in' and the matching target the values are right.
 
 References: [pastorsatorras2001dynamical](references.html#pastorsatorras2001dynamical)
 
 ## F140 Exact weighted diameter is cut to a whole number {#f140}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+
+**You are affected if** you use Diameter with weights that are not whole numbers.
 
 Last tested: 11.3, 2026-12-24.
 
@@ -3690,11 +3751,13 @@ the largest distance of APSP: 3.75
 Diameter: 1 the sum in doubles: 1.9999999999999998
 ```
 
-**Notes:** On 61 random weighted graphs every difference from the definition is the fraction cut off or a graph without nodes; where the lengths are whole numbers the two agree. A negative length is a separate matter: the exact search does not end on a path of three nodes with one length -1, so the harness does not run it there. F067 is the first sighting (12.0 against 12.5). What is cut is the sum in double precision, not the exact distance: 0.7 + 0.6 + 0.7 is 1.9999999999999998 in doubles from either end of the path, and NetworKit returns 1 where the exact diameter is 2. A Dijkstra search in doubles from each source, its largest distance cut to a whole number, gave NetworKit's value on 1,501 random weighted graphs of 2 to 7 nodes.
+**Notes:** The sum in double precision is what is cut, not the exact distance: 0.7 + 0.6 + 0.7 is 1.9999999999999998 in doubles, so NetworKit returns 1 where the diameter is 2. A Dijkstra search in doubles from each source, its largest distance cut to a whole number, gives NetworKit's value on 1,501 random weighted graphs of 2 to 7 nodes. The documentation gives float as the type of the result.
 
 ## F160 concor returns no block for the nodes whose correlation with the first node is missing {#f160}
 
 Tool: [concorR](tools/concorr.html) 0.2.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use concor on a small, complete or star-like network, where some profiles are constant.
 
 Last tested: 0.2.1, 2026-12-24.
 
@@ -3727,7 +3790,7 @@ rows: 8 without a name: 8
 complete network, nsplit = 2: subscript out of bounds
 ```
 
-**Notes:** Run as a black box (GPL: concorR's code was not read). With the two nodes' own entries left out, a profile can be constant (b has only a left once a and b are left out of a's profile on the path; every profile on a complete network), so its correlation is 0/0; concorR's warning names cor(..., use = "pairwise.complete.obs"), which returns NA there, and the nodes whose correlation with the first node is NA come back without a name in both blocks. Fixtures: complete5\_dir, complete6, pair, star8, real\_small\_state\_migration (harness/manifest/positions.yaml, concor and concor\_missing: no reference from concorR there; oracles/r\_positions.R refuses a result that is not a partition). Where every node keeps a correlation with the first node concorR agrees with the definition of its rule on all 29 fixtures at depth 1 and all 28 at depth 2
+**Notes:** With the two nodes' own entries left out a profile can be constant, so its correlation is 0/0; the nodes whose correlation with the first node is NA come back without a name in both blocks. Where every node keeps a correlation with the first node concorR agrees with the rule it documents on all networks compared. Run as a black box.
 
 ## F161 A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart {#f161}
 
@@ -3779,13 +3842,15 @@ eq. 3 on the directed matrix: 1.090909 0.363636 1.272727
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you use GroupCloseness or TopCloseness: the first node can be one that is not the most central (43 of 9,000 graphs).
+
 Last tested: 11.3, 2026-12-24.
 
 **Entry:** [Group / closeness](measures/centrality/group_closeness.html#group-closeness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score (F170). [Full reason](measures/centrality/group_closeness.html#why-group-closeness-networkit).
 
-**Observed:** node 2 as the group of one node, and nodes 2 and 3 as tied at closeness 6 / 9 = 0.667, although the distance sum of node 2 is 10 (closeness 0.6). On the fixture real\_small\_borders\_europe (undirected reading, 49 nodes) the first node is 0, of distance sum 141, where node 3 has 119; TopCloseness gives node 0 the closeness 48 / 119. Of 9000 connected graphs (995 of 2 to 7 nodes, the rest random with 8 to 60) the first node was not a least-sum one on 43
+**Observed:** Node 2 as the group of one node, and nodes 2 and 3 as tied at closeness 6 / 9 = 0.667, although the distance sum of node 2 is 10 (closeness 0.6).
 
-**Expected:** node 3, the only node of distance sum 9: the first step of the greedy adds the node of greatest closeness, and with k = 1 the group of greatest closeness is that node
+**Expected:** Node 3, the only node of distance sum 9: the first step of the greedy adds the node of greatest closeness.
 
 **Reproduction:**
 
@@ -3820,11 +3885,13 @@ TopCloseness: [2]
 TopCloseness: [3]
 ```
 
-**Notes:** The source was read (MIT licence, release 11.2.2; 11.3 behaves so when run). GroupCloseness takes its first node from TopCloseness(G, 1, first\_heu = true, sec\_heu = false). There BFScut stops the search from a node when a lower bound of its distance sum, computed at the start of a level, is greater than or equal to the least sum found so far, and returns the bound; run() then accepts every node whose returned value is less than or equal to that sum. A node whose bound equals the least sum is so taken for a tie, and of tied nodes the smallest id is returned. The bound at level k is the sum of the distances within k, plus k + 1 for as many nodes as level k has further links and k + 2 for the rest. On all 43 graphs, and on borders\_europe, the first node given is one whose bound at some level equals the least sum, which the object check group\_closeness\_cut (runner/objects.py) tests on every fixture; with sec\_heu = true, which uses no such cut, node 3 is returned on borders\_europe and on the example. Every later node is a least-sum choice of the greedy at its step. A strict comparison at the start of a level would do away with it
+**Notes:** The source was read (MIT licence, release 11.2.2; 11.3 behaves so when run). GroupCloseness takes its first node from TopCloseness. There the search from a node stops when a lower bound of its distance sum is greater than or equal to the least sum found so far, and returns the bound; every node whose returned value is at most that sum is then accepted. A node whose bound equals the least sum is so taken for a tie, and of tied nodes the smallest id is returned. A strict comparison would do away with it; TopCloseness with sec\_heu = True uses no such cut and returns node 3.
 
 ## F171 constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours {#f171}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use constraint on a graph with self-loops.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3832,7 +3899,7 @@ Last tested: 3.7, 2026-12-24.
 
 **Observed:** node 2, whose only link is a loop, has the constraint NaN when the loop weighs 1 and 4 at any other weight; asked for by nodes = \[2\] it is 4 at weight 1 as well. Node 0 of H has a neighbour and gets NaN, against 2.125 when asked for by nodes
 
-**Expected:** NaN for node 2 in every case, as NetworkX documents for an isolated node (Burt's constraint is over ties to others, of which it has none), and a number for node 0 of H (1 when the loop is ignored); one value whichever way the function is called
+**Expected:** One value whichever way the function is called and whatever the loop weighs. Without the loop, which is no tie to another node, node 2 has no contact and node 0 of H has the constraint 1.
 
 **Reproduction:**
 
@@ -3860,11 +3927,13 @@ nan 2.125
 1.0 1.0
 ```
 
-**Notes:** NetworkX's source was read (BSD): with nodes = None, constraint divides the matrix z = A + A^T by its row sums and only then looks for nodes without neighbours, as sum == 2 \* diagonal. The diagonal is by then the loop's share, not its weight, so the test holds where the sum equals twice the share: a node with one loop of weight 1 alone (sum 2, share 1), but not at another weight, and also node 0 of H (sum 1, share 1 / 2). The path with nodes has no such test for loops. That a loop counts as a tie at all is a convention, declared in the manifest (positions.yaml, constraint and constraint\_weighted: differs\_when loops); the reading networkx\_holes (harness/oracles/readings\_definition\_oracle.py) reproduces the values with the test as it is
+**Notes:** The documentation of constraint says nothing of loops or of isolated nodes. NetworkX's source was read (BSD): with nodes = None the matrix z = A + A^T is divided by its row sums and only then searched for nodes without neighbours, as sum == 2 \* diagonal. The diagonal is by then the loop's share and not its weight, so the test holds for a node with one loop of weight 1 alone, not at another weight, and also for node 0 of H. The path with nodes has no such test. That a loop counts as a tie at all is a convention and not part of this.
 
 ## F172 ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added {#f172}
 
 Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: defect. Status: reproduced.
+
+**You are affected if** you use getGlobalClusteringCoefficient on a multigraph or pseudograph.
 
 Last tested: 1.5.3, 2026-12-24.
 
@@ -3899,17 +3968,19 @@ Prints (environment `jgrapht`):
 6 nodes without edges: 0.42857142857142855
 ```
 
-**Notes:** The tool was run as a black box. Its values are 3 T over the sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice. T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula (the reading jgrapht\_transitivity, harness/oracles/readings\_definition\_oracle.py) gives the tool's value on every committed network and on all of 14000 random pseudographs of up to 45 nodes but the 303 on which two nodes of equal least degree would give different counts, where the tool's choice follows no rule found
+**Notes:** The documentation gives 3 x triangles / triplets and does not exclude multigraphs. Whatever counts as a triangle there, nodes without edges are in none. The tool's values are 3 T over the sum of d (d - 1) / 2; T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula gives the tool's value on 13,697 of 14,000 random pseudographs of up to 45 nodes. The same in version 1.5.3. Run as a black box.
 
 ## F173 Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 {#f173}
 
 Tool: [GraphBLAS algorithms](tools/graphblas.html) 2023.10.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use the graphblas backend for PageRank with weights, and all links out of some node weigh 0.
+
 Last tested: 2023.10.0, 2026-12-24.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 (F173); PageRank is 0 at every node of a graph without edges (F240). [Full reason](measures/centrality/pagerank.html#why-pagerank-graphblas).
 
-**Observed:** PowerIterationFailedConvergence at any number of iterations. On 37 of 37 random and known-case networks without a negative weight where the links out of a node all weigh 0 it fails, and on none of the 93 without such a node
+**Observed:** PowerIterationFailedConvergence at any number of iterations. It fails on 37 of 37 networks with such a node, and on none of the 93 without.
 
 **Expected:** Node 2 has no weight to pass on and is dangling, its rank spread by the restart distribution, as NetworkX does: 0.4651, 0.4651, 0.0698. A step of PageRank contracts by the damping factor, so the iteration always converges
 
@@ -3936,13 +4007,13 @@ networkx: [0.465116, 0.465116, 0.069767]
 
 **Notes:** graphblas-algorithms' source was read (Apache-2.0, algorithms/link\_analysis/pagerank\_alg.py): dangling nodes are those without an entry in alpha / row\_degrees. The row sum of links that weigh 0 is an entry of value 0, so the node is not taken as dangling and its factor is infinite; the iterates turn infinite and NaN, and the step never falls below the tolerance
 
-## F174 Modularity counts only one of several loops at a node twice {#f174}
+## F174 Modularity counts only the first of several loops at a node twice {#f174}
 
-Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+Tool: [NetworKit](tools/networkit.html) 11.3. Kind: limitation. Status: reproduced.
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Modularity](measures/communities/modularity.html#modularity) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Modularity counts only one of several loops at a node twice (F174). [Full reason](measures/communities/modularity.html#why-modularity-networkit).
+**Entry:** [Modularity](measures/communities/modularity.html#modularity) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
 **Observed:** 0.4375 for the only partition of one node with two loops; 5/9 with three
 
@@ -3969,17 +4040,19 @@ Prints (environment `networkit`):
 3 loops: 0.5555555555555556
 ```
 
-**Notes:** NetworKit takes a node's volume as its weighted degree, where every loop counts once, plus the weight of the edge from the node to itself, which is that of its first loop. That formula gives its value on 600 random graphs of 1 to 7 nodes with loops and parallel edges, half of them weighted, to 1e-12, and is Newman's modularity whenever a node has at most one loop. Entries modularity and modularity\_weighted, readings modularity\_as\_networkit and modularity\_weighted\_as\_networkit.
+**Notes:** Two loops at one node are parallel edges, and the documentation of addEdge says: "Multi-edges are not supported and will NOT be handled consistently by the graph data structure." addEdge(0, 0, checkMultiEdge=True) refuses the second loop. The same sentence covers parallel edges in the Laplacian centrality (F231). One loop at a node is supported, and there the value is Newman's modularity. NetworKit takes a node's volume as its weighted degree, where every loop counts once, plus the weight of its first loop; that gives its value on 600 random graphs of 1 to 7 nodes to 1e-12.
 
 ## F190 Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1 {#f190}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use weighted closeness or harmonic centrality with edge lengths far below 1 (below about 1e-6).
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Harmonic](measures/centrality/harmonic_centrality.html#harmonic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1 (F190). [Full reason](measures/centrality/harmonic_centrality.html#why-harmonic-pyigraph).
 
-**Observed:** on one edge of length w both functions return 1 / ((1 + w) - 1) bit for bit: 8.3e-8 off (relative) at w = 1e-9, 10% off at 1e-15, and Inf (closeness NaN) at 1e-17, where 1 + w rounds to 1
+**Observed:** On one edge of length w both functions return 1 / ((1 + w) - 1): 8.3e-8 off (relative) at w = 1e-9, 10 percent off at 1e-15, and Inf (closeness NaN) at 1e-17, where 1 + w rounds to 1.
 
 **Expected:** 1 / w, which double precision holds to 1.1e-16 at every one of these lengths; python-igraph's own distances() returns w itself
 
@@ -4001,19 +4074,19 @@ Prints (environment `pyigraph`):
 1e-17 harmonic inf closeness nan distance 1e-17 1 / ((1 + w) - 1) inf
 ```
 
-**Notes:** Run as a black box (GPL: igraph's code was not read), R igraph 1.6.0 and python-igraph 1.0.0, which give the same values on lengths 1, 0.1, 1e-3, 1e-6, 1e-9, 1e-15 and 1e-17. R's global\_efficiency, and in 1.6.0 its distances, show the same rounding (distances 1.000000082740371e-09 at 1e-9). Scaling every length by one factor should divide harmonic centrality by it and does not: the error is absolute in the added 1. Met by the push fuzz of seed 20261223000 (run 51434129095, R igraph 2.3.4, m007\_gnm: 104 nodes, lengths from 1e-6 to 7e5), where igraph's harmonic centrality is up to 6e-11 (relative) from the exact value in rational arithmetic and the definition oracle, NetworkX, NetworKit and centiserve within 6.7e-16. Values for lengths of the size of 1 are right to about 1e-15. The manifest gives both bindings `distance_offset: 1` on harmonic\_weighted, closeness\_weighted and closeness\_weighted\_strength, and the comparison allows them what that rounding leaves (fuzz/compare.py, path\_sums)
+**Notes:** Scaling every length by one factor should divide harmonic centrality by it and does not: the error is absolute in the added 1. Lengths of the size of 1 are right to about 1e-15. igraph gives no warning. R igraph 1.6.0 gives the same values. Run as a black box.
 
 ## F191 Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude {#f191}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Effective resistance](measures/paths-and-distances/resistance_distance.html#cx_effective_resistance) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude (F191). [Full reason](measures/paths-and-distances/resistance_distance.html#why-cx_effective_resistance-networkx).
+**Entry:** [Effective resistance](measures/paths-and-distances/resistance_distance.html#cx_effective_resistance) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
-**Observed:** on a cycle of 8 nodes with weights from 6.5e-5 to 7.4e5 the effective graph resistance is 9.1e-7 off (relative), 1.1e-6 with the nodes in the order 0 to 7; second-order centrality is 3e-8 off, Kemeny's constant 1.1e-8, resistance distances up to 0.34 of 268332, current-flow closeness and information centrality up to 5e-11 and current-flow betweenness 3e-10
+**Observed:** On a cycle of 8 nodes with weights from 6.5e-5 to 7.4e5 the effective graph resistance is 9.1e-7 off (relative), second-order centrality 3e-8, Kemeny's constant 1.1e-8, current-flow closeness and information centrality up to 5e-11 and current-flow betweenness 3e-10.
 
-**Expected:** the values to about 1e-15: on a cycle every resistance is a (T - a) / T, and a relative change of the weights by 1e-16 changes no resistance by more than that
+**Expected:** 4024988.6898921477, by exact arithmetic: on a cycle every resistance is a (T - a) / T.
 
 **Reproduction:**
 
@@ -4040,11 +4113,13 @@ Prints (environment `main`):
 4024988.6898921477
 ```
 
-**Notes:** NetworkX's source was read (BSD): each function forms the Laplacian or the transition matrix in double precision and inverts it, solves with it or sums over its eigenvalues, so the error is relative to the largest eigenvalue while the result hangs on the smallest nonzero one; here they are a factor of about 1e10 apart. The exact values are rational arithmetic (fuzz seed 20261230020, s021\_cycle; scripts/tests/test\_laplacian.py). On weights of one order of magnitude the same functions are right to 1e-13 or better. A method that keeps the sums of the rows apart (diagonally dominant elimination) would keep the digits. This repository's definition oracles had the same loss until 24 December 2026 and now compute in decimal arithmetic (harness/laplacian.py)
+**Notes:** NetworkX's source was read (BSD): each function forms the Laplacian or the transition matrix in double precision and inverts it, solves with it or sums over its eigenvalues. The error is relative to the largest eigenvalue while the result hangs on the smallest nonzero one; here they are a factor of about 1e10 apart. That is what ordinary methods in double precision give on such weights, and no documentation promises more, so it is a limitation, as F109 and F116 are. On weights of one order of magnitude the same functions are right to 1e-13 or better.
 
 ## F200 charpath without infinite distances reports 1e20 as the eccentricity of a node that reaches no other node, and as the diameter {#f200}
 
 Tool: [bctpy](tools/bctpy.html) 0.6.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use charpath with include\_infinite=False on a network in which some node reaches no other.
 
 Last tested: 0.6.1, 2026-12-24.
 
@@ -4072,19 +4147,21 @@ eccentricity 2.0 1.0 2.0 1e+20
 diameter 1e+20
 ```
 
-**Notes:** measured in process with bctpy 0.6.1; the fuzz lane's graphs with a node that reaches no other show it on every one
+**Notes:** 1e20 is numpy's default fill value of a masked array.
 
-## F201 maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 {#f201}
+## F201 maximum\_ and minimum\_cycle\_mean (and \_ratio) return the value for a graph without cycles on graphs that have one {#f201}
 
 Tool: [Boost Graph Library](tools/boost.html) 1.92.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use the cycle mean or ratio functions where one arc carries nearly all the cost, or costs are 0 or far below 0.005, and read infinity as "no cycle".
+
 Last tested: 1.92.0, 2026-12-24.
 
-**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
+**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) return the value for a graph without cycles on graphs that have one (F201). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
 
-**Observed:** infinity, the value documented for a graph without cycles, where maximum\_cycle\_mean gives 5; with cost -5 maximum\_cycle\_mean gives -infinity; the two arcs 0 -&gt; 1 -&gt; 0 of cost 0 give infinity and -infinity
+**Observed:** infinity, the value documented for a graph without cycles, from minimum\_cycle\_mean for a loop of cost 5, and -infinity from maximum\_cycle\_mean for one of cost -5; both for the two arcs 0 -&gt; 1 -&gt; 0 of cost 0; and infinity for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out.
 
-**Expected:** 5, -5 and 0: the mean cost of the only cycle
+**Expected:** 5, -5, 0 and 0.002: the mean cost of the only cycle. The documentation returns the infinities "if graph has no cycles".
 
 **Reproduction:**
 
@@ -4111,6 +4188,7 @@ int main() {
   means("a loop of cost 5", 1, {{0, 0, 5}});
   means("a loop of cost -5", 1, {{0, 0, -5}});
   means("a cycle of two arcs of cost 0", 2, {{0, 1, 0}, {1, 0, 0}});
+  means("a loop of cost 0.002 beside a dead end", 2, {{0, 0, 0.002}, {0, 1, 0.001}});
   means("a cycle of two arcs of cost 1", 2, {{0, 1, 1}, {1, 0, 1}});   // right
 }
 ```
@@ -4121,16 +4199,19 @@ Prints (environment `boost`):
 a loop of cost 5: minimum inf, maximum 5
 a loop of cost -5: minimum -5, maximum -inf
 a cycle of two arcs of cost 0: minimum inf, maximum -inf
+a loop of cost 0.002 beside a dead end: minimum inf, maximum 0.002
 a cycle of two arcs of cost 1: minimum 1, maximum 1
 ```
 
-**Notes:** boost/graph/howard\_cycle\_ratio.hpp (Boost Software License): ocr\_howard compares the ratio it found with the bound (sum of \|cost\|) / (least time) less 1e-8 and returns infinity where the ratio reaches it, to tell a real ratio from the start value; a cycle that holds all the cost in one arc of the least time, or a total of 0, reaches the bound exactly
+**Notes:** boost/graph/howard\_cycle\_ratio.hpp was read (Boost Software License): the ratio found is compared with a bound, the sum of \|cost\| over the least time, and infinity is returned where it comes within 1e-8 of it, to tell a real ratio from the start value. A cycle that holds all the cost in one arc, or a total of 0, reaches the bound. In the last case the search ends at the start value because the right ratio is within its tolerance of 0.005 (F370); the documentation says of that tolerance that a global optimum may be skipped, not that a cycle may be denied.
 
 ## F202 PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 {#f202}
 
 Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: defect. Status: reproduced.
 
-Last tested: 1.5.2, 2026-12-24.
+**You are affected if** you use PageRank on a weighted graph in which all edges of some node weigh 0.
+
+Last tested: 1.5.3, 2026-12-25.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 (F202); PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight (F203); PageRank of an undirected unweighted graph with a self-loop grows without bound (F239). [Full reason](measures/centrality/pagerank.html#why-pagerank-jgrapht).
 
@@ -4170,13 +4251,15 @@ Prints (environment `jgrapht`):
 0.2597 0.2597 0.4805
 ```
 
-**Notes:** measured with JGraphT 1.5.2 as a black box: a node whose arcs weigh 0 in total divides 0 by 0 where one without arcs is handled, so the heads of its arcs get NaN and every other node the score of the first step from 1/n; exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2, and on the graphs of the fuzz lane every weighted graph with such a node shows it, and no other does but by F203
+**Notes:** A node whose arcs weigh 0 in total divides 0 by 0, where one without arcs is handled, so the heads of its arcs get NaN and every other node the score of the first step. Exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2. The same in version 1.5.3. Run as a black box.
 
 ## F203 PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight {#f203}
 
 Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: defect. Status: reproduced.
 
-Last tested: 1.5.2, 2026-12-24.
+**You are affected if** you use PageRank on an undirected graph with self-loops whose first node is isolated.
+
+Last tested: 1.5.3, 2026-12-25.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 (F202); PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight (F203); PageRank of an undirected unweighted graph with a self-loop grows without bound (F239). [Full reason](measures/centrality/pagerank.html#why-pagerank-jgrapht).
 
@@ -4216,59 +4299,17 @@ Prints (environment `jgrapht`):
 0.6038 0.3264 0.0698
 ```
 
-**Notes:** measured with JGraphT 1.5.2 as a black box on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2: on an undirected graph whose node 0 has no edge, or edges that all weigh 0, every node with a loop gets NaN and the others the scores of the first step from 1/n (to 1e-12, with the NaN of F202 where that applies too); on no other graph without a node of F202 is there a NaN, and directed graphs are not affected
-
-## F204 Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others {#f204}
-
-Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
-
-Last tested: 0.11.3, 2026-12-24.
-
-**Entry:** [Clustering](measures/descriptive-statistics/local_clustering.html#clustering) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others (F204); Clustering coefficients change when self-loops are added (F235). [Full reason](measures/descriptive-statistics/local_clustering.html#why-clustering-gephi).
-
-**Observed:** 0, 0, 1: node 2 has a coefficient of 1 with a single neighbour, and node 0, its mirror image, has 0
-
-**Expected:** the same value for nodes 0 and 2, which a symmetry of the graph exchanges; 0, since neither has two neighbours
-
-**Reproduction:**
-
-```
-import java.util.*;
-import org.gephi.graph.api.*;
-import org.gephi.statistics.plugin.*;
-
-public class Repro {
-    public static void main(String[] a) {
-        GraphModel gm = GraphModel.Factory.newInstance();
-        Node[] v = new Node[3];
-        for (int i = 0; i < 3; i++) { v[i] = gm.factory().newNode("" + i); gm.getGraph().addNode(v[i]); }
-        for (int[] e : new int[][] {{0, 0}, {0, 1}, {2, 1}, {2, 2}})       // nodes 0 and 2 are mirror images
-            gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, true));
-        ClusteringCoefficient c = new ClusteringCoefficient();
-        c.setDirected(false);
-        c.execute(gm);
-        for (Node x : v) System.out.println("node " + x.getId() + ": " + x.getAttribute(ClusteringCoefficient.CLUSTERING_COEFF));
-    }
-}
-```
-
-Prints (environment `gephi`):
-
-```
-node 0: 0.0
-node 1: 0.0
-node 2: 1.0
-```
-
-**Notes:** measured with the toolkit as a black box. On the lane's graphs with loops the coefficient of a node with a loop is otherwise its triangles over k (k + 1) / 2 for its k other neighbours (the node counted as its own neighbour); four of the graphs with loops have a node with one or more triangles too many. Without loops every value is the definition's
+**Notes:** On 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2: where the first node of an undirected graph has no edge of positive weight, every node with a loop gets NaN and the others the scores of the first step; on no other graph but those of F202 is there a NaN. Directed graphs are not affected. The same in version 1.5.3. Run as a black box.
 
 ## F205 PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step {#f205}
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
 
-Last tested: 0.11.3, 2026-12-24.
+**You are affected if** you use Gephi's PageRank with edge weights, and all edges of some node weigh 0.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank loses probability mass at self-loops (F017); PageRank loses probability mass at parallel edges (F105); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). [Full reason](measures/centrality/pagerank.html#why-pagerank-gephi).
+Last tested: 0.11.4, 2026-12-25.
+
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank loses probability mass at self-loops and parallel edges (F017); PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step (F205). [Full reason](measures/centrality/pagerank.html#why-pagerank-gephi).
 
 **Observed:** NaN, 0.3333, 0.05
 
@@ -4307,17 +4348,19 @@ NaN 0.3333333333333333 0.05000000000000001
 0.46511627906976666 0.46511627906976666 0.06976744186046664
 ```
 
-**Notes:** node 0 receives the rank of node 2 times 0 / 0; the other two scores are those of the first step from 1 / n (0.05 + 0.85 / 3 and 0.05 + 0). The reading written from this rule gives the tool's output, NaN included, on every graph of a fuzz run with such a node
+**Notes:** Node 0 receives the rank of node 2 times 0 / 0; the other two scores are those of the first step from 1 / n. The same in version 0.11.4. Run as a black box.
 
 ## F206 simple\_cycles leaves out cycles of some directed graphs {#f206}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use simple\_cycles on a directed graph: about 1 percent of small graphs lose cycles.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Simple cycles](measures/graph-theory-and-combinatorics/simple_cycles.html#simple_cycles) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: simple\_cycles leaves out cycles of some directed graphs (F206). [Full reason](measures/graph-theory-and-combinatorics/simple_cycles.html#why-simple_cycles-pyigraph).
 
-**Observed:** \[\] for the arcs 0 -&gt; 2, 1 -&gt; 2, 2 -&gt; 1, and the cycle 1, 2 once the arc 0 -&gt; 2 is taken away; the count is wrong on 1 of the 64 digraphs on 3 nodes and 63 of the 4096 on 4 (3 1 64, 4 63 4096)
+**Observed:** \[\] for the arcs 0 -&gt; 2, 1 -&gt; 2, 2 -&gt; 1, and the cycle 1, 2 once the arc 0 -&gt; 2 is taken away. The count is wrong on 1 of the 64 digraphs on 3 nodes and 63 of the 4096 on 4.
 
 **Expected:** the cycle 1 -&gt; 2 -&gt; 1 in both; no digraph with a wrong count
 
@@ -4350,11 +4393,13 @@ Prints (environment `pyigraph`):
 4 63 4096
 ```
 
-**Notes:** from behaviour alone. Every cycle left out (65 on the digraphs of 3 and 4 nodes, 193 on 12000 random ones of 5 to 7) is one that a depth-first walk over the nodes in the order of their numbers meets first at another node than the cycle's smallest: here 0 leads to 2 before 1. Not every such cycle is left out (about 1 in 80 of the random ones). Numbering the nodes 0 -&gt; 1 -&gt; 2 -&gt; 1 instead gives the cycle; the order of the arcs changes nothing; parallel arcs and loops do not matter; no cycle is ever invented; undirected graphs of up to 5 nodes are all right. A length bound (max = 4) leaves out the same cycle. The R package igraph 2.3.4 gives the same counts, 1 of 64 and 63 of 4096; no entry reads its cycles. Every committed list of python-igraph (51 files) holds all the cycles that NetworkX or the definition lists
+**Notes:** Every cycle left out is one that a depth-first walk over the nodes in the order of their numbers meets first at another node than the cycle's smallest: here 0 leads to 2 before 1. Numbering the nodes 0 -&gt; 1 -&gt; 2 -&gt; 1 instead gives the cycle. No cycle is ever invented, and undirected graphs of up to 5 nodes are all right. The R package igraph 2.3.4 gives the same counts. Run as a black box.
 
 ## F210 Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice {#f210}
 
 Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use the adjacency matrix of a PyGraph in which a node has two or more self-loops.
 
 Last tested: 0.18.1, 2026-12-24.
 
@@ -4385,19 +4430,21 @@ Prints (environment `rustworkx`):
 18.0 10.0
 ```
 
-**Notes:** Met by harness/oracles/rustworkx\_oracle.py on multi\_loops\_und (gm\_adjacency, gmx\_adjacency: 3 at node 15, which has two loops, against 2 from the definition, NetworkX and graph-tool). Parallel edges between two nodes are added up correctly. The script therefore gives the loops of one node as one edge of their total weight, and its matrices then agree on all 37 fixtures and on 295 generated graphs of up to 60 nodes
+**Notes:** The documentation of the default says that parallel edges are given "the sum of the edges' weights". Parallel edges between two nodes are added up correctly, and so are loops in a PyDiGraph.
 
 ## F211 The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor {#f211}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-Last tested: 3.7, 2026-12-24.
+**You are affected if** you use average\_neighbor\_degree or average\_degree\_connectivity on an undirected graph with self-loops.
+
+Last tested: 3.7, 2026-12-25.
 
 **Entry:** [Avg nbr deg](measures/mixing-and-assortativity/average_neighbor_degree.html#avg_nbr_deg) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted average neighbor degree ignores the weights on a multigraph, but divides by them (F131); The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor (F211). [Full reason](measures/mixing-and-assortativity/average_neighbor_degree.html#why-avg_nbr_deg-networkx).
 
-**Observed:** node 0 has degree 3 (a loop adds 2) and the ends of its edges lie at nodes of degree 3, 3 and 1; the loop's node is added once, (3 + 1) / 3 = 4/3. A node with a loop and nothing else gets 1, though its only neighbour, itself, has degree 2
+**Observed:** 4/3 for node 0, which has a loop and a link to node 1. Its degree is 3 (a loop adds 2): the loop's node is added once, (3 + 1) / 3. A node with a loop and nothing else gets 1, though its only neighbour, itself, has degree 2.
 
-**Expected:** (3 + 3 + 1) / 3 = 7/3: igraph 1.0.0 (python-igraph knn, R igraph knn) and graph-tool 4.1 (avg\_neighbor\_corr) give 2.3333333333333335
+**Expected:** 2 by the documented formula, the sum of k\_j over the nodes connected to 0 divided by their number: (3 + 1) / 2. Counted by edge ends, as igraph and graph-tool do, it is (3 + 3 + 1) / 3 = 7/3. Under neither reading is it 4/3.
 
 **Reproduction:**
 
@@ -4418,17 +4465,19 @@ Prints (environment `main`):
 2.3333333333333335
 ```
 
-**Notes:** multi\_loops\_und, avg\_nbr\_deg and avg\_deg\_conn with their subset forms (harness/golden). The definition had followed NetworkX and was corrected with this finding: the degree that divides counts both ends of a loop, so the sum must, or the quotient is no mean of the neighbours' degrees
+**Notes:** The documentation: k\_nn,i = 1 / \|N(i)\| times the sum of k\_j over j in N(i), with N(i) "the nodes that are connected to `i` by an edge". NetworkX divides by the degree in place of \|N(i)\|, which is the same without loops. The definition here counts edge ends.
 
 ## F212 layout\_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats {#f212}
 
 Tool: [igraph (R)](tools/igraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use layout\_mds of python-igraph on a graph with symmetric positions, a star or a complete graph for example.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** none. The matrix has no entry for this measure and tool.
 
-**Observed:** the two axes have squared lengths 3.6464 and 0.3536 on a star with 7 leaves, 0.7134 and 0.2866 on the complete graph of 6 nodes, 0.8973 and 0.1027 on that of 8; the same with any seed. On complete graphs of 4, 5, 7, 10 and 52 nodes with the distances given to 0.5 and 0.5 they are right (state\_migration, 52 nodes, is off by 7e-7)
+**Observed:** The two axes have squared lengths 3.6464 and 0.3536 on a star with 7 leaves, 0.7134 and 0.2866 on the complete graph of 6 nodes, 0.8973 and 0.1027 on that of 8; the same with any seed. On complete graphs of 4, 5, 7 and 10 nodes they are right.
 
 **Expected:** in classical scaling an axis has the squared length of its eigenvalue: 2 and 2 on the star (2 four times), 0.5 and 0.5 on every complete graph. R's stats::cmdscale and R igraph 1.6.0 (layout\_with\_mds, on the star) give this
 
@@ -4451,19 +4500,21 @@ igraph's axes, squared lengths: 3.646 0.354
 the two largest eigenvalues: 2.0 2.0
 ```
 
-**Notes:** complete6, star8 and real\_small\_state\_migration, classical\_mds\_points: the runner's check of the configuration (runner/objects.py classical\_scaling) failed on python-igraph's points and passed on cmdscale's; on the networks where the first three eigenvalues differ python-igraph passes it. The two lengths add up to 4 = 2 + 2 on the star, as if the two eigenvectors taken from the repeated eigenvalue were not at right angles
+**Notes:** The two lengths add up to 4 = 2 + 2 on the star, as if the two eigenvectors taken from the repeated eigenvalue were not at right angles. Where the first three eigenvalues differ the layout is right. Run as a black box.
 
 ## F220 greedy\_color on a DiGraph gives both ends of an arc one colour {#f220}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use greedy\_color on a DiGraph; greedy\_color(G.to\_undirected()) is right.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Greedy color](measures/graph-theory-and-combinatorics/vertex_coloring.html#greedy_color) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: greedy\_color on a DiGraph gives both ends of an arc one colour (F220). [Full reason](measures/graph-theory-and-combinatorics/vertex_coloring.html#why-greedy_color-networkx).
 
-**Observed:** on the one arc 0 -&gt; 1 both nodes get colour 0, with every strategy tried (largest\_first, saturation\_largest\_first); on the directed cycle of 7 nodes 5 of the 7 arcs join two nodes of one colour. On the corpus, with largest\_first: 40 of the 169 arcs of gnp\_dir\_sparse and 35 of the 232 of weighted\_dir; with saturation\_largest\_first 28 and 33
+**Observed:** On the one arc 0 -&gt; 1 both nodes get colour 0, with every strategy tried (largest\_first, saturation\_largest\_first); on the directed cycle of 7 nodes 5 of the 7 arcs join two nodes of one colour.
 
-**Expected:** a colouring: no two adjacent nodes share a colour, and two nodes joined by an arc are adjacent whichever way it points, so the result on a DiGraph should be a proper colouring of the underlying undirected graph (what the function returns for G.to\_undirected()), or an error for directed input
+**Expected:** A colouring in which no two adjacent nodes share a colour, as the function gives for G.to\_undirected(), or an error for directed input.
 
 **Reproduction:**
 
@@ -4487,19 +4538,21 @@ Prints (environment `main`):
 {0: 0, 1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 2}
 ```
 
-**Notes:** NetworkX's source was read (BSD): greedy\_color takes the colours to avoid from G\[u\], which on a DiGraph holds the successors of u only, so a node coloured after one that points to it does not see that node's colour; the saturation strategy adds a node's colour to the saturation of its successors only. The documentation of the function describes a colouring in which no two neighbours share a colour and does not restrict it to undirected graphs. The manifest's definition colours the underlying undirected graph; NetworkX's rule is kept as entries of its own (color\_largest\_first\_successors, color\_saturation\_whole\_degree), and color\_largest\_first\_valid and color\_saturation\_largest\_first\_valid test the result on every directed fixture (harness/manifest/matching.yaml)
+**Notes:** The documentation promises that "no neighbors of a node can have same color as the node itself" and does not restrict the function to undirected graphs. NetworkX's source was read (BSD): the colours to avoid are taken from G\[u\], which on a DiGraph holds the successors of u only, so a node coloured after one that points to it does not see that node's colour.
 
 ## F221 trophic\_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 {#f221}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use trophic\_levels with arcs of weight 0.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Trophic](measures/centrality/trophic_levels.html#cx_trophic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: trophic\_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16 (F221). [Full reason](measures/centrality/trophic_levels.html#why-cx_trophic-networkx).
 
-**Observed:** IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. Of 373 random weighted digraphs of 2 to 7 nodes with weights drawn from 0, 0, 1, 2, 3, 118 raised IndexError and 1 returned such values; on the 94 where NetworkX answered normally its levels are those of the graph without the arcs of weight 0
+**Observed:** IndexError on a food web in which every arc into some node weighs 0; on another, where the arcs of positive weight leave five nodes unreached from the basal node, levels of the order of -1e16 without an error. Of 373 random weighted digraphs with some weights 0, 118 raised IndexError.
 
-**Expected:** an arc of weight 0 is a diet share of 0, no feeding: the levels of the food web without those arcs (2, 1, 1, 1, 1 in the first example), and the documented NetworkXError where those arcs leave a node unreached from the basal nodes
+**Expected:** An arc of weight 0 is a diet share of 0, no feeding: the levels of the food web without those arcs (2, 1, 1, 1, 1 in the first example), and the NetworkXError the function raises for a node unreached from the basal nodes where those arcs leave one.
 
 **Reproduction:**
 
@@ -4530,11 +4583,13 @@ IndexError: index 1 is out of bounds for axis 0 with size 1
 True
 ```
 
-**Notes:** NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them as a basal node would be, but the basal nodes are then listed by in\_degree, which counts those arcs; the two lists differ in length and the levels are read past the end of the solution. The check that every node is reached from a basal node also follows arcs of weight 0, so a system that is singular without them is inverted in floating point. The definition leaves arcs of weight 0 out before finding the basal nodes (harness/oracles/centrality\_extra\_definition\_oracle.py, trophic\_levels)
+**Notes:** The documentation names the argument weight and states no limit on it. NetworkX's source was read (BSD): the equations are formed from the rows of the weighted adjacency matrix whose sum is not 0, so a node fed only through arcs of weight 0 is left out of them, but the basal nodes are then listed by in\_degree, which counts those arcs; the two lists differ in length. The check that every node is reached from a basal node also follows arcs of weight 0.
 
 ## F230 Assortativity of an undirected graph depends on how its nodes are numbered {#f230}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+
+**You are affected if** you use NetworKit's Assortativity on an undirected graph.
 
 Last tested: 11.3, 2026-12-24.
 
@@ -4569,13 +4624,15 @@ degree assortativity: -0.133631
 by the definition: -0.111111
 ```
 
-**Notes:** NetworKit takes the correlation over the edges, each read once, from its larger node number to its smaller. That rule gives its value on every fixture (reading assortativity\_degree\_as\_networkit): karate -0.4770 for -0.4756, les\_miserables -0.070 for -0.165, the weighted senate\_month 0.018 for -0.999. Until 24 December 2026 this stood inside F063.
+**Notes:** NetworKit takes the correlation over the edges, each read once, from its larger node number to its smaller. That rule gives its value on every network compared: -0.4770 for -0.4756 on Zachary's karate club, -0.070 for -0.165 on Les Miserables, 0.018 for -0.999 on a weighted network of votes.
 
 References: [newman2002assortative](references.html#newman2002assortative)
 
 ## F231 Normalized Laplacian centrality exceeds 1 on a graph with self-loops {#f231}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+
+**You are affected if** you use LaplacianCentrality on a graph with self-loops.
 
 Last tested: 11.3, 2026-12-24.
 
@@ -4620,11 +4677,13 @@ Prints (environment `networkit`):
 [(0, 0)] energy 0.0 lost with each node [0.0] NetworKit [4.0] normalized [2.0]
 ```
 
-**Notes:** The reading held here is Qi's: L = D - A, with A\_ij the sum of the weights of the edges between i and j and D the row sums of A; the energy is the sum of the squared eigenvalues of L, and a node's score is the energy lost with it (NetworkX documents the same). Under it a self-loop cancels and the edge 0 - 1 keeps the energy 4, so both nodes score 1. NetworKit's class documentation names no matrix and excludes no self-loops, which its graphs support (numberOfSelfLoops). On graphs without self-loops and parallel edges NetworKit and the definition agree exactly. NetworKit adds the terms of the formula for simple graphs edge by edge (reading cx\_laplacian\_as\_networkit), and with a self-loop the sum is the loss of no matrix. Parallel edges are another matter: the same formula gives 14 where the double edge 0 - 1 has the energy 16, but the documentation of addEdge says that multi-edges are not supported, so that difference is a limitation and not part of this defect.
+**Notes:** NetworKit's documentation names no matrix, and its graphs support self-loops (numberOfSelfLoops), so loops are covered. For L = D - A a self-loop cancels, and both nodes of the edge 0 - 1 score 1. NetworKit adds the terms of the formula for simple graphs edge by edge, and with a self-loop the sum is the loss of no matrix. On graphs without self-loops and parallel edges it agrees with the definition exactly. Parallel edges are not part of this: the documentation of addEdge says that they are not supported.
 
 ## F232 Greedy communities: membership() stops before the last merger where the last one is the best {#f232}
 
 Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: defect. Status: reproduced.
+
+**You are affected if** you use membership() on the result of cluster\_fast\_greedy on a graph without a good partition, a small dense one for example.
 
 Last tested: 2.3.4, 2026-12-24.
 
@@ -4653,7 +4712,7 @@ membership: 1 1 1 1 1 2
 its modularity: -0.055556 
 ```
 
-**Notes:** The same on two nodes and one edge (-0.5), the triangle (-0.2222), the path of three nodes (-0.125) and the star of 8 nodes (-0.0102), in igraph 2.3.4 and 1.6.0; python-igraph 1.0.0 gives one group on each. On 250 random graphs with loops, parallel edges and weights the largest value of $modularity is the definition's on every one but two with tied mergers, and membership() is lower on 24. Until 24 December 2026 the reference outputs left these networks out (complete6, star8), so the difference was in a sentence of the manifest and nowhere else.
+**Notes:** The same on two nodes and one edge, the triangle, the path of three nodes and the star of 8 nodes, in igraph 2.3.4 and 1.6.0; python-igraph 1.0.0 gives one group on each. On 250 random graphs the largest value of $modularity is right on every one but two with tied mergers, and membership() is lower on 24.
 
 References: [clauset2004finding](references.html#clauset2004finding)
 
@@ -4663,7 +4722,7 @@ Tool: [NetworKit](tools/networkit.html) 11.3. Kind: limitation. Status: reproduc
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Modularity](measures/communities/modularity.html#modularity) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Modularity counts only one of several loops at a node twice (F174). [Full reason](measures/communities/modularity.html#why-modularity-networkit).
+**Entry:** [Modularity](measures/communities/modularity.html#modularity) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
 **Observed:** 0.75 for the partition of a directed triangle into one group.
 
@@ -4695,6 +4754,8 @@ Prints (environment `networkit`):
 
 Tool: [ergm (statnet)](tools/ergm.html) 4.12.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you fit a model with the term opentriad, or read its change statistics.
+
 Last tested: 4.12.0, 2026-12-24.
 
 **Entry:** [Opentriad](measures/statistical-fitting/ergm_open_triad.html#cat_opentriad) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: The change statistic of opentriad is off by 2^32 (F234). [Full reason](measures/statistical-fitting/ergm_open_triad.html#why-cat_opentriad-ergm).
@@ -4724,19 +4785,21 @@ without it: 4
 change statistic of the tie: -4294967300 
 ```
 
-**Notes:** A change statistic is the statistic with the tie less the statistic without it. The estimates by maximum pseudolikelihood of any model with the term are fitted to these numbers. Run as a black box (GPL: its code was not read); entry ergm\_terms\_change\_sums\_undirected\_contested records the sum over the 15 pairs, -64424509500.
+**Notes:** A change statistic is the statistic with the tie less the statistic without it. Estimates by maximum pseudolikelihood of any model with the term are fitted to these numbers. Run as a black box.
 
-## F235 Clustering coefficients change when self-loops are added {#f235}
+## F235 Clustering coefficients with self-loops depend on the order of the nodes {#f235}
 
 Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced.
 
-Last tested: 0.11.4, 2026-12-24.
+**You are affected if** you use Gephi's clustering coefficient on a graph with self-loops.
 
-**Entry:** [Clustering](measures/descriptive-statistics/local_clustering.html#clustering) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others (F204); Clustering coefficients change when self-loops are added (F235). [Full reason](measures/descriptive-statistics/local_clustering.html#why-clustering-gephi).
+Last tested: 0.11.4, 2026-12-25.
 
-**Observed:** On the complete graph of 8 nodes with a loop at every node: 0.75 at two nodes and 0.9286 at the other six.
+**Entry:** [Clustering](measures/descriptive-statistics/local_clustering.html#clustering) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Clustering coefficients with self-loops depend on the order of the nodes (F235). [Full reason](measures/descriptive-statistics/local_clustering.html#why-clustering-gephi).
 
-**Expected:** 1 at every node: every two neighbours of a node are joined. No reading of a loop explains two values, since all nodes of the graph are alike.
+**Observed:** On the complete graph of 8 nodes with a loop at every node: 0.75 at two nodes and 0.9286 at the other six. On the path 0 - 1 - 2 with loops at 0 and 2: 0 at node 0 and 1 at node 2, which has a single neighbour.
+
+**Expected:** The same value for nodes that a symmetry of the graph exchanges, whatever a loop counts for: 1 at every node of the complete graph, and 0 at both ends of the path, which have fewer than two neighbours.
 
 **Reproduction:**
 
@@ -4759,9 +4822,21 @@ public class Repro {
         for (Node x : v) s.append(String.format(java.util.Locale.ROOT, " %.4f", ((Number) x.getAttribute(ClusteringCoefficient.CLUSTERING_COEFF)).doubleValue()));
         System.out.println(s);
     }
+    static void path() {                                                    // nodes 0 and 2 are mirror images
+        GraphModel gm = GraphModel.Factory.newInstance();
+        Node[] v = new Node[3];
+        for (int i = 0; i < 3; i++) { v[i] = gm.factory().newNode("" + i); gm.getGraph().addNode(v[i]); }
+        for (int[] e : new int[][] {{0, 0}, {0, 1}, {2, 1}, {2, 2}})
+            gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, true));
+        ClusteringCoefficient c = new ClusteringCoefficient();
+        c.setDirected(false);
+        c.execute(gm);
+        for (Node x : v) System.out.println("node " + x.getId() + ": " + x.getAttribute(ClusteringCoefficient.CLUSTERING_COEFF));
+    }
     public static void main(String[] a) {
         clustering(false);
         clustering(true);
+        path();
     }
 }
 ```
@@ -4771,23 +4846,26 @@ Prints (environment `gephi`):
 ```
 complete graph of 8 nodes: 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000
 with a loop at each node: 0.7500 0.7500 0.9286 0.9286 0.9286 0.9286 0.9286 0.9286
+node 0: 0.0
+node 1: 0.0
+node 2: 1.0
 ```
 
-**Notes:** Which nodes get the lower value depends on the order of the nodes, so the number is an artefact of the algorithm, not a convention. Without loops the coefficients are right. The same in version 0.11.4.
+**Notes:** Which nodes get the other value depends on the order of the nodes, so no reading of a loop explains it. Without loops the coefficients are right. The same in version 0.11.4. Run as a black box.
 
 References: [watts1998collective](references.html#watts1998collective)
 
-## F236 Floyd-Warshall returns numbers on a graph with a negative cycle, without a sign {#f236}
+## F236 Floyd-Warshall does not check for a negative cycle {#f236}
 
-Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: defect. Status: reproduced.
+Tool: [rustworkx](tools/rustworkx.html) 0.18.1. Kind: limitation. Status: reproduced.
 
 Last tested: 0.18.1, 2026-12-24.
 
-**Entry:** [Paths floyd warshall](measures/paths-and-distances/geodesic_distances.html#paths_floyd_warshall) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Floyd-Warshall returns numbers on a graph with a negative cycle, without a sign (F236). [Full reason](measures/paths-and-distances/geodesic_distances.html#why-paths_floyd_warshall-rustworkx).
+**Entry:** [Paths floyd warshall](measures/paths-and-distances/geodesic_distances.html#paths_floyd_warshall) <a class="st st-t st-docs" href="method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet: the tool lists the measure, and its values have not been compared. [Full reason](measures/paths-and-distances/geodesic_distances.html#why-paths_floyd_warshall-rustworkx).
 
-**Observed:** Distances of -1, -1 and -2 from a node to itself on a cycle of length -1, and no error.
+**Observed:** A matrix of numbers on a cycle of length -1, and no error. Its diagonal is negative (-1, -1 and -2), which is the usual sign of a negative cycle in this algorithm.
 
-**Expected:** An error or a documented sign: on a negative cycle no shortest distance exists. The library's own Bellman-Ford functions raise NegativeCycle, and their documentation says so; that of the Floyd-Warshall functions says nothing.
+**Expected:** An error, as the library's own Bellman-Ford functions raise (NegativeCycle), or a word in the documentation: on a negative cycle no shortest distance exists.
 
 **Reproduction:**
 
@@ -4810,17 +4888,17 @@ Prints (environment `rustworkx`):
 Bellman-Ford: NegativeCycle
 ```
 
-**Notes:** Found by the generated graphs (fuzz.md, O19).
+**Notes:** The documentation says that the function is meant for graphs with negative weights and does not speak of negative cycles. The numbers off the diagonal are no distances. A caller can test the diagonal: a negative entry means that the node lies on a negative cycle.
 
-## F237 adjacencyEigenvectors sometimes misses the second copy of a repeated eigenvalue {#f237}
+## F237 adjacencyEigenvectors can miss the second copy of a repeated eigenvalue, as SciPy's eigsh does {#f237}
 
-Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
+Tool: [NetworKit](tools/networkit.html) 11.3. Kind: limitation. Status: reproduced.
 
-Last tested: 11.3, 2026-12-24.
+Last tested: 11.3, 2026-12-25.
 
 **Entry:** none. The matrix has no entry for this measure and tool.
 
-**Observed:** Of 400 calls on the cycle of 60 nodes 381 give 2, 1.989, 1.989 as the three largest eigenvalues and 19 give 2, 1.989, 1.956.
+**Observed:** Of 400 calls on the cycle of 60 nodes 381 give 2, 1.989, 1.989 as the three largest eigenvalues and 19 give 2, 1.989, 1.956. scipy.sparse.linalg.eigsh alone on the same matrix does the same (20 of 400 calls).
 
 **Expected:** 2, 1.98904, 1.98904 in every call: 2 cos(2 pi k / 60) for k = 0, 1 and 59.
 
@@ -4828,33 +4906,44 @@ Last tested: 11.3, 2026-12-24.
 
 ```
 import networkit as nk
+from scipy.sparse.linalg import eigsh
 G = nk.Graph(60)                                    # the cycle of 60 nodes: 2, then 1.98904 twice
 for v in range(60):
     G.addEdge(v, (v + 1) % 60)
-found = set()
-for _ in range(2000):                               # the solver starts from a random vector
-    values = nk.algebraic.adjacencyEigenvectors(G, cutoff=2, reverse=False)[0]
-    found.add(round(float(sorted(values, reverse=True)[2]), 3))
-    if len(found) > 1:
-        break
-print("third largest eigenvalue in repeated calls:", sorted(found))
+A = nk.algebraic.adjacencyMatrix(G)
+
+
+def third(values):
+    found = set()
+    for _ in range(2000):                           # the solver starts from a random vector
+        found.add(round(float(sorted(values(), reverse=True)[2]), 3))
+        if len(found) > 1:
+            break
+    return sorted(found)
+
+
+print("third largest eigenvalue in repeated calls:", third(lambda: nk.algebraic.adjacencyEigenvectors(G, cutoff=2)[0]))
+print("the same from SciPy alone:", third(lambda: eigsh(A, 3, which="LA", return_eigenvectors=False)))
 ```
 
 Prints (environment `networkit`):
 
 ```
 third largest eigenvalue in repeated calls: [1.956, 1.989]
+the same from SciPy alone: [1.956, 1.989]
 ```
 
-**Notes:** The call reports no failure and the value changes from call to call. An iteration from one start vector cannot see a second eigenvector of the same eigenvalue but for rounding; the function does not check for it (fuzz.md, O10).
+**Notes:** NetworKit passes the matrix to scipy.sparse.linalg.eigsh, which runs ARPACK from a random start vector. An iteration from one start vector cannot see a second eigenvector of the same eigenvalue but for rounding, a known limit of the method. The call reports no failure, and the value changes from call to call.
 
-## F238 all\_shortest\_paths lists a path twice when an edge has weight 0 {#f238}
+## F238 all\_shortest\_paths lists a path twice where a cycle has weight 0 {#f238}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-Last tested: 3.7, 2026-12-24.
+**You are affected if** you use all\_shortest\_paths with weight on a graph with an undirected edge or a directed cycle of weight 0.
 
-**Entry:** [Paths all shortest](measures/paths-and-distances/all_shortest_paths.html#paths_all_shortest) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: all\_shortest\_paths lists a path twice when an edge has weight 0 (F238). [Full reason](measures/paths-and-distances/all_shortest_paths.html#why-paths_all_shortest-networkx).
+Last tested: 3.7, 2026-12-25.
+
+**Entry:** [Paths all shortest](measures/paths-and-distances/all_shortest_paths.html#paths_all_shortest) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: all\_shortest\_paths lists a path twice where a cycle has weight 0 (F238). [Full reason](measures/paths-and-distances/all_shortest_paths.html#why-paths_all_shortest-networkx).
 
 **Observed:** \[\[0, 2\], \[0, 2\], \[0, 1, 2\]\]: the path 0, 2 twice.
 
@@ -4875,13 +4964,15 @@ Prints (environment `main`):
 [[0, 2], [0, 2], [0, 1, 2]]
 ```
 
-**Notes:** The walk 0, 1, 0, 2 is as long as 0, 2 and appears as a second 0, 2. The same on the undirected triangle with one edge of weight 0. The documentation asks for paths and does not exclude weight 0; betweenness\_centrality does exclude it (F103). Found by the generated graphs (fuzz.md, O16).
+**Notes:** The walk 0, 1, 0, 2 is as long as 0, 2 and appears as a second 0, 2. The documentation speaks of this case: "If G contains zero-weight cycles, this function will not produce all shortest paths because doing so would produce infinitely many paths of unbounded length -- instead, we only produce the shortest simple paths." A simple path listed twice is one too many. An undirected edge of weight 0 is such a cycle; a single directed arc of weight 0 is none, and gives no duplicate.
 
 ## F239 PageRank of an undirected unweighted graph with a self-loop grows without bound {#f239}
 
 Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: defect. Status: reproduced.
 
-Last tested: 1.5.2, 2026-12-24.
+**You are affected if** you use PageRank on an undirected unweighted graph with self-loops; the same graph built as a weighted one with weights 1 is right.
+
+Last tested: 1.5.3, 2026-12-25.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank gives NaN on a weighted graph where the edges of some node all weigh 0 (F202); PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight (F203); PageRank of an undirected unweighted graph with a self-loop grows without bound (F239). [Full reason](measures/centrality/pagerank.html#why-pagerank-jgrapht).
 
@@ -4924,13 +5015,15 @@ Pseudograph, sum of the scores after 10, 100 and 1000 steps: 1.348e+00 7.499e+00
 WeightedPseudograph, every weight 1: 1.000e+00 1.000e+00 1.000e+00
 ```
 
-**Notes:** The reference outputs build weighted graphs, on which the scores agree with NetworkX's reading of a loop, so the comparison never met this: found on 24 December 2026 while F009 was tested again. A directed graph with a loop and a graph without loops sum to 1. The cause is not known: the tool was run as a black box.
+**Notes:** A directed graph with a loop and a graph without loops sum to 1. The same in version 1.5.3. The cause is not known: the tool was run as a black box.
 
 ## F240 PageRank is 0 at every node of a graph without edges {#f240}
 
 Tool: [GraphBLAS algorithms](tools/graphblas.html) 2023.10.0. Kind: defect. Status: reproduced.
 
-Last tested: 2023.10.0, 2026-12-24.
+**You are affected if** you use the graphblas backend for PageRank on a graph without edges.
+
+Last tested: 2023.10.0, 2026-12-25.
 
 **Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0 (F173); PageRank is 0 at every node of a graph without edges (F240). [Full reason](measures/centrality/pagerank.html#why-pagerank-graphblas).
 
@@ -4944,18 +5037,17 @@ Last tested: 2023.10.0, 2026-12-24.
 import networkx as nx
 G = nx.empty_graph(2)
 for backend in ('graphblas', None):
-    x = nx.pagerank(G, backend=backend)
-    print(backend or 'networkx', [float(x[v]) if v in x else 0.0 for v in range(2)])
+    print(backend or 'networkx', {v: float(s) for v, s in nx.pagerank(G, backend=backend).items()})
 ```
 
 Prints (environment `graphblas`):
 
 ```
-graphblas [0.0, 0.0]
-networkx [0.5, 0.5]
+graphblas {0: 0.0, 1: 0.0}
+networkx {0: 0.5, 1: 0.5}
 ```
 
-**Notes:** Until 24 December 2026 this stood inside F086 (Katz).
+**Notes:** NetworkX gives 1/2 and 1/2.
 
 ## F241 distance\_wei has no input check: a negative connection length gives wrong distances {#f241}
 
@@ -4990,6 +5082,8 @@ Prints (environment `bctpy`):
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use eigenvector\_centrality(directed=False) on a directed graph; convert the graph with as\_undirected() first.
+
 Last tested: 1.0.0, 2026-12-24.
 
 **Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: eigenvector\_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector\_centrality(directed=False) fails on a directed graph (F242). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-pyigraph).
@@ -5017,11 +5111,13 @@ InternalError: True
 [1.0, 0.854638, 0.854638, 0.460811]
 ```
 
-**Notes:** The same call on the undirected copy works. Until 24 December 2026 this stood inside F074.
+**Notes:** The same call on the undirected copy works.
 
 ## F243 Burt's constraint multiplies the wrong tie strengths along indirect paths {#f243}
 
 Tool: [influenceR](tools/influencer.html) 0.1.5. Kind: defect. Status: reproduced.
+
+**You are affected if** you use constraint() of influenceR.
 
 Last tested: 0.1.5, 2026-12-24.
 
@@ -5053,13 +5149,15 @@ p_iq p_qj:    0.839506 0.888889 0.839506 0.888889 (Burt)
 p_iq p_jq:    0.808642 0.888889 0.808642 0.888889 
 ```
 
-**Notes:** influenceR takes p\_jq, the share of j's ties that go to q, for p\_qj. With that exchange the formula gives its value on 114 of 114 random simple graphs of 3 to 9 nodes; Burt's differs on 46 of them, by up to 12 percent (24 December 2026). The two agree where q and j have the same degree. The tool was run as a black box (GPL). It settles the constraint part of F076.
+**Notes:** influenceR takes p\_jq, the share of j's ties that go to q, for p\_qj. With that exchange the formula gives its value on 114 of 114 random simple graphs of 3 to 9 nodes; Burt's differs on 46 of them, by up to 12 percent. The two agree where q and j have the same degree. Run as a black box.
 
 References: [burt1992structural](references.html#burt1992structural)
 
 ## F245 Weighted clustering of a digraph without an arc between two nodes raises GrB\_EMPTY\_OBJECT {#f245}
 
 Tool: [GraphBLAS algorithms](tools/graphblas.html) 2023.10.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you use the graphblas backend for weighted clustering of a directed graph that may have no arc between two nodes.
 
 Last tested: 2023.10.0, 2026-12-24.
 
@@ -5095,35 +5193,21 @@ EmptyObject
 {0: 0.0, 1: 0.0}
 ```
 
-**Notes:** The weights are divided by the largest weight off the diagonal, which an empty matrix does not have. On 144 random weighted digraphs of 2 to 7 nodes the 8 errors were the 8 graphs whose arcs are loops alone; on the other 136 the values are those of the reading nxo\_directed\_clustering\_weighted\_as\_graphblas.
+**Notes:** The weights are divided by the largest weight off the diagonal, which an empty matrix does not have. On 144 random weighted digraphs of 2 to 7 nodes the 8 errors were the 8 graphs whose arcs are loops alone.
 
-## F250 remstimate stops short of the maximum of its own likelihood on some event streams {#f250}
-
-Tool: [remstats / remify](tools/remstats.html) remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0). Kind: limitation. Status: observed.
-
-Last tested: remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0), 2026-12-24.
-
-**Entry:** [Rem fit](measures/temporal-and-events/rem_fit.html#rem_fit) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). [Full reason](measures/temporal-and-events/rem_fit.html#why-rem_fit-remstats).
-
-**Observed:** With simultaneous events (manifest entry rem\_fit\_ties), remstimate(method = "MLE") on gnp\_dir\_dense returns 1.163, 0.887, 0.934 for inertia, reciprocity and otp; the likelihood it maximizes (F093) has its maximum at 1.400, 1.010, 1.102, 36.5 higher in log likelihood, and at the returned point its gradient has a component of 397. On complete6 it stops 3.2e-3 short. With single events, where its likelihood is the ordinary partial likelihood, it stops up to 6.6e-4 short on complete5\_dir and 2.7e-4 on gnp\_dir\_dense (rem\_fit\_basic), where on the other networks compared it is within 6.6e-5.
-
-**Expected:** The maximum: the function is concave, and on both networks its information matrix is well conditioned (smallest eigenvalue 321 on gnp\_dir\_dense and 2.1 on complete6), so there is neither a flat direction nor a second maximum; undamped Newton steps from 0 reach it within 6 iterations.
-
-**Notes:** scripts/answer\_bounds.py own\_maximum finds the maximum from the returned coefficients and bounds what is left at 4e-13; it uses the network and the returned values only. Seen in the committed reference outputs. Not recorded: whether remstimate reports its convergence state on these streams. Recorded as a limitation until a run of the tool reproduces it on its own.
-
-References: [butts2008relational](references.html#butts2008relational)
-
-## F251 leiden\_communities makes one iteration and can return two communities whose merge gains {#f251}
+## F251 leiden\_communities can return two communities whose merge raises the quality {#f251}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use leiden\_communities, mostly with metric='cpm': some seeds return two communities that should be one.
+
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Leiden](measures/communities/modularity_maximization.html#leiden) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: leiden\_communities makes one iteration and can return two communities whose merge gains (F251). [Full reason](measures/communities/modularity_maximization.html#why-leiden-networkx).
+**Entry:** [Leiden](measures/communities/modularity_maximization.html#leiden) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: leiden\_communities can return two communities whose merge raises the quality (F251). [Full reason](measures/communities/modularity_maximization.html#why-leiden-networkx).
 
-**Observed:** On the five-node graph, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25 (33 of 200 seeds). On the 18 lane networks of leiden\_seeds, 200 seeds each, two communities whose merge gains are left on 15 seeds under modularity and 53 under CPM at 0.1, and a node whose move gains on 1993 and 1531 of 3600; every community is connected. The law of the quality and the number of groups differs from python-igraph's on 14 of the 18 networks for each objective, at a mean lower by at most 0.030.
+**Observed:** On the five-node graph of the program, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25. 33 of 200 seeds do this.
 
-**Expected:** No two communities whose merge gains: Traag, Waltman and van Eck (2019), the method the function documents, guarantee gamma-separation after every iteration, and the documentation says that the phases are applied until no gain is achieved. Node optimality is guaranteed only for a stable iteration and is not promised by the documentation.
+**Expected:** No two communities whose merge gains: Traag, Waltman and van Eck (2019), the method the function documents, guarantee this after every iteration.
 
 **Reproduction:**
 
@@ -5147,7 +5231,7 @@ Prints (environment `main`):
 1.875
 ```
 
-**Notes:** The defect: the source (BSD, \_merge\_node\_subset) merges a node only when its connection to the rest of its community and the gain are above 0, where the paper's refinement takes 0 or more, and the function returns that refined partition rather than the moved one. In the example node 0 has 1 edge to the rest and the bound is 0.25 \* 1 \* 4 = 1, so it is left alone; with 0 allowed, or with the moved partition returned, none of the 200 seeds leaves such a pair. The refinement also visits nodes in the order of a Python set, where the documentation says a randomly ordered queue. The limitation, and the cause of the other law: one iteration of the method, with no argument to start another, where python-igraph (n\_iterations = -1) and leidenalg iterate until nothing changes. python-igraph stopped after one iteration leaves a node whose move gains as often (2009 and 1515 seeds) and has NetworkX's law on 13 and 11 of the 18 networks; NetworkX's own functions iterated to a stable iteration, with an empty community offered to each node, leave none and have python-igraph's law on 15 and 12. harness/tools/nx\_leiden\_cause.py; harness/randomized.md, NetworkX's Leiden.
+**Notes:** The source was read (BSD, \_merge\_node\_subset): a node is merged only when its connection to the rest of its community and the gain are above 0, where the paper's refinement takes 0 or more, and the function returns that refined partition rather than the moved one. In the example node 0 has 1 edge to the rest and the bound is 0.25 \* 1 \* 4 = 1, so it is left alone; with 0 allowed none of the 200 seeds leaves such a pair. Not part of the defect: the function makes one iteration and has no argument for another, where python-igraph can iterate until nothing changes, so its quality is lower on average (by up to 0.03 on 18 networks).
 
 References: [traag2019louvain](references.html#traag2019louvain)
 
@@ -5155,7 +5239,9 @@ References: [traag2019louvain](references.html#traag2019louvain)
 
 Tool: [sna](tools/sna.html) 2.8. Kind: defect. Status: reproduced.
 
-Last tested: 2.7.2, 2026-12-24.
+**You are affected if** you use lubness.
+
+Last tested: 2.8, 2026-12-25.
 
 **Entry:** [Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)](measures/descriptive-statistics/krackhardt_dimensions.html#krackhardt_dimensions) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: lubness counts pairs that have a least upper bound by its own help page as violations (F260). [Full reason](measures/descriptive-statistics/krackhardt_dimensions.html#why-krackhardt_dimensions-sna).
 
@@ -5187,17 +5273,19 @@ pairs without a least upper bound, by the help page: 3 4
 score by the help page: 0.6666667  lubness(): 0.3333333
 ```
 
-**Notes:** The values lubness returns follow the opposite rule, the upper bound that reaches every other one: on all 5,660 directed networks that were run its counts equal that rule exactly, and on 341 they differ from the documented one. On gnp\_dir\_sparse sna 2.8 gives 0.126 where the documented rule gives 0.994. The program was run with sna 2.7.2. Networks in which every node reaches every other are not affected. The tool was run as a black box (GPL).
+**Notes:** A node counts as an upper bound of itself. The values lubness returns follow the opposite rule, the upper bound that reaches every other one: its counts equal that rule on all 5,660 directed networks that were run, and on 341 they differ from the documented one. On a sparse random digraph sna gives 0.126 where the documented rule gives 0.994. Networks in which every node reaches every other are not affected. Run as a black box.
 
 ## F261 voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 {#f261}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use voterank without number\_of\_nodes on a graph whose mean degree is not a power of 2.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Voterank](measures/centrality/voterank.html#cx_voterank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). [Full reason](measures/centrality/voterank.html#why-cx_voterank-networkx).
 
-**Observed:** \[2, 4, 3, 5\] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random simple graphs of 4 to 12 nodes with a mean degree of 3 the list holds such nodes on 3,045 of 6,000 directed graphs (mean out-degree 3) and 35 of 3,311 undirected ones
+**Observed:** \[2, 4, 3, 5\] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random directed graphs of 4 to 12 nodes with mean out-degree 3 half of the lists hold such nodes.
 
 **Expected:** \[2, 4, 3\]: the documentation says "Only nodes with positive number of votes are returned", and in exact arithmetic no node has a vote after the third round
 
@@ -5240,13 +5328,15 @@ votes of node 5: 0
 1.1102230246251565e-16
 ```
 
-**Notes:** NetworkX's source was read (BSD): an elected node takes 1 / avgDegree off the voting ability of each neighbour, in double precision, with a floor of 0, and the election stops only at a score of exactly 0. With a mean degree of 3, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, so a node three of whose neighbours were elected keeps a vote. The definition runs the same rounds in fractions (harness/oracles/centrality\_extra\_definition\_oracle.py, voterank). The paper that names the method (Zhang and others, 2016) was not read for its stopping rule: the finding rests on NetworkX's own documentation. Not part of the finding: where two scores are equal the rounding also decides which node goes first, and the election may then end sooner. On the edges 0-4, 0-1, 0-3, 1-2, 1-4, 2-4, 2-3, 3-5, 3-4 nodes 0, 1 and 2 have 2/3 of a vote each after 3 and 4 are elected; NetworkX takes 1, which leaves every node without a vote, and returns \[3, 4, 1\]; taking 0 first gives \[3, 4, 0, 1\]. No rule orders a tie, so both lists are right (fuzz.md, C9)
+**Notes:** NetworkX's source was read (BSD): an elected node takes 1 / avgDegree off the voting ability of each neighbour, in double precision, with a floor of 0, and the election stops only at a score of exactly 0. With a mean degree of 3, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, so a node three of whose neighbours were elected keeps a vote.
 
 References: [zhang2016identifying](references.html#zhang2016identifying)
 
 ## F262 The triad census of a node subset counts two self-loops outside the subset as a mutual dyad {#f262}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you call triadic\_census with a node subset (nodelist) on a directed graph where two or more nodes outside the subset have self-loops.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -5274,17 +5364,19 @@ Prints (environment `main`):
 1
 ```
 
-**Notes:** harness/golden/networkx/multi\_loops\_dir/st\_triads.csv against the definition's (subset {0}: 102 is 2 against 1 and 003 is 55 against 56). The function halves the number of (node, mutual neighbour) pairs outside the subset, and a self-loop makes a node its own mutual neighbour; the census without a subset does not use that count
+**Notes:** On a directed network of 20 nodes with loops and the subset {0}, 102 is 2 against 1 and 003 is 55 against 56. The function halves the number of (node, mutual neighbour) pairs outside the subset, and a self-loop makes a node its own mutual neighbour; the census without a subset does not use that count
 
 ## F270 minimum\_spanning\_arborescence, maximum\_spanning\_arborescence and minimal\_branching return weights that lost digits, and leave them in the caller's graph {#f270}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use minimum\_ or maximum\_spanning\_arborescence or minimal\_branching with weights of very different size, or use the graph again afterwards.
+
 Last tested: 3.7, 2026-12-24.
 
 **Entry:** [Branching](measures/traversal-trees-and-dags/maximum_branching.html#branching) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: minimum\_spanning\_arborescence and maximum\_spanning\_arborescence raise on graphs that have a spanning arborescence (F114); minimum\_spanning\_arborescence, maximum\_spanning\_arborescence and minimal\_branching return weights that lost digits, and leave them in the caller's graph (F270). [Full reason](measures/traversal-trees-and-dags/maximum_branching.html#why-branching-networkx).
 
-**Observed:** The arc of weight 0.001 beside one of 1e12 comes back with weight 0.0009765625 in the result of all three functions, and has that weight in the caller's graph after the call. On a complete digraph of 150 nodes with weights from 1e-6 to 1e6 (seed 20261230525, m004\_clique) the minimum arborescence weighs 1.7898646e-4 by its attributes where its arcs weigh 1.7898749e-4, 6e-6 of the value off.
+**Observed:** The arc of weight 0.001 beside one of 1e12 comes back with weight 0.0009765625 in the result of all three functions, and has that weight in the caller's graph after the call.
 
 **Expected:** The weights of the arcs as given (0.001), in the result and in the graph passed in; maximum\_branching returns them.
 
@@ -5311,7 +5403,7 @@ minimal_branching 0.0009765625 0.0009765625
 maximum_branching 0.001
 ```
 
-**Notes:** NetworkX's source was read (BSD, algorithms/tree/branchings.py): the weights of the caller's graph are overwritten by 2 max - min + 1 - w (w - 2 min + max + 1 for the maximum), the heaviest branching is taken, and the shift is then undone in both graphs by the same subtraction, in double precision. A weight so carried is known to about 1.1e-16 of twice the range of the weights, whatever its own size. The arcs themselves are the right ones here; only their weights are not read back from the graph. The definition adds the weights as given (harness/oracles/trees\_definition\_oracle.py).
+**Notes:** NetworkX's source was read (BSD): the weights of the caller's graph are overwritten by 2 max - min + 1 - w (w - 2 min + max + 1 for the maximum), the heaviest branching is taken, and the shift is undone in both graphs by the same subtraction, in double precision. A weight so carried is known to about 1.1e-16 of twice the range of the weights, whatever its own size. The arcs themselves are the right ones here.
 
 ## F280 mixing\_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight {#f280}
 
@@ -5346,11 +5438,13 @@ cut 8 total weight 8.0 edges 3 mixing_expansion 1.3333
 cut 80 total weight 80.0 edges 3 mixing_expansion 13.3333
 ```
 
-**Notes:** NetworkX's documentation calls the mixing expansion the quotient of the cut size and twice the number of edges in the graph, and says of `weight` only that edges without one count 1; the function returns that quotient, so it does what it documents and the difference is a convention. With weights the result is no share: les\_miserables 0.888 where the share is 0.275, bea\_use71 1112.17 where it is 0.212 (entry mixing\_expansion\_weighted, declared there; the tool's reading is the entry mixing\_expansion\_weighted\_as\_networkx). The harness divided by the total weight in NetworkX's name until 24 December 2026, so the comparison could not show it.
+**Notes:** The documentation calls the mixing expansion the quotient of the cut size and twice the number of edges in the graph, and the function returns that quotient. With weights the result is no share: 0.888 on Les Miserables, where the share is 0.275.
 
 ## F290 prominent\_group raises KeyError on directed graphs that are not strongly connected {#f290}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use prominent\_group on a directed graph that is not strongly connected.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -5381,11 +5475,13 @@ KeyError 0
 [0.0, 2.0, 2.0, 0.0]
 ```
 
-**Notes:** 3,000 random digraphs of four to eight nodes, k = 2: every one of the 1,087 whose weakly connected components are all strongly connected got an answer, and 1,912 of the other 1,913 raised KeyError, the exact and the greedy search on the same graphs. Networks of the harness: gnp\_dir\_sparse, multi\_loops\_dir, weighted\_dir, real\_small\_bea\_use71, real\_small\_borders\_europe, real\_small\_glottolog\_chibchan and real\_small\_go\_slim raise; the definition has a value on each.
+**Notes:** On 3,000 random digraphs of four to eight nodes with k = 2, every one of the 1,087 whose weakly connected components are all strongly connected got an answer, and 1,912 of the other 1,913 raised KeyError, with the exact and with the greedy search.
 
 ## F291 prominent\_group returns a group of no nodes when k is the number of nodes or no node lies on a path {#f291}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use prominent\_group with k equal to the number of nodes, or on a graph without edges.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -5413,11 +5509,13 @@ Prints (environment `main`):
 (0.0, [])
 ```
 
-**Notes:** The same on every graph of three nodes tried with k = 3 (path, complete, without edges, directed or not) and on graphs without edges for the exact and the greedy search. On the graph without edges the value 0 is right and only the group is missing.
+**Notes:** The same on every graph of three nodes tried with k = 3 and on graphs without edges, for the exact and the greedy search. The documentation says that the group must have at most N - 2 nodes, so for k = N an error would do as well; an empty group is neither. On the graph without edges the value 0 is right and only the group is missing.
 
 ## F300 Gillespie\_simple\_contagion fails with TypeError as soon as the transmission carries a weight {#f300}
 
 Tool: [EoN](tools/eon.html) 2.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you use Gillespie\_simple\_contagion with weight\_label and a current numpy.
 
 Last tested: 2.0, 2026-12-24.
 
@@ -5453,7 +5551,7 @@ weight_label None : runs
 weight_label w : TypeError: unhashable type: 'numpy.ndarray'
 ```
 
-**Notes:** The sampler of weighted transmissions looks up a weight by the pair (source, target) that rng.choice(items) returns; numpy's generator returns a drawn pair as an array, which cannot be a key. With a generator whose choice() on a list returns the element itself the same call runs, and that is how the reference values of epi\_sir\_continuous and epi\_sis\_continuous are made (harness/oracles/epidemics\_eon\_oracle.py, class Draws; every other draw is numpy's). They lie within the entries' tolerance of the definition's own simulation.
+**Notes:** The sampler of weighted transmissions looks up a weight by the pair (source, target) that rng.choice(items) returns; numpy's generator returns a drawn pair as an array, which cannot be a key. With a generator whose choice() on a list returns the element itself the same call runs.
 
 ## F320 Nodes without an edge at the end of the id range are lost when a graph is built from edges {#f320}
 
@@ -5473,7 +5571,7 @@ References: [beamer2015gap](references.html#beamer2015gap)
 
 ## F340 cut\_size counts an arc of a directed graph twice where the two sets overlap {#f340}
 
-Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: limitation. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -5502,11 +5600,13 @@ Prints (environment `main`):
 1 1
 ```
 
-**Notes:** NetworkX's source was read (BSD, algorithms/cuts.py and boundary.py): on a digraph cut\_size adds edge\_boundary(S, T) and edge\_boundary(T, S), and edge\_boundary takes the arcs out of the first set that have one end in each set in either order, so an arc out of a node of both sets is in both lists. Classed a convention because the documentation opens with a cut as a partition of the nodes, where the two sets share no node and the count is right; the function takes sets that overlap without a word. The reading (cut\_measures\_overlap\_as\_networkx, an arc from a node of both sets into S or T counted twice) equals NetworkX's values on the 34 networks and on 1,815 random graphs, 704 of which differ from the definition.
+**Notes:** NetworkX's source was read (BSD): on a digraph cut\_size adds edge\_boundary(S, T) and edge\_boundary(T, S), and edge\_boundary takes the arcs out of the first set that have one end in each set in either order, so an arc out of a node of both sets is in both lists. The documentation opens with a cut as a partition of the nodes, where the two sets share no node and the count is right; the function takes sets that overlap without a word. With an arc from a node of both sets into S or T counted twice the values are NetworkX's on 1,815 random graphs.
 
 ## F350 feedback\_arc\_set(method='eades') removes more than its guarantee when a node has a self-loop {#f350}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you use feedback\_arc\_set with method='eades' on a directed graph with self-loops.
 
 Last tested: 1.0.0, 2026-12-25.
 
@@ -5533,11 +5633,13 @@ Prints (environment `pyigraph`):
 6 edges, removed [0, 1, 2, 3, 5]
 ```
 
-**Notes:** igraph was run as a black box; the only change between the two calls is the loop, which no order of the nodes can keep and which must not move the choice between them. The set it returns does leave no cycle. No network of the corpus shows it: on multi\_loops\_dir, the directed one with loops, igraph's set is within half. The runner's check of the entry gt\_fas\_eades\_valid (runner/objects.py feedback\_arc\_set) refuses the second answer.
+**Notes:** igraph was run as a black box; the only change between the two calls is the loop, which no order of the nodes can keep and which must not move the choice between them. The set it returns does leave no cycle.
 
 ## F351 maximum\_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities {#f351}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you call maximum\_flow with its default method on a directed graph whose capacities are not whole numbers.
 
 Last tested: 3.7, 2026-12-25.
 
@@ -5571,11 +5673,13 @@ Prints (environment `main`):
 10 edmonds_karp 0.1
 ```
 
-**Notes:** The cause, in the source (BSD, flow/preflowpush.py): a node's excess is a running sum of the flows pushed in and out. Node 3 takes 0.2 and 0.1 and gives both back in the second phase, which returns to the source what cannot reach the sink; in floating point 1.1e-16 of excess is left, while every residual arc of the node is at its capacity (0 of 0). In exact arithmetic a node with excess has an arc with room. discharge stops only at an excess equal to 0, so it relabels the node to one more than the lowest neighbour with room, and there is none: min() of nothing. Where a neighbour has room the residue wanders and the heights rise past the list of 2n levels: the IndexError. The first phase met no such node, so maximum\_flow\_value and minimum\_cut, which stop after it, answer. No row of the corpus hides it: NetworkX's flow is there on all 34 networks of flow\_max\_flow\_valid and all 33 of flow\_max\_flow\_valid\_multi where it is defined. On generated networks of the fuzz lane's small tier it ends 32 of about 122,600 calls with real capacities and 20 of 61,600 with capacities over twelve orders of magnitude, and none with others; no known line covered it, and fuzz/known/stops.tsv names it now.
+**Notes:** The cause, in the source (BSD, flow/preflowpush.py): a node's excess is a running sum of the flows pushed in and out. Node 3 takes 0.2 and 0.1 and gives both back in the second phase, which returns to the source what cannot reach the sink; in floating point 1.1e-16 of excess is left, while every residual arc of the node is at its capacity (0 of 0). In exact arithmetic a node with excess has an arc with room. discharge stops only at an excess equal to 0, so it relabels the node to one more than the lowest neighbour with room, and there is none: min() of nothing. Where a neighbour has room the residue wanders and the heights rise past the list of 2n levels: the IndexError. The first phase met no such node, so maximum\_flow\_value and minimum\_cut, which stop after it, answer. On generated networks it ends 32 of about 122,600 calls with real capacities and 20 of 61,600 with capacities over twelve orders of magnitude, and none with others.
 
 ## F360 numeric\_assortativity\_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value {#f360}
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
+
+**You are affected if** you use numeric\_assortativity\_coefficient on a graph where all arcs start, or all end, at nodes of one value, and test only for NaN.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -5611,6 +5715,8 @@ References: [newman2003mixing](references.html#newman2003mixing)
 ## F361 assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number {#f361}
 
 Tool: [igraph (Python)](tools/pyigraph.html) 1.0.0. Kind: defect. Status: reproduced.
+
+**You are affected if** you use assortativity with values that are not whole numbers, such as strengths, where all arcs start, or all end, at one value.
 
 Last tested: 1.0.0, 2026-12-25.
 
@@ -5648,6 +5754,8 @@ References: [newman2003mixing](references.html#newman2003mixing)
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use eigenvector\_centrality\_numpy on a directed graph with long cycles, where the leading eigenvalues lie close together.
+
 Last tested: 3.7, 2026-12-25.
 
 **Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: eigenvector\_centrality\_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs (F362). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-networkx).
@@ -5678,17 +5786,17 @@ True
 
 References: [bonacich1972factoring](references.html#bonacich1972factoring)
 
-## F370 minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs {#f370}
+## F370 minimum\_ and maximum\_cycle\_mean (and \_ratio) work to a tolerance of 0.005 that does not scale with the costs {#f370}
 
-Tool: [Boost Graph Library](tools/boost.html) 1.92.0. Kind: defect. Status: reproduced.
+Tool: [Boost Graph Library](tools/boost.html) 1.92.0. Kind: limitation. Status: reproduced.
 
 Last tested: 1.92.0, 2026-12-25.
 
-**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
+**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) return the value for a graph without cycles on graphs that have one (F201). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
 
-**Observed:** 2.5 where the costs are 1, 2, 3 and 7; 0.004 for the same network with every cost divided by 1000; infinity, the value documented for a network without a cycle, for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out. On a directed network of 150 nodes with weights from 1e-6 to 1e6 the least mean comes out as 1.2078e-06, where it is 1.1110e-06.
+**Observed:** 2.5 where the costs are 1, 2, 3 and 7; 0.004 for the same network with every cost divided by 1000. On a directed network of 150 nodes with weights from 1e-6 to 1e6 the least mean comes out as 1.2078e-06, where it is 1.1110e-06.
 
-**Expected:** 0.0025 = (0.002 + 0.003) / 2 in the second case, a thousandth of the first: the mean of the cycle 0 -&gt; 2 -&gt; 0. 0.004 is the mean of the other cycle. For the loop 0.002
+**Expected:** 0.0025 = (0.002 + 0.003) / 2 in the second case, a thousandth of the first: the mean of the cycle 0 -&gt; 2 -&gt; 0. 0.004 is the mean of the other cycle.
 
 **Reproduction:**
 
@@ -5710,18 +5818,9 @@ double least(double unit) {
   return minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));
 }
 
-// a loop of cost 0.002 at node 0, and an arc of cost 0.001 to a node without an arc out
-double loop() {
-  G g(2);
-  add_edge(0, 0, {0.002, 0}, g);
-  add_edge(0, 1, {0.001, 1}, g);
-  return minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));
-}
-
 int main() {
   std::cout << "costs in units of 1: " << least(1) << "\n";        // right
   std::cout << "costs in units of 0.001: " << least(0.001) << "\n";
-  std::cout << "the loop: " << loop() << "\n";
 }
 ```
 
@@ -5730,22 +5829,23 @@ Prints (environment `boost`):
 ```
 costs in units of 1: 2.5
 costs in units of 0.001: 0.004
-the loop: inf
 ```
 
-**Notes:** boost/graph/howard\_cycle\_ratio.hpp (Boost Software License) was read: try\_improve\_policy changes the arc chosen at a node only where that improves the node's distance by more than mcr\_float::epsilon(), which is the constant 0.005 and not relative to the costs. When the search ends with the ratio r, every arc therefore satisfies d(u) - 0.005 &lt;= cost - r \* time + d(v); summed over the L arcs of the best cycle the distances cancel, so r lies at most 0.005 L / (the cycle's time) from the right ratio, 0.005 for a mean. A node without an arc out counts as a cycle whose ratio is the bound, the sum of \|cost\|; where the bound is within that distance of the right ratio the search may end there, and ocr\_howard then returns infinity. The documentation names the type mcr\_float as the place of the precision and does not say that the result may be off by its epsilon. On 2,970 random digraphs with whole costs from -3 to 7 and 5 to 64 nodes no value was off.
+**Notes:** The tolerance is documented: the page of these functions prints the default FloatTraits::epsilon() of -0.005 and says that it "controls the 'tolerance' of the algorithm", that with a larger one "there is a risk to skip a global optima", and that "the best option is to leave this parameter unchanged" (documentation of Boost 1.85 to 1.91). So this is a limitation. What a user should know is that the tolerance is absolute: costs should be scaled so that 0.005 is small beside them, or another FloatTraits passed. In boost/graph/howard\_cycle\_ratio.hpp (Boost Software License) the arc chosen at a node changes only where that improves the node's distance by more than epsilon, so the mean lies at most 0.005 from the right one. On 2,970 random digraphs with whole costs from -3 to 7 and 5 to 64 nodes no value was off. That a graph with a cycle can be reported as one without is F201.
 
-## F371 the Kolmogorov-Smirnov distance D leaves out the gap at the data points, so it can be too small and the cut-off chosen by it another one {#f371}
+## F371 The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one {#f371}
 
 Tool: [powerlaw](tools/powerlaw.html) 2.0.0. Kind: defect. Status: reproduced.
 
+**You are affected if** you use the D of a power-law fit, or let Fit choose xmin, most of all on small samples.
+
 Last tested: 2.0.0, 2026-12-25.
 
-**Entry:** [Power-law fit of a degree distribution](measures/statistical-fitting/power_law_fit.html#power_law_fit) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: the Kolmogorov-Smirnov distance D leaves out the gap at the data points, so it can be too small and the cut-off chosen by it another one (F371). [Full reason](measures/statistical-fitting/power_law_fit.html#why-power_law_fit-powerlaw).
+**Entry:** [Power-law fit of a degree distribution](measures/statistical-fitting/power_law_fit.html#power_law_fit) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: The Kolmogorov-Smirnov distance D leaves out the gap at the data points, so D can be too small and the chosen cut-off another one (F371). [Full reason](measures/statistical-fitting/power_law_fit.html#why-power_law_fit-powerlaw).
 
 **Observed:** On the degrees of the southern women network the fit from 8 on has D 0.1238; Fit then chooses the cut-off 8. For the values 1.5, 3 and 6 on a continuous scale D is 0.2988.
 
-**Expected:** 0.171 at the cut-off 8, larger than the 0.1349 at 7, which is therefore the cut-off of smallest distance; 0.3333 for the three values. The distance is the largest gap between the two distribution functions over all x from the cut-off on (Clauset, Shalizi and Newman 2009, equation 3.9; the package's own documentation has the same formula). The function of the data steps at each data point, so the gap has to be taken on both sides of the step.
+**Expected:** 0.171 at the cut-off 8, larger than the 0.1349 at 7, which is therefore the cut-off of smallest distance; 0.3333 for the three values. The distance is the largest gap between the two distribution functions over all x from the cut-off on (Clauset, Shalizi and Newman 2009, equation 3.9).
 
 **Reproduction:**
 
@@ -5783,21 +5883,23 @@ cut-off chosen 8.0
 continuous D 0.2988 right 0.3333
 ```
 
-**Notes:** The package's source was read (MIT). statistics.cdf, documented as "the portion of the data that is less than or equal to X", returns the share below X: numpy.searchsorted(data, data, side='left') / n, and arange(0, n) / n without repeated values; the lines with side='right' and arange(1, n + 1) stand beside them as comments. compute\_distance\_metrics subtracts it from the model's P(X &lt; x) at each data point, for whole numbers and for a continuous scale, and takes no other difference. On each of 68 small lists of degrees whose largest gap is the one at a degree, by more than 0.0002, D is the largest gap just below, to 1e-5. igraph's distance has the same omission for whole numbers (F108).
+**Notes:** The package documents D as the largest difference between the cumulative distribution functions of the data and of the fit, and statistics.cdf as "the portion of the data that is less than or equal to X". The source was read (MIT): statistics.cdf returns the share below X, numpy.searchsorted(data, data, side='left') / n, so at each data point the step of the data is left out; the lines with side='right' stand beside it as comments. With the documented function alone D would be 0.171 at the cut-off 8 as well. igraph's distance has the same omission for whole numbers (F108).
 
 References: [clauset2009powerlaw](references.html#clauset2009powerlaw)
 
-## F380 EstimateBetweenness draws one source more than asked for and divides by the number asked for: every score is too large by (k + 1) / k on average {#f380}
+## F380 EstimateBetweenness draws one source more than asked for and divides by the number asked for {#f380}
 
 Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
+**You are affected if** you use EstimateBetweenness with few samples: every score is too large by the factor (k + 1) / k on average.
+
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Approximate betweenness (sampling)](measures/centrality/betweenness.html#betweenness_approx) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: EstimateBetweenness draws one source more than asked for and divides by the number asked for: every score is too large by (k + 1) / k on average (F380). [Full reason](measures/centrality/betweenness.html#why-betweenness_approx-networkit).
+**Entry:** [Approximate betweenness (sampling)](measures/centrality/betweenness.html#betweenness_approx) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: EstimateBetweenness draws one source more than asked for and divides by the number asked for (F380). [Full reason](measures/centrality/betweenness.html#why-betweenness_approx-networkit).
 
-**Observed:** the total over the nodes is exactly (k + 1) / k times the exact one, in every run, with parallel and normalized on or off
+**Observed:** On a cycle, where every source adds the same, the total over the nodes is exactly (k + 1) / k times the exact one, in every run, with parallel and normalized on or off: 2 times for k = 1, 1.0625 times for k = 16.
 
-**Expected:** the exact total: on a cycle every source contributes the same, so any k sources, scaled by n / k, give it without sampling error; the documentation says the contributions are weighted to avoid a biased estimate
+**Expected:** The exact total: any k sources, scaled by n / k, give it on a cycle. The documentation calls nSamples the number of samples and says that the contributions are weighted to avoid a biased estimate.
 
 **Reproduction:**
 
@@ -5823,15 +5925,212 @@ Prints (environment `networkit`):
 100 1.01
 ```
 
-**Notes:** In 11.3 and on the master branch of December 2026 (networkit/cpp/centrality/EstimateBetweenness.cpp, MIT) the sources are drawn by `for (count i = 0; i <= nSamples; ++i)`, which is nSamples + 1 draws, and the sum is scaled by 2 n / nSamples. The weighting itself is right: each contribution of a pair is weighted by d(s, v) / d(s, t), and twice their sum over all sources is the exact betweenness. On a road-like benchmark graph of 256 nodes with k = 16 the mean total of 6,000 runs is 687,796 against 647,684, a ratio of 1.062 (17 / 16 = 1.0625). It does not go away with more runs, only with a larger k. Met by the benchmark's check of every timed answer, which saw a new value in every call: that part is the sampling and no defect (one object run four times gives what four new objects give from the same seed, so nothing is carried over from run to run).
+**Notes:** The source was read (MIT, networkit/cpp/centrality/EstimateBetweenness.cpp, release 11.3 and the master branch of December 2026): the sources are drawn by `for (count i = 0; i <= nSamples; ++i)`, which is nSamples + 1 draws, and the sum is scaled by 2 n / nSamples. The weighting itself is right. The bias does not go away with more runs, only with a larger k: on a road-like graph of 256 nodes with k = 16 the mean total of 6,000 runs is 1.062 times the exact one.
 
-## Withdrawn findings {#withdrawn}
+## F390 average\_degree\_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes {#f390}
 
-Their numbers are not used again.
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
+**You are affected if** you use average\_degree\_connectivity with weight, where nodes of the same degree have different strengths.
+
+Last tested: 3.7, 2026-12-25.
+
+**Entry:** [Avg deg conn](measures/mixing-and-assortativity/average_neighbor_degree.html#avg_deg_conn) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: average\_degree\_connectivity of a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree (F139); average\_degree\_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes (F390). [Full reason](measures/mixing-and-assortativity/average_neighbor_degree.html#why-avg_deg_conn-networkx).
+
+**Observed:** 1.25 at degree 1: (2 + 2 + 3 + 3) / (1 + 1 + 3 + 3), the weighted sums of the nodes added up over their strengths added up, so that a node counts by its strength
+
+**Expected:** 1.5, the mean of 2, 2, 1 and 1. The documentation calls the result "the average nearest neighbor degree of nodes with degree k" and defines the weighted value per node with 1 / s\_i, after Barrat et al. (2004), whose k\_nn(k) is a mean over the nodes of degree k
+
+**Reproduction:**
+
+```
+import networkx as nx
+G = nx.Graph()
+G.add_weighted_edges_from([(0, 1, 1), (1, 2, 1), (3, 4, 3)])
+k = nx.average_neighbor_degree(G, weight='weight')
+print(k)
+print(sum(k[v] for v in (0, 2, 3, 4)) / 4)            # the four nodes of degree 1
+print(nx.average_degree_connectivity(G, weight='weight')[1])
+```
+
+Prints (environment `main`):
+
+```
+{0: 2.0, 1: 1.0, 2: 2.0, 3: 1.0, 4: 1.0}
+1.5
+1.25
+```
+
+**Notes:** The two agree without weights, where the nodes of one degree share a divisor, and wherever those nodes have equal strengths, so the example in the documentation does not show the difference. On the co-appearance network of Les Miserables the value at degree 1 is 15.5238 against 17.0588.
+
+References: [barrat2004architecture](references.html#barrat2004architecture)
+
+## F400 cluster\_spinglass reports a modularity that is not that of its partition {#f400}
+
+Tool: [igraph (R)](tools/igraph.html) 2.3.4. Kind: defect. Status: reproduced.
+
+**You are affected if** you read modularity() or $modularity from the result of cluster\_spinglass on a graph with weights or parallel edges; modularity(g, membership(x), weights = w) is right.
+
+Last tested: 2.3.4, 2026-12-25.
+
+**Entry:** [Spinglass](measures/communities/spinglass.html#spinglass) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: cluster\_spinglass reports a modularity that is not that of its partition (F400). [Full reason](measures/communities/spinglass.html#why-spinglass-igraph).
+
+**Observed:** 0.25 for the one group of both nodes of two nodes joined by two edges.
+
+**Expected:** 0, the modularity of any partition into one group. The help page of communities says that modularity() "gives the modularity score of the partitioning" and refers to modularity.igraph(), which gives 0.
+
+**Reproduction:**
+
+```
+library(igraph)
+g <- make_graph(c(1, 2, 1, 2), directed = FALSE)       # two nodes joined by two edges
+x <- cluster_spinglass(g)
+cat("groups", length(x), "reported", modularity(x), "modularity of the partition", modularity(g, membership(x)), "\n")
+```
+
+Prints (environment `r`):
+
+```
+groups 1 reported 0.25 modularity of the partition 0
+```
+
+**Notes:** In igraph 1.6.0 the reported value differs from modularity.igraph() on 195 of 196 random graphs of 6 nodes with weights 1 to 3 and on 238 of 244 random multigraphs, and on none of 279 simple graphs without weights. It is no other scaling: on two triangles joined by an edge it is 0.3571 with every weight 1 and 0.0807 with every weight 10. The partition itself is not in question. Run as a black box.
+
+## F401 Degree assortativity of a directed network is not the correlation its help names {#f401}
+
+Tool: [bctpy](tools/bctpy.html) 0.6.1. Kind: defect. Status: reproduced.
+
+**You are affected if** you use assortativity\_bin on a directed network (flag 1 to 4).
+
+Last tested: 0.6.1, 2026-12-25.
+
+**Entry:** none. The matrix has no entry for this measure and tool.
+
+**Observed:** -0.666667 for the arcs 0 -&gt; 1, 0 -&gt; 2, 0 -&gt; 3, 1 -&gt; 2 with flag 1.
+
+**Expected:** -0.577350, the "out-degree/in-degree correlation" of the help text: the Pearson correlation, over the links, of the out-degree at the source with the in-degree at the target (Newman 2003).
+
+**Reproduction:**
+
+```
+import bct
+import numpy as np
+A = np.zeros((4, 4))
+for a, b in [(0, 1), (0, 2), (0, 3), (1, 2)]:
+    A[a, b] = 1
+out, into = A.sum(axis=1), A.sum(axis=0)
+i, j = np.nonzero(A)
+print("%.6f" % bct.assortativity_bin(A, 1))
+print("correlation of out-degree at the source and in-degree at the target %.6f" % np.corrcoef(out[i], into[j])[0, 1])
+```
+
+Prints (environment `bctpy`):
+
+```
+-0.666667
+correlation of out-degree at the source and in-degree at the target -0.577350
+```
+
+**Notes:** The formula is Newman's for undirected networks (2002, eq. 4), whose means and variances run over both ends together. The same as in the toolbox bctpy is ported from (F058). Undirected networks (flag 0) are right.
+
+## F402 PageRank with solver='diteration' loses rank at random where it runs on several threads {#f402}
+
+Tool: [scikit-network](tools/sknetwork.html) 0.33.5. Kind: defect. Status: reproduced.
+
+**You are affected if** you use PageRank with solver='diteration' on a machine with more than one processor; with OMP\_NUM\_THREADS=1 it is right.
+
+Last tested: 0.33.5, 2026-12-25.
+
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087); PageRank with solver='diteration' loses rank at random where it runs on several threads (F402). [Full reason](measures/centrality/pagerank.html#why-pagerank-sknetwork).
+
+**Observed:** On a random directed graph of 2,000 nodes 9 of 300 calls with 4 threads were more than 0.01 off in the sum over the nodes, the worst 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -&gt; 1 a call returned 0.5, 0.5 for 0.350877, 0.649123.
+
+**Expected:** The scores that one thread gives on every call, 1.7e-7 from those of the solver 'RH' in sum.
+
+**Reproduction:**
+
+```
+import os
+import subprocess
+import sys
+
+program = """
+import numpy as np
+from scipy import sparse
+from sknetwork.ranking import PageRank
+rng = np.random.default_rng(0)
+A = sparse.csr_matrix((np.ones(20000), (rng.integers(0, 2000, 20000), rng.integers(0, 2000, 20000))), shape=(2000, 2000))
+right = PageRank(solver="RH", n_iter=200).fit_predict(A)
+worst = 0
+for call in range(3000):
+    x = PageRank(solver="diteration", n_iter=200, tol=1e-6).fit_predict(A)
+    worst = max(worst, abs(x - right).sum())
+    if worst > 0.01:
+        break
+print("scores of some call more than 0.01 off in sum:", bool(worst > 0.01))
+"""
+for threads in ("1", "4"):
+    env = dict(os.environ, OMP_NUM_THREADS=threads, OMP_WAIT_POLICY="passive")
+    p = subprocess.run([sys.executable, "-c", program], env=env, capture_output=True, text=True)
+    print(threads, "thread(s),", p.stdout.strip())
+```
+
+Prints (environment `sknetwork`):
+
+```
+1 thread(s), scores of some call more than 0.01 off in sum: False
+4 thread(s), scores of some call more than 0.01 off in sum: True
+```
+
+**Notes:** The source was read (BSD, sknetwork/linalg/diteration.pyx): the loop over the nodes runs in parallel (prange), and each step reads the rank waiting at a node and then sets it to 0, while other threads add to the same array without a lock. What arrives between the read and the reset is lost, and the scores are scaled to sum 1 afterwards, which hides the loss. How often it happens depends on the machine and its load.
+
+## F403 Weighted clustering is scaled by the largest weight, a self-loop's included {#f403}
+
+Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
+
+Last tested: 3.7, 2026-12-25.
+
+**Entry:** [Clustering](measures/descriptive-statistics/local_clustering.html#clustering) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+
+**Observed:** A loop of weight 8 at one corner of a triangle with weights 1 takes the coefficient of every node from 1 to 0.125.
+
+**Expected:** 1 at every node where the weights are scaled by the largest weight between two distinct nodes, a loop being no side of a triangle.
+
+**Reproduction:**
+
+```
+import networkx as nx
+G = nx.Graph()
+G.add_weighted_edges_from([(0, 1, 1), (1, 2, 1), (2, 0, 1)])
+print(nx.clustering(G, weight='weight'))
+G.add_edge(0, 0, weight=8)
+print(nx.clustering(G, weight='weight'))
+```
+
+Prints (environment `main`):
+
+```
+{0: 1.0, 1: 1.0, 2: 1.0}
+{0: 0.125, 1: 0.125, 2: 0.125}
+```
+
+**Notes:** The documentation gives the formula: the weights are "normalized by the maximum weight in the network", and the value follows it, so this is a convention. A note on the same page says "Self loops are ignored", which holds for the triangles and the degrees and not for this maximum. average\_clustering does the same. Onnela et al. (2005) do not speak of loops. On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.
+
+## No longer on the list {#withdrawn}
+
+False, part of another finding, no disagreement, or held back until a program shows it. Their numbers are not used again.
+
+- <a id="f005"></a>F005: Part of [F138](#f138), which has the same stopping rule for four functions of NetworkX.
+- <a id="f008"></a>F008: Not a property of rustworkx: its pagerank takes directed graphs only, and the reading of an undirected self-loop as one arc was that of the conversion to a directed graph made here.
+- <a id="f020"></a>F020: No disagreement: Gephi counts a self-loop twice in a degree, as the reference value does. The entry of Gephi for the degree says so.
 - <a id="f027"></a>F027: It said that NetworkX's maximum_spanning_arborescence returns a lighter arborescence than the maximum. Over 18,540 random digraphs of 4 to 6 nodes no returned arborescence, minimum or maximum, was lighter or heavier than the optimum by enumeration (23 December 2026). What the function does get wrong is [F114](#f114).
+- <a id="f062"></a>F062: No disagreement: NetworKit numbers edges in its own order (G.edgeId), its documentation promises no other, and the scores agree edge by edge.
 - <a id="f066"></a>F066: NetworKit lists a node without edges as a clique of one node in the versions checked (11.2.2 and 11.3, run on 24 December 2026), so the finding was false.
 - <a id="f067"></a>F067: The same defect as [F140](#f140), found twice.
+- <a id="f075"></a>F075: Not a finding: python-igraph has no function for alpha and power centrality, which the R package has. The matrix has no entry for it.
 - <a id="f090"></a>F090: A report on a public forum about graph-tool 3.9 that was never measured here and has no primary source.
+- <a id="f105"></a>F105: The same defect as [F017](#f017): one rule loses the rank at self-loops and at parallel edges.
 - <a id="f111"></a>F111: The same defect as [F119](#f119), found first on a larger graph.
+- <a id="f204"></a>F204: The same defect as [F235](#f235): the clustering coefficient with self-loops.
+- <a id="f250"></a>F250: Held back until a program shows it. It said that remstimate stops short of the maximum of its own likelihood on two event streams, from stored outputs alone and without the convergence state of the runs.
 {% endraw %}

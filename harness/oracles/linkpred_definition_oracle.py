@@ -60,7 +60,7 @@ def compute(fx, e, a, dist):
             s = len(cn)
         elif m == "jaccard":
             union = sum(1 for w in range(n) if a[u][w] or a[v][w])
-            s = Fraction(len(cn), union) if union else 0
+            s = Fraction(len(cn), union) if union else math.nan     # 0/0: neither has a neighbour
         elif m == "adamic_adar":
             s = math.fsum(1 / math.log(deg[w]) for w in cn)
         elif m == "resource_allocation":
