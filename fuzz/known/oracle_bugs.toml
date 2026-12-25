@@ -765,3 +765,71 @@ against = ["leidenalg", "pyigraph"]
 within = {abs = [0.174, 11]}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, O43.
+
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O43"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"

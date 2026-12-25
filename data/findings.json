@@ -3740,5 +3740,25 @@
    "version": "3.7",
    "date": "2026-12-25"
   }
+ },
+ {
+  "id": "F363",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "swap_double",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "double_edge_swap makes one edge of two self-loops, so the graph loses an edge and two nodes their degree",
+  "reproduction": "import networkx as nx\n# a loop at 0 and a loop at 1, and two nodes without an edge\nG = nx.Graph([(0, 0), (1, 1)])\nG.add_nodes_from([2, 3])\nbefore = dict(G.degree())\nnx.double_edge_swap(G, nswap=1, seed=1)\nprint(dict(G.degree()) == before, sorted(G.edges()))",
+  "observed": "The loops at 0 and at 1, of degree 2 each, become the one edge 0 - 1: nodes 0 and 1 have degree 1 and the graph one edge in place of two. Of 1,200 random graphs of 4 to 8 nodes and at most 10 edges, loops among them, 41 came back from ten swaps with fewer edges.",
+  "expected": "True and two loops, or an exception: the function is documented to swap two edges while keeping the node degrees fixed, and to perform no swap where a new edge exists already. The two new edges u - x and v - y are here one edge, which a simple graph holds once, so this swap is none.",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/swap.py double_edge_swap leaves out u = x, v = y, an edge u - x and an edge v - y, but not u - x and v - y being the same pair, which happens where u = v and x = y (and only there, for v = x is an edge u - x). add_edge then adds one edge twice and remove_edge takes two away.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "False [(0, 1)]",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
  }
 ]

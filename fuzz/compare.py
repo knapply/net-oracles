@@ -244,7 +244,7 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
         if kind == "reciprocal_mean":
             return _reciprocal_mean_bound(n, edges, directed, params)
         if kind == "modularity_matrix":
-            return _modularity_matrix_bound(n, edges, directed, params)
+            return _modularity_matrix_bound(n, edges, directed, params, cap)
         if kind == "classical_scaling":
             return _classical_scaling_bound(n, edges, params)
         if kind == PATH_SUMS:
@@ -914,7 +914,7 @@ def _classical_scaling_bound(n, edges, params):
     return [(e, e), (0.0, 0.0)]
 
 
-def _modularity_matrix_bound(n, edges, directed, params):
+def _modularity_matrix_bound(n, edges, directed, params, cap=CONDITIONED_MAX):
     """The modularity matrix with weights, B_uv = A_uv - k_u k_v / m (k the out- and in-strengths, m
     their total; undirected: k the row sums of A, m their total), row by row.
 
@@ -925,7 +925,7 @@ def _modularity_matrix_bound(n, edges, directed, params):
     to first order, the cell by gamma_p |A|_uv, and the difference rounds by u |B_uv|. Where one edge holds nearly
     the whole weight, A_uv and P are nearly equal and B_uv is far smaller than either: the bound is
     relative to them, not to B_uv. None where m is not larger than its own error (0/0 or undetermined), and
-    none above CONDITIONED_MAX of the largest element."""
+    none above `cap` of the largest element."""
     if not params.get("weighted") or not edges:
         return None
     from fractions import Fraction
@@ -953,7 +953,7 @@ def _modularity_matrix_bound(n, edges, directed, params):
             out.append((1 + 1e-6) * (p * (_gamma(row[i][2]) + _gamma(col[j][2]) + _gamma(q) * ratio + _gamma(3))
                                      + _gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0) + U * abs(b)))
             peak = max(peak, abs(b))
-    if not max(out) <= CONDITIONED_MAX * peak:
+    if not max(out) <= cap * peak:
         return None
     return out
 

@@ -1151,6 +1151,110 @@ def _closed(d):
     return d
 
 
+def _distances_from(c, start: float, strength: bool) -> list[list[float]]:
+    """For each node, the distances to the nodes it reaches (itself left out) as a search keeps them that starts at `start`
+    and takes it off at the end: from 1, a length far below 1 is lost in the sum."""
+    adj: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.ties:
+        length = 1 / w if strength else w
+        adj[u].append((v, length))
+        if not c.directed:
+            adj[v].append((u, length))
+    out = []
+    for s in range(c.n):
+        d, heap = {s: start}, [(start, s)]
+        while heap:
+            x, u = heapq.heappop(heap)
+            if x > d[u]:
+                continue
+            for v, length in adj[u]:
+                if x + length < d.get(v, math.inf):
+                    d[v] = x + length
+                    heapq.heappush(heap, (d[v], v))
+        out.append([x - start for v, x in d.items() if v != s])
+    return out
+
+
+def _from_one(c, strength: bool, value) -> bool:
+    """Whether at every node the tool's value is `value` of the distances kept as 1 + d, and the other side's that of the
+    distances kept as d."""
+    if any(w <= 0 for *_e, w in c.ties):
+        return False
+    return all(_near_each(c.flat(rows), [value(d) for d in _distances_from(c, start, strength)])
+               for rows, start in ((c.t, 1.0), (c.o, 0.0)))
+
+
+def _near_each(a, want) -> bool:
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) for x, y in zip(a, want))
+
+
+def _closeness_of(d) -> float:
+    return len(d) / sum(d) if sum(d) else math.nan
+
+
+@cause
+def closeness_from_one(c) -> bool:
+    """The tool's closeness is that of distances kept as 1 + d, nan where none is left above 0; the other's is the right one."""
+    return _from_one(c, False, _closeness_of)
+
+
+@cause
+def closeness_from_one_strength(c) -> bool:
+    """As closeness_from_one, a length being 1 over the weight."""
+    return _from_one(c, True, _closeness_of)
+
+
+@cause
+def harmonic_from_one(c) -> bool:
+    """The tool's harmonic centrality is the sum of 1 / d over distances kept as 1 + d; the other's is the right one."""
+    return _from_one(c, False, lambda d: sum(1 / x if x else math.inf for x in d))
+
+
+@cause
+def modularity_in_doubles(c) -> bool:
+    """Every cell the two sides give otherwise is on both sides a value that A_uv - k_u k_v / m takes in double
+    precision: with each strength and the total added up exactly, or one by one in the order of the edges or of the nodes at
+    their other ends, up or down (the total also strength by strength), the product before the quotient or after it, and 1 / m taken first or not, or the exact cell itself."""
+    n = c.n
+    a, b = c.flat(c.t), c.flat(c.o)
+    if len(a) != n * n or len(b) != n * n:
+        return False
+    arcs = [(u, v, w) for x, y, w in c.edges for u, v in (((x, y),) if c.directed or x == y else ((x, y), (y, x)))]
+
+    def sum_in_order(ws):
+        t = 0.0
+        for w in ws:
+            t += w
+        return t
+
+    def sums(ends):     # (the arc's other end, its weight)
+        by_node = sorted(ends)
+        return {math.fsum(w for _e, w in ends), *(sum_in_order([w for _e, w in x]) for x in (ends, ends[::-1], by_node, by_node[::-1]))}
+    exact = sum((Fraction(w) for *_e, w in arcs), Fraction(0))
+    total = sums([((s, t), w) for s, t, w in arcs])
+    for at in (0, 1):
+        strengths = [sum_in_order([a[2] for a in sorted(arcs) if a[at] == u]) for u in range(n)]
+        total |= sums(list(enumerate(strengths)))
+    # an undirected total is also twice the sum over the edges
+    if not c.directed:
+        total |= {2 * x for x in sums([((u, v), w if u != v else w / 2) for u, v, w in c.edges])}
+    if not exact or 0.0 in total:
+        return False
+    for i, (x, y) in enumerate(zip(a, b)):
+        if c.same(x, y):
+            continue
+        u, v = divmod(i, n)
+        out, into, cell = ([(t, w) for s, t, w in arcs if s == u], [(s, w) for s, t, w in arcs if t == v],
+                           [(s, w) for s, t, w in arcs if (s, t) == (u, v)])
+        a_uv, k_u, k_v = (sum((Fraction(w) for _e, w in ends), Fraction(0)) for ends in (cell, out, into))
+        right = a_uv - k_u * k_v / exact
+        may = {float(right)} | {e - q for e in sums(cell) for k in sums(out) for h in sums(into) for m in total
+                                for q in (k * h / m, k * (h / m), k / m * h, k * h * (1 / m), 1 / m * k * h, 1 / m * h * k)}
+        if any(min(abs(z - m) for m in may) > 1e-12 * max(1.0, abs(z)) for z in (x, y)):
+            return False
+    return True
+
+
 def _is(c, want, rows=None) -> bool:
     """Whether the tool's value (or the rows given) is `want`, to nine digits."""
     a = c.flat(c.t if rows is None else rows)
@@ -2476,6 +2580,38 @@ def seed_laws_near(c) -> bool:
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
 
 
+def _cut_tie_lost(c, sources, sinks) -> bool:
+    """The two sides are source sides of cuts whose capacities, summed exactly with each capacity the decimal it is written
+    as, are equal or no further apart than a flow in double precision can tell (m sums, each rounded by u of the
+    capacity of all arcs), and the capacities are not whole numbers of one power of 2, whose sums are exact."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if len(t) != c.n or len(o) != c.n or not {*t, *o} <= {0.0, 1.0} or any(w < 0 for *_e, w in c.ties):
+        return False
+    if any(x[v] != 1.0 for x in (t, o) for v in sources) or any(x[v] != 0.0 for x in (t, o) for v in sinks):
+        return False
+    exact = [Fraction(repr(w)) for *_e, w in c.ties]
+    whole = max((x.denominator for x in map(Fraction, (w for *_e, w in c.ties))), default=1)
+    if all(x == Fraction(w) for x, (*_e, w) in zip(exact, c.ties)) and sum(exact) * whole < 2 ** 53:
+        return False
+
+    def capacity(side):
+        return sum((x for x, (u, v, _w) in zip(exact, c.ties)
+                    if side[u] > side[v] or not c.directed and side[u] != side[v]), Fraction(0))
+    return abs(capacity(t) - capacity(o)) <= 2 * len(exact) * Fraction(2) ** -53 * sum(exact)
+
+
+@cause
+def cut_tie_lost(c) -> bool:
+    """_cut_tie_lost between node 0 and the last node."""
+    return c.n >= 2 and _cut_tie_lost(c, (0,), (c.n - 1,))
+
+
+@cause
+def cut_tie_lost_multi(c) -> bool:
+    """_cut_tie_lost between nodes 0 and 1 and the last two."""
+    return c.n >= 4 and _cut_tie_lost(c, (0, 1), (c.n - 2, c.n - 1))
+
+
 @cause
 def one_iteration_of_leiden(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups), the tool's of one iteration of the Leiden method and the
@@ -2487,8 +2623,22 @@ def one_iteration_of_leiden(c) -> bool:
             or not c.edges or c.directed:
         return False
     short = (sum(r[0] for r in c.o) - sum(r[0] for r in c.t)) / len(c.t)
-    return 0 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
+    return 1e-9 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
         and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+
+
+@cause
+def one_best_quality(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups) of two libraries in which every row of both has one and the
+    same quality, but not one and the same number of groups: joining two of the groups gains nothing, so the divisions tie
+    for that quality, and the samples differ only in how often each library stops at which. Every row is what some
+    division of this graph into that many connected groups can give (_cpm_of_connected)."""
+    rows = {*c.t, *c.o}
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in rows) \
+            or not c.edges or c.directed:
+        return False
+    return max(r[0] for r in rows) - min(r[0] for r in rows) <= 1e-9 and len({r[1] for r in rows}) > 1 \
+        and all(_cpm_of_connected(c, *r) for r in rows)
 
 
 @cause
@@ -2978,6 +3128,27 @@ def chained_root(n: int, directed: bool, edges) -> float:
     return float(2 * np.abs(far - near).max() * (e / shift) ** (1 / k))
 
 
+def potential_digits(n: int, directed: bool, edges) -> float:
+    """What rounding leaves of a current-flow betweenness without weights, computed from node potentials in double
+    precision. A potential is as large as the largest resistance R between two nodes, so it is held to u R, and the
+    current through an edge is a difference of two; the measure, a mean of currents, was never further than 5.3 u R from
+    the exact one on paths, cycles, stars and random trees of 20 to 600 nodes (their values counted without a solver).
+    6 u R; 0 where no such value exists."""
+    import numpy as np
+    pairs = {(min(int(u), int(v)), max(int(u), int(v))) for u, v, _w in edges if u != v}
+    if directed or not 2 < n <= 2000 or not pairs:
+        return 0.0
+    lap = np.zeros((n, n))
+    for u, v in pairs:
+        lap[u, v] = lap[v, u] = -1.0
+    np.fill_diagonal(lap, -lap.sum(axis=1))
+    if not np.linalg.eigvalsh(lap)[1] > n * 1e-13:
+        return 0.0
+    y = np.linalg.inv(lap + 1.0 / n)
+    d = np.diag(y)
+    return 6 * 2.0 ** -53 * float((d[:, None] + d[None, :] - 2 * y).max())
+
+
 def shifted_weight_digits(n: int, directed: bool, edges) -> float:
     """What NetworkX's shift of the weights can cost a branching (F270): it replaces w by s - w, s = 2 max - min + 1,
     or by w + 1 + max - 2 min, and takes the shift off again in the result. Each of the two roundings is at most u
@@ -3009,6 +3180,8 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "information_digits": _digits_lost("closeness", "information_centrality"),
            "resistance_digits": _digits_lost("resistance", "cx_resistance"),
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
+           "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
+           "potential_digits": potential_digits,
            "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 

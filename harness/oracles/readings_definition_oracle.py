@@ -26,8 +26,10 @@ that is neither the established one nor the reading.
 
 from __future__ import annotations
 
+import bisect
 import heapq
 import math
+import random
 import sys
 import zlib
 from dataclasses import replace
@@ -44,7 +46,7 @@ sys.path.insert(0, str(HERE.parent))
 import cell_limit  # noqa: E402
 import common  # noqa: E402
 import unit  # noqa: E402
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 # The definition oracles the readings evaluate. Imported by name, so that a change of one of them
 # reruns this script (run_oracles.py local_modules).
 import approx_centrality_definition_oracle  # noqa: E402
@@ -1007,6 +1009,55 @@ def networkx_overlapping_cut(fx, e):
     cut, both = values[0], [a % 2 == 0 and a % 3 == 1 for a in fx.src] if fx.directed else []
     twice = sum(x and (b % 2 == 0 or b % 3 == 1) for x, b in zip(both, fx.tgt))
     return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
+
+
+@rule("networkx_double_swap", "source")
+def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
+    """NetworkX's double_edge_swap (networkx/algorithms/swap.py, BSD) on the simple graph, loops kept: two nodes u and x
+    drawn by degree, a neighbour v of u and y of x, and u - v, x - y become u - x, v - y where u != x, v != y and neither new
+    edge is there. Two loops, u = v and x = y, pass that test and give the one edge u - x (F363). The entry's
+    contract on the result: degrees kept, no new loop, the number of edges; NA below four nodes or two edges, or when
+    the tries run out."""
+    def graph_of(edges):
+        out: list = [{} for _ in range(fx.n)]       # in the order the edges came, which the draws depend on
+        for a, b in edges:
+            out[a][b] = out[b][a] = None
+        return out
+    near = graph_of(zip(fx.src, fx.tgt))
+    near = graph_of([(a, b) for a in range(fx.n) for b in near[a]])     # the script swaps in a copy
+
+    def count():
+        return sum(len(x) + (v in x) for v, x in enumerate(near)) // 2
+
+    def degrees():
+        return [len(x) + (v in x) for v, x in enumerate(near)]
+    before, loops = degrees(), {v for v in range(fx.n) if v in near[v]}
+    if fx.n < 4 or count() < 2:
+        return [NA]
+    total, ladder = 0.0, [0.0]
+    for k in before:
+        total += k
+        ladder.append(total)
+    ladder = [x / total for x in ladder]
+    rng, done, tried = random.Random(seed), 0, 0
+    while done < nswap:
+        u, x = (bisect.bisect_left(ladder, r) - 1 for r in [rng.random(), rng.random()])
+        if u == x:
+            continue
+        v, y = rng.choice(list(near[u])), rng.choice(list(near[x]))
+        if v == y:
+            continue
+        if x not in near[u] and y not in near[v]:
+            near[u][x] = near[x][u] = near[v][y] = near[y][v] = None
+            for a, b in ((u, v), (x, y)):
+                del near[a][b]
+                if a != b:
+                    del near[b][a]
+            done += 1
+        if tried >= tries:
+            return [NA]
+        tried += 1
+    return [(int(degrees() == before), int({v for v in range(fx.n) if v in near[v]} <= loops), count())]
 
 
 @rule("networkx_minimal_branching", "source")

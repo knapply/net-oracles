@@ -1016,3 +1016,49 @@ cause = "subset_value_missing"
 same_as = "definition/assort_numeric_subset_set_values"
 within = {abs = 2.0, nonfinite = "any"}
 what = "NetworkX's numeric_assortativity_coefficient with nodes= (its documentation limits it to the values the set holds): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
+
+# Triaged from the deep fuzz of seed 20261230929 (case gt_plfit_distance--powerlaw--2029b071); fuzz.md, C34.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "*"
+against = ["leidenalg", "networkx", "pyigraph"]
+class = "convention"
+group = "C34"
+# the qualities are one number; the numbers of groups at equal ranks lay 1 apart, allowed twice that
+within = {abs = [1.0e-9, 2.0]}
+cause = "one_best_quality"
+what = "Two divisions tie for the best CPM quality, for joining two groups gains nothing, and each library returns either at its own rate: on 7 nodes and 8 edges the whole graph as one group and the groups 0 to 4 and 5, 6 both have 0.69375, the highest of all 877 divisions, and leidenalg returns the one group in 40 of 200 seeds, python-igraph in 31, NetworkX in 3"
+
+# Found on random graphs while the flows of seed 20261230929 were settled; fuzz.md, C9.
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = "cut_tie_lost"
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that can be reached from the source are others than in exact arithmetic"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = "cut_tie_lost"
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "networkx"
+against = ["definition", "pyigraph"]
+class = "convention"
+group = "C9"
+# a node is on one side or the other
+within = {abs = 1.0}
+cause = "cut_tie_lost_multi"
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"

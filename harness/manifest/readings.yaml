@@ -1232,6 +1232,18 @@ assortativity_degree_weighted_as_pyigraph:
         arcs, then their quotient, which is one of roundings where every arc starts or ends at one
         strength (finding F361). Fitted to its output, to the last bit. (entry assortativity_degree_weighted)
 
+swap_double_as_networkx:
+  params: {fn: reading, of: swap_double, tool: networkx, rule: networkx_double_swap}
+  applies_to: undirected
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's double_edge_swap (algorithms/swap.py, BSD) with the entry's seed, 10 swaps in at most
+        100,000 tries: a swap that uses up a self-loop, or makes one edge of two loops (F363), goes ahead, and no value
+        where the tries run out. (entry swap_double)
+
 tree_minimal_branching_as_networkx:
   params: {fn: reading, of: tree_minimal_branching, tool: networkx, rule: networkx_minimal_branching}
   applies_to: directed

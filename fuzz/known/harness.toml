@@ -233,3 +233,37 @@ group = "H12"
 # four times the largest seen, 5.5e-8 at a largest value of 45369
 within = {peak = 5.0e-12}
 what = "On the 427-node path of H12 the two solves of L + J, of condition number 7.9e6, leave NetworkX and netrankr up to 1.2e-12 of the largest value apart (41647.99999995 and 41648), over the pair tolerance; no loop is there for C6"
+
+# Triaged from the deep fuzz of seed 20261230929 (m001_path); fuzz.md, H12.
+[[key]]
+entry = "cx_cfb"
+tool = "networkx"
+class = "harness"
+group = "H12"
+against = ["definition"]
+within = {derived = "potential_digits"}
+what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "*"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx", "pyigraph"]
+# what a correct side may lose, by the bound the comparison uses, which gives none where it passes 1e-6 of the largest cell
+within = {derived = "modularity_matrix_digits"}
+cause = "modularity_in_doubles"
+what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "*"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx", "pyigraph"]
+# what a correct side may lose, by the bound the comparison uses, which gives none where it passes 1e-6 of the largest cell
+within = {derived = "modularity_matrix_digits"}
+cause = "modularity_in_doubles"
+what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"

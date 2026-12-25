@@ -51,6 +51,20 @@ class Disparity(unittest.TestCase):
         self.assertEqual(cell("backbone_definition_oracle", "bb_disparity_kept", fx), [0.0, 0.0])
 
 
+class SwapsOfLoops(unittest.TestCase):
+    def test_two_loops_become_one_edge(self):
+        # Loops at 0 and 1 and two single nodes: the one swap there is would make the edge 0 - 1 twice, so the
+        # definition has none; NetworkX makes it once, and then finds no other swap for its ten.
+        fx = graph(4, [(0, 0), (1, 1)])
+        self.assertEqual(cell("rewiring_definition_oracle", "swap_double", fx), [common.NA])
+        self.assertEqual(cell("readings_definition_oracle", "swap_double_as_networkx", fx), [common.NA])
+        reading = importlib.import_module("readings_definition_oracle").networkx_double_swap
+        self.assertEqual(reading(fx, {}, nswap=1), [(0, 1, 1)])
+        # without a loop every swap keeps the degrees and the number of edges
+        fx = graph(6, [(0, 1), (2, 3), (4, 5), (1, 2)])
+        self.assertEqual(reading(fx, {}), [(1, 1, 4)])
+
+
 class PairwiseDistances(unittest.TestCase):
     def test_only_the_pairs_that_can_go_round_a_negative_cycle_have_no_distance(self):
         # A loop of -2 at node 2 and the arcs 0 -> 1 (3), 1 -> 2 (-1), 3 -> 1 (1): each walk that ends at 2 can turn

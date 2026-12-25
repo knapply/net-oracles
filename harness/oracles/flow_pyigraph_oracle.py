@@ -30,7 +30,7 @@ except ImportError:  # the tool is not installed here
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
-from derived.flow_check import is_flow  # noqa: E402
+from derived.flow_check import is_exact_flow, is_flow, whole_capacities  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "flow"
@@ -140,40 +140,33 @@ def min_cut_side(fx, multi, side):
     """1/0 flags of the smallest or the largest source side of a minimum cut, read from the
     residual network of igraph's maximum flow (Picard and Queyranne 1980: the nodes reachable
     from the source, and the nodes that cannot reach the sink, are the intersection and the union
-    of the source sides of every minimum cut). Undirected edges become an arc each way."""
+    of the source sides of every minimum cut). Undirected edges become an arc each way. igraph gets the
+    capacities as whole numbers (derived/flow_check.py), so that room and flow are not told from rounding by a slack; the
+    side is written only where the flow proves it (is_exact_flow)."""
     if fx.n < (4 if multi else 2):
         raise unit.Refused(NO_FLOW)
     edges, caps = capacities(fx)
-    arcs, arc_caps = list(edges), list(caps)
+    arcs = [(a, b, c) for (a, b), c in zip(edges, caps)]
     if not fx.directed:
-        arcs += [(b, a) for a, b in edges]
-        arc_caps += caps
+        arcs += [(b, a, c) for a, b, c in arcs]
     n = fx.n
+    src, snk, total = (n, n + 1, n + 2) if multi else (0, n - 1, n)
+    whole = whole_capacities(arcs, [0, 1] if multi else [0], [n - 2, n - 1] if multi else [n - 1])
+    if whole is None:
+        raise unit.Refused("the capacities, as whole numbers of one unit, need more than the 53 bits igraph computes with")
+    whole, big = whole
+    arcs = [(a, b, c) for (a, b, _c), c in zip(arcs, whole)]
     if multi:
-        big = sum(caps) + 1.0
-        src, snk = n, n + 1
-        for v in (0, 1):
-            arcs.append((src, v))
-            arc_caps.append(big)
-        for v in (n - 2, n - 1):
-            arcs.append((v, snk))
-            arc_caps.append(big)
-        total = n + 2
-    else:
-        src, snk, total = 0, n - 1, n
-    g = ig.Graph(n=total, edges=arcs, directed=True)
-    flow = g.maxflow(src, snk, capacity=arc_caps).flow
-    # A flow is a sum of at most a few terms per arc, each rounded within 2^-53 of the largest
-    # capacity: what is below that is rounding, what is above it is flow or room (capacities of one
-    # network may lie ten orders apart).
-    eps = 16 * len(arcs) * 2.0 ** -53 * max(arc_caps, default=0.0)
+        arcs += [(src, 0, big), (src, 1, big), (n - 2, snk, big), (n - 1, snk, big)]
+    g = ig.Graph(n=total, edges=[(a, b) for a, b, _c in arcs], directed=True)
+    flow = g.maxflow(src, snk, capacity=[float(c) for *_e, c in arcs]).flow
     fwd = [[] for _ in range(total)]
     back = [[] for _ in range(total)]
-    for (a, b), c, f in zip(arcs, arc_caps, flow):
-        if f < c - eps:  # residual a -> b
+    for (a, b, c), f in zip(arcs, flow):
+        if f < c:  # residual a -> b
             fwd[a].append(b)
             back[b].append(a)
-        if f > eps:  # residual b -> a
+        if f > 0:  # residual b -> a
             fwd[b].append(a)
             back[a].append(b)
 
@@ -189,6 +182,10 @@ def min_cut_side(fx, multi, side):
         keep = reach(src, fwd)
     else:
         keep = set(range(total)) - reach(snk, back)
+    if not is_exact_flow(arcs, flow, keep, src, snk):
+        if big * (len(arcs) + 1) >= 2 ** 53:  # sums of capacities that a double need not hold
+            raise unit.Refused("igraph's flow in doubles is not a maximum flow of the capacities as whole numbers")
+        raise ValueError("igraph's flow does not fill the cut read from it")
     return [1.0 if v in keep else 0.0 for v in range(n)]
 
 
