@@ -22,7 +22,7 @@ class Api:
     def json(self, path):
         if "/compare/main..." in path:
             return {"status": self.compare}
-        if "/workflows/fuzz.yml/runs?" in path:
+        if "/runs?event=schedule&branch=main" in path:
             return {"workflow_runs": [{"id": 10 ** 12, "event": "schedule", "head_branch": "main", "status": "completed",
                                        "conclusion": self.night,
                                        "created_at": f"{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}"}]}

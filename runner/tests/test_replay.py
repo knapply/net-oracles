@@ -72,30 +72,48 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class Ceiling(unittest.TestCase):
-    def _run(self, n_rows, pin):
+class Unanswerable(unittest.TestCase):
+    """The rows without an answer are held by name (runner/unanswerable.tsv), not by their number."""
+    ROWS = {"g/e0/t": "no_golden", "g/e1/t": "value"}
+    WHY = "a reason of more than five words"
+
+    def _run(self, rows, listed, why=WHY):
         import os
         import tempfile
-        d = tempfile.mkdtemp()
-        with open(os.path.join(d, "unanswerable.json"), "w") as f:
-            json.dump([{"id": f"g/e{i}/t", "kind": "no_golden", "reason": "r"} for i in range(n_rows)], f)
-        with open(os.path.join(d, "pin.toml"), "w") as f:
-            f.write(f"unanswerable_rows = {pin}\n")
-        out = []
-        return replay.ceiling(d, os.path.join(d, "pin.toml"), emit=out.append), out
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "unanswerable.json"), "w") as f:
+                json.dump([{"id": i, "kind": k, "reason": f"because {i}"} for i, k in rows.items()], f)
+            with open(os.path.join(d, "list.tsv"), "w") as f:
+                f.write("# note\nrow\tkind\treason\n" + "".join(f"{i}\t{k}\t{why}\n" for i, k in listed))
+            out = []
+            return replay.unanswerable(d, os.path.join(d, "list.tsv"), emit=out.append), "\n".join(out)
 
-    def test_a_rise_fails(self):
-        rc, out = self._run(3, 2)
+    def test_each_row_is_printed_and_its_line_holds_it(self):
+        rc, out = self._run(self.ROWS, self.ROWS.items())
+        self.assertEqual(rc, 0, out)
+        for i in self.ROWS:
+            self.assertIn(i, out)
+
+    def test_another_row_in_the_place_of_a_listed_one_fails(self):
+        """The count stays the same: a number would not see it."""
+        rc, out = self._run({"g/e0/t": "no_golden", "g/new/t": "value"}, self.ROWS.items())
         self.assertEqual(rc, 1)
-        self.assertTrue(any(x.startswith("FAIL ceiling: unanswerable rows rose to 3") for x in out), out)
+        self.assertIn("FAIL unanswerable: g/new/t (value): because g/new/t", out)
+        self.assertIn("FAIL unanswerable: g/e1/t: has an answer by now", out)
 
-    def test_a_fall_asks_for_the_pin_to_follow(self):
-        rc, out = self._run(1, 2)
-        self.assertEqual(rc, 1)
-        self.assertTrue(any("fell to 1" in x for x in out), out)
+    def test_what_a_line_may_not_be(self):
+        for rows, listed, why in (({**self.ROWS, "g/e1/t": "shape"}, self.ROWS.items(), self.WHY),       # it fails in another way
+                                  (self.ROWS, [*self.ROWS.items(), ("g/e1/t", "value")], self.WHY), (self.ROWS, self.ROWS.items(), "open")):
+            with self.subTest(rows=rows, why=why):
+                self.assertEqual(self._run(rows, listed, why)[0], 1)
 
-    def test_the_pinned_count_passes(self):
-        self.assertEqual(self._run(2, 2)[0], 0)
+    def test_an_object_entry_is_counted_and_not_listed(self):
+        rc, out = self._run({"g/o/t": "object"}, [])
+        self.assertEqual(rc, 0)
+        self.assertIn("not listed: object 1", out)
+
+    def test_the_committed_list_reads(self):
+        self.assertTrue(all(len(w.split()) >= 5 for _r, _k, w in replay.load_list(replay.LIST)))
 
 
 class Choose(unittest.TestCase):

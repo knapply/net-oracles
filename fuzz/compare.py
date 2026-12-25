@@ -166,6 +166,8 @@ NX_POWER_TOL = {"nxp_pagerank": 1e-6, "nxp_katz": 1e-6, "nxp_eigenvector": 1e-6,
 # The kind whose bound depends on the number a side adds to every distance (its `distance_offset`).
 PATH_SUMS = "path_sums"
 CONDITIONED_MAX = 1e-6
+# The most nodes for which a bound without a cap (a known key's, fuzz/causes.py) inverts the Laplacian in decimal arithmetic.
+EXACT_INVERSE = 200
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
 # ||A||_2) is n 1.1e-8, up to 4.4e-6 at their 400 nodes: a cap of 1e-6 would leave a band of
@@ -244,7 +246,7 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
         if kind == "reciprocal_mean":
             return _reciprocal_mean_bound(n, edges, directed, params)
         if kind == "modularity_matrix":
-            return _modularity_matrix_bound(n, edges, directed, params)
+            return _modularity_matrix_bound(n, edges, directed, params, cap)
         if kind == "classical_scaling":
             return _classical_scaling_bound(n, edges, params)
         if kind == PATH_SUMS:
@@ -914,7 +916,7 @@ def _classical_scaling_bound(n, edges, params):
     return [(e, e), (0.0, 0.0)]
 
 
-def _modularity_matrix_bound(n, edges, directed, params):
+def _modularity_matrix_bound(n, edges, directed, params, cap=CONDITIONED_MAX):
     """The modularity matrix with weights, B_uv = A_uv - k_u k_v / m (k the out- and in-strengths, m
     their total; undirected: k the row sums of A, m their total), row by row.
 
@@ -925,7 +927,7 @@ def _modularity_matrix_bound(n, edges, directed, params):
     to first order, the cell by gamma_p |A|_uv, and the difference rounds by u |B_uv|. Where one edge holds nearly
     the whole weight, A_uv and P are nearly equal and B_uv is far smaller than either: the bound is
     relative to them, not to B_uv. None where m is not larger than its own error (0/0 or undetermined), and
-    none above CONDITIONED_MAX of the largest element."""
+    none above `cap` of the largest element."""
     if not params.get("weighted") or not edges:
         return None
     from fractions import Fraction
@@ -953,7 +955,7 @@ def _modularity_matrix_bound(n, edges, directed, params):
             out.append((1 + 1e-6) * (p * (_gamma(row[i][2]) + _gamma(col[j][2]) + _gamma(q) * ratio + _gamma(3))
                                      + _gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0) + U * abs(b)))
             peak = max(peak, abs(b))
-    if not max(out) <= CONDITIONED_MAX * peak:
+    if max(out) > cap * peak if math.isfinite(cap) else not math.isfinite(max(out)):      # inf * 0 is no number
         return None
     return out
 
@@ -1024,12 +1026,19 @@ def _laplacian_bound(kind, n, edges, directed, params, cap):
             if not lam2 > 0:
                 return None
             kappa = lmax / lam2
-            if m * U * kappa >= 0.01 or t * kappa >= 0.5:
+            if t * kappa >= 0.5 or m * U * kappa >= 0.01 and not (cap == math.inf and m <= EXACT_INVERSE):
                 return None
             j = np.full((m, m), 1.0 / m)
-            y = np.linalg.inv(lap + j) - j
+            if m * U * kappa >= 0.01:           # too badly conditioned for an inverse in double precision
+                y, pad = _exact_pseudo_inverse(sub), 1.0
+                lam2 = float(1 / np.linalg.norm(y, 2))
+                kappa = lmax / lam2
+                if t * kappa >= 0.5:
+                    return None
+            else:
+                y = np.linalg.inv(lap + j) - j
+                pad = 1 + 4 * m * U * kappa
             y = (y + y.T) / 2
-            pad = 1 + 4 * m * U * kappa
             # a method that inverts L + J (information centrality's formula) is perturbed relative
             # to ||L + J|| = max(lam_max, m)
             lscale = max(lmax, float(m)) if kind == "closeness" else lmax
@@ -1074,6 +1083,12 @@ def _laplacian_bound(kind, n, edges, directed, params, cap):
     if kind == "closeness":
         return [float(v) for v in close]
     return [tuple(float(v) for v in row) for row in out]
+
+
+def _exact_pseudo_inverse(c):
+    """L^+ of the Laplacian of the conductances c of a connected network, inverted in decimal arithmetic."""
+    from harness import laplacian
+    return laplacian.pinv(c).astype(float)
 
 
 def _walk_bound(kind, n, edges, directed, params, cap):
@@ -1133,7 +1148,8 @@ def _walk_bound(kind, n, edges, directed, params, cap):
     if not lam2 > 0 or t * lmax / lam2 >= 0.5:
         return None
     pad = 1 / (1 - t * lmax / lam2)
-    y = np.linalg.inv(lap + 1.0 / n) - 1.0 / n
+    exact = cap == math.inf and n <= EXACT_INVERSE and n * U * lmax / lam2 >= 0.01
+    y = _exact_pseudo_inverse(c) if exact else np.linalg.inv(lap + 1.0 / n) - 1.0 / n
     dy = np.abs(np.diag(y))
     r = np.maximum(dy[:, None] + dy[None, :] - y - y.T, 0.0)
     rmax = float(r.max())

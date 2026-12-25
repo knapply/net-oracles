@@ -5,7 +5,6 @@
 entry	oracle	scope
 ap_clique_removal	networkx	tags
 ap_large_clique_size	networkx	tags
-ap_nx_random	networkx	tags+fixtures
 bb_disparity	networkit	tags
 bcapprox_all_weighted	networkx	tags
 betweenness_weighted	networkit	tags+fixtures
@@ -63,8 +62,6 @@ infomap_quality	igraph	tags
 information_centrality	sna	tags
 krackhardt_dimensions	sna	tags
 label_prop_fast_seeds	pyigraph	tags
-leiden_cpm	pyigraph	fixtures
-leiden_modularity	pyigraph	fixtures
 leiden_quality	networkx	tags
 leiden_seeds	leidenalg	fixtures
 leiden_seeds	networkit	fixtures
@@ -85,7 +82,6 @@ max_cliques	jgrapht	tags
 mixing_matrix_nodes	homophily	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
-nx_kernighan_lin	networkx	tags+fixtures
 nxo_prominent_greedy	networkx	tags+fixtures
 nxo_prominent_group	networkx	tags
 nxo_prominent_group_members	networkx	tags
@@ -95,9 +91,6 @@ rem_fit_activity	remstats	fixtures
 rem_fit_basic	remstats	fixtures
 rem_fit_closure	remstats	fixtures
 rem_fit_ties	remstats	fixtures
-st_hampath	networkx	tags+fixtures
-st_kfactor_edges	networkx	tags+fixtures
-st_mwm_pairs	networkx	tags+fixtures
 triad_census	igraph	tags
 triad_census	pyigraph	tags
 voronoi_radius1	pyigraph	fixtures

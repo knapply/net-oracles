@@ -14,6 +14,10 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   build:
     runs-on: ubuntu-24.04

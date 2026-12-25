@@ -65,6 +65,7 @@ from value_trail import HEADER, TIERS, Row, Trail, harness_modules, prov, read_l
 KEPT = ("within tolerance", "bound", "subspace")        # oracle_jobs.py KEEP_COMMITTED: the committed bytes stay
 WAITS = ("values", "inputs", "sized-graphs", "r-packages")
 RUN_FIELDS = ("attempt", "image", "image_version", "cpu", "arch", "blas_kernel", "python", "outcome")
+BY_CPU = "chosen by the processor"      # no kernel is fixed (KERNEL of harness/run_oracles.py)
 
 
 def sha(b: bytes) -> str:
@@ -172,13 +173,22 @@ def machine(group: str, environ=os.environ, cpuinfo: str | None = None) -> dict:
     cpu = re.search(r"^model name\s*:\s*(.+?)\s*$", cpuinfo, re.M)
     job = {"attempt": environ.get("GITHUB_RUN_ATTEMPT", ""), "image": environ.get("ImageOS", ""),
            "image_version": environ.get("ImageVersion", ""), "cpu": cpu.group(1) if cpu else "",
-           "arch": platform.machine(), "blas_kernel": environ.get("OPENBLAS_CORETYPE", ""),
+           "arch": platform.machine(), "blas_kernel": environ.get("OPENBLAS_CORETYPE") or BY_CPU,
            "python": platform.python_version()}
     lacks = [k for k in RUN_FIELDS if k != "outcome" and not job[k]]
     if lacks:
         raise SystemExit(f"provenance.py machine: this job does not say its {', '.join(lacks)}")
     return {"run": run, "group": group, "repository": environ.get("GITHUB_REPOSITORY", ""),
             "commit": environ["GITHUB_SHA"], "job": job}
+
+
+def kernel(recorded: str, host: str) -> str:
+    """The BLAS kernel of a job: the fixed one, or those OpenBLAS said it chose (the step Host writes host.txt
+    once the tools are installed: "OpenBLAS in PROGRAM: Core: NAME")."""
+    if recorded != BY_CPU:
+        return recorded
+    seen = {c for ln in re.findall(r"^OpenBLAS in .*$", host, re.M) for c in re.findall(r"Core: (\S+)", ln)}
+    return f"{BY_CPU}: {', '.join(sorted(seen))}" if seen else BY_CPU
 
 
 def update_rows(rows: dict[str, Row], key: str, written: set[str], changed: dict[str, str],
@@ -205,7 +215,9 @@ def record(artifacts: Path, groups: list[str], root: Path = ROOT) -> str:
         if me["group"] != g or me["commit"] != out["commit"]:
             raise SystemExit(f"{g}: its machine record is of {me['group']} at {me['commit']}, its outputs of {out['commit']}")
         run = runs.setdefault(me["run"], {"commit": me["commit"], "repository": me["repository"], "jobs": {}})
-        run["jobs"][g] = {**me["job"], "outcome": out["run_outcome"]}
+        host = d / "host.txt"
+        blas = kernel(me["job"]["blas_kernel"], host.read_text() if host.exists() else "")
+        run["jobs"][g] = {**me["job"], "blas_kernel": blas, "outcome": out["run_outcome"]}
         w = d / f"written-{g}.txt"
         written = {x for x in (w.read_text().split("\n") if w.exists() else []) if x}
         rep = d / f"compare-{g}.json"

@@ -27,6 +27,14 @@ swap_double:
       call: "the contract: degrees kept, no self-loop that G lacks (a loop of G may stay), as many edges, which a parallel edge would lower (rewiring_definition_oracle.py); NA where no swap exists"
     networkx:
       call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes"
+      expect: [{same_as: definition/swap_double_as_networkx}]
+      witness: [swap_double--networkx--abf1f2ed, swap_double--networkx--271e7db4]
+      differs_when: [loops]
+      reason: >-
+        Self-loops are used up. A swap that takes a loop cannot be undone, for no swap makes one, so ten swaps can
+        end after fewer in a graph that has none left, and NetworkX raises (8 nodes, 6 edges and 2 loops: 2 of the 21
+        graphs that can be reached). And it swaps two loops, u - u and x - x, for u - x twice, one edge in a simple graph:
+        an edge and two degrees are lost (F363, a defect). The definition asks only whether the graph has a swap.
 
 swap_connected:
   non_numbers: [NA]

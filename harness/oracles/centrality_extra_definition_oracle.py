@@ -111,19 +111,24 @@ def sampled_sources(n, k, seed):
     return random.Random(seed).sample(list(range(n)), k)
 
 
-def approximation_pairs(fx, seed, epsilon):
-    """The pairs NetworkX's approximation draws (see the runner). They are positions in an ordering of the nodes by
-    degree, where a self-loop counts twice, so the loops stay in although they carry no current."""
+def cuthill_mckee(fx):
+    """The nodes in NetworkX's reverse Cuthill-McKee ordering, by which its current-flow measures number them."""
     import networkx as nx
     from networkx.utils import reverse_cuthill_mckee_ordering
 
+    g = nx.Graph()
+    g.add_nodes_from(range(fx.n))
+    g.add_edges_from(zip(fx.src, fx.tgt))
+    return list(reverse_cuthill_mckee_ordering(g))
+
+
+def approximation_pairs(fx, seed, epsilon):
+    """The pairs NetworkX's approximation draws (see the runner). They are positions in an ordering of the nodes by
+    degree, where a self-loop counts twice, so the loops stay in although they carry no current."""
     n = fx.n
     if n < 3:
         return []
-    g = nx.Graph()
-    g.add_nodes_from(range(n))
-    g.add_edges_from(zip(fx.src, fx.tgt))
-    ordering = list(reverse_cuthill_mckee_ordering(g))
+    ordering = cuthill_mckee(fx)
     cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
     k = int(math.ceil((cstar / epsilon) ** 2 * math.log(n)))
     rng = random.Random(seed)

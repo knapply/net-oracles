@@ -54,6 +54,10 @@ concurrency:
 env:
   BENCH_CACHE: ${{ github.workspace }}/.bench-cache
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   selftest:
     runs-on: ubuntu-24.04
@@ -65,9 +69,12 @@ jobs:
           python-version: "3.12"
       - name: Install
         # every tool a unit test imports, but graph-tool (conda): its one test is skipped here and its adapter runs in smoke
-        run: bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel
+        run: |
+          bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core   # one test sees R collect its garbage when asked
       - name: Unit tests (direction, triad census digest)
-        run: python -m unittest discover -s bench/tests -v
+        run: python scripts/parts.py all bench
       # one run tells every failure: the steps below run whatever the ones before them said
       - name: Adapters against measures.yaml
         if: ${{ !cancelled() }}
@@ -118,6 +125,7 @@ jobs:
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05  # v2.14.0
         if: ${{ contains(fromJSON('["igraph","sna","network","ergm","latentnet","tergm","rsiena"]'), matrix.tool) }}
         with:
+          r-version: "4.6.2"
           use-public-rspm: true
       - name: graph-tool (micromamba pinned by sha256, harness/tools/micromamba.sh)
         if: ${{ matrix.tool == 'graphtool' }}
@@ -125,7 +133,7 @@ jobs:
           set -euo pipefail
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
           echo "MAMBA_ROOT_PREFIX=$RUNNER_TEMP/mamba" >> "$GITHUB_ENV"
-          MAMBA_ROOT_PREFIX="$RUNNER_TEMP/mamba" "$RUNNER_TEMP/micromamba" create -y -q -n gt -c conda-forge python=3.12 graph-tool numpy
+          MAMBA_ROOT_PREFIX="$RUNNER_TEMP/mamba" "$RUNNER_TEMP/micromamba" create -y -q -n gt -f harness/tools/locks/graph-tool.conda.lock
       - name: Install
         run: bash bench/install.sh ${{ matrix.tool }}
       - name: Smoke test
@@ -212,9 +220,10 @@ jobs:
           set -euo pipefail
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
           echo "MAMBA_ROOT_PREFIX=$RUNNER_TEMP/mamba" >> "$GITHUB_ENV"
-          MAMBA_ROOT_PREFIX="$RUNNER_TEMP/mamba" "$RUNNER_TEMP/micromamba" create -y -q -n gt -c conda-forge python=3.12 graph-tool numpy
+          MAMBA_ROOT_PREFIX="$RUNNER_TEMP/mamba" "$RUNNER_TEMP/micromamba" create -y -q -n gt -f harness/tools/locks/graph-tool.conda.lock
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05  # v2.14.0
         with:
+          r-version: "4.6.2"
           use-public-rspm: true
       - name: Install every timing tool of the group
         run: |

@@ -12,9 +12,8 @@ prepare   writes a candidate directory CAND for runner/adapters/replay.py: entri
           golden that the most rows of the cell accept (a row with no declaration must match it;
           a row declared undefined that has a golden must match it too, or it would need a
           reason); the rows no pick can satisfy are listed in unanswerable.json with the reason.
-ceiling   the number of those rows held to runner/unanswerable_pin.toml: it may not rise, and a change
-          that lowers it lowers the pin too; printed by kind (no_golden: a script that wrote nothing
-          where its oracle applies; no_reference; shape; value) and by fixture.
+unanswerable   prints those rows, by kind (no_golden: a script that wrote nothing where its oracle applies;
+          no_reference; shape; value), and holds each to its line in runner/unanswerable.tsv.
 verify    the real lane, unchanged: the candidate is an ordinary candidate directory. --pin writes
           the vectors of the rows that are not value-checked (declared, undefined, partial) from
           this same run and judges with them, so those rows pass by construction and are counted
@@ -640,9 +639,9 @@ def report(rows, plants, keys, out, t0, emit):
     return 1 if findings else 0
 
 
-# ------------------------------------------------------------------ the ceiling
+# ------------------------------------------------------------------ the rows without an answer
 
-PIN = os.path.join(REPO, "runner", "unanswerable_pin.toml")
+LIST = os.path.join(REPO, "runner", "unanswerable.tsv")
 UNANSWERABLE_KINDS = {
     "no_golden": "the row's oracle applies, is not declared undefined and wrote no golden (a script that "
                  "skips silently, above a node cap or otherwise)",
@@ -652,47 +651,64 @@ UNANSWERABLE_KINDS = {
 }
 # Rows the replay cannot answer by design, not open work: an object entry's goldens are the oracles'
 # checks of their own objects, and the runner computes the checks from the candidate's object
-# (runner/objects.py, proven on other lineages' objects). The ceiling leaves them out, but they stay
-# counted on their own line of the report ("not counted: object N"), so a change in their number is
+# (runner/objects.py, proven on other lineages' objects). The list leaves them out, but they stay
+# counted on their own line of the report ("not listed: object N"), so a change in their number is
 # seen, and the object checks (runner/objects.py, runner/tests/test_objects.py) cover every one.
 BY_DESIGN_KINDS = {
     "object": "an object entry: the runner checks the candidate's object; no golden is an answer",
 }
 
 
-def ceiling(cand_dir, pin_path=PIN, emit=print):
-    """The count of rows no single answer can satisfy (unanswerable.json) held to the pin's ceiling:
-    it may not rise, and a change that lowers it lowers the pin in the same change. Each such row is
-    open work: a silent skip becomes a computed value or a declaration, a disagreement is explained."""
-    import tomllib
+def load_list(path):
+    """[(row, kind, reason)] of the rows known to have no answer."""
+    with open(path) as f:
+        lines = [x.rstrip("\n").split("\t") for x in f if x.strip() and not x.startswith("#")]
+    if not lines or lines[0] != ["row", "kind", "reason"] or any(len(x) != 3 for x in lines):
+        raise SystemExit(f"{path}: three columns, row, kind, reason")
+    return [tuple(x) for x in lines[1:]]
+
+
+def unanswerable(cand_dir, path=LIST, emit=print):
+    """The rows no single answer can satisfy (unanswerable.json), each by name, held to the list `path`: a row that
+    is not listed fails, whatever others went, and so does a line whose row has an answer by now or fails in
+    another way. Each such row is open work: a silent skip becomes a computed value or a declaration, a
+    disagreement is explained. The list is for what stays open with a reason, not for values still to be written."""
     with open(os.path.join(cand_dir, "unanswerable.json")) as f:
-        bad = json.load(f)
-    with open(pin_path, "rb") as f:
-        pin = tomllib.load(f)["unanswerable_rows"]
-    by_design = [x for x in bad if x.get("kind") in BY_DESIGN_KINDS]
-    bad = [x for x in bad if x.get("kind") not in BY_DESIGN_KINDS]
+        rows = json.load(f)
+    by_design = [x for x in rows if x.get("kind") in BY_DESIGN_KINDS]
+    bad = {x["id"]: x for x in rows if x.get("kind") not in BY_DESIGN_KINDS}
+    listed = load_list(path)
     by = {}
-    for x in bad:
+    for x in bad.values():
         by[x.get("kind", "unknown")] = by.get(x.get("kind", "unknown"), 0) + 1
-    emit(f"unanswerable rows: {len(bad)} (ceiling {pin})")
+    emit(f"rows without an answer: {len(bad)}, listed {len(listed)}")
     for k, n in sorted(by.items(), key=lambda kv: -kv[1]):
         emit(f"  {k:<13}{n:>7}  {UNANSWERABLE_KINDS.get(k, 'not classified')}")
     for k, why in BY_DESIGN_KINDS.items():
         n = sum(1 for x in by_design if x.get("kind") == k)
         if n:
-            emit(f"  not counted: {k} {n}, {why}")
-    fx = {}
-    for x in bad:
-        fx[x["id"].split("/")[0]] = fx.get(x["id"].split("/")[0], 0) + 1
-    emit("  by fixture: " + ", ".join(f"{g} {n}" for g, n in sorted(fx.items(), key=lambda kv: -kv[1])))
-    if len(bad) > pin:
-        emit(f"FAIL ceiling: unanswerable rows rose to {len(bad)}, above the pin {pin} ({pin_path})")
-        return 1
-    if len(bad) < pin:
-        emit(f"FAIL ceiling: unanswerable rows fell to {len(bad)}, below the pin {pin}: lower {pin_path} to "
-             f"{len(bad)} in this change")
-        return 1
-    return 0
+            emit(f"  not listed: {k} {n}, {why}")
+    fails, seen = [], set()
+    for row, kind, why in listed:
+        if row in seen:
+            fails.append(f"{row}: listed twice")
+        elif row not in bad:
+            fails.append(f"{row}: has an answer by now, or is no row any more: remove its line")
+        elif bad[row]["kind"] != kind:
+            fails.append(f"{row}: listed as {kind}, is {bad[row]['kind']}: {bad[row]['reason']}")
+        elif len(why.split()) < 5:
+            fails.append(f"{row}: say why it has no answer")
+        else:
+            emit(f"LISTED {row} ({kind}): {why}")
+        seen.add(row)
+    # what two references disagree on first: a value that is wrong comes before one that is missing
+    order = {"value": 0, "shape": 1}
+    fails += [f"{i} ({x['kind']}): {x['reason']}" for i, x in sorted(bad.items(), key=lambda kv: (order.get(kv[1]["kind"], 2), kv[0]))
+              if i not in seen]
+    for x in fails:
+        emit(f"FAIL unanswerable: {x}")
+    emit(f"{len(fails)} problems with {os.path.relpath(path, REPO)}")
+    return 1 if fails else 0
 
 
 # ------------------------------------------------------------------ CLI
@@ -706,9 +722,9 @@ def main(argv):
     c = sub.add_parser("coverage")
     c.add_argument("--candidate", required=True)
     c.add_argument("--verify-out", action="append", required=True)
-    e = sub.add_parser("ceiling")
+    e = sub.add_parser("unanswerable")
     e.add_argument("--candidate", required=True)
-    e.add_argument("--pin", default=PIN)
+    e.add_argument("--list", default=LIST)
     m = sub.add_parser("mutants")
     m.add_argument("--candidate", required=True)
     m.add_argument("--refs", default=os.path.join(REPO, "harness"))
@@ -724,8 +740,8 @@ def main(argv):
         return prepare(a.refs, a.out)
     if a.cmd == "coverage":
         return coverage(a.candidate, a.verify_out)
-    if a.cmd == "ceiling":
-        return ceiling(a.candidate, a.pin)
+    if a.cmd == "unanswerable":
+        return unanswerable(a.candidate, a.list)
     if a.plant_judge_hole:
         plant_judge_hole()
     return mutants(a.candidate, a.refs, a.out, a.shard, a.per_group, a.jobs, a.groups)

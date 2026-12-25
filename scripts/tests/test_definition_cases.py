@@ -36,6 +36,14 @@ def cell(script, entry, fx):
     return importlib.import_module(script).cell(entry, MANIFEST[entry], fx)
 
 
+def value_or_none(script, entry, fx):
+    """The value, or None where the definition says why it has none."""
+    try:
+        return cell(script, entry, fx)
+    except unit.Declined:
+        return None
+
+
 def close(test, got, want, tol=1e-12):
     test.assertEqual(len(got), len(want), (got, want))
     for a, b in zip(got, want):
@@ -50,6 +58,20 @@ class Disparity(unittest.TestCase):
         # degree 1 has p = 1.
         fx = graph(3, [(1, 0), (0, 2)], weights=[4.0, 1.0])
         self.assertEqual(cell("backbone_definition_oracle", "bb_disparity_kept", fx), [0.0, 0.0])
+
+
+class SwapsOfLoops(unittest.TestCase):
+    def test_two_loops_become_one_edge(self):
+        # Loops at 0 and 1 and two single nodes: the one swap there is would make the edge 0 - 1 twice, so the
+        # definition has none; NetworkX makes it once, and then finds no other swap for its ten.
+        fx = graph(4, [(0, 0), (1, 1)])
+        self.assertEqual(cell("rewiring_definition_oracle", "swap_double", fx), [common.NA])
+        self.assertEqual(cell("readings_definition_oracle", "swap_double_as_networkx", fx), [common.NA])
+        reading = importlib.import_module("readings_definition_oracle").networkx_double_swap
+        self.assertEqual(reading(fx, {}, nswap=1), [(0, 1, 1)])
+        # without a loop every swap keeps the degrees and the number of edges
+        fx = graph(6, [(0, 1), (2, 3), (4, 5), (1, 2)])
+        self.assertEqual(reading(fx, {}), [(1, 1, 4)])
 
 
 class PairwiseDistances(unittest.TestCase):
@@ -516,6 +538,38 @@ class FeedbackSizes(unittest.TestCase):
                 cell("graph_theory_definition_oracle", "gt_fas_size", fx)
         finally:
             oracle.SEARCH_STEPS, oracle.COVER_CYCLES = before
+
+    def test_katz_keeps_the_digits_of_small_elements(self):
+        # no cycle: x_v = 1 + sum of alpha w x_u, alpha = 1/2 where the leading eigenvalue is 0, in whole fractions.
+        # Elimination leaves nodes 0 and 2, which nothing points at, 6e-8 apart; both are 1
+        arcs = [(2, 4, 51800.0), (1, 3, 151000.0), (0, 3, 13.0), (4, 5, 175000.0), (2, 5, 9.26), (1, 4, 0.0603),
+                (0, 4, 21400.0), (0, 1, 187000.0)]
+
+        def exact(v):
+            return 1 + sum((Fraction(w) / 2 * exact(a) for a, b, w in arcs if b == v), Fraction(0))
+        want = [float(exact(v)) for v in range(6)]
+        size = math.sqrt(math.fsum(x * x for x in want))
+        got = cell("spectral_definition_oracle", "katz_weighted", graph(6, [a[:2] for a in arcs], True, [a[2] for a in arcs]))
+        for x, y in zip(got, want):
+            self.assertLess(abs(x * size / y - 1), 1e-13)
+
+    def test_an_isolate_has_no_part_in_concor(self):
+        # concorR leaves isolates out of the network it correlates: with their rows of zeros in, other blocks come out
+        rng, kept = random.Random(2), 0
+        for _ in range(60):
+            n = rng.randint(5, 8)
+            arcs = [(a, b) for a in range(n) for b in range(n) if a != b and rng.random() < 0.35]
+            if len({v for a in arcs for v in a}) < n:
+                continue
+            alone = value_or_none("positions_definition_oracle", "concor_missing", graph(n, arcs, True))
+            beside = value_or_none("positions_definition_oracle", "concor_missing", graph(n + 2, arcs, True))
+            self.assertEqual(alone is None, beside is None, arcs)
+            if alone is not None:
+                self.assertEqual(beside[n], beside[n + 1], arcs)
+                self.assertNotIn(beside[n], beside[:n], arcs)
+                self.assertEqual([alone.index(x) for x in alone], [beside.index(x) for x in beside[:n]], arcs)
+                kept += len(set(alone)) > 1
+        self.assertGreater(kept, 10)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+{
+ "also": [
+  "average_clustering_onnela"
+ ],
+ "class": "convention",
+ "entry": "clustering_onnela",
+ "tool": "graphtool"
+}

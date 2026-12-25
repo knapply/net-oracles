@@ -208,6 +208,7 @@ nx_kernighan_lin:
         same bisection, are known answers (answers/families/nx_communities_seeded_forced.toml).
     networkx:
       call: "nx.community.kernighan_lin_bisection(G_sorted, (first half, rest), max_iter = 10, weight = 'weight' if weighted)"
+      expect: [{property: bisection_no_worse}]
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
       differs_on: [florentine, gnp_und_sparse, les_miserables, multi_loops_und,
@@ -222,7 +223,8 @@ nx_kernighan_lin:
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. The renamings keep each node in its half
         of the starting bisection (the first half of the names and the rest), which the
-        entry reads from the names. No property entry checks a candidate's bisection here.
+        entry reads from the names. An answer is held to what every order of the exchanges
+        leaves: two halves with no more weight between them than between the first ones.
       undefined_when: [null_graph, one_node]
       undefined_reason: >-
         Fewer than two nodes have no bisection.

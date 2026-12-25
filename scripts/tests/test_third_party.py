@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-MADE = re.compile(r"synthetic$|G\(n=|random (?:multi|bipartite )graph")     # the `source` of a network generated here
+MADE = re.compile(r"synthetic$|drawn by hand: |G\(n=|random (?:multi|bipartite )graph")     # the `source` of a network generated here
 
 
 def rows(text: str) -> dict[str, list[str]]:

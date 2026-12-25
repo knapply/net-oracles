@@ -457,6 +457,7 @@ clustering_barrat:
         at a node with fewer than two neighbours (graph-tool writes 0) (graphtool_core_oracle.py)
 
 clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
@@ -496,8 +497,19 @@ clustering_onnela:
       call: >-
         gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela') on the multigraph
         (graphtool_core_oracle.py)
+      expect: [{values: ['-inf']}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest
+        weight were 0, and give -inf to every node in a triangle. The definition divides by the
+        largest weight, whatever its sign: a triangle of three weights of -1 has the coefficient 1,
+        by NetworkX too. Where a weight is positive the two agree. Onnela et al. (2005) mean
+        positive weights and state no other case. On real_mid_fem_mesh2d, a stiffness matrix whose
+        37,830 edges weigh -1/2 or -1/4, graph-tool's 9,604 values are all -inf.
 
 average_clustering_onnela:
+  non_numbers: ["-inf"]
   params: {fn: average_clustering, weighting: onnela, undefined: zero}
   applies_to: undirected
   requires_weights: true
@@ -537,6 +549,16 @@ average_clustering_onnela:
       call: >-
         mean of gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela')
         (graphtool_core_oracle.py)
+      expect: [{values: ['-inf']}]
+      witness: [clustering_onnela--graphtool--0cfa15b3]
+      differs_when: [negative_weights]
+      reason: >-
+        No weight above 0 (loops apart): graph-tool 4.1 and 4.6 divide by 0, as if the largest
+        weight were 0, and the mean is -inf where the network has a triangle. The definition divides
+        by the largest weight, whatever its sign: a triangle of three weights of -1 has the
+        coefficient 1, by NetworkX too. Where a weight is positive the two agree. Onnela et al.
+        (2005) mean positive weights and state no other case. On real_mid_fem_mesh2d, a stiffness
+        matrix whose 37,830 edges weigh -1/2 or -1/4, graph-tool's mean is -inf.
 
 distances:
   non_numbers: [inf]
@@ -994,7 +1016,7 @@ diameter:
         charpath gives NaN where no node reaches another (no edge, or loops alone, which its matrix does
         not hold); the definition returns 0.
     graphtool:
-      call: "gt.diameter(g)[0] (graphtool_core_oracle.py)"
+      call: "gt.diameter(g, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 diameter_connected:
   non_numbers: [inf]
@@ -1010,7 +1032,7 @@ diameter_connected:
       call: "python-igraph: [gu.diameter(directed=True, unconn=False)]"
     graphtool:
       call: >-
-        gt.diameter(g)[0], inf unless gt.label_components finds one (strong) component
+        gt.diameter(g, epsilon = 0)[0], inf unless gt.label_components finds one (strong) component
         (graphtool_core_oracle.py)
 
 diameter_all:
@@ -1029,7 +1051,7 @@ diameter_all:
     pyigraph:
       call: "python-igraph: [gu.diameter(directed=False, unconn=True)]"
     graphtool:
-      call: "gt.diameter(g read undirected)[0] (graphtool_core_oracle.py)"
+      call: "gt.diameter(g read undirected, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 diameter_weighted:
   params: {fn: diameter, mode: out, weighted: true, unconnected: true}
@@ -1115,7 +1137,7 @@ diameter_weighted:
         1000 from the shortest distances, and on senate_month every negative edge is a negative
         cycle, where no shortest distance exists.
     graphtool:
-      call: "gt.diameter(g, weights = g.ep.weight)[0] (graphtool_core_oracle.py)"
+      call: "gt.diameter(g, weights = g.ep.weight, epsilon = 0)[0] (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1184,7 +1206,7 @@ eccentricity:
         (breadth-first search along the arcs, the longest finite distance, NaN for a node that
         reaches nobody): it gives the tool's values exactly.
     graphtool:
-      call: "gt.eccentricity(g read undirected) (graphtool_core_oracle.py)"
+      call: "gt.eccentricity(g read undirected, epsilon = 0) (graphtool_core_oracle.py)"
 
 eccentricity_out:
   non_numbers: [inf]
@@ -1220,7 +1242,7 @@ eccentricity_out:
         inf) for a node that cannot reach every other node along the arcs; the definition takes the
         longest finite distance.
     graphtool:
-      call: "gt.eccentricity(g) (graphtool_core_oracle.py)"
+      call: "gt.eccentricity(g, epsilon = 0) (graphtool_core_oracle.py)"
 
 eccentricity_weighted:
   params: {fn: eccentricity, mode: out, weighted: true}
@@ -1248,7 +1270,7 @@ eccentricity_weighted:
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
     graphtool:
-      call: "gt.eccentricity(g, weights = g.ep.weight) (graphtool_core_oracle.py)"
+      call: "gt.eccentricity(g, weights = g.ep.weight, epsilon = 0) (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1315,7 +1337,7 @@ radius:
         checked by re-running that reading (breadth-first search along the arcs, the longest
         finite distance, NaN for a node that reaches nobody): it gives the tool's values exactly.
     graphtool:
-      call: "gt.radius(g read undirected)[0] (graphtool_core_oracle.py)"
+      call: "gt.radius(g read undirected, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 reachability:
   params: {fn: reachability, mode: out}
@@ -1463,7 +1485,7 @@ diameter_in:
     networkx:
       call: "largest finite length of nx.all_pairs_shortest_path_length(G.reverse())"
     graphtool:
-      call: "gt.diameter(g with arcs reversed)[0] (graphtool_core_oracle.py)"
+      call: "gt.diameter(g with arcs reversed, epsilon = 0)[0] (graphtool_core_oracle.py)"
 
 eccentricity_in:
   params: {fn: eccentricity, mode: in}
@@ -1475,7 +1497,7 @@ eccentricity_in:
     networkx:
       call: "largest value of nx.single_source_shortest_path_length(G.reverse(), v)"
     graphtool:
-      call: "gt.eccentricity(g with arcs reversed) (graphtool_core_oracle.py)"
+      call: "gt.eccentricity(g with arcs reversed, epsilon = 0) (graphtool_core_oracle.py)"
 
 mean_distance_weighted_strength:
   params: {fn: mean_distance, mode: out, weighted: true, weights_as: strength, unconnected: true}
@@ -1554,7 +1576,7 @@ diameter_weighted_strength:
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
     graphtool:
-      call: "gt.diameter(g without weight-0 edges, weights = 1 / w)[0] (graphtool_core_oracle.py)"
+      call: "gt.diameter(g without weight-0 edges, weights = 1 / w, epsilon = 0)[0] (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1592,7 +1614,7 @@ eccentricity_weighted_strength:
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
     graphtool:
-      call: "gt.eccentricity(g without weight-0 edges, weights = 1 / w) (graphtool_core_oracle.py)"
+      call: "gt.eccentricity(g without weight-0 edges, weights = 1 / w, epsilon = 0) (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

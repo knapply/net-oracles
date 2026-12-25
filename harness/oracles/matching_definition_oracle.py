@@ -174,13 +174,17 @@ def order_for(fx, strategy, tie=lambda v: v):
                         out.append(w)
                         queue.append(w)
         else:
-            def dfs(v):
-                for w in sorted(adj[v], key=tie):
-                    if w not in seen:
-                        seen.add(w)
-                        out.append(w)
-                        dfs(w)
-            dfs(root)
+            # an iterator per open node, not recursion: a path as long as the network goes deeper than
+            # Python's recursion limit
+            stack = [iter(sorted(adj[root], key=tie))]
+            while stack:
+                w = next((w for w in stack[-1] if w not in seen), None)
+                if w is None:
+                    stack.pop()
+                    continue
+                seen.add(w)
+                out.append(w)
+                stack.append(iter(sorted(adj[w], key=tie)))
     return out
 
 

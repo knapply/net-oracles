@@ -775,16 +775,19 @@ pagerank_uniform_dangling_as_graphblas:
         without edges
 
 eigenvector_networkx_as_graphblas:
-  params: {fn: reading, of: eigenvector_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: eigenvector_networkx, tool: graphblas, graph: [last_edge]}
   applies_to: any
   tolerance: {rel: 5.0e-09, abs: 5.0e-10}
   oracles:
     definition:
       call: >-
         the definition of eigenvector_networkx on the network as graphblas reads it: parallel
-        edges as one, with the weight of the last; 0 for every node of a network without edges
+        edges as one, with the weight of the last
       undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
-      undefined_reason: As for the definition of eigenvector_networkx, whose undefined_reason says why.
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        As for the definition of eigenvector_networkx, whose undefined_reason says why. Without edges
+        the tool returns 1 / sqrt(n) for every node, its start.
 
 hits_hubs_networkx_as_graphblas:
   params: {fn: reading, of: hits_hubs_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
@@ -818,7 +821,7 @@ hits_authorities_networkx_as_graphblas:
       undefined_reason: As for the definition of hits_authorities_networkx, whose undefined_reason says why.
 
 eigenvector_weighted_networkx_as_graphblas:
-  params: {fn: reading, of: eigenvector_weighted_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: eigenvector_weighted_networkx, tool: graphblas, graph: [last_edge]}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-10}
@@ -826,8 +829,11 @@ eigenvector_weighted_networkx_as_graphblas:
     definition:
       call: >-
         the definition of eigenvector_weighted_networkx on the network as graphblas reads it:
-        parallel edges as one, with the weight of the last; 0 for every node of a network
-        without edges
+        parallel edges as one, with the weight of the last
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        As for the definition of eigenvector_weighted_networkx: without edges there is no leading
+        eigenvector. The tool returns 1 / sqrt(n) for every node there, its start.
 
 nxo_directed_clustering_as_graphblas:
   params: {fn: reading, of: nxo_directed_clustering, tool: graphblas, rule: graphblas_directed_clustering}
@@ -875,16 +881,17 @@ square_clustering_as_graphblas:
 
 information_centrality_weighted_as_sna:
   non_numbers: [nan]
-  params: {fn: reading, of: information_centrality_weighted, tool: sna, graph: [no_zero_weights, unit_weights, union]}
+  params: {fn: reading, of: information_centrality_weighted, tool: sna, rule: sna_information}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        the definition of information_centrality_weighted on the network as sna reads it: edges
-        of weight 0 left out; every edge with weight 1; directions ignored and each pair joined
-        once
+        rule sna_information (readings_definition_oracle.py), fitted to its output: 1 / I_i = C_ii + (T - 2 R) / n
+        with C = (L + J)^-1 on the nodes that have a tie, T its trace and R its row sum, but n the number of all nodes;
+        a directed network counts as the 0/1 matrix of its joined pairs unless its matrix of values is symmetric; no value where the ties leave more than one
+        component
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of information_centrality_weighted, whose undefined_reason says why.
 
@@ -1243,6 +1250,18 @@ assortativity_degree_weighted_as_pyigraph:
         igraph's coefficient of the strengths in its own floating-point order: five running sums over the
         arcs, then their quotient, which is one of roundings where every arc starts or ends at one
         strength (finding F361). Fitted to its output, to the last bit. (entry assortativity_degree_weighted)
+
+swap_double_as_networkx:
+  params: {fn: reading, of: swap_double, tool: networkx, rule: networkx_double_swap}
+  applies_to: undirected
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's double_edge_swap (algorithms/swap.py, BSD) with the entry's seed, 10 swaps in at most
+        100,000 tries: a swap that uses up a self-loop, or makes one edge of two loops (F363), goes ahead, and no value
+        where the tries run out. (entry swap_double)
 
 tree_minimal_branching_as_networkx:
   params: {fn: reading, of: tree_minimal_branching, tool: networkx, rule: networkx_minimal_branching}
@@ -1649,7 +1668,8 @@ eigenvector_undirected_as_gephi:
       call: >-
         Gephi's power iteration, fitted to its output: the sums are never cleared, so a step from x
         is z = z + A x, x = z / max z, from z = 0 and x = 1, a million of them; an undirected loop
-        once, a pair of opposite arcs one edge; 0 without edges (F014). (entry eigenvector_undirected)
+        once, each arc one edge with one arc against it, so max(p, q) edges for p arcs one way and q
+        the other; 0 without edges (F014). (entry eigenvector_undirected)
 
 eigenvector_as_gephi:
   params: {fn: reading, of: eigenvector, tool: gephi, rule: gephi_eigenvector}
@@ -1685,7 +1705,8 @@ pagerank_undirected_as_gephi:
       call: >-
         the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in shares of
         1 / the degree with every parallel edge and loop counted (the shares of the others are lost,
-        finding F017), opposite arcs one edge; the iteration ends at the first step in which
+        finding F017), p arcs one way and q the other being max(p, q) edges; the iteration ends at
+        the first step in which
         no score grows. Fitted to its output. (entry pagerank_undirected)
 
 pagerank_as_gephi:
@@ -1873,16 +1894,17 @@ bb_lans_directed_as_backbone:
       undefined_reason: As for the definition of bb_lans_directed, whose undefined_reason says why.
 
 bb_disparity_kept_as_backbone:
-  params: {fn: reading, of: bb_disparity_kept, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each, absent: 0}
+  params: {fn: reading, of: bb_disparity_kept, tool: backbone, rule: backbone_disparity_kept}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: >-
-        the definition of bb_disparity_kept on the network as backbone reads it: parallel edges
-        as one of their summed weight; edges of weight 0 left out; each parallel edge given its
-        pair's value
+        backbone's disparity filter, fitted to its output: loops and ties of weight 0 dropped,
+        parallel edges summed, a pair kept where (1 - w / s)^(k - 1) at one of its ends, computed in
+        doubles, is below 0.2: 1 - 0.8 is 0.19999999999999996 and below it, the exact 1/5 is not.
+        (entry bb_disparity_kept)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of bb_disparity_kept, whose undefined_reason says why.
 
@@ -2402,8 +2424,9 @@ strength_all_as_tnet:
   oracles:
     definition:
       call: >-
-        tnet's strength, fitted to its output: loops and ties of weight 0 dropped, NaN for a
-        node left without a tie. (entry strength_all)
+        tnet's strength, fitted to its output: loops and ties of weight 0 dropped; tnet lists the
+        nodes up to the last one that has a tie: 0 for a node before it without a tie, no value for
+        the nodes after it. (entry strength_all)
       undefined_when: [negative_weights]
       undefined_reason: As for tnet's side of strength_all, whose undefined_reason says why.
 
@@ -2450,8 +2473,9 @@ constraint_weighted_as_igraph:
     definition:
       call: >-
         igraph's weighted constraint, fitted to its output: Burt's formula with a neighbour
-        joined only by ties of weight 0 kept as a contact, and 0 for a node whose only ties
-        are loops. (entry constraint_weighted)
+        joined only by ties of weight 0 kept as a contact, 0 for a node whose only ties are loops,
+        and nan for a node joined to one whose ties all weigh 0 (shares 0 / 0) and to a contact of
+        it. (entry constraint_weighted)
       undefined_when: [negative_weights]
       undefined_on: [real_small_senate_month]
       undefined_reason: As for igraph's side of constraint_weighted, whose undefined_reason says why.
@@ -2518,7 +2542,8 @@ modularity_as_graspologic:
       call: >-
         Fitted to its output: graspologic-native adds an undirected loop's weight once to
         its group's internal weight and twice to the node's degree: modularity less the
-        loops' share w / 2m of the internal weight. (entry modularity)
+        loops' share of the internal weight, their number / 2m, every edge weighing 1.
+        (entry modularity)
       undefined_when: [directed, edgeless]
       undefined_reason: As for graspologic's side of modularity, whose undefined_reason says why.
 
@@ -2532,7 +2557,8 @@ modularity_resolution_as_graspologic:
       call: >-
         Fitted to its output: graspologic-native adds an undirected loop's weight once to
         its group's internal weight and twice to the node's degree: modularity less the
-        loops' share w / 2m of the internal weight. (entry modularity_resolution)
+        loops' share of the internal weight, their number / 2m, every edge weighing 1.
+        (entry modularity_resolution)
       undefined_when: [directed, edgeless]
       undefined_reason: As for graspologic's side of modularity_resolution, whose undefined_reason says why.
 
@@ -2895,7 +2921,8 @@ cx_ebc_subset_nx_weighted_as_networkx:
         networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
         node at the distance less the edge, so that the two ends of an edge of length 0 precede each
         other (F103); over the edges a node that is no target passes its share on in equal parts
-        (F024); halved on an undirected network (entry cx_ebc_subset_nx_weighted)
+        (F024); halved on an undirected network of two nodes or more (entry
+        cx_ebc_subset_nx_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of cx_ebc_subset_nx_weighted, whose undefined_reason says why.
 
@@ -2946,8 +2973,19 @@ cx_edge_load_cutoff_as_networkx:
         source, values passed inward from the farthest node, divided by the predecessor's number of
         predecessors, summed over the sources (entry cx_edge_load_cutoff)
 
+bipartite_modularity_as_networkx:
+  params: {fn: reading, of: bipartite_modularity, tool: networkx, rule: networkx_bipartite_modularity}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's bipartite.modularity (networkx/algorithms/bipartite, BSD): the definition, and 0
+        where no edge but a loop has an end in the first mode (0/0 by the definition) (entry
+        bipartite_modularity)
+
 cx_cfb_subset_nx_as_networkx:
-  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, with: {networkx: true}}
+  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, rule: networkx_current_flow_subset}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -2955,7 +2993,9 @@ cx_cfb_subset_nx_as_networkx:
     definition:
       call: >-
         the definition with each end of a pair credited half the unit current, then 1 / (n - 2)
-        subtracted from every node (F095) (entry cx_cfb_subset_nx)
+        subtracted from every node (F095); a loop at v adds, at v, the current an edge from v to the
+        node NetworkX grounds would carry, the first of its reverse Cuthill-McKee ordering
+        (flow_matrix.py, BSD) (entry cx_cfb_subset_nx)
 
 nxo_directed_clustering_as_bctpy:
   params: {fn: reading, of: nxo_directed_clustering, tool: bctpy, with: {undefined: zero}}
@@ -2968,7 +3008,7 @@ nxo_directed_clustering_as_bctpy:
         Toolbox and bctpy write it (entry nxo_directed_clustering)
 
 ergm_terms_stats_undirected_as_ergm:
-  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {tripercent: ergm}}
+  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
@@ -2976,11 +3016,14 @@ ergm_terms_stats_undirected_as_ergm:
     definition:
       call: >-
         the terms of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit float
-        before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        before the factor 100, and 0 where the nodes of the term have no two-path; degcrossprod 0
+        without an edge; no statistic for cycle(4) on three nodes (entry
         ergm_terms_stats_undirected)
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: As for the definition of ergm_terms_stats_undirected, whose undefined_reason says why.
 
 ergm_terms_change_sums_undirected_as_ergm:
-  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {tripercent: ergm}}
+  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}

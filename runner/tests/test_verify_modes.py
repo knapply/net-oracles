@@ -82,10 +82,28 @@ class OrderedTests(unittest.TestCase):
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0], tol)[0], "mismatch.value")
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0, 1.0], tol)[0], "mismatch.shape")
         self.assertEqual(verify.ordered_outcome("ge", [NAN], [1.0], tol)[0], "mismatch.value")
-        # M2: a one-sided row needs finite values on both sides
-        for a, b in ((NAN, NAN), (INF, 4.0), (-INF, 4.0), (4.0, INF), (INF, INF)):
+        # M2: a one-sided row needs finite values on both sides, or no value on both, said alike
+        for a, b in ((NAN, 4.0), (4.0, NAN), (NAN, cells.NA), (cells.NA, NAN), (0.0, cells.NA), (INF, 4.0), (-INF, 4.0), (4.0, INF),
+                     (INF, INF)):
             for mode in ("ge", "le"):
                 self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], "mismatch.value", (mode, a, b))
+        for x in (NAN, cells.NA):
+            for mode in ("ge", "le"):
+                self.assertEqual(verify.ordered_outcome(mode, [x, 3.0], [x, 3.0], tol)[0], "match", (mode, x))
+                self.assertEqual(verify.ordered_outcome(mode, [x, x], [x, 3.0], tol)[0], "mismatch.value", (mode, x))
+
+    def test_where_no_value_exists_only_na_answers(self):
+        """The tour bounds on two_triangles_isolate: the reference is NA (no tour), and no answer,
+        NA itself included, was accepted (replay run 51696135289)."""
+        tol, na = {"abs": 0.0, "rel": 1e-9}, cells.NA
+        for mode in ("ge", "le"):
+            for other in (None, {"abs": 0.0, "rel": 8.0}):
+                self.assertEqual(verify.ordered_outcome(mode, [na], [na], tol, other)[0], "match")
+                for a, b in ((1.0, na), (-1.0, na), (0.0, na), (INF, na), (NAN, na), (na, NAN), (na, 4.0), (na, INF)):
+                    self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol, other)[0], "mismatch.value",
+                                     (mode, a, b))
+        # the other indices are still held
+        self.assertEqual(verify.ordered_outcome("ge", [na, 3.0], [na, 4.0], tol)[0], "mismatch.value")
 
     def test_the_other_side_of_a_bound(self):
         tol = {"abs": 0.0, "rel": 1e-9}

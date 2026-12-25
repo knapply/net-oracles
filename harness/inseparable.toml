@@ -11,7 +11,10 @@
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
 
-open_pairs = 71
+# 71 to 72: the double edge swap by its definition and as NetworkX carries it out, one measure in two readings. A graph
+# of the fuzz (swap_double--networkx--271e7db4: three loops and a path of two edges) tells them apart, so no network
+# is added to the corpus for it.
+open_pairs = 72
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -689,3 +692,8 @@ reason = "cut_node_multi parts them, with a value of a tool that its oracle scri
 entries = ["tree_minimal_branching_as_networkx"]
 with = ["tree_min_arborescence", "tree_minimal_branching"]
 reason = "NetworkX shifts the weights, and the heaviest branching under the shifted ones need not have the most arcs: a directed weighted network where a branching with fewer arcs wins."
+
+[[open]]
+entries = ["swap_double"]
+with = ["swap_double_as_networkx"]
+reason = "The definition and one tool's reading of the same measure. They part where ten swaps use up the self-loops, and NetworkX ends without a value or loses an edge: the graph of the case swap_double--networkx--271e7db4 (three loops and a path of two edges) is the witness."

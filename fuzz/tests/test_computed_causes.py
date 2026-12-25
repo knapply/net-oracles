@@ -1,0 +1,243 @@
+"""Causes that run the tool's own procedure, or find every row of a sample for themselves (fuzz/causes.py,
+fuzz/leiden_runs.py; fuzz.md, O51, O42, C24, C34, C39, H18): each holds with the tool's value and not with a wrong one.
+
+    python3 -m pytest -q fuzz/tests/test_computed_causes.py
+"""
+import csv
+import math
+import sys
+import unittest
+from pathlib import Path
+
+import networkx as nx
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT / "harness"), str(ROOT)]
+import causes  # noqa: E402
+from fuzz import leiden_runs  # noqa: E402
+
+
+def holds(name, n, edges, tool, other, directed=False):
+    return causes.CAUSES[name](causes.Case(n, edges, directed, tool, other))
+
+
+def saved(name):
+    with open(ROOT / "fuzz" / "cases" / name / "edges.csv") as f:
+        return [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1)) for r in csv.DictReader(f)]
+
+
+def cycle4(chord, directed=False):
+    ring = [(0, 2), (2, 1), (1, 3), (3, 0)] if directed else [(0, 1), (1, 2), (2, 3), (3, 0)]
+    return [(u, v, 1.0) for u, v in [*ring, chord, chord]]
+
+
+class Chords(unittest.TestCase):
+    def test_the_smallest_graph(self):
+        right, tool = [(1.0, 3.0)], [(1.0, 3.0), (0.0, 1.0, 2.0, 3.0)]
+        self.assertTrue(holds("chord_beside_start", 4, cycle4((1, 3)), tool, right))
+        # NetworkX does see the chord 0 - 2; and an edge, a cycle left out or a wrong right side are no such error
+        self.assertFalse(holds("chord_beside_start", 4, cycle4((0, 2)), [(0.0, 2.0), tool[1]], [(0.0, 2.0)]))
+        self.assertFalse(holds("chord_beside_start", 4, cycle4((1, 3)), [(1.0, 3.0), (0.0, 1.0, 3.0)], right))
+        self.assertFalse(holds("chord_beside_start", 4, cycle4((1, 3)), right, right))
+        self.assertFalse(holds("chord_beside_start", 4, cycle4((1, 3)), tool, []))
+
+    def test_the_digest(self):
+        d = causes._digest
+        right, tool = [(1, 3)], [(1, 3), (0, 1, 2, 3)]
+        self.assertTrue(holds("chord_beside_start_digest", 4, cycle4((1, 3)), d(tool), d(right)))
+        self.assertFalse(holds("chord_beside_start_digest", 4, cycle4((1, 3)), d([(1, 3), (0, 1, 2)]), d(right)))
+        self.assertFalse(holds("chord_beside_start_digest", 4, cycle4((0, 2)), d(tool), d([(0, 2)])))
+
+    def test_the_search_is_networkx_s(self):
+        for directed in (False, True):
+            for chord in ((0, 2), (1, 3), (2, 3), (3, 2), (1, 2)):
+                edges = cycle4(chord, directed)
+                g = (nx.MultiDiGraph if directed else nx.MultiGraph)([e[:2] for e in edges])
+                right, _may, more = causes._chords_unseen(causes.Case(4, edges, directed, [], []), None)
+                self.assertEqual(sorted(sorted(c) for c in nx.chordless_cycles(g)), sorted(sorted(c) for c in right + more), edges)
+
+
+class Divisions(unittest.TestCase):
+    # 2 7 8 9 3 and five isolates: 2 8 9 and 3 7 (modularity 1/9), or the five nodes together (0)
+    HOUSE = [(2, 7, 1.0), (2, 8, 1.0), (2, 9, 2.0), (7, 3, 1.0), (8, 9, 2.0), (9, 3, 2.0)]
+
+    def test_the_spread_of_tied_runs(self):
+        edges = saved("girvan_newman--networkx--3eca365a")
+        self.assertAlmostEqual(2 * causes.derived("tied_division_spread", 8, edges, False), 1 / 81, 9)
+        self.assertEqual(causes.derived("tied_division_spread", 3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)], False), 0)
+        self.assertTrue(holds("division_of_tied_edges", 8, edges, [(0.0,)], [(1 / 81,)]))
+        self.assertFalse(holds("division_of_tied_edges", 8, edges, [(0.006,)], [(1 / 81,)]))
+
+    def test_rows_of_stable_divisions(self):
+        two, one = (1 / 9, 7.0), (0.0, 6.0)
+        self.assertTrue(holds("stable_divisions", 10, self.HOUSE, [two, one, one], [two, two, one]))
+        # 3 | 7 | 2 8 9 has modularity 0 as well, but 3 and 7 gain by joining; 2 8 | 3 7 | 9 loses 1/72
+        for bad in ((0.0, 8.0), (-1 / 72, 8.0), (1 / 9, 6.0), (0.05, 7.0)):
+            self.assertFalse(holds("stable_divisions", 10, self.HOUSE, [two, bad, one], [two, two, one]), bad)
+        self.assertFalse(holds("stable_divisions", 10, self.HOUSE, [two] * 3, [two] * 3))
+        self.assertFalse(holds("stable_divisions", 10, [*self.HOUSE, (0, 0, 1.0)], [two, one, one], [two, two, one]))
+
+    def test_networkx_s_iteration_seed_by_seed(self):
+        g = nx.gnm_random_graph(24, 60, seed=5)
+        edges = tuple((u, v, 1) for u, v in g.edges())
+        g = nx.Graph()
+        g.add_nodes_from(range(24))
+        g.add_edges_from(e[:2] for e in edges)
+        for metric, gamma in (("cpm", 0.1), ("modularity", 1.0)):
+            for seed in range(40):
+                want = nx.community.leiden_communities(g, weight=None, resolution=gamma, seed=seed, metric=metric)
+                lab = leiden_runs._one_iteration(24, edges, (metric, gamma), seed)
+                got = {frozenset(v for v in range(24) if lab[v] == x) for x in lab}
+                self.assertEqual(got, {frozenset(c) for c in want}, (metric, seed))
+
+    def test_one_iteration_and_no_other(self):
+        ring = tuple((i, (i + 1) % 30, 1) for i in range(30))
+        edges = [(u, v, 1.0) for u, v, _w in ring]
+        tool = list(leiden_runs.networkx_rows(30, ring, ("cpm", 0.1), 12))
+        other = [(leiden_runs.quality(30, ring, [v // 5 for v in range(30)], ("cpm", 0.1)), 6.0)] * 12
+        self.assertGreater(other[0][0], sum(q for q, _k in tool) / 12)
+        self.assertTrue(holds("one_iteration_of_leiden", 30, edges, tool, other))
+        self.assertFalse(holds("one_iteration_of_leiden", 30, edges, other, tool))
+        self.assertFalse(holds("one_iteration_of_leiden", 30, edges, [(tool[0][0], tool[0][1] + 1), *tool[1:]], other))
+        self.assertFalse(holds("one_iteration_of_leiden", 30, edges, [tool[-1], *tool[1:-1], (tool[0][0] - 0.01, tool[0][1])], other))
+
+
+class Vectors(unittest.TestCase):
+    def test_hits_stopped_at_a_mixture(self):
+        import numpy as np
+        edges = saved("nxp_hits--networkx--6889151b")
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(70))
+        g.add_edges_from(e[:2] for e in edges)
+        a = np.zeros((70, 70))
+        for u, v, _w in edges:
+            a[u, v] += 1
+            a[v, u] += u != v
+        hubs, auth = nx.hits(g)
+        tool = [hubs[v] for v in range(70)] + [auth[v] for v in range(70)]
+        x = np.abs(np.linalg.eigh(a)[1][:, -1])
+        right = [*(x / x.sum())] * 2
+        self.assertTrue(holds("hits_stopped_between_sums", 70, edges, tool, right))
+        self.assertFalse(holds("hits_stopped_between_sums", 70, edges, right, tool))
+        self.assertFalse(holds("hits_stopped_between_sums", 70, edges, [tool[0] + 1e-6, *tool[1:]], right))
+
+    def test_a_cell_that_is_exactly_nothing(self):
+        loops = [(0, 0, 0.000100845), (0, 0, 434944.0)]
+        room = causes.derived("modularity_matrix_digits", 1, loops, False)
+        self.assertTrue(2.0 ** -34 < 2 * room < 1e-8, room)
+        self.assertTrue(math.isfinite(room))
+        self.assertTrue(holds("modularity_in_doubles", 1, loops, [2.0 ** -34], [0.0]))
+        self.assertFalse(holds("modularity_in_doubles", 1, loops, [1e-9], [0.0]))
+
+
+class Bounds(unittest.TestCase):
+    """Part of O9, O11, O12, O31 and O41 that bounds a difference: a value just inside is known, one just outside is not."""
+
+    def test_a_length_shortened_at_the_head_of_the_list(self):
+        """O12, F094: 0 - 1 (2), 0 - 2 (3), 0 - 3 (1), 1 - 2 (5), 1 - 3 (5), 2 - 3 (1). The one shortest path
+        from 1 to 2 goes over 0 and 3, so these two carry it and one more pair each, both ways: load 4. The first row is what
+        sna 2.7.2 gives."""
+        edges = [(0, 1, 2.0), (0, 2, 3.0), (0, 3, 1.0), (1, 2, 5.0), (1, 3, 5.0), (2, 3, 1.0)]
+        sna, right = [7.0, 1.0, 2.0, 7.0], causes._load(4, False, edges)
+        self.assertEqual(right, [4.0, 0.0, 0.0, 4.0])
+        self.assertEqual(causes._sna_load(4, False, edges), sna)
+        rows = lambda x: [(v,) for v in x]  # noqa: E731
+        self.assertTrue(holds("loads_of_sna", 4, edges, rows(sna), rows(right)))
+        room = causes.derived("sna_load_gap", 4, edges, False)
+        self.assertTrue(3 <= room <= 3 + 1e-7)
+        for t, o in (([7.0, 1.0, 2.0, 7.00001], right), (right, right), ([7.0, 1.0, 2.0, 4.0], right), (sna, [4.0, 0.0, 0.0, 4.1])):
+            self.assertFalse(holds("loads_of_sna", 4, edges, rows(t), rows(o)), (t, o))
+        self.assertEqual(causes._sna_load(3, True, [(1, 0, 3.0)]), [-1.0, -1.0, 0.0])              # F101
+
+    def test_shifted_weights(self):
+        for name, sign in (("lightest_of_shifted_weights", 1), ("heaviest_of_shifted_weights", -1)):
+            arcs = [(0, 1, 0.001), (1, 2, 1e6), (0, 2, 1e6 + sign)]
+            f = nx.minimum_spanning_arborescence if sign > 0 else nx.maximum_spanning_arborescence
+            g = nx.DiGraph()
+            g.add_weighted_edges_from(arcs)
+            tool, right = f(g).size(weight="weight"), 1e6 + 0.001
+            self.assertNotEqual(tool, right)
+            room = causes.derived("shifted_weight_digits", 3, arcs, True)
+            self.assertTrue(abs(tool - right) < room < 1e-8)
+            self.assertTrue(holds(name, 3, arcs, [(tool,)], [(right,)]))
+            for t, o in ((right + 1.01 * room, right), (right, right + 1), (tool + 1e-5, right), (1e6 + sign, right)):
+                self.assertFalse(holds(name, 3, arcs, [(t,)], [(o,)]), (t, o))
+
+    def test_the_residue_of_a_coefficient_that_is_nothing(self):
+        star = [(3, 1, 1.0), (2, 1, 0.0), (4, 1, 1.0), (6, 1, 1.0), (5, 1, 1.0), (0, 1, 3.0)]
+        most = causes._residue_most([(x, 7.0) for x in (1, 0, 1, 1, 1, 3)], 4)
+        self.assertTrue(1.1739709930991162e-08 < most < 5e-7, most)
+        for t, want in ((1.1739709930991162e-08, True), (0.99 * most, True), (1.01 * most, False), (-1.01 * most, False), (math.inf, True)):
+            self.assertIs(holds("strength_variance_zero", 7, star, [(t,)], [(math.nan,)], True), want, t)
+        self.assertFalse(holds("strength_variance_zero", 7, star, [(1e-8,)], [(0.0,)], True))
+
+    def test_a_vector_turned_the_wrong_way_has_as_many_residues_as_scores(self):
+        # hubs 3 and 4 (score 1/2 each, three arcs to 2 each); 0 and 1 have an arc out as well
+        arcs = [(3, 2, 3.0), (4, 2, 3.0), (0, 1, 1.0), (1, 0, 1.0)]
+        many = [(u, v, 1.0) for u, v, w in arcs for _ in range(int(w))]
+        right = [(0.0,), (0.0,), (0.0,), (0.5,), (0.5,)]
+        two, one = [(0.3,), (0.7,), (0.0,), (0.0,), (0.0,)], [(0.0,), (1.0,), (0.0,), (0.0,), (0.0,)]
+        self.assertTrue(holds("few_scores_above_zero", 5, many, two, right, True))
+        self.assertFalse(holds("few_scores_above_zero", 5, many, one, right, True))
+        self.assertFalse(holds("few_scores_above_zero", 5, many, [(0.3,), (0.700002,), (0.0,), (0.0,), (0.0,)], right, True))
+
+    def test_communicability_where_the_exponential_decides(self):
+        from fuzz import triage
+        from fuzz.tests.test_triage import committed
+        ring = [(i, (i + 1) % 32, 1.0) for i in range(32)]
+        room = triage.cmod.communicability_rounding(32, False, ring)
+        self.assertTrue(0.08 < room < 0.09, room)               # a key allows it for either side
+        for off, want in ((1.98 * room, "known"), (2.02 * room, "unknown"), (-2.02 * room, "unknown")):
+            got = committed("cx_cbc", {"definition": [0.2437] * 32, "networkx": [0.2437 + off] * 32}, ring, 32)
+            self.assertEqual(set(got.values()), {want}, off)
+
+    def test_the_current_of_loops_with_the_rounding_the_weights_leave(self):
+        """s215_sbm of seed 20261231232: weights from 2.3e-5 to 2.5e5 and a loop of 30.5 at node 9. NetworkX is the exact
+        value with the current of the loops, node 0 grounded, 4273 at node 9; the rounding its solve may leave there is 4.42.
+        On a triangle nothing but 1e-8 is left."""
+        edges = [(2, 10, 0.000879366), (1, 8, 2.29847e-05), (8, 9, 5.28127), (1, 3, 0.000853044), (5, 6, 0.867122),
+                 (3, 9, 0.00329656), (1, 4, 0.0001071), (8, 8, 0.000744688), (3, 8, 4.77246e-05), (6, 7, 250939.0),
+                 (2, 5, 57129.5), (0, 9, 0.0003885), (9, 9, 30.4728), (1, 9, 0.000395233), (4, 10, 0.00220544), (0, 8, 0.00119683)]
+        true = [1.1212878441592527e-05, 0.53849478197876643, 0.46666666666666667, 0.28890049073114249, 0.55555555555555558,
+                0.35555555555555557, 0.2, 0.0, 0.15859265813787421, 0.39749996433174112, 0.53333333333333333]
+        tool = [1.1204297252439173e-05, 0.53849481740979221, 0.46666670427008888, 0.28890050840545739, 0.555555591122746,
+                0.35555563517437555, 0.20000017542858536, 4.6308236455337866e-09, 0.26298077914965901, 4273.3868703749895,
+                0.53333336890052452]
+
+        def held(e, t, o):
+            return causes.holds("loops_carry_current_weighted", len(o), e, False, [(x,) for x in t], [(x,) for x in o], 0, 0)
+        added, room = causes._loop_current(11, tuple(edges))
+        self.assertTrue(held(edges, tool, true))
+        self.assertTrue(4 < room[0, 9] < 5)
+        for share, right in ((0.99, True), (1.01, False), (-1.01, False)):
+            t = [a + b for a, b in zip(true, added[0])]
+            t[9] += share * room[0, 9]
+            self.assertEqual(held(edges, t, true), right)
+        ring = [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0), (0, 0, 1.0)]
+        added, room = causes._loop_current(3, tuple(ring))
+        self.assertLess(room.max(), 1e-12)
+        base = [1 / 3] * 3
+        for off, right in ((0.0, True), (0.9e-8, True), (1e-7, False)):
+            self.assertEqual(held(ring, [base[0] + added[1, 0] + off] + base[1:], base), right)
+
+    def test_the_prominent_group_by_networkx_can_be_another(self):
+        """s070_isolates of seed 20261231232, nine nodes, one an isolate: after 4 and 2 the greedy search adds 6 (its share
+        8.58 by exact counting), NetworkX 7, whose share its update leaves at 10.25 where 8.42 is right."""
+        arcs = [(2, 3), (2, 1), (2, 8), (2, 7), (2, 6), (2, 0), (3, 2), (3, 1), (3, 4), (3, 6), (1, 7), (4, 2), (4, 3), (4, 1),
+                (4, 8), (4, 0), (8, 2), (8, 1), (8, 4), (7, 1), (7, 4), (7, 6), (6, 3), (6, 1), (6, 4), (6, 7), (0, 2), (0, 3),
+                (0, 7), (0, 6)]
+        edges = [(a, b, 1.0) for a, b in arcs]
+
+        def held(t, o):
+            row = [[(x[0],), tuple(x[1:])] for x in (t, o)]
+            return causes.holds("group_updated_twice", 9, edges, True, *row, 0, 0)
+        true, tool = (0.42, 4, 2, 6), (0.48, 4, 2, 7)
+        self.assertTrue(held(tool, true))
+        self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
+        for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (0.42, 4, 2, 7))):
+            self.assertFalse(held(t, o), (t, o))
+
+
+if __name__ == "__main__":
+    unittest.main()

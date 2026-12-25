@@ -2,18 +2,20 @@
 does not list would alter the workflow's result and be judged by nobody until something else changed. The
 imports are read from the source (any `import`, those inside functions included), followed to the end."""
 import ast
-import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from opened import matches, push_paths  # noqa: E402
 WORKFLOWS = ROOT / ".github" / "workflows"
 HOMES = ("", "scripts", "fuzz", "harness", "harness/oracles", "harness/sizes")   # the directories put on sys.path
 # {workflow: the scripts its result comes from}
 SCRIPTS = {
     "agreement.yml": ["scripts/agreement.py", "scripts/build.py"],
     "corroboration.yml": ["scripts/corroboration.py"],
-    "fuzz.yml": ["fuzz/run.py", "fuzz/triage.py", "scripts/fuzzpack.py"],
+    "fuzz.yml": ["fuzz/run.py", "fuzz/triage.py", "fuzz/rejudge.py", "scripts/fuzzpack.py"],
     # the codec every reference output goes through; harness/ is listed whole
     "oracles.yml": ["scripts/oracle_jobs.py", "runner/cells.py"],
 }
@@ -64,16 +66,6 @@ def closure(scripts: list[str]) -> set[str]:
             seen.add(f)
             todo += [r for m in modules((ROOT / f).read_text()) if (r := resolve(m, f))]
     return seen
-
-
-def push_paths(text: str) -> list[str]:
-    m = re.search(r"^  push:\n(?:    branches:.*\n)?    paths:\n((?:      (?:- |#).*\n)+)", text, re.M)
-    return re.findall(r'- "([^"]+)"', m.group(1)) if m else []
-
-
-def matches(path: str, pattern: str) -> bool:
-    rx = re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
-    return re.fullmatch(rx, path) is not None
 
 
 def unlisted(files: set[str], paths: list[str]) -> list[str]:

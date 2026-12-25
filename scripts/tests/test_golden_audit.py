@@ -68,6 +68,19 @@ class Audit(unittest.TestCase):
         self.assertEqual(ga.unwritten(self.root, ENTRIES, FIXTURES, {stale}, lambda p: "reason"), [])
         self.assertNotIn(orphan, ga.unwritten(self.root, ENTRIES, FIXTURES, set()))   # orphans are the other check
 
+    def test_an_update_run_is_audited_less_the_scripts_it_left_out(self):
+        """The plant: of two scripts one is unchanged and one ran and wrote nothing; only the
+        unchanged one's pairs are excused."""
+        import json
+        d = self.root / "artifacts" / "oracles-x"
+        d.mkdir(parents=True)
+        (d / "report-x.json").write_text(json.dumps({"results": [
+            {"script": "a.py", "status": "unchanged"}, {"script": "b.py", "status": "ran (1s)"},
+            {"script": "c.py", "status": "unchanged"}]}))
+        serves = {"a.py": (["networkx"], {"core"}), "b.py": (["igraph"], {"core"}), "c.py": (["rustworkx"], None)}
+        self.assertEqual(ga.unchanged_serves(d.parent, ["core", "paths"], serves.__getitem__),
+                         {("networkx", "core"), ("rustworkx", "core"), ("rustworkx", "paths")})
+
     METAS = {"karate": {"directed": False, "weighted": False, "tags": []},
              "path5": {"directed": True, "weighted": True, "tags": ["loops"]}}
 
@@ -368,6 +381,32 @@ class SizedTest(unittest.TestCase):
             self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0]), 2)
             self.pack(root, {"a": "not planned: undefined_on lists the input"})
             self.assertIn("lower BARE_PIN", ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0][0])
+
+    def test_a_planted_non_number_fails_until_the_entry_declares_it(self):
+        import gzip
+        import json
+        summary = {"n": 9, "nan": 0, "pinf": 0, "ninf": 0, "min": 1.0, "max": 2.0}
+        plants = [({"summary": summary}, set()), ({"full": [1.0, [2.0, 3.0]]}, set()),
+                  ({"summary": dict(summary, ninf=9)}, {"-inf"}), ({"summary": dict(summary, pinf=1)}, {"inf"}),
+                  ({"summary": dict(summary, nan=1)}, {"nan"}), ({"summary": dict(summary, nan=1)}, {"NA"}),
+                  ({"full": [1.0, None]}, {"nan"}), ({"full": [1.0, [2.0, float("-inf")]]}, {"-inf"}),
+                  ({"full": [float("inf")]}, {"inf"})]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            f = root / "harness" / "golden-sized" / "t" / "mid_x.json.gz"
+            f.parent.mkdir(parents=True)
+
+            def problems(rec, declared):
+                f.write_bytes(gzip.compress(json.dumps(
+                    {"oracle": "t", "fixture": "mid_x", "entries": {"v": rec}, "skipped": {}}).encode()))
+                return ga.sized_nonnumbers(root, {"v": {"non_numbers": sorted(declared)}})
+            for rec, words in plants:
+                self.assertEqual(problems(rec, words), ([], 1), rec)
+                self.assertEqual(len(problems(rec, ())[0]), len(words), rec)
+                others = {"nan", "inf", "-inf", "NA"} - words - ({"nan", "NA"} if words & {"nan", "NA"} else set())
+                self.assertEqual(len(problems(rec, others)[0]), len(words), rec)      # another word is no excuse
+            for rec in ({"full": [1.0, -999.0]}, {"summary": dict(summary, min=-1e9)}):
+                self.assertIn("in-band", problems(rec, ())[0][0])
 
     def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
         with tempfile.TemporaryDirectory() as d:

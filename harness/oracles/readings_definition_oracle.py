@@ -26,8 +26,10 @@ that is neither the established one nor the reading.
 
 from __future__ import annotations
 
+import bisect
 import heapq
 import math
+import random
 import sys
 import zlib
 from dataclasses import replace
@@ -44,12 +46,13 @@ sys.path.insert(0, str(HERE.parent))
 import cell_limit  # noqa: E402
 import common  # noqa: E402
 import unit  # noqa: E402
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 # The definition oracles the readings evaluate. Imported by name, so that a change of one of them
 # reruns this script (run_oracles.py local_modules).
 import approx_centrality_definition_oracle  # noqa: E402
 import assortativity_definition_oracle  # noqa: E402
 import backbone_definition_oracle  # noqa: E402
+import bipartite_nx_definition_oracle  # noqa: E402
 import blockmodels_definition_oracle  # noqa: E402
 import centrality_extra_definition_oracle  # noqa: E402
 import communities_definition_oracle  # noqa: E402
@@ -65,6 +68,7 @@ import graph_matrices_definition_oracle  # noqa: E402
 import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
 import inference_definition_oracle  # noqa: E402
+import laplacian  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
 import nx_shims_definition_oracle  # noqa: E402
@@ -86,6 +90,7 @@ UNITS = {
     "approx_centrality": approx_centrality_definition_oracle,
     "assortativity": assortativity_definition_oracle,
     "backbone": backbone_definition_oracle,
+    "bipartite_nx": bipartite_nx_definition_oracle,
     "blockmodels": blockmodels_definition_oracle,
     "centrality_extra": centrality_extra_definition_oracle,
     "communities": communities_definition_oracle,
@@ -159,11 +164,12 @@ def union(fx):
 
 
 def opposites_once(fx):
-    """Directions ignored, an arc against one already read dropped; arcs of one direction all kept."""
-    seen, kept = set(), []
+    """Directions ignored, each arc of a pair one edge with one arc against it, so that a pair with p arcs one way and q
+    the other keeps max(p, q) edges: the k-th arc of a direction is dropped where k against it were read before."""
+    seen, kept = {}, []
     for a, b, w in edges_of(fx):
-        if a == b or (b, a) not in seen:
-            seen.add((a, b))
+        seen[a, b] = seen.get((a, b), 0) + 1
+        if a == b or seen[a, b] > seen.get((b, a), 0):
             kept.append((a, b, w))
     return with_edges(fx, kept, directed=False)
 
@@ -200,14 +206,21 @@ STEPS = {
 
 
 @lru_cache(maxsize=None)
-def entry_of(name: str):
-    """(area, spec) of a manifest entry, read whatever NETORACLES_MANIFEST_ONLY narrows a run to."""
+def entries() -> dict[str, tuple[str, dict]]:
+    """{entry: (area, spec)} of the whole manifest. Read once: a reading looks its entry up, some 190 of them on every
+    graph, and to read the files anew for each took 20 of the 21 seconds of a graph of one node, so that a deep fuzz
+    (seed 20261231232) spent its time for this script on the small graphs and had no reading of the others."""
     import yaml
+    out: dict = {}
     for p in common.manifest_files():
-        spec = (yaml.load(p.read_text(), getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).get(name)
-        if spec is not None:
-            return p.stem, spec
-    raise KeyError(name)
+        for name, spec in (yaml.load(p.read_text(), getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).items():
+            out.setdefault(name, (p.stem, spec))
+    return out
+
+
+def entry_of(name: str):
+    """(area, spec) of a manifest entry, read whatever NETORACLES_MANIFEST_ONLY narrows a run to. Not to be written to."""
+    return entries()[name]
 
 
 def evaluated(fx, e):
@@ -680,8 +693,8 @@ def gephi_pagerank(fx, e):
 def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
     """Gephi's eigenvector centrality, fitted to its output (finding F014; the same to the last digits after
     1, 2, 3, ... steps as after a million). It is a power iteration that never clears its sums: from z = 0 and
-    x = 1 each step is z = z + A x, x = z / max z, A_uv the edges v -> u (a loop once, a pair of opposite arcs
-    one edge where directions are ignored), so the share of another eigenvalue falls as a power of the number of
+    x = 1 each step is z = z + A x, x = z / max z, A_uv the edges v -> u (a loop once, opposite arcs as
+    opposites_once has them where directions are ignored), so the share of another eigenvalue falls as a power of the number of
     steps and not geometrically. The oracle asks for a million steps; 0 where A x is 0.
 
     A step is z = (I + A / m) z with m = max z. The first `first` steps are taken one by one. After them B steps
@@ -1034,7 +1047,8 @@ def networkx_subsets(fx, e):
     length 0 precede each other (F103); a node's share goes to its predecessors by their numbers of
     paths, but over the edges of a subset in equal parts unless the node is a target (F024).
     Parallel edges are one edge of the least length, whose share the edges of that length divide.
-    Scaled as NetworkX scales subsets and samples (networkx_scaled)."""
+    Scaled as NetworkX scales subsets and samples (networkx_scaled): over the edges an undirected network's sum is
+    halved, but not on one node, whose loop of length 0 keeps the whole."""
     p, n = base_params(e), fx.n
     near = [{} for _ in range(n)]
     for i, (a, b, w) in enumerate(edges_of(fx)):
@@ -1087,8 +1101,41 @@ def networkx_subsets(fx, e):
         same = [j for x, j in near[a][b] if x == min(near[a][b])[0]]
         if i in same:
             both = arc.get((a, b), 0.0) + (arc.get((b, a), 0.0) if not fx.directed and a != b else 0.0)
-            out[i] = both / len(set(same)) / (1 if fx.directed else 2)
+            out[i] = both / len(set(same)) / (1 if fx.directed or n < 2 else 2)
     return out
+
+
+@rule("networkx_current_flow_subset", "source")
+def networkx_current_flow_subset(fx, e):
+    """NetworkX's current_flow_betweenness_centrality_subset (current_flow_betweenness_subset.py and flow_matrix.py of
+    networkx/algorithms/centrality, BSD): the entry's flows with each end of a pair credited half the unit current and
+    1 / (n - 2) taken off every node (F095). A loop of conductance 1 at v carries what an edge from v to the grounded node
+    would, the first of NetworkX's reverse Cuthill-McKee ordering: the row of its incidence matrix holds one end alone.
+    The sum over the pairs s, t of |C_vs - C_vt|, C the inverse of the Laplacian without the grounded node, is added at v."""
+    out = evaluated(fx, {"of": e["of"], "with": {"networkx": True}})
+    looped = {a for a, b in zip(fx.src, fx.tgt) if a == b}
+    if not out or not looped or not all(map(math.isfinite, out)):
+        return out
+    p, n = base_params(e), fx.n
+    c, _ = centrality_extra_definition_oracle.conductances(fx, False, False)
+    ground = centrality_extra_definition_oracle.cuthill_mckee(fx)[0]
+    rest = [v for v in range(n) if v != ground]
+    inverse = np.zeros((n, n))
+    inverse[np.ix_(rest, rest)] = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[np.ix_(rest, rest)])
+    of, to = (centrality_extra_definition_oracle.node_subset(n, p.get(k, d)) for k, d in
+              (("sources", "even"), ("targets", "thirds")))
+    for v in looped:
+        out[v] += math.fsum(abs(inverse[v, s] - inverse[v, t]) for s in of for t in to) / ((n - 1) * (n - 2))
+    return out
+
+
+@rule("networkx_bipartite_modularity", "source")
+def networkx_bipartite_modularity(fx, e):
+    """NetworkX's bipartite.modularity (networkx/algorithms/bipartite, BSD): Barber's modularity, and 0 where the
+    degrees of the first mode add up to 0, that is where no edge but a loop has an end in it (0/0 by the definition):
+    edges within the second mode alone do not count."""
+    x = evaluated(fx, {"of": e["of"]})
+    return [0.0] if x and math.isnan(x[0]) else x
 
 
 @rule("networkx_triads", "source")
@@ -1151,6 +1198,55 @@ def networkx_overlapping_cut(fx, e):
     return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
 
 
+@rule("networkx_double_swap", "source")
+def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
+    """NetworkX's double_edge_swap (networkx/algorithms/swap.py, BSD) on the simple graph, loops kept: two nodes u and x
+    drawn by degree, a neighbour v of u and y of x, and u - v, x - y become u - x, v - y where u != x, v != y and neither new
+    edge is there. Two loops, u = v and x = y, pass that test and give the one edge u - x (F363). The entry's
+    contract on the result: degrees kept, no new loop, the number of edges; NA below four nodes or two edges, or when
+    the tries run out."""
+    def graph_of(edges):
+        out: list = [{} for _ in range(fx.n)]       # in the order the edges came, which the draws depend on
+        for a, b in edges:
+            out[a][b] = out[b][a] = None
+        return out
+    near = graph_of(zip(fx.src, fx.tgt))
+    near = graph_of([(a, b) for a in range(fx.n) for b in near[a]])     # the script swaps in a copy
+
+    def count():
+        return sum(len(x) + (v in x) for v, x in enumerate(near)) // 2
+
+    def degrees():
+        return [len(x) + (v in x) for v, x in enumerate(near)]
+    before, loops = degrees(), {v for v in range(fx.n) if v in near[v]}
+    if fx.n < 4 or count() < 2:
+        return [NA]
+    total, ladder = 0.0, [0.0]
+    for k in before:
+        total += k
+        ladder.append(total)
+    ladder = [x / total for x in ladder]
+    rng, done, tried = random.Random(seed), 0, 0
+    while done < nswap:
+        u, x = (bisect.bisect_left(ladder, r) - 1 for r in [rng.random(), rng.random()])
+        if u == x:
+            continue
+        v, y = rng.choice(list(near[u])), rng.choice(list(near[x]))
+        if v == y:
+            continue
+        if x not in near[u] and y not in near[v]:
+            near[u][x] = near[x][u] = near[v][y] = near[y][v] = None
+            for a, b in ((u, v), (x, y)):
+                del near[a][b]
+                if a != b:
+                    del near[b][a]
+            done += 1
+        if tried >= tries:
+            return [NA]
+        tried += 1
+    return [(int(degrees() == before), int({v for v in range(fx.n) if v in near[v]} <= loops), count())]
+
+
 @rule("networkx_minimal_branching", "source")
 def networkx_minimal_branching(fx, e):
     """NetworkX's minimal_branching (networkx/algorithms/tree/branchings.py, BSD): each weight w becomes
@@ -1194,12 +1290,14 @@ def no_single_nodes(fx, e):
 @rule("graspologic_modularity", "output")
 def graspologic_modularity(fx, e):
     """Fitted to its output: graspologic-native adds an undirected loop's weight once to its group's internal weight and
-    twice to the node's degree: modularity less the loops' share w / 2m of the internal weight."""
+    twice to the node's degree: modularity less the loops' share w / 2m of the internal weight, where every edge weighs 1
+    in an entry that reads no weights."""
     x = evaluated(fx, {"of": e["of"]})
-    total = 2 * math.fsum(w for _a, _b, w in edges_of(fx))
+    edges = edges_of(fx) if base_params(e).get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
+    total = 2 * math.fsum(w for _a, _b, w in edges)
     if x is None or not total or fx.directed:
         return x
-    return [float(x[0]) - math.fsum(w for a, b, w in edges_of(fx) if a == b) / total]
+    return [float(x[0]) - math.fsum(w for a, b, w in edges if a == b) / total]
 
 
 @rule("networkit_modularity", "source")
@@ -1701,7 +1799,8 @@ def cdlib_modularity(fx, e):
 @rule("igraph_constraint", "output")
 def igraph_constraint(fx, e):
     """igraph's weighted constraint, fitted to its output: Burt's formula with a neighbour joined only by ties of
-    weight 0 kept as a contact, and 0 for a node whose only ties are loops."""
+    weight 0 kept as a contact, and 0 for a node whose only ties are loops. A node whose ties all weigh 0 has shares 0 / 0,
+    and so no number (nan) goes to every node joined to it and to a contact of it."""
     n = fx.n
     a = positions_definition_oracle.tie_matrix(fx, True)
     contacts, loop = [set() for _ in range(n)], {s for s, t in zip(fx.src, fx.tgt) if s == t}
@@ -1715,21 +1814,72 @@ def igraph_constraint(fx, e):
         if not contacts[i] or not total[i]:
             out.append(0.0 if i in loop and not contacts[i] else math.nan)
             continue
+        if any(not total[q] and contacts[q] & contacts[i] for q in contacts[i]):
+            out.append(math.nan)
+            continue
         share = {q: z[i][q] / total[i] for q in range(n) if z[i][q]}
         out.append(float(sum((share.get(j, 0) + sum(x * z[q][j] / total[q] for q, x in share.items() if q != j)) ** 2
                              for j in contacts[i])))
     return out
 
 
+@rule("backbone_disparity_kept", "output")
+def backbone_disparity_kept(fx, e):
+    """backbone's disparity filter, fitted to its output: the loops and ties of weight 0 dropped and parallel ties summed, a
+    pair is kept where (1 - w / s)^(k - 1) at one of its ends, computed in doubles, is below alpha. 1 - 0.8 is
+    0.19999999999999996 there and kept at 0.2, which the exact 1/5 is not below."""
+    alpha, tie = base_params(e)["alpha"], {}
+    for a, b, w in edges_of(fx):
+        if a != b:
+            tie[pair(fx, a, b)] = tie.get(pair(fx, a, b), 0.0) + w
+    held = [[w for k, w in tie.items() if v in k and w] for v in range(fx.n)]
+    kept = {k for k, w in tie.items() if w and min((1 - w / math.fsum(held[v])) ** (len(held[v]) - 1) for v in k) < alpha}
+    return [float(pair(fx, a, b) in kept) for a, b in zip(fx.src, fx.tgt)]
+@rule("sna_information", "output")
+def sna_information(fx, e):
+    """sna's infocent, fitted to its output: Stephenson and Zelen's formula on the nodes that have a tie, but with the
+    number of all nodes as the divisor of the last term; 0 for the others. A directed network is read as the 0/1
+    matrix of the pairs joined by a tie of non-zero weight, unless its matrix of tie values (sums in doubles) is
+    symmetric: then, as an undirected one, with its tie values. No value where the ties leave more than one component:
+    the matrix is singular, and sna returns rounding."""
+    n, tie = fx.n, {}
+    for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+        if s != t:
+            tie[min(s, t), max(s, t)] = tie.get((min(s, t), max(s, t)), Fraction(0)) + Fraction(repr(float(w)))
+    if fx.directed:
+        arcs = {}
+        for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+            if s != t:
+                arcs[s, t] = arcs.get((s, t), 0.0) + w
+        even = all(arcs.get((t, s), 0.0) == w for (s, t), w in arcs.items())
+        tie = {(min(p), max(p)): Fraction(w) if even else Fraction(1) for p, w in arcs.items() if w}
+    tie = {p: w for p, w in tie.items() if w}
+    kept = sorted({v for p in tie for v in p})
+    if not kept:
+        return [0.0] * n
+    at, group = {v: i for i, v in enumerate(kept)}, list(range(len(kept)))
+    for (s, t) in tie:
+        a, b = group[at[s]], group[at[t]]
+        group = [a if x == b else x for x in group]
+    if len(set(group)) > 1:
+        return [math.nan if v in at else 0.0 for v in range(n)]
+    k = len(kept)
+    diag = roles_definition_oracle.exact_inverse_diagonal({(at[s], at[t]): float(w) for (s, t), w in tie.items()}, k)
+    # every row of the inverse adds up to 1 / k
+    return diag and [float(1 / (diag[at[v]] + (sum(diag) - Fraction(2, k)) / n)) if v in at else 0.0 for v in range(n)]
+
+
 @rule("tnet_strength", "output")
 def tnet_strength(fx, e):
-    """tnet's strength, fitted to its output: loops and ties of weight 0 dropped, NaN for a node left without a tie."""
+    """tnet's strength, fitted to its output: loops and ties of weight 0 dropped. tnet lists the nodes up to the last one
+    that has a tie: 0 for a node before it without a tie, no row and so no value (nan) for the nodes after it."""
     ties = [[] for _ in range(fx.n)]
     for a, b, w in edges_of(fx):
         if a != b and w:
             ties[a].append(w)
             ties[b].append(w)
-    return [math.fsum(x) if x else math.nan for x in ties]
+    last = max((v for v, x in enumerate(ties) if x), default=-1)
+    return [math.fsum(x) if v <= last else math.nan for v, x in enumerate(ties)]
 
 
 @rule("remstats_recency_ties", "output")

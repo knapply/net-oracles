@@ -43,6 +43,10 @@ concurrency:
   group: packs-${{ github.ref }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   pack:
     runs-on: ubuntu-24.04
@@ -127,6 +131,7 @@ jobs:
             python3 scripts/refpack.py verify "$dir/refpack-$tag.tar.zst" --commit "$commit" | tee -a "$GITHUB_STEP_SUMMARY"
           done 3<<< "$BUILDS"
       - name: The runner asset on its own (selftest and the example candidate)
+        if: ${{ !cancelled() }}
         env:
           BUILDS: ${{ steps.t.outputs.builds }}
         run: |

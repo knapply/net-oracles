@@ -6,7 +6,10 @@ By the max-flow min-cut theorem (Ford and Fulkerson 1956) the maximum flow
 value is the least capacity of a cut, so it is found here by evaluating
 the capacity of every node subset S (the arcs leaving S, or the edges with
 one end in S if undirected) with numpy, on fixtures of at most MAX_NODES
-nodes. The minimum cuts of a network are closed under union and
+nodes. On larger networks a flow in whole numbers is raised along shortest
+augmenting paths until none is left; it is a maximum flow, and the cut a
+minimum cut, because the flow's value is that cut's capacity (whole_flow).
+The minimum cuts of a network are closed under union and
 intersection, so the smallest and largest source sides are the
 intersection and the union of every minimum cut's source side. Node cuts
 are found by trying node sets in increasing size. Minimum-cost flows are
@@ -113,6 +116,71 @@ def min_cuts(fx, sources, sinks, cap):
     return best, int(union), int(inter)
 
 
+def whole_flow(fx, sources, sinks, cap):
+    """What min_cuts returns, for a network of any size: capacities as whole numbers in one unit (each the decimal it is
+    written as), a flow raised along shortest augmenting paths (Edmonds and Karp 1972), and the cuts of its
+    residual network (Picard and Queyranne 1980). Nothing is taken on trust: the flow is checked to be one, and its value to
+    be the capacity of both cuts, which by weak duality makes it a maximum flow and them minimum cuts."""
+    if any(c < 0 for c in cap):
+        return None             # no flow satisfies 0 <= f <= c
+    exact = [Fraction(repr(float(c))) for c in cap]
+    unit_ = math.lcm(*(c.denominator for c in exact))
+    arcs: dict = {}             # (a, b) -> capacity; parallel arcs add
+    for (a, b), c in zip(zip(fx.src, fx.tgt), exact):
+        if a != b:
+            for x, y in ((a, b),) if fx.directed else ((a, b), (b, a)):
+                arcs[x, y] = arcs.get((x, y), 0) + int(c * unit_)
+    n, s, t = fx.n, fx.n, fx.n + 1
+    room = [{} for _ in range(n + 2)]
+    for (a, b), c in arcs.items():
+        room[a][b] = room[a].get(b, 0) + c
+        room[b].setdefault(a, 0)
+    endless = sum(arcs.values()) + 1
+    for v in sources:
+        room[s][v], room[v][s] = endless, 0
+    for v in sinks:
+        room[v][t], room[t][v] = endless, 0
+
+    def reach(start, open_):
+        before, queue = {start: None}, [start]
+        for u in queue:
+            for w in room[u]:
+                if w not in before and open_(u, w):
+                    before[w] = u
+                    queue.append(w)
+        return before
+
+    value = 0
+    while t in (before := reach(s, lambda u, w: room[u][w] > 0)):
+        path, w = [], t
+        while before[w] is not None:
+            path.append((before[w], w))
+            w = before[w]
+        push = min(room[a][b] for a, b in path)
+        for a, b in path:
+            room[a][b] -= push
+            room[b][a] += push
+        value += push
+    smallest = set(before) - {s}
+    largest = set(range(n)) - set(reach(t, lambda u, w: room[w][u] > 0))
+    # the net flow a -> b is the room lost there; along both arcs together at most their capacities
+    net = [0] * n
+    for a in range(n):
+        for b in room[a]:
+            if b < n:
+                f = arcs.get((a, b), 0) - room[a][b]
+                net[a] += f
+                if f > arcs.get((a, b), 0) or f != -(arcs.get((b, a), 0) - room[b][a]):
+                    raise ValueError("not a flow")
+    if any(net[v] for v in range(n) if v not in sources and v not in sinks) or sum(net[v] for v in sources) != value:
+        raise ValueError("not a flow")
+    for side in (smallest, largest):
+        if not set(sources) <= side or side & set(sinks) or \
+                sum(c for (a, b), c in arcs.items() if a in side and b not in side) != value:
+            raise ValueError("not a minimum cut")
+    return float(Fraction(value, unit_)), sum(1 << v for v in largest), sum(1 << v for v in smallest)
+
+
 def flags(bits, n):
     return [float((bits >> v) & 1) for v in range(n)]
 
@@ -204,8 +272,8 @@ def compute(spec, fx):
         if p is None:
             raise unit.Refused(NO_FLOW)
         return lp_max_flow_min_cost(fx, p[2], p[3])
-    unit.within(fx.n, MAX_NODES)
     if fn == "min_node_cut":
+        unit.within(fx.n, MAX_NODES)
         if fx.n < 2:
             raise unit.Refused(NO_FLOW)
         w = [float(v % 3 + 1) for v in range(fx.n)] if e.get("weighted") else [1.0] * fx.n
@@ -214,7 +282,10 @@ def compute(spec, fx):
     if p is None:
         raise unit.Refused(NO_FLOW)
     s, t, cap, _ = p
-    best, union, inter = min_cuts(fx, s, t, cap)
+    found = (min_cuts if fx.n <= MAX_NODES else whole_flow)(fx, s, t, cap)
+    if found is None:
+        raise unit.Declined("a capacity below 0 admits no flow")
+    best, union, inter = found
     if fn == "max_flow":
         return [best]
     if fn == "min_cut":

@@ -1707,7 +1707,7 @@
   "reproduction_output": "from 2 to 3: distance 4 over 2 paths\n5 5 6 4 9",
   "observed": "counts[2, 3] = 2 for the undirected valued 4-node network of the program, with gdist[2, 3] = 4. loadcent and betweenness with ignore.eval = FALSE take over the counts.",
   "expected": "1: the walks from node 2 to node 3 are 2-3 (5), 2-1-3 (5), 2-4-3 (6) and 2-1-4-3 (2 + 1 + 1 = 4), so one shortest path, of length 4.",
-  "evidence": "The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same; the cause is not known: the tool was run as a black box.",
+  "evidence": "The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same. The tool was run as a black box. One rule gives all its counts and loads on every network tried (11,298 rows of counts and the loads of 1,431 weighted networks, sna 2.7.2): the nodes wait in a list sorted by distance, and a node whose distance falls while it is first in the list, with others behind it, is not taken out, so that its arcs are gone through a second time and every shortest path through it counts twice.",
   "references": [
    "brandes2001faster",
    "butts2008sna"
@@ -3682,6 +3682,27 @@
   }
  },
  {
+  "id": "F352",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "chordless_cycles returns a cycle with a chord when the chord is a pair of parallel edges, by the numbers of the nodes",
+  "affected_if": "you use chordless_cycles on a multigraph with parallel edges",
+  "reproduction": "import networkx as nx\n# the cycle 0 - 1 - 2 - 3 - 0 and one chord, a pair of parallel edges\nfor chord in [(0, 2), (1, 3)]:\n    G = nx.MultiGraph([(0, 1), (1, 2), (2, 3), (3, 0), chord, chord])\n    print(chord, sorted(sorted(c) for c in nx.chordless_cycles(G)), G.subgraph([0, 1, 2, 3]).number_of_edges())",
+  "reproduction_env": "main",
+  "reproduction_output": "(0, 2) [[0, 2]] 6\n(1, 3) [[0, 1, 2, 3], [1, 3]] 6",
+  "observed": "The cycle through 0, 1, 2 and 3 with the edge 1 - 3 doubled inside it is returned as chordless; with 0 - 2 doubled, the same network under other numbers, it is not. The four nodes carry 6 edges in both. On 15,000 random multigraphs of 4 to 14 nodes, 28 came back with such cycles; nothing else was wrong with the lists.",
+  "expected": "The pair of parallel edges alone in both cases, [[0, 2]] and [[1, 3]]. The documentation: \"a chordless cycle is a cycle C in a graph G where the number of edges in the induced graph G[C] is equal to the length of C\". Its rule for parallel edges, that they may not occur in chordless cycles, speaks of the edges of a cycle and does not take them for no chord.",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/cycles.py chordless_cycles removes the parallel edges from the graph F it walks and keeps them in a copy B, where the search looks for chords. But the search from a node v starts with two neighbours u and w of v, and whether u and w are joined is asked of F (F.has_edge(w, u)), and in a digraph of the whole graph only for the arc from u to w. A pair of parallel edges u - w (from w to u in a digraph) is therefore missed, and every later chord is seen. A search of our own with that one rule left out gives NetworkX's list on all but 5 of the 15,000 graphs, and on those 5, of 12 and 13 nodes, a list by another order of the starting nodes.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F360",
   "tool": "networkx",
   "version": "3.7",
@@ -3751,6 +3772,27 @@
   }
  },
  {
+  "id": "F363",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "double_edge_swap makes one edge of two self-loops, so the graph loses an edge and two nodes their degree",
+  "affected_if": "you use double_edge_swap on a graph with two self-loops or more",
+  "reproduction": "import networkx as nx\n# a loop at 0 and a loop at 1, and two nodes without an edge\nG = nx.Graph([(0, 0), (1, 1)])\nG.add_nodes_from([2, 3])\nbefore = dict(G.degree())\nnx.double_edge_swap(G, nswap=1, seed=1)\nprint(dict(G.degree()) == before, sorted(G.edges()))",
+  "observed": "The loops at 0 and at 1, of degree 2 each, become the one edge 0 - 1: nodes 0 and 1 have degree 1 and the graph one edge in place of two. Of 1,200 random graphs of 4 to 8 nodes and at most 10 edges, loops among them, 41 came back from ten swaps with fewer edges.",
+  "expected": "True and two loops, or an exception: the function is documented to swap two edges while keeping the node degrees fixed, and to perform no swap where a new edge exists already. The two new edges u - x and v - y are here one edge, which a simple graph holds once, so this swap is none.",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/swap.py double_edge_swap leaves out u = x, v = y, an edge u - x and an edge v - y, but not u - x and v - y being the same pair, which happens where u = v and x = y (and only there, for v = x is an edge u - x). add_edge then adds one edge twice and remove_edge takes two away.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "False [(0, 1)]",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F370",
   "tool": "boost",
   "version": "1.92.0",
@@ -3794,6 +3836,27 @@
   }
  },
  {
+  "id": "F372",
+  "tool": "graphtool",
+  "version": "4.6",
+  "measure": "dm_center",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted center and periphery return nodes that are not the center or the periphery when the lengths differ by eight orders of magnitude",
+  "affected_if": "you use center or periphery with weights where the shortest edge is below 1e-8 of the longest distance",
+  "reproduction": "import graph_tool.all as gt\n\ngt.openmp_set_num_threads(1)\n# a path 0-1-2-3-4-5-6: five edges of length 1 and one of 1e9\ng = gt.Graph(directed=False)\nw = g.new_ep('double')\ng.add_vertex(7)\ng.add_edge_list([(0, 1, 1), (1, 2, 1), (2, 3, 1), (3, 4, 1), (4, 5, 1), (5, 6, 1e9)], eprops=[w])\nprint('center:', gt.center(g, weights=w).tolist())\nprint('periphery:', gt.periphery(g, weights=w).tolist())\nprint('eccentricities:', *[f'1e9 + {x - 1e9:g}' for x in gt.eccentricity(g, weights=w, epsilon=0).a])",
+  "reproduction_env": "graph-tool",
+  "reproduction_output": "center: [1]\nperiphery: [5]\neccentricities: 1e9 + 5 1e9 + 4 1e9 + 3 1e9 + 2 1e9 + 1 1e9 + 0 1e9 + 5",
+  "observed": "Node 1 as the center of the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9, and node 5 as its periphery.",
+  "expected": "Node 5 as the center, whose farthest node lies at 1e9, the least of all, and nodes 0 and 6 as the periphery, which lie 1e9 + 5 apart. graph-tool returns the center as the periphery.",
+  "evidence": "The documentation defines the center as the nodes of least eccentricity and says that \"eccentricities that differ by a relative amount of at most 10^-12 are considered equal\"; these differ by 1e-9 and more. gt.eccentricity has a documented parameter epsilon, a relative error of 1e-8 unless given, and with the default it returns 1e9 + 8 for node 5; center and periphery take no such parameter and do not mention the error, and the nodes returned are the least and the largest of those values. With epsilon = 0 the eccentricities are exact on 3,000 random weighted networks. Which nodes come out depends on the number of threads: with four the center is given as node 4 and the periphery is right. On an 8-node cycle with weights from 6.5e-5 to 7.4e5 the periphery comes out as node 2, where nodes 1 and 5 lie farthest apart. Run as a black box; the documentation was read.",
+  "references": [],
+  "last_tested": {
+   "version": "4.6",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F380",
   "tool": "networkit",
   "version": "11.3",
@@ -3812,6 +3875,26 @@
   "last_tested": {
    "version": "11.3",
    "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F381",
+  "tool": "graphblas",
+  "version": "2023.10.0",
+  "measure": "eigenvector",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "With negative weights eigenvector centrality can be the vector of another eigenvalue",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_edge(0, 1, weight=-0.5)\nfor backend in ('graphblas', None):\n    x = nx.eigenvector_centrality(G, weight='weight', backend=backend)\n    x = {v: round(float(s), 4) for v, s in x.items()}\n    print(backend or 'networkx', x, 'eigenvalue', -0.5 * x[1] / x[0])",
+  "reproduction_env": "graphblas",
+  "reproduction_output": "graphblas {0: 0.7071, 1: 0.7071} eigenvalue -0.5\nnetworkx {0: 0.7071, 1: 0.7071} eigenvalue -0.5",
+  "observed": "Two equal scores, which solve lambda x = A x for lambda = -0.5. NetworkX's own eigenvector_centrality returns the same.",
+  "expected": "The documentation asks for the vector of the eigenvalue of largest modulus that is positive: 0.5, whose vector is (0.7071, -0.7071) or its negative, or a refusal.",
+  "evidence": "The power iteration on A + I starts from a vector of equal numbers and never leaves the vectors orthogonal to the leading one where the leading one sums to 0. The documentation calls that start \"a safe choice\" with which a projection on the leading vector \"certainly happens\"; that holds for weights that are not negative (Perron and Frobenius), and it promises nonnegative values. So a negative weight is outside what it covers, a missing input check, and this is a limitation. The vector is wrong, not only its sign. NetworkX's eigenvector_centrality_numpy does not iterate from that start. No sign of a vector whose entries sum to 0 is documented, so the definition of eigenvector_weighted_networkx gives no value there.",
+  "references": [],
+  "last_tested": {
+   "version": "2023.10.0",
+   "date": "2026-12-25"
   }
  },
  {

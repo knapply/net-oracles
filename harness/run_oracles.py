@@ -83,9 +83,13 @@ ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s
 ONE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                                      "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
 # NumPy, SciPy and R's OpenBLAS pick their kernel from the CPU, and hosted runners are not one CPU:
-# the last digits of dense linear algebra then follow the machine. Every script runs on one kernel,
-# which every x86-64 CPU with AVX2 has (other architectures have other kernels and keep theirs).
-KERNEL = {"OPENBLAS_CORETYPE": "Haswell"}
+# the last digits of dense linear algebra then follow the machine, and a rerun is held to a tolerance.
+# No kernel is fixed (probe run 51665150157, 16 hosted jobs on six CPU models, unify.md finding 3):
+# Haswell, once fixed here, kills the process (segmentation fault, every try) on the EPYC 9V45 and
+# 9V74, and those that run on every x86-64 CPU (Sandybridge, Nehalem) still give two sets of last
+# digits, one there and one elsewhere. The hosted jobs record the CPU and the kernel instead. A kernel
+# named here goes to every script and into its input hash.
+KERNEL: dict[str, str] = {}
 CPU_KERNEL = KERNEL if platform.machine().lower() in ("x86_64", "amd64") else {}
 SCRIPT_ENV = {**ONE_THREAD, **CPU_KERNEL}
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
@@ -394,6 +398,32 @@ def up_to_date(script: Path, digest: str) -> bool:
             and all((GOLDEN / o / "VERSION").exists() for o in rec.get("oracles", [])))
 
 
+# The line a loop prints for a cell without a value: failed, refused or declined (harness/unit.py,
+# harness/unit.R and the R scripts that carry their own loop), or stopped (r_lib/pair.R). An R loop, which
+# may run several tools, names its tool in brackets: the line then speaks for that tool alone.
+NO_VALUE = re.compile(r"^(?:\s+(?:error: |(?:refused|declined)(?: \(\w+\)| \[(?P<tool>[\w.-]+)\])?: )?|timing \S+ )"
+                      r"(?P<entry>\S+) on (?P<graph>[\w.-]+): (?P<why>.*)$")
+STALE = "old reference output left: "
+
+
+def left_behind(out: str, oracles: list[str], since: float, golden: Path) -> list[str]:
+    """The cells a script reported without a value in `out` whose reference output is still there,
+    not written since `since`: old bytes that would pass for this run's. A cell the script passes
+    over without a word is found by scripts/golden_audit.py unwritten."""
+    found = []
+    for line in out.splitlines():
+        m = NO_VALUE.match(line)
+        if m and line.startswith("timing ") and not re.search(r" s \((error|stopped): ", line):
+            continue    # a cell that took long and has its value
+        for oracle in oracles if m else ():
+            if m["tool"] not in (None, oracle):
+                continue
+            f = golden / oracle / m["graph"] / f"{m['entry']}.csv"
+            if f.is_file() and f.stat().st_mtime < since:
+                found.append(f"{STALE}{oracle} {m['entry']} on {m['graph']}: {m['why']}")
+    return sorted(set(found))
+
+
 def run(script: Path, force: bool, env: dict[str, str] | None = None,
         record_oracles: list[str] | None = None) -> tuple[str, str, str]:
     """Runs one script; returns (name, status, output). `env` adds to the script's environment (a
@@ -414,6 +444,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
         return script.name, "unchanged", ""
     detail = inputs_of(script, cmd)
     t0 = time.monotonic()
+    started = time.time() - 1     # a file system may keep whole seconds
     # A script that does not end must not hold its job for hours: after this many
     # minutes it is stopped and reported as FAILED (its outputs stay as they were).
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
@@ -433,6 +464,11 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
         # nothing is recorded, so the committed goldens stay and it retries.
         return script.name, "skipped", out
     if p.returncode:
+        return script.name, f"FAILED ({secs:.0f}s)", out
+    left = left_behind(out, oracles, started, GOLDEN)
+    if left:
+        # the committed file would pass for this run's: no input record either, so the next update reruns it
+        out += "\n" + "\n".join([f"{len(left)} old reference output(s) left in place:", *left])
         return script.name, f"FAILED ({secs:.0f}s)", out
     HASHES.mkdir(parents=True, exist_ok=True)
     record_path(script).write_text(record_text(digest, oracles, detail), newline="")

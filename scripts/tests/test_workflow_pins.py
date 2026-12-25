@@ -73,7 +73,17 @@ def unchecked_micromamba(text: str) -> list[str]:
 
 def installers() -> list[Path]:
     """The files that may install micromamba: every workflow and the harness's shell tools."""
-    return workflow_files() + sorted((ROOT / "harness" / "tools").glob("*.sh"))
+    return workflow_files() + sorted((ROOT / "harness" / "tools").glob("*.sh")) + sorted((ROOT / "bench").glob("*.sh"))
+
+
+def newest_of_the_day(text: str) -> list[str]:
+    """Lines that take conda or R packages at whatever version is served: a micromamba environment of packages named in
+    the line (not an explicit lock; platforms.yml and oracle_env.sh hand on a list where a platform has no lock), and
+    install.packages of a repository that is no dated snapshot."""
+    code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
+    dated = re.search(r"packagemanager\.posit\.co/cran/.+/\$day\"", text) and '"snapshot" {print $2}' in text
+    return [ln.strip() for ln in code if re.search(r"\bcreate -y\b.* -c conda-forge [a-z]", ln)
+            or "install.packages(" in ln and not (dated and "options(repos = c(CRAN = '$repo')" in ln)]
 
 
 class Workflows(unittest.TestCase):
@@ -88,6 +98,43 @@ class Workflows(unittest.TestCase):
     def test_every_pip_install_requires_hashes(self):
         bad = {str(p.relative_to(ROOT)): unhashed_pip(p.read_text()) for p in installers()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_conda_and_r_packages_come_from_a_lock_or_a_dated_snapshot(self):
+        bad = {str(p.relative_to(ROOT)): newest_of_the_day(p.read_text()) for p in installers()}
+        self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_the_bench_times_the_versions_the_oracles_checked(self):
+        """bench/requirements.txt against the oracles' locks: the tool itself and numpy, scipy and networkx."""
+        def version(path, name):
+            return re.search(rf"(?m)^{re.escape(name)}==(\S+)", (ROOT / path).read_text())[1]
+        envs = "harness/oracles/envs/"
+        for name, path in (("numpy", "harness/tools/locks/main.txt"), ("scipy", "harness/tools/locks/main.txt"),
+                           ("networkx", "harness/tools/locks/main.txt"), ("igraph", envs + "pyigraph.txt"),
+                           ("networkit", envs + "networkit.txt"), ("graphblas-algorithms", envs + "graphblas.txt"),
+                           ("python-graphblas", envs + "graphblas.txt"), ("suitesparse-graphblas", envs + "graphblas.txt")):
+            self.assertEqual(version("bench/requirements.txt", name), version(path, name), name)
+        r = re.search(r"(?m)^R (\S+)", (ROOT / "harness/tools/locks/r.txt").read_text())[1]
+        bench = (ROOT / ".github/workflows/bench.yml").read_text()
+        self.assertEqual(re.findall(r'r-version: "(.*?)"', bench), [r] * bench.count("actions/setup-r@"))
+
+    @unittest.skipUnless(shutil.which("Rscript"), "R is not installed")
+    def test_an_r_package_at_another_version_stops_the_bench(self):
+        def run(*lines, pkgs=("utils",)):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "r.txt").write_text("# a lock\nsnapshot 2026-11-30\n" + "\n".join(lines) + "\n")
+                return subprocess.run(["Rscript", str(ROOT / "bench/versions.R"), str(Path(d) / "r.txt"), *pkgs], capture_output=True).returncode
+        r = subprocess.run(["Rscript", "-e", "cat(as.character(getRversion()))"], capture_output=True, text=True).stdout
+        self.assertEqual(run(f"R {r}", f"utils {r}"), 0)
+        self.assertEqual(run(f"R {r}"), 0)                                 # not in the lock: printed
+        self.assertEqual(run(f"R {r}", "utils 0.0.1"), 1)
+        self.assertEqual(run("R 0.0.1", f"utils {r}"), 1)
+        self.assertEqual(run(f"R {r}", pkgs=("nosuchpackage",)), 1)
+
+    def test_plant_the_newest_of_the_day(self):
+        """The bench's installs as they were before 25 December 2026."""
+        self.assertEqual(len(newest_of_the_day('          "$RUNNER_TEMP/micromamba" create -y -q -n gt -c conda-forge python=3.12 graph-tool numpy\n'
+                                               "  Rscript -e \"install.packages($pk, Ncpus = 4)\"\n")), 2)
+        self.assertEqual(len(unhashed_pip('python -m pip install -q "${py[@]}"\n')), 1)
 
     def test_micromamba_only_through_the_checked_script(self):
         bad = {str(p.relative_to(ROOT)): unchecked_micromamba(p.read_text()) for p in installers()}

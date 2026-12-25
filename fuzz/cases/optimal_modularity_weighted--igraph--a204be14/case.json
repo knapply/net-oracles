@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "optimal_modularity_weighted",
+ "group": "O48",
+ "tool": "igraph"
+}

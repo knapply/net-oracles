@@ -37,6 +37,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -1144,7 +1145,8 @@ def part_relabel(tmp, cfg, res):
         pass
     run("names", "compute")
     told = [line.split()[1:] for line in open(note)]
-    named = [t for t in told if "g6" in t[0] or t[1] == meta_sha]
+    # g6 as a word: a fresh id is "g" and random hexadecimal digits, one in 16 of which begin with g6
+    named = [t for t in told if re.search(r"(?<![0-9A-Za-z])g6(?![0-9A-Za-z])", t[0]) or t[1] == meta_sha]
     res.add("NRI", "1 of 2 questions names the fixture", f"{len(named)} of {len(told)} questions name the fixture",
             "the id and the digest beside a renamed input", ok=len(named) < len(told) and len(told) >= 2
             and len({t[0] for t in told if t not in named}) == 1)

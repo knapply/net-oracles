@@ -42,6 +42,10 @@ concurrency:
 env:
   PYTHONUTF8: "1"           # text files as UTF-8 on every platform (Windows defaults to its code page)
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   runner:
     name: runner (${{ matrix.os }})

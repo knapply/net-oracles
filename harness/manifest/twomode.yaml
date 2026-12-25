@@ -306,6 +306,7 @@ twomode_closeness_ignore:
         is undefined; NetworkX gives 0.
 
 twomode_closeness_raw:
+  non_numbers: [nan]   # a node without an edge reaches no other: 1 over an empty sum
   params: {fn: twomode, measure: closeness, normalized: false, unreachable: ignore}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}

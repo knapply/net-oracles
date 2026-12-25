@@ -2,6 +2,7 @@
 small hand-made sides, and `trace` on the committed data and on planted untraceable rows."""
 import collections
 import csv
+import math
 import shutil
 import sys
 import tempfile
@@ -309,6 +310,14 @@ class Precision(unittest.TestCase):
     def test_a_sampled_side_keeps_the_entry_tolerance(self):
         tol = ag.pair_tol(self.row, self.row, ag.precision(self.spec, "definition"), None)
         self.assertEqual(tol, {"abs": 0.05, "rel": 0.0})
+
+
+class Rows(unittest.TestCase):
+    def test_a_number_of_minus_infinity_is_no_header(self):
+        inf = math.inf
+        self.assertEqual(ag.unflatten([-inf, 2.0, 1.0, 5.0, 2.0, 6.0, 7.0]), [(5.0,), (6.0, 7.0)])
+        for v in ([-inf, -inf, 3.0], [-inf, 4.0, 4.0], [-inf]):
+            self.assertEqual(ag.unflatten(v), [(x,) for x in v])
 
 
 class PlatformRows(unittest.TestCase):

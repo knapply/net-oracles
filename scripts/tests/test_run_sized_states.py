@@ -106,6 +106,16 @@ class Planted(unittest.TestCase):
     def states(self, task):
         return {v: sized.skip_state(why) for v, why in task.skipped["networkx"].items()}
 
+    def test_a_pair_slow_on_some_hosted_cpus_gets_a_longer_limit_and_no_other_does(self):
+        """Update 51675221234: sna's triad census on mid_plc_dir_4000 ran out of its limit on one CPU
+        and not on another, so the update kept the committed value or computed it by the machine."""
+        def seconds(fixture, todo):
+            return run_sized.allowance(run_sized.Task(Path("r_core.R"), fixture, "mid", todo, 120, {}, 10, 10), todo)
+        self.assertIn(("sna", "mid_plc_dir_4000", "triad_census"), run_sized.oracle_jobs.SLOW_ON_HOSTED)
+        self.assertEqual(seconds("mid_plc_dir_4000", {"sna": ["triad_census"]}), 120 * run_sized.SLOW_FACTOR)
+        self.assertEqual(seconds("mid_plc_dir_4000", {"igraph": ["triad_census"], "sna": ["degree_all"]}), 240)
+        self.assertEqual(seconds("mid_gnm_dir_3000", {"sna": ["triad_census"]}), 120)
+
     def test_a_script_that_fails_while_loading_is_a_script_error_and_fails(self):
         task = self.run_script("raise RuntimeError('planted load failure')\n")
         self.assertEqual(self.states(task), {v: "script" for v in ENTRIES})

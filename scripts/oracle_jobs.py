@@ -197,7 +197,9 @@ TOL = 1e-9
 KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups")}
 # Sized values a hosted runner cannot finish within the tier's time limit
 # (measured: the run of 9 December 2026 timed both out at 180 s); the reference
-# value was computed with a longer limit and is kept, also by an update.
+# value was computed with a longer limit and is kept, also by an update. On a faster CPU they
+# finish, so run_sized.py gives them a longer limit (SLOW_FACTOR) and a value is kept only when
+# that runs out too; golden_audit.py sized then fails until the value is computed or listed.
 _SNA_SLOW = ("slow on hosted runners: sna's triad census on a directed network of 3,000 to 4,000 "
              "nodes runs past the mid tier's 180 s; the reference value (longer limit) stays")
 _SNA_LOAD_SLOW = ("slow on hosted runners: sna's weighted loadcent on 2,500 to 3,000 nodes ran past the "

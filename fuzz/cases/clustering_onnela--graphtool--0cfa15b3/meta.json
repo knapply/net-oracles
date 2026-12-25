@@ -1,0 +1,13 @@
+{
+  "n": 4,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "negative_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "a triangle with a tail, every weight below 0"
+}

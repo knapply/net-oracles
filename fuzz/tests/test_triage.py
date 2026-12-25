@@ -412,9 +412,14 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
         return [((2 * (60 - 60 // k) - 0.1 * 60 * k) / 120, 60.0 // k) for k, times in parts for _ in range(times)]
 
     def test_two_laws_apart_bear_out_the_third_sides_fault(self):
-        a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
-        got = self.judged(a, b, self.sample((3, 200)))
+        from fuzz import leiden_runs
+        a, b = self.sample((5, 190), (3, 10)), self.sample((4, 150), (5, 50))
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200))
+        got = self.judged(a, b, one)
         self.assertEqual(got, {("leidenalg", "networkx"): "known", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "known"})
+        # a sample as short of both that is not what one iteration gives
+        got = self.judged(a, b, self.sample((3, 200)))
+        self.assertEqual(got, {("leidenalg", "networkx"): "unknown", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "unknown"})
 
     def test_the_key_covers_its_two_sides_alone(self):
         a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
@@ -685,7 +690,8 @@ class Cause(unittest.TestCase):
 
     def test_a_sample_of_one_leiden_iteration_is_known_only_below_the_others(self):
         """O42: on a cycle of 60 nodes a division into k arcs has the CPM quality (2 (60 - k) - S / 10) / 120, S the sum
-        of the squares of the arcs' lengths."""
+        of the squares of the arcs' lengths. NetworkX's sample is known where it is that of one iteration, seed by seed."""
+        from fuzz import leiden_runs
         def row(*arcs):
             self.assertEqual(sum(arcs), 60)
             return ((2 * (60 - len(arcs)) - sum(x * x for x in arcs) / 10) / 120, float(len(arcs)))
@@ -698,9 +704,13 @@ class Cause(unittest.TestCase):
             edges = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
             sides = {"leidenalg": other, "networkx": nx, "pyigraph": other}
             return committed("leiden_seeds_cpm", sides, edges, meta["n"], tags=meta["tags"]).get(("leidenalg", "networkx"))
-        self.assertEqual(status([less] * 150 + [least] * 50), "known")
+        ties = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200))
+        self.assertEqual(status(one), "known")
+        self.assertEqual(status([less] * 150 + [least] * 50), "unknown")                           # as short, another sample
+        self.assertEqual(status([*one[:199], best]), "unknown")                                    # one seed of 200 is off
         self.assertIsNone(status(stable))
-        self.assertEqual(status(stable, [less] * 150 + [least] * 50), "unknown")                  # the better sample
+        self.assertEqual(status(one, [least] * 200), "unknown")                                     # the better sample
         self.assertEqual(status([(less[0] - 0.001, less[1])] * 200), "unknown")                    # no division has it
         self.assertEqual(status([row(60)] * 200), "unknown")                                       # one group: far below
         self.assertEqual(status([(less[0], 0.0)] * 200), "unknown")
@@ -823,7 +833,8 @@ class Cause(unittest.TestCase):
                 held = entry == "tree_minimal_branching"
                 got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True,
                                 named={f"{entry}_as_networkx": {"definition": [reading]}} if held else None)
-                self.assertEqual(set(got.values()), {want if held else "known"}, entry)
+                # the greatest of the two arcs is 1e12: 0.001 is nobody's value there
+                self.assertEqual(set(got.values()), {want if held else "unknown" if entry == "tree_max_arborescence" else "known"}, entry)
         import networkx as nx
         sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
         import readings_definition_oracle as readings
@@ -881,7 +892,9 @@ class Cause(unittest.TestCase):
                                       "3,4,1.943725\n")
         tags = ["fractional_weights", "loops", "not_strongly_connected", "onemode", "unsorted_edges", "weighted"]
         hubs = [0.0, 0.1339745962155, 3.4e-13, 0.0, 3.4e-13, 0.3660254037842, 0.5, 0.0]
-        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "known"), ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
+        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.25, 0.0, 0.0, 0.25], "known"),
+                         ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),      # of two signs the one more entries have: 3
+                         ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
                          ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0], "unknown")):
             got = committed("hits_hubs_networkx", {"definition": [x if x > 1e-9 else 0.0 for x in hubs], "graphblas": hubs,
                                                    "sknetwork": sk}, edges, 8, directed=True, tags=tags)
@@ -953,6 +966,56 @@ class Cause(unittest.TestCase):
         for more in ('cause = "weather"\n', 'same_as = "definition"\n'):
             with self.assertRaises(ValueError):
                 Scope().load(more + 'within = {abs = 1e-9}\n')
+
+
+class CausesOfSeed20261230929(unittest.TestCase):
+    ARC = [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e16)]
+
+    def test_a_distance_kept_from_one(self):
+        # strengths: the arc of 1e16 is 1e-16 long, and 1 + 1e-16 is 1
+        nan = math.nan
+
+        def holds(t, o):
+            return causes.holds("closeness_from_one_strength", 3, self.ARC, True, [(x,) for x in t], [(x,) for x in o])
+        self.assertTrue(holds([6.0, nan, nan], [6.0, nan, 1e16]))
+        for t, o in (([6.0, nan, 0.0], [6.0, nan, 1e16]), ([5.0, nan, nan], [6.0, nan, 1e16]), ([6.0, nan, nan], [6.0, nan, 1.0])):
+            self.assertFalse(holds(t, o), (t, o))
+
+    def test_a_cell_two_terms_of_1e16_leave(self):
+        right = [0, 3 - 9 * (1e16 + 3) / (1e16 + 9), 0, 0, 0, 0, 0, 5.999999999999995, -6 * 1e16 / (1e16 + 9)]
+
+        def holds(x, y):
+            t, o = list(right), list(right)
+            t[7], o[7] = x, y
+            return causes.holds("modularity_in_doubles", 3, self.ARC, True, [(v,) for v in t], [(v,) for v in o], 2e-12, 2e-12)
+        self.assertTrue(holds(4.0, 5.999999999999995))
+        self.assertTrue(holds(4.0, 6.0))
+        for x in (0.0, 5.0, -6.0, 1e16):
+            self.assertFalse(holds(x, 5.999999999999995), x)
+
+    def test_two_divisions_of_the_best_quality(self):
+        # by hand: 8 edges; all 7 nodes in one group 8 - 49/20, the groups 0 to 4 and 5, 6 with 7 edges 7 - 29/20: 5.55 of 8
+        edges = [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (0, 4, 1.0), (1, 2, 1.0), (1, 5, 1.0), (3, 4, 1.0), (5, 6, 1.0)]
+        q = 5.55 / 8
+        some, few = [(q, 2.0)] * 3 + [(q, 1.0)] * 2, [(q, 2.0)] * 5
+        self.assertTrue(causes.holds("one_best_quality", 7, edges, False, some, few))
+        for bad in ([(q - 0.01, 2.0)] + few[1:], [(q, 3.0)] + few[1:], some + few):
+            self.assertFalse(causes.holds("one_best_quality", 7, edges, False, some, bad), bad)
+        self.assertFalse(causes.holds("one_best_quality", 7, edges, False, few, few))
+        # a mean that rounding alone lowers is no shorter search
+        low = [(q - 1e-16, 2.0)] + few[1:]
+        self.assertFalse(causes.holds("one_iteration_of_leiden", 7, edges, False, low, some))
+
+    def test_potentials_round_with_the_largest_resistance(self):
+        path = [(i, i + 1, 5.0) for i in range(117)]
+        self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
+        self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
+
+    def test_a_key_whose_reading_is_missing_is_named(self):
+        known = {("e", "x"): [{"same_as": "definition/e_as_x"}], ("e", "y"): [{}]}
+        self.assertEqual(triage.unread(known, "e", ("definition", "x"), lambda _n: None), ["definition/e_as_x"])
+        self.assertEqual(triage.unread(known, "e", ("definition", "x"), lambda _n: [1.0]), [])
+        self.assertEqual(triage.unread(known, "e", ("definition", "y"), lambda _n: None), [])
 
 
 class AsDeclared(unittest.TestCase):
@@ -1041,6 +1104,25 @@ class WhenAgainstChanged(unittest.TestCase):
         st = run({"definition": [1.0], "x": [1.0], "y": [2.0]}, [KEY, dict(KEY, tool="*", when=["weighted"])])
         self.assertEqual(st[("x", "y")], "known")
 
+
+
+class CasesNameASide(unittest.TestCase):
+    """A saved case names a side of its entry or `*`: with any other word it fails every night as not reproduced."""
+
+    @staticmethod
+    def strangers(cases: Path, manifest: dict) -> list[str]:
+        read = {d.parent.name: json.loads(d.read_text()) for d in sorted(cases.glob("*/case.json"))}
+        return [f"{name}: {c['tool']}" for name, c in read.items() if c["tool"] not in ("*", *manifest[c["entry"]]["oracles"])]
+
+    def test_the_saved_cases(self):
+        self.assertEqual(self.strangers(ROOT / "fuzz" / "cases", triage.load_manifest(ROOT / "harness" / "manifest")), [])
+
+    def test_a_planted_word(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, tool in (("a", "any"), ("b", "*"), ("c", "x")):
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / "case.json").write_text(json.dumps({"entry": "e", "tool": tool}))
+            self.assertEqual(self.strangers(Path(tmp), {"e": {"oracles": {"x": {}}}}), ["a: any"])
 
 
 class CaseOfADeclaredKey(unittest.TestCase):
@@ -1144,6 +1226,40 @@ class CaseOfADeclaredKey(unittest.TestCase):
         for bad in ({"unstable": "x"}, {"not_runnable": "x", "versions": {"x": "1"}}):
             with self.assertRaises(ValueError):
                 self.case({"x": [1.0]}, {"x": {}}, None, **bad)
+
+
+class KeptValues(unittest.TestCase):
+    def test_only_what_the_cases_and_witnesses_ask_for_is_kept(self):
+        """Run 51696132126: the values of every entry on every case graph stayed in memory to the end of the
+        triage, over 5 GB for 199 cases, and the hosted machine was lost."""
+        block = {"tolerance": {"rel": 0, "abs": 0}, "oracles": {"x": {"call": "-"}, "y": {"call": "-"}}}
+        manifest = {k: dict(block) for k in ("e", "also", "seen", "other")}
+        manifest["seen"] = dict(block, oracles={"x": {"call": "-", "differs_when": ["t"], "witness": ["w"]},
+                                                "y": {"call": "-"}})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for g in ("case-c", "case-w", "g"):
+                (root / "graphs" / g).mkdir(parents=True)
+                (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                    {"n": 2, "directed": False, "weighted": False, "tags": ["t"]}))
+                (root / "graphs" / g / "edges.csv").write_text("from,to\n0,1\n")
+                for o, v in (("x", 1), ("y", 2)):
+                    (root / "values" / o / g).mkdir(parents=True)
+                    for e in manifest:
+                        (root / "values" / o / g / f"{e}.csv").write_text(f"value\n{v}\n")
+            (root / "cases" / "c").mkdir(parents=True)
+            (root / "cases" / "c" / "case.json").write_text(json.dumps(
+                {"entry": "e", "also": ["also"], "tool": "x", "class": "oracle_bug", "group": "O0"}))
+            saved, kept, check = triage.CASES, {}, triage.check_cases
+            triage.CASES = root / "cases"
+            triage.check_cases = lambda g, p, k, states, *a: kept.update(states) or check(g, p, k, states, *a)
+            try:
+                res = triage.triage(root, manifest, {})
+            finally:
+                triage.CASES, triage.check_cases = saved, check
+        self.assertEqual(set(kept), {("case-c", "e"), ("case-c", "also"), ("case-w", "seen")})
+        self.assertEqual({(c["case"], c["entry"]) for c in res["cases"]}, set(kept))
+        self.assertTrue(all("values" in c["result"] or c["result"] == "reproduced" for c in res["cases"]), res["cases"])
 
 
 class Silence(unittest.TestCase):

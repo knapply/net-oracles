@@ -166,11 +166,11 @@ strength_all:
       differs_when: [loops, isolates, zero_weights]
       reason: >-
         tnet drops self-loops from the strength (two nodes, one edge and a loop at a node, all of
-        weight
-        1: tnet 1, where igraph, NetworkX and Gephi count an undirected loop at both ends, 3), and
-          reports NaN for a node without ties (an empty sum, 0), which includes a node whose only
-          ties have weight 0 (tnet drops zero-weight ties, so the node has none left). tnet
-          accepts no negative weight, so a strength without its loops is never the larger.
+        weight 1: tnet 1, where igraph, NetworkX and Gephi count an undirected loop at both ends, 3)
+        and ties of weight 0. It lists the nodes 1 to the largest number in a tie that is left: a
+        node without a tie has 0 there, an empty sum, and the nodes after the last have no row, no
+        value (nan). tnet accepts no negative weight, so a strength without its loops is never the
+        larger.
       undefined_when: [negative_weights]
       undefined_reason: >-
         tnet refuses an edge list with a negative weight ('There are negative weights in the
