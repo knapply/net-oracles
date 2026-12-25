@@ -91,15 +91,17 @@ pagerank:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
-      call: "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_as_graphblas}]
-      differs_when: [edgeless, loops, multi_edges]
+      differs_when: [edgeless, loops]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. An undirected loop counts once in
-        its node's degree there, twice in the definition's here. On a graph without edges
-        graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is
-        uniform (every node dangles), as the definition and NetworkX return.
+        An undirected loop counts once in its node's degree there, twice in the definition's
+        here. On a graph without edges graphblas-algorithms returns 0 for every node; the
+        PageRank of an edgeless graph is uniform (every node dangles), as the definition and
+        NetworkX return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: "gt.pagerank(g, damping = 0.85, epsilon = 1e-15) (graphtool_core_oracle.py)"
 
@@ -143,14 +145,16 @@ pagerank_networkx:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
-      call: "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_networkx_as_graphblas}]
-      differs_when: [edgeless, multi_edges]
+      differs_when: [edgeless]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. On a graph without
-        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
-        graph is uniform (every node dangles), as the definition and NetworkX return.
+        On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of
+        an edgeless graph is uniform (every node dangles), as the definition and NetworkX
+        return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     graphtool:
@@ -265,20 +269,22 @@ pagerank_weighted:
         the definition and NetworkX use. A node whose links all weigh 0 has none in the matrix.
         Elsewhere the two agree.
     graphblas:
-      call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_weighted_as_graphblas}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability (the graphblas
         oracle writes no value on bea_use71 and senate_month).
       witness: [cx_cfb--networkx--079b68b6]
-      differs_when: [edgeless, loops, multi_edges]
+      differs_when: [edgeless, loops]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. An undirected loop counts once in
-        its node's degree there, twice in the definition's here. On a graph without edges
-        graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is
-        uniform (every node dangles), as the definition and NetworkX return.
+        An undirected loop counts once in its node's degree there, twice in the definition's
+        here. On a graph without edges graphblas-algorithms returns 0 for every node; the
+        PageRank of an edgeless graph is uniform (every node dangles), as the definition and
+        NetworkX return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their summed weight
+        (graphblas-algorithms accepts only Graph and DiGraph).
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{same_as: definition/pagerank_weighted_as_jgrapht}]
@@ -336,15 +342,17 @@ pagerank_personalized:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
-      call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_personalized_as_graphblas}]
-      differs_when: [edgeless, loops, multi_edges]
+      differs_when: [edgeless, loops]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. An undirected loop counts once in
-        its node's degree there, twice in the definition's here. On a graph without edges
-        graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is
-        uniform (every node dangles), as the definition and NetworkX return.
+        An undirected loop counts once in its node's degree there, twice in the definition's
+        here. On a graph without edges graphblas-algorithms returns 0 for every node; the
+        PageRank of an edgeless graph is uniform (every node dangles), as the definition and
+        NetworkX return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.pagerank(g, damping = 0.85, pers = mod3plus1 / sum, epsilon = 1e-15)
@@ -379,14 +387,16 @@ pagerank_personalized_networkx:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
-      call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_personalized_networkx_as_graphblas}]
-      differs_when: [edgeless, multi_edges]
+      differs_when: [edgeless]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. On a graph without edges
-        graphblas-algorithms returns 0 for every node; the PageRank of an edgeless graph is
-        uniform (every node dangles), as the definition and NetworkX return.
+        On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of
+        an edgeless graph is uniform (every node dangles), as the definition and NetworkX
+        return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.pagerank(g, damping = 0.85, pers = mod3plus1 / sum, epsilon = 1e-15)
@@ -414,14 +424,16 @@ pagerank_uniform_dangling:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-13 / n)"
     graphblas:
-      call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
+      call: "nx.pagerank(G, weight = 'weight', personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/pagerank_uniform_dangling_as_graphblas}]
-      differs_when: [edgeless, multi_edges]
+      differs_when: [edgeless]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. On a graph without
-        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
-        graph is uniform (every node dangles), as the definition and NetworkX return.
+        On a graph without edges graphblas-algorithms returns 0 for every node; the PageRank of
+        an edgeless graph is uniform (every node dangles), as the definition and NetworkX
+        return.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
 
 pagerank_undirected:
   params: {fn: pagerank, damping: 0.85, directed: false, loops: twice}
@@ -461,19 +473,21 @@ katz:
     rustworkx:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, max_iter = 100000, tol = 1e-14)"
     graphblas:
-      call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')"
+      call: "nx.katz_centrality(G, weight = 'weight', alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/katz_as_graphblas}]
-      differs_when: [isolates, multi_edges, not_strongly_connected]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links
         (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only
         from them, score 0 instead of beta; Katz's definition gives every node at least beta. On
-        every fixture where all nodes have in-links it agrees with the definition oracle. Parallel
-        edges also collapse (Graph/DiGraph only). Real networks: the iteration in which a node keeps
+        every fixture where all nodes have in-links it agrees with the definition oracle. Real networks: the iteration in which a node keeps
         an entry only while one of its in-neighbours has one (beta added on that pattern alone)
         reproduces the backend to 1e-15 on borders_africa and borders_europe (one and two nodes
         without in-links) and on glottolog_chibchan, which has no directed cycle, so every entry
         vanishes and the backend returns 0 for all 59 nodes.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their number
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, epsilon = 1e-15, norm = True), lambda_max of
@@ -528,17 +542,19 @@ katz_weighted:
         weight (both small networks that have one are listed), so the real networks of the sized
         tier are covered too.
     graphblas:
-      call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      call: "nx.katz_centrality(G, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/katz_weighted_as_graphblas}]
       witness: [assort_degree_weighted--networkx--85595196]
-      differs_when: [isolates, multi_edges, not_strongly_connected]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes without in-links (see
-        katz). It takes Graph and DiGraph only, so of parallel edges the last weight is kept, where
-        the definition adds them; alpha is half the reciprocal of the spectral radius of the network
-        as given, with the parallel edges added.
+        katz). Alpha is half the reciprocal of the spectral radius of the network as given, with the
+        parallel edges added.
       undefined_when: [negative_weights]
       undefined_reason: As for the definition; on senate_month it returns numbers.
+      note: >-
+        The parallel edges of a pair are handed over as one edge of their summed weight
+        (graphblas-algorithms accepts only Graph and DiGraph).
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
@@ -1260,9 +1276,10 @@ hits_authorities_networkx:
         oracle passes where its vector passes that check.
       differs_when: [edgeless, multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. Without edges it
-        returns 0 for every node, where hubs and authorities are undefined (0/0).
+        graphblas-algorithms accepts only Graph and DiGraph, and its hits takes no weights, so a
+        pair of nodes counts once however many edges join it; the definition counts each edge.
+        Without edges it returns 0 for every node, where hubs and authorities are undefined
+        (0/0).
 
 hits_hubs_networkx:
   non_numbers: [nan]
@@ -1427,9 +1444,10 @@ hits_hubs_networkx:
         oracle passes where its vector passes that check.
       differs_when: [edgeless, multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. Without edges it
-        returns 0 for every node, where hubs and authorities are undefined (0/0).
+        graphblas-algorithms accepts only Graph and DiGraph, and its hits takes no weights, so a
+        pair of nodes counts once however many edges join it; the definition counts each edge.
+        Without edges it returns 0 for every node, where hubs and authorities are undefined
+        (0/0).
 
 assortativity_degree:
   non_numbers: [nan]

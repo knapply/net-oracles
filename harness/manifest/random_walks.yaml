@@ -70,15 +70,13 @@ rw_end:
     definition:
       call: "e_0 P^4 with P the transition matrix of the arcs (stuck rows absorbing), exact"
     networkx:
-      call: "share of the end nodes of nx.generate_random_paths(G, 20000, path_length = 4, source = 0, weight = None, seed = 1)"
-      expect: [{same_as: definition/rw_end_as_networkx}]
+      call: "share of the end nodes of nx.generate_random_paths(G, 20000, path_length = 4, source = 0, weight = 'weight', seed = 1)"
       tolerance: {rel: 0, abs: 0.025}
-      differs_when: [multi_edges]
       undefined_when: [null_graph, isolates, not_strongly_connected]
       undefined_reason: "NetworkX divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
-      reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker
-        leaves along each parallel edge
+      note: >-
+        The function takes no multigraph: the parallel edges of a pair are handed over as one
+        edge of their number, the chance of a step along any of them.
     pyigraph:
       call: "share of the end nodes of 20000 walks g.random_walk(0, 4, mode = 'out', stuck = 'return') on the arcs as a directed graph (an undirected edge two arcs, a loop one; random.seed(1))"
       tolerance: {rel: 0, abs: 0.025}
@@ -113,13 +111,11 @@ rws_visits:
     definition:
       call: "personalized PageRank of node 0 with restart probability 0.2 by a dense linear solve (stuck nodes return to node 0)"
     networkx:
-      call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = None, tol = 1e-14)"
-      expect: [{same_as: definition/rws_visits_as_networkx}]
+      call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14)"
       witness: [cx_cfb_raw--netrankr--cbbc628d]
-      differs_when: [multi_edges]
-      reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker
-        leaves along each parallel edge
+      note: >-
+        The function takes no multigraph: the parallel edges of a pair are handed over as one
+        edge of their number, the chance of a step along any of them.
 
 rws_visits_weighted:
   params: {fn: random_walk_sampling, stat: visits, weighted: true}

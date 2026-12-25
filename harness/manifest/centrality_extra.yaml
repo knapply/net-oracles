@@ -1546,7 +1546,9 @@ cx_reaching_local_weighted:
         edges have different mean weights, and each tool averages the path its search finds
         first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
         (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
-        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
+        The function takes no multigraph: of parallel edges the script hands it the strongest,
+        which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the
+        measure leaves out the weaker ones that the multigraph's mean counts.
       differs_when: [multi_edges, integer_weights]
 
 cx_reaching_global_weighted:
@@ -1568,7 +1570,9 @@ cx_reaching_global_weighted:
         edges have different mean weights, and each tool averages the path its search finds
         first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
         (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
-        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
+        The function takes no multigraph: of parallel edges the script hands it the strongest,
+        which alone is on a shortest path (lengths W/w), so the mean edge weight that normalizes the
+        measure leaves out the weaker ones that the multigraph's mean counts.
       differs_when: [multi_edges, integer_weights]
 
 cx_load_weighted_definition:

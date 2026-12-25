@@ -64,7 +64,7 @@ Measure id: `label_propagation`. Original family: Communities.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>label_prop_semisync</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>loops, multi_edges</td><td>multi_edges, self_loops</td><td>abs 0, rel 0</td><td><code>nx.community.label_propagation_communities(simple graph)</code></td><td>NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>label_prop_semisync</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.community.label_propagation_communities(G)</code></td><td>Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/communities.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/communities.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

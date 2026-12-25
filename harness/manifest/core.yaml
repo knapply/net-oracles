@@ -20,12 +20,12 @@ degree_all:
     igraph:
       call: "igraph::degree(g, mode = 'all', loops = TRUE)"
     sna:
-      call: "sna::degree(m, gmode, cmode = 'freeman' | 'indegree' for graphs)"
-      expect: [{same_as: definition/degree_sna}]
-      differs_when: [loops, multi_edges]
+      call: "sna::degree(M, gmode, cmode = 'freeman' | 'indegree' for graphs)"
+      expect: [{same_as: definition/degree_all_noloops}]
+      differs_when: [loops]
       reason: >-
-        sna works on adjacency matrices, so parallel edges collapse to one, and it ignores the diagonal
-        by default (diag = FALSE). The definition evaluated on that reading is the entry degree_sna.
+        sna ignores the diagonal by default (diag = FALSE). The definition evaluated on that
+        reading is the entry degree_all_noloops.
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=True)"
     networkit:
@@ -52,10 +52,7 @@ degree_all_noloops:
     igraph:
       call: "igraph::degree(g, mode = 'all', loops = FALSE)"
     sna:
-      call: "sna::degree(m, gmode, diag = FALSE)"
-      expect: [{same_as: bct}]
-      differs_when: [multi_edges]
-      reason: sna works on adjacency matrices, so parallel edges collapse to one.
+      call: "sna::degree(M, gmode, diag = FALSE)"
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=False)"
     networkit:
@@ -88,10 +85,11 @@ degree_out:
     igraph:
       call: "igraph::degree(g, mode = 'out', loops = TRUE)"
     sna:
-      call: "sna::degree(m, cmode = 'outdegree')"
-      expect: [{same_as: bct}]
-      differs_when: [loops, multi_edges]
-      reason: sna collapses parallel edges and ignores the diagonal by default.
+      call: "sna::degree(M, cmode = 'outdegree')"
+      expect: [{same_as: definition/degree_out_as_sna}]
+      differs_when: [loops]
+      reason: >-
+        sna ignores the diagonal by default (diag = FALSE).
     pyigraph:
       call: "python-igraph: g.degree(mode=\"out\", loops=True)"
     networkit:
@@ -124,10 +122,11 @@ degree_in:
     igraph:
       call: "igraph::degree(g, mode = 'in', loops = TRUE)"
     sna:
-      call: "sna::degree(m, cmode = 'indegree')"
-      expect: [{same_as: bct}]
-      differs_when: [loops, multi_edges]
-      reason: sna collapses parallel edges and ignores the diagonal by default.
+      call: "sna::degree(M, cmode = 'indegree')"
+      expect: [{same_as: definition/degree_in_as_sna}]
+      differs_when: [loops]
+      reason: >-
+        sna ignores the diagonal by default (diag = FALSE).
     pyigraph:
       call: "python-igraph: g.degree(mode=\"in\", loops=True)"
     networkit:
@@ -567,10 +566,10 @@ betweenness_weighted_strength:
       differs_when: [isolates, multi_edges]
       reason: >-
         tnet reports NaN for a node without ties (its strength is 0 and the measure divides by
-        it); it lies on no path, so its betweenness is 0. tnet also takes parallel edges as one
-        tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them),
-        which shortens its paths; the definition oracle, NetworkX and igraph keep the parallel
-        edges apart and agree on the multigraph.
+        it); it lies on no path, so its betweenness is 0. tnet rejects repeated pairs, so of
+        parallel edges the script hands it the strongest, the shortest at length 1 / w; where
+        two edges of a pair are equally strong that is one path, and the definition oracle,
+        NetworkX and igraph count two.
     graphtool:
       call: >-
         gt.betweenness(g without weight-0 edges, weight = 1 / w, norm = False)[0]

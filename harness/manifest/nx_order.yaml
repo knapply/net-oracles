@@ -257,8 +257,8 @@ nxo_directed_clustering:
       expect: [{same_as: definition/nxo_directed_clustering_as_graphblas}]
       differs_when: [multi_edges, loops, directed]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge. With self-loops two of its three
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;
+        the definition counts each edge. With self-loops two of its three
         triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
         (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
         than two partners has no pair of them that could close: 0 / 0, no value.
@@ -285,33 +285,36 @@ nxo_directed_clustering_weighted:
       undefined_when: [negative_weights]
       undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
-      call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
+      call: "nx.clustering(D, weight = 'weight')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
-      differs_when: [multi_edges, loops, directed]
+      differs_when: [loops, directed]
       reason: >-
-        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the definition adds
-        them up. NetworkX divides by the largest weight of the network, a self-loop's included (its
-        documentation: "normalized by the maximum weight in the network", F403), as in clustering_onnela:
-        on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives
-        0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
-        the largest weight is a loop (3,356,273 against 93,970 between two states), so its values
-        are 35.7 times smaller. A node with fewer than two partners has no pair of them that could
-        close: 0 / 0, no value. NetworkX writes 0 there.
+        NetworkX divides by the largest weight of the network, a self-loop's included (its
+        documentation: "normalized by the maximum weight in the network", F403), as in
+        clustering_onnela: on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of
+        weight 8 it gives 0.0625 at every node, and 0.5 without the loop, which is in no
+        triangle; on state_migration the largest weight is a loop (3,356,273 against 93,970
+        between two states), so its values are 35.7 times smaller. A node with fewer than two
+        partners has no pair of them that could close: 0 / 0, no value. NetworkX writes 0 there.
       everywhere: no tag marks a node with fewer than two partners
       undefined_when: [negative_weights]
       undefined_reason: As for the definition; NetworkX returns numbers.
+      note: >-
+        nx.clustering refuses a multigraph: D has the parallel arcs of a pair as one arc of
+        their summed weight.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
-      differs_when: [multi_edges, loops, directed]
+      differs_when: [loops, directed]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition adds their weights. With self-loops two of its three
-        triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
-        (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
-        than two partners has no pair of them that could close: 0 / 0, no value.
-        graphblas-algorithms writes 0 there.
+        With self-loops two of its three triangle products keep the diagonal, so a loop counts
+        as a triangle side and values exceed 1 (F106; the reading reproduces bea_use71 and
+        state_migration to 1e-17). A node with fewer than two partners has no pair of them that
+        could close: 0 / 0, no value. graphblas-algorithms writes 0 there.
       everywhere: no tag marks a node with fewer than two partners
+      note: >-
+        The parallel arcs of a pair are handed over as one arc of their summed weight
+        (graphblas-algorithms accepts only Graph and DiGraph).
     bctpy:
       call: >-
         bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal
@@ -361,8 +364,8 @@ nxo_node_reciprocity:
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;
+        the definition counts each edge.
 
 # The prominent group (Puzis, Elovici, and Dolev 2007) of k = 2 nodes:
 # NetworkX's value (rounded to two decimals as NetworkX reports it), then

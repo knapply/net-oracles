@@ -224,24 +224,21 @@ label_prop_semisync:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.community.label_propagation_communities(simple graph)"
+      call: "nx.community.label_propagation_communities(G)"
       expect: [{property: label_prop_fixed_point}]
-      differs_when: [loops, multi_edges]
       differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
         multi_loops_und, path10, cut_node_multi, twomode_split, real_small_activsg200,
         real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
         weighted_und]
       reason: >-
-        The script gives NetworkX the simple graph (parallel edges once, no loops); the rule
-        itself counts a label once per edge, so parallel edges count with their multiplicity. Not
-        uniquely defined on the listed fixtures: NetworkX's answer follows the order in which
-        Python iterates the nodes (set and dict order), which decides its ties and starting points
-        and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run
-        on the same graph with its nodes renamed and its answer mapped back, gives another answer
-        (scripts/order_dependence.py names the renaming), so several answers fit the procedure and
-        none may stand as the reference. On the fixtures not listed no renaming changed it.
-        label_prop_fixed_point_semisync checks the share of nodes that hold a dominant label in a
-        candidate's partition.
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture NetworkX's
+        own procedure, run on the same graph with its nodes renamed and its answer mapped back,
+        gives another answer (scripts/order_dependence.py names the renaming), so several
+        answers fit the procedure and none may stand as the reference. On the fixtures not
+        listed no renaming changed it. label_prop_fixed_point_semisync checks the share of nodes
+        that hold a dominant label in a candidate's partition.
 
 label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}
@@ -864,14 +861,10 @@ leiden_quality:
         NetworkX's Leiden is a heuristic that stops at lower modularity on larger networks
         (0.28 against 0.32 on a 2000-node random network); an answer must reach at least
         what NetworkX does, so the sized fixtures compare with ge.
-      call: "mean over seeds of modularity(G, leiden_communities(simple graph, metric = 'modularity', seed = s))"
+      call: "mean over seeds of modularity(G, leiden_communities(G, metric = 'modularity', seed = s)), G the multigraph"
       # open side: modularity is below 1 and at least -1/2 (Brandes et al. 2008), so 1 -
       # reference <= 1 + |reference|
       other_side: {abs: 1, rel: 1}
-      differs_when: [loops, multi_edges]
-      reason: >-
-        NetworkX runs on the simple graph here, while igraph and leidenalg count parallel edges with
-        their multiplicity and loops.
     igraph:
       seed_sample: leiden_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
@@ -899,7 +892,7 @@ leiden_cpm_quality:
       call: "mean over set.seed(1..20) of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of cluster_leiden(g, objective_function = 'CPM', resolution = 0.1, n_iterations = -1, weights = NA)"
     networkx:
       seed_sample: leiden_seeds_cpm/networkx
-      call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(simple graph, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"
+      call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(G, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"
       compare: ge
       note: >-
         One iteration of the method ends below the stable iteration of the other two sides (0.035 lower on

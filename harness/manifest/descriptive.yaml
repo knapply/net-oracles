@@ -274,8 +274,8 @@ clustering_zero:
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
-        (the last weight wins); the definition counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;
+        the definition counts each edge.
     bctpy:
       call: "bct.clustering_coef_bu(A binary, no diagonal)"
     jgrapht:

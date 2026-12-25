@@ -38,21 +38,12 @@ AREA = "traversal_b"
 NONE = [NA]             # no value (written NA): reference format 2, runner/cells.py
 
 
-def merged(fx):
-    """{(a, b): weight} of the simple graph, loops dropped, each pair keeping
-    the weight of its last edge; undirected pairs as (min, max)."""
-    out = {}
-    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        if a == b:
-            continue
-        key = (a, b) if fx.directed else (min(a, b), max(a, b))
-        out[key] = fx.weights[i] if fx.weighted else 1.0
-    return out
-
-
-def arcs_of(fx, pairs):
-    arcs = sorted(pairs)
-    caps = [pairs[p] for p in arcs]
+def arcs_of(fx):
+    """Every edge as an arc of its own with its weight as the capacity, an undirected one an arc each
+    way; loops dropped (they cross no cut)."""
+    kept = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    arcs = [(fx.src[i], fx.tgt[i]) for i in kept]
+    caps = [fx.weights[i] if fx.weighted else 1.0 for i in kept]
     if not fx.directed:
         arcs, caps = arcs + [(b, a) for a, b in arcs], caps + caps
     return arcs, caps
@@ -65,26 +56,24 @@ def flow_value(nv, arcs, caps, s, t):
 
 def compute(e, fx):
     fn, n = e["fn"], fx.n
-    pairs = merged(fx)
     if fn == "gb_maxflow":
         if n < 2:
             return NONE
-        arcs, caps = arcs_of(fx, pairs)
+        arcs, caps = arcs_of(fx)
         return [flow_value(n, arcs, caps, 0, n - 1)]
     if fn == "gb_disjoint_paths":
         if n < 2:
             return NONE
-        arcs, _ = arcs_of(fx, pairs)
+        arcs, _ = arcs_of(fx)
         if not e.get("nodes"):
             return [flow_value(n, arcs, [1.0] * len(arcs), 0, n - 1)]
         aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * a + 1, 2 * b) for a, b in arcs]
         return [flow_value(2 * n, aux, [1.0] * len(aux), 1, 2 * (n - 1))]
     if fn == "gb_stoer_wagner":
-        edges = sorted(pairs)
-        g = ig.Graph(n=n, edges=edges)
+        g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)))
         if n < 2 or not g.is_connected():
             return NONE   # NetworkX's stoer_wagner refuses these
-        return [float(g.mincut_value(capacity=[pairs[p] for p in edges]))]
+        return [float(g.mincut_value(capacity=fx.weights if fx.weighted else [1.0] * len(fx.src)))]
     if fn == "gb_antichain_width":
         # Dilworth: on a DAG the width is n minus a maximum matching of the
         # bipartite graph of reachability pairs (u reaches v, u != v).
