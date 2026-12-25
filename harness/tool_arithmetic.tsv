@@ -572,11 +572,9 @@ temporal_reticula_oracle.py	total += span / area	formula	-	temporal distance, in
 temporal_reticula_oracle.py	val = {"earliest_arrival": arr, "fastest": arr - dep,	formula	-	duration: arrival less departure
 topography_networkx_oracle.py	values = [v / top for v in values]	formula	-	scaled to largest 1 (no entry of NetworkX asks for it)
 traversal_b_networkx_oracle.py	return answered(lambda: [float(max(len(nx.dag_longest_path(M, weight=None)) - 1, 0))])	scale	gb_longest_path_len	- 1
-traversal_b_pyigraph_oracle.py	aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * a + 1, 2 * b) for a, b in sorted(set(arcs))]	input	-	numbering of nodes, edges or pairs
+traversal_b_pyigraph_oracle.py	last = n - 1	input	-	numbering of nodes, edges or pairs
 traversal_b_pyigraph_oracle.py	return [float(n - len(b.maximum_bipartite_matching()))]	formula	-	path cover: nodes less the matching
-traversal_b_pyigraph_oracle.py	return [flow_value(2 * n, aux, [1.0] * len(aux), 1, 2 * (n - 1))]	input	-	input, numbering or bound: no answer is changed
-traversal_b_pyigraph_oracle.py	return [flow_value(n, arcs, [1.0] * len(arcs), 0, n - 1)]	input	-	input, numbering or bound: no answer is changed
-traversal_b_pyigraph_oracle.py	return [flow_value(n, arcs, caps, 0, n - 1)]	input	-	input, numbering or bound: no answer is changed
+traversal_b_pyigraph_oracle.py	return [float(beside + 1 if g.are_adjacent(0, last) else beside)]	scale	gb_node_disjoint	+ 1 where 0 and n - 1 are joined
 traversal_networkx_oracle.py	for a, b in nx.bfs_beam_edges(M, 0, lambda v: (v * 7) % 5, e.get("width", 2))]	input	-	attribute or weight given to the tool
 traversal_networkx_oracle.py	return [(float(v), float(d), float(paths[v][-2]) if len(paths[v]) > 1 else NA)	input	-	input, numbering or bound: no answer is changed
 trees_networkx_oracle.py	return [0 if v == 0 else idom.get(v, MISSING) for v in range(n)]	input	-	input, numbering or bound: no answer is changed

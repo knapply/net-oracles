@@ -798,6 +798,11 @@ def build(d):
     conv_by_m = collections.defaultdict(list)
     trail = value_trail.Trail(Path(HARNESS).parent) if os.path.isdir(HARNESS) else None
     for c in d["conventions"]: conv_by_m[c["measure"]].append(c)
+    left_out = collections.defaultdict(list)            # what the script took out of the network before it asked (fuzz/left_out.py)
+    for line in (Path(ROOT) / "harness" / "left_out.tsv").read_text(encoding="utf-8").splitlines():
+        if not line.startswith(("#", "entry\t")):
+            entry, tool, _, _, words = line.split("\t")
+            left_out[entry, tool].append(words)
     fnd_by_m = collections.defaultdict(list); fnd_by_t = collections.defaultdict(list)
     for f in d["findings"]:
         fnd_by_t[f["tool"]].append(f)
@@ -1004,7 +1009,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
                 cv = sorted(cv, key=lambda x: (x["variant"], tool_order.index(x["tool"])))
                 body += table(["Variant", "Tool", "Scope", "Outcome", "Differs when", "Conventions", "Tolerance", "Call", "Note"], [[
                     code(x["variant"]), esc(tid[x["tool"]]["name"]), x["scope"], outcome_text(x), esc(", ".join(x["differs_when"] + ["(no value) " + u for u in x["undefined_when"]])),
-                    esc(", ".join(x["dimensions"])), "abs %g, rel %g" % (x["tolerance"]["abs"], x["tolerance"]["rel"]), code(x["call"]) if x["call"] else "", esc(x["note"])] for x in cv]) + "\n"
+                    esc(", ".join(x["dimensions"])), "abs %g, rel %g" % (x["tolerance"]["abs"], x["tolerance"]["rel"]), code(x["call"]) if x["call"] else "", esc(" ".join(filter(None, [x["note"], *left_out.get((x["variant"], x["tool"]), [])])))] for x in cv]) + "\n"
                 hl = harness_links(cv, {x["tool"] for x in cv}, "../../")
                 if hl: body += "\n**Harness files:** " + "; ".join(hl) + "\n"
                 if trail: body += value_links(cv, trail, tid)

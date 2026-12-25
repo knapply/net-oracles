@@ -1,0 +1,58 @@
+# What a script leaves out of the network before it asks the tool, where the tool answers otherwise with it and the call
+# printed for the value does not say so. The pages print `words` beside the call.
+#   found  run: python fuzz/left_out.py finds the row by asking the tool both ways, and fails on one that is missing here
+#               or that it no longer finds;  read: a tool that is no Python library, its script read by a person
+entry	tool	what	found	words
+ap_densest	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_large_clique_size	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_nx_ramsey	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_nx_ramsey_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_nx_random	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_nx_random_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_tw_min_degree	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+ap_tw_min_degree_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+automorphism_order	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+automorphism_order_colored	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+automorphism_order_multi	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_pairs	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_pairs_colored	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_pairs_multi	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_relabelings	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_relabelings_colored	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+canonical_relabelings_multi	networkx	loops	run	A self-loop is handed over as part of the node's label, not as an edge.
+conn_local_bridges	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+construct_line_graph	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+coupling	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+flow_max_flow_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+hierarchy_weighted	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+max_weight_clique	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+max_weight_clique_nodes	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+node_redundancy	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nx_leiden_seeded_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nx_louvain_seeded_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nx_overlapping_modularity	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nx_seeded_labels_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_cd_index_delta0	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_cd_index_delta1	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_cd_index_delta3_weighted	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_cycle_basis	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_fw_tree_dist	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+nxs_fw_tree_pred	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+robins_alexander	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+rst_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+rst_valid_weighted	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+spectral_bipartivity	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+st_cds	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+st_coloring_valid	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+st_regular	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+wl_subgraph_classes	networkx	loops	run	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; NetworkX counts them and answers otherwise with them.
+vf2pp_induced_path3	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+vf2pp_induced_triangle	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+vf2pp_induced_star3	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+vf2pp_induced_cycle4	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+vf2pp_induced_feedforward	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+vf2pp_induced_path3_labels	graphtool	loops	read	The measure is defined between distinct nodes, and the script takes the self-loops out before it asks; graph-tool, asked for induced subgraphs, turns a node with a loop down where the pattern has none.
+network_lag_model	sna	loops	read	The weight matrix is that of ties between distinct nodes: the script sets its diagonal to 0 before it asks; lnam uses the diagonal it is given and answers otherwise with one.
+network_lag_model_weighted	sna	loops	read	The weight matrix is that of ties between distinct nodes: the script sets its diagonal to 0 before it asks; lnam uses the diagonal it is given and answers otherwise with one.
+network_error_model	sna	loops	read	The weight matrix is that of ties between distinct nodes: the script sets its diagonal to 0 before it asks; lnam uses the diagonal it is given and answers otherwise with one.
+information_centrality	netrankr	loops	read	The measure is defined on the simple network, and the script takes the self-loops out and parallel edges once before it asks. A self-loop changes no resistance distance; a parallel edge does, and netrankr would count it.

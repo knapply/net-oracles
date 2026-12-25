@@ -109,6 +109,18 @@ class StrengthAssortativity(unittest.TestCase):
         self.assertEqual(cell("readings_definition_oracle", "assort_degree_weighted_as_pyigraph", fx), got)
 
 
+class PathsBetweenTwoNodes(unittest.TestCase):
+    def test_igraph_gets_the_network_as_it_is(self):
+        """0 - 3 twice, 0 - 1 - 3 with 0 - 1 twice, a loop at 1: three paths that share no edge, two that share no node (the
+        parallel ones differ in none), and 2 + 3 straight with 5 over node 1. As arcs, 3 -> 0 leads nowhere from 0."""
+        edges, w = [(0, 3), (3, 0), (0, 1), (1, 1), (1, 0), (1, 3)], [2.0, 3.0, 4.0, 9.0, 6.0, 5.0]
+        for directed, flow, by_edge, by_node in ((False, 10, 3, 2), (True, 6, 2, 2)):
+            fx = graph(4, edges, directed, w)
+            for entry, want in (("gb_maxflow", flow), ("gb_edge_disjoint", by_edge), ("gb_node_disjoint", by_node)):
+                for script in ("traversal_b_pyigraph_oracle", "traversal_b_definition_oracle"):
+                    self.assertEqual(cell(script, entry, fx), [want], (script, entry, directed))
+
+
 class LoopsAsTheToolCountsThem(unittest.TestCase):
     """The tools get an undirected network with self-loops as it is: each differs from the entry there and gives its reading.
     Before, the scripts handed over arcs both ways, or a node's loops as one, and the tools seemed to agree."""

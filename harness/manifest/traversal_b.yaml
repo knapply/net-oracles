@@ -296,7 +296,7 @@ gb_edge_disjoint:
         count as one: two parallel edges 0 - 1 give 1 path where they are two edge-disjoint
         paths (the definition: 2). Without parallel edges the counts agree.
     pyigraph:
-      call: "g.maxflow_value(0, n - 1) with unit capacities on the multigraph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
+      call: "g.edge_disjoint_paths(0, n - 1)"
 
 gb_node_disjoint:
   non_numbers: [NA]
@@ -313,7 +313,7 @@ gb_node_disjoint:
     networkx:
       call: "len(list(nx.node_disjoint_paths(M, 0, n - 1)))"
     pyigraph:
-      call: "g.maxflow_value(0B, (n - 1)A) with unit capacities on the node-split digraph (vA -> vB per node, uB -> vA per joined pair, both ways when undirected), so an edge between 0 and n - 1 is one path, and so are parallel ones, whose paths differ in no node (traversal_b_pyigraph_oracle.py)"
+      call: "g.vertex_disjoint_paths(0, n - 1, neighbors = 'ignore') + 1 where 0 and n - 1 are joined: igraph leaves the edges between them out, which are one path more (parallel ones differ in no node)"
 
 gb_stoer_wagner:
   non_numbers: [NA]
