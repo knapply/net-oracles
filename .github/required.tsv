@@ -104,6 +104,9 @@ fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py in
 fuzz.yml	triage	push,schedule,workflow_dispatch	mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
 fuzz.yml	triage	push,schedule,workflow_dispatch	python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
 fuzz.yml	triage	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+mistakes.yml	-	schedule	cron 19 9 * * 2
+mistakes.yml	mistakes	schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+mistakes.yml	mistakes	schedule,workflow_dispatch	python scripts/mistakes.py | tee -a "$GITHUB_STEP_SUMMARY"
 oracles.yml	-	schedule	cron 23 9 * * 0
 oracles.yml	audits	push,schedule,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
 oracles.yml	audits	push,schedule,workflow_dispatch	python check_manifest.py

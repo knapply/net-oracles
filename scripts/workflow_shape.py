@@ -201,7 +201,7 @@ def read_by_failure(steps: list, i: int) -> bool:
         return False
     want = re.compile(rf"steps\.{re.escape(sid)}\.outcome")
     return any(want.search(str(s.get("if", "")) + str(s.get("env", "")) + str(s.get("run", ""))) and
-               re.search(r"\bexit [1-9]|\bexit \"?\$|sys\.exit|check", str(s.get("run", ""))) and not s.get("continue-on-error")
+               re.search(r"\bexit [1-9]|\bexit \"?\$|sys\.exit", str(s.get("run", ""))) and not s.get("continue-on-error")
                for s in steps[i + 1:])
 
 
