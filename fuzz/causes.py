@@ -470,22 +470,64 @@ def _paths_listed(n, directed, edges, steps=2_000_000):
         for v, w in adj[u].items():
             if v not in dist:
                 heapq.heappush(heap, (d + w, v))
-    before = [[u for u in dist if u != v and v in adj[u] and v in dist and dist[u] + adj[u][v] == dist[v]] for v in range(n)]
-    out = []
-    for t in range(n):
-        paths = entries = 0
-        todo = [(t, frozenset((t,)))] if t in dist else []
+    after = [[v for v in adj[u] if v != u and u in dist and dist[u] + adj[u][v] == dist[v]] for u in range(n)]
+    before = {u for u in range(n) if 0 in after[u]}
+    # a path that leaves a part whose nodes reach each other over lengths of 0 does not come back: the simple paths are
+    # listed inside each part and multiplied from part to part; the nodes before node 0 are all in its own
+    part, order = _parts(n, after)
+    into: list = [[0, 0] for _ in range(n)]
+    out: list = [[0, 0] for _ in range(n)]
+    into[0] = [1, 1]
+    for nodes in order:
+        for a in nodes:
+            if not into[a][0]:
+                continue
+            todo = [(a, frozenset((a,)))]
+            while todo:
+                steps -= 1
+                if steps < 0:
+                    return None
+                v, on = todo.pop()
+                out[v][0] += into[a][0]
+                out[v][1] += into[a][1] * (1 + len(before - on) if part[a] == part[0] else 1)
+                todo += [(x, on | {x}) for x in after[v] if part[x] == part[a] and x not in on]
+        for a in nodes:
+            for x in after[a]:
+                if part[x] != part[a]:
+                    into[x][0] += out[a][0]
+                    into[x][1] += out[a][1]
+    return [tuple(x) for x in out]
+
+
+def _parts(n, after) -> tuple[list[int], list[list[int]]]:
+    """(the strong component of every node, the components, each before those it leads to) of the arcs `after` (Kosaraju)."""
+    seen, done = [False] * n, []
+    for s in range(n):
+        todo = [] if seen[s] else [(s, iter(after[s]))]
+        seen[s] = True
         while todo:
-            steps -= 1
-            if steps < 0:
-                return None
-            v, on = todo.pop()
-            if v == 0:
-                paths, entries = paths + 1, entries + 1 + sum(u not in on for u in before[0])
+            v, rest = todo[-1]
+            x = next((y for y in rest if not seen[y]), None)
+            if x is None:
+                done.append(todo.pop()[0])
             else:
-                todo += [(u, on | {u}) for u in before[v] if u not in on]
-        out.append((paths, entries))
-    return out
+                seen[x] = True
+                todo.append((x, iter(after[x])))
+    back: list[list[int]] = [[] for _ in range(n)]
+    for v, xs in enumerate(after):
+        for x in xs:
+            back[x].append(v)
+    part, order = [-1] * n, []
+    for s in reversed(done):
+        if part[s] < 0:
+            part[s], got = len(order), [s]
+            for v in got:
+                for x in back[v]:
+                    if part[x] < 0:
+                        part[x] = part[s]
+                        got.append(x)
+            order.append(got)
+    return part, order
 
 
 @cause
@@ -4153,9 +4195,10 @@ def blocks_not_maximal(c) -> bool:
         any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
-def _power_law_fit(values, low) -> tuple[float, float, float]:
+def _power_law_fit(values, low, exponent=None) -> tuple[float, float, float]:
     """The exponent, and the largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
-    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
+    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance).
+    With `exponent` the gaps to the law of that one."""
     import numpy as np
     steps = np.arange(4000.0)
 
@@ -4174,7 +4217,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
     lo, hi, gold = -9.0, 14.0, (math.sqrt(5) - 1) / 2
     x, y = hi - gold * (hi - lo), lo + gold * (hi - lo)
     fx, fy = cost(x), cost(y)
-    while hi - lo > 1e-10:
+    while exponent is None and hi - lo > 1e-10:
         if fx <= fy:
             hi, y, fy = y, x, fx
             x = hi - gold * (hi - lo)
@@ -4183,7 +4226,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
             lo, x, fx = x, y, fy
             y = lo + gold * (hi - lo)
             fy = cost(y)
-    a = 1 + math.exp((lo + hi) / 2)
+    a = 1 + math.exp((lo + hi) / 2) if exponent is None else exponent
     share = lambda x: (x / low) ** -a * zeta(a, x) / zeta(a, low)  # noqa: E731
     below = at = 0.0
     seen = 0
@@ -4234,6 +4277,19 @@ def gap_below_the_degrees(c) -> bool:
         return False
     below, both = _power_law_distances(values, 2)
     return abs(t[0] - below) <= 1e-5 and abs(o[0] - both) <= 1e-5
+
+
+@cause
+def gap_below_the_points(c) -> bool:
+    """As gap_below_the_degrees, of the powerlaw package (F371), whose exponent comes from an optimizer that it ends at
+    1e-4: its distance lies between the gaps just below the degrees of the laws with exponents 1e-4 below and above the
+    fitted one, to 1e-6. The other side's is the largest gap below or at them, to 1e-5."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    if len(t) != 1 or len(o) != 1 or not values or values[-1] <= 2:
+        return False
+    a, below, both = _power_law_fit(values, 2)
+    ends = [below, *(_power_law_fit(values, 2, a + d)[1] for d in (-1e-4, 1e-4) if a + d > 1)]
+    return min(ends) - 1e-6 <= t[0] <= max(ends) + 1e-6 and abs(o[0] - both) <= 1e-5
 
 
 # ------------------------------------------------------------ bounds computed from the graph

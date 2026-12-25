@@ -310,6 +310,12 @@ class Planted(unittest.TestCase):
         self.assertEqual(held("spanner", g, [], stretch=3), [0.0])
         self.assertIn("could be left out", why("spanner", g, SQUARE, stretch=3))
         self.assertEqual(why("spanner", g, SQUARE, stretch=2), "")
+        loops = graph(4, [*SQUARE, (1, 1), (2, 2)])                                          # seed 20270106888, s016_tree
+        for kept, ok in ([], 1.0), ([(1, 1)], 1.0), ([(1, 1), (2, 2)], 1.0), ([(1, 1), (1, 1)], 0.0), ([(3, 3)], 0.0):
+            self.assertEqual(held("spanner", loops, SQUARE[1:] + kept, stretch=3), [ok], kept)
+        self.assertEqual(held("spanner", loops, [*SQUARE[2:], (1, 1), (2, 2)], stretch=3), [0.0])
+        self.assertEqual(why("spanner", loops, [*SQUARE[1:], (1, 1), (2, 2)], stretch=3), "")
+        self.assertIn("could be left out", why("spanner", loops, [*SQUARE, (1, 1)], stretch=3))
         heavy = graph(3, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 0.5)], weighted=True)
         self.assertEqual(held("spanner", heavy, [(0, 1), (1, 2)], stretch=3), [0.0])          # 2 for an edge of 0.5
         self.assertEqual(held("spanner", heavy, [(0, 1), (0, 2)], stretch=3), [1.0])

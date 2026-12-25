@@ -2379,3 +2379,15 @@ why = "The key runs NetworKit's iteration and admits only the iterate, to 1e-10,
 items = [
   "known key eigenvector_weighted/networkit/H22: + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "igraph keeps 1 + d for a distance d (F190), so its largest and its mean distance have an error absolute in that 1: the bound that harmonic centrality and closeness had follows from the graph for these two as well, n u or so on igraph's side, and the other sides keep the rounding of their own sums."
+items = [
+  "diameter_weighted/igraph: distance_offset: none -> 1",
+  "diameter_weighted/pyigraph: distance_offset: none -> 1",
+  "diameter_weighted: conditioned: none -> path_sums",
+  "mean_distance_weighted/igraph: distance_offset: none -> 1",
+  "mean_distance_weighted/pyigraph: distance_offset: none -> 1",
+  "mean_distance_weighted: conditioned: none -> path_sums",
+]
