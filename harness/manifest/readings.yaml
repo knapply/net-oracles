@@ -1152,8 +1152,12 @@ swap_double_as_networkx:
     definition:
       call: >-
         NetworkX's double_edge_swap (algorithms/swap.py, BSD) with the entry's seed, 10 swaps in at most
-        100,000 tries: a swap that uses up a self-loop, or makes one edge of two loops (F363), goes ahead, and no value
-        where the tries run out. (entry swap_double)
+        100,000 tries: a swap that uses up a self-loop, or makes one edge of two loops (F363), goes ahead; NA on
+        fewer than four nodes or two edges. (entry swap_double)
+      undefined_on: [complete6, star8]
+      undefined_reason: >-
+        No swap exists on these two (the definition of swap_double tries every pair of edges), and NetworkX, which this
+        reading follows, ends in an error there.
 
 tree_minimal_branching_as_networkx:
   params: {fn: reading, of: tree_minimal_branching, tool: networkx, rule: networkx_minimal_branching}

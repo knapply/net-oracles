@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import multiprocessing
 import os
+import re
 import sys
 import warnings
 from collections import Counter
@@ -34,8 +35,12 @@ def simple(fx):
 
 
 # What NetworkX raises on an input it cannot take. Any other exception (a wrong parameter name, an
-# error of this script) stops the cell: written as "no result" it would agree with the definition's.
+# error of this script) stops the cell.
 REFUSALS = (nx.NetworkXException, ZeroDivisionError, IndexError, ValueError, StopIteration)
+# Its words for a network outside the conditions of a swap, the entries' "no value" (NA): too few nodes or
+# edges, and for the connected swap a disconnected network. Every other end is a refusal, the search that is
+# out of tries among them: it does not say whether a swap exists.
+NO_SWAP = re.compile(r"(Di)?Graph has fewer tha[nt] (four nodes|[23] edges)\.?|Graph not connected")
 
 
 def adds_no_loop(before, after):
@@ -118,9 +123,9 @@ def compute(fx, e):
                                               seed=7)
                 return [rc[k] for k in range(len(rc))]
     except REFUSALS as ex:                   # NetworkX refuses the input
-        if fn != "swap_contract":
-            raise unit.Refused(f"NetworkX raises {type(ex).__name__}: {ex}") from ex
-        return [NA]                          # no result: the entry's own mark for it
+        if fn == "swap_contract" and isinstance(ex, nx.NetworkXError) and NO_SWAP.fullmatch(str(ex)):
+            return [NA]
+        raise unit.Refused(f"NetworkX raises {type(ex).__name__}: {ex}") from ex
     return None
 
 

@@ -2,7 +2,7 @@
 
 A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in other tools, how tools were benchmarked, and citations. It describes other tools only.
 
-Counts: 54 tool records, 1634 measures grouped into 702 concepts in 21 families, 2589 measure-by-tool entries (652 checked by running the tool), 1394 convention records, 200 findings, 2358 benchmark rows.
+Counts: 54 tool records, 1634 measures grouped into 702 concepts in 21 families, 2589 measure-by-tool entries (652 checked by running the tool), 1394 convention records, 201 findings, 2358 benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 

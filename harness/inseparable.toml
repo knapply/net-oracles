@@ -13,7 +13,7 @@
 
 # 72 to 62: the first values of the four newest networks part 18 pairs; 8 more are here since those networks have
 # values, each a reading of a tool that the next network with parallel edges in the right place parts.
-open_pairs = 59
+open_pairs = 61
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -637,7 +637,12 @@ reason = "NetworkX shifts the weights, and the heaviest branching under the shif
 [[open]]
 entries = ["swap_double"]
 with = ["swap_double_as_networkx"]
-reason = "The definition and one tool's reading of the same measure. They part where ten swaps use up the self-loops, and NetworkX ends without a value or loses an edge: the graph of the case swap_double--networkx--271e7db4 (three loops and a path of two edges) is the witness."
+reason = "The definition and one tool's reading of the same measure. They part where NetworkX swaps two self-loops for one edge twice and so loses an edge: the graph of the case swap_double--networkx--271e7db4 (three loops and a path of two edges) is the witness."
+
+[[open]]
+entries = ["reference_lattice", "reference_random"]
+with = ["swap_double_as_networkx"]
+reason = "The reference procedures keep every edge and degree; the reading is of a tool that swaps two self-loops for one edge twice and so loses an edge: the graph of the case swap_double--networkx--271e7db4 (three loops and a path of two edges) is the witness, 5 edges against 4. Where no swap exists (complete6, star8) the reading has no value."
 
 # ------------------------------------------------------------------ readings of tools, same rule
 

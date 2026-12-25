@@ -1273,8 +1273,8 @@ def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
     """NetworkX's double_edge_swap (networkx/algorithms/swap.py, BSD) on the simple graph, loops kept: two nodes u and x
     drawn by degree, a neighbour v of u and y of x, and u - v, x - y become u - x, v - y where u != x, v != y and neither new
     edge is there. Two loops, u = v and x = y, pass that test and give the one edge u - x (F363). The entry's
-    contract on the result: degrees kept, no new loop, the number of edges; NA below four nodes or two edges, or when
-    the tries run out."""
+    contract on the result: degrees kept, no new loop, the number of edges; NA below four nodes or two edges. Out of
+    tries NetworkX refuses, and the reading has no value."""
     def graph_of(edges):
         out: list = [{} for _ in range(fx.n)]       # in the order the edges came, which the draws depend on
         for a, b in edges:
@@ -1312,7 +1312,7 @@ def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
                     del near[b][a]
             done += 1
         if tried >= tries:
-            return [NA]
+            raise unit.Declined("NetworkX's search for ten swaps is out of tries")
         tried += 1
     return [(int(degrees() == before), int({v for v in range(fx.n) if v in near[v]} <= loops), count())]
 

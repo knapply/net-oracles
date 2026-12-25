@@ -1216,6 +1216,14 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "NetworkX's random search that is out of tries was written as \"no value\" and agreed with the definition. It is a refusal, for it does not show that no swap exists; the definition shows it, by trying every swap. The side agrees on fewer networks than before."
+items = [
+  "swap_directed/networkx: undefined_on: + complete5_dir, real_small_go_slim, real_small_state_migration, repeated_arc_dir",
+  "swap_double/networkx: undefined_on: + complete6, star8",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
