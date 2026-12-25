@@ -1125,6 +1125,55 @@ class ModularityMatrix(unittest.TestCase):
 
 
 @unittest.skipIf(np is None, "numpy not installed")
+class DirectedPowerIteration(unittest.TestCase):
+    """eigenvector_weighted_networkx on digraphs, x <- (I + A') x (rustworkx, tol 1e-14). Fuzz of seed 20270105777,
+    m005_gnp_sparse: 8.3e-10 for 0 at a node with a loop of 9 beside a leading eigenvalue of 9.00137."""
+    PARAMS = {"fn": "eigenvector", "mode": "in", "scale": "unit", "weighted": True, "loops": "once"}
+
+    def bound(self, n, edges, tol=1e-14, **k):
+        return compare.conditioned_bound("eigenvector", n, edges, True, {**self.PARAMS, **k}, power_tol=tol)
+
+    def iterate(self, n, edges, tol, steps=300_000):
+        m, x = np.eye(n), np.ones(n) / math.sqrt(n)
+        for u, v, w in edges:
+            m[v, u] += w
+        for _ in range(steps):
+            y = m @ x
+            y /= np.linalg.norm(y)
+            step, x = np.abs(y - x).sum(), y
+            if step < n * tol:
+                val, vec = np.linalg.eig(m)
+                v = np.abs(vec[:, np.argmax(val.real)].real)
+                return x, v / np.linalg.norm(v)
+        return None, None
+
+    def test_a_loop_just_below_the_leading_class(self):
+        edges = [(0, 0, 9.0), (1, 2, 9.0), (2, 1, 9.0), (1, 3, 0.02), (3, 2, 9.0), (0, 4, 1.0)]    # 9.0099 or so beside 9
+        b = self.bound(5, edges)
+        x, right = self.iterate(5, edges, 1e-14)
+        self.assertLess(right[0], 1e-13)
+        self.assertGreater(x[0], 5e-12)
+        self.assertTrue(x[0] <= b[0] < 1e-9, (x[0], b))
+        self.assertFalse(compare.agree([(float(v),) for v in x], [(0.0,) if v < 1e-13 else (float(v),) for v in right], 1e-12, 1e-13))
+        self.assertEqual(self.bound(5, edges, None), [0.0] * 5)                             # a side that does not iterate
+        self.assertIsNone(self.bound(5, edges, scale="max"))
+        self.assertIsNone(self.bound(5, [*edges, (0, 1, -1.0)]))
+
+    def test_the_iteration_stays_within_it(self):
+        import random
+        r, seen = random.Random(1), 0
+        for _ in range(150):
+            n = r.randint(3, 14)
+            edges = [(r.randrange(n), r.randrange(n), float(r.randint(1, 9))) for _ in range(r.randint(n, 3 * n))]
+            tol = 10.0 ** -r.randint(7, 13)
+            b = compare.conditioned_bound("nx_power", n, edges, True, {"fn": "nxp_eigenvector", "weighted": True}, power_tol=tol)
+            x, right = self.iterate(n, edges, tol, 20_000) if b else (None, None)
+            if x is not None:
+                seen += 1
+                self.assertLessEqual((np.abs(x - right) - np.array(b)).max(), 1e-13)
+        self.assertGreater(seen, 100)
+
+
 class ClassicalScaling(unittest.TestCase):
     """classical_mds_points on a path: the hop distances lie on a line, so B has one eigenvalue that is not 0, the sum of
     the squared distances to the middle. Deep fuzz of seed 20261230828, a path of 170 nodes: python-igraph's second axis has

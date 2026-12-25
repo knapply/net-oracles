@@ -4005,9 +4005,10 @@ def blocks_not_maximal(c) -> bool:
         any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
-def _power_law_fit(values, low) -> tuple[float, float, float]:
+def _power_law_fit(values, low, exponent=None) -> tuple[float, float, float]:
     """The exponent, and the largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
-    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
+    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance).
+    With `exponent` the gaps to the law of that one."""
     import numpy as np
     steps = np.arange(4000.0)
 
@@ -4026,7 +4027,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
     lo, hi, gold = -9.0, 14.0, (math.sqrt(5) - 1) / 2
     x, y = hi - gold * (hi - lo), lo + gold * (hi - lo)
     fx, fy = cost(x), cost(y)
-    while hi - lo > 1e-10:
+    while exponent is None and hi - lo > 1e-10:
         if fx <= fy:
             hi, y, fy = y, x, fx
             x = hi - gold * (hi - lo)
@@ -4035,7 +4036,7 @@ def _power_law_fit(values, low) -> tuple[float, float, float]:
             lo, x, fx = x, y, fy
             y = lo + gold * (hi - lo)
             fy = cost(y)
-    a = 1 + math.exp((lo + hi) / 2)
+    a = 1 + math.exp((lo + hi) / 2) if exponent is None else exponent
     share = lambda x: (x / low) ** -a * zeta(a, x) / zeta(a, low)  # noqa: E731
     below = at = 0.0
     seen = 0
@@ -4086,6 +4087,19 @@ def gap_below_the_degrees(c) -> bool:
         return False
     below, both = _power_law_distances(values, 2)
     return abs(t[0] - below) <= 1e-5 and abs(o[0] - both) <= 1e-5
+
+
+@cause
+def gap_below_the_points(c) -> bool:
+    """As gap_below_the_degrees, of the powerlaw package (F371), whose exponent comes from an optimizer that it ends at
+    1e-4: its distance lies between the gaps just below the degrees of the laws with exponents 1e-4 below and above the
+    fitted one, to 1e-6. The other side's is the largest gap below or at them, to 1e-5."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    if len(t) != 1 or len(o) != 1 or not values or values[-1] <= 2:
+        return False
+    a, below, both = _power_law_fit(values, 2)
+    ends = [below, *(_power_law_fit(values, 2, a + d)[1] for d in (-1e-4, 1e-4) if a + d > 1)]
+    return min(ends) - 1e-6 <= t[0] <= max(ends) + 1e-6 and abs(o[0] - both) <= 1e-5
 
 
 # ------------------------------------------------------------ bounds computed from the graph

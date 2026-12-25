@@ -525,9 +525,12 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     give |mu - lambda| <= mu |u'd| / (c u'v). Under the guard 4 ||M||_2 ||S||_2 ||Q||_2 T <= 1
     (||Q||_2 = ||u||_2 / u'v with v of unit length), and c >= 1/2 (which the guard gives through
     ||g||_2 <= 1/2, to first order: this step is a continuity argument, not a proof, for a matrix
-    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2 and |g'_i| <= ||row i of S||_2 2
-    ||M||_2 ||Q||_2 T, ||g'||_2 <= ||S||_2 2 ||M||_2 ||Q||_2 T = E. x_k and v have unit length, so
-    x_k = c'v + g' with |c' - 1| <= E: the bound is |g'_i| + E v_i. No bound where the guard fails
+    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2. S commutes with that inverse, so with R = S M Q, h = R d
+    and D = 2 ||M||_2 max_j u_j / u'v T >= |mu - lambda|, g' = h + (mu - lambda) S (I - (mu - lambda) S)^-1 h: |g'_i| <=
+    |h_i| + 2 D ||row i of S||_2 ||h||_2 and ||g'||_2 <= 2 ||h||_2 = E, where |h_i| <= T max_j |R_ij| and ||h||_2 <= T
+    max_j ||column j of R||_2, for ||d||_1 < T. (A node that the leading class does not reach has v_i = 0 and a row of R
+    from the nodes that reach it only.) x_k and v have unit length, so x_k = c'v + g' with |c' - 1| <= |v'g'| + ||g'||_2^2 = N,
+    |v'g'| <= T max_j |(v'R)_j| + 2 D ||v'S||_2 ||h||_2: the bound is |g'_i| + N v_i. No bound where the guard fails
     (the rule does not determine the vector on that graph at that tolerance), where the Perron
     vector is not unique, or with a negative weight.
 
@@ -618,9 +621,13 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     step = big + tau(n)
     if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
         return None
-    rows = np.sqrt((s ** 2).sum(axis=1))
-    total = 2 * m2 * q * step * s2
-    return [float(x) for x in 2 * m2 * q * step * rows + total * v + (n + 2) * U * v]
+    r = s @ m @ proj
+    h = big * np.abs(r).max(axis=1) + tau(n) * np.sqrt((r ** 2).sum(axis=1))        # a rounding is known by its 2-norm
+    size = big * float(np.sqrt((r ** 2).sum(axis=0)).max()) + tau(n) * float(np.linalg.norm(r, 2))
+    moved = 2 * m2 * (big * float(u.max()) + tau(n) * float(np.linalg.norm(u))) / uv
+    along, side = v @ r, float(np.linalg.norm(v @ s))
+    scale = big * float(np.abs(along).max()) + tau(n) * float(np.linalg.norm(along)) + 2 * moved * side * size + (2 * size) ** 2
+    return [float(x) for x in h + 2 * moved * np.sqrt((s ** 2).sum(axis=1)) * size + scale * v + (n + 2) * U * v]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):
@@ -685,10 +692,20 @@ def _eigen_bound(kind, n, edges, directed, params, power_tol):
     numpy's eigh, whose error relative to delta is about n u ||A|| / delta: the bound is taken (1 +
     4 n u ||A|| / delta) larger and only where that ratio is below 0.01. A pair whose gap delta is
     not larger than 2 r has no bound: the side's vector is not determined at its precision (a gap
-    at the rounding level of A is a tie, which the definition oracles report as not unique)."""
+    at the rounding level of A is a tie, which the definition oracles report as not unique).
+
+    On a directed graph (mode in, unit length, a loop once) A is not symmetric and only the iteration has a bound: x_k =
+    (I + A') x_{k-1} / mu_k with the same stop is the map of nxp_eigenvector, whose bound (_nx_power_bound) holds the side.
+    A side that declares no `power_tol` is allowed nothing beyond the flat tolerance there, nor is an element whose bound
+    exceeds CONDITIONED_MAX_EIGEN."""
     import numpy as np
     if n > EIGEN_MAX_NODES:
         return None
+    if kind == "eigenvector" and directed and params.get("fn") == "eigenvector" and params.get("scale") == "unit" \
+            and params.get("mode", "in") == "in" and params.get("loops") == "once" \
+            and not params.get("simple") and not params.get("symmetrize"):
+        b = _nx_power_bound(n, edges, True, {"fn": "nxp_eigenvector", "weighted": bool(params.get("weighted"))}, power_tol, None, False)
+        return None if b is None else [x if x <= CONDITIONED_MAX_EIGEN else 0.0 for x in b]
     built = _eigen_matrix(kind, n, edges, directed, params)
     if built is None:
         return None

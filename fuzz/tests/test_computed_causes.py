@@ -442,6 +442,16 @@ class CutOffByTheGapBelow(unittest.TestCase):
                 self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
 
 
+class GapBelowAtTheFoundExponent(unittest.TestCase):
+    """The powerlaw package's distance at the exponent its optimizer stops at (fuzz.md, O44): seed 20270105777, m003_star."""
+    def test_the_star(self):
+        with mock.patch.object(causes, "_degrees", lambda c: [1] * 150 + [2, 3, 153]):
+            for tool, other, ok in ((0.25172048494089017, 0.30391976212075666, True), (0.2516, 0.30391976212075666, False),
+                                    (0.2518, 0.30391976212075666, False), (0.30391976212075666, 0.30391976212075666, False),
+                                    (0.25172048494089017, 0.3035, False)):
+                self.assertEqual(holds("gap_below_the_points", 153, [], [(tool,)], [(other,)]), ok, (tool, other))
+
+
 class ListedPaths(unittest.TestCase):
     """Edges of length 0 on a network with some hundred shortest paths a pair (fuzz.md, C27 and O16)."""
     def test_a_lattice_of_free_edges(self):
