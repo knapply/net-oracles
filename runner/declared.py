@@ -311,7 +311,7 @@ def _unfit(tool, other, forms, tol, rng):
     return [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng)]
 
 
-def holds(expect, tool, other, tol, named=None, mode="values", graph=None, params=None, rng=None
+def holds(expect, tool, other, tol, named=None, mode="values", graph=None, params=None, rng=None, prove=None
           ) -> tuple[bool | None, str]:
     """(verdict, detail) of the tool's flat vector `tool` against the established one `other`
     under the block's `expect`, at the comparison's tolerance `tol` ({abs, rel}).
@@ -320,7 +320,8 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
     the established value nor the declared convention. None: only a `same_as` form could hold and
     its output is not at hand (`named`: {name: flat vector or None} for the same_as names), or
     only a `property` form and the graph is not (`graph`: a runner.objects.Graph, `params`: the
-    entry's parameters, both read by its check). `mode`: how the entry is compared (FORMS_OF).
+    entry's parameters, both read by its check; or `prove(CHECK)`, has_property of the tool's answer, for a judge
+    that asks more than once). `mode`: how the entry is compared (FORMS_OF).
     `rng`: (low, high) of the measure on the graph (runner/ranges.py), which a one-sided form of numbers
     also holds; scripts/declared.py check refuses such a form on a measure without one."""
     if any(networks(f, None) is not None for f in expect):
@@ -342,10 +343,10 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
             elif judgemod._same(tool, ref if factor == 1.0 else [factor * x for x in ref], tol):
                 return True, f"equals {v}"
         elif k == "property":
-            if graph is None:
+            if graph is None and prove is None:
                 missing.append(f"the graph for {v}")
             else:
-                ok, d = has_property(v, graph, params, tool)
+                ok, d = prove(v) if prove is not None else has_property(v, graph, params, tool)
                 if ok:
                     return True, d
                 (said if ok is False else missing).append(d)
@@ -429,7 +430,8 @@ def holds_for_row(expect, tool, established, row, named=None, mode="values", gra
                  graph, params, rng)
 
 
-def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng=None) -> tuple[bool | None, str]:
+def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng=None, prove_a=None, prove_b=None
+               ) -> tuple[bool | None, str]:
     """holds() for two sides that both declare a difference (`ea`, `eb`: their expect lists, or
     None for a side that declares none or gives no expect). With one expect it is that side's
     holds() against the other. With two, the pair passes when either side's does, or when every
@@ -437,9 +439,10 @@ def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng
     if ea is None or eb is None:
         if ea is None and eb is None:
             return None, "no expect"
-        return holds(ea, a, b, tol, named_a, mode, rng=rng) if eb is None else holds(eb, b, a, tol, named_b, mode, rng=rng)
-    va, da = holds(ea, a, b, tol, named_a, mode, rng=rng)
-    vb, db = holds(eb, b, a, tol, named_b, mode, rng=rng)
+        return (holds(ea, a, b, tol, named_a, mode, rng=rng, prove=prove_a) if eb is None else
+                holds(eb, b, a, tol, named_b, mode, rng=rng, prove=prove_b))
+    va, da = holds(ea, a, b, tol, named_a, mode, rng=rng, prove=prove_a)
+    vb, db = holds(eb, b, a, tol, named_b, mode, rng=rng, prove=prove_b)
     if va or vb:
         return True, da if va else db
     mode = "values" if mode in ("ge", "le") else mode

@@ -1170,12 +1170,15 @@ class AsDeclared(unittest.TestCase):
             res = triage.triage(root, manifest, {})
         return {(r["a"], r["b"]): (r["outcome"], r["status"], r["detail"]) for r in res["rows"]}
 
+    WITNESS = {"y": {"call": "-"}}      # a third side, undeclared, that says what the definition says
+
     def test_without_an_expect_any_difference_is_documented(self):
-        self.assertEqual(self.status([5.0, 2.0])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([5.0, 2.0], None, self.WITNESS, (1.0, 2.0))[("definition", "x")][0], "documented")
 
     def test_the_declared_difference_is_documented(self):
         self.assertEqual(self.status([2.0, 4.0], [{"scale": 2}])[("definition", "x")][0], "documented")
-        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([0.0, 2.0], [{"values": [0]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0],
+                         "documented")
 
     def test_planted_wrong_value_under_the_tag_is_not_documented(self):
         oc, st, detail = self.status([2.0, 4.5], [{"scale": 2}])[("definition", "x")]
@@ -1184,13 +1187,13 @@ class AsDeclared(unittest.TestCase):
 
     def test_a_marker_in_place_of_a_list(self):
         """`instead`: the tool's -1 where the definition gives a list, and no other output."""
-        self.assertEqual(self.status([-1.0], [{"instead": [-1]}])[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([-1.0], [{"instead": [-1]}], self.WITNESS, (1.0, 2.0))[("definition", "x")][0], "documented")
         for wrong in ([1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 2.0, -1.0]):
             self.assertEqual(self.status(wrong, [{"instead": [-1]}])[("definition", "x")][0], "differs", wrong)
 
     def test_same_as_reads_the_named_oracle_on_the_graph(self):
         y = {"y": {"call": "-", "differs_when": ["weighted"]}}
-        self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")
+        self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "other_unjudged")
         self.assertEqual(self.status([8.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "differs")
 
     def test_same_as_with_another_number_of_rows(self):
@@ -1206,11 +1209,51 @@ class AsDeclared(unittest.TestCase):
 
     def test_same_as_holds_for_a_list_of_another_length(self):
         """A node set of another size than the entry's: equal to the named output or not."""
-        for named, want in (([9.0, 2.0, 3.0], "documented"), ([9.0, 2.0, 4.0], "differs"),
+        for named, want in (([9.0, 2.0, 3.0], "other_unjudged"), ([9.0, 2.0, 4.0], "differs"),
                             ([9.0, 2.0], "differs")):
             y = {"y": {"call": "-", "differs_when": ["weighted"]}}
             got = self.status([9.0, 2.0, 3.0], [{"same_as": "y"}], y, named)[("definition", "x")][0]
             self.assertEqual(got, want, named)
+
+
+    def test_a_reading_that_is_not_at_hand_is_named_and_documents_nothing(self):
+        """The planted value is wrong by any reading; nobody can say so without the reading, and the outcome says that."""
+        oc, _st, detail = self.status([0.123, 0.123], [{"same_as": "definition/e_as_x"}])[("definition", "x")]
+        self.assertEqual(oc, "untested")
+        self.assertIn("definition/e_as_x", detail)
+        # a form that holds without it, and one that no reading could mend
+        self.assertEqual(self.status([2.0, 4.0], [{"same_as": "definition/e_as_x"}, {"scale": 2}])[("definition", "x")][0], "documented")
+
+    def test_the_other_side_of_a_declared_difference_is_judged(self):
+        """The tool gives its constant whatever the definition says; only a third side can tell a wrong definition."""
+        fill = [{"values": [0]}]
+        for right, third, want in (((1.0, 2.0), None, "other_unjudged"), ((1.0, 2.0), (1.0, 2.0), "documented"),
+                                   ((1.0, 2.0), (1.5, 2.0), "other_unjudged")):
+            got = self.status([0.0, 2.0], fill, self.WITNESS if third else None, third or ())
+            self.assertEqual(got[("definition", "x")][0], want, (right, third))
+            self.assertIn("definition", got[("definition", "x")][2])
+        # where the tool has the definition's value but for its constant, nothing more is open
+        self.assertNotIn(("definition", "x"), self.status([1.0, 2.0], fill))
+        # a form that reads the other side judges it: twice a wrong value is not the tool's
+        self.assertEqual(self.status([2.0, 4.4], [{"scale": 2}])[("definition", "x")][0], "differs")
+
+
+class DeclaredProperty(unittest.TestCase):
+    """`property`: the check of the runner decides on the tool's own answer, on the graph."""
+
+    def test_a_colouring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "edges.csv").write_text("from,to\n0,1\n1,2\n")
+            meta = {"n": 3, "directed": False, "weighted": False}
+            spec = {"params": {}, "oracles": {}}
+            tool = {"differs_when": ["ties"], "expect": [{"property": "greedy_color_valid"}]}
+            for mine, want in (([0.0, 1.0, 0.0], True), ([0.0, 0.0, 1.0], False)):
+                prove = triage.prover(Path(tmp), meta, {}, {}, {"x": mine}, "values")
+                got = triage.as_declared(spec, ("definition", {}, [1.0, 0.0, 1.0]), ("x", tool, mine), "g", {"ties"}, 0.0, 0.0,
+                                         prove=prove)
+                self.assertIs(got[0], want, got)
+            got = triage.as_declared(spec, ("definition", {}, [1.0, 0.0, 1.0]), ("x", tool, [0.0, 0.0, 1.0]), "g", {"ties"}, 0.0, 0.0)
+            self.assertIsNone(got[0])       # without the graph nothing is decided
 
 
 class WhenAgainstChanged(unittest.TestCase):

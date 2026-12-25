@@ -2,6 +2,7 @@
 small hand-made sides, and `trace` on the committed data and on planted untraceable rows."""
 import collections
 import csv
+import json
 import math
 import shutil
 import sys
@@ -106,7 +107,54 @@ class Pairs(unittest.TestCase):
         self.assertEqual(len(ag.known_for(known, "e", "x", "y", set(), v, "values", (2, 5.0))), 1)
 
 
+class Cells(unittest.TestCase):
+    """judge_pairs on a pack of one network made by hand: the outcomes that read a whole cell (runner/pairs.py)."""
+
+    def judge(self, spec: dict, goldens: dict, tags=("loops",)) -> dict:
+        import yaml
+
+        import refpack
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        files = {"fixtures/g/meta.json": json.dumps({"n": 3, "directed": False, "weighted": False, "tags": list(tags)}),
+                 "fixtures/g/edges.csv": "from,to\n0,1\n1,2\n", "manifest/m.yaml": yaml.safe_dump({"e": spec}),
+                 **{f"golden/{o}/g/e.csv": "value\n" + "".join(f"{x!r}\n" for x in v) for o, v in goldens.items()}}
+        for name, text in files.items():
+            (tmp / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / name).write_text(text)
+        rows = refpack.rows({k: v.encode() for k, v in files.items()})
+        pairs, _sides = ag.judge_pairs(str(tmp), rows, {}, {})
+        return {(p["a"], p["b"]): (p["outcome"], p["detail"]) for p in pairs}
+
+    def one(self, spec, goldens, **more):
+        return {k: v[0] for k, v in self.judge(spec, goldens, **more).items()}
+
+    READING = {"tolerance": {"rel": 1e-12, "abs": 0.0}, "oracles": {
+        "definition": {}, "x": {"differs_when": ["loops"], "expect": [{"same_as": "definition/e_as_x"}]}, "y": {}}}
+
+    def test_a_reading_without_a_golden_file_documents_nothing(self):
+        got = self.judge(self.READING, {"definition": [1.0, 2.0, 3.0], "x": [0.123] * 3})
+        self.assertEqual(got["definition", "x"][0], "untested")
+        self.assertIn("definition/e_as_x", got["definition", "x"][1])
+
+    def test_a_value_that_nobody_judges(self):
+        spec = dict(self.READING, oracles=dict(self.READING["oracles"], x={"differs_when": ["loops"], "expect": [{"values": [0]}]}))
+        for wrong in ([1.0, 2.0, 3.0], [9.0, 9.0, 9.0]):
+            self.assertEqual(self.one(spec, {"definition": wrong, "x": [0.0] * 3}), {("definition", "x"): "other_unjudged"})
+        self.assertEqual(self.one(spec, {"definition": [1.0, 2.0, 3.0], "x": [0.0] * 3, "y": [1.0, 2.0, 3.0]}),
+                         {("definition", "x"): "documented", ("definition", "y"): "agree", ("x", "y"): "documented"})
+        self.assertEqual(ag.unjudged_rows([{"fixture": "g", "entry": "e", "a": "definition", "b": "x", "outcome": "other_unjudged",
+                                            "unjudged": "definition"}]),
+                         [{"entry": "e", "side": "definition", "judged_on": 0, "unjudged_on": 1, "networks": "g"}])
+
+
 class Units(unittest.TestCase):
+    def test_an_untested_difference_is_no_convention(self):
+        sd = {"definition": side("definition"), "x": side("x", "documented", waiver="tag")}
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "untested")])[0], "untested")
+        self.assertEqual(ag.settle_unit("definition", sd, [pair("x", "definition", "untested")])[0], "unconfirmed")
+        self.assertEqual(ag.settle_unit("x", sd, [pair("x", "definition", "other_unjudged")])[0], "convention")
+
     def test_definition_decides(self):
         sd = {"definition": side("definition"), "x": side("x"), "y": side("y")}
         mine = [pair("x", "definition", "differs"), pair("x", "y", "agree")]
