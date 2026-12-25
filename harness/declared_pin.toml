@@ -61,4 +61,4 @@
 # 116 to 107 (excuse-fix): homophily's degree assortativity, manynet's effective size and efficiency and sna's lubness
 # are held to their exact rules, and st_triads' difference is NetworkX's, held to its rule on loops, not the definition's.
 # 107 to 103 (def-lock): sampled and subset betweenness with weights, and ergm's undirected terms, are held to a reading.
-unchecked = 103
+unchecked = 102

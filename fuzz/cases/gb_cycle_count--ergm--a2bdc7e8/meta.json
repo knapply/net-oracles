@@ -1,0 +1,15 @@
+{
+  "n": 3,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "complete",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case gb_cycle_count--ergm--a2bdc7e8"
+}

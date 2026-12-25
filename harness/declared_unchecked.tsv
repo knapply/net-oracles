@@ -46,7 +46,6 @@ eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
 eigenvector_weighted_networkx	graphtool	tags
 epi_sir_continuous	igraph	tags
-ergm_terms_change_sums_directed	ergm	fixtures
 ergm_terms_change_sums_directed_contested	ergm	tags
 ergm_terms_change_sums_undirected_contested	ergm	tags
 ergm_terms_stats_directed_contested	ergm	tags
