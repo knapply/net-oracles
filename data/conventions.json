@@ -2599,12 +2599,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.bipartite.modularity(G, blocks, top)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "Without edges the modularity is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -5047,12 +5051,17 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.community.modularity(G_natural, blocks, weight = 'weight' if weighted)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless",
+   "zero_weights"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "Without edges the modularity is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -5110,12 +5119,17 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.community.overlapping_modularity(G_simple_undirected, cover)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless",
+   "loops"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "Without edges the modularity is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -11069,14 +11083,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
-  "outcome": "differs",
+  "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "defaults"
-  ],
-  "note": "The efficiency of a one-node network is 0/0: BCT returns NaN, the reference 0.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -11093,22 +11105,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "bct.efficiency_bin(A binary, local = False)",
-  "outcome": "no-value-on-some-inputs",
+  "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "defaults",
-   "normalization"
-  ],
-  "note": "With one node efficiency_bin() divides by n (n - 1) = 0 and returns NaN; the reference (like NetworkX) returns 0.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "single_node"
-  ]
+  }
  },
  {
   "measure": "dm_index",
@@ -11118,16 +11124,19 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.global_efficiency(G)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
   "undefined_when": [
    "directed"
   ],
   "only_on": [],
   "dimensions": [
+   "defaults",
    "direction"
   ],
-  "note": "NetworkX's global_efficiency is not implemented for directed graphs.",
+  "note": "NetworkX's global_efficiency is not implemented for directed graphs. One node has no pair to average over and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -18111,12 +18120,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.bipartite.latapy_clustering(G, mode = 'dot')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18130,12 +18143,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.bipartite.latapy_clustering(G, mode = 'max')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18149,12 +18166,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.bipartite.latapy_clustering(G, mode = 'min')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "A node with no node two steps away has no pair to average over and the reference value is undefined; NetworkX gives it 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18766,12 +18787,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.jaccard_coefficient(G, all pairs u < v)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "For two nodes without neighbours Jaccard's coefficient is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -18785,12 +18810,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.jaccard_coefficient(G, nx.non_edges(G))",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "For two nodes without neighbours Jaccard's coefficient is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12

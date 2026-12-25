@@ -128,6 +128,21 @@ class EmptyShares(Base):
         self.same(value("topography", "harmonic_normalized", net([], 2)), [0, 0])
 
 
+    def test_modularity_without_edges(self):
+        fx = common.load_fixture("empty")
+        for entry in ("nx_modularity_nx", "nx_overlapping_modularity"):
+            self.same(value("community_nx", entry, fx), [math.nan])
+        self.same(value("bipartite_nx", "bipartite_modularity", common.load_fixture("single_node")), [math.nan])
+
+    def test_means_over_nothing(self):
+        """Global efficiency of one node; Latapy's clustering of the hub of a star, which has nobody two steps away,
+        and of its leaves, whose neighbour sets are equal (1); Jaccard's coefficient of two isolates."""
+        self.same(value("distance_measures", "dm_global_efficiency", net([], 1)), [math.nan])
+        self.same(value("bipartite_nx", "latapy_clustering_dot", net([(0, 1, 1), (0, 2, 1)], 3)), [math.nan, 1, 1])
+        # nodes 0 and 1 share an edge; 2 and 3 are alone: pairs 01, 02, 03, 12, 13, 23
+        self.assertTrue(math.isnan(flat(value("linkpred", "lp_jaccard_all", net([(0, 1, 1)], 4)))[-1]))
+
+
 class ZeroLengths(Base):
     def test_values_by_hand(self):
         path = net([(0, 1, 1), (1, 2, 0)], 3)

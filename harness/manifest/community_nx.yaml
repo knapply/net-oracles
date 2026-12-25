@@ -339,6 +339,7 @@ nx_greedy_modularity_res:
         definition), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_modularity_nx:
+  non_numbers: [nan]
   params: {fn: cnx_modularity_nx}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -347,8 +348,14 @@ nx_modularity_nx:
       call: "sum over blocks of L_c / m - k_out,c k_in,c / m^2 (undirected: d_c^2 / (2m)^2), exact rationals over the edge list"
     networkx:
       call: "nx.community.modularity(G_natural, blocks, weight = 'weight' if weighted)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless, zero_weights]
+      reason: >-
+        Without edges, or with weights that add up to 0, every share is 0/0 and the modularity
+        undefined; NetworkX gives 0.
 
 nx_overlapping_modularity:
+  non_numbers: [nan]
   params: {fn: cnx_overlapping}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -357,6 +364,11 @@ nx_overlapping_modularity:
       call: "sum over the cover of 2 L~_c / D - (k~_c / D)^2, exact rationals"
     networkx:
       call: "nx.community.overlapping_modularity(G_simple_undirected, cover)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless, loops]
+      reason: >-
+        Without an edge between two nodes every share is 0/0 and the modularity undefined; NetworkX
+        gives 0.
 
 nx_partition_counts:
   params: {fn: cnx_partition_counts}
