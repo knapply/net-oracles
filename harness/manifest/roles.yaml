@@ -850,6 +850,7 @@ classical_mds_gof:
 
 classical_mds_stress:
   params: {fn: classical_mds, k: 2, output: stress}
+  conditioned: classical_scaling  # fuzz.md, Conditioned tolerances: 0 on a path, where a second axis of rounding adds to the distances
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:

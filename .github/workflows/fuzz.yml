@@ -12,9 +12,10 @@ name: fuzz
 #        every graph it ran means a broken environment, not a disagreement: the
 #        group's summary says so and the group's job fails.
 # pack:  the fuzz pack, built twice (the two builds must give the same bytes) and
-#        verified (graphs regenerated from their seeds, rows and triage
-#        recomputed from the pack); the tool-against-tool triage goes to the job
-#        summary. The pack is a workflow artifact. The run fails when a known key
+#        verified (graphs regenerated from their seeds, rows recomputed from the
+#        pack, the triage held to the digest of its inputs); the tool-against-tool
+#        triage is made again by a job of its own, which must give the pack's bytes,
+#        and goes to the job summary. The pack is a workflow artifact. The run fails when a known key
 #        is contradicted or a known-key case does not reproduce; new keys are
 #        listed as warnings for triage.
 # rejudge: alone, when a dispatch names an earlier run (judge_run): the values of that
@@ -330,17 +331,19 @@ jobs:
         run: |
           python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups --final
           ls stage/groups
+      # The first build judges; the second and the check take its triage, each after making the digest of the
+      # triage's inputs and of the judge's code anew. The triage job judges the pack a second time.
       - name: Build twice
         run: |
           set -o pipefail
-          python scripts/fuzzpack.py build stage --out dist | tee build.json
-          python scripts/fuzzpack.py build stage --out again > /dev/null
+          python scripts/fuzzpack.py build stage --out dist --keep judged.json | tee build.json
+          python scripts/fuzzpack.py build stage --out again --judged judged.json > /dev/null
           for f in dist/*.tar.zst dist/*.sha256; do cmp "$f" "again/$(basename "$f")"; done
           cat dist/*.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify
         run: |
           set -o pipefail
-          python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit "$GITHUB_SHA" --judged judged.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coverage per family
         run: |
           python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
@@ -385,6 +388,8 @@ jobs:
           st=0
           python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
           cat triage.txt
+          # made on another machine, by other processes: a judge whose answer varies is seen here
+          python scripts/fuzzpack.py same pack triage-full.json | tee -a "$GITHUB_STEP_SUMMARY" || st=1
           awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
           awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st

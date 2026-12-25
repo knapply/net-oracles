@@ -7,7 +7,9 @@ import csv
 import math
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
+from unittest import mock
 
 import networkx as nx
 
@@ -57,6 +59,65 @@ class Chords(unittest.TestCase):
                 self.assertEqual(sorted(sorted(c) for c in nx.chordless_cycles(g)), sorted(sorted(c) for c in right + more), edges)
 
 
+class NodeZeroOfTwo(unittest.TestCase):
+    """igraph's vectors on two nodes whose matrix is diagonal (F122, F430)."""
+
+    def test_eigenvector(self):
+        first, second = [1.0, 0.0], [0.0, 1.0]
+        for name, arcs, directed, want in (
+                ("eigenvector_of_node_0", [(1, 1, 9.0)], False, True), ("eigenvector_of_node_0", [(1, 1, 9.0)], True, True),
+                ("eigenvector_of_node_0", [(0, 0, 9.0), (1, 1, 1.0), (1, 1, 1.0)], False, True),
+                ("eigenvector_of_node_0", [(0, 0, 1.0), (1, 1, 9.0)], False, False),            # a tie: no side is right
+                ("eigenvector_of_node_0_weighted", [(0, 0, 1.0), (1, 1, 9.0)], False, True),
+                ("eigenvector_of_node_0_weighted", [(0, 0, 9.0), (1, 1, 1.0)], False, False),
+                ("eigenvector_of_node_0", [(0, 1, 1.0), (1, 1, 1.0)], False, False), ("eigenvector_of_node_0", [(1, 0, 1.0)], True, False)):
+            self.assertEqual(holds(name, 2, arcs, first, second, directed), want, (name, arcs))
+        self.assertFalse(holds("eigenvector_of_node_0", 2, [(1, 1, 1.0)], second, first))
+        self.assertFalse(holds("eigenvector_of_node_0", 2, [(1, 1, 1.0)], [1.0, 1.0], second))
+        self.assertFalse(holds("eigenvector_of_node_0", 3, [(1, 1, 1.0)], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]))
+
+    def test_hits(self):
+        nan = float("nan")
+        for arcs, directed, right, tools in (
+                ([(1, 0, 1.0)], True, [1.0, 0.0], ([0.0, 0.0], [nan, nan])), ([(1, 1, 1.0)], True, [0.0, 1.0], ([0.0, 0.0], [nan, nan])),
+                ([(1, 0, 1.0), (1, 1, 1.0)], True, [1.0, 1.0], ([0.0, 0.0],)), ([(1, 1, 1.0)], False, [0.0, 1.0], ([1.0, 0.0],)),
+                ([(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], True, [0.0, 1.0], ([1.0, 0.0],))):
+            self.assertTrue(holds("hub_of_node_0", 2, arcs, [1.0, 0.0], [0.0, 1.0], directed), arcs)
+            for t in tools:
+                self.assertTrue(holds("authority_of_node_0", 2, arcs, t, right, directed), (arcs, t))
+                self.assertFalse(holds("authority_of_node_0", 2, arcs, t, [0.5, 0.5], directed), (arcs, t))
+            self.assertFalse(holds("authority_of_node_0", 2, arcs, [0.5, 1.0], right, directed), arcs)
+        # an authority shared by the two: no hub alone
+        self.assertFalse(holds("hub_of_node_0", 2, [(0, 1, 1.0), (1, 1, 1.0)], [1.0, 0.0], [0.0, 1.0], True))
+        self.assertTrue(holds("authorities_of_node_0", 2, [(1, 0, 1.0)], [nan, nan], [0.0, 0.0], True))
+        self.assertFalse(holds("authorities_of_node_0", 2, [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0)], [nan, nan], [0.0, 0.0], True))
+
+
+class DigitsOfATree(unittest.TestCase):
+    def test_networkx_stays_within_and_a_larger_error_does_not(self):
+        """Paths, stars and random trees with weights over six to twelve orders of magnitude, against resistances in fractions."""
+        from fractions import Fraction
+        import random
+        rng, seen = random.Random(3), 0
+        for i in range(60):
+            n, span = rng.randrange(4, 60), rng.choice((3, 5, 6))
+            t = (nx.path_graph(n), nx.star_graph(n - 1), nx.from_prufer_sequence([rng.randrange(n) for _ in range(n - 2)]))[i % 3]
+            edges = [(u, v, 10 ** rng.uniform(-span, span)) for u, v in t.edges]
+            b = causes.derived("information_digits_of_a_tree", n, edges, False)
+            g = nx.Graph()
+            g.add_weighted_edges_from([(u, v, 1 / Fraction(w)) for u, v, w in edges])
+            s = {v: sum(nx.single_source_dijkstra_path_length(g, v).values()) for v in g}
+            g = nx.Graph()
+            g.add_weighted_edges_from(edges)
+            got = nx.information_centrality(g, weight="weight")
+            if b:
+                seen += 1
+                self.assertLessEqual(max(abs(got[v] * n - float(n / s[v])) for v in g), b)
+                self.assertLess(b, float(max(n / x for x in s.values())))
+        self.assertGreater(seen, 5)
+        self.assertEqual(causes.derived("information_digits_of_a_tree", 4, [(0, 1, 1.0), (1, 2, 2.0), (2, 3, 3.0)], False), 0.0)
+
+
 class Divisions(unittest.TestCase):
     # 2 7 8 9 3 and five isolates: 2 8 9 and 3 7 (modularity 1/9), or the five nodes together (0)
     HOUSE = [(2, 7, 1.0), (2, 8, 1.0), (2, 9, 2.0), (7, 3, 1.0), (8, 9, 2.0), (9, 3, 2.0)]
@@ -89,6 +150,20 @@ class Divisions(unittest.TestCase):
                 lab = leiden_runs._one_iteration(24, edges, (metric, gamma), seed)
                 got = {frozenset(v for v in range(24) if lab[v] == x) for x in lab}
                 self.assertEqual(got, {frozenset(c) for c in want}, (metric, seed))
+
+    def test_one_iteration_of_the_modularity(self):
+        """s081_bipartite of seed 20270102444: the libraries that iterate reach one division on every seed."""
+        edges = [(0, 11), (1, 9), (1, 10), (2, 8), (2, 10), (2, 11), (3, 8), (3, 9), (3, 10), (3, 11), (4, 8), (4, 9), (4, 10), (4, 11),
+                 (5, 8), (5, 9), (5, 11), (6, 9), (6, 10), (7, 9), (7, 10)]
+        plain = tuple((u, v, 1) for u, v in edges)
+        tool = list(leiden_runs.networkx_rows(12, plain, ("modularity", 1.0), 40))
+        best = (94 / 441, 2.0)
+        name = "one_iteration_of_leiden_modularity"
+        self.assertTrue(holds(name, 12, [(*e, 1.0) for e in edges], tool, [best] * 40))
+        self.assertTrue(holds(name, 12, [(*e, 2.0) for e in edges], tool, [best] * 40))       # the weights are not read
+        for t, o in (([best] * 40, tool), ([*tool[:-1], (0.0, 1.0)], [best] * 40), (tool[::-1], [best] * 40), (tool, [(0.25, 2.0)] * 40),
+                     (tool, [*[best] * 39, (1 / 6, 2.0)])):
+            self.assertFalse(holds(name, 12, [(*e, 1.0) for e in edges], t, o))
 
     def test_one_iteration_and_no_other(self):
         ring = tuple((i, (i + 1) % 30, 1) for i in range(30))
@@ -279,6 +354,157 @@ class OtherSide(unittest.TestCase):
             h = exponential(m)
             right.append(float(sum(1 - h[p, q] / g[p, q] for p in range(4) for q in range(4) if len({p, q, r}) == 3)) / 6)
         self.held("other_is_communicability_betweenness", right)
+
+
+class OneIterationAmongStable(unittest.TestCase):
+    """NetworkX's one iteration that ends in stable divisions only (fuzz.md, C34): a tree of 8 nodes."""
+    TREE = [(2, 0, 1.0), (1, 2, 1.0), (3, 2, 1.0), (4, 2, 1.0), (7, 4, 1.0), (6, 7, 1.0), (5, 3, 1.0)]
+
+    def test_the_tree(self):
+        name, tree = "one_iteration_among_stable", self.TREE
+        nx_ = [tuple(r) for r in leiden_runs.networkx_rows(8, tuple((u, v, 1) for u, v, _w in tree), ("cpm", 0.1), 200)]
+        best, less = max(nx_), min(nx_)
+        self.assertEqual((round(best[0], 4), round(less[0], 4), nx_.count(less)), (0.6143, 0.5714, 36))
+        igraph = [best] * 197 + [less] * 3
+        self.assertTrue(holds(name, 8, tree, nx_, igraph))
+        self.assertTrue(holds(name, 8, tree, igraph, nx_))
+        one = nx_.index(less)
+        off = [*nx_[:one], best, *nx_[one + 1:]]
+        self.assertFalse(holds(name, 8, tree, off, igraph))                                   # one seed is off
+        self.assertFalse(holds(name, 8, tree, nx_[::-1], igraph))                             # the same law, other seeds
+        self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
+
+
+class StopByRounding(unittest.TestCase):
+    """NetworKit's iteration with large weights (fuzz.md, H22): seed 20270104666, s036_isolates."""
+    EDGES = [(5, 2, 7.06675), (2, 0, 29061.3), (2, 8, 98.6642), (5, 4, 5.77587e-06), (8, 4, 0.0412646), (0, 5, 250.996),
+             (5, 8, 0.693961), (0, 8, 910836.0)]
+    TOOL = [1, 0, 0.031730234203094086, 0, 4.5257864984533464e-08, 0.00027412161059562923, 0, 0, 0.99109726036246326]
+
+    def test_the_step(self):
+        import numpy as np
+        a = np.zeros((9, 9))
+        for u, v, w in self.EDGES:
+            a[u, v] = a[v, u] = w
+        right = np.abs(np.linalg.eigh(a)[1][:, -1])
+        rows = lambda x: [(float(v),) for v in x]          # noqa: E731
+        right, tool = rows(right / right.max()), self.TOOL
+        both = lambda t, o: all(holds(n, 9, self.EDGES, rows(t), o)          # noqa: E731
+                                for n in ("iterate_at_a_rounded_stop", "other_is_perron_weighted"))
+        x = np.ones(9)
+        for _ in range(100_000):
+            x = a @ x
+            x /= np.linalg.norm(x)
+        self.assertTrue(both(tool, right))
+        self.assertFalse(both(x / x.max(), right))                                             # an iterate long before
+        self.assertFalse(both([v + 1e-9 * (i == 2) for i, v in enumerate(tool)], right))       # near one, but none
+        self.assertFalse(both([r[0] for r in right], right))                                   # the eigenvector itself
+        self.assertFalse(both(tool, rows(tool)))                                               # the other side is not it
+
+
+class PairsOfEnds(unittest.TestCase):
+    """The assortativity coefficient of a nearly regular network in NetworkX's sums (fuzz.md, H1)."""
+    EDGES = [(u, v, 1.0) for u in range(60) for v in range(u)] + [(1, 3, 1.0), (4, 9, 1.0), (4, 11, 1.0), (6, 6, 1.0)]
+
+    def test_both_ways_to_count(self):
+        c = causes.Case(60, self.EDGES, False, [], [])
+        arcs, values = causes._degree_arcs(c, step=2)
+        even = causes._even_pairs(c)
+        tool = causes._networkx_mixing(arcs, values)
+        for name, counted in (("degree_cancellation_both_ends", arcs), ("degree_cancellation_even", even)):
+            right = causes._correlation(counted)
+            self.assertTrue(holds(name, 60, self.EDGES, [(tool,)], [(right,)]), name)
+            self.assertTrue(holds(name, 60, self.EDGES, [(tool,)], [(causes._igraph_sums(counted),)]), name)
+            self.assertFalse(holds(name, 60, self.EDGES, [(tool + 1e-10,)], [(right,)]), name)
+            self.assertFalse(holds(name, 60, self.EDGES, [(tool,)], [(right + 1e-9,)]), name)
+
+
+class SmallPartBesideALargeOne(unittest.TestCase):
+    """e^A from one eigendecomposition (fuzz.md, H21)."""
+    N = 44
+    EDGES = [(u, v, 1.0) for u in range(40) for v in range(u)] + [(41, 42, 1.0)]
+
+    def test_the_leak(self):
+        import numpy as np
+        a = np.zeros((self.N, self.N))
+        for u, v, _w in self.EDGES:
+            a[u, v] = a[v, u] = 1
+        right = np.zeros_like(a)
+        for part in (range(40), (40,), (41, 42), (43,)):
+            at = np.ix_(part, part)
+            w, v = np.linalg.eigh(a[at])
+            right[at] = (v * np.exp(w)) @ v.T
+        lab, most, lead = causes._leak_bounds(self.N, self.EDGES)
+        self.assertEqual(lead, lab[0])
+        small = most[lab[43]]
+        self.assertTrue(1e-14 < small < 1)
+        rows = lambda m: [tuple(map(float, r)) for r in m]          # noqa: E731
+        for i, j, by, ok in ((43, 43, 0.9, True), (41, 42, 0.9, True), (43, 43, 1.1, False), (3, 3, 1e12, False)):
+            tool = right.copy()
+            tool[i, j] += by * most[lab[i]] if i > 39 else by
+            self.assertEqual(holds("communicability_leaks", self.N, self.EDGES, rows(tool), rows(right)), ok, (i, j, by))
+        wrong = right.copy()
+        wrong[43, 43] = 0
+        self.assertFalse(holds("communicability_leaks", self.N, self.EDGES, rows(right), rows(wrong)))
+
+
+class EigenvalueZero(unittest.TestCase):
+    """The simple eigenvalue 0 that NetworKit's solver leaves out (fuzz.md, O10)."""
+    N = 40
+
+    def sides(self, loops, leave_out):
+        import numpy as np
+        edges = [(u, v, 1.0) for u in range(self.N) for v in range(u)] + [(x, x, 1.0) for x in loops]
+        a = np.zeros((self.N, self.N))
+        for u, v, _w in edges:
+            a[u, v] = a[v, u] = 1
+        w, v = np.linalg.eigh(a)
+        order = list(range(self.N))[::-1]
+
+        def answer(ks):
+            return [(float(w[k]),) for k in ks] + [(1.0,)] * 3 + [(float(x),) for k in ks for x in v[:, k]]
+        return edges, answer([k for i, k in enumerate(order) if i != leave_out][:3]), answer(order[:3])
+
+    def test_what_is_left_out(self):
+        edges, tool, right = self.sides((1, 3), 1)
+        self.assertTrue(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool, right))
+        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, right, right))
+        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool[:6] + right[6:], right))      # not their vectors
+        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1, 3), 2)))
+        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1,), 1)))      # no eigenvalue 0
+
+
+class CutOffByTheGapBelow(unittest.TestCase):
+    """The powerlaw package's choice of a cut-off (fuzz.md, O44)."""
+    DEGREES = [1] * 3 + [2] * 3 + [3] * 8 + [4] * 9 + [5] * 9 + [6] * 9 + [18, 18, 19, 21, 21, 21, 23, 27]
+
+    def test_the_choice(self):
+        with mock.patch.object(causes, "_degrees", lambda c: self.DEGREES):
+            for tool, other, ok in ((4, 3, True), (3, 3, False), (4, 4, False), (5, 3, False), (18, 3, False), (7, 3, False)):
+                self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
+
+
+class ListedPaths(unittest.TestCase):
+    """Edges of length 0 on a network with some hundred shortest paths a pair (fuzz.md, C27 and O16)."""
+    def test_a_lattice_of_free_edges(self):
+        ladder = [(2 * i, 2 * i + 1, 0.0) for i in range(9)] + [(2 * i + s, 2 * i + 2 + s, 1.0) for i in range(8) for s in (0, 1)]
+        c = causes.Case(18, ladder, False, [], [])
+        listed = causes._on_simple_paths(c)
+        paths = causes._paths_listed(18, False, tuple(ladder))
+        g = nx.Graph()
+        g.add_weighted_edges_from(ladder)
+        want = {v: {tuple(p) for p in nx.all_shortest_paths(g, 0, v, weight="weight")} for v in g}
+        self.assertEqual([k for k, _ in paths], [len(want[v]) for v in range(18)])
+        by_hand = Counter()
+        for s in g:
+            for t in g:
+                if s != t:
+                    ps = {tuple(p) for p in nx.all_shortest_paths(g, s, t, weight="weight")}
+                    for p in ps:
+                        for e in zip(p, p[1:]):
+                            by_hand[tuple(sorted(e))] += 0.5 / len(ps)
+        for (u, v, _w), x in zip(ladder, listed):
+            self.assertAlmostEqual(x, by_hand[u, v], places=9)
 
 
 if __name__ == "__main__":

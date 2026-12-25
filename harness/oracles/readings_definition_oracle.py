@@ -1571,7 +1571,7 @@ def graphblas_directed_clustering(fx, e):
 def graphblas_square_clustering(fx, e):
     """graphblas-algorithms' square_clustering (algorithms/cluster.py, Apache-2.0) on the simple graph
     with its loops, which the tool leaves in the matrix and in the degrees: squares over
-    sum of the neighbours' degrees * (d - 1) - d (d - 1) - triangles - squares."""
+    sum of the neighbours' degrees * (d - 1) - d (d - 1) - triangles - squares, infinite where that is 0."""
     if fx.directed:
         return None
     n = fx.n
@@ -1583,7 +1583,7 @@ def graphblas_square_clustering(fx, e):
     np.fill_diagonal(p2, 0)
     squares = (p2 * (p2 - 1)).sum(axis=1) // 2
     under = (a @ deg) * (deg - 1) - deg * (deg - 1) - (p2 * a).sum(axis=1) - squares
-    return [float(Fraction(int(q), int(u))) if q and u else 0.0 for q, u in zip(squares, under)]
+    return [(float(Fraction(int(q), int(u))) if u else math.inf) if q else 0.0 for q, u in zip(squares, under)]
 
 
 @rule("sna_quantile", "documentation")

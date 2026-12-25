@@ -1161,6 +1161,39 @@ class ClassicalScaling(unittest.TestCase):
             one, two = np.linalg.eigvalsh(-j @ d @ j / 2), np.linalg.eigvalsh(-(d - d.mean(0) - d.mean(1)[:, None] + d.mean()) / 2)
             self.assertLessEqual(np.abs(one - two)[-2:].max(), 2 * self.bound(n, edges)[0][0])
 
+    def stress(self, n, edges):
+        return compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "stress"})
+
+    def test_the_stress_of_a_path(self):
+        """0 as the points lie on a line. Fuzz of seed 20270103555, m001_path: python-igraph 2.18e-14 for a tolerance of 1e-14."""
+        b = self.stress(169, [(i, i + 1, 1.0) for i in range(168)])
+        self.assertTrue(1.1e-14 < b[0] < 1e-9, b)
+        self.assertFalse(compare.agree([2.18e-14], [0.0], 1e-10, 1e-14))
+        self.assertTrue(compare.agree([2.18e-14], [0.0], 1e-10, 1e-14, cond=[2 * b[0]]))
+        self.assertFalse(compare.agree([2.02 * b[0] + 1e-14], [0.0], 1e-10, 1e-14, cond=[2 * b[0]]))
+
+    def test_the_stress_by_two_ways_to_form_the_matrix(self):
+        import random
+        from runner import objects
+        r, seen = random.Random(5), 0
+        for t in range(80):
+            n = r.randint(4, 40)
+            edges = [(r.randrange(v), v, 1.0) if t % 2 else (r.randrange(n), r.randrange(n), 1.0) for v in range(1, n)]
+            d = np.array(objects.scaling_distances(objects.Graph(n, False, edges).simple_adj()), float)
+            sq, j, out = d ** 2, np.eye(n) - 1 / n, []
+            for m in (-j @ sq @ j / 2, -(sq - sq.mean(0) - sq.mean(1)[:, None] + sq.mean()) / 2):
+                w, v = np.linalg.eigh((m + m.T) / 2)
+                x = v[:, -2:] * np.sqrt(np.maximum(w[-2:], 0))
+                at = np.triu_indices(n, 1)
+                far = np.sqrt(((x[at[0]] - x[at[1]]) ** 2).sum(1))
+                out.append(np.linalg.norm(far - d[at]) / max(np.linalg.norm(far), 1e-300))
+            b = self.stress(n, edges)
+            if b is not None:
+                seen += 1
+                self.assertLessEqual(abs(out[0] - out[1]), 2 * b[0])
+                self.assertLess(b[0], 1e-5)
+        self.assertGreater(seen, 50)
+
 
 class ReciprocalMean(unittest.TestCase):
     """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed

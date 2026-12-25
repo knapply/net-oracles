@@ -652,10 +652,9 @@
      "definition_gives": "An ego without ties has \\(E+I=0\\): not defined.",
      "tools": {
       "egor": {
-       "status": "differs",
-       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1). Undirected fixtures without parallel edges or loops agree.",
-       "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -668,10 +667,9 @@
      "definition_gives": "A self-loop is a tie to a node of the same group: counted in \\(I\\) when loops are counted as ties.",
      "tools": {
       "egor": {
-       "status": "differs",
-       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
-       "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -680,11 +678,9 @@
      "definition_gives": "Each parallel tie counts when ties are counted; counts of alters count each neighbour once.",
      "tools": {
       "egor": {
-       "status": "differs",
-       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
-       "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -693,11 +689,9 @@
      "definition_gives": "Whether in-, out- or all ties are counted is a choice of the analysis; ties in either direction are counted separately when ties are counted per edge.",
      "tools": {
       "egor": {
-       "status": "differs",
-       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
-       "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }

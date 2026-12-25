@@ -399,17 +399,21 @@ class Planted(unittest.TestCase):
             n = draw.randint(3, 6)
             g = graph(n, [(draw.randrange(n), draw.randrange(n), float(draw.randint(-2, 5))) for _ in range(draw.randint(2, 8))],
                       weighted=True)
-            w = {}
+            w, least = {}, {}                       # of parallel edges the heaviest counts, for the least weight the lightest
             for a, c, x in g.edges:
                 if a != c:
-                    w.setdefault((min(a, c), max(a, c)), x)                     # the first edge of a pair counts
+                    e = (min(a, c), max(a, c))
+                    w[e], least[e] = max(w.get(e, x), x), min(least.get(e, x), x)
             every = [m for r in range(n // 2 + 1) for m in itertools.combinations(w, r) if len({v for e in m for v in e}) == 2 * r]
             total = {m: sum(w[e] for e in m) for m in every}
             size = max(map(len, every))
-            best = (max(total.values()), max(total[m] for m in every if len(m) == size), min(total[m] for m in every if len(m) == size))
+            light = {m: sum(least[e] for e in m) for m in every}
+            best = (max(total.values()), max(total[m] for m in every if len(m) == size))
+            lowest = min(light[m] for m in every if len(m) == size)
             for m in every:
                 got = held("three_best_matchings", g, [len(m), *(v for e in m for v in reversed(e))] * 3)
-                self.assertEqual(got, [float(total[m] == best[0])] + [float(len(m) == size and total[m] == x) for x in best[1:]])
+                self.assertEqual(got, [float(total[m] == best[0])] + [float(len(m) == size and total[m] == best[1]),
+                                                                               float(len(m) == size and light[m] == lowest)])
         two = graph(4, [(0, 1), (1, 2), (2, 3)])
         good = [2, 0, 1, 2, 3]
         self.assertEqual(held("three_best_matchings", two, good * 3), [1.0] * 3)

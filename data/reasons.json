@@ -19606,8 +19606,8 @@
   "measure": "ei_index",
   "tool": "egor",
   "state": "checked-convention",
-  "reason": "egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop. The reference value counts ties: every edge in either direction, and a loop as an internal tie. A node without neighbours has no value in either. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): each alter counted once whatever the number or direction of ties the reference value equals the tool's on the networks where that was checked (gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir). egor 1.25.10 was run. Of 37 comparisons with the reference value 26 agree and 11 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 5 more.",
-  "short": "Different convention (direction, parallel edges and self-loops): egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop.",
+  "reason": "egor counts the rows of its table of alters. The values compared here gave it one row for each neighbour, so they count neighbours, where the reference value counts ties: every edge in either direction, and a loop as an internal tie. Given a row for every tie, egor returns the reference value. A node without neighbours has no value in either. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): each alter counted once whatever the number or direction of ties the reference value equals the tool's on the networks where that was checked (gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir). egor 1.25.10 was run. Of 37 comparisons with the reference value 26 agree and 11 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 5 more.",
+  "short": "Different convention (direction, parallel edges and self-loops): egor counts the rows of its table of alters.",
   "reason_incomplete": false,
   "tool_version": "1.25.10",
   "convention": [
@@ -19658,9 +19658,7 @@
    "agreeing": 26,
    "differing": 11
   },
-  "findings": [
-   "F073"
-  ],
+  "findings": [],
   "variants": [
    {
     "variant": "ei_index_node",
@@ -19705,7 +19703,7 @@
     }
    }
   ],
-  "why": "egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop. The reference value counts ties: every edge in either direction, and a loop as an internal tie. A node without neighbours has no value in either."
+  "why": "egor counts the rows of its table of alters. The values compared here gave it one row for each neighbour, so they count neighbours, where the reference value counts ties: every edge in either direction, and a loop as an internal tie. Given a row for every tie, egor returns the reference value. A node without neighbours has no value in either."
  },
  {
   "measure": "ei_index",
@@ -20231,15 +20229,16 @@
   "measure": "eigenvector",
   "tool": "pyigraph",
   "state": "checked-defect",
-  "reason": "igraph (Python) gives a wrong result on some inputs. eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 49 comparisons with the reference value 48 agree and 1 differs.",
-  "short": "Wrong on some inputs: eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242).",
+  "reason": "igraph (Python) gives a wrong result on some inputs. eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 49 comparisons with the reference value 48 agree and 1 differs.",
+  "short": "Wrong on some inputs: eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242); eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop (F430).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F121: With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes), with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds give all ones at 134 nodes. F242: InternalError: \"Invalid mode for eigenvector centrality\", on every directed graph.",
-  "expected": "F121: All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate F242: The scores with the directions of the arcs left out, as the documentation of the argument says (\"whether to consider edge directions in a directed graph\").",
+  "observed": "F121: With random.seed(1): all ones up to 114 nodes; from 115 nodes an ARPACK error for most lengths, and for 132 to 139 nodes a vector that is 0 at many nodes (67 of the 134 at 134 nodes), with a warning that the graph may not be strongly connected, which it is. The program silences that warning. Other seeds give all ones at 134 nodes. F242: InternalError: \"Invalid mode for eigenvector centrality\", on every directed graph. F430: (1, 0) whichever node has the more or the heavier loops, beside the right eigenvalue, 4 for two loops: the pair returned is no eigenvector of that eigenvalue on the first graph. Directed or not, weighted or not, the same. Three nodes, and two nodes with an edge between them, give the right vector. R igraph 1.6.0 gives (1, 0) as well.",
+  "expected": "F121: All ones: a directed cycle is strongly connected, so its Perron root 1 is simple and the eigenvector unique; every other eigenvalue also has modulus 1 (the n-th roots of unity), which is what an iterative solver from a random start cannot separate F242: The scores with the directions of the arcs left out, as the documentation of the argument says (\"whether to consider edge directions in a directed graph\"). F430: (0, 1) on the first graph: the matrix is diagonal, with 2 and 4, so the eigenvector of 4 is node 1's alone. Renaming the nodes must rename the values.",
   "findings": [
    "F121",
-   "F242"
+   "F242",
+   "F430"
   ],
   "comparisons": {
    "agreeing": 48,
@@ -24038,12 +24037,12 @@
   "measure": "hits",
   "tool": "pyigraph",
   "state": "checked-defect",
-  "reason": "igraph (Python) gives a wrong result on some inputs. hub_score and authority_score on the two-node digraph 1 -> 0 return hubs (1, 0) and authorities (0, 0) (F122). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 72 comparisons with the reference value 50 agree and 22 differ.",
-  "short": "Wrong on some inputs: hub_score and authority_score on the two-node digraph 1 -> 0 return hubs (1, 0) and authorities (0, 0) (F122).",
+  "reason": "igraph (Python) gives a wrong result on some inputs. hub_score and authority_score on two nodes that share no neighbour return node 0 as the hub, also where it is node 1 (F122). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 72 comparisons with the reference value 50 agree and 22 differ.",
+  "short": "Wrong on some inputs: hub_score and authority_score on two nodes that share no neighbour return node 0 as the hub, also where it is node 1 (F122).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F122: Hubs (1, 0) and authorities (0, 0) on 1 -> 0. On 0 -> 1 both are right, and so is every one-arc digraph of three or four nodes that was tried. R igraph gives hub 1 and authority NaN at node 0 on the same graph.",
-  "expected": "F122: Hubs (0, 1) and authorities (1, 0): node 1 has the only link and node 0 receives it. A = [[0, 0], [1, 0]] has the single nonzero singular value 1, so the vectors are unique.",
+  "observed": "F122: Hubs (1, 0) on every such graph. The authorities are then those of node 0's own links: (0, 0) on 1 -> 0 and on the loop 1 -> 1. On 0 -> 1 and 0 -> 0 the answer is right, and so is every one-arc digraph of three or four nodes that was tried. An undirected graph with loops alone gives (1, 0) for both, as eigenvector_centrality does (F430). R igraph gives hub 1 and authority NaN at node 0 on 1 -> 0.",
+  "expected": "F122: Hubs (0, 1) on 1 -> 0 and on 1 -> 1, where node 1 has the only link; authorities (1, 0) and (0, 1). The matrix A A' is diagonal, with one nonzero element at node 1, so the vectors are unique, and a graph with its nodes renamed must give the same values renamed.",
   "findings": [
    "F122"
   ],

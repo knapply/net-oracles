@@ -928,14 +928,42 @@ def _classical_scaling_bound(n, edges, params):
     the matrix, whatever its own size. The axes have the lengths of the square roots of the eigenvalues, so an eigenvalue 0 comes
     back as a second axis of that length, not as none. Reading the eigenvalues of Y'Y off its trace and discriminant
     rounds by 4 u of the largest."""
-    if params.get("output") != "points" or params.get("weighted") or n <= params.get("k", 2):
+    if params.get("output") not in ("points", "stress") or params.get("weighted") or n <= params.get("k", 2):
         return None
     import numpy as np
     from runner import objects
     sq = np.array(objects.scaling_distances(objects.Graph(n, False, edges).simple_adj()), dtype=float) ** 2
     b = -(sq - sq.mean(0) - sq.mean(1)[:, None] + sq.mean()) / 2
     e = (tau(n) + 4 * U) * float(np.linalg.norm(b, 2)) + 6 * n * U * float(sq.max())
+    if params["output"] == "stress":
+        return _stress_bound(b, e, params.get("k", 2))
     return [(e, e), (0.0, 0.0)]
+
+
+def _stress_bound(b, e, k):
+    """Kruskal's stress-1 of the first k axes of B, ||sq. dist - D|| / ||dist|| over the pairs, for a side whose B lies
+    within e in the 2-norm.
+
+    The squared distance of two points is C_ii + C_jj - 2 C_ij, C the part of B on the r of the first k axes that have a
+    positive eigenvalue (above 2 e). With the gap g to the next eigenvalue the projector on them turns by at most e / (g - e)
+    (Davis and Kahan 1970), so C moves by at most f = 2 l_1 e / (g - e) + e, and an axis at most 2 e long, up to 3 e as computed,
+    adds 3 e. The squared distance moves by at most 4 (f + 3 e) = h, a distance d by min(h / d, sqrt(h)); a coordinate, a unit vector's
+    times the root of l_1, is rounded by tau sqrt(l_1). The numerator is a norm, so it moves by no more than the norm of
+    these, and the denominator by that part of itself. None where the axes are not settled."""
+    import numpy as np
+    w, v = np.linalg.eigh(b)
+    w, v = w[::-1], v[:, ::-1]
+    r = int((w[:k] > 2 * e).sum())
+    if not r or not w[r - 1] - w[r] > 4 * e:
+        return None
+    x = v[:, :r] * np.sqrt(w[:r])
+    at = np.triu_indices(len(b), 1)
+    d = np.sqrt(((x[at[0]] - x[at[1]]) ** 2).sum(axis=1))
+    h = 4 * (2 * w[0] * e / (w[r - 1] - w[r] - e) + 4 * e)
+    off = np.minimum(h / np.maximum(d, 1e-300), math.sqrt(h)) + 2 * tau(len(b)) * math.sqrt(w[0])
+    part = float(np.linalg.norm(off) / np.linalg.norm(d))
+    true = np.sqrt(np.maximum(b[at[0], at[0]] + b[at[1], at[1]] - 2 * b[at], 0))        # the hop distances again
+    return None if part >= 0.5 else [part * (1 + float(np.linalg.norm(d - true) / np.linalg.norm(d))) / (1 - part)]
 
 
 def _modularity_matrix_bound(n, edges, directed, params, cap=CONDITIONED_MAX):
@@ -1078,7 +1106,7 @@ def _laplacian_bound(kind, n, edges, directed, params, cap):
                 ssum = r.sum(axis=1)
                 gm = m * U / (1 - m * U)
                 ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
-                if not np.all(ds <= cap * ssum):
+                if not np.all(ds <= cap * ssum) or not np.all(ds < ssum):       # an error as large as S bounds nothing
                     return None
                 scale = float(m) if params.get("fn") == "information_centrality" else 1.0
                 val = scale / ssum

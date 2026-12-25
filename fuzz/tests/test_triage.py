@@ -317,6 +317,15 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [0.0], "y": [5e-6]}, [key]), {("x", "y"): "unknown"})
 
+    def test_missing_numbers_beside_rounding(self):
+        """A key of missing numbers alone: beside them the numbers agree as any pair's must, no more (seed 20270102444:
+        6.0922160000000005 against 6.0922159999999996 left rustworkx's negative cycle unknown)."""
+        fits = lambda b, w: triage.within_fn(("x", "y"), [math.nan, 6.0922160000000005], b, "values", tol=(1e-12, 1e-14))(  # noqa: E731
+            dict(KEY, within=w))
+        for b, want in ((6.0922159999999996, True), (6.0922160000000005, True), (6.0922161, False)):
+            self.assertEqual(fits([1.0, b], {"nonfinite": "any"}), want, b)
+        self.assertFalse(fits([1.0, 6.0922159999999996], {"nonfinite": "any", "abs": 1e-17}))
+
     def test_within_by_column(self):
         """A seed sample's modularity and its number of groups are bounded apart: a modularity off by 1
         is not known because the number of groups may differ by more."""
@@ -1623,6 +1632,17 @@ class HitsPair(unittest.TestCase):
         self.assertEqual(self.outcome([1, 0, 0.25, 0], [0, 0.25, 0, 1], pair="opposite_signs")[0], {"differs": 2})
         self.assertEqual(self.outcome([0, 1, 0, 0], [0, 0, 0, 1], pair="opposite_signs")[0],
                          {"differs": 1, "subspace": 1})
+
+
+class RangeOfAWeightedMean(unittest.TestCase):
+    """clustering_barrat is a mean of 0s and 1s by weight: within 0 and 1, unless a weight is negative (seed 20270103555:
+    1.25 and 1.5 in both sides). Then neither end holds, and with weights of 0 or more both do."""
+    def test_the_ends(self):
+        from runner import ranges
+        for m in ("clustering_barrat", "clustering_onnela", "average_clustering_onnela", "nxo_directed_clustering_weighted"):
+            rng = ranges.live()[m]
+            self.assertEqual(ranges.outside(rng, [1.5, -0.5, 1.0], ranges.size_of(4, [1.0, 0.0, 3.0])), [1.5, -0.5], m)
+            self.assertEqual(ranges.outside(rng, [1.5, -0.5], ranges.size_of(4, [1.0, -0.25, 3.0])), [], m)
 
 
 if __name__ == "__main__":

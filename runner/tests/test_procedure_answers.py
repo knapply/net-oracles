@@ -5,11 +5,12 @@ import math
 import os
 import unittest
 
-from runner import cells, config, declared, garbage, objects
+from runner import cells, config, declared, garbage, objects, references
 
 REFS = os.path.join(config.REPO, "harness")
 ENTRIES = {"st_kfactor_edges": "k_factors_valid", "st_mwm_pairs": "three_matchings_valid", "ap_nx_random": "random_answers_valid",
-           "nx_kernighan_lin": "bisection_no_worse", "st_hampath": "tournament_path_valid"}
+           "nx_kernighan_lin": "bisection_no_worse", "st_hampath": "tournament_path_valid",
+           "nxo_prominent_group": "prominent_pair_valid"}
 SQUARE = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 5.0), (2, 3, 1.0), (3, 0, 5.0)], True)
 
 
@@ -37,7 +38,10 @@ class Procedures(unittest.TestCase):
                 if g.n > 60:
                     continue
                 with open(path) as f:
-                    flat = [cells.parse_cell(x.strip()) for x in f.read().splitlines()[1:]]
+                    flat = references.flatten([tuple(map(cells.parse_cell, x.split())) for x in f.read().splitlines()[1:]])
+                if (entry, fx) == ("nxo_prominent_group", "empty"):         # F291: a value and no nodes
+                    self.assertIs(has(check, g, flat), False)
+                    continue
                 self.assertIsNot(has(check, g, flat), False, (entry, fx))
                 seen += 1
             self.assertGreater(seen, 10, entry)
@@ -59,6 +63,43 @@ class Procedures(unittest.TestCase):
         self.assertIs(has("three_matchings_valid", SQUARE, [2, 1, 2, 2, 3] + heavy + light), False)     # they meet in 2
         self.assertIs(has("three_matchings_valid", objects.Graph(1, False, []), [0, 0, 0]), True)
         self.assertIs(has("three_matchings_valid", objects.Graph(1, False, []), [3]), False)
+
+    def test_prominent_pairs(self):
+        star = objects.Graph(5, False, [(0, v, 1.0) for v in range(1, 5)])      # any pair with the centre: 6 ordered pairs of 6
+        for flat in ([1, 0, 1], [1, 4, 0]):
+            self.assertIs(has("prominent_pair_valid", star, flat), True, flat)
+        for flat in ([0, 1, 2], [1, 1, 2], [0.99, 0, 1], [1, 0], [1, 0, 0], [1, 0, 5], [0], [cells.NA], [1, 0, 1, 2]):
+            self.assertIs(has("prominent_pair_valid", star, flat), False, flat)
+        two = objects.Graph(6, False, [(0, 1, 1.0), (1, 2, 1.0), (3, 4, 1.0), (4, 5, 1.0)])     # two paths: their middles, 4 of 12
+        self.assertIs(has("prominent_pair_valid", two, [0.33, 4, 1]), True)
+        self.assertIs(has("prominent_pair_valid", two, [0.17, 0, 1]), False)       # the value is theirs, and another pair has more
+        self.assertIs(has("prominent_pair_valid", objects.Graph(3, False, []), [0, 0, 1]), False)
+
+    def test_pairs_betweenness(self):
+        """Against the count by definition: every shortest path of every pair, one by one."""
+        from itertools import combinations
+        import random
+        rng = random.Random(4)
+
+        def paths(near, s, t):
+            level = [[s]]
+            while level and not any(p[-1] == t for p in level):
+                seen = {v for p in level for v in p}
+                level = [[*p, w] for p in level for w in near[p[-1]] if w not in seen]
+            return [p for p in level if p[-1] == t]
+        for directed in (False, True):
+            for _ in range(6):
+                n = rng.randrange(4, 8)
+                arcs = [(u, v, 1.0) for u in range(n) for v in range(n) if u != v and rng.random() < 0.3]
+                near = [{v for a, v, _w in arcs if a == u} | (set() if directed else {a for a, v, _w in arcs if v == u}) for u in range(n)]
+                got = objects.pairs_betweenness(objects.Graph(n, directed, arcs))
+                for pair in combinations(range(n), 2):
+                    want = 0.0
+                    for s in set(range(n)) - set(pair):
+                        for t in set(range(n)) - set(pair) - {s}:
+                            ways = paths(near, s, t)
+                            want += sum(bool(set(p) & set(pair)) for p in ways) / len(ways) if ways else 0
+                    self.assertAlmostEqual(got[pair], want, 9)
 
     def test_halves(self):
         self.assertIsNone(has("bisection_no_worse", SQUARE, [0, 0, 1, 1]))               # the halves it starts from

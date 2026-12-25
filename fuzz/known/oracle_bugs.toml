@@ -152,6 +152,17 @@ cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place: from run to run on the same graph the three largest come out as 1.802, 1.732, 1.732 (right) or 1.802, 1.732, 1.618"
 
 [[key]]
+entry = "eig_adjacency_largest"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["loops"]
+# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
+
+[[key]]
 entry = "assort_degree_subset"
 tool = "networkx"
 class = "oracle_bug"
@@ -273,6 +284,17 @@ when = ["symmetric_nodes"]
 within = {abs = 0.23}
 cause = "adjacency_eigenvalue_repeated"
 what = "NetworKit's adjacency eigensolver gives different results from call to call: when one of the requested eigenvalues is repeated, it sometimes returns it once and the next one in its place (a 60-node cycle: 2, 1.989, 1.989 in 38 of 40 calls, 2, 1.989, 1.956 in 2)"
+
+[[key]]
+entry = "eig_adjacency_largest_lanczos"
+tool = "networkit"
+class = "oracle_bug"
+group = "O10"
+when = ["loops"]
+# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+within = {abs = 2.0, nonfinite = "any"}
+cause = "adjacency_eigenvalue_zero_missed"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
 
 # Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
 # Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
@@ -464,8 +486,8 @@ against = ["definition", "igraph"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
-cause = "hub_of_one_arc"
-what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+cause = "hub_of_node_0"
+what = "python-igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
 
 [[key]]
 entry = "hits_hubs"
@@ -476,8 +498,8 @@ against = ["definition", "pyigraph"]
 when = ["two_nodes"]
 within = {abs = 2.0}
 gives = [0, 1]
-cause = "hub_of_one_arc"
-what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+cause = "hub_of_node_0"
+what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
 
 [[key]]
 entry = "hits_authorities"
@@ -487,9 +509,9 @@ group = "O27"
 against = ["definition"]
 when = ["two_nodes"]
 within = {abs = 2.0}
-gives = [0]
-cause = "authority_of_one_arc"
-what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
+gives = [0, 1]
+cause = "authority_of_node_0"
+what = "python-igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
 
 [[key]]
 entry = "hits_authorities"
@@ -500,8 +522,8 @@ against = ["definition"]
 when = ["two_nodes"]
 within = {nonfinite = "tool"}
 gives = [nan]
-cause = "authority_of_one_arc"
-what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+cause = "authority_of_node_0"
+what = "R igraph's HITS on two nodes that link to no common node, node 1 with the more links (F122): on the digraph 1 -> 0 hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
 
 [[key]]
 entry = "hits_authorities"
@@ -511,8 +533,33 @@ group = "O27"
 against = ["igraph", "pyigraph"]
 when = ["two_nodes"]
 within = {nonfinite = "any"}
-cause = "authorities_of_one_arc"
+cause = "authorities_of_node_0"
 what = "R igraph and python-igraph on the two-node digraph 1 -> 0 (F122), both wrong and each in its way: authority_score gives NaN at both nodes in R and (0, 0) in Python, where the authorities are (1, 0)"
+
+# Found by a full round of seed 20270102444 (s036_isolates, two nodes and one loop); fuzz.md, O52.
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0"
+what = "python-igraph's eigenvector centrality on two nodes with loops and no edge between them, node 1 with the more loops (F430): (1, 0) with the right eigenvalue, where the eigenvector is (0, 1); on the undirected network with the one loop 1-1 it gives (1, 0) and 2"
+
+[[key]]
+entry = "eigenvector_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O52"
+against = ["definition", "graphtool", "networkit"]
+when = ["two_nodes"]
+within = {abs = 1.0}
+gives = [0, 1]
+cause = "eigenvector_of_node_0_weighted"
+what = "As for eigenvector (F430), node 1 with the heavier loops: (1, 0) for loops of weight 1 at node 0 and 3 at node 1"
 
 # Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.
 [[key]]
@@ -594,8 +641,8 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "sna"]
-within = {derived = "information_digits"}
-what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+within = {derived = "information_digits_of_a_tree"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); where the condition number is too large for that bound, on a tree, no more than its ties let elimination lose (5e-6 of the value on a path of 66 nodes with weights from 2.8e-6 to 7.6e5)"
 
 [[key]]
 entry = "cx_resistance_weighted"
@@ -706,9 +753,10 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O40"
 against = ["definition"]
-# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month)
+# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month, 2 for 16
+# on 27 nodes)
 same_as = "definition/gt_plfit_xmin_as_igraph"
-within = {rel = 0.75}
+within = {derived = "degree_span"}
 cause = "other_is_best_cutoff"
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
@@ -880,6 +928,18 @@ within = {derived = "group_number_span"}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
 
+# Found by a full round of seed 20270102444 (s081_bipartite); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "networkit", "pyigraph"]
+# as for leiden_seeds_cpm: the cause computes NetworkX's row for every seed
+within = {derived = "group_number_span"}
+cause = "one_iteration_of_leiden_modularity"
+what = "As for leiden_seeds_cpm (F251), of the modularity: on 12 nodes and 21 edges of two modes leidenalg, NetworKit and python-igraph reach 0.21315 in every one of 200 seeds, and NetworkX, after its one iteration, in 142; its other 58 seeds stop at divisions that a further iteration improves"
+
 # Triaged from the deep fuzz of seed 20261230525 (m004_clique, weights from 1e-6 to 1e6); fuzz.md, O43.
 [[key]]
 entry = "cr_mean_weighted_min"
@@ -914,6 +974,17 @@ against = ["definition", "pyigraph"]
 within = {abs = 0.5}
 cause = "gap_below_the_degrees"
 what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"
+
+[[key]]
+entry = "gt_plfit_xmin_bounded"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O44"
+against = ["definition"]
+# both cut-offs are computed; each is one of the degrees
+within = {derived = "degree_span"}
+cause = "cutoff_by_gap_below"
+what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point (F371), so its search can take another cut-off: 4 (its D 0.1405, the distance 0.1659) for 3 (0.1406) on 49 degrees of which 41 are 1 to 6 and eight 18 to 27"
 
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, O45.
 [[key]]

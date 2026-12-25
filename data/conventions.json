@@ -13765,14 +13765,9 @@
   "tool": "egor",
   "scope": "any",
   "weights_required": false,
-  "call": "egor::comp_ei(egor object, alt.attr = 'group', ego.attr = 'group')",
-  "outcome": "differs",
-  "differs_when": [
-   "directed",
-   "multi_edges",
-   "isolates",
-   "loops"
-  ],
+  "call": "egor::comp_ei(egor object with one alter for every tie of the ego, alt.attr = 'group', ego.attr = 'group')",
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
@@ -13782,7 +13777,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1). Undirected fixtures without parallel edges or loops agree.",
+  "note": "egor counts the rows of its table of alters. The script hands it one row for a tie, a second one for a parallel edge and one of the ego's own group for a self-loop, since the index counts ties; with one row for a neighbour, as in a survey of names, the index is of neighbours.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 1e-15
@@ -22936,7 +22931,8 @@
   "call": "nx.prominent_group(G, 2), value then group",
   "outcome": "differs",
   "differs_when": [
-   "disconnected"
+   "directed",
+   "undirected"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -22949,6 +22945,19 @@
    "rel": 0.0,
    "abs": 0.0
   },
+  "differs_on_inputs": [
+   "complete5_dir",
+   "complete6",
+   "cut_node_multi",
+   "cycle7_dir",
+   "path10",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "star8",
+   "two_cliques",
+   "two_triangles_isolate",
+   "twomode_split"
+  ],
   "no_value_on_inputs": [
    "gnp_dir_sparse",
    "multi_loops_dir",
@@ -22960,7 +22969,8 @@
    "real_small_go_slim",
    "single_node",
    "weighted_dir",
-   "real_small_activsg200"
+   "real_small_activsg200",
+   "empty"
   ]
  },
  {

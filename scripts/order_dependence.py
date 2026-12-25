@@ -23,7 +23,8 @@ The comparison is on the whole encoded answer after mapping back (sets compared 
 encoding sorts them, orders and orientations as given): ap_nx_ramsey's sets and clique list,
 ap_tw_min_degree's width, bags and tree, st_hampath's path, st_chordal_order's set of cliques,
 st_junction's nodes in order and tree, st_asteroidal's triple, st_mwm_pairs' sets of pairs,
-nxo_prominent_greedy's value and group in the order the greedy search added its members.
+nxo_prominent_greedy's value and group in the order the greedy search added its members,
+nxo_prominent_group's value and group as a set.
 
 The entries added on 22 December 2026 are the remaining NetworkX procedures for which the manifest
 states that no definition exists (the definition block of each reads "no closed form"): the
@@ -115,6 +116,12 @@ def triple(out, m):
 
 def value_group(out, m):
     return tuple(out) if len(out) != 2 else (out[0], tuple(m[x] for x in out[1]))
+
+
+def value_pair(out, m):
+    """The value and the group as a set."""
+    value, group = value_group(out, m)
+    return value, frozenset(group)
 
 
 def _flat(out):
@@ -244,6 +251,7 @@ ENTRIES = {
     "st_asteroidal": ("structure_nx_networkx_oracle", triple),
     "st_mwm_pairs": ("structure_nx_networkx_oracle", factors),
     "nxo_prominent_greedy": ("nx_order_networkx_oracle", value_group),
+    "nxo_prominent_group": ("nx_order_networkx_oracle", value_pair),
     "nx_label_propagation": ("community_nx_networkx_oracle", partitions),
     "nx_greedy_modularity": ("community_nx_networkx_oracle", partitions),
     "nx_greedy_modularity_res": ("community_nx_networkx_oracle", partitions),
@@ -287,7 +295,7 @@ def _side(fx):
 
 
 # Entries whose single run is slow: the reversal and two shuffles above 40 nodes.
-SLOW = {"nx_naive_greedy_exact", "st_kfactor_edges"}
+SLOW = {"nx_naive_greedy_exact", "st_kfactor_edges", "nxo_prominent_group"}
 
 # Entries run through the oracle script's cell(), as its own loop runs them.
 BY_CELL = set(CLASSES) | SLOW | {

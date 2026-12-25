@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "cx_communicability",
+ "group": "H21",
+ "tool": "networkx"
+}

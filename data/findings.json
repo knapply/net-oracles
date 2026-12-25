@@ -89,16 +89,18 @@
   "version": "0.18.1",
   "measure": "pagerank",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "PageRank stops on an L1 change below n * tol",
-  "reproduction": null,
+  "reproduction": "import numpy as np\nimport rustworkx as rx\nn = 2000\narcs = sorted({(i, (i * i + 7 * k * k + k) % n) for i in range(n) for k in range(1, 6)} - {(i, i) for i in range(n)})\ng = rx.PyDiGraph()\ng.add_nodes_from(range(n))\ng.add_edges_from([(u, v, 1.0) for u, v in arcs])\nA = np.zeros((n, n))\nfor u, v in arcs:\n    A[u, v] = 1\nexact = np.linalg.solve(np.eye(n) - 0.85 * (A / A.sum(1)[:, None]).T, np.full(n, 0.15 / n))\nfor tol in (1e-6, 1e-9):\n    x = rx.pagerank(g, alpha=0.85, tol=tol)\n    print(f\"tol {tol:.0e}, n tol {n * tol:.0e}: 1-norm of the error {sum(abs(x[v] - exact[v]) for v in range(n)):.3e}\")",
+  "reproduction_env": "rustworkx",
+  "reproduction_output": "tol 1e-06, n tol 2e-03: 1-norm of the error 2.186e-03\ntol 1e-09, n tol 2e-06: 1-norm of the error 2.275e-06",
   "observed": "The iteration ends when the last step is below n * tol in the 1-norm: with tol 1e-6 on a random directed graph of 2,000 nodes, damping 0.85, the scores are 1.8e-3 from the exact ones in the 1-norm.",
   "expected": "The exact solution. The documentation states the rule: the function stops when the error \"is smaller than the error tolerance multiplied by the number of nodes\".",
   "evidence": "The same rule as in NetworkX (F138). Compared with an exact linear solve.",
   "references": [],
   "last_tested": {
    "version": "0.18.1",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -170,16 +172,18 @@
   "version": "2.3.4",
   "measure": "leading_eigen",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance",
-  "reproduction": null,
+  "reproduction": "# the 77 characters of Les Miserables (Knuth 1993) and the 254 pairs that share a chapter, with the number of chapters\nfrom <- c(1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,\n  11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 13, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18,\n  18, 18, 18, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21, 22, 22, 23, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25,\n  25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28,\n  28, 28, 28, 28, 28, 28, 28, 29, 29, 30, 30, 30, 30, 30, 31, 35, 35, 35, 35, 36, 36, 36, 37, 37, 38, 40, 40, 42, 42,\n  42, 42, 42, 42, 42, 42, 42, 47, 47, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 50, 50,\n  50, 50, 50, 52, 52, 52, 52, 55, 56, 56, 56, 56, 56, 56, 56, 56, 56, 58, 58, 58, 58, 58, 58, 58, 58, 59, 59, 59, 59,\n  59, 59, 59, 59, 59, 59, 60, 60, 60, 60, 60, 60, 60, 61, 61, 61, 61, 61, 61, 62, 62, 62, 62, 62, 63, 63, 63, 63, 63,\n  64, 64, 64, 64, 65, 65, 65, 66, 66, 67, 69, 69, 69, 69, 70, 70, 70, 71, 71, 72, 74)\nto <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 11, 11, 12, 13, 14, 15, 16, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35,\n  36, 37, 38, 39, 44, 45, 49, 50, 52, 56, 59, 65, 69, 70, 71, 72, 73, 24, 18, 19, 20, 21, 22, 23, 24, 19, 20, 21, 22,\n  23, 24, 27, 56, 20, 21, 22, 23, 24, 21, 22, 23, 24, 22, 23, 24, 23, 24, 24, 25, 26, 28, 30, 31, 32, 26, 27, 28, 42,\n  43, 51, 69, 70, 71, 27, 28, 40, 41, 42, 43, 49, 56, 69, 70, 71, 72, 76, 28, 44, 50, 52, 55, 56, 73, 29, 30, 32, 34,\n  44, 49, 59, 69, 70, 71, 72, 73, 45, 46, 35, 36, 37, 38, 39, 32, 36, 37, 38, 39, 37, 38, 39, 38, 39, 39, 53, 56, 43,\n  56, 58, 63, 69, 70, 71, 72, 76, 48, 49, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 69, 70, 72, 74, 75, 76, 77, 51,\n  52, 55, 56, 57, 53, 54, 55, 56, 56, 57, 58, 59, 60, 62, 63, 64, 65, 66, 59, 60, 62, 63, 64, 65, 66, 68, 60, 61, 62,\n  63, 64, 65, 66, 67, 71, 77, 61, 62, 63, 64, 65, 66, 67, 62, 63, 64, 65, 66, 67, 63, 64, 65, 66, 67, 64, 65, 66, 67,\n  77, 65, 66, 67, 77, 66, 67, 77, 67, 77, 77, 70, 71, 72, 76, 71, 72, 76, 72, 76, 76, 75)\nchapters <- c(1, 8, 10, 1, 1, 1, 1, 2, 1, 5, 6, 3, 3, 1, 1, 1, 1, 1, 9, 7, 12, 31, 17, 8, 2, 3, 1, 2, 3, 3, 2, 2, 2,\n  3, 1, 1, 2, 2, 19, 4, 1, 1, 1, 1, 1, 1, 2, 4, 4, 4, 3, 3, 3, 3, 4, 4, 3, 3, 3, 3, 1, 1, 4, 3, 3, 3, 3, 4, 3, 3, 3,\n  5, 4, 4, 4, 4, 4, 2, 1, 5, 1, 1, 2, 13, 4, 1, 2, 1, 1, 1, 1, 1, 1, 5, 1, 1, 3, 2, 1, 2, 5, 6, 4, 1, 3, 1, 1, 3, 2,\n  1, 21, 2, 1, 1, 1, 1, 1, 1, 6, 1, 2, 1, 1, 1, 3, 2, 2, 2, 1, 1, 1, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 5, 1,\n  1, 1, 1, 1, 1, 1, 1, 2, 4, 1, 7, 6, 1, 2, 7, 5, 5, 3, 1, 1, 1, 1, 2, 2, 1, 1, 1, 9, 1, 12, 1, 1, 1, 2, 6, 1, 1, 1,\n  7, 5, 1, 9, 1, 5, 2, 1, 2, 1, 2, 2, 1, 1, 3, 15, 4, 6, 17, 4, 10, 5, 3, 1, 1, 2, 5, 13, 5, 9, 5, 1, 2, 3, 2, 2, 2,\n  1, 6, 3, 6, 5, 1, 6, 12, 5, 2, 1, 4, 5, 1, 1, 7, 3, 1, 2, 1, 1, 6, 4, 2, 3, 4, 2, 3, 2, 1, 1, 3)\ng <- igraph::make_graph(rbind(from, to), directed = FALSE)\nfound <- igraph::cluster_leading_eigen(g, weights = chapters)\ncat(\"modularity:\", sprintf(\"%.7f\", igraph::modularity(found)), \"\\n\")\ncat(\"groups:\", length(found), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "modularity: 0.5404499\ngroups: 8",
   "observed": "0.5404499 on Les Miserables (weighted)",
   "expected": "0.5404514 from the exact eigenvector",
   "evidence": "igraph 2.3.4 stops ARPACK's iteration at a tolerance that leaves an entry near zero on the other side (les_miserables). The definition's eigenvector is computed densely.",
   "references": [],
   "last_tested": {
    "version": "2.3.4",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -523,16 +527,18 @@
   "version": "3.7",
   "measure": "label_propagation",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Ties are broken by Python set or insertion order",
-  "reproduction": null,
+  "reproduction": "import networkx as nx\nsquare = [(0, 1), (1, 2), (0, 3), (3, 2)]\nfor edges in (square, square[::-1]):      # one graph, its edges added in the two orders\n    print(nx.shortest_path(nx.Graph(edges), 0, 2))",
+  "reproduction_env": "main",
+  "reproduction_output": "[0, 1, 2]\n[0, 3, 2]",
   "observed": "results depend on iteration order",
   "expected": "tie rule not specified by the published algorithm",
   "evidence": "Same for greedy modularity, lowest common ancestors, dispersion, shortest-path choice and minimum cuts.",
   "references": [],
   "last_tested": {
    "version": "3.7",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1067,9 +1073,11 @@
   "version": "2019-03-03",
   "measure": "betweenness",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Betweenness counts ordered pairs on undirected networks",
-  "reproduction": null,
+  "reproduction": "addpath(genpath(getenv('BCT')));                  % the unpacked toolbox\nA = zeros(4); A(1, 2) = A(2, 3) = A(3, 4) = 1; A = A + A';      % the undirected path 1 - 2 - 3 - 4\nprintf('betweenness_bin: %g %g %g %g\\n', betweenness_bin(A));\nprintf('pairs with node 2 strictly between: 1 3 and 1 4\\n');",
+  "reproduction_env": "octave",
+  "reproduction_output": "betweenness_bin: 0 4 4 0\npairs with node 2 strictly between: 1 3 and 1 4",
   "observed": "exactly twice the standard value",
   "expected": "each unordered pair once",
   "evidence": "Entry betweenness: 0, 16, 28, 36 for 0, 8, 14, 18 on path10; directed fixtures agree.",
@@ -1078,7 +1086,7 @@
   ],
   "last_tested": {
    "version": "2019-03-03",
-   "date": "2026-12-18"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1087,9 +1095,11 @@
   "version": "2019-03-03",
   "measure": "clustering",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "clustering_coef_bd and transitivity_bd are Fagiolo's directed coefficients",
-  "reproduction": null,
+  "reproduction": "addpath(genpath(getenv('BCT')));                  % the unpacked toolbox\nA = zeros(4); A(1, 2) = A(2, 3) = A(3, 1) = A(3, 4) = 1;        % the directed cycle 1 -> 2 -> 3 -> 1 and the arc 3 -> 4\nU = double(A | A');                                 % the same links without their directions\nprintf('clustering_coef_bd: %.6f %.6f %.6f %.6f\\n', clustering_coef_bd(A));\nprintf('clustering_coef_bu without directions: %.6f %.6f %.6f %.6f\\n', clustering_coef_bu(U));\nprintf('transitivity_bd: %.6f\\n', transitivity_bd(A));\nprintf('transitivity_bu without directions: %.6f\\n', transitivity_bu(U));",
+  "reproduction_env": "octave",
+  "reproduction_output": "clustering_coef_bd: 0.500000 0.500000 0.166667 0.000000\nclustering_coef_bu without directions: 1.000000 1.000000 0.333333 0.000000\ntransitivity_bd: 0.300000\ntransitivity_bu without directions: 0.600000",
   "observed": "values differ from the undirected-neighbourhood value on 5 directed fixtures",
   "expected": "the coefficient of the network with directions left out",
   "evidence": "Undirected simple networks agree.",
@@ -1098,7 +1108,7 @@
   ],
   "last_tested": {
    "version": "2019-03-03",
-   "date": "2026-12-18"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1110,6 +1120,7 @@
   "status": "observed",
   "title": "charpath takes the longest finite distance; NaN for a node reaching nobody",
   "reproduction": null,
+  "no_program": "charpath calls nanmax, which belongs to the Statistics Toolbox of MATLAB and is missing in the Octave that runs the programs here.",
   "observed": "NaN diameter for an edgeless network; radius ignores nodes reaching nobody",
   "expected": "the largest finite distance, 0 without edges",
   "evidence": "Entries eccentricity, radius and diameter: an isolated node has no finite distance, and the largest of an empty list is NaN.",
@@ -1148,16 +1159,18 @@
   "version": "2019-03-03",
   "measure": "degree",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Degree, coreness and local efficiency count a cell once, whatever its value",
-  "reproduction": null,
+  "reproduction": "addpath(genpath(getenv('BCT')));                  % the unpacked toolbox\nA = ones(4) - eye(4); A(1, 2) = A(2, 1) = 2;        % four nodes, all linked, nodes 1 and 2 by two parallel edges\nprintf('degrees_und: %g %g %g %g\\n', degrees_und(A));\nprintf('sums of the rows: %g %g %g %g\\n', sum(A));\nprintf('kcoreness_centrality_bu: %g %g %g %g\\n', kcoreness_centrality_bu(A));",
+  "reproduction_env": "octave",
+  "reproduction_output": "degrees_und: 3 3 3 3\nsums of the rows: 4 4 3 3\nkcoreness_centrality_bu: 3 3 3 3",
   "observed": "A connection of value 2 counts as one link, so parallel edges count once whether the matrix holds 1 or their number; the diagonal is not to hold loops.",
   "expected": "each parallel edge and loop counted",
   "evidence": "The help text of degrees_und says that weight information is discarded; the coreness and the local efficiency compared are those of binary matrices.",
   "references": [],
   "last_tested": {
    "version": "2019-03-03",
-   "date": "2026-12-18"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1372,24 +1385,6 @@
   }
  },
  {
-  "id": "F073",
-  "tool": "egor",
-  "version": "1.25.10",
-  "measure": "ei_index",
-  "kind": "convention",
-  "status": "observed",
-  "title": "comp_ei counts each neighbour once",
-  "reproduction": null,
-  "observed": "one count per neighbour whatever the number or direction of ties",
-  "expected": "count of ties",
-  "evidence": "Directed and multi-edge fixtures differ.",
-  "references": [],
-  "last_tested": {
-   "version": "1.25.10",
-   "date": "2026-12-14"
-  }
- },
- {
   "id": "F074",
   "tool": "pyigraph",
   "version": "1.0.0",
@@ -1587,16 +1582,18 @@
   "version": "1.1.8",
   "measure": "structural_equivalence",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Profiles keep the entries for the two nodes themselves on asymmetric matrices",
-  "reproduction": null,
+  "reproduction": "n <- 7\nring <- matrix(0, n, n)\nring[cbind(1:n, c(2:n, 1))] <- 1     # the directed cycle 1 -> 2 -> ... -> 7 -> 1\nd <- as.matrix(blockmodeling::sedist(ring, method = \"euclidean\"))\ncat(\"nodes 1 and 2:\", d[1, 2], \"\\n\")\nothers <- 3:7\ncat(\"over their ties with the five others:\", sqrt(sum((ring[1, others] - ring[2, others])^2) + sum((ring[others, 1] - ring[others, 2])^2)), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "nodes 1 and 2: 2\nover their ties with the five others: 1.414214",
   "observed": "7 directed fixtures differ; 20 others agree",
   "expected": "the two nodes' entries for each other compared as a pair, or left out",
   "evidence": "Entry structural_equivalence_euclidean: 2 for nodes 0 and 1 of the directed cycle of 7 nodes against sqrt(2). Symmetric matrices agree.",
   "references": [],
   "last_tested": {
    "version": "1.1.8",
-   "date": "2026-12-14"
+   "date": "2026-12-25"
   }
  },
  {
@@ -1672,6 +1669,7 @@
   "status": "observed",
   "title": "Rank held by dangling vertices is not passed on",
   "reproduction": null,
+  "no_program": "The reproduction environments hold no build of the GAP Benchmark Suite; the rule follows from its published source.",
   "observed": "Scores sum to less than 1 on graphs with vertices without out-links (0.85, 0.34 and 0.18 on three benchmark graphs).",
   "expected": "scores summing to 1",
   "evidence": "The definition with the rank of those vertices dropped gives the scores bit for bit on one thread.",
@@ -1692,6 +1690,7 @@
   "status": "observed",
   "title": "The BC verifier uses a float-epsilon tolerance against its own float accumulation",
   "reproduction": null,
+  "no_program": "The reproduction environments hold no build of the GAP Benchmark Suite, and the two Kronecker graphs are too large to write out.",
   "observed": "exact scores rounded to float fail verification on two Kronecker graphs",
   "expected": "a tolerance that covers the rounding of the verifier's own sums",
   "evidence": "The verifier compares single-precision scores with sums it forms in single precision itself.",
@@ -1753,9 +1752,11 @@
   "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
   "measure": "rem_fit",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point",
-  "reproduction": null,
+  "reproduction": "library(remstats)\nev <- data.frame(time = rep(1:9, each = 2),       # two events at every time point\n                 actor1 = c(3, 3, 3, 5, 1, 4, 5, 1, 2, 4, 2, 4, 5, 2, 3, 5, 4, 2),\n                 actor2 = c(4, 2, 2, 2, 5, 5, 3, 3, 5, 3, 1, 1, 4, 5, 5, 2, 2, 1))\nreh <- remify::remify(ev, model = \"tie\", actors = 1:5, directed = TRUE, ordinal = TRUE)\nx <- remstats(reh, tie_effects = ~ inertia() + reciprocity())\nb <- coef(remstimate::remstimate(reh = reh, stats = x, method = \"MLE\"))\nrisk <- attr(x, \"riskset\")\ngradient <- function(terms) {      # with this many normalizing terms for the two events of a time point\n  g <- c(0, 0)\n  for (m in 2:9) {                 # nothing has happened before the first\n    at <- x[m - 1, , ]\n    p <- exp(at %*% b)\n    now <- ev[ev$time == m, ]\n    i <- match(paste(now$actor1, now$actor2), paste(risk$sender, risk$receiver))\n    g <- g + colSums(at[i, ]) - terms * colSums(at * c(p / sum(p)))\n  }\n  max(abs(g))\n}\ncat(\"coefficients:\", sprintf(\"%.3f\", b), \"\\n\")\ncat(\"one normalizing term for a time point: largest gradient component below 0.001:\", gradient(1) < 0.001, \"\\n\")\ncat(\"one for every event:\", sprintf(\"%.3f\", gradient(2)), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "coefficients: 0.431 1.133\none normalizing term for a time point: largest gradient component below 0.001: TRUE\none for every event: 6.999",
   "observed": "With events in simultaneous pairs, remstimate(method = \"MLE\") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem_fit_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012.",
   "expected": "Breslow's handling of ties in the partial likelihood (Butts 2008's ordinal model with a shared risk set): each event of a time point contributes eta_e - log sum exp(eta), so a time point of k events subtracts the log-sum k times; the direct evaluation of the definition maximizes this one.",
   "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties). With several events to one normalizer the expression is no probability and need not be bounded: on complete5_dir, bea_use71 and state_migration it grows without end along equal weights on reciprocity and otp (by 24, 48,080 and 29,066 per unit, exact counts; scripts/answer_bounds.py own_slope), so no estimate exists there and the coefficients returned are an arbitrary last iterate; on complete5_dir its logarithm at them is +156.9, where that of a probability is at most 0.",
@@ -1764,7 +1765,7 @@
   ],
   "last_tested": {
    "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -2034,16 +2035,18 @@
   "version": "4.1.0",
   "measure": "rem_statistic",
   "kind": "limitation",
-  "status": "observed",
+  "status": "reproduced",
   "title": "Binary closure statistics with decay memory forget events whose decay weight underflows",
-  "reproduction": null,
+  "reproduction": "library(remstats)\npartner <- function(late) {      # 3 -> 1 at time 1 and 3 -> 2 at time 2: node 3 sends to both 1 and 2\n  ev <- data.frame(time = c(1, 2, late - 1, late), actor1 = c(3, 3, 1, 1), actor2 = c(1, 2, 3, 3))\n  reh <- remify::remify(ev, model = \"tie\", actors = 1:3, directed = TRUE, ordinal = FALSE)\n  x <- remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = \"decay\", memory_value = 5)\n  r <- attr(x, \"riskset\")\n  x[dim(x)[1], r$sender == 1 & r$receiver == 2, dim(x)[3]]\n}\nfor (late in c(10, 5300, 5500))\n  cat(\"nodes that sent to both 1 and 2 before time\", late, \":\", partner(late), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "nodes that sent to both 1 and 2 before time 10 : 1\nnodes that sent to both 1 and 2 before time 5300 : 1\nnodes that sent to both 1 and 2 before time 5500 : 0",
   "observed": "A past event counts towards the binary statistic only while exp(-(t - 1 - t_e) ln 2 / 5) is positive in double precision, so events more than 5,376 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.",
   "expected": "a shared partner with any past event counts, whatever its age: the decay weights are positive",
   "evidence": "Seen with remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = 'decay', memory_value = 5) on the event streams of real_small_bea_use71 and real_small_senate_month (harness/derived/rem.py), whose time spans exceed 5,400 units. On the other networks the time spans are shorter and remstats agrees with the definition exactly.",
   "references": [],
   "last_tested": {
    "version": "4.1.0",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -2076,9 +2079,10 @@
   "status": "observed",
   "title": "Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks",
   "reproduction": null,
+  "no_program": "Which machine loses the digits depends on its linear algebra library, so no program prints one value everywhere.",
   "observed": "On a dense network of 130 nodes and 2,791 edges (largest eigenvalue 52.6) scores are up to 0.126 (55 percent) off; the same call on another machine is right to 3e-13.",
   "expected": "The values of the definition's series in extended precision, which centiserve matches to 1e-10.",
-  "evidence": "Each score is a sum of (e^A - e^B)_pq / (e^A)_pq with entries near e^52.6 = 7e22, so the result depends on the rounding of the two exponentials. On a network with largest eigenvalue 3.9 NetworkX is right. No program is recorded, since which machine loses the digits cannot be told beforehand.",
+  "evidence": "Each score is a sum of (e^A - e^B)_pq / (e^A)_pq with entries near e^52.6 = 7e22, so the result depends on the rounding of the two exponentials. On a network with largest eigenvalue 3.9 NetworkX is right.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -2219,6 +2223,7 @@
   "status": "observed",
   "title": "indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)",
   "reproduction": null,
+  "no_program": "What is left between two components depends on the eigenvectors that the linear algebra library returns: on four small networks tried with another build it was 8e-14 or less.",
   "observed": "4.7e-4 between two components of a graph of 108 nodes whose exp(A) reaches 6.75e11, equal to NetworkX's value (F116) to 10 digits; the entries within components are right to 9e-15 (relative).",
   "expected": "0 between components: exp(A) is block diagonal over the connected components",
   "evidence": "The size is that of eps exp(lambda_max), the rounding of exp(A) in double precision. Run as a black box.",
@@ -2320,13 +2325,13 @@
   "measure": "hits",
   "kind": "defect",
   "status": "reproduced",
-  "title": "hub_score and authority_score on the two-node digraph 1 -> 0 return hubs (1, 0) and authorities (0, 0)",
-  "affected_if": "you use hub_score or authority_score on a graph of two nodes and one arc 1 -> 0",
-  "reproduction": "import random\nimport igraph\nrandom.seed(1)\ng = igraph.Graph(n=2, edges=[(1, 0)], directed=True)\nprint(g.hub_score(scale=True), g.authority_score(scale=True))\ng = igraph.Graph(n=2, edges=[(0, 1)], directed=True)      # the same digraph with its nodes renamed\nprint(g.hub_score(scale=True), g.authority_score(scale=True))",
+  "title": "hub_score and authority_score on two nodes that share no neighbour return node 0 as the hub, also where it is node 1",
+  "affected_if": "you use hub_score or authority_score on a graph of two nodes that link to no common node, such as one arc 1 -> 0 or a self-loop",
+  "reproduction": "import random\nimport igraph\nfor edges in ([(1, 0)], [(0, 1)], [(1, 1)], [(0, 0)]):      # the second and the fourth are the first and the third with the nodes renamed\n    random.seed(1)\n    g = igraph.Graph(n=2, edges=edges, directed=True)\n    print(edges, g.hub_score(scale=True), g.authority_score(scale=True))",
   "reproduction_env": "pyigraph",
-  "reproduction_output": "[1.0, 0.0] [0.0, 0.0]\n[1.0, 0.0] [0.0, 1.0]",
-  "observed": "Hubs (1, 0) and authorities (0, 0) on 1 -> 0. On 0 -> 1 both are right, and so is every one-arc digraph of three or four nodes that was tried. R igraph gives hub 1 and authority NaN at node 0 on the same graph.",
-  "expected": "Hubs (0, 1) and authorities (1, 0): node 1 has the only link and node 0 receives it. A = [[0, 0], [1, 0]] has the single nonzero singular value 1, so the vectors are unique.",
+  "reproduction_output": "[(1, 0)] [1.0, 0.0] [0.0, 0.0]\n[(0, 1)] [1.0, 0.0] [0.0, 1.0]\n[(1, 1)] [1.0, 0.0] [0.0, 0.0]\n[(0, 0)] [1.0, 0.0] [1.0, 0.0]",
+  "observed": "Hubs (1, 0) on every such graph. The authorities are then those of node 0's own links: (0, 0) on 1 -> 0 and on the loop 1 -> 1. On 0 -> 1 and 0 -> 0 the answer is right, and so is every one-arc digraph of three or four nodes that was tried. An undirected graph with loops alone gives (1, 0) for both, as eigenvector_centrality does (F430). R igraph gives hub 1 and authority NaN at node 0 on 1 -> 0.",
+  "expected": "Hubs (0, 1) on 1 -> 0 and on 1 -> 1, where node 1 has the only link; authorities (1, 0) and (0, 1). The matrix A A' is diagonal, with one nonzero element at node 1, so the vectors are unique, and a graph with its nodes renamed must give the same values renamed.",
   "evidence": "Run as a black box.",
   "references": [],
   "last_tested": {
@@ -2754,16 +2759,18 @@
   "version": "0.2.1",
   "measure": "concor",
   "kind": "convention",
-  "status": "observed",
+  "status": "reproduced",
   "title": "A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart",
-  "reproduction": null,
+  "reproduction": "blocks <- function(m, missing) {      # CONCOR's first split, a correlation of 0/0 left missing or taken as 0\n  diag(m) <- NA\n  r <- rbind(m, t(m))\n  for (k in 1:51) {\n    r <- suppressWarnings(cor(r, use = \"pairwise.complete.obs\"))\n    if (!missing) r[is.na(r)] <- 0\n  }\n  ifelse(r[1, ] > 0, \"A\", \"B\")\n}\nm <- matrix(0, 5, 5, dimnames = list(1:5, 1:5))\nm[cbind(c(5, 1, 2, 3), c(1, 3, 3, 4))] <- 1      # 5 -> 1 -> 3 -> 4 and 2 -> 3\nsplit <- concorR::concor(list(m), nsplit = 1)\ncat(\"concorR:\", split$block[match(1:5, split$vertex)], \"\\n\")\ncat(\"left missing:\", blocks(m, TRUE), \"\\n\")\ncat(\"taken as 0:\", blocks(m, FALSE), \"\\n\")",
+  "reproduction_env": "r",
+  "reproduction_output": "concorR: 2 1 1 2 2\nleft missing: A B B A A\ntaken as 0: A A B B A",
   "observed": "against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi_loops_dir and real_small_glottolog_chibchan at depth 1 and on those two, real_small_borders_europe and real_small_go_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer",
   "expected": "the source is silent (see the notes)",
   "evidence": "Breiger, Boorman and Arabie (1975) do not say what CONCOR does with a correlation of 0/0. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference",
   "references": [],
   "last_tested": {
    "version": "0.2.1",
-   "date": "2026-12-24"
+   "date": "2026-12-25"
   }
  },
  {
@@ -3320,12 +3327,12 @@
   "measure": "graph_spectrum",
   "kind": "limitation",
   "status": "reproduced",
-  "title": "adjacencyEigenvectors can miss the second copy of a repeated eigenvalue, as SciPy's eigsh does",
-  "reproduction": "import networkit as nk\nfrom scipy.sparse.linalg import eigsh\nG = nk.Graph(60)                                    # the cycle of 60 nodes: 2, then 1.98904 twice\nfor v in range(60):\n    G.addEdge(v, (v + 1) % 60)\nA = nk.algebraic.adjacencyMatrix(G)\n\n\ndef third(values):\n    found = set()\n    for _ in range(2000):                           # the solver starts from a random vector\n        found.add(round(float(sorted(values(), reverse=True)[2]), 3))\n        if len(found) > 1:\n            break\n    return sorted(found)\n\n\nprint(\"third largest eigenvalue in repeated calls:\", third(lambda: nk.algebraic.adjacencyEigenvectors(G, cutoff=2)[0]))\nprint(\"the same from SciPy alone:\", third(lambda: eigsh(A, 3, which=\"LA\", return_eigenvectors=False)))",
+  "title": "adjacencyEigenvectors can miss the second copy of a repeated eigenvalue, or an eigenvalue 0, as SciPy's eigsh does",
+  "reproduction": "import networkit as nk\nfrom scipy.sparse.linalg import eigsh\nG = nk.Graph(60)                                    # the cycle of 60 nodes: 2, then 1.98904 twice\nfor v in range(60):\n    G.addEdge(v, (v + 1) % 60)\nA = nk.algebraic.adjacencyMatrix(G)\n\n\ndef third(values):\n    found = set()\n    for _ in range(2000):                           # the solver starts from a random vector\n        found.add(round(float(sorted(values(), reverse=True)[2]), 3))\n        if len(found) > 1:\n            break\n    return sorted(found)\n\n\nprint(\"third largest eigenvalue in repeated calls:\", third(lambda: nk.algebraic.adjacencyEigenvectors(G, cutoff=2)[0]))\nprint(\"the same from SciPy alone:\", third(lambda: eigsh(A, 3, which=\"LA\", return_eigenvectors=False)))\n\nK = nk.Graph(40)                                    # 40 nodes, all joined, loops at nodes 1 and 3: 39.0512, 0, -0.0512\nfor u in range(40):\n    for v in range(u):\n        K.addEdge(u, v)\nK.addEdge(1, 1)\nK.addEdge(3, 3)\nfor _ in range(3):\n    print(\"three largest:\", [\"%.4f\" % v for v in sorted(nk.algebraic.adjacencyEigenvectors(K, cutoff=2)[0], reverse=True)])",
   "reproduction_env": "networkit",
-  "reproduction_output": "third largest eigenvalue in repeated calls: [1.956, 1.989]\nthe same from SciPy alone: [1.956, 1.989]",
-  "observed": "Of 400 calls on the cycle of 60 nodes 381 give 2, 1.989, 1.989 as the three largest eigenvalues and 19 give 2, 1.989, 1.956. scipy.sparse.linalg.eigsh alone on the same matrix does the same (20 of 400 calls).",
-  "expected": "2, 1.98904, 1.98904 in every call: 2 cos(2 pi k / 60) for k = 0, 1 and 59.",
+  "reproduction_output": "third largest eigenvalue in repeated calls: [1.956, 1.989]\nthe same from SciPy alone: [1.956, 1.989]\nthree largest: ['39.0512', '-0.0512', '-1.0000']\nthree largest: ['39.0512', '-0.0512', '-1.0000']\nthree largest: ['39.0512', '-0.0512', '-1.0000']",
+  "observed": "Of 400 calls on the cycle of 60 nodes 381 give 2, 1.989, 1.989 as the three largest eigenvalues and 19 give 2, 1.989, 1.956. scipy.sparse.linalg.eigsh alone on the same matrix does the same (20 of 400 calls). On the complete network of 40 nodes with loops at two of them, 30 of 30 calls give 39.0512, -0.0512, -1 and leave out the simple eigenvalue 0; eigsh on the same matrix does so too, and finds all three when 2 is added to the diagonal.",
+  "expected": "2, 1.98904, 1.98904 in every call: 2 cos(2 pi k / 60) for k = 0, 1 and 59. On the second network 39.0512, 0, -0.0512: the vector that is 1 at one loop and -1 at the other is an eigenvector of 0.",
   "evidence": "NetworKit passes the matrix to scipy.sparse.linalg.eigsh, which runs ARPACK from a random start vector. An iteration from one start vector cannot see a second eigenvector of the same eigenvalue but for rounding, a known limit of the method. The call reports no failure, and the value changes from call to call.",
   "references": [],
   "last_tested": {
@@ -3682,6 +3689,7 @@
   "status": "reproduced",
   "title": "Nodes without an edge at the end of the id range are lost when a graph is built from edges",
   "reproduction": null,
+  "no_program": "The reproduction environments hold no build of the GAP Benchmark Suite; the two commands that show it are in the notes.",
   "observed": "a.el: \"Graph has 2 nodes\", \"There are 1 components\"; b.el: \"Graph has 3 nodes\", \"There are 2 components\"",
   "expected": "2 components for both: they are the same graph with two nodes renamed",
   "evidence": "Shown by `echo '0 1' > a.el; ./cc -f a.el -s -a -n 1` against `echo '0 2' > b.el; ./cc -f b.el -s -a -n 1`: both are one edge and one node without an edge, on the nodes 0, 1, 2. An edge list states no number of nodes, and the largest id that has an edge is taken for the last node, so a node without an edge is counted when its id is below that and lost when it is above. The serialized file that the converter writes from an edge list has the same loss. Seen first on two generated benchmark graphs of 16,384 nodes whose last node has no edge: 3,866 components against 3,867 in the edge file and in every other tool. The suite's own generated graphs go the same way: `./cc -g 14 -k 1 -n 1`, a generator of 2^14 = 16,384 nodes by its help text, reports 16,381. bench/adapters/gapbs.py puts the lost nodes back into the serialized file, after which the counts agree (bench/tests/test_equal_work.py, GapGraph).",
@@ -4256,6 +4264,27 @@
   "references": [],
   "last_tested": {
    "version": "4.12.0",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F430",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigenvector_centrality on two nodes with self-loops and no edge between them returns (1, 0), also where node 1 has the heavier loop",
+  "affected_if": "you use eigenvector_centrality on a graph of two nodes that no edge joins and that has self-loops",
+  "reproduction": "import random\nimport igraph\nfor loops in ([(0, 0), (1, 1), (1, 1)], [(1, 1), (0, 0), (0, 0)]):      # one loop and two, then the same graph with its nodes renamed\n    random.seed(1)\n    print(loops, igraph.Graph(n=2, edges=loops).eigenvector_centrality(return_eigenvalue=True))",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "[(0, 0), (1, 1), (1, 1)] ([1.0, 0.0], 4.0)\n[(1, 1), (0, 0), (0, 0)] ([1.0, 0.0], 4.0)",
+  "observed": "(1, 0) whichever node has the more or the heavier loops, beside the right eigenvalue, 4 for two loops: the pair returned is no eigenvector of that eigenvalue on the first graph. Directed or not, weighted or not, the same. Three nodes, and two nodes with an edge between them, give the right vector. R igraph 1.6.0 gives (1, 0) as well.",
+  "expected": "(0, 1) on the first graph: the matrix is diagonal, with 2 and 4, so the eigenvector of 4 is node 1's alone. Renaming the nodes must rename the values.",
+  "evidence": "Run as a black box. hub_score and authority_score on two nodes go wrong in the same place (F122).",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
    "date": "2026-12-25"
   }
  }

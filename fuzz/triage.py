@@ -57,7 +57,8 @@ explains, so that one that grows past the size recorded is no longer known:
                from the graph: the two values differ by twice it at most
     weighted   true: abs, nodes, pairs and cubes are multiples of the largest |weight| of the graph (at least 1)
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
-               "tool" (the blamed one), "other" or "any"
+               "tool" (the blamed one), "other" or "any"; without a size beside it, the numbers
+               of the two agree within the pair's own tolerance
     shape      true: lists of another length, or labels and groups, whose difference has no size
     fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
                some of the other side's and holds nothing that is not there
@@ -1119,7 +1120,9 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             return near_reading(r)
         if w.get("fewer"):
             return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
-        rel = float(w.get("rel", 0))
+        # a key of missing numbers alone names no size: beside them the numbers agree as any two values must
+        bare = "derived" not in w and not any(k in w for k in SIZES)
+        rel = tol[0] if bare else float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
         d = sizes[rel]
@@ -1145,7 +1148,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
         flat = sum(float(w.get(k, 0)) * n ** p for p, k in enumerate(("abs", "nodes", "pairs", "cubes")))
-        return d["excess"] <= flat * unit + float(w.get("peak", 0)) * peak
+        return d["excess"] <= (tol[1] if bare else flat * unit + float(w.get("peak", 0)) * peak)
     return lambda r: fits(r) and reasons(r)
 
 

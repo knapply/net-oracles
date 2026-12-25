@@ -1,0 +1,9 @@
+{
+ "also": [
+  "assort_degree_subset"
+ ],
+ "class": "harness",
+ "entry": "assort_degree_subset_both_ends",
+ "group": "H1",
+ "tool": "networkx"
+}

@@ -912,7 +912,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                      or params.get("unreachable", "ignore") != "ignore"))
                         or (kind == "modularity_matrix" and (not params.get("weighted")
                                                              or params.get("kind", "modularity") != "modularity"))
-                        or (kind == "classical_scaling" and (params.get("output") != "points" or params.get("weighted")))
+                        or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
@@ -920,7 +920,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
                                     "unweighted and normalized; path_sums: weighted, unreachable nodes ignored; "
-                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances)")
+                                    "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",

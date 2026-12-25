@@ -1112,6 +1112,65 @@ def _group_closeness_cut(g, params, lines):
     return _greedy_closeness(g, lines, cut)
 
 
+def pairs_betweenness(g):
+    """{(a, b): the sum over the ordered pairs s != t of other nodes of the share of their shortest paths that meet a or b},
+    a < b, on the simple graph with every edge of length 1. The paths through a and then b start at s with the share
+    sigma(s, a) sigma(a, b) / sigma(s, b) of what s sends through b (Puzis, Elovici and Dolev 2007)."""
+    n, near = g.n, [set() for _ in range(g.n)]
+    for x, y, _w in g.edges:
+        if x != y:
+            near[x].add(y)
+            if not g.directed:
+                near[y].add(x)
+    d, sigma, sent = [], [], []                      # sent[s][v]: what s sends through v to the nodes after it
+    for s in range(n):
+        dist, paths, order = [-1] * n, [0] * n, [s]
+        dist[s], paths[s] = 0, 1
+        for v in order:
+            for w in near[v]:
+                if dist[w] < 0:
+                    dist[w] = dist[v] + 1
+                    order.append(w)
+                if dist[w] == dist[v] + 1:
+                    paths[w] += paths[v]
+        through = [0.0] * n
+        for v in reversed(order):
+            for w in near[v]:
+                if dist[w] == dist[v] + 1:
+                    through[v] += paths[v] / paths[w] * (1 + through[w])
+        d.append(dist)
+        sigma.append(paths)
+        sent.append(through)
+
+    def share(s, a, c):
+        """Of the shortest s-c paths, those through a."""
+        on = d[s][a] >= 0 and d[a][c] >= 0 and d[s][a] + d[a][c] == d[s][c]
+        return sigma[s][a] * sigma[a][c] / sigma[s][c] if on else 0.0
+    whole = [sum(sent[s][v] for s in range(n) if s != v) for v in range(n)]
+    got = {(a, c): [share(s, a, c) for s in range(n)] for a in range(n) for c in range(n) if a != c}
+    out = {}
+    for a, c in combinations(range(n), 2):
+        others = [s for s in range(n) if s not in (a, c)]
+        out[a, c] = whole[a] + whole[c] - sum(
+            sent[y][x] + sum(got[x, y][s] * (1 + sent[s][y]) for s in others) for x, y in ((a, c), (c, a)))
+    return out
+
+
+@check("prominent_pair_valid")
+def _prominent_pair(g, params, lines):
+    """[two nodes; the value is their group betweenness over the (n - 2)(n - 3) pairs of the others, to two decimals; no
+    two nodes have a larger one]: true of every pair of nodes that may be called the most prominent, whichever of
+    several a search meets first and in whichever order it lists them. An exact half may go either way. Object: the value,
+    then the two nodes; with fewer than four nodes there is no pair of others, and nothing is right."""
+    flat = [x for ln in lines for x in group(ln)]
+    pair = node_set(g, flat[1:])
+    if g.n < 4 or pair is None or len(pair) != 2:
+        return [0.0] * 3
+    by, pairs = pairs_betweenness(g), (g.n - 2) * (g.n - 3)
+    own = by[tuple(sorted(pair))] / pairs
+    return [1.0, b(abs(flat[0] - own) <= 0.005 + 1e-9), b(max(by.values()) / pairs - own <= 1e-9)]
+
+
 @check("steiner_mehlhorn_valid")
 def _steiner(g, params, lines):
     """[a tree that spans the terminals and ends only in terminals, no heavier than a minimum
@@ -1577,13 +1636,9 @@ def _two_matchings(g, params, lines):
     return [b(greedy is not None), b(led), b(half)]
 
 
-def _first_of_pairs(g):
-    """{(a, c): the weight of the first edge between a and c}, a < c, loops dropped."""
-    out = {}
-    for a, c, w in g.edges:
-        if a != c:
-            out.setdefault((min(a, c), max(a, c)), w)
-    return out
+def _heaviest_of_pairs(g):
+    """{(a, c): the weight of the heaviest edge between a and c}, a < c, loops dropped."""
+    return {(a, c): w for a, c, w in _simple_weights(g)}
 
 
 def _pairs_of(g, values):
@@ -1593,7 +1648,7 @@ def _pairs_of(g, values):
     if None in ends or len(ends) % 2:
         return None
     pairs = [(min(e), max(e)) for e in zip(ends[::2], ends[1::2])]
-    return pairs if len(set(pairs)) == len(pairs) and set(pairs) <= set(_first_of_pairs(g)) else None
+    return pairs if len(set(pairs)) == len(pairs) and set(pairs) <= set(_heaviest_of_pairs(g)) else None
 
 
 @check("three_matchings_valid")
@@ -1615,7 +1670,7 @@ def _three_matchings(g, params, lines):
     used = [None if x is None else {v for e in x for v in e} for x in out]
     good = all(u is not None and len(u) == 2 * len(x) for u, x in zip(used, out))
     full = good and all(a in u or c in u for k, u in enumerate(used)
-                        for (a, c), w in _first_of_pairs(g).items() if k or w > 0)
+                        for (a, c), w in _heaviest_of_pairs(g).items() if k or w > 0)
     return [b(good), b(full), b(good and len(out[0]) <= len(out[1]) == len(out[2]))]
 
 
@@ -2736,13 +2791,14 @@ def _three_bmatchings(g, params, lines):
     return out
 
 
-def _simple_weights(g):
-    """[(ends, weight)] of the simple graph, each pair with the weight of its first edge in the input."""
-    first = {}
+def _simple_weights(g, keep=max):
+    """[(ends, weight)] of the simple graph, each pair with the weight of its heaviest edge, or of the one `keep` says."""
+    kept = {}
     for a, c, w in g.edges:
         if a != c:
-            first.setdefault((min(a, c), max(a, c)), w)
-    return [(*e, w) for e, w in first.items()]
+            e = (min(a, c), max(a, c))
+            kept[e] = keep(kept.get(e, w), w)
+    return [(*e, w) for e, w in kept.items()]
 
 
 def _counted_pairs(g, flat, at):
@@ -2761,14 +2817,16 @@ def _count_of(flat, at):
 
 @check("three_best_matchings")
 def _three_best_matchings(g, params, lines):
-    """For each of three matchings of the simple graph (a pair weighs what its first edge does), 1 when its pairs are
+    """For each of three matchings of the simple graph (a pair weighs what its heaviest edge does, for the third its
+    lightest), 1 when its pairs are
     ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
     any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
     pairs, then the two nodes of each."""
-    flat, at, edges = [one(x) for x in lines], 0, _simple_weights(g)
-    weight, free, once = {(a, c): w for a, c, w in edges}, [0] * g.n, [1] * g.n
+    flat, at, free, once = [one(x) for x in lines], 0, [0] * g.n, [1] * g.n
     out = []
     for k in range(3):
+        edges = _simple_weights(g, min if k == 2 else max)
+        weight = {(a, c): w for a, c, w in edges}
         pairs, at = _counted_pairs(g, flat, at)
         met = [v for e in pairs for v in e]
         good = all(e in weight for e in pairs) and len(set(met)) == len(met)

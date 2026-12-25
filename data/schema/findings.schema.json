@@ -79,6 +79,12 @@
     "type": "string",
     "description": "What the program prints with the locked versions, held by the reproductions workflow: text exactly, numbers within a relative 1e-6."
    },
+   "no_program": {
+    "type": "string",
+    "minLength": 20,
+    "maxLength": 260,
+    "description": "One line, present exactly when reproduction is null: why no program shows the finding."
+   },
    "observed": {
     "type": "string",
     "minLength": 1,

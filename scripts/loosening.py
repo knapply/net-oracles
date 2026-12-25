@@ -226,6 +226,8 @@ def known_keys(path: str, text: str) -> dict[str, Fact]:
             elif k == "alone":
                 out[f"{p}: {k}"] = Fact("grows", set(map(str, x)), p, r.get("what", ""))
             else:           # against, when, cause, gives, other, same_as: each narrows what the key explains
+                if isinstance(x, list):     # a NaN equals no NaN, and the key would differ from itself
+                    x = ["nan" if y != y else y for y in x]
                 out[f"{p}: {k}"] = Fact("change" if k in ("outside", "class") else "held", x, p, r.get("what", ""))
     out["the known keys"] = Fact("shrinks", set())
     return out
@@ -555,8 +557,7 @@ def loosenings(old: dict[str, Fact], new: dict[str, Fact]) -> dict[str, tuple[st
             if a and b and x not in (y, "-"):       # "-": no version was named
                 path, pkg = k.rsplit(": ", 1)
                 locks[(pkg, x, y)].append(path)
-        elif x != y and repr(x) != repr(y) and not (f.rule == "held" and a is None):
-            # repr: a list with nan is unequal to itself read again. held: saying it at all is stricter
+        elif x != y and not (f.rule == "held" and a is None):       # held: saying it at all is stricter
             item = f"{k}: {text_of('none' if a is None else x)} -> {text_of('none' if b is None else y)}"
         if item:
             out[item] = k, why

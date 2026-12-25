@@ -1132,3 +1132,16 @@ group = "C34"
 within = {derived = "group_number_span"}
 cause = "stable_divisions_cpm"
 what = "Each library stops at one of the stable divisions, and at each at its own rate: on a two-mode network of 58 nodes and 133 edges the best division (CPM quality 0.2924, one group of 30) is leidenalg's in 125 of 200 seeds and python-igraph's in 37, whose most frequent one has 0.2545 (138 seeds)"
+
+# Found by a round of seed 20270103555 (s078_power_law); fuzz.md, C34 and O42.
+[[key]]
+entry = "leiden_seeds_cpm"
+# where NetworkX's one iteration ends in stable divisions only, no side is at fault
+tool = "*"
+against = ["leidenalg", "networkx", "pyigraph"]
+class = "convention"
+group = "C34"
+# as for the keys above: the cause computes NetworkX's row for every seed and judges every row of the other side
+within = {derived = "group_number_span"}
+cause = "one_iteration_among_stable"
+what = "NetworkX makes one iteration (O42), and on a tree of 8 nodes and 7 edges it ends in one of the two stable divisions for every seed: the lesser one, 0.5714 for 0.6143, in 36 of 200, leidenalg's in 12 and python-igraph's in 3"

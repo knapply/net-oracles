@@ -1,0 +1,13 @@
+{
+  "n": 40,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "complete",
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "the complete graph with loops at two nodes, after seed 20270103555, m004_clique"
+}
