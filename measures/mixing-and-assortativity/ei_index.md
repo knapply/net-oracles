@@ -56,6 +56,10 @@ Measure id: `ei_index`. Original family: Mixing and assortativity.
 
 **Harness files:** [harness/manifest/spectral.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/spectral.yaml); [harness/golden/egor/](https://github.com/knapply/net-oracles/tree/main/harness/golden/egor/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ei_index_node</code></td><td>egor</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_egor.R">r_egor.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/egor/karate/ei_index_node.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f073">F073</a></td><td>egor</td><td>convention</td><td>comp_ei counts each neighbour once</td></tr></tbody></table></div>

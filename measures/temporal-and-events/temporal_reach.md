@@ -52,5 +52,9 @@ Measure id: `temporal_reach`. Original family: Temporal and events.
 
 **Harness files:** [harness/manifest/temporal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/temporal.yaml); [harness/golden/tsna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/tsna/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>temporal_reach_out_instantaneous</code></td><td>tsna / networkDynamic</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_temporal.R">r_temporal.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/tsna/karate/temporal_reach_out_instantaneous.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [handcock2008statnet](../../references.html#handcock2008statnet)
 {% endraw %}

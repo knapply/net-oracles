@@ -52,5 +52,9 @@ Measure id: `group_geometry`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/s2/](https://github.com/knapply/net-oracles/tree/main/harness/golden/s2/); [harness/golden/sf/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sf/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>group_geometry_lonlat</code></td><td>s2 (sphere geometry)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_roles.R">r_roles.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/s2/karate/group_geometry_lonlat.csv">karate</a></td></tr><tr><td><code>group_geometry_planar</code></td><td>sf (planar geometry)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_roles.R">r_roles.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/sf/karate/group_geometry_planar.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [pebesma2018sf](../../references.html#pebesma2018sf), [tool_s2](../../references.html#tool_s2)
 {% endraw %}

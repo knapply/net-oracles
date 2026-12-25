@@ -58,6 +58,10 @@ Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/nauty/](https://github.com/knapply/net-oracles/tree/main/harness/golden/nauty/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>automorphic_equivalence</code></td><td>nauty</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nauty_oracle.py">nauty_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/nauty/karate/automorphic_equivalence.csv">karate</a></td></tr></tbody></table></div>
+
 **References:** [mckay2014practical](../../references.html#mckay2014practical)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [mckay2014practical](../../references.html#mckay2014practical)

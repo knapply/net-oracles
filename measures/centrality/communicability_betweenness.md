@@ -59,6 +59,10 @@ Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/centiserve/](https://github.com/knapply/net-oracles/tree/main/harness/golden/centiserve/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_cbc</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_cbc.csv">karate</a></td></tr><tr><td><code>cx_cbc</code></td><td>centiserve</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_centiserve.R">r_centiserve.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/centiserve/karate/cx_cbc.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f013">F013</a></td><td>centiserve</td><td>defect</td><td>communibet() cannot find an installed expm</td></tr><tr><td><a href="../../findings.html#f109">F109</a></td><td>NetworkX</td><td>limitation</td><td>Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks</td></tr></tbody></table></div>

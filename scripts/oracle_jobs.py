@@ -286,7 +286,8 @@ def carry_over(old: dict | None, new: dict, areas: dict[str, str]) -> list[str]:
     computed, under the pack's `version`, from one it only kept."""
     if not old:
         return []
-    if old.get("source_sha256") != new.get("source_sha256"):
+    if (old.get("source_sha256") != new.get("source_sha256")
+            or old.get("graph_sha256", new.get("graph_sha256")) != new.get("graph_sha256")):
         for key in old["entries"]:
             why = new["skipped"].get(key)
             if (key not in new["entries"] and why and why.startswith("declined")
