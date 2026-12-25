@@ -533,11 +533,12 @@ def hierarchy(fx, weighted):
 # ---- Eigenvector centralization ------------------------------------------------
 
 def eigenvector_centralization(fx, normalized):
-    """igraph convention: direction ignored, loops counted twice, scores
-    scaled to a maximum of 1, theoretical maximum n - 2. Returns None when
-    the leading eigenvalue is not simple (the scores are then not unique)."""
+    """Direction ignored, loops counted twice, scores scaled to a maximum of 1. The divisor n - 2 is
+    igraph's (Freeman gives none for this centrality). nan where it is 0 or below, and without edges,
+    where every vector is an eigenvector of the zero matrix and there are no scores to compare. None
+    when the leading eigenvalue is not simple (the scores are then not unique)."""
     n = fx.n
-    if n == 0:
+    if n == 0 or (normalized and n < 3):
         return math.nan
     a = np.zeros((n, n))
     for s, t in zip(fx.src, fx.tgt):
@@ -547,19 +548,16 @@ def eigenvector_centralization(fx, normalized):
             a[s, t] += 1.0
             a[t, s] += 1.0
     if not a.any():
-        scores = np.ones(n)
-    else:
-        vals, vecs = np.linalg.eigh(a)
-        if vals[-1] - vals[-2] < 1e-9 * max(1.0, abs(vals[-1])):
-            return None
-        v = vecs[:, -1]
-        v = v if v.sum() > 0 else -v
-        scores = v / np.abs(v).max()
-        scores[np.abs(scores) < 1e-13] = 0.0
+        return math.nan
+    vals, vecs = np.linalg.eigh(a)
+    if n > 1 and vals[-1] - vals[-2] < 1e-9 * max(1.0, abs(vals[-1])):
+        return None
+    v = vecs[:, -1]
+    v = v if v.sum() > 0 else -v
+    scores = v / np.abs(v).max()
+    scores[np.abs(scores) < 1e-13] = 0.0
     raw = float((scores.max() - scores).sum())
-    if not normalized:
-        return raw
-    return math.nan if n < 3 else raw / (n - 2)
+    return raw / (n - 2) if normalized else raw
 
 
 # ---- Regular and automorphic equivalence ------------------------------------------

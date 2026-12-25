@@ -694,18 +694,6 @@ def strict_eccentricity(fx, e):
     return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
 
 
-@rule("bct_directed_clustering", "output")
-def bct_directed_clustering(fx, e):
-    """BCT's clustering_coef_wd (Fagiolo 2007) on a matrix of weights in which 0 is no connection,
-    fitted to its output: the definition on the arcs whose weight is not 0, the first of parallel arcs, its weights over
-    the largest weight of the network as given."""
-    g = STEPS["no_zero_weights"](STEPS["one_edge"](fx))
-    if not g.src:
-        return [0.0] * fx.n
-    x = nx_order_definition_oracle.directed_clustering(g, True)
-    return [v * max(g.weights) / max(fx.weights) for v in x]
-
-
 @rule("bct_betweenness", "output")
 def bct_betweenness(fx, e):
     """BCT's betweenness_bin on the binary matrix without loops, fitted to its output: the sum over
@@ -947,7 +935,9 @@ def graphtool_float_ties(fx, e):
 @rule("networkx_onnela", "documentation")
 def networkx_onnela(fx, e):
     """NetworkX divides the weights by the largest of the network, a self-loop's included (its
-    documentation): the coefficient over ties, times their largest weight over that one."""
+    documentation): the coefficient over ties, times their largest weight over that one. A DiGraph
+    holds the last of parallel arcs."""
+    fx = STEPS["last_edge"](fx) if fx.directed else fx
     x = evaluated(fx, {"of": e["of"]})
     ties = [w for a, b, w in edges_of(fx) if a != b]
     every = max((w for _a, _b, w in edges_of(fx)), default=0.0)

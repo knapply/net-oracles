@@ -5,8 +5,8 @@
 # in its documentation). Format: see ../../README.md; runners in
 # a candidate's adapter.
 #
-# The matrix is the fixture's 0/1 adjacency: parallel edges once, every
-# positive weight a tie, self-loops kept on the diagonal. Block types:
+# The matrix is the fixture's 0/1 adjacency: parallel edges once, every arc a
+# tie whatever its weight (as in block_density), self-loops kept on the diagonal. Block types:
 # structural = {null, complete}, regular = {null, regular}, generalized =
 # {null, complete, regular, row-regular, column-regular}. Each block takes
 # the allowed type with the fewest inconsistencies; the criterion is their
@@ -33,15 +33,6 @@ blockmodel_criterion_structural:
       call: "sum over blocks of the fewest inconsistencies of a null or complete block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com'))$err"
-      expect: [{same_as: definition/blockmodel_criterion_structural_as_blockmodeling}]
-      differs_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      reason: >-
-        The binary approach on a weighted network needs a rule for what is a tie, and none is
-        fixed: the definition counts an arc of positive weight, the oracle hands blockmodeling
-        every arc (bea_use71 has 118 arcs of weight 0 and one of -156, senate_month 70 of
-        weight 0 and 836 of negative weight, state_migration 254 of weight 0). The definition
-        with every arc a tie reproduces blockmodeling exactly on all three (1160, 5582 and 0
-        structural, 401, 172 and 0 regular, 0 generalized inconsistencies on senate_month).
       undefined_when: [one_node]
       undefined_reason: The oracle script does not call blockmodeling on a network of one node.
 
@@ -54,15 +45,6 @@ blockmodel_criterion_regular:
       call: "sum over blocks of the fewest inconsistencies of a null or regular block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'reg'))$err"
-      expect: [{same_as: definition/blockmodel_criterion_regular_as_blockmodeling}]
-      differs_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      reason: >-
-        The binary approach on a weighted network needs a rule for what is a tie, and none is
-        fixed: the definition counts an arc of positive weight, the oracle hands blockmodeling
-        every arc (bea_use71 has 118 arcs of weight 0 and one of -156, senate_month 70 of
-        weight 0 and 836 of negative weight, state_migration 254 of weight 0). The definition
-        with every arc a tie reproduces blockmodeling exactly on all three (1160, 5582 and 0
-        structural, 401, 172 and 0 regular, 0 generalized inconsistencies on senate_month).
       undefined_when: [one_node]
       undefined_reason: The oracle script does not call blockmodeling on a network of one node.
 
@@ -75,13 +57,6 @@ blockmodel_criterion_generalized:
       call: "sum over blocks of the fewest inconsistencies of a null, complete, regular, row-regular or column-regular block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com', 'reg', 'rre', 'cre'))$err"
-      expect: [{same_as: definition/blockmodel_criterion_generalized_as_blockmodeling}]
-      differs_on: [real_small_senate_month]
-      reason: >-
-        The binary approach on a weighted network needs a rule for what is a tie, and none is
-        fixed: the definition counts an arc of positive weight, the oracle hands blockmodeling
-        every arc (senate_month has 70 arcs of weight 0 and 836 of negative weight). The
-        definition with every arc a tie reproduces blockmodeling's 0 inconsistencies exactly.
       undefined_when: [one_node]
       undefined_reason: The oracle script does not call blockmodeling on a network of one node.
 

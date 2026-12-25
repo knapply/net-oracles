@@ -81,20 +81,23 @@ def flow_hierarchy(fx, weighted):
 
 
 def directed_clustering(fx, weighted):
+    """Fagiolo's (2007) coefficient. Weighted, W holds the total weight of the arcs of an ordered
+    pair (whatever the order of the rows, as the undirected Onnela entry reads parallel edges) over
+    the largest of these totals; a loop is no side of a triangle and is out of W and of its scale."""
     n = fx.n
     succ = [dict() for _ in range(n)]
     pred = [dict() for _ in range(n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         w = fx.weights[i] if weighted else 1.0
-        if a != b and b not in succ[a]:
-            succ[a][b] = w
-            pred[b][a] = w
-    top = max(fx.weights) if weighted and fx.src else 1.0
+        if a != b:
+            succ[a][b] = succ[a].get(b, 0) + Fraction(w) if weighted else 1.0
+            pred[b][a] = True
+    top = max((w for row in succ for w in row.values()), default=1) if weighted else 1.0
     if top == 0:
         return None                     # the weights are read as shares of the largest one
 
     def wt(u, v):
-        return succ[u][v] / top
+        return float(succ[u][v] / top)
 
     out = []
     for i in range(n):

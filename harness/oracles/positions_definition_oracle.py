@@ -166,7 +166,7 @@ def profile_pairs(a, i, j):
     return x, y
 
 
-def exact_correlation(x, y, constant=0.0) -> float:
+def exact_correlation(x, y, constant=math.nan) -> float:
     """Pearson's correlation of two profiles; `constant` where one of them does not vary (0/0)."""
     m = len(x)
     if m < 2:
@@ -182,7 +182,9 @@ def exact_correlation(x, y, constant=0.0) -> float:
     return float(sxy) / math.sqrt(float(sxx * syy)) if sxy else 0.0
 
 
-def structural_equivalence(fx, method: str, weighted: bool, constant: float = 0.0) -> list:
+def structural_equivalence(fx, method: str, weighted: bool, constant: float = math.nan) -> list:
+    """`constant`: what the correlation of a profile that does not vary is given as. It is 0/0, so nan;
+    0 is sna's rule, an entry of its own (structural_equivalence_correlation_as_sna)."""
     a = tie_matrix(fx, weighted)
     if not weighted:
         a = [[int(x != 0) for x in row] for row in a]
@@ -195,7 +197,7 @@ def structural_equivalence(fx, method: str, weighted: bool, constant: float = 0.
                 if method != "correlation":
                     row.append(0.0)
                     continue
-                # sna's diagonal: the profile against itself over k != i.
+                # the profile against itself: the cells left out are those of i alone
                 ks = [k for k in range(n) if k != i]
                 x = [v for k in ks for v in (a[i][k], a[k][i])]
                 row.append(1.0 if len(x) >= 2 and len(set(x)) > 1 else constant)
@@ -412,7 +414,7 @@ def cell(variant, spec, fx):
         values = brokerage(fx, e["groups"])
     elif fn == "structural_equivalence":
         values = structural_equivalence(fx, e["method"], e.get("weighted", False),
-                                        math.nan if e.get("undefined") == "missing" else 0.0)
+                                        0.0 if e.get("undefined") == "zero" else math.nan)
     elif e.get("undefined") == "missing":
         values = concor_missing(fx, e["depth"])
     else:

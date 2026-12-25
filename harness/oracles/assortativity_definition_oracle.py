@@ -75,7 +75,7 @@ def correlation(pairs):
 
 def nominal(pairs):
     if not pairs:
-        return 0.0  # NetworkX's formula on an empty mixing matrix
+        return math.nan     # no edge to take a share of: 0/0
     m = len(pairs)
     c = Counter(pairs)
     cats = {x for p in pairs for x in p}
@@ -125,7 +125,7 @@ def compute(fx, e):
             if not inside[v]:
                 continue
             if sdeg[v] == 0:
-                out.append(0.0)
+                out.append(UNDEFINED)       # no neighbour to average over (or strengths that sum to 0)
                 continue
             total = Fraction(0)
             for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -148,7 +148,12 @@ def compute(fx, e):
         k = degrees(fx, src, False)
         kw = degrees(fx, src, weighted)
         tdeg = degrees(fx, tgt, False)
-        dsum, dnorm = {}, {}
+        # Barrat et al. (2004): the mean of k_nn,i (the sum over i's neighbours over i's degree or
+        # strength) over the nodes i of degree k. `average: pooled` is another quantity, the sums of
+        # those nodes added up over their strengths added up: a mean over their edges, which is what
+        # graph-tool gives; the two agree without weights, where the nodes share one divisor.
+        pooled = e.get("average") == "pooled"
+        classes = {}
         for v in range(n):
             if not inside[v]:
                 continue
@@ -167,10 +172,12 @@ def compute(fx, e):
                         s += w * tdeg[b]
                     if b == v and "in" in src:
                         s += w * tdeg[a]
-            dsum[k[v]] = dsum.get(k[v], 0) + s
-            dnorm[k[v]] = dnorm.get(k[v], 0) + kw[v]
-        return sorted((float(x), float(dsum[x] if dnorm[x] == 0 else dsum[x] / dnorm[x]))
-                      for x in dsum)
+            classes.setdefault(k[v], []).append((s, kw[v]))
+        if pooled:
+            classes = {x: [(sum(s for s, _ in c), sum(d for _, d in c))] for x, c in classes.items()}
+        # a node without neighbours, or whose strength is 0, has no mean, nor has its class
+        return sorted((float(x), UNDEFINED if any(d == 0 for _, d in c) else float(sum(s / d for s, d in c) / len(c)))
+                      for x, c in classes.items())
     return None
 
 
