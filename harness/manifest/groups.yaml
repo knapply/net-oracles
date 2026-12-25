@@ -1106,7 +1106,7 @@ core_periphery_minres_vs_cpnet:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     cpnet:
-      call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)"
+      call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa without a negative element; where one of the three fails there is no value"
       undefined_when: [null_graph, one_node, edgeless]
       undefined_on: [complete5_dir, complete6, real_small_state_migration]
       undefined_reason: >-

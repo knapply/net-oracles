@@ -166,7 +166,9 @@ def cd_index(fx, delta, weighted):
     for v in range(s.n):
         try:
             val = nx.cd_index(g, v, time_delta=delta, weight="w" if weighted else None)
-        except (ZeroDivisionError, nx.NetworkXError):
+        except nx.NetworkXError as exc:
+            if "cannot be defined" not in str(exc):         # NetworkX's answer for a node that no one cites
+                raise
             val = math.nan
         out.append(float(val))
     return out

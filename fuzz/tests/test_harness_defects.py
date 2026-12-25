@@ -1694,5 +1694,163 @@ class ATermThatFailsIsNoValue(unittest.TestCase):
         self.assertEqual(out.stdout.splitlines(), ["7", "the term slow: reached elapsed time limit"])
 
 
+def network(n, edges, directed=False, weights=None):
+    return SimpleNamespace(n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed, weighted=weights is not None,
+                           weights=weights or [1.0] * len(edges), name="g", m=len(edges), meta={})
+
+
+class AFailureIsNoValue(unittest.TestCase):
+    """What a script could not compute (a failure of the tool, a limit of time or size) is a refusal with a reason. Written
+    as NA or NaN it reads as the tool's answer, and two sides that both gave up agree. A failure is planted in each script
+    that had such a place."""
+
+    def test_the_cycles_of_a_large_network_are_not_counted(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        for n in (12, 13):
+            g, spec = network(n, [(i, (i + 1) % n) for i in range(n)]), {"params": {"fn": "gb_cycle_count", "max_nodes": 12}}
+            for side in (definition, nx_side):
+                if n == 12:
+                    self.assertEqual(side.compute(spec, g), [1.0])
+                else:
+                    with self.assertRaisesRegex(unit.Declined, "more than 12 nodes"):
+                        side.compute(spec, g)
+        code = """
+        find <- function(e) {
+          if (!is.recursive(e) || is.function(e)) return(NULL)
+          if (is.call(e) && identical(e[[1]], as.name("switch")) && "gb_cycle_count" %in% names(e)) return(e[["gb_cycle_count"]])
+          for (x in as.list(e)) if (!missing(x)) { r <- find(x); if (!is.null(r)) return(r) }
+        }
+        count <- NULL
+        for (x in parse("harness/oracles/r_ergm.R")) if (is.null(count)) count <- find(x)
+        n <- 13; e <- list(max_nodes = 12); decline <- function(why) paste("declined:", why)
+        cat(eval(count))
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, "declined: more than 12 nodes")
+
+    def test_walks_are_counted_on_any_size(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        spec = {"params": {"fn": "gb_walks", "k": 2}}
+        for directed in (True, False):
+            g = network(45, [(i, i + 1) for i in range(44)] + [(3, 3), (5, 6), (5, 6)], directed)
+            self.assertEqual(definition.compute(spec, g), nx_side.compute(spec, g))
+            self.assertEqual(len(definition.compute(spec, g)), 45 * 45)
+
+    def test_networkx_answers_or_fails(self):
+        """NetworkX's "graph contains a cycle" is an answer; any other exception of its is none."""
+        import networkx as nx
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        from common import NA
+        spec = {"params": {"fn": "gb_topo_levels"}}
+        self.assertEqual(nx_side.compute(spec, network(3, [(0, 1), (1, 2), (2, 0)], True)), [NA])
+        for planted in (nx.NetworkXError("planted"), ValueError("planted")):
+            with unittest.mock.patch.object(nx, "topological_generations", side_effect=planted), \
+                    self.assertRaisesRegex(unit.Refused, "planted"):
+                nx_side.compute(spec, network(3, [(0, 1)], True))
+        with self.assertRaisesRegex(unit.Declined, "fractional"):
+            nx_side.compute({"params": {"fn": "gb_mincost"}}, network(3, [(0, 1), (1, 2)], True, [0.5, 2.0]))
+        for fn in ("gb_mcb_weight", "gb_spanner_ok", "gb_k_edge_subgraphs"):
+            with self.assertRaisesRegex(unit.Declined, "parallel edges"):
+                nx_side.compute({"params": {"fn": fn}}, network(3, [(0, 1), (0, 1), (1, 2)]))
+
+    def test_a_node_without_a_cd_index_is_told_from_a_failure(self):
+        import networkx as nx
+        import nx_shims_networkx_oracle as shims
+        g = network(3, [(0, 1), (1, 2)], True)
+        self.assertTrue(any(math.isnan(x) for x in shims.cd_index(g, 1, False)))
+        with unittest.mock.patch.object(nx, "cd_index", side_effect=nx.NetworkXError("planted")), \
+                self.assertRaisesRegex(nx.NetworkXError, "planted"):
+            shims.cd_index(g, 1, False)
+
+    def test_a_division_by_zero_in_a_power_iteration(self):
+        import networkx as nx
+        import nx_power_networkx_oracle as power
+        import unit
+        from common import NA
+        e = {"fn": "nxp_pagerank", "personalization": "mod3"}
+        self.assertEqual(power.compute(network(1, [], True), e), [NA])      # the one node has a share of 0
+        with unittest.mock.patch.object(nx, "pagerank", side_effect=ZeroDivisionError("planted")), \
+                self.assertRaisesRegex(unit.Refused, "planted"):
+            power.compute(network(3, [(0, 1)], True), e)
+
+    def test_every_algorithm_of_cpnet_counts(self):
+        """The bound is the best of three coreness vectors. The tool is a stand-in here, for it has an environment of its own."""
+        import importlib
+        import unit
+
+        class Fine:
+            def detect(self, g):
+                self.g = g
+
+            def get_coreness(self):
+                return {v: 0.5 for v in self.g}
+
+        class Fails(Fine):
+            def detect(self, g):
+                raise AttributeError("planted")
+        cpnet = SimpleNamespace(MINRES=Fine, Rombach=Fine, Rossa=Fine)
+        spec = {"params": {"fn": "core_periphery_continuous"}}
+        with unittest.mock.patch.dict(sys.modules, {"cpnet": cpnet, "numba": SimpleNamespace(njit=lambda f: f)}):
+            sys.modules.pop("cpnet_oracle", None)
+            script = importlib.import_module("cpnet_oracle")
+            try:
+                self.assertEqual(len(script.compute("e", spec, network(3, [(0, 1)]))), 1)
+                cpnet.Rossa = Fails
+                with self.assertRaisesRegex(unit.Refused, "cpnet.Rossa: AttributeError: planted"):
+                    script.compute("e", spec, network(3, [(0, 1)]))
+            finally:
+                sys.modules.pop("cpnet_oracle", None)
+
+    def test_a_gradient_that_latentnet_does_not_give(self):
+        code = """
+        for (e in parse("harness/oracles/r_latentnet.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("evaluate"))) eval(e)
+        theta <- list(Z = matrix(0, 3, 2)); ns <- new.env(); ns$ergmm.lpY <- function(...) 1
+        for (grad in list(function(...) list(beta = 2, Z = matrix(3, 3, 2)), function(...) stop("planted"), function(...) list(beta = 2))) {
+          ns$ergmm.lpY.grad <- grad
+          cat(tryCatch(unlist(evaluate(NULL, theta)), error = conditionMessage), "\n")
+        }
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual([x.strip() for x in out.stdout.splitlines()],
+                         ["1 2 3 3 3 3 3 3", "planted", "latentnet's gradient lacks the intercept or the positions"])
+
+    def test_the_mean_of_gephis_runs_is_of_all_of_them(self):
+        """louvainRuns as it stands in Oracle.java, with a Louvain20 that hangs or ends at its third run."""
+        source = (ROOT / "harness" / "oracles" / "system" / "gephi" / "Oracle.java").read_text()
+        body = source[source.index("    static double[] louvainRuns("):source.index("    static void process(Fx f)")]
+        planted = """
+            import java.io.*; import java.nio.file.*; import java.util.*;
+            public class Planted {
+                static class Fx { Path dir; }
+            %s
+                public static void main(String[] a) {
+                    for (String way : new String[] {"well", "hangs", "ends"}) {
+                        Fx f = new Fx(); f.dir = Paths.get(way);
+                        try { System.out.println(louvainRuns(f, false, 4, 5).length); }
+                        catch (Exception e) { System.out.println(e.getMessage()); }
+                    }
+                }
+            }
+            class Louvain20 {
+                public static void main(String[] a) throws Exception {
+                    for (int i = 0; i < 4; i++) {
+                        if (i == 2 && a[0].equals("hangs")) Thread.sleep(60000);
+                        if (i == 2 && a[0].equals("ends")) System.exit(1);
+                        System.out.println("R " + i + " 0.5");
+                    }
+                }
+            }""" % body
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Planted.java").write_text(planted)
+            subprocess.run(["javac", "-d", d, str(Path(d) / "Planted.java")], capture_output=True, text=True, check=True)
+            out = subprocess.run(["java", "-cp", d, "Planted"], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["4", "run 2 of 4 did not finish in 5 s", "Louvain20 ended at run 2 of 4"])
+
+
 if __name__ == "__main__":
     unittest.main()

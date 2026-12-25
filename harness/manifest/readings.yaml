@@ -2872,7 +2872,14 @@ gb_cycle_count_as_ergm:
         the number of simple cycles without the loops and with parallel edges once, as a network
         object holds the ties (entry gb_cycle_count)
       undefined_when: [null_graph]
-      undefined_reason: a network without nodes is not read
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: a network without nodes is not read, and cycles are counted up to 12 nodes (entry gb_cycle_count)
 
 ergm_terms_stats_directed_as_ergm:
   params: {fn: reading, of: ergm_terms_stats_directed, tool: ergm, with: {written: ergm}}

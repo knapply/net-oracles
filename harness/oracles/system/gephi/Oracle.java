@@ -113,18 +113,14 @@ public class Oracle {
         errors.flush();
     }
 
-    // The 20 Louvain runs of one entry, in child JVMs running Louvain20 (see there for
-    // why). Returns the values of the runs that returned; a run that does not return
-    // within 30 s is logged and left out, and the child is restarted with that run
-    // excluded, so the other runs keep the values they had.
-    static double[] louvainRuns(Fx f, String name, boolean useW, int runs) throws Exception {
-        TreeSet<Integer> skip = new TreeSet<>();
-        for (int attempt = 0; attempt <= 5; attempt++) {
-            String sk = skip.isEmpty() ? "-" : skip.toString().replaceAll("[\\[\\] ]", "");
-            Process pr = new ProcessBuilder(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Djava.awt.headless=true", "-cp", System.getProperty("java.class.path"), "Louvain20",
-                f.dir.toString(), useW ? "w" : "u", Integer.toString(runs), sk)
-                .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+    // The Louvain runs of one entry, in a child JVM running Louvain20 (see there for why). Every run or none: the entry
+    // is the mean over all of them, and a mean over the runs that came back would be another number under its name.
+    static double[] louvainRuns(Fx f, boolean useW, int runs, int seconds) throws Exception {
+        Process pr = new ProcessBuilder(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+            "-Djava.awt.headless=true", "-cp", System.getProperty("java.class.path"), "Louvain20",
+            f.dir.toString(), useW ? "w" : "u", Integer.toString(runs))
+            .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        try {
             java.util.concurrent.BlockingQueue<String> q = new java.util.concurrent.LinkedBlockingQueue<>();
             Thread rd = new Thread(() -> {
                 try (BufferedReader br = new BufferedReader(new InputStreamReader(pr.getInputStream()))) {
@@ -133,39 +129,15 @@ public class Oracle {
                 q.add("EOF");
             });
             rd.setDaemon(true); rd.start();
-            List<Double> vals = new ArrayList<>();
-            int hung = -1;
-            while (true) {
-                String l = q.poll(30, java.util.concurrent.TimeUnit.SECONDS);
-                if (l == null) {
-                    // the next run that has not been reported
-                    hung = nextUnreported(skip, vals.size(), runs);
-                    break;
-                }
-                if (l.equals("DONE")) break;
-                if (l.equals("EOF")) throw new RuntimeException("Louvain20 exited early");
-                vals.add(Double.parseDouble(l.split(" ")[2]));
+            double[] r = new double[runs];
+            for (int i = 0; i < runs; i++) {
+                String l = q.poll(seconds, java.util.concurrent.TimeUnit.SECONDS);
+                if (l == null) throw new RuntimeException("run " + i + " of " + runs + " did not finish in " + seconds + " s");
+                if (!l.startsWith("R " + i + " ")) throw new RuntimeException("Louvain20 ended at run " + i + " of " + runs);
+                r[i] = Double.parseDouble(l.split(" ")[2]);
             }
-            pr.destroyForcibly();
-            if (hung < 0) {
-                double[] r = new double[vals.size()];
-                for (int i = 0; i < r.length; i++) r[i] = vals.get(i);
-                return r;
-            }
-            errors.println(f.name + "\t" + name + "\trun " + hung + " did not finish in 30 s");
-            skip.add(hung);
-        }
-        throw new RuntimeException("too many runs that did not return");
-    }
-    // Index of the first run that is neither excluded nor reported, given that
-    // `reported` runs have been printed.
-    static int nextUnreported(Set<Integer> skip, int reported, int runs) {
-        int i = 0, seen = 0;
-        while (i < runs) {
-            if (!skip.contains(i)) { if (seen == reported) return i; seen++; }
-            i++;
-        }
-        return runs - 1;
+            return r;
+        } finally { pr.destroyForcibly(); }
     }
 
     static void process(Fx f) {
@@ -324,8 +296,7 @@ public class Oracle {
             final String name = useW ? "louvain_quality_weighted" : "louvain_quality";
             tryRun(f, name, () -> {
                 // Mean over 20 runs on the main thread of a fresh JVM (see Louvain20).
-                double[] r = louvainRuns(f, name, useW, 20);
-                if (r.length < 10) throw new RuntimeException("only " + r.length + " of 20 runs finished");
+                double[] r = louvainRuns(f, useW, 20, 30);
                 double sum = 0; for (double x : r) sum += x;
                 put1(f, name, sum / r.length);
             });

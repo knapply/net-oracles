@@ -171,16 +171,12 @@ ns <- asNamespace("latentnet")
 
 evaluate <- function(model, theta) {
   ll <- as.numeric(get("ergmm.lpY", ns)(model, theta, given = list(), up.to.const = FALSE))
-  g <- tryCatch(get("ergmm.lpY.grad", ns)(model, theta, given = list()), error = function(e) NULL)
-  n <- nrow(theta$Z)
-  d <- ncol(theta$Z)
-  ga <- NA_real_
-  gz <- rep(NA_real_, n * d)
-  if (is.list(g)) {
-    if (!is.null(g$beta)) ga <- as.numeric(g$beta)[1]
-    if (is.matrix(g$Z) && all(dim(g$Z) == c(n, d))) gz <- as.numeric(t(g$Z))
-  }
-  list(ll = ll, ga = ga, gz = gz)
+  # A gradient that latentnet does not give refuses the entry. It was written as NaN, which the `partial` comparison
+  # passes over, so a failure read as agreement on the likelihood alone.
+  g <- get("ergmm.lpY.grad", ns)(model, theta, given = list())
+  if (!is.list(g) || length(g$beta) < 1L || !is.matrix(g$Z) || !all(dim(g$Z) == dim(theta$Z)))
+    stop("latentnet's gradient lacks the intercept or the positions")
+  list(ll = ll, ga = as.numeric(g$beta)[1], gz = as.numeric(t(g$Z)))
 }
 
 compute <- function(variant, spec, fx) {

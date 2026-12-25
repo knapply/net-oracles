@@ -70,8 +70,10 @@ def compute(fx, e):
             return list(nx.google_matrix(G, alpha=e.get("alpha", 0.85), weight=w).ravel())
     except nx.PowerIterationFailedConvergence:
         return None     # the iteration ran out of steps: NetworkX raises, and reports no value
-    except ZeroDivisionError:
-        return [NA]
+    except ZeroDivisionError as exc:
+        if fn != "nxp_pagerank" or any(v % 3 for v in order):
+            raise unit.Refused(f"ZeroDivisionError: {exc}") from exc
+        return [NA]     # every node's share of the restarts is 0: no distribution to restart from
     raise ValueError(fn)
 
 

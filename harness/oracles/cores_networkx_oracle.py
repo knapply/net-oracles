@@ -48,10 +48,9 @@ def compute(fx, e):
         k = e.get("k")
         f = {"core": nx.k_core, "shell": nx.k_shell, "crust": nx.k_crust,
              "corona": nx.k_corona}[e["which"]]
-        try:
-            h = f(g, k) if k is not None else f(g)
-        except ValueError:
-            return []  # max() of an empty graph's core numbers
+        if not fx.n:
+            return []  # no node, no core: NetworkX takes the max() of no core number and fails
+        h = f(g, k) if k is not None else f(g)
         return sorted(h.nodes)
     if fn == "truss":
         return truss_numbers(fx)

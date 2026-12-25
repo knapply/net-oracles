@@ -513,9 +513,8 @@ compute <- function(variant, spec, fx) {
       if (k2 > 0) 3 * stat(nw, nw ~ triangle) / k2 else
         if (identical(e$undefined, "zero")) 0 else decline("no two-path")
     } else decline("the triangles of an undirected network"),
-    # Counted only up to max_nodes nodes; beyond that the measure has
-    # no value (NA), as for every oracle (cycle enumeration is exponential).
-    gb_cycle_count = if (n > e$max_nodes) NO_VALUE else if (n < 2) 0 else {
+    # Counted only up to max_nodes nodes: counting cycles is exponential.
+    gb_cycle_count = if (n > e$max_nodes) decline(sprintf("more than %d nodes", as.integer(e$max_nodes))) else if (n < 2) 0 else {
       ks <- if (fx$directed) 2:n else if (n >= 3) 3:n else integer()
       if (length(ks)) sum(stat(nw, nw ~ cycle(ks))) else 0
     },

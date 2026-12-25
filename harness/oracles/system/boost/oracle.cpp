@@ -218,7 +218,7 @@ static void cycle_ratios(const Fx& f) {
                              : minimum_cycle_ratio(g, get(vertex_index, g), get(edge_weight, g), get(edge_weight2, g));
       else r = maximum ? maximum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g))
                        : minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));
-      put1(f, v, {std::isinf(r) || std::isnan(r) ? NAV : r});
+      put1(f, v, {std::isinf(r) ? NAV : r});
     });
   };
   one("cr_mean_min", false, false, false); one("cr_mean_max", true, false, false);
