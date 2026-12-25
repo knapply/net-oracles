@@ -21,7 +21,7 @@ contact. The earliest arrival, latest departure and fastest duration are the
 minimum or maximum over first contacts, reach counts the reached nodes, and
 Pan and Saramaki's closeness integrates the latency over starting times
 piece by piece between consecutive departures (arithmetic on reticula's
-arrivals). Inputs and encodings: the candidate's adapter.
+arrivals). Inputs and encodings: the area's definition oracle.
 
 Waits of zero (min_wait 0, not strict; traversal zero or duration) are
 served through a slotted copy of the contacts on which reticula's strict rule

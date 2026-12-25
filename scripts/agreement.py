@@ -92,6 +92,11 @@ other sides.
     differs     differs, unexplained
     vacuous, constant, bound, alone (no other side with a value), undefined,
     undefined_valued, notrun
+    one_source  equal, but only to sides of the tool's own lineage: a definition
+                that restates this tool's procedure, or a definition whose
+                formula our script applied to what the tool gives
+                (agreement/lineage.toml, agreement/delivers.tsv, by the rules of
+                scripts/corroboration.py). One source, so no agreement
     outside     a differs_on or pending_on fixture that is not in the pack's
                 small corpus (the sized tier): listed, never judged
 
@@ -220,12 +225,12 @@ KNOWN_CLASSES = ("oracle_bug", "convention", "harness")
 COLUMNS = ["measure", "tool", "state", "api_names", "comparisons_agreeing", "comparisons_differing", "source"]
 NOT_JUDGED = "not-judged"
 # Unit outcomes with no judged comparison: a documented difference among them is not judged.
-UNJUDGED = ("alone", "vacuous", "constant", "bound", "notrun", "outside")
+UNJUDGED = ("alone", "vacuous", "constant", "one_source", "bound", "notrun", "outside")
 # Unit outcomes each checked state needs one of, for `trace`.
 TRACE = {"checked-agrees": ("agree",), "checked-convention": ("convention",), "checked-no-value": ("undefined",)}
 # Unit outcomes counted per (measure, tool) in data/agreement/states.csv.
 OUTCOMES = ("agree", "convention", "differs", "documented_unjudged", "unconfirmed", "known_bug", "excluded",
-            "alone", "vacuous", "constant", "bound", "undefined", "undefined_valued", "notrun", "outside")
+            "alone", "vacuous", "constant", "one_source", "bound", "undefined", "undefined_valued", "notrun", "outside")
 
 
 # ------------------------------------------------------------------ inputs
@@ -545,7 +550,11 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
     cache: dict = {}
     pairs, sides = [], {}
     constant = constant_names(refs_dir)
+    at = None
     for (g, e), group in sorted(by.items()):
+        if g != at:                 # the parsed files of one fixture at a time, and no vector kept past its pairs
+            cache.clear()
+            at = g
         spec = manifest[e]
         sd = {}
         for o, r in sorted(group.items()):
@@ -590,7 +599,8 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                     else:
                         oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
-                    if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
+                    if (oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B))
+                            and not refs.marker_row(va)):
                         oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]),
@@ -610,6 +620,9 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                             p["known"] = ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))
                     p["outcome"] = oc
                 pairs.append(p)
+        if plant is None:
+            for x in sd.values():
+                x["values"] = None
     return pairs, sides
 
 
@@ -684,6 +697,27 @@ def units_of(pairs: list[dict], sides: dict, library: dict) -> list[dict]:
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
                         "waiver": sd[s]["waiver"]})
     return out
+
+
+def one_source(units: list[dict], pairs: list[dict], manifest: dict, area: dict, lin: dict | None = None) -> None:
+    """Turns an `agree` unit into `one_source` where every side it agrees with has the tool's own lineage."""
+    import corroboration as co
+    lin = lin or co.load_lineage()
+    partner = collections.defaultdict(list)
+    for p in pairs:
+        if p["outcome"] == "agree":
+            partner[(p["fixture"], p["entry"], p["a"])].append(p["b"])
+            partner[(p["fixture"], p["entry"], p["b"])].append(p["a"])
+
+    def lineage(e, o, g):
+        return co.lineage_of(lin, o, e, area[e], g, (manifest[e].get("oracles") or {}).get(o))
+    for u in units:
+        if u["outcome"] == "agree" and u["entry"] in manifest:
+            g, e, o = u["fixture"], u["entry"], u["oracle"]
+            mine, others = lineage(e, o, g), partner[(g, e, o)]
+            if others and all(lineage(e, x, g) == mine for x in others):
+                u["outcome"] = "one_source"
+                u["steps"] = co.computed_here(lin, o, e, g, manifest[e])
 
 
 def outside_units(manifest: dict, corpus: set, library: dict) -> list[dict]:
@@ -910,6 +944,8 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         u["measure"] = m
         per[(m, u["tool"])][u["outcome"]] += 1
         where[(m, u["tool"])][u["outcome"]].append(f"{u['fixture']}/{u['entry']}")
+        if u["outcome"] == "one_source":
+            where[(m, u["tool"])]["steps" if u.get("steps") else "restated"].append(f"{u['fixture']}/{u['entry']}")
         if (u["waiver"] and u["outcome"] in UNJUDGED + ("agree",)) or u["outcome"] == "undefined_valued":
             # documented to differ, and no judged difference here: the lane cannot judge the
             # documented difference (an agreement under a differs_when tag only shows that the
@@ -1002,6 +1038,15 @@ def not_judged_reason(k, cnt, where) -> dict:
         bits.append(f"On {on('known_bug')} a known bug explains the difference.")
     if cnt["excluded"]:
         bits.append(f"On {on('excluded')} a known fault in how the comparison is set up explains the difference.")
+    if cnt["one_source"]:
+        for what, why in (("restated", "the definition it is held to there restates this tool's own procedure"),
+                          ("steps", "the value there is computed by a script written here from what the tool gives, "
+                                    "with the definition's own formula")):
+            if where.get(what):
+                bits.append(f"Its value equals the reference on {on(what)}, but {why}: the two are one source, and "
+                            "their equality is no agreement.")
+        short = short or ("Not judged: one source. It is equal only to a restatement of itself or to our own formula "
+                          "on its output.")
     if cnt["constant"]:
         bits.append(f"It agrees on {on('constant')}, but the reference value is the same number on every network, so "
                     "agreeing with it says nothing.")
@@ -1189,7 +1234,7 @@ def followups(units: list[dict], caps_text: str) -> list[dict]:
     state = {(r["measure"], r["tool"]): r["state"] for r in csv.DictReader(io.StringIO(caps_text))}
     by = collections.defaultdict(list)
     for u in units:
-        if u["waiver"] == "tag" and u["outcome"] == "agree":
+        if u["waiver"] == "tag" and u["outcome"] in ("agree", "one_source"):
             by[(u["entry"], u["tool"], u.get("measure", ""))].append(u["fixture"])
     return [{"entry": e, "tool": t, "measure": m, "row_state": state.get((m, t), ""), "fixtures": ";".join(sorted(gs))}
             for (e, t, m), gs in sorted(by.items())]
@@ -1205,8 +1250,16 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     canaries = run_canaries(refs_dir, rows, known, library, pairs)
     pairs.sort(key=lambda p: (p["fixture"], p["entry"], p["a"], p["b"]))
     units = units_of(pairs, sides, library)
-    manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    loaded = refs.load_manifest(refs_dir)
+    manifest = {k: s for _f, k, s in loaded}
+    one_source(units, pairs, manifest, {k: f for f, k, _s in loaded})
     units += outside_units(manifest, {r["fixture"] for r in rows}, library)
+    return assemble(pin, pairs, units, manifest, canaries, kdigest)
+
+
+def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, canaries: list[dict],
+             kdigest: str) -> tuple[dict, list[str], list[str], dict, dict]:
+    """The committed files, problems, notes, summary and full tables of judged pairs and units."""
     measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
     link_map, skip = load_map()
     links = measure_links(manifest, measures, link_map, skip)
@@ -1215,7 +1268,7 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     problems += pprob
     files[OUT / "platforms.csv"] = csv_text(PLATFORM_COLUMNS, prow)
     stale_ok = load_stale()
-    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] == "agree"]
+    stale = [u for u in units if u["waiver"] == "cell" and u["outcome"] in ("agree", "one_source")]
     for u in stale:
         if (u["fixture"], u["entry"], u["oracle"]) not in stale_ok:
             problems.append(f"stale waiver: {u['fixture']}/{u['entry']}/{u['oracle']} is listed in differs_on or "

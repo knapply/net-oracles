@@ -6,7 +6,7 @@
 #   Rscript oracles/r_topography.R
 #
 # Requires the igraph, sna, and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
+# Undefined values (NaN or NA) are written as -1, as every oracle script of the area does.
 
 suppressPackageStartupMessages({
   library(igraph)

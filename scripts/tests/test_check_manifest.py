@@ -198,6 +198,38 @@ class Manifest(unittest.TestCase):
         self.assertIn('os_.get("other_side", spec.get("other_side"))', text)
 
 
+class NoParticularCandidate(unittest.TestCase):
+    """No text beside a reference explains a value by what one candidate does."""
+
+    def test_the_tree(self):
+        self.assertEqual(cm.candidate_problems(), [])
+
+    def test_a_truth_fitted_to_a_candidate_is_refused(self):
+        for s in ("every algorithm of the candidate returns Kruskal's forest",
+                  "the candidate reports 1, the value for identical partitions",
+                  "against the candidate's seed-1 value, 0.42562",
+                  "NetworkX keeps the last parallel edge; the\n        candidate keeps the first",
+                  "# Conventions. This\n# candidate counts each edge",
+                  "the candidate's own value there is 0.4", "the candidate's value is 0.4"):
+            self.assertEqual([ok for *_x, ok in cm.candidate_mentions(s)], [False], s)
+
+    def test_a_requirement_on_any_candidate_passes(self):
+        for s in ("the candidate must refuse each", "the runner's check of the candidate's set: distinct",
+                  "the property asked of the\n  # candidate", "one line per node (the candidate's partition)",
+                  "a bound on the candidate's value"):
+            self.assertEqual([ok for *_x, ok in cm.candidate_mentions(s)], [True], s)
+
+    def test_a_planted_line_is_found_in_the_tree(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "harness" / "manifest"
+            p.mkdir(parents=True)
+            (p / "x.yaml").write_text("a:\n  # fine\n  reason: the candidate reports 1\n")
+            got = cm.candidate_problems(Path(d))
+        self.assertEqual(len(got), 1)
+        self.assertIn("harness/manifest/x.yaml:3:", got[0])
+
+
 class UndefinedWithAValue(unittest.TestCase):
     """A side declared undefined holds no finite reference output where another lineage has a value:
     the committed tree has none, and a declaration planted on a row that has an answer is refused."""

@@ -668,7 +668,13 @@ gt_tsp_christofides_ratio:
         cycle through every node, so no tour to ask for (JGraphT answers a
         walk there and back).
 
+# A power-law fit exists where the likelihood of the tail has a finite maximum: some degree lies above
+# the cut-off. A tail of equal degrees above it has one (complete6: five times over, 1.862 at cut-off
+# 2). A tail with every degree at the cut-off has none, the likelihood rising to 1 as the exponent
+# grows without bound, and an empty tail none either: nan. The tools are asked there all the same,
+# and `reason` says what each returns.
 gt_plfit_alpha:
+  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -693,6 +699,7 @@ gt_plfit_alpha:
         and is compared.
 
 gt_plfit_alpha_small:
+  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -721,6 +728,7 @@ gt_plfit_alpha_small:
         option; its L-BFGS search matches the exact maximizer to the tolerance
 
 gt_plfit_loglik:
+  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
@@ -745,6 +753,7 @@ gt_plfit_loglik:
         and is compared.
 
 gt_plfit_loglik_small:
+  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
@@ -774,6 +783,7 @@ gt_plfit_loglik_small:
       tolerance: {rel: 0, abs: 5.0e-4}
 
 gt_plfit_distance:
+  non_numbers: [nan]
   params: {fn: gt_plfit_distance, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
@@ -816,6 +826,7 @@ gt_plfit_distance:
         (answers/families/plfit_single_observation.toml).
 
 gt_plfit_xmin:
+  non_numbers: [nan]
   params: {fn: gt_plfit_xmin}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -837,7 +848,7 @@ gt_plfit_xmin:
       reason: >-
         igraph measures the gap only just below each observed value and misses the gap at the
         observed values themselves, so it underestimates the distance of the cut-off 8 (0.124
-        against the true 0.171) and picks it over the true minimizer 7 (0.135) On senate_month the
+        against the true 0.171) and picks it over the true minimizer 7 (0.135). On senate_month the
         same gap: igraph's distance at its choice 26 is 0.194, the true one 0.521, above the 0.316
         at the definition's 99. On osm_village igraph's search returns 2 (distance 0.209) although
         its own fit at the cut-off 6 has 0.054, the definition's choice: its search never tries the
@@ -846,6 +857,7 @@ gt_plfit_xmin:
         133, 133, 134) for 126 (0.089).
 
 gt_plfit_xmin_bounded:
+  non_numbers: [nan]
   params: {fn: gt_plfit_xmin, alpha_max: 3.0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -868,6 +880,7 @@ gt_plfit_xmin_bounded:
         gnp_dir_dense and gnp_und_dense its noise_flag says that no fit is in the range.
 
 gt_plfit_alpha_continuous:
+  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -891,6 +904,7 @@ gt_plfit_alpha_continuous:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
 gt_plfit_alpha_continuous_small:
+  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}

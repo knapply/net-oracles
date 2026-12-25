@@ -158,12 +158,6 @@ dm_periphery_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
-      witness: [dm_periphery_weighted--definition--b5120f67]
-      differs_when: [fractional_weights]
-      reason: >-
-        Eccentricities are compared exactly in floating point (as NetworkX does); two that
-        are equal in exact arithmetic can differ in the last bit, so a double-precision
-        comparison lists one node where the exact oracle lists both.
     networkx:
       call: "nx.periphery(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -178,6 +172,12 @@ dm_periphery_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+      differs_when: [fractional_weights]
+      reason: >-
+        Eccentricities are sums of floating-point lengths and are compared exactly: two that are
+        equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
+        definition, in exact arithmetic, lists both.
+      witness: [dm_periphery_weighted--definition--b5120f67]
     graphtool:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)
@@ -279,16 +279,14 @@ dm_barycenter_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+    networkx:
+      call: "nx.barycenter(G, weight = 'weight')"
       witness: [dm_barycenter_weighted--networkx--65b95a7d]
       differs_when: [fractional_weights]
       reason: >-
-        tie: exact compares the floating-point distance sums exactly, as NetworkX does; two
-        nodes whose sums are equal in exact arithmetic (weighted path 2-1-0-7-5-4-3-6: nodes
-        5 and 7) can differ in the last bit, so a double-precision comparison lists one
-        where the exact oracle lists both. The entry with tie: relative reads sums within
-        1e-9 (relative) as equal.
-    networkx:
-      call: "nx.barycenter(G, weight = 'weight')"
+        The distance sums are floating point and are compared exactly: two nodes whose sums are equal
+        in exact arithmetic (weighted path 2-1-0-7-5-4-3-6: nodes 5 and 7) can differ in the last
+        bit, so NetworkX lists one where the definition, in exact arithmetic, lists both.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [disconnected, not_strongly_connected, null_graph, negative_weights]
       undefined_reason: >-
@@ -301,12 +299,6 @@ dm_barycenter_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
-      witness: [dm_barycenter_weighted--networkx--65b95a7d]
-      differs_when: [fractional_weights]
-      reason: >-
-        tie: exact compares floating-point sums exactly, as NetworkX does, but
-        the sums are added in a different order, so a tie that is exact in
-        real arithmetic can hold in one tool and not the other.
     graphtool:
       call: >-
         gt.barycenter(g, weights = w) (graphtool_more_oracle.py)

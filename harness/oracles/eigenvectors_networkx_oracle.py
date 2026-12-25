@@ -14,7 +14,7 @@ routine numpy.linalg.eigh calls for the definition oracle:
 
 Each fixture is read as a Graph, or a MultiGraph when it has parallel edges
 (they add up; an undirected loop is one diagonal entry of A, as in the
-candidate). Encoding as in the manifest: eigenvalues, a 1 or 0 per
+entry). Encoding as in the manifest: eigenvalues, a 1 or 0 per
 eigenpair for a simple eigenvalue (judged on the full spectrum of the same
 matrix), then each eigenvector, unit length and signed by its largest entry,
 or NA entries (no value) for a repeated eigenvalue.

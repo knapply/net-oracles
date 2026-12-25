@@ -8,12 +8,11 @@ documentation is read) for entries that one tool alone had answered:
   Two isomorphic graphs have the same sorted tables of them; the script only sorts and compares.
 - nxs_from_prufer: igraph's tree of a Pruefer sequence, each node's neighbours in the order of
   igraph's edge ids, which is the order in which its decoding added the edges.
-- tree_mst_edges_*, tree_maxst_edges_kruskal: igraph's minimum spanning forest. Where weights tie, the
+- tree_mst_edges_kruskal, tree_maxst_edges_kruskal: igraph's minimum spanning forest. Where weights tie, the
   entries take the edge met first in their stated order of the edges (node by node, each node's
   neighbours as first met, parallel edges by position). The position of an edge in the order (weight,
   place in that order) is a weight without ties, so there is one minimum spanning forest, whichever
-  algorithm finds it; igraph gets these positions as weights and runs the algorithm the entry names
-  (its Kruskal for Boruvka's, which it does not have).
+  algorithm finds it; igraph gets these positions as weights.
 - nx_girvan_newman, nx_edge_betweenness_partition: igraph's edge betweenness communities, the
   dendrogram cut at each number of groups. The values are held where every choice among tied edges
   gives the same partition; the _lawful entries check igraph's own choice.
@@ -111,8 +110,7 @@ def forest(fx, e):
     listed.sort(key=lambda i: -w[i] if e.get("maximum") else w[i])
     rank = {i: r for r, i in enumerate(listed)}
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)))
-    method = "prim" if e.get("algorithm") == "prim" else "kruskal"
-    kept = g.spanning_tree(weights=[rank[i] + 1 for i in range(len(w))], return_tree=False, method=method)
+    kept = g.spanning_tree(weights=[rank[i] + 1 for i in range(len(w))], return_tree=False, method="kruskal")
     return [(min(fx.src[i], fx.tgt[i]), max(fx.src[i], fx.tgt[i]), w[i]) for i in sorted(kept, key=rank.get)]
 
 

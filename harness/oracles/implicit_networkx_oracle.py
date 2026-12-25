@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/implicit.yaml (encodings in the candidate's adapter, case tables and
+manifest/implicit.yaml (encodings in the area's definition oracle, case tables and
 node numbering in derived/implicit.py). NetworkX has no de Bruijn or Kautz
 generator: both are built as iterated line digraphs, the node of the line
 digraph being an arc whose word is the tail's word plus the head's last

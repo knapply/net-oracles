@@ -93,31 +93,21 @@ tree_mst_edges_kruskal:
     pyigraph:
       call: "g.spanning_tree(weights = places, method = 'kruskal') with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
 
-tree_mst_edges_prim:
-  params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: prim}
+# A minimum spanning forest is not unique where weights tie, and Kruskal, Prim and Boruvka break ties
+# differently (NetworkX's three give different edges on tied weights), so a forest is judged by what
+# every algorithm must deliver: a spanning forest, of the least weight.
+tree_mst_forest:
+  params: {fn: spanning_forest, weighted: true}
   applies_to: undirected
-  compare: sets
-  tolerance: {rel: 0, abs: 0}
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  object:
+    check: spanning_forest
+    lines: "one line per edge of the forest, `u v weight`, in any order (any algorithm; without weights every edge has weight 1)"
   oracles:
     networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'prim') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight"
+      call: "[1 when the edges are a spanning forest of the network, their total weight] of nx.minimum_spanning_edges(M, algorithm = 'prim'), and of algorithm = 'boruvka' on the simple graph with the lightest of parallel edges (NetworkX's Boruvka takes no multigraph): the script stops when the two differ (trees_networkx_oracle.py)"
     definition:
-      call: "the one forest of the rule, by Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
-    pyigraph:
-      call: "g.spanning_tree(weights = places, method = 'prim') with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
-
-tree_mst_edges_boruvka:
-  params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: boruvka}
-  applies_to: undirected
-  compare: sets
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'boruvka') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight"
-    definition:
-      call: "the one forest of the rule, by Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight (trees_definition_oracle.py, NetworkX not called)"
-    pyigraph:
-      call: "g.spanning_tree(weights = places, method = 'kruskal'; igraph has no Boruvka) with the place of each edge in the entry's order as its weight, no two alike (relations_pyigraph_oracle.py)"
+      call: "[1, the least weight of a spanning forest]: Jarnik-Prim on the dense matrix of lightest edges, one tree per component (trees_definition_oracle.py)"
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}

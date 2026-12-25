@@ -3,7 +3,7 @@
 """Golden values from python-igraph (Csardi and Nepusz 2006) for the k
 shortest simple paths: the lengths of the k shortest simple paths from node
 0 to node n - 1 (Yen's algorithm), a second source for the lengths the
-candidate reports. igraph is run as a black box. The list of lengths is
+entry reports. igraph is run as a black box. The list of lengths is
 unique even where paths of equal length tie.
 
 The network is the simple graph that keeps the lightest of parallel edges

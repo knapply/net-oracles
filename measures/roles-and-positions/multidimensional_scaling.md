@@ -40,6 +40,8 @@ Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS wi
 
 ## Classical mds {#classical_mds}
 
+**One source on some networks:** `classical_mds_stress` on 29 of 30.
+
 Measure id: `classical_mds`. Original family: Roles and positions.
 
 **Definition.** Classical mds.

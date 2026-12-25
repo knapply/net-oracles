@@ -42,6 +42,8 @@ Trophic incoherence parameter of a directed network: the standard deviation of t
 
 ## Trophic {#cx_trophic}
 
+**One source on some networks:** `cx_trophic_differences` on 5 of 16, `cx_trophic_incoherence` on 2 of 16, `cx_trophic_incoherence_cannibalism` on 2 of 16.
+
 Measure id: `cx_trophic`. Original family: Centrality.
 
 **Definition.** Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).

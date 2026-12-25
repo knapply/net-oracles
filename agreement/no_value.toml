@@ -1,0 +1,272 @@
+# Rows on which every side with a value writes only a marker (-1, or NA for "no value"): what the
+# marker says there. scripts/corroboration.py reads this file (`no_value_problems`, `is_marker`).
+#
+#   kind      number     -1 is the measure's own value on that input
+#             answer     the tool itself found that the thing asked for does not exist: its function
+#                        returned None, "no", an infinity or a warning that states the verdict
+#             refused    the tool was asked and raised an error, and the script wrote the marker
+#             undefined  the input has no value and the script writes the marker without asking the tool
+#                        (no edges, a disconnected network, too few nodes for the question)
+#             limit      the script asks no tool above a size of its own
+#   ours_on   for the first three: the fixtures where the script wrote the marker without asking
+#
+# The first three are results: the tool said it, and two sources that give them agree (summary.json
+# counts such rows by kind). The last two are written by our scripts: two sides that carry them agree
+# on nothing, so the row holds no value (status `no_value`), is not value-checked and is never
+# corroborated.
+#
+# An entry with a row of only -1 must be named here (`check` fails otherwise). A row of only NA is
+# our marker unless the entry is named; a row of only nan (0/0) or an empty list (no such node) is what
+# the tool returned unless the entry is named. The names come from reading every corroborated entry's
+# oracle script.
+
+[[marker]]
+kind = "number"
+entries = ["assort_degree", "assort_degree_subset_both_ends", "assortativity_degree", "assortativity_degree_networkx",
+           "assortativity_nominal_undirected"]
+why = "a correlation of -1: on the star every edge joins degree 1 with degree 7, on the pair the two nodes differ in their attribute"
+
+[[marker]]
+kind = "number"
+entries = ["bonacich_sna", "bonacich_unit"]
+why = "the power centrality of every node of the complete directed graph on five nodes is -1 at the entry's exponent"
+
+[[marker]]
+kind = "answer"
+entries = ["gt_threshold_types", "gt_threshold_valid"]
+why = "no threshold graph: NetworkX's creation_sequence returns None, the definition finds four nodes that induce 2K2, P4 or C4"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_embedding", "pl_embedding_darts", "pl_embedding_smallest", "pl_embedding_valid", "pl_layout_valid",
+           "st_embedding", "st_embedding_euler"]
+why = "not planar: the tool's planarity test says so and there is no embedding"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_kuratowski_nx", "pl_kuratowski_contained", "pl_kuratowski_valid", "st_counterexample",
+           "st_kuratowski"]
+why = "planar: the tool's planarity test says so and there is no Kuratowski subgraph"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_outerplanar_valid"]
+why = "outerplanar: the tool's planarity test passes the graph with one node joined to all, so there is no obstruction to show"
+
+[[marker]]
+kind = "answer"
+entries = ["st_kfactor", "st_kfactor_edges"]
+why = "no 1-, 2- or 3-factor: NetworkX's k_factor raises NetworkXUnfeasible after its matching leaves a node short"
+
+[[marker]]
+kind = "answer"
+entries = ["st_intersection"]
+why = "not distance regular: NetworkX's intersection_array raises and says so"
+
+[[marker]]
+kind = "answer"
+entries = ["st_edge_cover"]
+why = "a node without an edge cannot be covered: NetworkX's min_edge_cover raises and says so"
+
+[[marker]]
+kind = "answer"
+entries = ["st_asteroidal", "st_asteroidal_valid"]
+why = "no asteroidal triple: NetworkX's find_asteroidal_triple returns None"
+
+[[marker]]
+kind = "answer"
+entries = ["nxs_find_cycle_ignore", "nxs_find_cycle_ignore_source", "nxs_find_cycle_none", "nxs_find_cycle_none_source",
+           "nxs_find_cycle_original", "nxs_find_cycle_reverse", "nxs_find_cycle_reverse_source"]
+why = "no cycle: NetworkX's find_cycle raises NetworkXNoCycle"
+
+[[marker]]
+kind = "answer"
+entries = ["tree_max_arborescence", "tree_min_arborescence"]
+why = "no spanning arborescence: NetworkX raises and says so (it also raises on some graphs that have one, F114; no fixture is one)"
+
+[[marker]]
+kind = "answer"
+entries = ["paths_bellman_ford_shift", "paths_floyd_warshall_shift", "paths_goldberg_radzik_shift", "paths_johnson_shift"]
+why = "a cycle of negative length, so no shortest path exists: NetworkX raises NetworkXUnbounded and graph-tool NegativeLoop or a negative diagonal"
+
+[[marker]]
+kind = "answer"
+entries = ["conn_local_bridges"]
+why = "no local bridge: the tool's list is empty, so every edge is written without a span"
+
+[[marker]]
+kind = "undefined"
+entries = ["nx_lukes_partitioning"]
+why = "Lukes's method partitions trees: the script tests for a tree and does not ask lukes_partitioning about another graph"
+
+[[marker]]
+kind = "undefined"
+entries = ["flow_min_node_cut", "flow_min_node_cut_weighted"]
+why = "the entry's source and sink do not both exist (fewer than two nodes, or than four for two sources and two sinks), or for a node cut an arc joins them; each script sees to it before it asks its tool"
+
+[[marker]]
+kind = "undefined"
+entries = ["ap_nx_anneal_valid", "gt_tsp_christofides_tour", "gt_tsp_heuristics_valid", "gt_tsp_nn_tour",
+           "st_cds", "st_tsp", "st_tsp_valid"]
+why = "a disconnected network, or too few nodes for a tour: no tour and no connected dominating set, seen by the script before it asks the tool"
+
+[[marker]]
+kind = "undefined"
+entries = ["fluid_groups"]
+why = "a disconnected network or fewer than three nodes: the script sees it before it asks for three fluid communities"
+
+[[marker]]
+kind = "undefined"
+entries = ["optimal_modularity_resolution", "walktrap_cut2"]
+why = "a network without edges has no modularity and no flow to code: the script writes the marker and does not ask the tool"
+
+[[marker]]
+kind = "refused"
+entries = ["reference_lattice", "reference_random", "swap_connected", "swap_directed", "swap_double"]
+why = "NetworkX raised an error (too few nodes or edges, a disconnected network, or no swap within its number of tries) and the script wrote the marker for all of them alike; the definition writes it on the inputs NetworkX refuses, or where no swap exists"
+
+[[marker]]
+kind = "refused"
+entries = ["rich_club"]
+why = "NetworkX raises (on a self-loop, on one node, or where no swap exists) and its script writes the marker, which the definition repeats"
+
+[[marker]]
+kind = "refused"
+entries = ["small_world_sigma"]
+why = "a disconnected network or too few nodes: NetworkX raises, the igraph script tests for it, and both write the marker"
+
+[[marker]]
+kind = "answer"
+entries = ["dag_dominance_frontiers"]
+why = "node 0 has an empty frontier and reaches no other node: each tool's search says of every other node that it is unreachable, which is written -1"
+
+[[marker]]
+kind = "undefined"
+entries = ["gt_tsp_exact_length", "gt_tsp_exact_valid"]
+why = "a disconnected network or fewer than three nodes: both scripts write the marker before they ask for a tour"
+
+[[marker]]
+kind = "refused"
+entries = ["gb_antichain_width", "gb_broadcast_time", "gb_lex_topo", "gb_longest_path_len", "gb_mincost",
+           "gb_stoer_wagner", "gb_topo_levels"]
+why = "NetworkX raises (a cycle, no tree, no feasible flow, a disconnected or single node) and the script writes NA"
+ours_on = ["single_node"]
+
+[[marker]]
+kind = "refused"
+entries = ["gb_d_separated"]
+why = "NetworkX raises on a directed graph with a cycle; under three nodes the script does not ask"
+ours_on = ["pair", "single_node"]
+
+[[marker]]
+kind = "refused"
+entries = ["cx_trophic_differences", "cx_trophic_incoherence", "cx_trophic_incoherence_cannibalism",
+           "cx_trophic_levels", "cx_trophic_levels_weighted"]
+why = "no basal node: NetworkX raises an error that says so, and the script writes nan"
+
+[[marker]]
+kind = "refused"
+entries = ["cx_cfb", "cx_cfb_raw", "cx_cfb_subset", "cx_cfc", "cx_ecfb", "cx_ecfb_raw", "cx_ecfb_subset",
+           "cx_kemeny", "cx_second_order"]
+why = "a disconnected network: NetworkX raises and the script writes nan"
+
+[[marker]]
+kind = "refused"
+entries = ["cx_laplacian", "cx_reaching_global", "cx_reaching_local"]
+why = "a network without edges or with one node: NetworkX raises and the script writes nan"
+
+[[marker]]
+kind = "answer"
+entries = ["cr_mean_max", "cr_mean_min", "cr_ratio_max", "cr_ratio_min"]
+why = "an acyclic network has no cycle: Boost's search returns an infinity, which the driver writes as NA"
+
+[[marker]]
+kind = "answer"
+entries = ["nx_hk_mates"]
+why = "a node without a mate: the matching the tool returns does not hold it"
+
+[[marker]]
+kind = "answer"
+entries = ["rem_fit_activity", "rem_fit_basic", "rem_fit_closure", "rem_fit_decay", "rem_fit_ties",
+           "rem_fit_window"]
+why = "the likelihood has no finite maximum: coxph warns that a coefficient may be infinite or gives none; without events the script does not ask"
+ours_on = ["empty", "single_node"]
+
+[[marker]]
+kind = "undefined"
+entries = ["rem_fit_recency", "rem_cyclic", "rem_cyclic_binary", "rem_cyclic_product", "rem_inertia",
+           "rem_inertia_decay", "rem_inertia_type1", "rem_inertia_window", "rem_receiver_in",
+           "rem_receiver_in_decay", "rem_receiver_in_window", "rem_receiver_out",
+           "rem_recency_dyad", "rem_recency_dyad_ties", "rem_recency_receiver_in",
+           "rem_recency_receiver_out", "rem_recency_reciprocal", "rem_recency_sender_in",
+           "rem_recency_sender_out", "rem_reciprocity", "rem_reciprocity_ties",
+           "rem_reciprocity_window", "rem_sender_in", "rem_sender_out", "rem_sender_out_decay",
+           "rem_shared_in", "rem_shared_in_binary", "rem_shared_in_binary_decay",
+           "rem_shared_in_product", "rem_shared_in_window", "rem_shared_out",
+           "rem_shared_out_binary", "rem_shared_out_decay", "rem_shared_out_product",
+           "rem_transitive", "rem_transitive_binary", "rem_transitive_decay",
+           "rem_transitive_product", "rem_transitive_product_decay", "rem_transitive_ties",
+           "rem_transitive_type1", "rem_transitive_window"]
+why = "no event: the script writes the empty list and calls neither remstats nor coxph"
+
+[[marker]]
+kind = "undefined"
+entries = ["conn_edge_disjoint_paths", "conn_local_edge", "conn_local_node", "conn_node_disjoint_paths",
+           "gb_edge_disjoint", "gb_maxflow", "gb_node_disjoint"]
+why = "one node, so there is no pair to ask about: both scripts write NA themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["conn_st_node_cut"]
+why = "the two nodes are joined by an edge or there is one node, so no set of nodes parts them: both scripts test it themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["node_redundancy"]
+why = "no node of degree two or more: the script asks NetworkX about none"
+
+[[marker]]
+kind = "undefined"
+entries = ["gm_aperiodic", "gb_aperiodic"]
+why = "not strongly connected: the script tests it and does not call the function that tests the period"
+
+[[marker]]
+kind = "undefined"
+entries = ["nxo_prominent_greedy", "nxo_prominent_group", "nxo_prominent_group_members", "nxo_prominent_value",
+           "nxo_prominent_value_options"]
+why = "the script tests by its own rule whether NetworkX would have an answer, writes NA and does not ask it"
+
+[[marker]]
+kind = "undefined"
+entries = ["steiner_kou", "steiner_mehlhorn"]
+why = "both tools' scripts ask the definition's own test whether a tree exists and write the empty list themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["nxs_from_prufer", "nxs_from_prufer_edges", "nxs_prufer"]
+why = "under three nodes there is no sequence: the scripts write the empty list themselves"
+
+[[marker]]
+kind = "limit"
+entries = ["gb_cycle_count"]
+why = "more than 12 nodes: both scripts write NA and list no cycle"
+
+[[marker]]
+kind = "limit"
+entries = ["gb_walks"]
+why = "more than 40 nodes: both scripts write NA and count no walk"
+
+[[marker]]
+kind = "limit"
+entries = ["nxs_recursive_cycles_set"]
+why = "more than 12 nodes: both scripts write the empty list, though cycles and orders exist there"
+
+[[marker]]
+kind = "refused"
+entries = ["dm_barycenter", "dm_barycenter_weighted"]
+why = "some node reaches no other: NetworkX raises NetworkXNoPath and the script writes the empty set"
+
+[[marker]]
+kind = "undefined"
+entries = ["rst_valid"]
+why = "a disconnected network has no spanning tree: the definition writes the empty list and no tool is asked"

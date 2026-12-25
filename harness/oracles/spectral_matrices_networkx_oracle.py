@@ -65,7 +65,7 @@ U_INVERSE = (10, 5)     # 1 / u, whole
 
 
 def arcs(fx):
-    """(tail, head) of the arcs in the candidate's numbering."""
+    """(tail, head) of the arcs in the entry's numbering."""
     out = []
     for a, b in zip(fx.src, fx.tgt):
         out.append((a, b))

@@ -117,6 +117,8 @@ Measure id: `clustering`. Original family: Descriptive statistics.
 
 ## Directed clustering {#nxo_directed_clustering}
 
+**One source on some networks:** `nxo_directed_clustering_weighted` on 1 of 5.
+
 Measure id: `nxo_directed_clustering`. Original family: Descriptive statistics.
 
 **Definition.** Directed clustering.

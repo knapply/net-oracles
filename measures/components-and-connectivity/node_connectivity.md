@@ -42,6 +42,8 @@ Approximate node connectivity of the whole network by greedy node-disjoint short
 
 ## Node connectivity {#ap_node_connectivity}
 
+**One source on some networks:** `ap_node_connectivity` on 29 of 37.
+
 Measure id: `ap_node_connectivity`. Original family: Graph theory and combinatorics.
 
 **Definition.** Approximate node connectivity of the whole network by greedy node-disjoint shortest paths.
@@ -52,7 +54,7 @@ Measure id: `ap_node_connectivity`. Original family: Graph theory and combinator
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_node_connectivity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. approximation.node\_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 37 comparisons with the reference value 37 agree and 0 differ. The networks compared do not meet the defect. Findings: [F031](../../findings.html#f031).
+- <a id="why-ap_node_connectivity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. approximation.node\_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F031](../../findings.html#f031). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

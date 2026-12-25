@@ -18,7 +18,7 @@ Every fixture is loaded as a graph-tool multigraph: one vertex per node, the edg
 fixture order (parallel edges and self-loops kept, edge i of the graph is row i of edges.csv), the
 edge lengths the entry names in an edge property (paths: unit, the weights, the strengths 1 / w
 with an edge of strength 0 left out, the potential w + (u mod 5) - (v mod 5), or the shift
-w - 1.5 on every third edge, as the candidate's adapter defines them). A distance graph-tool
+w - 1.5 on every third edge, as the area's definition oracle defines them). A distance graph-tool
 leaves at the largest value of its type (no path) is written inf; a negative cycle is NA.
 """
 
@@ -33,6 +33,7 @@ import numpy as np
 
 from tool_common import cell_of, weights  # noqa: I001  (puts the harness on the path)
 from common import NA, load_manifest_by_area  # noqa: E402
+from graphtool_search_oracle import colouring, component_labels  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "graphtool"
@@ -49,7 +50,7 @@ EPSILON = 1e-12
 # ------------------------------------------------------------------ paths
 
 def edge_lengths(fx, kind):
-    """The entry's edge lengths, as the candidate's adapter defines them (None: no edge)."""
+    """The entry's edge lengths, as the area's definition oracle defines them (None: no edge)."""
     m = len(fx.src)
     w = weights(fx)
     if kind == "unit":
@@ -336,6 +337,8 @@ def paths_valid(g, paths, s, t, nodes):
 def connectivity(e, fx):
     fn = e["fn"]
     n = fx.n
+    if fn in ("condensation", "attracting"):
+        return component_labels(fx, e.get("order"), fn == "attracting") if n else []
     g = graph_of(n, simple_pairs(fx), fx.directed)
     if fn == "local_connectivity":
         if n < 2:
@@ -496,6 +499,9 @@ def walks(e, fx):
 
 def matching(e, fx):
     fn = e["fn"]
+    if fn == "greedy_color" and not fx.directed and e["strategy"] in (
+            "largest_first", "connected_sequential_bfs", "connected_sequential_dfs"):
+        return colouring(fx, e["strategy"]) if fx.n else []
     if fn not in ("max_weight_matching", "min_weight_matching"):
         return None
     n = fx.n

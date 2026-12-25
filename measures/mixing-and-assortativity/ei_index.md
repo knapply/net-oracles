@@ -36,6 +36,8 @@ E-I index. Entries grouped here: Ei index.
 
 ## Ei index {#ei_index}
 
+**One source on some networks:** `ei_index_group` on 35 of 37, `ei_index_group_homophily` on 35 of 37, `ei_index_group_out` on 15 of 16, `ei_index_node` on 11 of 37, `ei_index_node_homophily` on 35 of 37.
+
 Measure id: `ei_index`. Original family: Mixing and assortativity.
 
 **Definition.** Ei index.

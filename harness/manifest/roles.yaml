@@ -242,12 +242,6 @@ edge_betweenness_normalized:
   oracles:
     definition:
       call: "edge betweenness / (n (n - 1)), or / (n (n - 1) / 2) if undirected; undefined for n < 2"
-      expect: [{values: [nan]}]
-      witness: [kpp_distance_reach_single--keyplayer--d18f73a3]
-      differs_when: [one_node]
-      reason: >-
-        One node: no pair to normalize by ((n - 1)(n - 2) = 0); a loop's value is 0 / 0, and
-        the definition oracle writes none.
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = True)"
       expect: [{same_as: definition/edge_betweenness_normalized_as_networkx}]

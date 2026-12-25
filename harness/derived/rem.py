@@ -1,8 +1,8 @@
 """Relational event streams for the relational event model validation.
 
 Every fixture of fixtures/ becomes a stream of directed events
-that follows deterministically from its edge list, so that the candidate
-runner (the candidate's adapter), the definition oracle, and the R
+that follows deterministically from its edge list, so that the entry
+runner (the area's definition oracle), the definition oracle, and the R
 oracle (oracles/r_rem.R, which repeats these rules) see the
 same events:
 

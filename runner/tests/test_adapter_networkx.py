@@ -23,7 +23,7 @@ class K2(sup.AdapterCase):
         graphs, _ = sup.load_catalog()
         for family, params, gid in known.all_graphs():
             g = graphs[gid]
-            h = adapter.prepare({"n": g["n"], "source": g["source"], "params": g["params"]})
+            h = adapter.prepare({"n": g["n"], "source": g["source"], "params": g["params"], "directed": g["directed"]})
             rep = adapter.load_report(h)
             self.assertEqual((rep["loaded_n"], rep["loaded_m"], rep["degree_digest"]),
                              (g["n"], g["m"], g["degree_digest"]), gid)

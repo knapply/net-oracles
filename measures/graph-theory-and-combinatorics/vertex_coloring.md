@@ -46,6 +46,8 @@ A greedy colouring: the colour of every node, from 0, by one of seven node-order
 
 ## Coloring {#st_coloring}
 
+**One source on some networks:** `st_coloring` on 4 of 6.
+
 Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 **Definition.** Coloring.
@@ -68,6 +70,10 @@ Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 ## Greedy color {#greedy_color}
 
+**Not established for every form.** `color_largest_first`, `color_largest_first_successors`, `color_saturation_whole_degree`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `color_independent_set` on 3 of 5.
+
 Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 
 **Definition.** A greedy colouring: the colour of every node, from 0, by one of seven node-order strategies.
@@ -78,7 +84,7 @@ Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-greedy_color-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. greedy\_color on a DiGraph gives both ends of an arc one colour (F220). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 116 comparisons with the reference value 114 agree and 2 differ. Findings: [F220](../../findings.html#f220). **State by the comparisons alone** (checked, differs by convention): The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 116 comparisons with the reference value 114 agree and 2 differ, on multi\_loops\_und.
+- <a id="why-greedy_color-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. greedy\_color on a DiGraph gives both ends of an arc one colour (F220). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 39 comparisons with the reference value 37 agree and 2 differ. Findings: [F220](../../findings.html#f220). **State by the comparisons alone** (checked, differs by convention): The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 39 comparisons with the reference value 37 agree and 2 differ, on multi\_loops\_und.
 - <a id="why-greedy_color-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-greedy_color-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.
 - <a id="why-greedy_color-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.

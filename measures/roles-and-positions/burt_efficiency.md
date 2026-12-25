@@ -36,6 +36,8 @@ Burt efficiency. Entries grouped here: Efficiency.
 
 ## Efficiency {#efficiency}
 
+**One source on some networks:** `efficiency` on 4 of 37.
+
 Measure id: `efficiency`. Original family: Roles and positions.
 
 **Definition.** Efficiency.

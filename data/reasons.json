@@ -1,5 +1,19 @@
 [
  {
+  "measure": "all_topological",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "anova_density",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -24,6 +38,34 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more."
  },
  {
+  "measure": "ap_densest",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "ap_dominating_set",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "ap_large_clique_size",
   "tool": "networkx",
   "state": "not-judged",
@@ -38,10 +80,24 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on real_small_bea_use71 and real_small_state_migration."
  },
  {
+  "measure": "ap_local_connectivity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "ap_node_connectivity",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. approximation.node_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 37 comparisons with the reference value 37 agree and 0 differ. The networks compared do not meet the defect.",
+  "reason": "NetworkX gives a wrong result on some inputs. approximation.node_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
   "short": "Wrong on some inputs: approximation.node_connectivity starts from a bound that can exceed the connectivity (F031).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -51,8 +107,20 @@
    "F031"
   ],
   "comparisons": {
-   "agreeing": 37,
+   "agreeing": 0,
    "differing": 0
+  },
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
   }
  },
  {
@@ -94,6 +162,20 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more. It agrees on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
+  "measure": "ap_treewidth",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "ap_tw_min_degree",
   "tool": "networkx",
   "state": "not-judged",
@@ -116,6 +198,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "ap_vertex_cover",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "assort",
@@ -465,6 +561,20 @@
    "agreeing": 37,
    "differing": 0
   }
+ },
+ {
+  "measure": "attracting",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "attribute_matrix",
@@ -825,7 +935,7 @@
     {
      "variant": "avg_deg_conn",
      "outcome": "differs",
-     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. On a directed graph, with the default source and target \"in+out\", NetworkX sums the total degrees of a node's successors only and divides by its total degree, in and out (finding F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).",
+     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. On a directed graph, with the default source and target \"in+out\", NetworkX sums the total degrees of a node's successors only and divides by its total degree, in and out (finding F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1). A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour once (finding F211).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-09
@@ -872,7 +982,7 @@
     {
      "variant": "avg_deg_conn_subset",
      "outcome": "differs",
-     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. On a directed graph, with the default source and target \"in+out\", NetworkX sums the total degrees of a node's successors only and divides by its total degree, in and out (finding F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).",
+     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. On a directed graph, with the default source and target \"in+out\", NetworkX sums the total degrees of a node's successors only and divides by its total degree, in and out (finding F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1). A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour once (finding F211).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-09
@@ -940,7 +1050,7 @@
     {
      "variant": "avg_nbr_deg",
      "outcome": "differs",
-     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. The sum over distinct neighbours is never above the sum over every parallel edge, and the divisor is the same.",
+     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. The sum over distinct neighbours is never above the sum over every parallel edge, and the divisor is the same. A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour once (finding F211).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-09
@@ -987,7 +1097,7 @@
     {
      "variant": "avg_nbr_deg_subset",
      "outcome": "differs",
-     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. The sum over distinct neighbours is never above the sum over every parallel edge, and the divisor is the same.",
+     "reason": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the definition counts every parallel edge in both. The sum over distinct neighbours is never above the sum over every parallel edge, and the divisor is the same. A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour once (finding F211).",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-09
@@ -2298,7 +2408,7 @@
   "measure": "bonacich",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 165 comparisons with the reference value 135 agree and 30 differ, on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 4 more.",
+  "reason": "igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 135 comparisons with the reference value 105 agree and 30 differ, on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 4 more.",
   "short": "Different convention (weights): igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -2335,7 +2445,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 135,
+   "agreeing": 105,
    "differing": 30
   },
   "variants": [
@@ -2471,7 +2581,7 @@
   "measure": "bridging_centrality",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
+  "reason": "NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
   "short": "Different convention (parallel edges): NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -2507,7 +2617,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 35,
+   "agreeing": 0,
    "differing": 2
   },
   "why": "NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own.",
@@ -2524,6 +2634,20 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "bridging_coefficient",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "bridging_coefficient",
@@ -10431,15 +10555,15 @@
   "measure": "cat_lattice_triangular",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
-  "short": "Not judged: there is only one comparison, and it agrees.",
+  "why": "Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 1,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "cat_lattice_triangular",
@@ -13239,15 +13363,15 @@
   "measure": "centralization:closeness",
   "tool": "sna",
   "state": "not-judged",
-  "why": "It is documented to differ on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate and 1 more, and no other source can confirm its value there.",
+  "why": "It is documented to differ on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate and 1 more, and no other source can confirm its value there. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "2.8",
   "comparisons": {
-   "agreeing": 60,
+   "agreeing": 23,
    "differing": 0
   },
-  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. It is documented to differ on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate and 1 more, and no other source can confirm its value there. Of 60 comparisons with the reference value 60 agree and 0 differ."
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. It is documented to differ on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, two_triangles_isolate and 1 more, and no other source can confirm its value there. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. Of 23 comparisons with the reference value 23 agree and 0 differ."
  },
  {
   "measure": "centralization:closeness",
@@ -13258,6 +13382,20 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "centralization:degree",
+  "tool": "igraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "centralization:degree",
@@ -13273,7 +13411,7 @@
   "measure": "centralization_eigenvector",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. On two nodes the theoretical maximum is 0 and igraph divides by it. igraph (R) 2.3.4 was run. Of 37 comparisons with the reference value 36 agree and 1 differs, on two_triangles_isolate.",
+  "reason": "The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. On two nodes the theoretical maximum is 0 and igraph divides by it. igraph (R) 2.3.4 was run. Of 1 comparison with the reference value 0 agree and 1 differs, on two_triangles_isolate.",
   "short": "Different convention (several valid answers): The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -13307,7 +13445,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 36,
+   "agreeing": 0,
    "differing": 1
   },
   "why": "The eigenvector is not unique on a network whose largest eigenvalue belongs to more than one component, so the centralization built on it depends on where the solver starts. On two nodes the theoretical maximum is 0 and igraph divides by it.",
@@ -14529,7 +14667,7 @@
    {
     "variant": "nx_edge_current_flow_partition",
     "outcome": "differs",
-    "reason": "There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow betweenness and the choices end at different partitions; NetworkX then removes the edge its floating-point rounding and dict order rank first, and its partition is one of several that fit the scheme. Shown exactly by the definition oracle, which follows every tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8 and glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path left after the first removal has two middle edges that tie exactly again; the computed values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is removed follows the platform's linear algebra rounding (macOS removes another edge than Linux with the same NetworkX). On state_migration: read as a simple undirected graph it is complete (52 nodes), so every edge has the same current-flow betweenness and the edges removed first are picked by rounding and dict order: the committed golden splits off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).",
+    "reason": "There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow betweenness and the choices end at different partitions; NetworkX then removes the edge its floating-point rounding and dict order rank first, and its partition is one of several that fit the scheme. Shown exactly by the definition oracle, which follows every tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8 and glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path left after the first removal has two middle edges that tie exactly again; the computed values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is removed follows the platform's linear algebra rounding (macOS removes another edge than Linux with the same NetworkX). On state_migration: read as a simple undirected graph it is complete (52 nodes), so every edge has the same current-flow betweenness and the edges removed first are picked by rounding and dict order: the committed golden splits off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured). On bea_use71 the definition's search over the tied choices is cut short (94% of the pairs are tied), so nothing shows that the scheme has one answer there, and NetworkX's follows from how its rounding ranks tied edges. NetworkX 3.7 split off nodes 4 and 46 under six numberings of the nodes, which makes one answer likely and does not prove it.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -14644,6 +14782,20 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more."
  },
  {
+  "measure": "cnx_seeded_labels",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+ },
+ {
   "measure": "cocitation",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -14662,6 +14814,34 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "compactness",
+  "tool": "igraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "compactness",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "compactness",
@@ -14707,7 +14887,7 @@
    {
     "variant": "compare_adjusted_rand",
     "outcome": "differs",
-    "reason": "For partitions of one element cdlib (through scikit-learn) returns 1.0; the adjusted Rand index is 0/0 there, which igraph reports as undefined. Declared by the tag one_node, so that every graph of one node is covered (single_node and the fuzz lane's one-node graphs).",
+    "reason": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; the paper gives none, and igraph writes NaN. Declared by the tags, so that every graph of that size is covered (single_node and the fuzz lane's).",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -14771,7 +14951,7 @@
     },
     "no_value_reason": "igraph raises an error for fewer than two nodes; the reference reports NaN.",
     "outcome": "differs",
-    "reason": "on two and on three nodes (and on no larger number) both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0; the definition oracle reports 1, the value for every other pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph NaN",
+    "reason": "igraph raises an error for fewer than two nodes, where the measure is 0 / 0.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -14955,6 +15135,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
+ },
+ {
+  "measure": "condensation",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "condensation",
@@ -15938,6 +16132,20 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
+  "measure": "could_be_iso",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+ },
+ {
   "measure": "css_accuracy",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -16001,7 +16209,7 @@
   "measure": "cx_betweenness_subset",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. edge_betweenness_centrality_subset deviates from its documented formula (F024). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 363 comparisons with the reference value 359 agree and 4 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. edge_betweenness_centrality_subset deviates from its documented formula (F024). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 81 comparisons with the reference value 77 agree and 4 differ.",
   "short": "Wrong on some inputs: edge_betweenness_centrality_subset deviates from its documented formula (F024).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -16011,12 +16219,12 @@
    "F024"
   ],
   "comparisons": {
-   "agreeing": 359,
+   "agreeing": 77,
    "differing": 4
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's on the networks where that was checked, for cx_bc_all_distinct (multi_loops_dir and multi_loops_und). Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's on the networks where that was checked, for cx_ebc_all_distinct (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 363 comparisons with the reference value 359 agree and 4 differ, on multi_loops_dir and multi_loops_und.",
+   "reason": "NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's on the networks where that was checked, for cx_bc_all_distinct (multi_loops_dir and multi_loops_und). Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's on the networks where that was checked, for cx_ebc_all_distinct (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 81 comparisons with the reference value 77 agree and 4 differ, on multi_loops_dir and multi_loops_und.",
    "short": "Different convention (parallel edges): NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -16061,7 +16269,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 359,
+    "agreeing": 77,
     "differing": 4
    },
    "findings": [
@@ -16313,7 +16521,7 @@
   "measure": "cx_current_flow",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits. NetworkX 3.7 was run. Of 74 comparisons with the reference value 73 agree and 1 differs, on real_small_activsg200.",
+  "reason": "NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits. NetworkX 3.7 was run. Of 40 comparisons with the reference value 39 agree and 1 differs, on real_small_activsg200.",
   "short": "Different convention (rounding): NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -16347,7 +16555,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 73,
+   "agreeing": 39,
    "differing": 1
   },
   "why": "NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits.",
@@ -16359,15 +16567,15 @@
   "measure": "cx_current_flow_approx",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there.",
+  "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 17,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Of 17 comparisons with the reference value 17 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "cx_current_flow_closeness",
@@ -16383,7 +16591,7 @@
   "measure": "cx_current_flow_subset",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values (F095). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 68 comparisons with the reference value 68 agree and 0 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values (F095). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 34 comparisons with the reference value 34 agree and 0 differ.",
   "short": "Wrong on some inputs: current_flow_betweenness_centrality_subset subtracts the all-pairs endpoint correction and returns negative values (F095).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -16393,20 +16601,20 @@
    "F095"
   ],
   "comparisons": {
-   "agreeing": 68,
+   "agreeing": 34,
    "differing": 0
   },
   "beside": {
    "state": "not-judged",
-   "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there.",
+   "why": "It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
    "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
    "reason_incomplete": false,
    "tool_version": "3.7",
    "comparisons": {
-    "agreeing": 68,
+    "agreeing": 34,
     "differing": 0
    },
-   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Of 68 comparisons with the reference value 68 agree and 0 differ."
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_small_senate_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. Of 34 comparisons with the reference value 34 agree and 0 differ."
   }
  },
  {
@@ -16422,6 +16630,20 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 11 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 11 more. Of 57 comparisons with the reference value 57 agree and 0 differ."
+ },
+ {
+  "measure": "cx_edge_load",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "cx_effective_resistance",
@@ -16473,7 +16695,7 @@
   "measure": "cx_load",
   "tool": "sna",
   "state": "checked-defect",
-  "reason": "sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 9 comparisons with the reference value 5 agree and 4 differ.",
+  "reason": "sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 5 comparisons with the reference value 1 agrees and 4 differ.",
   "short": "Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101).",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -16484,12 +16706,12 @@
    "F101"
   ],
   "comparisons": {
-   "agreeing": 5,
+   "agreeing": 1,
    "differing": 4
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts. sna 2.8 was run. Of 9 comparisons with the reference value 5 agree and 4 differ, on real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und.",
+   "reason": "On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts. sna 2.8 was run. Of 5 comparisons with the reference value 1 agrees and 4 differ, on real_small_activsg200, real_small_osm_village, real_weights_dir and real_weights_und.",
    "short": "Differs: On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts.",
    "reason_incomplete": false,
    "tool_version": "2.8",
@@ -16529,7 +16751,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 5,
+    "agreeing": 1,
     "differing": 4
    },
    "why": "On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts.",
@@ -16605,7 +16827,7 @@
   "measure": "cx_voterank",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 33 agree and 2 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 2 comparisons with the reference value 0 agree and 2 differ.",
   "short": "Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -16615,12 +16837,12 @@
    "F261"
   ],
   "comparisons": {
-   "agreeing": 33,
+   "agreeing": 0,
    "differing": 2
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real_small_bea_use71 and weighted_und.",
+   "reason": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and weighted_und.",
    "short": "Different convention (several valid answers and rounding): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -16628,7 +16850,7 @@
     {
      "variant": "cx_voterank",
      "outcome": "differs",
-     "reason": "In the fourth round nodes 23 and 43 of weighted_und score exactly 939/133 each; the definition elects the first in node order, while NetworkX's floating-point sums leave 43 a rounding error ahead, so the two orders differ from the fourth node on. On bea_use71 nodes 7 and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them.",
+     "reason": "In the fourth round nodes 23 and 43 of weighted_und score exactly 939/133 each; the definition elects the first in node order, while NetworkX's floating-point sums leave 43 a rounding error ahead, so the two orders differ from the fourth node on. On bea_use71 nodes 7 and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them. Neither the rule nor NetworkX's documentation orders a tie, so both lists are right, and one may end sooner than the other (case cx_voterank--networkx--12aea983: 3, 4, 1 against 3, 4, 0, 1). On generated graphs the same rounding also makes NetworkX elect nodes without a vote (F261): it takes 1 / <k> off a voting ability in double precision, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, and a score made of such rests counts as votes, where its documentation returns \"only nodes with positive number of votes\" (case cx_voterank--networkx--f9d94650: 9 nodes against 7). On these two networks both lists end where the exact scores do. No tag marks such a graph, so the fuzz lane holds NetworkX's list to the rounds themselves (fuzz/known/oracle_bugs.toml, O38).",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -16656,7 +16878,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 33,
+    "agreeing": 0,
     "differing": 2
    },
    "why": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
@@ -17110,6 +17332,20 @@
  },
  {
   "measure": "degree_distribution",
+  "tool": "igraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "degree_distribution",
   "tool": "networkit",
   "state": "reported-in-docs",
   "reason": "Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.",
@@ -17117,6 +17353,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "degree_distribution",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "density",
@@ -17971,6 +18221,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package centiserve: exported functions and help titles"
+ },
+ {
+  "measure": "dm_closeness_vitality",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "dm_index",
@@ -19216,6 +19480,20 @@
  },
  {
   "measure": "ego_composition",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "ego_composition",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -19518,7 +19796,7 @@
      },
      "relation": "Iteration, loops, weights: fixed number of power steps, not converged (about 1e-3); undirected loop counted once; weights ignored.",
      "outcome": "differs",
-     "reason": "Gephi counts an undirected self-loop once in the adjacency matrix, where the entry counts it twice, and on a network without edges it returns 0, where the entry's definition has no value: the reading gives both, within the 0.02 of its iteration, which runs a fixed number of steps (setNumRuns, here 10^6) without a convergence test and is not the converged eigenvector (about 1e-3 away on most of the corpus, 1.3e-2 on les_miserables; F014).",
+     "reason": "Defect F014: Gephi's value is an iterate that has not converged, and nothing in its output says so. Its power iteration never clears its sums (z = z + A x, x = z / max z), so what is left of another eigenvalue falls as a power of the number of steps, not geometrically: after the 10^6 steps asked for here the value is about 1e-3 from the eigenvector on most of the corpus, 0.013 on les_miserables, 0.42 on osm_village and 0.50 on activsg200, where igraph, python-igraph and the definition agree to 1e-14. It also counts an undirected self-loop once, where the entry counts it twice, and returns 0 on a network without edges. The reading gives its value on every fixture.",
      "tolerance": {
       "abs": 0.02,
       "rel": 0.0
@@ -19555,7 +19833,7 @@
      },
      "relation": "Opposite arcs: a pair of opposite arcs is one edge (PageRank on the union graph to 1e-16). Iteration, loops, weights: fixed number of power steps, not converged (about 1e-3); undirected loop counted once; weights ignored.",
      "outcome": "differs",
-     "reason": "Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge and counts a self-loop once, where the entry's undirected reading counts each arc and a loop twice; without edges it returns 0. The reading gives the tool's vector within 0.002 on every fixture not declared below.",
+     "reason": "Defect F014: the tool's value is an iterate that has not converged (see eigenvector): up to 0.86 from the eigenvector of the network it reads (osm_village). Its undirected view of a directed network merges a pair of opposite arcs into one edge and counts a self-loop once, where the entry counts each arc and a loop twice; without edges it returns 0. The reading gives its value on every fixture.",
      "tolerance": {
       "abs": 0.02,
       "rel": 0.0
@@ -19612,7 +19890,7 @@
   "measure": "eigenvector",
   "tool": "graphblas",
   "state": "checked-convention",
-  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for eigenvector_networkx (multi_loops_dir and multi_loops_und). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 46 comparisons with the reference value 43 agree and 3 differ, on multi_loops_dir, multi_loops_und and real_small_activsg200.",
+  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for eigenvector_networkx (multi_loops_dir and multi_loops_und). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 45 comparisons with the reference value 42 agree and 3 differ, on multi_loops_dir, multi_loops_und and real_small_activsg200.",
   "short": "Different convention (parallel edges): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -19650,7 +19928,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 43,
+   "agreeing": 42,
    "differing": 3
   },
   "variants": [
@@ -19946,7 +20224,7 @@
   "measure": "eigenvector",
   "tool": "rustworkx",
   "state": "checked-convention",
-  "reason": "rustworkx stops a power iteration when a step changes the vector by less than its tolerance, and components that are nearly 0 are then still 2.8e-10 where the exact value is 1e-13. rustworkx 0.18.1 was run. Of 44 comparisons with the reference value 43 agree and 1 differs, on real_small_activsg200.",
+  "reason": "rustworkx stops a power iteration when a step changes the vector by less than its tolerance, and components that are nearly 0 are then still 2.8e-10 where the exact value is 1e-13. rustworkx 0.18.1 was run. Of 43 comparisons with the reference value 42 agree and 1 differs, on real_small_activsg200.",
   "short": "Different convention (rounding): rustworkx stops a power iteration when a step changes the vector by less than its tolerance, and components that are nearly 0 are then still 2.8e-10 where the exact value is 1e-13.",
   "reason_incomplete": false,
   "tool_version": "0.18.1",
@@ -19980,7 +20258,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 43,
+   "agreeing": 42,
    "differing": 1
   },
   "why": "rustworkx stops a power iteration when a step changes the vector by less than its tolerance, and components that are nearly 0 are then still 2.8e-10 where the exact value is 1e-13.",
@@ -20251,6 +20529,20 @@
  },
  {
   "measure": "find_cycle",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "find_cycle",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.",
@@ -20273,7 +20565,7 @@
   "measure": "flow_betweenness",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for flow_betweenness, flow_betweenness_fractional and flow_betweenness_normalized (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 172 comparisons with the reference value 160 agree and 12 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
+  "reason": "sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for flow_betweenness, flow_betweenness_fractional and flow_betweenness_normalized (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 111 comparisons with the reference value 99 agree and 12 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
   "short": "Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -20315,7 +20607,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 160,
+   "agreeing": 99,
    "differing": 12
   },
   "variants": [
@@ -20489,6 +20781,20 @@
  },
  {
   "measure": "fragmentation",
+  "tool": "igraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -20510,6 +20816,20 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi_loops_und, and no other source can confirm its value there. Of 20 comparisons with the reference value 20 agree and 0 differ."
+ },
+ {
+  "measure": "gb_dedensify",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "gb_isolates",
@@ -20540,6 +20860,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package sna: exported functions and help titles"
+ },
+ {
+  "measure": "gb_spanner_ok",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: it agrees only where the reference value is the same number on every network.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 13 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
   "measure": "gb_walks",
@@ -21416,6 +21750,20 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "gen_realize_bipartite",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "gen_regular",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -21964,6 +22312,20 @@
  },
  {
   "measure": "gm_adjacency",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "gm_adjacency",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -21999,10 +22361,24 @@
   }
  },
  {
+  "measure": "gm_class_matrix",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "gm_fiedler",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 123 comparisons with the reference value 121 agree and 2 differ, on pair.",
+  "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 51 comparisons with the reference value 49 agree and 2 differ, on pair.",
   "short": "Different convention (normalization): An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -22029,7 +22405,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 121,
+   "agreeing": 49,
    "differing": 2
   },
   "variants": [
@@ -22185,7 +22561,7 @@
     "variant": "gm_normalized_laplacian",
     "relation": "Degree used: the 'I-DAD' form normalizes by in-degrees and gives a node without in-links 0 on the diagonal; the reference value and NetworkX use out-degrees; undirected agree.",
     "outcome": "differs",
-    "reason": "For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without in-links gets 0 on the diagonal; the definition, like NetworkX's normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.",
+    "reason": "not stated in the manifest",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -22212,7 +22588,7 @@
     "variant": "gm_normalized_laplacian_weighted",
     "relation": "Degree used: the 'I-DAD' form normalizes by in-degrees and gives a node without in-links 0 on the diagonal; the reference value and NetworkX use out-degrees; undirected agree.",
     "outcome": "differs",
-    "reason": "For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without in-links gets 0 on the diagonal; the definition, like NetworkX's normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.",
+    "reason": "Outside the definition's domain (weights >= 0, see the definition). The tool returns a matrix all the same: with NaN where a weighted degree is not positive (senate_month: NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71, whose weighted degrees are all positive, the formula's real matrix. Neither is a value of the measure.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -22290,6 +22666,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "gm_modularity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "gm_modularity",
@@ -22405,7 +22795,7 @@
   "measure": "greedy_color",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. greedy_color on a DiGraph gives both ends of an arc one colour (F220). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 116 comparisons with the reference value 114 agree and 2 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. greedy_color on a DiGraph gives both ends of an arc one colour (F220). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 39 comparisons with the reference value 37 agree and 2 differ.",
   "short": "Wrong on some inputs: greedy_color on a DiGraph gives both ends of an arc one colour (F220).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -22415,12 +22805,12 @@
    "F220"
   ],
   "comparisons": {
-   "agreeing": 114,
+   "agreeing": 37,
    "differing": 2
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 116 comparisons with the reference value 114 agree and 2 differ, on multi_loops_und.",
+   "reason": "The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 39 comparisons with the reference value 37 agree and 2 differ, on multi_loops_und.",
    "short": "Different convention (order of the nodes): The colouring depends on the order in which nodes are visited.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -22443,7 +22833,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 114,
+    "agreeing": 37,
     "differing": 2
    },
    "variants": [
@@ -22650,6 +23040,34 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
+  "measure": "group_geometry",
+  "tool": "s2",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.1.13",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "s2 (sphere geometry) 1.1.13 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "group_geometry",
+  "tool": "sf",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.1.3 (GEOS 3.12.1)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sf (planar geometry) 1.1.3 (GEOS 3.12.1) was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "guttman_kmeans",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -22841,7 +23259,7 @@
   "measure": "hierarchy",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
+  "reason": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (edges of weight 0): Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -22877,7 +23295,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 46,
+   "agreeing": 0,
    "differing": 2
   },
   "why": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value.",
@@ -24650,15 +25068,15 @@
   "measure": "io_snap",
   "tool": "networkit",
   "state": "not-judged",
-  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
-  "short": "Not judged: there is only one comparison, and it agrees.",
+  "why": "Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "11.3",
   "comparisons": {
-   "agreeing": 1,
+   "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "io_snapedgelistpartition",
@@ -25026,6 +25444,76 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "kpp_optimum:distance_fragmentation",
+  "tool": "keyplayer",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "keyplayer 1.0.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 12 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "kpp_optimum:distance_fragmentation",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "No other tool, and no independent evaluation of the definition, has a value on gnp_dir_sparse, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 6 more. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 19 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on gnp_dir_sparse, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan and 6 more. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 19 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "kpp_optimum:distance_reach",
+  "tool": "keyplayer",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 23 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "keyplayer 1.0.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 23 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "kpp_optimum:distance_reach",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "kpp_optimum:fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "kpp_optimum:fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -25034,6 +25522,34 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "kpp_optimum:m_reach",
+  "tool": "keyplayer",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 20 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "keyplayer 1.0.4 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 20 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "kpp_optimum:m_reach",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "No other tool, and no independent evaluation of the definition, has a value on real_small_activsg200 and real_small_senate_month. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on real_small_activsg200 and real_small_senate_month. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "kpp_single:distance_fragmentation",
@@ -25218,6 +25734,20 @@
    }
   ],
   "why": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined."
+ },
+ {
+  "measure": "kpp_single:fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "kpp_single:fragmentation",
@@ -25468,6 +25998,20 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "lambda_sets",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "lambda_sets",
@@ -25870,6 +26414,20 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more."
  },
  {
+  "measure": "layout_stress_value",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "layout_sugiyama",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -26122,7 +26680,7 @@
   "measure": "leiden",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. leiden_communities makes one iteration and can return two communities whose merge gains (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 21 comparisons with the reference value 21 agree and 0 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. leiden_communities makes one iteration and can return two communities whose merge gains (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
   "short": "Wrong on some inputs: leiden_communities makes one iteration and can return two communities whose merge gains (F251).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -26132,20 +26690,20 @@
    "F251"
   ],
   "comparisons": {
-   "agreeing": 21,
+   "agreeing": 0,
    "differing": 0
   },
   "beside": {
    "state": "not-judged",
-   "why": "It is documented to differ on multi_loops_und, single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single_node.",
+   "why": "It is documented to differ on multi_loops_und, single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single_node. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
    "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
    "reason_incomplete": false,
    "tool_version": "3.7",
    "comparisons": {
-    "agreeing": 21,
+    "agreeing": 0,
     "differing": 0
    },
-   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi_loops_und, single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single_node. Of 21 comparisons with the reference value 21 agree and 0 differ."
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi_loops_und, single_node and two_triangles_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single_node. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
   }
  },
  {
@@ -26160,7 +26718,7 @@
    {
     "variant": "leiden_cpm",
     "outcome": "differs",
-    "reason": "Not unique, as for leiden_modularity: the value of the partition the definition scores is one of the outcomes igraph's runs reach, but not the most frequent (igraph's most frequent in N of 200 seeds against the scored partition's in M: davis_twomode and southern_women 0.54719 in 130 against 0.53371 in 62; florentine 0.5475 in 140 against 0.5675 in 45; path10 0.61111 in 168 against 0.58889 in 32; real_weights_und 0.40721 in 57 against 0.37452 in 2).",
+    "reason": "Not unique, as for leiden_modularity: every fixture where igraph's own 200 runs end at more than one value. davis_twomode and southern_women at 3 (0.54719 in 130 runs, 0.53371 in 62), florentine at 4 (0.5475 in 140, 0.5675 in 45), karate at 3 (0.53077 in 174), les_miserables at 9 (0.61122 in 162), path10 at 2 (0.61111 in 168, 0.58889 in 32), real_weights_und at 38, twomode_random at 4 (0.50897 in 141), twomode_weighted at 2 (0.60556 in 199), uniform_weights at 22.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -26179,7 +26737,7 @@
    {
     "variant": "leiden_modularity",
     "outcome": "differs",
-    "reason": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run (the definition scores one given seed-1 partition exactly). On these fixtures the 200 igraph runs end at many values and the scored partition's is not the most frequent one (igraph's most frequent outcome, reached in N of 200 seeds, against the scored partition's value, reached in M: davis_twomode and southern_women 0.33601 in 74 against 0.33184 in 10; multi_loops_und 0.35735 in 185 against 0.35330 in 0, the same with the self-loops left out or the parallel edges merged, so the difference lies in the search, not in how modularity counts them).",
+    "reason": "Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at more than one value, whichever tool is judged: davis_twomode and southern_women at 12 values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28), multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60, twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -26196,7 +26754,7 @@
    {
     "variant": "leiden_modularity_weighted",
     "outcome": "differs",
-    "reason": "As for leiden_modularity: weighted_und 0.42504 in 80 of 200 seeds against the scored partition's 0.42562 in 15.",
+    "reason": "As for leiden_modularity, every fixture where igraph's own 200 runs end at more than one value: les_miserables at 2 (0.56669 in 189 runs), real_small_activsg200 at 20, real_weights_und at 39, weighted_und at 12 (0.42504 in 80).",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -26436,6 +26994,20 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "longest_path",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "louvain_modularity",
@@ -27849,6 +28421,20 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
+  "measure": "motif_census",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "multi_loop_detection",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -27890,6 +28476,34 @@
  },
  {
   "measure": "n_clans",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "n_clans",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "n_clans",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -27897,6 +28511,34 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "n_cliques",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "n_cliques",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "n_cliques",
@@ -28163,7 +28805,7 @@
   "measure": "nxo_prominent",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 70 comparisons with the reference value 68 agree and 2 differ.",
+  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 42 comparisons with the reference value 40 agree and 2 differ.",
   "short": "Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -28177,12 +28819,12 @@
    "F291"
   ],
   "comparisons": {
-   "agreeing": 68,
+   "agreeing": 40,
    "differing": 2
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 70 comparisons with the reference value 68 agree and 2 differ, on real_weights_dir and real_weights_und.",
+   "reason": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 42 comparisons with the reference value 40 agree and 2 differ, on real_weights_dir and real_weights_und.",
    "short": "Differs: On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001).",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -28190,7 +28832,7 @@
     {
      "variant": "nxo_prominent_value_options",
      "outcome": "differs",
-     "reason": "On a directed graph NetworkX's branch-and-bound can overstate the best group (finding F115): after each member it corrects the path betweenness under one guard on sigma(x, y), sigma(x, v) and sigma(v, y), which the terms for y between x and v and for x between v and y need in the other direction; once a member has set some path counts to 0 it skips corrections and overstates the next member's contribution (24 where the exact best, and the bound of 5 x 4 ordered pairs, is 20 on the case of fuzz.md O23). (k = 2 is not affected: the first update still sees every count of a strongly connected digraph.) NetworkX compares floating-point path lengths for equality (finding F001, shared by prominent_group's preprocessing), so with fractional weights it can add or drop shortest paths: 1178 and 532.5 on real_weights_dir and real_weights_und (uniform_weights, every weight 2.5, sums exactly and agrees; the fuzz lane found more fractional cases). With every weight scaled to an integer (times 10^6) NetworkX gives 1132.0 and 523.0, the definition's values; on real_weights_dir an enumeration of every shortest path (nx.all_shortest_paths on the integer lengths) gives 1132 for NetworkX's group too.",
+     "reason": "On a directed graph NetworkX's branch-and-bound can overstate the best group (finding F115): after each member it corrects the path betweenness under one guard on sigma(x, y), sigma(x, v) and sigma(v, y), which the terms for y between x and v and for x between v and y need in the other direction; once a member has set some path counts to 0 it skips corrections and overstates the next member's contribution (24 where the exact best, and the bound of 5 x 4 ordered pairs, is 20 on the case of fuzz.md O23). (k = 2 is not affected: the first update still sees every count of a strongly connected digraph.) NetworkX compares floating-point path lengths for equality (finding F001, shared by prominent_group's preprocessing), so with fractional weights it can add or drop shortest paths: 1178 and 532.5 on real_weights_dir and real_weights_und (uniform_weights, every weight 2.5, sums exactly and agrees; the fuzz lane found more fractional cases). With every weight scaled to an integer (times 10^6) NetworkX gives 1132.0 and 523.0, the definition's values; on real_weights_dir an enumeration of every shortest path (nx.all_shortest_paths on the integer lengths) gives 1132 for NetworkX's group too. On a network of three nodes, whose only group is every node, NetworkX returns 0 and a group of no nodes (F291).",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -28218,7 +28860,7 @@
     }
    },
    "comparisons": {
-    "agreeing": 68,
+    "agreeing": 40,
     "differing": 2
    },
    "why": "On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs.",
@@ -28230,6 +28872,20 @@
     "F115"
    ]
   }
+ },
+ {
+  "measure": "nxo_successor_transitivity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir and 10 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "nxo_triangles",
@@ -28643,6 +29299,34 @@
   "documentation": "python-igraph Graph methods and module functions"
  },
  {
+  "measure": "nxs_greedy_branching",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "nxs_johnson_lengths",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "nxs_prufer",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -28861,6 +29545,20 @@
   "documentation": "R package tnet: exported functions and help titles"
  },
  {
+  "measure": "ord_astar",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "ord_bellman_ford",
   "tool": "boost",
   "state": "reported-in-docs",
@@ -28894,7 +29592,7 @@
   "measure": "ord_bellman_ford",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. goldberg_radzik raises NetworkXUnbounded for any negative self-loop (F004). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 35 agree and 0 differ. The networks compared do not meet the defect.",
+  "reason": "NetworkX gives a wrong result on some inputs. goldberg_radzik raises NetworkXUnbounded for any negative self-loop (F004). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
   "short": "Wrong on some inputs: goldberg_radzik raises NetworkXUnbounded for any negative self-loop (F004).",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -28904,8 +29602,20 @@
    "F004"
   ],
   "comparisons": {
-   "agreeing": 35,
+   "agreeing": 0,
    "differing": 0
+  },
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
   }
  },
  {
@@ -28917,6 +29627,48 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
+ },
+ {
+  "measure": "ord_bidir_bfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 27 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 27 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "ord_bidir_dijkstra",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "ord_dijkstra",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "pagerank",
@@ -30909,6 +31661,20 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "random_spanning_tree",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 11 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on complete6, davis_twomode, florentine, gnp_und_dense, karate, kite and 10 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+ },
+ {
   "measure": "random_walk",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -30952,15 +31718,15 @@
   "measure": "random_walk_sampling",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on multi_loops_dir, multi_loops_und and real_small_go_slim, and no other source can confirm its value there. It agrees on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "why": "It is documented to differ on multi_loops_dir, multi_loops_und and real_small_go_slim, and no other source can confirm its value there. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 17 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 70,
+   "agreeing": 47,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi_loops_dir, multi_loops_und and real_small_go_slim, and no other source can confirm its value there. It agrees on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 70 comparisons with the reference value 70 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi_loops_dir, multi_loops_und and real_small_go_slim, and no other source can confirm its value there. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 17 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 47 comparisons with the reference value 47 agree and 0 differ."
  },
  {
   "measure": "reach",
@@ -32005,7 +32771,7 @@
   "measure": "spinglass",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 38 comparisons with the reference value 31 agree and 7 differ, on gnp_und_dense, les_miserables, real_weights_und, uniform_weights and weighted_und.",
+  "reason": "Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 22 comparisons with the reference value 15 agree and 7 differ, on gnp_und_dense, les_miserables, real_weights_und, uniform_weights and weighted_und.",
   "short": "Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -32013,7 +32779,7 @@
    {
     "variant": "spinglass_energy",
     "outcome": "differs",
-    "reason": "Not unique: spinglass is simulated annealing, and the value is that of one run. On these fixtures igraph's 50 runs end at many energies, all lower than one given outcome of the method, which none reaches (igraph's most frequent against that outcome: gnp_und_dense -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5 against -43.043; uniform_weights -37.341 in 17 against -36.995; weighted_und -50.289 in 10 against -48.647).",
+    "reason": "Not unique: spinglass is simulated annealing, and its energy is that of one run. On the listed fixtures igraph's own 50 runs end at more than one energy (complete6 -2.5 in 49 runs and -1.667 in one; gnp_und_dense 9 energies from -32.506 to -30.875, activsg200 48 from -196.17 to -192.89), so its commonest one is no single answer. A run may end lower, or higher by no more than igraph's own runs do: the band holds every one of the 50 on every fixture.",
     "tolerance": {
      "abs": 1e-09,
      "rel": 1e-09
@@ -32031,7 +32797,7 @@
    {
     "variant": "spinglass_energy_simple",
     "outcome": "differs",
-    "reason": "Not unique, as for spinglass_energy: igraph's runs end lower than the scored partition's value, which none of the 50 reaches (les_miserables -188.831 in 24 against -181.039; real_weights_und -57.790 in 34 against -56.776; weighted_und -75.031 in 17 against -74.814).",
+    "reason": "Not unique: spinglass is simulated annealing, and its energy is that of one run. On the listed fixtures igraph's own 50 runs end at more than one energy (complete6 -7.5 in 49 runs and -5 in one; gnp_und_dense 3 energies from -134 to -127.933, activsg200 50 from -209.20 to -205.45), so its commonest one is no single answer. A run may end lower, or higher by no more than igraph's own runs do: the band holds every one of the 50 on every fixture.",
     "tolerance": {
      "abs": 1e-09,
      "rel": 1e-09
@@ -32063,7 +32829,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 31,
+   "agreeing": 15,
    "differing": 7
   },
   "why": "Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better.",
@@ -32147,15 +32913,29 @@
   "measure": "st_asteroidal",
   "tool": "networkx",
   "state": "not-judged",
-  "why": "It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more.",
+  "why": "It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
   "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 21,
+   "agreeing": 6,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more. Of 21 comparisons with the reference value 21 agree and 0 differ."
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more. It agrees on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 6 comparisons with the reference value 6 agree and 0 differ."
+ },
+ {
+  "measure": "st_cds",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "st_chordal",
@@ -32206,6 +32986,20 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing."
  },
  {
+  "measure": "st_counterexample",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "st_embedding",
   "tool": "networkx",
   "state": "not-judged",
@@ -32218,6 +33012,20 @@
    "differing": 0
   },
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more."
+ },
+ {
+  "measure": "st_fill",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 15 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "st_hampath",
@@ -32750,7 +33558,7 @@
   "measure": "swap_contract",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists. NetworkX 3.7 was run. Of 98 comparisons with the reference value 96 agree and 2 differ, on real_small_bea_use71 and real_small_borders_africa.",
+  "reason": "NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on real_small_bea_use71 and real_small_borders_africa.",
   "short": "Different convention (random choices): NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -32758,7 +33566,7 @@
    {
     "variant": "swap_directed",
     "outcome": "differs",
-    "reason": "A budgeted random search: NetworkX gives up after 500 tries without 5 valid swaps (NetworkXAlgorithmError; the oracle writes NA) where the definition finds that a swap exists. Measured: on bea_use71 (3,817 of the 4,970 possible arcs) under every seed 0 to 7, on borders_africa under seed 7 and 2 of the 7 others; whether the budget suffices is a property of the draw, not of the network. On three nodes NetworkX raises ('DiGraph has fewer than four nodes'; NA) whatever the arcs, though the directed triangle 0 -> 1 -> 2 -> 0 has a swap, its reversal (a -> c -> b -> a), which the definition finds.",
+    "reason": "On three nodes NetworkX raises ('DiGraph has fewer than four nodes'; NA) whatever the arcs, though the directed triangle 0 -> 1 -> 2 -> 0 has a swap, its reversal (a -> c -> b -> a), which the definition finds.",
     "tolerance": {
      "abs": 0.0,
      "rel": 0.0
@@ -32786,7 +33594,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 96,
+   "agreeing": 35,
    "differing": 2
   },
   "why": "NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists.",
@@ -32893,6 +33701,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "topological_sort",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "topological_sort",
@@ -33087,6 +33909,20 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "trav_beam",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "trav_bfs_edges",
   "tool": "boost",
   "state": "reported-in-docs",
@@ -33138,6 +33974,20 @@
  },
  {
   "measure": "trav_bfs_edges",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "trav_bfs_edges",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -33167,6 +34017,34 @@
   "documentation": "scikit-network public classes and functions"
  },
  {
+  "measure": "trav_bfs_labeled",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 28 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "trav_bfs_layers",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
   "measure": "trav_bfs_layers",
   "tool": "rustworkx",
   "state": "reported-in-docs",
@@ -33185,6 +34063,34 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "trav_dfs_events",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "trav_edge_bfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "trav_edge_dfs",
@@ -33218,6 +34124,20 @@
  },
  {
   "measure": "trav_edge_dfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+ },
+ {
+  "measure": "trav_edge_dfs",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -33245,6 +34165,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "tree_lca",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  },
  {
   "measure": "triad_census",
@@ -33316,6 +34250,24 @@
    }
   ],
   "why": "igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once."
+ },
+ {
+  "measure": "triad_census",
+  "tool": "networkx",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. The triad census of a node subset counts two self-loops outside the subset as a mutual dyad (F262). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 16 comparisons with the reference value 16 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: The triad census of a node subset counts two self-loops outside the subset as a mutual dyad (F262).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F262: three nodes with no arc between any two of them: the census of the triads that hold node 0 is one 102 (one mutual dyad), and the census of the whole graph is one 003",
+  "expected": "F262: {'003': 1} both times: the subset holds a node of the only triad, and self-loops are no part of a triad",
+  "findings": [
+   "F262"
+  ],
+  "comparisons": {
+   "agreeing": 16,
+   "differing": 0
+  }
  },
  {
   "measure": "triad_census",
@@ -33691,7 +34643,7 @@
     {
      "variant": "vf2pp_iso",
      "outcome": "differs",
-     "reason": "NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its node-reversed copy and reports none, where nauty counts the automorphisms (F119: a 6-node reduction fails the same way; VF2 and the reversal map itself confirm the isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25).",
+     "reason": "NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its node-reversed copy and reports none, where nauty counts the automorphisms (F119: a 6-node reduction fails the same way; VF2 and the reversal map itself confirm the isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25). Two graphs without nodes: the empty map is an isomorphism (nx.is_isomorphic agrees), and VF2++ lists none.",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -33706,7 +34658,7 @@
     {
      "variant": "vf2pp_iso_labels",
      "outcome": "differs",
-     "reason": "NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its node-reversed copy and reports none, where nauty counts the automorphisms (F119: a 6-node reduction fails the same way; VF2 and the reversal map itself confirm the isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25).",
+     "reason": "NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its node-reversed copy and reports none, where nauty counts the automorphisms (F119: a 6-node reduction fails the same way; VF2 and the reversal map itself confirm the isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25). Two graphs without nodes: the empty map is an isomorphism (nx.is_isomorphic agrees), and VF2++ lists none.",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -34313,6 +35265,20 @@
  },
  {
   "measure": "wl_hash",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. It agrees on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the reference value is the same number on every network, so agreeing with it says nothing."
+ },
+ {
+  "measure": "wl_hash",
   "tool": "sknetwork",
   "state": "reported-in-docs",
   "reason": "Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.",
@@ -34320,5 +35286,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "scikit-network public classes and functions"
+ },
+ {
+  "measure": "wl_subgraph",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
  }
 ]

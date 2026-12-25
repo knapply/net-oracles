@@ -44,6 +44,8 @@ Minimum cut between a set of sources and a set of sinks: its capacity, the sourc
 
 ## Cut measures {#cut_measures}
 
+**One source on some networks:** `cut_measures_overlap` on 13 of 37, `mixing_expansion_weighted` on 10 of 12.
+
 Measure id: `cut_measures`. Original family: Components and connectivity.
 
 **Definition.** Cut measures.

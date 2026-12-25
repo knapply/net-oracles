@@ -8,7 +8,7 @@ with its publication time, every arc added as a citation, and
 Graph.cdindex(node, delta) per node; the package answers None where no
 paper of the window cites the node or a reference of it (0 / 0), written
 as NaN. The package has no citer weights, so the weighted entry is not
-given to it. Inputs and encodings: the candidate's adapter.
+given to it. Inputs and encodings: the area's definition oracle.
 
     ~/oracle-envs/cdindex/bin/python oracles/nx_shims_cdindex_oracle.py
 """

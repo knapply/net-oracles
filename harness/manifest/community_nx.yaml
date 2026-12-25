@@ -61,7 +61,7 @@ nx_girvan_newman_lawful:
   tolerance: {rel: 0, abs: 0}
   object:
     check: girvan_newman
-    lines: "one line per node, its group at each of the first levels (the candidate's division)"
+    lines: "one line per node, its group at each of the first levels (the answered division)"
   oracles:
     definition:
       call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"
@@ -139,7 +139,7 @@ nx_edge_betweenness_partition_lawful:
   tolerance: {rel: 0, abs: 0}
   object:
     check: girvan_newman
-    lines: "one line per node, its group (the candidate's division)"
+    lines: "one line per node, its group (the answered division)"
   oracles:
     definition:
       call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"

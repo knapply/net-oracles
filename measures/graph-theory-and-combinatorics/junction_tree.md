@@ -36,6 +36,8 @@ Junction tree. Entries grouped here: Junction.
 
 ## Junction {#st_junction}
 
+**Not established for every form.** `st_junction_valid`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `st_junction`. Original family: Graph theory and combinatorics.
 
 **Definition.** Junction.

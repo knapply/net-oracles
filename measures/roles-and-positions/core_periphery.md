@@ -42,6 +42,10 @@ Discrete core-periphery fit: the core membership that best matches the ideal pat
 
 ## Core periphery {#core_periphery}
 
+**Not established for every form.** `core_periphery_weighted`: no tool returns this value: both sides are scripts written here. `core_periphery_ones_vs_cpnet`, `core_periphery_vs_cpnet`, `core_periphery_weighted_vs_cpnet`, `core_periphery_zeros_vs_cpnet`: only a limit is compared, not a value.
+
+**One source on some networks:** `core_periphery` on 11 of 12, `core_periphery_ones` on 11 of 12, `core_periphery_zeros` on 11 of 12.
+
 Measure id: `core_periphery`. Original family: Roles and positions.
 
 **Definition.** Discrete core-periphery fit: the core membership that best matches the ideal pattern, by tabu search from random starts.

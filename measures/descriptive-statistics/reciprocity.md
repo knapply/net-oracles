@@ -44,6 +44,8 @@ Reciprocity. Entries grouped here: Reciprocity; Node reciprocity.
 
 ## Reciprocity {#reciprocity}
 
+**One source on some networks:** `reciprocity_correlation` on 3 of 16.
+
 Measure id: `reciprocity`. Original family: Descriptive statistics.
 
 **Definition.** Reciprocity.

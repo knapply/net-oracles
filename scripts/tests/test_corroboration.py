@@ -2,12 +2,14 @@
 lineage rule, the row statuses, known-answer cases and their plants, the import review and the
 pin gate."""
 import hashlib
+import json
 import math
 import shutil
 import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -302,7 +304,7 @@ class Basis(unittest.TestCase):
     def test_the_tool_areas_are_manifest_areas_of_one_tool(self):
         lin = co.load_lineage()
         self.assertEqual(sorted(lin["tool_area"]), ["approximation", "bipartite_nx", "community_nx", "nx_order",
-                                                    "nx_power", "nx_shims", "structure_nx"])
+                                                    "nx_shims", "structure_nx"])
         for a in lin["tool_area"]:
             self.assertTrue((co.HARNESS / "manifest" / f"{a}.yaml").exists(), a)
 
@@ -324,41 +326,146 @@ class Imports(unittest.TestCase):
             h.close()
 
 
-class InHouse(unittest.TestCase):
+class Delivers(unittest.TestCase):
     LIN = {"library": {"stats": "r-stats", "sna": "sna"}, "wrapper": [], "shared": [], "reviewed": [],
-           "in_house": [], "computes": [], "general": {"stats"}}
+           "general": {"stats"}}
 
-    def review(self, call, oracle="sna", spec=None, **lin):
-        return co.in_house_review({**self.LIN, **lin}, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}}}},
-                                  {"m": "area"})
+    def review(self, call, oracle="sna", spec=None, **declared):
+        lin = {**self.LIN, "delivers": {(oracle, e): v for e, v in declared.items()}}
+        return co.delivers_review(lin, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}, "definition": {}}}})
 
-    def test_a_search_of_our_own_may_not_carry_the_lineage_of_a_tool(self):
-        """The plant: an exhaustive search written in the oracle script, counted as the library it calls
-        for a correlation."""
-        for call in ("largest cor over every partition into 2 groups", "stats::optim BFGS from 30 starts",
-                     "every labelling enumerated in R", "the likelihood maximized by Newton's method"):
-            self.assertTrue(any("search of our own" in p for p in self.review(call)), call)
-        self.assertEqual(self.review("sna::betweenness(m)"), [])
-        self.assertEqual(self.review("list(nx.enumerate_all_cliques(G))"), [])
-        listed = [{"oracle": "sna", "entries": ["m"], "why": "the script searches"}]
-        self.assertEqual(self.review("cor over every partition", in_house=listed), [])
-        self.assertEqual(self.review("exact by enumeration", spec={"exact_on": ["g"]}), [])
+    def test_every_side_says_what_the_tool_delivers(self):
+        """The plants: a side with no line, a line with no side, a kind that is none, no word of what is given."""
+        for call in ("largest cor over every partition", "sna::betweenness(m)"):  # the words do not matter
+            self.assertTrue(any("does not say" in p for p in self.review(call)), call)
+            self.assertEqual(self.review(call, m=("value", "-")), [])
+        self.assertTrue(any("has no side" in p for p in self.review("f()", m=("value", "-"), gone=("value", "-"))))
+        self.assertTrue(any("not one of" in p for p in self.review("f()", m=("half", "the first two columns only"))))
+        for kind in ("steps", "input", "object"):
+            self.assertTrue(any("say what the tool gives" in p for p in self.review("f()", m=(kind, "-"))), kind)
+            self.assertEqual(self.review("f()", m=(kind, "the distances; the quotient is the script's")), [])
+        self.assertEqual(self.review("", spec={"everywhere": "no value"}), [])
 
     def test_a_general_library_names_the_function_that_returns_the_value(self):
-        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats")))
-        line = {"oracle": "stats", "entries": ["m"], "function": "stats::cmdscale", "why": "the points it returns"}
-        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", computes=[line]), [])
-        self.assertTrue(any("does not name it" in p for p in self.review("our own loop", "stats", computes=[line])))
-        self.assertTrue(any("listed twice" in p for p in self.review(
-            "stats::cmdscale", "stats", computes=[line], in_house=[{k: v for k, v in line.items() if k != "function"}])))
+        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats", m=("value", "-"))))
+        named = ("value", "stats::cmdscale")
+        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", m=named), [])
+        self.assertTrue(any("is not in it" in p for p in self.review("our own loop", "stats", m=named)))
 
-    def test_lineage_of_in_house_values(self):
-        lin = {**self.LIN, "in_house": [{"oracle": "stats", "entries": ["m"], "why": "w"}]}
-        self.assertEqual(co.lineage_of(lin, "stats", "m", "area"), "definition")
-        self.assertEqual(co.lineage_of(lin, "stats", "other", "area"), "r-stats")
+    def test_lineage_of_what_the_script_computes(self):
+        lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "x"), ("sna", "b"): ("input", "x"),
+                                        ("sna", "c"): ("object", "x"), ("sna", "d"): ("value", "-")}}
+        self.assertEqual([co.lineage_of(lin, "sna", e, "area") for e in "abcd"],
+                         ["definition", "definition", "sna", "sna"])
+        again = {**lin, "restated": [{"area": "area", "lineage": "igraph", "entries": ["a"]}]}
+        self.assertEqual({co.lineage_of(again, o, "a", "area") for o in ("sna", "definition")}, {"igraph"})
         spec = {"exact_on": ["g"]}
-        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "g", spec), "definition")
-        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "h", spec), "sna")
+        self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "g", spec), "definition")
+        self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "h", spec), "sna")
+
+    def test_a_restated_definition_stands_for_the_tool_only_where_the_tool_has_a_value(self):
+        h = Harness()
+        lin = co.load_lineage()
+        lin["restated"] = [{"area": "area", "lineage": "networkx", "entries": ["m_two"], "why": "", "corroborated_by": ""}]
+        try:
+            with unittest.mock.patch.object(co, "load_lineage", lambda *a: lin):
+                def row():
+                    return next(t for t in co.build(harness=h.harness, adir=h.answers)["table"] if t["entry"] == "m_two")
+                self.assertEqual((row()["status"], row()["lineages"]), ("single", "networkx"))
+                (h.harness / "golden" / "networkx" / "g" / "m_two.csv").unlink()
+                self.assertEqual((row()["status"], row()["lineages"]), ("single", "definition"))
+        finally:
+            h.close()
+
+    def test_the_reason_of_an_entry_whose_tools_give_steps_alone(self):
+        lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "the distances"), ("sna", "b"): ("value", "-")}}
+        m = {e: {"oracles": {"definition": {}, "sna": {}}} for e in "ab"}
+        ent = {e: {"status": "uncorroborated"} for e in "ab"}
+        self.assertEqual(co.steps_reasons(ent, m, lin), {"a": "sna gives the distances"})
+
+
+class Markers(unittest.TestCase):
+    LINE = '[[marker]]\nkind = "{}"\nentries = ["m_two"]\nwhy = "one two three four five six"\n'
+
+    def test_marker_of(self):
+        na = co.cells.NA
+        self.assertEqual(co.marker_of([-1.0, (-1.0, -1.0)]), "-1")
+        self.assertEqual(co.marker_of([na, na]), "NA")
+        self.assertEqual([co.marker_of(x) for x in ([], [float("nan")], [na, -1.0])], ["empty", "nan", "mixed"])
+        for raw in ([-1.0, 2.0], [0.0]):
+            self.assertIsNone(co.marker_of(raw), raw)
+
+    def build(self, value, text):
+        """The status of entry m_two when both of its sides hold only `value`, under this file of markers,
+        and the problems that name it."""
+        h = Harness()
+        try:
+            (h.harness / "golden" / "FORMAT").write_text("2\n")
+            for o in ("definition", "networkx"):
+                (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n" + f"{value}\n" * 3)
+            f = h.dir / "no_value.toml"
+            f.write_text(text)
+            res = co.build(harness=h.harness, adir=h.answers, no_value=f)
+            return ({t["status"] for t in res["table"] if t["entry"] == "m_two"},
+                    [p for p in res["problems"] if "m_two" in p])
+        finally:
+            h.close()
+
+    def test_two_markers_are_no_agreement(self):
+        for kind in ("limit", "undefined"):
+            self.assertEqual(self.build("-1", self.LINE.format(kind)), ({"no_value"}, []))
+        for kind in ("answer", "refused"):                         # the tool said so
+            self.assertEqual(self.build("-1", self.LINE.format(kind)), ({"corroborated"}, []))
+        here = self.LINE.format("refused") + 'ours_on = ["g"]\n'     # but was not asked on this fixture
+        self.assertEqual(self.build("-1", here), ({"no_value"}, []))
+        _status, problems = self.build("-1", "")                     # the plant: nobody said what -1 means
+        self.assertTrue(any("say in agreement/no_value.toml" in p for p in problems))
+        self.assertEqual(self.build("NA", "")[0], {"no_value"})
+        self.assertEqual(self.build("nan", ""), ({"corroborated"}, []))   # 0/0 is what a tool returns
+        self.assertEqual(self.build("nan", self.LINE.format("undefined")), ({"no_value"}, []))
+        self.assertEqual(self.build("NA", self.LINE.format("answer")), ({"corroborated"}, []))
+
+    def test_a_constant_row_is_not_a_marker_row(self):
+        """An entry of 1, or -1 where there is nothing to test: its rows of 1 are constant, its rows of -1
+        go by what the marker means."""
+        h = Harness()
+        try:
+            for o in ("definition", "networkx"):
+                (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n-1\n-1\n-1\n")
+            f = h.dir / "no_value.toml"
+            f.write_text(self.LINE.format("answer"))
+            with unittest.mock.patch.object(co.refs, "classed_constant", lambda *a, **k: {"m_two": ("1", 9)}):
+                rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
+                self.assertEqual((rows["m_two"]["status"], rows["m_two"]["marker"]), ("corroborated", "-1"))
+                for o in ("definition", "networkx"):
+                    (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n1\n1\n1\n")
+                rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
+                self.assertEqual(rows["m_two"]["status"], "constant")
+        finally:
+            h.close()
+
+    def test_repeats(self):
+        h = Harness()
+        try:
+            for f in range(3):
+                for e, v in (("a", f), ("b", f), ("c", f + (f == 2))):
+                    d = h.harness / "golden" / "networkx" / f"f{f}"
+                    d.mkdir(parents=True, exist_ok=True)
+                    (d / f"{e}.csv").write_text(f"value\n{v}\n")
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"]), [["a", "b"]])
+            d = h.harness / "golden" / "igraph" / "f0"               # a second tool tells them apart
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "a.csv").write_text("value\n0\n")
+            (d / "b.csv").write_text("value\n9\n")
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"], same=[["c", "a"]]), [["a", "c"]])
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"]), [])
+        finally:
+            h.close()
+
+    def test_the_file_is_well_formed(self):
+        kinds, _ours, problems = co.load_markers()
+        self.assertEqual(problems, [])
+        self.assertEqual(kinds["gb_cycle_count"], "limit")
 
 
 class Pin(unittest.TestCase):
@@ -489,12 +596,73 @@ class NamedReasons(unittest.TestCase):
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
 
 
+class Standing(unittest.TestCase):
+    """What a measure's page says first: measures.json, and a reading nobody has confirmed."""
+
+    def test_the_states(self):
+        ent = {e: {"status": s, "rows": 3, "corroborated_rows": c} for e, s, c in (
+            ("good", "corroborated", 3), ("part", "partial", 1), ("copy", "uncorroborated", 0), ("run", "uncorroborated", 0),
+            ("flat", "constant", 0), ("object", "constant", 0), ("limit", "no-reference", 0))}
+        lin = {"restated": [dict(restated(["copy"]), what="format")],
+               "unsettled": [{"area": "area", "entries": ["good"], "on": "directed", "why": "w", "settled_by": "s"}]}
+        reasons = {"copy": {"kind": "restated"}, "run": {"kind": "seeded"}, "limit": {"kind": "bound"}}
+        links = {(e, m): m for m, es in (("A", ["good", "copy"]), ("B", ["copy", "run"]), ("C", ["flat"]),
+                                                  ("D", ["object"]), ("E", ["limit"]), ("F", ["part"])) for e in es}
+        got = {x["measure"]: x for x in co.measure_states(ent, reasons, lin, links, {"flat": "c", "object": "b"})}
+        self.assertEqual({m: x["state"] for m, x in got.items()},
+                         {"A": "established", "B": "one_source", "C": "nothing_checked", "D": "established",
+                          "E": "no_reference", "F": "established"})
+        self.assertEqual([o["entries"] for o in got["A"]["open"]], [["copy"]])
+        self.assertIn("NetworkX's own format", got["A"]["open"][0]["why"])
+        self.assertIn(co.PLAIN["seeded"], [o["why"] for o in got["B"]["open"]])
+        self.assertFalse(any(x["waits"] for x in got.values()))
+        late = dict(ent, lone={"status": "uncorroborated", "rows": 1, "corroborated_rows": 0, "waits": True})
+        got["G"] = next(x for x in co.measure_states(late, reasons, lin, {("lone", "G"): "G", ("run", "H"): "H"}, {}) if x["waits"])
+        self.assertEqual((got["G"]["measure"], got["G"]["state"], got["G"]["open"][0]["why"]), ("G", "one_source", co.WAITS))
+        del got["G"]
+        self.assertEqual(got["F"]["partial"], [{"entry": "part", "one_source": 2, "of": 3}])
+        self.assertEqual([bool(x["unsettled"]) for x in got.values()], [True] + [False] * 5)
+
+    def test_the_open_entries(self):
+        ent = {e: {"status": s} for e, s in (("good", "corroborated"), ("run", "uncorroborated"), ("flat", "constant"),
+                                             ("fixed", "constant"), ("object", "constant"))}
+        constants = {"flat": ("c", "why it is flat"), "fixed": ("input_independent", ""), "object": ("b", "")}
+        got = co.open_entries(ent, {"run": {"kind": "seeded", "reason": "r"}}, {"restated": []}, {("run", "t"): "M"}, constants)
+        self.assertEqual([(o["entry"], o["state"], o["measures"], o["detail"]) for o in got],
+                         [("flat", "nothing_checked", [], "why it is flat"), ("run", "one_source", ["M"], "r")])
+
+    def test_every_kind_has_its_words(self):
+        self.assertEqual(set(co.REASON_KINDS) - {"restated", "contract", "proprietary"}, set(co.PLAIN))
+
+    def test_an_answer_from_the_same_reading_is_no_source(self):
+        """The hand-solved case of an unsettled entry repeats the definition's reading: on a directed network
+        it is no second source; without the table, or on an undirected one, it is."""
+        table = {"area": "area", "entries": ["m_lone"], "on": "directed", "why": WHY, "settled_by": BY}
+        real = co.load_lineage
+        for directed, tables, want in ((True, [], "corroborated"), (True, [table], "single"), (False, [table], "corroborated")):
+            h = Harness()
+            try:
+                (h.harness / "fixtures" / "g" / "meta.json").write_text(json.dumps({"directed": directed}))
+                h.family(family())
+                lin = dict(real(), unsettled=tables)
+                with unittest.mock.patch.object(co, "load_lineage", lambda *a, **k: lin):
+                    self.assertEqual(status(h.build(), "m_lone"), want, (directed, tables))
+            finally:
+                h.close()
+
+    def test_review_of_the_unsettled_tables(self):
+        good = {"area": "area", "entries": ["m"], "on": "directed", "why": WHY, "settled_by": BY}
+        f = lambda r: co.unsettled_review({"unsettled": [r]}, {"m": {}}, {"m": "area"})
+        self.assertEqual(f(good), [])
+        self.assertTrue(f(dict(good, on="all")) and f(dict(good, entries=["gone"])) and f(dict(good, why="no")))
+
+
 WHY = "the definition is the tool's procedure written out again step by step, in its own order of output"
 BY = "the same result compared as a set, which a second tool can give, or an exact known answer on a forced case"
 
 
 def restated(entries=("m_two",), lineage="networkx", area="area", **extra):
-    return dict({"area": area, "lineage": lineage, "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
+    return dict({"area": area, "lineage": lineage, "what": "order", "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
 
 
 class Restated(unittest.TestCase):
@@ -572,6 +740,7 @@ class Restated(unittest.TestCase):
     def test_review_of_the_tables(self):
         self.assertEqual(self.review(restated()), [])
         self.assertTrue(any("takes exactly" in p for p in self.review(restated(note="x"))))
+        self.assertTrue(any("what is 'habit'" in p for p in self.review(dict(restated(), what="habit"))))
         self.assertTrue(any("why must say it" in p for p in self.review(dict(restated(), why="it copies"))))
         self.assertTrue(any("corroborated_by must say it" in p
                             for p in self.review(dict(restated(), corroborated_by="a second tool"))))
@@ -605,7 +774,7 @@ class Restated(unittest.TestCase):
         lin = self.real()
         self.assertGreater(len(lin["restated"]), 0)
         for r in lin["restated"]:
-            self.assertEqual(set(r) - {"reading"}, {"area", "lineage", "entries", "why", "corroborated_by"})
+            self.assertEqual(set(r) - {"reading"}, {"area", "lineage", "what", "entries", "why", "corroborated_by"})
             self.assertGreaterEqual(len(r["corroborated_by"].split()), co.MIN_RESTATED_WORDS)
 
 

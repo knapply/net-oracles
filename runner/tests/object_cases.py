@@ -1,5 +1,5 @@
 """Objects of other lineages for the object checks (runner/objects.py), one per (entry, fixture) of
-the corpus where the entry has a reference: NetworkX's maximal independent sets, greedy and
+the corpus where the entry has a reference: NetworkX's spanning forests (Prim), maximal independent sets, greedy and
 equitable colourings, clique_removal sets and label propagation partitions, and igraph's
 feedback arc and vertex sets, Leiden partitions, spin glass partitions with their energy and classical scaling,
 and Infomap's partitions with their codelength, each built exactly as the entry's own oracle
@@ -29,7 +29,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HARNESS = os.path.join(REPO, "harness")
 
-ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
+ENTRIES = ("tree_mst_forest", "mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
            "color_saturation_largest_first_valid", "st_coloring_valid",
            "ap_clique_removal_valid", "label_prop_fixed_point", "label_prop_fixed_point_fast",
            "label_prop_fixed_point_retention", "label_prop_fixed_point_semisync",
@@ -38,7 +38,7 @@ ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_vali
            "cyc_basis", "nxs_cycle_basis", "nxs_euler_circuit", "nxs_euler_valid", "nxo_biconnected",
            "nx_girvan_newman_lawful", "nx_edge_betweenness_partition_lawful", "classical_mds_points",
            "infomap_codelength_of_partition", "spinglass_energy_of_partition")
-NX_ENTRIES = ENTRIES[:12] + ENTRIES[18:27]
+NX_ENTRIES = ENTRIES[:13] + ENTRIES[19:28]
 # an eigenvalue among the first three repeats, where igraph's points can be wrong (finding F212):
 # LAPACK's basis of its space, through numpy
 TIED_SCALING = ("complete5_dir", "complete6", "cycle7_dir", "empty", "real_small_state_migration", "star8")
@@ -170,6 +170,13 @@ def nx_object(entry, fx):
     sorted_graph = nx.Graph()
     sorted_graph.add_nodes_from(range(fx.n))
     sorted_graph.add_edges_from(sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
+    if entry == "tree_mst_forest":
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(fx.n))
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+        return [(u, v, d["weight"]) for u, v, _k, d in
+                nx.minimum_spanning_edges(g, algorithm="prim", keys=True, data=True)]
     if entry == "mis_check":
         g = nx.Graph()
         g.add_nodes_from(range(fx.n))

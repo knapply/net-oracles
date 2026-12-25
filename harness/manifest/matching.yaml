@@ -127,7 +127,7 @@ matching_maximal:
   tolerance: {rel: 0, abs: 0}
   object:
     check: maximal_matching
-    lines: "one line (u, v) per edge of the candidate's maximal matching"
+    lines: "one line (u, v) per edge of the answered matching"
   oracles:
     definition:
       call: "the runner's checks of the answered matching (runner/objects.py maximal_matching): its lines are edges of the simple graph and no two share a node; no edge has both ends free. Every graph has such a matching, so 1, 1; which one a tool returns is its own choice"
@@ -142,7 +142,7 @@ matching_check_candidate:
     definition:
       call: "is a matching, maximal, perfect, by definition (matching_definition_oracle.py)"
     networkx:
-      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the candidate pairs"
+      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the listed pairs"
 
 matching_check_maximal:
   params: {fn: check_matching, pairs: maximal}
@@ -196,7 +196,7 @@ color_largest_first:
       call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
       undefined_when: [directed]
       undefined_reason: >-
-        Our script asks graph-tool on undirected graphs only (graphtool_search_oracle.py).
+        Our script asks graph-tool on undirected graphs only (graphtool_more_oracle.py).
 
 color_largest_first_successors:
   params: {fn: greedy_color, strategy: largest_first, avoid: successors}

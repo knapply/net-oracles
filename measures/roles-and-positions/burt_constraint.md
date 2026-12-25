@@ -38,6 +38,8 @@ Burt constraint. Entries grouped here: Constraint.
 
 ## Constraint {#constraint}
 
+**One source on some networks:** `constraint_weighted` on 1 of 10.
+
 Measure id: `constraint`. Original family: Roles and positions.
 
 **Definition.** Constraint.

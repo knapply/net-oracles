@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for graph
-matrices and the Fiedler vector (see the candidate's adapter for the
+matrices and the Fiedler vector (see the area's definition oracle for the
 encodings). Each fixture is read as a Graph or DiGraph, or a multigraph
 when it has parallel edges; weighted variants pass weight="weight" and the
 others weight=None (the Bethe Hessian always reads "weight", so the
@@ -31,7 +31,7 @@ AREA = "graph_matrices"
 SEED = 1
 GAP = 1e-6
 # Entries at most this fraction of the largest |entry| count as zero when
-# the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
+# the Fiedler vector's sign is chosen (the entry's SIGN_TIE).
 SIGN_TIE = 1e-9
 
 
@@ -83,7 +83,7 @@ def compute(fx, e):
         f = nx.normalized_laplacian_matrix if e.get("normalized") else nx.laplacian_matrix
         return enc(f(G, weight=w).toarray())
     if fn == "gm_incidence":
-        # Columns in the fixture's edge order (the candidate's).
+        # Columns in the fixture's edge order (the entry's).
         return enc(nx.incidence_matrix(G, edgelist=edges, oriented=bool(e.get("oriented")),
                                        weight=w).toarray())
     if fn == "gm_bethe_hessian":
@@ -129,7 +129,7 @@ def compute(fx, e):
                                          method=FIEDLER_METHOD, seed=SEED))
         # The vector is defined up to sign. NetworkX makes its first entry
         # negative, which leaves the sign to rounding when that entry is
-        # zero; the candidate's rule (first entry above 1e-9 of the largest
+        # zero; the entry's rule (first entry above 1e-9 of the largest
         # negative) is applied to the exact eigenvector, and NetworkX's
         # vector (accurate to about 1e-11) takes the sign that agrees with it.
         if float(np.dot(x, signed(vecs[:, 1]))) < 0:

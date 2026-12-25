@@ -10,7 +10,7 @@
 # (remotes::install_github("knapply/homophily")). Run from the repository
 # root. Undefined values (NaN or NA) are written as nan; a call that
 # fails writes no golden file. Node attributes follow the rules in
-# the candidate's adapter: group = v %% 3, value = 7 v %% 11,
+# the area's definition oracle: group = v %% 3, value = 7 v %% 11,
 # value_in = 3 v %% 5 for 0-based v; nodes are named "n1", "n2", ...
 
 suppressPackageStartupMessages({

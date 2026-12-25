@@ -38,6 +38,8 @@ Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free
 
 ## Asteroidal {#st_asteroidal}
 
+**One source on some networks:** `st_asteroidal` on 1 of 6.
+
 Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Definition.** Asteroidal.
@@ -48,7 +50,7 @@ Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_asteroidal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more. Of 21 comparisons with the reference value 21 agree and 0 differ.
+- <a id="why-st_asteroidal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate, kite and 9 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more. It agrees on davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate, kite and 9 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 6 comparisons with the reference value 6 agree and 0 differ.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

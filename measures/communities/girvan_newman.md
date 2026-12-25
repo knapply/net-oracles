@@ -42,6 +42,8 @@ Girvan-Newman clustering by removing the edge of highest betweenness one at a ti
 
 ## Girvan newman {#girvan_newman}
 
+**One source on some networks:** `girvan_newman_membership` on 1 of 16.
+
 Measure id: `girvan_newman`. Original family: Communities.
 
 **Definition.** Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.

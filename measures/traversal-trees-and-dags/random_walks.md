@@ -40,6 +40,10 @@ Random walks. Entries grouped here: Random walk generation and sampling; Random 
 
 ## Random walk generation and sampling {#random_walk_sampling}
 
+**Not established for every form.** `rws_nodes_weighted`: the reference is the same on every network, so a match says nothing about the tool.
+
+**One source on some networks:** `rws_nodes` on 23 of 37.
+
 Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Random walk generation and sampling.
@@ -50,13 +54,15 @@ Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-random_walk_sampling-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_dir, multi\_loops\_und and real\_small\_go\_slim, and no other source can confirm its value there. It agrees on les\_miserables, real\_small\_activsg200, real\_small\_osm\_village, real\_small\_state\_migration, real\_weights\_dir, real\_weights\_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 70 comparisons with the reference value 70 agree and 0 differ.
+- <a id="why-random_walk_sampling-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_dir, multi\_loops\_und and real\_small\_go\_slim, and no other source can confirm its value there. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 17 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement. It agrees on les\_miserables, real\_small\_activsg200, real\_small\_osm\_village, real\_small\_state\_migration, real\_weights\_dir, real\_weights\_und and 3 more, but the reference value is the same number on every network, so agreeing with it says nothing. Of 47 comparisons with the reference value 47 agree and 0 differ.
 - <a id="why-random_walk_sampling-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*).
 - <a id="why-random_walk_sampling-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. Boost Graph Library 1.92 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost)
 
 ## Random walks {#random_walk}
+
+**Not established for every form.** `rw_valid`, `rw_valid_weighted`: the reference is the same on every network, so a match says nothing about the tool.
 
 Measure id: `random_walk`. Original family: Traversal, trees and DAGs.
 

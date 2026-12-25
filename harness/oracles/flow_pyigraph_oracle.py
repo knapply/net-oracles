@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # oracle-env: pyigraph
 """Golden values from python-igraph (Csardi and Nepusz 2006) for maximum
-flows: the value of a maximum flow from the candidate's flow problem
+flows: the value of a maximum flow from the entry's flow problem
 (source 0 and sink n - 1, or sources 0, 1 and sinks n - 2, n - 1 joined to
 a super-source and a super-sink), a second source for the value the
-candidate's flow must carry. igraph is run as a black box.
+entry's flow must carry. igraph is run as a black box.
 
 The flow network is built as the NetworkX oracle builds it: self-loops
 dropped (they carry no flow), parallel edges kept (igraph adds their

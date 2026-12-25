@@ -40,6 +40,8 @@ Incidence matrix. Entries grouped here: Incidence.
 
 ## Incidence {#gm_incidence}
 
+**One source on some networks:** `gm_incidence` on 4 of 37.
+
 Measure id: `gm_incidence`. Original family: Matrices and spectra.
 
 **Definition.** Incidence.

@@ -24,12 +24,10 @@ networkx	gmx_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1
 bct	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 bctpy	assort_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assort_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
-definition	assort_degree_as_bctpy	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assort_degree_pearson	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assort_degree_subset	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assort_degree_subset_both_ends	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
-definition	assortativity_degree_as_bct	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assortativity_degree_networkx	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 definition	bonacich_sna	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6

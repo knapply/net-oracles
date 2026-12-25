@@ -85,6 +85,8 @@ Measure id: `betweenness`. Original family: Centrality.
 
 ## Approximate betweenness (sampling) {#betweenness_approx}
 
+**Not established for every form.** `bcapprox_mean`, `bcapprox_spread`: only a limit is compared, not a value. `bcapprox_threads`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `betweenness_approx`. Original family: Centrality.
 
 **Definition.** Approximate betweenness (sampling).
@@ -126,6 +128,10 @@ Measure id: `betweenness_simple`. Original family: Centrality.
 
 ## Betweenness subset {#cx_betweenness_subset}
 
+**Not established for every form.** `cx_bc_sampled_endpoints`, `cx_ebc_subset_nx`, `cx_ebc_subset_nx_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_bc_all_distinct` on 2 of 37, `cx_ebc_all_distinct` on 2 of 37, `cx_ebc_sampled` on 2 of 37.
+
 Measure id: `cx_betweenness_subset`. Original family: Centrality.
 
 **Definition.** Betweenness of nodes and edges for chosen sources and targets (Brandes 2008), which includes betweenness from a sample of sources.
@@ -136,7 +142,7 @@ Measure id: `cx_betweenness_subset`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_betweenness_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. edge\_betweenness\_centrality\_subset deviates from its documented formula (F024). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 363 comparisons with the reference value 359 agree and 4 differ. Findings: [F024](../../findings.html#f024). **State by the comparisons alone** (checked, differs by convention): NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's on the networks where that was checked, for cx\_bc\_all\_distinct (multi\_loops\_dir and multi\_loops\_und). Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's on the networks where that was checked, for cx\_ebc\_all\_distinct (multi\_loops\_dir and multi\_loops\_und). NetworkX 3.7 was run. Of 363 comparisons with the reference value 359 agree and 4 differ, on multi\_loops\_dir and multi\_loops\_und.
+- <a id="why-cx_betweenness_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. edge\_betweenness\_centrality\_subset deviates from its documented formula (F024). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 81 comparisons with the reference value 77 agree and 4 differ. Findings: [F024](../../findings.html#f024). **State by the comparisons alone** (checked, differs by convention): NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's on the networks where that was checked, for cx\_bc\_all\_distinct (multi\_loops\_dir and multi\_loops\_und). Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's on the networks where that was checked, for cx\_ebc\_all\_distinct (multi\_loops\_dir and multi\_loops\_und). NetworkX 3.7 was run. Of 81 comparisons with the reference value 77 agree and 4 differ, on multi\_loops\_dir and multi\_loops\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # oracle-env: graph-tool
-# oracle-entries: graphtool in traversal connectivity matching motifs_directed4
+# oracle-entries: graphtool in traversal motifs_directed4
 """Golden values from graph-tool's searches (Peixoto 2014, `peixoto2014graphtool`; the Boost Graph
-Library's breadth-first and depth-first search and strongly connected components) and its greedy
-vertex colouring: a second tool for entries whose sequence follows from a stated neighbour order.
+Library's breadth-first and depth-first search): a second tool for entries whose sequence follows
+from a stated neighbour order. Its strongly connected components and its greedy vertex colouring in
+such an order (component_labels, colouring) are written here, beside the graphs they need, and
+answered by graphtool_more_oracle.py, which has the areas connectivity and matching.
 Its census of directed motifs of four nodes is here too: the counts are graph-tool's, and
 graph-tool's isomorphism finds the class each belongs to among the entry's representatives.
 graph-tool is run as a black box (LGPL: only its public documentation is read), with the calls
@@ -40,7 +42,7 @@ from motifs_directed4_definition_oracle import CONNECTED, ISOCLASS4  # noqa: E40
 import unit  # noqa: E402
 
 ORACLE = "graphtool"
-AREA = ("traversal", "connectivity", "matching", "motifs_directed4")
+AREA = ("traversal", "motifs_directed4")
 gt.openmp_set_num_threads(1)
 
 
@@ -316,6 +318,14 @@ def colouring(fx, strategy):
     return [int(c) for c in gt.sequential_vertex_coloring(g, order=place).a]
 
 
+def component_labels(fx, order, attracting):
+    """The strongly connected component of every node, numbered as graph-tool completes them;
+    attracting: NA for a node of a component that some arc leaves."""
+    g = graph_of(neighbours(fx, loops=False, ordered=order == "sorted"))
+    label, _size, closed = gt.label_components(g, attractors=True)
+    return [NA if attracting and not closed[int(c)] else int(c) for c in label.a]
+
+
 def motif_census(fx):
     """gt.motifs lists the connected subgraphs of four nodes by class with their counts; each class
     goes to the place of the representative it is isomorphic to (one, or the script stops)."""
@@ -366,13 +376,6 @@ def compute(variant: str, spec: dict, fx):
         return dfs_events(graph_of(neighbours(fx)))
     if fn == "trav_edge_dfs" and fx.directed and orientation != "ignore":
         return edge_dfs(fx, orientation)
-    if fn in ("condensation", "attracting"):
-        g = graph_of(neighbours(fx, loops=False, ordered=e.get("order") == "sorted"))
-        label, _size, closed = gt.label_components(g, attractors=True)
-        return [int(c) if fn == "condensation" or closed[int(c)] else NA for c in label.a]
-    if fn == "greedy_color" and not fx.directed and e["strategy"] in ("largest_first", "connected_sequential_bfs",
-                                                   "connected_sequential_dfs"):
-        return colouring(fx, e["strategy"])
     return None
 
 

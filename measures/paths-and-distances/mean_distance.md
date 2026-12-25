@@ -40,6 +40,8 @@ Mean shortest-path distance over ordered pairs of distinct nodes joined by a pat
 
 ## Mean distance {#mean_distance}
 
+**One source on some networks:** `mean_distance_weighted` on 1 of 11, `mean_distance_weighted_strength` on 1 of 11.
+
 Measure id: `mean_distance`. Original family: Paths and distances.
 
 **Definition.** Mean shortest-path distance over ordered pairs of distinct nodes joined by a path.
