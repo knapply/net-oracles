@@ -4083,13 +4083,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "On one node the normalized form is 0/0; the tool gives 0. The raw value, 0, agrees.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
-       "status": "differs",
-       "behaviour": "On one node the normalized form is 0/0; the tool gives 0. The raw value, 0, agrees.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
@@ -4109,18 +4109,18 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "On one node the normalized form is 0/0; the tool gives 0. The raw value, 0, agrees.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
-       "status": "differs",
-       "behaviour": "On one node the normalized form is 0/0; the tool gives 0. The raw value, 0, agrees.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
        "status": "agrees",
-       "behaviour": "On one node sna gives NaN for the normalized form (0/0), as the definition does.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
