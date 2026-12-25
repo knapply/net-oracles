@@ -36,7 +36,8 @@ Communicability betweenness of every node: the loss of communicability when the 
 
 ## References {#concept-references}
 
-[estrada2009communicability](../../references.html#estrada2009communicability)
+- [estrada2009communicability](../../references.html#estrada2009communicability) Estrada, E.; Higham, D.J.; Hatano, N. (2009) Communicability Betweenness in Complex Networks. *Physica A: Statistical Mechanics and its Applications*, 388(5), 764–774. doi:10.1016/j.physa.2008.11.011
+- [estrada2008communicability](../../references.html#estrada2008communicability) Estrada, E.; Hatano, N. (2008) Communicability in Complex Networks. *Physical Review E*, 77(3), 036111. doi:10.1103/PhysRevE.77.036111
 
 ## Communicability betweenness {#cx_communicability_betweenness}
 

@@ -40,7 +40,10 @@ How far a network combines the clustering of a lattice with the short paths of a
 
 ## References {#concept-references}
 
-[colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+- [watts1998collective](../../references.html#watts1998collective) Watts, D.J.; Strogatz, S.H. (1998) Collective Dynamics of Small-World' Networks. *Nature*, 393(6684), 440–442. doi:10.1038/30918
+- [humphries2008network](../../references.html#humphries2008network) Humphries, M.D.; Gurney, K. (2008) Network Small-World-Ness': A Quantitative Method for Determining Canonical Network Equivalence. *PLoS ONE*, 3(4), e0002051. doi:10.1371/journal.pone.0002051
+- [telesford2011ubiquity](../../references.html#telesford2011ubiquity) Telesford, Q.K.; Joyce, K.E.; Hayasaka, S.; Burdette, J.H.; Laurienti, P.J. (2011) The Ubiquity of Small-World Networks. *Brain Connectivity*, 1(5), 367–375. doi:10.1089/brain.2011.0038
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
 
 ## Small world {#small_world}
 
@@ -60,7 +63,7 @@ Measure id: `small_world`. Original family: Generators and rewiring.
 
 **Harness files:** [harness/manifest/rewiring.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rewiring.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+**References:** [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [telesford2011ubiquity](../../references.html#telesford2011ubiquity)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

@@ -36,6 +36,12 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `averag
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [delrio2009essential](../../references.html#delrio2009essential) del Rio, G.; Koschuetzki, D.; Coello, G. (2009) How to Identify Essential Genes from Molecular Networks?. *BMC Systems Biology*, 3, 102. doi:10.1186/1752-0509-3-102
+- [potapov2008pairwise](../../references.html#potapov2008pairwise) Potapov, A.P.; Goemann, B.; Wingender, E. (2008) The Pairwise Disconnectivity Index as a New Metric for the Topological Analysis of Regulatory Networks. *BMC Bioinformatics*, 9, 227. doi:10.1186/1471-2105-9-227
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Averagedis {#cat_averagedis}
 
 Measure id: `cat_averagedis`. Original family: Graph theory and combinatorics.

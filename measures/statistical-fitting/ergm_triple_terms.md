@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_ctriple">Ctriple</a></td><td><code>cat_ctriple</code></td><td>1</td><td>Cyclic triple count.</td></tr><tr><td><a href="#cat_ttriple">Ttriple</a></td><td><code>cat_ttriple</code></td><td>1</td><td>Transitive triple count.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+
 ## Ctriple {#cat_ctriple}
 
 Measure id: `cat_ctriple`. Original family: Graph theory and combinatorics.

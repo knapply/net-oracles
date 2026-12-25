@@ -38,6 +38,13 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="edge-details"><details><summary>Two nodes</summary><ul><li><strong>ergm (statnet)</strong>: no value. nodefactor() gives one statistic on two nodes. <em>(conventions.json ergm_change_sums)</em></li></ul></details><details><summary>Single node</summary><ul><li><strong>ergm (statnet)</strong>: no value. A network of one node has no dyads, and nodefactor() has no level left. <em>(conventions.json ergm_change_sums)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [frank1986markov](../../references.html#frank1986markov) Frank, O.; Strauss, D. (1986) Markov Graphs. *Journal of the American Statistical Association*, 81(395), 832–842. doi:10.1080/01621459.1986.10478342
+- [strauss1990pseudolikelihood](../../references.html#strauss1990pseudolikelihood) Strauss, D.; Ikeda, M. (1990) Pseudolikelihood Estimation for Social Networks. *Journal of the American Statistical Association*, 85(409), 204–212. doi:10.1080/01621459.1990.10475327
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+- [holland1981exponential](../../references.html#holland1981exponential) Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. *Journal of the American Statistical Association*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
+
 ## Ergm change sums {#ergm_change_sums}
 
 Measure id: `ergm_change_sums`. Original family: Statistical fitting.

@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector) Bonacich, P.; Lloyd, P. (2001) Eigenvector-Like Measures of Centrality for Asymmetric Relations. *Social Networks*, 23(3), 191–201. doi:10.1016/S0378-8733(01)00038-7
+- [katz1953new](../../references.html#katz1953new) Katz, L. (1953) A New Status Index Derived from Sociometric Analysis. *Psychometrika*, 18(1), 39–43. doi:10.1007/BF02289026
+
 ## Alpha {#cat_alpha}
 
 Measure id: `cat_alpha`. Original family: Graph theory and combinatorics.

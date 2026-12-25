@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_ddsp">Ddsp</a></td><td><code>cat_ddsp</code></td><td>1</td></tr><tr><td><a href="#cat_ddsp_l">Ddsp L</a></td><td><code>cat_ddsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_desp">Desp</a></td><td><code>cat_desp</code></td><td>1</td></tr><tr><td><a href="#cat_desp_l">Desp L</a></td><td><code>cat_desp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwdsp">Dgwdsp</a></td><td><code>cat_dgwdsp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwdsp_l">Dgwdsp L</a></td><td><code>cat_dgwdsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwesp">Dgwesp</a></td><td><code>cat_dgwesp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwesp_l">Dgwesp L</a></td><td><code>cat_dgwesp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dgwnsp">Dgwnsp</a></td><td><code>cat_dgwnsp</code></td><td>1</td></tr><tr><td><a href="#cat_dgwnsp_l">Dgwnsp L</a></td><td><code>cat_dgwnsp_l</code></td><td>1</td></tr><tr><td><a href="#cat_dnsp">Dnsp</a></td><td><code>cat_dnsp</code></td><td>1</td></tr><tr><td><a href="#cat_dnsp_l">Dnsp L</a></td><td><code>cat_dnsp_l</code></td><td>1</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [hunter2007curved](../../references.html#hunter2007curved) Hunter, D.R. (2007) Curved Exponential Family Models for Social Networks. *Social Networks*, 29(2), 216–230. doi:10.1016/j.socnet.2006.08.005
+
 ## Ddsp {#cat_ddsp}
 
 Measure id: `cat_ddsp`. Original family: Graph theory and combinatorics.

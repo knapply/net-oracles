@@ -36,7 +36,8 @@ The smallest eccentricity of any node.
 
 ## References {#concept-references}
 
-[barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
 
 ## Radius {#radius}
 
@@ -64,7 +65,7 @@ Measure id: `radius`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/descriptive.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/descriptive.yaml); [harness/golden/bct/](https://github.com/knapply/net-oracles/tree/main/harness/golden/bct/); [harness/golden/bctpy/](https://github.com/knapply/net-oracles/tree/main/harness/golden/bctpy/); [harness/golden/boost/](https://github.com/knapply/net-oracles/tree/main/harness/golden/boost/); [harness/golden/gephi/](https://github.com/knapply/net-oracles/tree/main/harness/golden/gephi/); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/jgrapht/](https://github.com/knapply/net-oracles/tree/main/harness/golden/jgrapht/); [harness/golden/pyigraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/pyigraph/)
 
-**References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+**References:** [hage1995eccentricity](../../references.html#hage1995eccentricity)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost)
 {% endraw %}

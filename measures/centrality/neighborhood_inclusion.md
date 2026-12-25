@@ -34,6 +34,12 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schoch2016reconceptualizing](../../references.html#schoch2016reconceptualizing) Schoch, D.; Brandes, U. (2016) Re-Conceptualizing Centrality in Social Networks. *European Journal of Applied Mathematics*, 27(6), 971–985.
+- [brandes2017positional](../../references.html#brandes2017positional) Brandes, U.; Heine, M.; Müller, J.; Ortmann, M. (2017) Positional Dominance: Concepts and Algorithms. *Algorithms and Discrete Applied Mathematics (CALDAM 2017)*, 60–71.
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+
 ## Neighborhood inclusion {#cat_inclusion_neighborhood}
 
 Measure id: `cat_inclusion_neighborhood`. Original family: Graph theory and combinatorics.

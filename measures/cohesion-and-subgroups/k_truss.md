@@ -38,7 +38,8 @@ The k-truss: the edges in at least k - 2 triangles of the subgraph, and the node
 
 ## References {#concept-references}
 
-[batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+- [wang2012truss](../../references.html#wang2012truss) Wang, J.; Cheng, J. (2012) Truss Decomposition in Massive Networks. *Proceedings of the VLDB Endowment*, 5(9), 812–823. doi:10.14778/2311906.2311909
+- [seidman1983network](../../references.html#seidman1983network) Seidman, S.B. (1983) Network Structure and Minimum Degree. *Social Networks*, 5(3), 269–287. doi:10.1016/0378-8733(83)90028-X
 
 ## K truss {#k_truss}
 
@@ -58,7 +59,7 @@ Measure id: `k_truss`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/cores.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cores.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -80,7 +81,7 @@ Measure id: `truss`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/cores.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cores.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

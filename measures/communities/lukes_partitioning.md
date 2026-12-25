@@ -34,6 +34,10 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lukes1974efficient](../../references.html#lukes1974efficient) Lukes, J.A. (1974) Efficient Algorithm for the Partitioning of Trees. *IBM Journal of Research and Development*, 18(3), 217–224. doi:10.1147/rd.183.0217
+
 ## Lukes {#cnx_lukes}
 
 Measure id: `cnx_lukes`. Original family: Communities.

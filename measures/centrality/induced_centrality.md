@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [everett2010induced](../../references.html#everett2010induced) Everett, M.G.; Borgatti, S.P. (2010) Induced, Endogenous and Exogenous Centrality. *Social Networks*, 32(4), 339–344. doi:10.1016/j.socnet.2010.06.004
+
 ## Induced centrality {#induced_centrality}
 
 Measure id: `induced_centrality`. Original family: Centrality.

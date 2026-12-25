@@ -36,7 +36,8 @@ For two nodes of a directed network without cycles, a common ancestor none of wh
 
 ## References {#concept-references}
 
-[aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+- [aho1976finding](../../references.html#aho1976finding) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1976) On Finding Lowest Common Ancestors in Trees. *SIAM Journal on Computing*, 5(1), 115–132. doi:10.1137/0205011
+- [bender2005lowest](../../references.html#bender2005lowest) Bender, M.A.; Farach-Colton, M.; Pemmasani, G.; Skiena, S.; Sumazin, P. (2005) Lowest Common Ancestors in Trees and Directed Acyclic Graphs. *Journal of Algorithms*, 57(2), 75–94. doi:10.1016/j.jalgor.2005.08.001
 
 ## Dag lca {#dag_lca}
 
@@ -60,7 +61,7 @@ Measure id: `dag_lca`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/trees.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+**References:** [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

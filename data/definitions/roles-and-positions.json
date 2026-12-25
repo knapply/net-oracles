@@ -246,7 +246,7 @@
      "where": "Coreness is chosen to maximize the Pearson correlation between observed ties and the pattern \\(c_ic_j\\) over distinct pairs. The correlation is 0/0 when the ties or the pattern are constant (an empty or complete graph, or constant \\(c\\))."
     },
     {
-     "name": "MINRES coreness (Comrey 1962; Boyd, Fitzgerald and Beck 2010)",
+     "name": "MINRES coreness (Comrey 1962; Boyd et al. 2010)",
      "latex": "c^\\star=\\arg\\min_{c}\\sum_{i<j}\\bigl(a_{ij}-c_ic_j\\bigr)^2",
      "applies_to": [
       "undirected",
@@ -482,7 +482,10 @@
   },
   "equivalence_clustering": {
    "status": "name_only",
-   "note": "Documented only (sna equiv.clust, UCINET Hiclus), never run: the sources give the names of hierarchical clustering procedures on equivalence distances, without the linkage rules and options used; hierarchical clustering itself is due to Johnson 1967, but its parameters here are not recorded."
+   "note": "Documented only (sna equiv.clust, UCINET Hiclus), never run: the sources give the names of hierarchical clustering procedures on equivalence distances, without the linkage rules and options used; hierarchical clustering itself is due to Johnson 1967, but its parameters here are not recorded.",
+   "references": [
+    "johnson1967hierarchical"
+   ]
   },
   "regular_equivalence": {
    "status": "partial",

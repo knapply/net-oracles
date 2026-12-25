@@ -36,6 +36,11 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX does not implement the modularity matrices for multigraphs. <em>(conventions.json gm_modularity / gm_modularity)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [newman2006modularity](../../references.html#newman2006modularity) Newman, M.E.J. (2006) Modularity and Community Structure in Networks. *Proceedings of the National Academy of Sciences*, 103(23), 8577–8582. doi:10.1073/pnas.0601602103
+- [leicht2008community](../../references.html#leicht2008community) Leicht, E.A.; Newman, M.E.J. (2008) Community Structure in Directed Networks. *Physical Review Letters*, 100(11), 118703. doi:10.1103/PhysRevLett.100.118703
+
 ## Gm modularity {#gm_modularity}
 
 Measure id: `gm_modularity`. Original family: Matrices and spectra.

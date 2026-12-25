@@ -36,6 +36,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Random trees and fores
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [prufer1918neuer](../../references.html#prufer1918neuer) Prüfer, H. (1918) Neuer Beweis eines Satzes über Permutationen. *Archiv der Mathematik und Physik*, 27, 742–744.
+
 ## Random tree generator {#gen_random_tree}
 
 Measure id: `gen_random_tree`. Original family: Generators and rewiring.

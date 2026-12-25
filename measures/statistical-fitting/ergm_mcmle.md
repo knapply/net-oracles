@@ -38,6 +38,15 @@ Monte Carlo maximum-likelihood estimate of an exponential-random-graph model by 
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>ergm (statnet)</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>ergm (statnet)</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>ergm (statnet)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (weighted_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [geyer1992constrained](../../references.html#geyer1992constrained) Geyer, C.J.; Thompson, E.A. (1992) Constrained Monte Carlo Maximum Likelihood for Dependent Data. *Journal of the Royal Statistical Society: Series B (Methodological)*, 54(3), 657–683. doi:10.1111/j.2517-6161.1992.tb01443.x
+- [hunter2006inference](../../references.html#hunter2006inference) Hunter, D.R.; Handcock, M.S. (2006) Inference in Curved Exponential Family Models for Networks. *Journal of Computational and Graphical Statistics*, 15(3), 565–583. doi:10.1198/106186006X133069
+- [hummel2012improving](../../references.html#hummel2012improving) Hummel, R.M.; Hunter, D.R.; Handcock, M.S. (2012) Improving Simulation-Based Algorithms for Fitting ERGMs. *Journal of Computational and Graphical Statistics*, 21(4), 920–939. doi:10.1080/10618600.2012.679224
+- [snijders2002markov](../../references.html#snijders2002markov) Snijders, T.A.B. (2002) Markov Chain Monte Carlo Estimation of Exponential Random Graph Models. *Journal of Social Structure*, 3(2), 1–40.
+- [frank1986markov](../../references.html#frank1986markov) Frank, O.; Strauss, D. (1986) Markov Graphs. *Journal of the American Statistical Association*, 81(395), 832–842. doi:10.1080/01621459.1986.10478342
+- [holland1981exponential](../../references.html#holland1981exponential) Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. *Journal of the American Statistical Association*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
+
 ## Ergm mcmle {#ergm_mcmle}
 
 Measure id: `ergm_mcmle`. Original family: Statistical fitting.

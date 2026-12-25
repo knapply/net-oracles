@@ -38,7 +38,8 @@ The share of the other nodes that a node can reach along directed paths (Mones, 
 
 ## References {#concept-references}
 
-[johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+- [mones2012hierarchy](../../references.html#mones2012hierarchy) Mones, E.; Vicsek, L.; Vicsek, T. (2012) Hierarchy Measure for Complex Networks. *PLoS ONE*, 7(3), e33799. doi:10.1371/journal.pone.0033799
+- [tarjan1972depth](../../references.html#tarjan1972depth) Tarjan, R. (1972) Depth-First Search and Linear Graph Algorithms. *SIAM Journal on Computing*, 1(2), 146–160. doi:10.1137/0201010
 
 ## Reaching {#cx_reaching}
 
@@ -62,7 +63,7 @@ Measure id: `cx_reaching`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+**References:** [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

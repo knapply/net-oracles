@@ -36,6 +36,11 @@ Family: [Paths and distances](index.html). Subfamily: Efficiency and reachabilit
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [latora2001efficient](../../references.html#latora2001efficient) Latora, V.; Marchiori, M. (2001) Efficient Behavior of Small-World Networks. *Physical Review Letters*, 87(19), 198701. doi:10.1103/PhysRevLett.87.198701
+- [marchiori2000harmony](../../references.html#marchiori2000harmony) Marchiori, M.; Latora, V. (2000) Harmony in the Small-World. *Physica A: Statistical Mechanics and its Applications*, 285(3–4), 539–546. doi:10.1016/S0378-4371(00)00311-3
+
 ## Global and local efficiency {#efficiency_global}
 
 Measure id: `efficiency_global`. Original family: Paths and distances.

@@ -36,6 +36,10 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>igraph (R)</strong>: no value. igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with "optimizer did not converge" <em>(conventions.json voronoi / voronoi_modularity)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>igraph (R)</strong>: no value. igraph chooses the radius with Brent's method, a local search, while the reference tries every distinct distance; where they differ the reference value's modularity is the higher. igraph's result also depends on the random number generator (the seed is fixed at 1). Listed for inspection, not expected to match igraph requires a simple network, and on cycle7_dir its radius search stops with "optimizer did not converge" <em>(conventions.json voronoi / voronoi_modularity)</em></li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [deritei2014community](../../references.html#deritei2014community) Deritei, D.; Lázár, Z.I.; Papp, I.; Járai-Szabó, F.; Sumi, R.; Varga, L. et al. (2014) Community Detection by Graph Voronoi Diagrams. *New Journal of Physics*, 16(6), 063007. doi:10.1088/1367-2630/16/6/063007
+
 ## Community voronoi {#cat_community_voronoi}
 
 Measure id: `cat_community_voronoi`. Original family: Communities.

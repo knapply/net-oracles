@@ -36,6 +36,12 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 <div class="edge-details"><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+- [boldi2014axioms](../../references.html#boldi2014axioms) Boldi, P.; Vigna, S. (2014) Axioms for Centrality. *Internet Mathematics*, 10(3–4), 222–262. doi:10.1080/15427951.2013.865686
+- [dangalchev2006residual](../../references.html#dangalchev2006residual) Dangalchev, C. (2006) Residual Closeness in Networks. *Physica A: Statistical Mechanics and its Applications*, 365(2), 556–564. doi:10.1016/j.physa.2005.12.020
+
 ## Dist 2pow {#cat_2pow_dist}
 
 Measure id: `cat_2pow_dist`. Original family: Graph theory and combinatorics.

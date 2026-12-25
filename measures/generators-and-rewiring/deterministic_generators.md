@@ -36,6 +36,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Named and deterministi
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li><strong>NetworkX</strong>: differs. nx.hypercube_graph(0) returns the null graph, while the reference and the definition give Q_0 = K_1 (one node). Convention, on the null graph only. <em>(conventions.json deterministic_generators)</em></li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+
 ## Deterministic generators {#deterministic_generators}
 
 Measure id: `deterministic_generators`. Original family: Generators and rewiring.

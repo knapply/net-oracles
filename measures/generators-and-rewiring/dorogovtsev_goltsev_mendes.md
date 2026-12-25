@@ -28,6 +28,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_dorogovtsev_goltsev_mendes">Dorogovtsev goltsev mendes graph</a></td><td><code>cat_dorogovtsev_goltsev_mendes</code></td><td>2</td><td>The network of a given generation.</td></tr><tr><td><a href="#dorogovtsev_goltsev_mendes_graph">Dorogovtsev-Goltsev-Mendes graph</a></td><td><code>dorogovtsev_goltsev_mendes_graph</code></td><td>1</td><td>The same network under another function.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [dorogovtsev2002pseudofractal](../../references.html#dorogovtsev2002pseudofractal) Dorogovtsev, S.N.; Goltsev, A.V.; Mendes, J.F.F. (2002) Pseudofractal Scale-Free Web. *Physical Review E*, 65(6), 066122.
+
 ## Dorogovtsev goltsev mendes graph {#cat_dorogovtsev_goltsev_mendes}
 
 Measure id: `cat_dorogovtsev_goltsev_mendes`. Original family: Generators and rewiring.

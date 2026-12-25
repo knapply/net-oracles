@@ -34,6 +34,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li><li><strong>rustworkx</strong>: no value. rx.is_directed_acyclic_graph() accepts only a PyDiGraph. <em>(conventions.json is_dag / dag_is_dag)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [kahn1962topological](../../references.html#kahn1962topological) Kahn, A.B. (1962) Topological Sorting of Large Networks. *Communications of the ACM*, 5(11), 558–562. doi:10.1145/368996.369025
+
 ## Is dag {#is_dag}
 
 Measure id: `is_dag`. Original family: Traversal, trees and DAGs.

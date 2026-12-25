@@ -36,6 +36,13 @@ Family: [Temporal and events](index.html). Subfamily: Relational event models. C
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>remstats / remify</strong>: no value. remify rejects a stream this short (one edge). <em>(conventions.json rem_fit)</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li><strong>remstats / remify</strong>: no value. remstimate returns its last iterate; the definition has no finite estimate (reference value reported as -999). <em>(reasons.json rem_fit remstats)</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>remstats / remify</strong>: differs. remstimate's coefficients differ by up to a few percent on complete5_dir and gnp_dir_dense, while the reference agrees with an independent Newton iteration to 1e-11 there; the difference is in remstimate's optimizer. <em>(reasons.json rem_fit remstats)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [butts2008relational](../../references.html#butts2008relational) Butts, C.T. (2008) A Relational Event Framework for Social Action. *Sociological Methodology*, 38(1), 155–200. doi:10.1111/j.1467-9531.2008.00203.x
+- [perry2013point](../../references.html#perry2013point) Perry, P.O.; Wolfe, P.J. (2013) Point Process Modelling for Directed Interaction Networks. *Journal of the Royal Statistical Society: Series B (Statistical Methodology)*, 75(5), 821–849. doi:10.1111/rssb.12013
+- [brandes2009networks](../../references.html#brandes2009networks) Brandes, U.; Lerner, J.; Snijders, T.A.B. (2009) Networks Evolving Step by Step: Statistical Analysis of Dyadic Event Data. *2009 International Conference on Advances in Social Network Analysis and Mining*, 200–205. doi:10.1109/ASONAM.2009.28
+- [arena2026remstats](../../references.html#arena2026remstats) Arena, G.; Meijerink-Bosman, M.; Mulder, J. (2026) remstats: Computes Statistics for Relational Event History Data. doi:10.32614/CRAN.package.remstats
+
 ## Rem fit {#rem_fit}
 
 Measure id: `rem_fit`. Original family: Temporal and events.

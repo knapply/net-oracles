@@ -10,6 +10,7 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 
 from pathlib import Path
 import defects
+import bib as bibtex
 import page_text
 import reasons as reason_text
 import reproductions
@@ -81,7 +82,8 @@ def load_all():
         "reasons": load_json("reasons.json"), "fixtures": load_json("fixtures.json"),
         "imported": load_json("imported.json") if os.path.exists(os.path.join(DATA, "imported.json")) else None,
         "harness_export": json.load(open(os.path.join(HARNESS, "EXPORT.json"), encoding="utf-8")) if os.path.exists(os.path.join(HARNESS, "EXPORT.json")) else None,
-        "bib": parse_bib(open(os.path.join(DATA, "references.bib"), encoding="utf-8").read()),
+        "bib": bibtex.parse(open(os.path.join(DATA, "references.bib"), encoding="utf-8").read()),
+        "bib_faults": bibtex.faults(open(os.path.join(DATA, "references.bib"), encoding="utf-8").read()),
     }
     d["vocabulary"] = load_json("definitions/_vocabulary.json")["cases"]
     d["definitions"] = {}
@@ -277,6 +279,7 @@ def check_definitions(d):
         if r["state"] != "reported-in-docs": ran[mconcept[r["measure"]]].add((r["measure"], r["tool"]))
     written = {cid: c for df in d["definitions"].values() for cid, c in df.get("concepts", {}).items()}
     documented = [x["name"] for x in d["tools"] if x["role"] == "documented-only"]
+    errs += d["bib_faults"] + page_text.uncited(d["concepts"], written, d["bib"])
     for cid in sorted(fam_of): errs += ["definitions: " + e for e in page_text.untrue_notes(cid, written.get(cid), ran[cid], meas_of[cid], documented)]
     for fn, df in d["definitions"].items():
         w = "definitions/" + fn
@@ -386,47 +389,23 @@ def check_reasons(d):
 
 
 # ---------------------------------------------------------------- bibtex
-def parse_bib(text):
-    out = {}
-    for m in re.finditer(r"^@(\w+)\{([^,]+),(.*?)\n\}\s*$", text, re.M | re.S):
-        fields = {}
-        for fm in re.finditer(r"^\s*(\w+)\s*=\s*(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\"[^\"]*\"|[0-9]+)\s*,?\s*$", m.group(3), re.M):
-            v = fm.group(2)
-            if v[0] in "{\"" : v = v[1:-1]
-            fields[fm.group(1).lower()] = v
-        out[m.group(2)] = {"type": m.group(1).lower(), **fields}
-    return out
-
-
-def tex(s):
-    s = re.sub(r"\\url\{([^}]*)\}", r"\1", s)
-    for a, b in [("{\\\"o}", "ö"), ("{\\\"a}", "ä"), ("{\\\"u}", "ü"), ("{\\'e}", "é"), ("{\\'a}", "á"), ("{\\'\\i}", "í"), ("{\\'o}", "ó"), ("{\\v z}", "ž"), ("{\\v Z}", "Ž"),
-                 ("{\\v{s}}", "š"), ("{\\v{S}}", "Š"), ("{\\c{c}}", "ç"), ("{\\'c}", "ć"), ("\\&", "&"), ("---", "—"), ("--", "–"), ("{\\l}", "ł"), ("{\\'u}", "ú"), ("{\\\"O}", "Ö"), ("{\\ss}", "ß")]:
-        s = s.replace(a, b)
-    s = re.sub(r"\\[`'^\"~=.]\{?(\w)\}?", r"\1", s)
-    return s.replace("{", "").replace("}", "").replace("\\", "").strip()
-
-
 def cite_text(e):
     au = e.get("author", e.get("editor", ""))
-    names = [tex(a).strip() for a in re.split(r"\s+and\s+", au)] if au else []
-    def short(n):
-        if "," in n:
-            last, first = n.split(",", 1)
-            return last.strip() + ", " + "".join(w[0] + "." for w in re.split(r"[\s-]+", first.strip()) if w)
-        return n
-    a = "; ".join(short(n) for n in names[:6]) + (" et al." if len(names) > 6 else "")
-    parts = [a, "(%s)" % e.get("year", "n.d."), tex(e.get("title", ""))]
+    names = [bibtex.tex(a).strip() for a in re.split(r"\s+and\s+", au)] if au else []
+    others = "others" in names
+    names = [n for n in names if n != "others"]
+    a = "; ".join(bibtex.short(n) for n in names[:6]) + (" et al." if len(names) > 6 or others else "")
+    parts = [a, "(%s)" % e.get("year", "n.d."), bibtex.tex(e.get("title", ""))]
     venue = e.get("journal") or e.get("booktitle") or ""
     s = " ".join(p for p in parts if p) + "."
     if venue:
-        s += " *%s*" % tex(venue)
-        if e.get("volume"): s += ", %s" % tex(e["volume"])
-        if e.get("number"): s += "(%s)" % tex(e["number"])
-        if e.get("pages"): s += ", %s" % tex(e["pages"])
+        s += " *%s*" % bibtex.tex(venue)
+        if e.get("volume"): s += ", %s" % bibtex.tex(e["volume"])
+        if e.get("number"): s += "(%s)" % bibtex.tex(e["number"])
+        if e.get("pages"): s += ", %s" % bibtex.tex(e["pages"])
         s += "."
     if e.get("doi"): s += " doi:%s" % e["doi"]
-    elif e.get("howpublished") or e.get("url"): s += " %s" % tex(e.get("howpublished") or e.get("url"))
+    elif e.get("howpublished") or e.get("url"): s += " %s" % bibtex.tex(e.get("howpublished") or e.get("url"))
     return s
 
 
@@ -655,6 +634,7 @@ def build(d):
     for df in d["definitions"].values(): defs_of.update(df["concepts"])
     tool_order = [t["id"] for t in tools]
     n_checked = sum(1 for r in d["capabilities"] if r["state"].startswith("checked"))
+    cited_as = lambda k: esc(cite_text(d["bib"][k])).replace("\\*", "*")
     cite = lambda k, rel: "[%s](%sreferences.html#%s)" % (k, rel, k)
 
     # index
@@ -828,7 +808,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
                 ["[%s](#%s)" % (esc(m["variant"]), slug(m["id"])), code(m["id"]), len({tid[r["tool"]]["library"] for r in caps_by_m[m["id"]]})] for m in ms_]) + "\n"
         if dr["edge"]: body += "\n## Edge cases {#concept-edge-cases}\n" + dr["edge"]
         if c["references"]:
-            body += "\n## References {#concept-references}\n\n" + ", ".join(cite(k, "../../") for k in c["references"]) + "\n"
+            body += "\n## References {#concept-references}\n\n" + "\n".join("- %s %s" % (cite(k, "../../"), cited_as(k)) for k in c["references"]) + "\n"
         for m in ms_:
             cs_ = sorted(caps_by_m[m["id"]], key=lambda r: tool_order.index(r["tool"]))
             body += "\n## %s {#%s}\n\nMeasure id: %s. Original family: %s.\n" % (esc(m["variant"]), slug(m["id"]), code(m["id"]), esc(m["family"]))
@@ -990,12 +970,12 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     # references
     cited = collections.defaultdict(list)
     for t in tools:
-        if t["citation_key"]: cited[t["citation_key"]].append("tool " + t["id"])
-    for m in d["measures"]:
-        for k in m["references"]: cited[k].append("measure " + m["id"])
-    body = "# References\n\nEvery cited package and paper. Keys match `data/references.bib`.\n\n"
+        if t["citation_key"]: cited[t["citation_key"]].append("the tool %s" % esc(t["name"]))
+    for c in concepts:
+        for k in c["references"]: cited[k].append("[%s](%s)" % (esc(c["name"]), curl(c, "")))
+    body = "# References\n\nThe papers and packages in `data/references.bib`, by key, with the pages that rest on each. A paper without such a page is cited for a finding, a convention or a network, or is kept for a measure whose page does not use it yet.\n\n"
     for k in sorted(d["bib"]):
-        body += '- <a id="%s"></a>`%s` %s\n' % (k, k, esc(cite_text(d["bib"][k])))
+        body += '- <a id="%s"></a>`%s` %s%s\n' % (k, k, cited_as(k), " Used for: " + ", ".join(cited[k]) + "." if cited[k] else "")
     files["references.md"] = page({"title": "References", "layout": "default", "nav_order": 9}, body)
 
     # aliases: old measure id -> concept page and anchor

@@ -38,6 +38,12 @@ Family: [Centrality](index.html). Subfamily: Walk-based and distance-based indic
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [estrada2008communicability](../../references.html#estrada2008communicability) Estrada, E.; Hatano, N. (2008) Communicability in Complex Networks. *Physical Review E*, 77(3), 036111. doi:10.1103/PhysRevE.77.036111
+- [katz1953new](../../references.html#katz1953new) Katz, L. (1953) A New Status Index Derived from Sociometric Analysis. *Psychometrika*, 18(1), 39–43. doi:10.1007/BF02289026
+- [schoch2018centrality](../../references.html#schoch2018centrality) Schoch, D. (2018) Centrality without Indices: Partial Rankings and Rank Probabilities in Networks. *Social Networks*, 54, 50–60. doi:10.1016/j.socnet.2017.12.003
+
 ## Walks attenuated {#cat_attenuated_walk}
 
 Measure id: `cat_attenuated_walk`. Original family: Graph theory and combinatorics.

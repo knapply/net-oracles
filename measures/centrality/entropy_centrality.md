@@ -36,6 +36,11 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [ortizarroyo2008information](../../references.html#ortizarroyo2008information) Ortiz-Arroyo, D.; Hussain, D.M.A. (2008) An Information Theory Approach to Identify Sets of Key Players. *Intelligence and Security Informatics, Lecture Notes in Computer Science*, 15–26.
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Entropy {#cat_entropy}
 
 Measure id: `cat_entropy`. Original family: Graph theory and combinatorics.

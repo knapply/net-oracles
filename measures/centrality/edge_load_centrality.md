@@ -38,7 +38,9 @@ Load carried by every edge when each node sends one unit to every other node alo
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+- [goh2001universal](../../references.html#goh2001universal) Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. *Physical Review Letters*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+- [newman2001scientific](../../references.html#newman2001scientific) Newman, M.E.J. (2001) Scientific Collaboration Networks. II. Shortest Paths, Weighted Networks, and Centrality. *Physical Review E*, 64(1), 016132. doi:10.1103/PhysRevE.64.016132
 
 ## Edge load {#cx_edge_load}
 
@@ -58,7 +60,7 @@ Measure id: `cx_edge_load`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**References:** [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

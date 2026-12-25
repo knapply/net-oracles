@@ -22,7 +22,7 @@ Optimum branching or spanning arborescence of a directed network (Edmonds).
 
 *Definition partly written:* cat\_branching\_dag\_to is known by name only (the branching it builds from a DAG is not specified in the sources).
 
-<div class="formula-block"><p class="formula-name"><strong>Optimum branching (Edmonds 1967; Chu and Liu 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[B^{*}=\arg\max_{B\ \text{branching}}\sum_{e\in B}w(e),\qquad \text{an arborescence: a branching with }n-1\text{ arcs, every node reachable from }r\]</div><p class="formula-where">A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds, Camerini et al. 1979, Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence).</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Optimum branching (Edmonds 1967; Chu and Liu 1965)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[B^{*}=\arg\max_{B\ \text{branching}}\sum_{e\in B}w(e),\qquad \text{an arborescence: a branching with }n-1\text{ arcs, every node reachable from }r\]</div><p class="formula-where">A branching is an acyclic arc set with in-degree at most 1; the maximum-weight one is found by contracting cycles (Edmonds 1967; Camerini et al. 1979; Gabow et al. 1986). Arcs of non-positive weight can be left out of a maximum branching (but not out of a spanning arborescence).</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Greedy branching</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\text{add arcs in decreasing weight while in-degree}\le1\text{ and no cycle arises}\]</div><p class="formula-where">A heuristic: it returns a branching but not necessarily one of maximum weight.</p></div>
 
@@ -40,7 +40,10 @@ Optimum branching or spanning arborescence of a directed network (Edmonds).
 
 ## References {#concept-references}
 
-[boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+- [edmonds1967optimum](../../references.html#edmonds1967optimum) Edmonds, J. (1967) Optimum Branchings. *Journal of Research of the National Bureau of Standards, Section B*, 71B(4), 233–240. doi:10.6028/jres.071B.032
+- [chu1965shortest](../../references.html#chu1965shortest) Chu, Y.J.; Liu, T.H. (1965) On the Shortest Arborescence of a Directed Graph. *Scientia Sinica*, 14, 1396–1400.
+- [camerini1979note](../../references.html#camerini1979note) Camerini, P.M.; Fratta, L.; Maffioli, F. (1979) A Note on Finding Optimum Branchings. *Networks*, 9(4), 309–312. doi:10.1002/net.3230090403
+- [gabow1986efficient](../../references.html#gabow1986efficient) Gabow, H.N.; Galil, Z.; Spencer, T.; Tarjan, R.E. (1986) Efficient Algorithms for Finding Minimum Spanning Trees in Undirected and Directed Graphs. *Combinatorica*, 6(2), 109–122. doi:10.1007/BF02579168
 
 ## Branching {#branching}
 
@@ -68,7 +71,7 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f114">F114</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr><tr><td><a href="../../findings.html#f270">F270</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph</td></tr></tbody></table></div>
 
-**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+**References:** [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

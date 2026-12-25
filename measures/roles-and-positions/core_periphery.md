@@ -38,7 +38,8 @@ Discrete core-periphery fit: the core membership that best matches the ideal pat
 
 ## References {#concept-references}
 
-[borgatti1999models](../../references.html#borgatti1999models), [glover1989tabu](../../references.html#glover1989tabu)
+- [borgatti1999models](../../references.html#borgatti1999models) Borgatti, S.P.; Everett, M.G. (1999) Models of Core/Periphery Structures. *Social Networks*, 21(4), 375–395. doi:10.1016/S0378-8733(99)00019-2
+- [glover1989tabu](../../references.html#glover1989tabu) Glover, F. (1989) Tabu Search—Part I. *ORSA Journal on Computing*, 1(3), 190–206. doi:10.1287/ijoc.1.3.190
 
 ## Core periphery {#core_periphery}
 

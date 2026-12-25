@@ -34,6 +34,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [watts1998collective](../../references.html#watts1998collective) Watts, D.J.; Strogatz, S.H. (1998) Collective Dynamics of Small-World' Networks. *Nature*, 393(6684), 440–442. doi:10.1038/30918
+
 ## Small-world generator {#gen_small_world}
 
 Measure id: `gen_small_world`. Original family: Generators and rewiring.

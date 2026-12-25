@@ -38,6 +38,13 @@ Maximum pseudo-likelihood estimate of an exponential-random-graph model by Newto
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>ergm (statnet)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>ergm (statnet)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>ergm (statnet)</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [strauss1990pseudolikelihood](../../references.html#strauss1990pseudolikelihood) Strauss, D.; Ikeda, M. (1990) Pseudolikelihood Estimation for Social Networks. *Journal of the American Statistical Association*, 85(409), 204–212. doi:10.1080/01621459.1990.10475327
+- [frank1986markov](../../references.html#frank1986markov) Frank, O.; Strauss, D. (1986) Markov Graphs. *Journal of the American Statistical Association*, 81(395), 832–842. doi:10.1080/01621459.1986.10478342
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+- [holland1981exponential](../../references.html#holland1981exponential) Holland, P.W.; Leinhardt, S. (1981) An Exponential Family of Probability Distributions for Directed Graphs. *Journal of the American Statistical Association*, 76(373), 33–50. doi:10.1080/01621459.1981.10477598
+
 ## Ergm mple {#ergm_mple}
 
 Measure id: `ergm_mple`. Original family: Statistical fitting.

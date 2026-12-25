@@ -38,7 +38,8 @@ A set of nodes no two of which are tied and that no further node could join. A n
 
 ## References {#concept-references}
 
-[brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [luby1986simple](../../references.html#luby1986simple), [magnien2009fast](../../references.html#magnien2009fast), [matula1983smallest](../../references.html#matula1983smallest), [schank2005approximating](../../references.html#schank2005approximating), [welsh1967upper](../../references.html#welsh1967upper)
+- [haynes1998fundamentals](../../references.html#haynes1998fundamentals) Haynes, T.W.; Hedetniemi, S.T.; Slater, P.J. (1998) Fundamentals of Domination in Graphs. doi:10.1201/9781482246582
+- [luby1986simple](../../references.html#luby1986simple) Luby, M. (1986) A Simple Parallel Algorithm for the Maximal Independent Set Problem. *SIAM Journal on Computing*, 15(4), 1036–1053. doi:10.1137/0215074
 
 ## Is independent vertex set {#cat_independent_is_set}
 
@@ -97,7 +98,7 @@ Measure id: `mis`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/matching.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/matching.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [luby1986simple](../../references.html#luby1986simple), [magnien2009fast](../../references.html#magnien2009fast), [matula1983smallest](../../references.html#matula1983smallest), [schank2005approximating](../../references.html#schank2005approximating), [welsh1967upper](../../references.html#welsh1967upper)
+**References:** [luby1986simple](../../references.html#luby1986simple)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

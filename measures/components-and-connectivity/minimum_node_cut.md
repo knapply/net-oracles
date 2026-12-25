@@ -36,7 +36,9 @@ A smallest set of nodes whose removal disconnects the network.
 
 ## References {#concept-references}
 
-[esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [hagberg2008exploring](../../references.html#hagberg2008exploring), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+- [menger1927allgemeinen](../../references.html#menger1927allgemeinen) Menger, K. (1927) Zur allgemeinen Kurventheorie. *Fundamenta Mathematicae*, 10, 96–115. doi:10.4064/fm-10-1-96-115
+- [whitney1932congruent](../../references.html#whitney1932congruent) Whitney, H. (1932) Congruent Graphs and the Connectivity of Graphs. *American Journal of Mathematics*, 54(1), 150–168. doi:10.2307/2371086
+- [even1975network](../../references.html#even1975network) Even, S.; Tarjan, R.E. (1975) Network Flow and Testing Graph Connectivity. *SIAM Journal on Computing*, 4(4), 507–518. doi:10.1137/0204043
 
 ## Min node cut {#min_node_cut}
 
@@ -78,7 +80,7 @@ Measure id: `node_cut`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [hagberg2008exploring](../../references.html#hagberg2008exploring), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+**References:** [even1975network](../../references.html#even1975network), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

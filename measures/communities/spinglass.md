@@ -36,7 +36,8 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 ## References {#concept-references}
 
-[reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
+- [reichardt2006statistical](../../references.html#reichardt2006statistical) Reichardt, J.; Bornholdt, S. (2006) Statistical Mechanics of Community Detection. *Physical Review E*, 74(1), 016110. doi:10.1103/PhysRevE.74.016110
+- [traag2009community](../../references.html#traag2009community) Traag, V.A.; Bruggeman, J. (2009) Community Detection in Networks with Positive and Negative Links. *Physical Review E*, 80(3), 036115. doi:10.1103/PhysRevE.80.036115
 
 ## Spinglass {#spinglass}
 

@@ -36,6 +36,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chakraborty2014permanence](../../references.html#chakraborty2014permanence) Chakraborty, T.; Srinivasan, S.; Ganguly, N.; Mukherjee, A.; Bhowmick, S. (2014) On the Permanence of Vertices in Network Communities. *Proceedings of the 20th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 1396–1405. doi:10.1145/2623330.2623707
+
 ## Permanence Centrality {#cat_permanence}
 
 Measure id: `cat_permanence`. Original family: Centrality.

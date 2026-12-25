@@ -36,7 +36,7 @@ BiRank scores of both node sets of a bipartite graph: the fixed point of damped,
 
 ## References {#concept-references}
 
-[he2017birank](../../references.html#he2017birank)
+- [he2017birank](../../references.html#he2017birank) He, X.; Gao, M.; Kan, M.Y.; Wang, D. (2017) BiRank: Towards Ranking on Bipartite Graphs. *IEEE Transactions on Knowledge and Data Engineering*, 29(1), 57–71. doi:10.1109/TKDE.2016.2611584
 
 ## Birank {#birank}
 

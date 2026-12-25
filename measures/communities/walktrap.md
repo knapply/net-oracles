@@ -18,7 +18,7 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 ## Definition {#concept-definition}
 
-Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).
+Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2006).
 
 <div class="formula-block"><p class="formula-name"><strong>Walktrap distance (Pons and Latapy 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[r_{ij}^2=\sum_{k}\frac{(P^t_{ik}-P^t_{jk})^2}{d(k)},\qquad r^2_{C_1C_2}=\sum_k\frac{(P^t_{C_1k}-P^t_{C_2k})^2}{d(k)}\]</div><p class="formula-where">Distance between the walk distributions of two nodes or communities; \(P^t_{Ck}\) is the average over members of \(C\).</p></div>
 
@@ -38,13 +38,13 @@ Communities found by merging, step by step, the groups whose short random walks 
 
 ## References {#concept-references}
 
-[pons2006computing](../../references.html#pons2006computing)
+- [pons2006computing](../../references.html#pons2006computing) Pons, P.; Latapy, M. (2006) Computing Communities in Large Networks Using Random Walks. *Journal of Graph Algorithms and Applications*, 10(2), 191–218. doi:10.7155/jgaa.00124
 
 ## Walktrap {#walktrap}
 
 Measure id: `walktrap`. Original family: Communities.
 
-**Definition.** Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).
+**Definition.** Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2006).
 
 <p><strong>What is computed.</strong> Walktrap communities: merging by the smallest \(\Delta\sigma\) with walk length \(t\); returns the best level, its modularity, the mergers and the modularity path.</p>
 

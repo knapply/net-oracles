@@ -38,7 +38,8 @@ Load carried by every node when each node sends one unit to every other node alo
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+- [goh2001universal](../../references.html#goh2001universal) Goh, K.I.; Kahng, B.; Kim, D. (2001) Universal Behavior of Load Distribution in Scale-Free Networks. *Physical Review Letters*, 87(27), 278701. doi:10.1103/PhysRevLett.87.278701
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
 
 ## Load {#cx_load}
 
@@ -67,7 +68,7 @@ Measure id: `cx_load`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f094">F094</a></td><td>sna</td><td>defect</td><td>geodist counts shortest paths wrongly on valued networks</td></tr><tr><td><a href="../../findings.html#f101">F101</a></td><td>sna</td><td>defect</td><td>loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit</td></tr></tbody></table></div>
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**References:** [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal)
 
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

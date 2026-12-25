@@ -40,7 +40,12 @@ How often a node lies on shortest paths between other nodes: over all pairs, the
 
 ## References {#concept-references}
 
-[brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation), [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [everett2013dual](../../references.html#everett2013dual), [newman2001scientific](../../references.html#newman2001scientific), [wasserman1994social](../../references.html#wasserman1994social)
+- [freeman1977set](../../references.html#freeman1977set) Freeman, L.C. (1977) A Set of Measures of Centrality Based on Betweenness. *Sociometry*, 40(1), 35–41. doi:10.2307/3033543
+- [brandes2001faster](../../references.html#brandes2001faster) Brandes, U. (2001) A Faster Algorithm for Betweenness Centrality. *Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+- [borgatti1997network](../../references.html#borgatti1997network) Borgatti, S.P.; Everett, M.G. (1997) Network Analysis of 2-Mode Data. *Social Networks*, 19(3), 243–269. doi:10.1016/S0378-8733(96)00301-2
+- [newman2001scientific](../../references.html#newman2001scientific) Newman, M.E.J. (2001) Scientific Collaboration Networks. II. Shortest Paths, Weighted Networks, and Centrality. *Physical Review E*, 64(1), 016132. doi:10.1103/PhysRevE.64.016132
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
 
 ## Betweenness {#betweenness}
 
@@ -152,7 +157,7 @@ Measure id: `cx_betweenness_subset`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f024">F024</a></td><td>NetworkX</td><td>defect</td><td>edge_betweenness_centrality_subset deviates from its documented formula</td></tr><tr><td><a href="../../findings.html#f103">F103</a></td><td>NetworkX</td><td>limitation</td><td>Betweenness of an edge of weight 0 is outside the documented domain and is not refused</td></tr></tbody></table></div>
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2007centrality](../../references.html#brandes2007centrality), [brandes2008variants](../../references.html#brandes2008variants), [goh2001universal](../../references.html#goh2001universal), [piraveenan2013percolation](../../references.html#piraveenan2013percolation)
+**References:** [brandes2001faster](../../references.html#brandes2001faster), [brandes2008variants](../../references.html#brandes2008variants)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -178,7 +183,7 @@ Measure id: `twomode:betweenness`. Original family: Two-mode and bipartite.
 
 **Harness files:** [harness/manifest/twomode.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/twomode.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [everett2013dual](../../references.html#everett2013dual), [newman2001scientific](../../references.html#newman2001scientific), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti1997network](../../references.html#borgatti1997network), [newman2001scientific](../../references.html#newman2001scientific), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

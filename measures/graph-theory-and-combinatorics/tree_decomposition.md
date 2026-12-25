@@ -38,7 +38,7 @@ A tree of overlapping groups of nodes that covers every edge; the treewidth is t
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth) Bodlaender, H.L.; Koster, A.M.C.A. (2010) Treewidth Computations I. Upper Bounds. *Information and Computation*, 208(3), 259–275. doi:10.1016/j.ic.2009.03.008
 
 ## Treewidth {#ap_treewidth}
 
@@ -58,7 +58,7 @@ Measure id: `ap_treewidth`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -84,7 +84,7 @@ Measure id: `ap_tw_min_degree`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

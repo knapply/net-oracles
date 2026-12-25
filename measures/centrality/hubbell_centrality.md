@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hubbell1965input](../../references.html#hubbell1965input) Hubbell, C.H. (1965) An Input-Output Approach to Clique Identification. *Sociometry*, 28(4), 377–399. doi:10.2307/2785990
+- [koschutzki2005centrality](../../references.html#koschutzki2005centrality) Koschützki, D.; Lehmann, K.A.; Peeters, L.; Richter, S.; Tenfelde-Podehl, D.; Zlotowski, O. (2005) Centrality Indices. *Network Analysis: Methodological Foundations*, 3418, 16–61. doi:10.1007/978-3-540-31955-9\_3
+
 ## Hubbell {#cat_hubbell}
 
 Measure id: `cat_hubbell`. Original family: Centrality.

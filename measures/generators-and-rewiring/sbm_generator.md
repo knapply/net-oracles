@@ -36,6 +36,11 @@ Family: [Generators and rewiring](index.html). Subfamily: Block models. Concept 
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [holland1983stochastic](../../references.html#holland1983stochastic) Holland, P.W.; Laskey, K.B.; Leinhardt, S. (1983) Stochastic Blockmodels: First Steps. *Social Networks*, 5(2), 109–137. doi:10.1016/0378-8733(83)90021-7
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+
 ## Sbm random graph {#cat_random_sbm}
 
 Measure id: `cat_random_sbm`. Original family: Generators and rewiring.

@@ -36,6 +36,10 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cliques. Concept id: `i
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+
 ## Is clique {#cat_clique_is}
 
 Measure id: `cat_clique_is`. Original family: Cohesion and subgroups.

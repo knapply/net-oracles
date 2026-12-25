@@ -34,6 +34,10 @@ Family: [Components and connectivity](index.html). Subfamily: Connected componen
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's k_edge_subgraphs rejects multigraphs. <em>(conventions.json gb_k_edge_subgraphs / gb_k_edge_subgraphs)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [zhou2012finding](../../references.html#zhou2012finding) Zhou, R.; Liu, C.; Yu, J.X.; Liang, W.; Chen, B.; Li, J. (2012) Finding Maximal k-Edge-Connected Subgraphs from a Large Graph. *Proceedings of the 15th International Conference on Extending Database Technology*, 480–491. doi:10.1145/2247596.2247652
+
 ## K edge subgraphs {#gb_k_edge_subgraphs}
 
 Measure id: `gb_k_edge_subgraphs`. Original family: Traversal, trees and DAGs.

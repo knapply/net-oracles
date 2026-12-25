@@ -20,7 +20,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `gra
 
 
 
-<div class="formula-block"><p class="formula-name"><strong>Spectrum of a graph (Biggs 1974; Chung 1997)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\operatorname{spec}(G)=\{\lambda:\ \det(M-\lambda I)=0\}\ \text{with multiplicities},\quad \sum_i\lambda_i=\operatorname{tr}M\]</div><p class="formula-where">The multiset of eigenvalues of the chosen matrix; real for a symmetric \(M\). Which matrix is meant (adjacency spectrum, Laplacian spectrum, normalized-Laplacian spectrum) changes the result completely.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Spectrum of a graph (Biggs 1993; Chung 1997)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\operatorname{spec}(G)=\{\lambda:\ \det(M-\lambda I)=0\}\ \text{with multiplicities},\quad \sum_i\lambda_i=\operatorname{tr}M\]</div><p class="formula-where">The multiset of eigenvalues of the chosen matrix; real for a symmetric \(M\). Which matrix is meant (adjacency spectrum, Laplacian spectrum, normalized-Laplacian spectrum) changes the result completely.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -33,6 +33,11 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `gra
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [biggs1993algebraic](../../references.html#biggs1993algebraic) Biggs, N. (1993) Algebraic Graph Theory. doi:10.1017/CBO9780511608704
+- [chung1997spectral](../../references.html#chung1997spectral) Chung, F.R.K. (1997) Spectral Graph Theory. doi:10.1090/cbms/092
 
 ## Graph spectrum (eigenvalues of a graph matrix) {#graph_spectrum}
 

@@ -40,7 +40,8 @@ A random spanning tree of a connected undirected network by Wilson's algorithm.
 
 ## References {#concept-references}
 
-[wilson1996generating](../../references.html#wilson1996generating)
+- [wilson1996generating](../../references.html#wilson1996generating) Wilson, D.B. (1996) Generating Random Spanning Trees More Quickly than the Cover Time. *Proceedings of the Twenty-Eighth Annual ACM Symposium on Theory of Computing*, 296–303. doi:10.1145/237814.237880
+- [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber) Kirchhoff, G. (1847) Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird. *Annalen der Physik*, 148(12), 497–508. doi:10.1002/andp.18471481202
 
 ## Random spanning tree {#random_spanning_tree}
 

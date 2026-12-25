@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_idegree">Idegree</a></td><td><code>cat_idegree</code></td><td>1</td><td>In-degree count \(\#\{i:\deg^{in}i=d\}\).</td></tr><tr><td><a href="#cat_odegree">Odegree</a></td><td><code>cat_odegree</code></td><td>1</td><td>Out-degree count \(\#\{i:\deg^{out}i=d\}\).</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+
 ## Concurrent {#cat_concurrent}
 
 Measure id: `cat_concurrent`. Original family: Graph theory and combinatorics.

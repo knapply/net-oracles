@@ -28,6 +28,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_generator_lfr">LFRGenerator</a></td><td><code>cat_generator_lfr</code></td><td>1</td><td>The LFR benchmark with the parameters above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [lancichinetti2008benchmark](../../references.html#lancichinetti2008benchmark) Lancichinetti, A.; Fortunato, S.; Radicchi, F. (2008) Benchmark Graphs for Testing Community Detection Algorithms. *Physical Review E*, 78(4), 046110. doi:10.1103/PhysRevE.78.046110
+
 ## LFRGenerator {#cat_generator_lfr}
 
 Measure id: `cat_generator_lfr`. Original family: Generators and rewiring.

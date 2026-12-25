@@ -40,6 +40,11 @@ Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [doreian2005generalized](../../references.html#doreian2005generalized) Doreian, P.; Batagelj, V.; Ferligoj, A. (2005) Generalized Blockmodeling. doi:10.1017/CBO9780511584176
+- [ziberna2007generalized](../../references.html#ziberna2007generalized) Žiberna, A. (2007) Generalized Blockmodeling of Valued Networks. *Social Networks*, 29(1), 105–126. doi:10.1016/j.socnet.2006.04.002
+
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.

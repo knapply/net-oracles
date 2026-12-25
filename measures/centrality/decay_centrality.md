@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `decay_
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [jackson2008social](../../references.html#jackson2008social) Jackson, M.O. (2008) Social and Economic Networks.
+- [hurajova2014decay](../../references.html#hurajova2014decay) Hurajová, J.; Gago, S.; Madaras, T. (2014) Decay Centrality. 15th Conference of Kosice Mathematicians, Herl'any, April 2–5, 2014
+
 ## Decay {#cat_decay}
 
 Measure id: `cat_decay`. Original family: Centrality.

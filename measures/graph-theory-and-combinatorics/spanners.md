@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's spanner rejects multigraphs. <em>(conventions.json gb_spanner_ok / gb_spanner_ok)</em></li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [baswana2007simple](../../references.html#baswana2007simple) Baswana, S.; Sen, S. (2007) A Simple and Linear Time Randomized Algorithm for Computing Sparse Spanners in Weighted Graphs. *Random Structures & Algorithms*, 30(4), 532–563. doi:10.1002/rsa.20130
+
 ## Greedy Multiplicative Spanner {#cat_greedy_multiplicative_spanner}
 
 Measure id: `cat_greedy_multiplicative_spanner`. Original family: Graph theory and combinatorics.

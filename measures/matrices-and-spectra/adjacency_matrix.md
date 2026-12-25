@@ -20,7 +20,7 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 
 
-<div class="formula-block"><p class="formula-name"><strong>Adjacency matrix (Harary 1969; Biggs 1974)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[a_{uv}=\sum_{e:\,s(e)=u,\ t(e)=v}w(e)\qquad\text{and, if undirected, also }a_{vu}=a_{uv}\]</div><p class="formula-where">Entry \((u,v)\) counts the edges from \(u\) to \(v\) (sums their weights). An undirected edge fills both \((u,v)\) and \((v,u)\); the convention for an undirected self-loop is that it adds its weight once to \(a_{uu}\) (a loop contributes 1 to the degree under the convention \(d_u=\sum_v a_{uv}\); the other convention adds 2).</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Adjacency matrix (Harary 1969; Biggs 1993)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[a_{uv}=\sum_{e:\,s(e)=u,\ t(e)=v}w(e)\qquad\text{and, if undirected, also }a_{vu}=a_{uv}\]</div><p class="formula-where">Entry \((u,v)\) counts the edges from \(u\) to \(v\) (sums their weights). An undirected edge fills both \((u,v)\) and \((v,u)\); the convention for an undirected self-loop is that it adds its weight once to \(a_{uu}\) (a loop contributes 1 to the degree under the convention \(d_u=\sum_v a_{uv}\); the other convention adds 2).</p></div>
 
 ## Variants {#concept-variants}
 
@@ -33,6 +33,11 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
+- [biggs1993algebraic](../../references.html#biggs1993algebraic) Biggs, N. (1993) Algebraic Graph Theory. doi:10.1017/CBO9780511608704
 
 ## Adjacency {#gm_adjacency}
 

@@ -36,7 +36,7 @@ Every chordless (induced) cycle.
 
 ## References {#concept-references}
 
-[depina1995applications](../../references.html#depina1995applications), [dias2013efficient](../../references.html#dias2013efficient), [gupta2021finding](../../references.html#gupta2021finding), [hagberg2008exploring](../../references.html#hagberg2008exploring), [itai1978finding](../../references.html#itai1978finding), [johnson1975finding](../../references.html#johnson1975finding), [kavitha2009cycle](../../references.html#kavitha2009cycle), [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber)
+- [dias2013efficient](../../references.html#dias2013efficient) Dias, E.S.; Castonguay, D.; Longo, H.; Jradi, W.A.R. (2013) Efficient Enumeration of Chordless Cycles. doi:10.48550/arXiv.1309.1051
 
 ## Chordless cycles {#chordless_cycles}
 
@@ -56,7 +56,7 @@ Measure id: `chordless_cycles`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/cycles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cycles.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [depina1995applications](../../references.html#depina1995applications), [dias2013efficient](../../references.html#dias2013efficient), [gupta2021finding](../../references.html#gupta2021finding), [hagberg2008exploring](../../references.html#hagberg2008exploring), [itai1978finding](../../references.html#itai1978finding), [johnson1975finding](../../references.html#johnson1975finding), [kavitha2009cycle](../../references.html#kavitha2009cycle), [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber)
+**References:** [dias2013efficient](../../references.html#dias2013efficient)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

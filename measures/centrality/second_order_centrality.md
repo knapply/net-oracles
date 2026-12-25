@@ -36,7 +36,9 @@ Second-order centrality of every node: the standard deviation of its return time
 
 ## References {#concept-references}
 
-[brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+- [kermarrec2009centralite](../../references.html#kermarrec2009centralite) Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2009) Centralité du second ordre : calcul distribué de l'importance de nœuds. *AlgoTel*. https://hal.inria.fr/inria-00384426
+- [kermarrec2011second](../../references.html#kermarrec2011second) Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2011) Second Order Centrality: Distributed Assessment of Nodes Criticity in Complex Networks. *Computer Communications*, 34(5), 619–628. doi:10.1016/j.comcom.2010.06.007
+- [levene2002kemeny](../../references.html#levene2002kemeny) Levene, M.; Loizou, G. (2002) Kemeny's Constant and the Random Surfer. *The American Mathematical Monthly*, 109(8), 741–745. doi:10.1080/00029890.2002.11919905
 
 ## Second order {#cx_second_order}
 
@@ -56,7 +58,7 @@ Measure id: `cx_second_order`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [kermarrec2011second](../../references.html#kermarrec2011second), [levene2002kemeny](../../references.html#levene2002kemeny)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

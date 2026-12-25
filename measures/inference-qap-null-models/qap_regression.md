@@ -38,6 +38,11 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 <div class="edge-details"><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [krackhardt1988predicting](../../references.html#krackhardt1988predicting) Krackhardt, D. (1988) Predicting with Networks: Nonparametric Multiple Regression Analysis of Dyadic Data. *Social Networks*, 10(4), 359–381. doi:10.1016/0378-8733(88)90004-4
+- [dekker2007sensitivity](../../references.html#dekker2007sensitivity) Dekker, D.; Krackhardt, D.; Snijders, T.A.B. (2007) Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions. *Psychometrika*, 72(4), 563–581. doi:10.1007/s11336-007-9016-1
+
 ## MR-QAP regression (Y-permutation, double semi-partialling) {#qap_regression}
 
 Measure id: `qap_regression`. Original family: Inference (QAP, null models).

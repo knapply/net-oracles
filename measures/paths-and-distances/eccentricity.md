@@ -38,7 +38,8 @@ Each node's largest distance to the nodes it reaches.
 
 ## References {#concept-references}
 
-[barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
+- [harary1969graph](../../references.html#harary1969graph) Harary, F. (1969) Graph Theory.
 
 ## Eccentricity {#eccentricity}
 
@@ -70,7 +71,7 @@ Measure id: `eccentricity`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f049">F049</a></td><td>JGraphT</td><td>convention</td><td>Eccentricity, radius and diameter follow edge direction and return Infinity when a node is unreachable</td></tr><tr><td><a href="../../findings.html#f050">F050</a></td><td>Boost Graph Library</td><td>convention</td><td>Eccentricity, radius and diameter return DBL_MAX when a node is unreachable</td></tr><tr><td><a href="../../findings.html#f057">F057</a></td><td>BCT (Octave)</td><td>convention</td><td>charpath takes the longest finite distance; NaN for a node reaching nobody</td></tr></tbody></table></div>
 
-**References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+**References:** [hage1995eccentricity](../../references.html#hage1995eccentricity)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

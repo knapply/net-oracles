@@ -22,6 +22,10 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_clust_equiv">Equiv clust</a></td><td><code>cat_clust_equiv</code></td><td>1</td></tr><tr><td><a href="#cat_hiclus">Hiclus</a></td><td><code>cat_hiclus</code></td><td>1</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [johnson1967hierarchical](../../references.html#johnson1967hierarchical) Johnson, S.C. (1967) Hierarchical Clustering Schemes. *Psychometrika*, 32(3), 241–254.
+
 ## Equiv clust {#cat_clust_equiv}
 
 Measure id: `cat_clust_equiv`. Original family: Graph theory and combinatorics.

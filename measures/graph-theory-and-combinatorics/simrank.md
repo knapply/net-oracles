@@ -36,7 +36,7 @@ SimRank similarity of every pair of nodes: two nodes are similar when their in-n
 
 ## References {#concept-references}
 
-[hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+- [jeh2002simrank](../../references.html#jeh2002simrank) Jeh, G.; Widom, J. (2002) SimRank: A Measure of Structural-Context Similarity. *Proceedings of the Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 538–543. doi:10.1145/775047.775126
 
 ## Simrank {#simrank}
 
@@ -60,7 +60,7 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f134">F134</a></td><td>NetworkX</td><td>convention</td><td>simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point</td></tr></tbody></table></div>
 
-**References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+**References:** [jeh2002simrank](../../references.html#jeh2002simrank)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

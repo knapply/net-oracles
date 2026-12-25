@@ -36,6 +36,11 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [small1973cocitation](../../references.html#small1973cocitation) Small, H. (1973) Co-citation in the Scientific Literature: A New Measure of the Relationship Between Two Documents. *Journal of the American Society for Information Science*, 24(4), 265–269.
+- [kessler1963bibliographic](../../references.html#kessler1963bibliographic) Kessler, M.M. (1963) Bibliographic Coupling Between Scientific Papers. *American Documentation*, 14(1), 10–25.
+
 ## Cocitation and bibliographic coupling {#cocitation}
 
 Measure id: `cocitation`. Original family: Cohesion and subgroups.

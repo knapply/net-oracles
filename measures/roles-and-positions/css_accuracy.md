@@ -40,6 +40,10 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [krackhardt1987cognitive](../../references.html#krackhardt1987cognitive) Krackhardt, D. (1987) Cognitive Social Structures. *Social Networks*, 9(2), 109–134.
+
 ## Cognitive social structures with accuracy measures {#css_accuracy}
 
 Measure id: `css_accuracy`. Original family: Roles and positions.

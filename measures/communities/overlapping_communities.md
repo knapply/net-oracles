@@ -34,6 +34,10 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [shen2009detect](../../references.html#shen2009detect) Shen, H.; Cheng, X.; Cai, K.; Hu, M.B. (2009) Detect Overlapping and Hierarchical Community Structure in Networks. *Physica A: Statistical Mechanics and its Applications*, 388(8), 1706–1712. doi:10.1016/j.physa.2008.12.021
+
 ## Overlapping {#cnx_overlapping}
 
 Measure id: `cnx_overlapping`. Original family: Communities.

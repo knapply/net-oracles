@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kou1981fast](../../references.html#kou1981fast) Kou, L.; Markowsky, G.; Berman, L. (1981) A Fast Algorithm for Steiner Trees. *Acta Informatica*, 15(2), 141–145. doi:10.1007/BF00288961
+
 ## Metric closure (approximate) {#cat_closure_metric-approximate}
 
 Measure id: `cat_closure_metric@approximate`. Original family: Graph theory and combinatorics.

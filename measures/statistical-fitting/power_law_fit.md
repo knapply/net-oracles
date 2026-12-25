@@ -40,6 +40,10 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [clauset2009powerlaw](../../references.html#clauset2009powerlaw) Clauset, A.; Shalizi, C.R.; Newman, M.E.J. (2009) Power-Law Distributions in Empirical Data. *SIAM Review*, 51(4), 661–703. doi:10.1137/070710111
+
 ## Power-law fit of a degree distribution {#power_law_fit}
 
 Measure id: `power_law_fit`. Original family: Statistical fitting.

@@ -38,6 +38,11 @@ Family: [Roles and positions](index.html). Subfamily: Scaling and clustering. Co
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [torgerson1952multidimensional](../../references.html#torgerson1952multidimensional) Torgerson, W.S. (1952) Multidimensional scaling: I. Theory and method. *Psychometrika*, 17(4), 401–419. doi:10.1007/BF02288916
+- [kruskal1964multidimensional](../../references.html#kruskal1964multidimensional) Kruskal, J.B. (1964) Multidimensional scaling by optimizing goodness of fit to a nonmetric hypothesis. *Psychometrika*, 29(1), 1–27. doi:10.1007/BF02289565
+
 ## Classical mds {#classical_mds}
 
 Measure id: `classical_mds`. Original family: Roles and positions.

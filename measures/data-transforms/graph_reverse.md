@@ -34,6 +34,10 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 <div class="edge-details"><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1965structural](../../references.html#harary1965structural) Harary, F.; Norman, R.Z.; Cartwright, D. (1965) Structural Models: An Introduction to the Theory of Directed Graphs.
+
 ## Reverse {#cat_reverse}
 
 Measure id: `cat_reverse`. Original family: Data transforms.

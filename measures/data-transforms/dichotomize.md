@@ -36,6 +36,10 @@ Family: [Data transforms](index.html). Subfamily: Matrix and tie transformations
 
 <div class="edge-details"><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+
 ## Dichotomise {#cat_dichotomise}
 
 Measure id: `cat_dichotomise`. Original family: Data transforms.

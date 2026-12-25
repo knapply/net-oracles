@@ -36,6 +36,10 @@ Family: [Components and connectivity](index.html). Subfamily: Cuts and separator
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [pearl1988probabilistic](../../references.html#pearl1988probabilistic) Pearl, J. (1988) Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference. doi:10.1016/C2009-0-27609-4
+
 ## D separated {#gb_d_separated}
 
 Measure id: `gb_d_separated`. Original family: Traversal, trees and DAGs.

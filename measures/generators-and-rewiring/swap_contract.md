@@ -40,7 +40,9 @@ Two operations on edges: exchanging the ends of two edges, which keeps every deg
 
 ## References {#concept-references}
 
-[colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
+- [erdos2010simple](../../references.html#erdos2010simple) Erdős, P.L.; Miklós, I.; Toroczkai, Z. (2010) A Simple Havel-Hakimi Type Algorithm to Realize Graphical Degree Sequences of Directed Graphs. *The Electronic Journal of Combinatorics*, 17(1), R66. doi:10.37236/338
+- [hagberg2008exploring](../../references.html#hagberg2008exploring) Hagberg, A.A.; Schult, D.A.; Swart, P.J. (2008) Exploring Network Structure, Dynamics, and Function using NetworkX. *Proceedings of the 7th Python in Science Conference (SciPy 2008)*, 11–15.
 
 ## Swap contract {#swap_contract}
 
@@ -70,7 +72,7 @@ Measure id: `swap_contract`. Original family: Generators and rewiring.
 
 **Harness files:** [harness/manifest/rewiring.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rewiring.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+**References:** [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [maslov2002specificity](../../references.html#maslov2002specificity)
 
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

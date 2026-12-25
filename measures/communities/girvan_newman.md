@@ -38,7 +38,10 @@ Communities found by removing the edge of highest betweenness again and again, s
 
 ## References {#concept-references}
 
-[girvan2002community](../../references.html#girvan2002community), [brandes2005centrality](../../references.html#brandes2005centrality), [brandes2001faster](../../references.html#brandes2001faster), [chen2014extension](../../references.html#chen2014extension), [clauset2004finding](../../references.html#clauset2004finding), [cordasco2010community](../../references.html#cordasco2010community), [fortunato2010community](../../references.html#fortunato2010community), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kernighan1970efficient](../../references.html#kernighan1970efficient)
+- [girvan2002community](../../references.html#girvan2002community) Girvan, M.; Newman, M.E.J. (2002) Community structure in social and biological networks. *Proceedings of the National Academy of Sciences*, 99(12), 7821–7826. doi:10.1073/pnas.122653799
+- [newman2004finding](../../references.html#newman2004finding) Newman, M.E.J.; Girvan, M. (2004) Finding and Evaluating Community Structure in Networks. *Physical Review E*, 69(2), 026113. doi:10.1103/PhysRevE.69.026113
+- [brandes2001faster](../../references.html#brandes2001faster) Brandes, U. (2001) A Faster Algorithm for Betweenness Centrality. *Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249
+- [brandes2005centrality](../../references.html#brandes2005centrality) Brandes, U.; Fleischer, D. (2005) Centrality measures based on current flow. *STACS 2005*, 3404, 533–544. doi:10.1007/978-3-540-31856-9\_44
 
 ## Girvan newman {#girvan_newman}
 
@@ -114,7 +117,7 @@ Measure id: `cnx_edge_betweenness`. Original family: Communities.
 
 **Harness files:** [harness/manifest/community_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/community_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2001faster](../../references.html#brandes2001faster), [chen2014extension](../../references.html#chen2014extension), [clauset2004finding](../../references.html#clauset2004finding), [cordasco2010community](../../references.html#cordasco2010community), [fortunato2010community](../../references.html#fortunato2010community), [girvan2002community](../../references.html#girvan2002community), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kernighan1970efficient](../../references.html#kernighan1970efficient)
+**References:** [brandes2001faster](../../references.html#brandes2001faster), [girvan2002community](../../references.html#girvan2002community)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

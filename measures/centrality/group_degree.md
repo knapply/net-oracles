@@ -38,7 +38,8 @@ Degree of a set of nodes taken together: the number, or share, of the nodes outs
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+- [everett1999centrality](../../references.html#everett1999centrality) Everett, M.G.; Borgatti, S.P. (1999) The Centrality of Groups and Classes. *Journal of Mathematical Sociology*, 23(3), 181–201. doi:10.1080/0022250X.1999.9990219
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
 
 ## Group / degree {#group-degree}
 
@@ -62,7 +63,7 @@ Measure id: `group:degree`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/resilience.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/resilience.yaml); [harness/golden/networkit/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkit/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [everett1999centrality](../../references.html#everett1999centrality)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 

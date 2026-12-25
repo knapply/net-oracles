@@ -36,7 +36,8 @@ The pairs (u, v) of the transitive closure, sorted by source then target.
 
 ## References {#concept-references}
 
-[aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+- [warshall1962theorem](../../references.html#warshall1962theorem) Warshall, S. (1962) A Theorem on Boolean Matrices. *Journal of the ACM*, 9(1), 11–12. doi:10.1145/321105.321107
+- [aho1972transitive](../../references.html#aho1972transitive) Aho, A.V.; Garey, M.R.; Ullman, J.D. (1972) The Transitive Reduction of a Directed Graph. *SIAM Journal on Computing*, 1(2), 131–137. doi:10.1137/0201008
 
 ## Closure {#closure}
 
@@ -63,7 +64,7 @@ Measure id: `closure`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/trees.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
+**References:** [aho1972transitive](../../references.html#aho1972transitive)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost)
 {% endraw %}

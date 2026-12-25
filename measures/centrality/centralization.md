@@ -44,7 +44,10 @@ Freeman centralization of degree, betweenness, closeness or eigenvector centrali
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+- [freeman1978centrality](../../references.html#freeman1978centrality) Freeman, L.C. (1978) Centrality in Social Networks: Conceptual Clarification. *Social Networks*, 1(3), 215–239. doi:10.1016/0378-8733(78)90021-7
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [csardi2006igraph](../../references.html#csardi2006igraph) Csardi, G.; Nepusz, T. (2006) The igraph Software Package for Complex Network Research. *InterJournal, Complex Systems*, 1695.
 
 ## Centralization {#cat_centralization}
 
@@ -85,7 +88,7 @@ Measure id: `centralization:betweenness`. Original family: Descriptive statistic
 
 **Harness files:** [harness/manifest/topography.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/topography.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/sna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sna/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -112,7 +115,7 @@ Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 **Harness files:** [harness/manifest/topography.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/topography.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/sna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sna/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -138,7 +141,7 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 
 **Harness files:** [harness/manifest/topography.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/topography.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/sna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sna/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -165,7 +168,7 @@ Measure id: `centralization_eigenvector`. Original family: Descriptive statistic
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [tarjan1972depth](../../references.html#tarjan1972depth), [tarjan1975efficiency](../../references.html#tarjan1975efficiency), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [csardi2006igraph](../../references.html#csardi2006igraph), [freeman1978centrality](../../references.html#freeman1978centrality), [wasserman1994social](../../references.html#wasserman1994social)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph)
 

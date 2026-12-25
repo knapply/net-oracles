@@ -36,6 +36,10 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li><strong>manynet</strong>: differs. A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference value; manynet reports 0. <em>(conventions.json constraint / constraint)</em></li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. the reference value and igraph ignore loops. <em>(conventions.json constraint / constraint)</em></li><li><strong>igraph (R)</strong>: differs. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; <em>(conventions.json constraint / constraint)</em></li><li><strong>igraph (Python)</strong>: differs. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; <em>(conventions.json constraint / constraint)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [burt1992structural](../../references.html#burt1992structural) Burt, R.S. (1992) Structural Holes: The Social Structure of Competition. doi:10.4159/9780674029095
+
 ## Constraint {#constraint}
 
 Measure id: `constraint`. Original family: Roles and positions.

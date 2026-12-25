@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Covers and domi
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [meijer2009algorithm](../../references.html#meijer2009algorithm) Meijer, H.; Núñez-Rodríguez, Y.; Rappaport, D. (2009) An Algorithm for Computing Simple k-Factors. *Information Processing Letters*, 109(12), 620–625. doi:10.1016/j.ipl.2009.02.013
+
 ## Kfactor {#st_kfactor}
 
 Measure id: `st_kfactor`. Original family: Graph theory and combinatorics.

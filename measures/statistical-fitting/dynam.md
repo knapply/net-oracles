@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dynam">Actor-oriented event models (DyNAM)</a></td><td><code>dynam</code></td><td>1</td><td>Rate and choice sub-models of the formula; estimation by maximum likelihood.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [stadtfeld2017interactions](../../references.html#stadtfeld2017interactions) Stadtfeld, C.; Block, P. (2017) Interactions, Actors, and Time: Dynamic Network Actor Models for Relational Events. *Sociological Science*, 4, 318–352. doi:10.15195/v4.a14
+
 ## Actor-oriented event models (DyNAM) {#dynam}
 
 Measure id: `dynam`. Original family: Statistical fitting.

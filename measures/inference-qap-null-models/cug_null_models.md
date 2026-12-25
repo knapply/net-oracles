@@ -36,6 +36,10 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [anderson1999interaction](../../references.html#anderson1999interaction) Anderson, B.S.; Butts, C.; Carley, K. (1999) The Interaction of Size and Density with Graph-Level Indices. *Social Networks*, 21(3), 239–267. doi:10.1016/S0378-8733(99)00011-8
+
 ## Conditional uniform graph tests and null models {#cug_null_models}
 
 Measure id: `cug_null_models`. Original family: Inference (QAP, null models).

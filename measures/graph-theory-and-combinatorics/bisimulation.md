@@ -36,6 +36,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [paige1987three](../../references.html#paige1987three) Paige, R.; Tarjan, R.E. (1987) Three Partition Refinement Algorithms. *SIAM Journal on Computing*, 16(6), 973–989.
+
 ## Maximum bisimulation {#cat_bisimulation_maximum}
 
 Measure id: `cat_bisimulation_maximum`. Original family: Graph theory and combinatorics.

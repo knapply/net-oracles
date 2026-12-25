@@ -36,6 +36,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kalinka2011linkcomm](../../references.html#kalinka2011linkcomm) Kalinka, A.T.; Tomancak, P. (2011) linkcomm: An R Package for the Generation, Visualization, and Analysis of Link Communities in Networks of Arbitrary Size and Type. *Bioinformatics*, 27(14).
+
 ## Communitycent {#cat_communitycent}
 
 Measure id: `cat_communitycent`. Original family: Centrality.

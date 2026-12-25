@@ -38,7 +38,8 @@ Sets of nodes of a directed network without cycles none of which reaches another
 
 ## References {#concept-references}
 
-[dilworth1950decomposition](../../references.html#dilworth1950decomposition), [hopcroft1973n52](../../references.html#hopcroft1973n52)
+- [dilworth1950decomposition](../../references.html#dilworth1950decomposition) Dilworth, R.P. (1950) A Decomposition Theorem for Partially Ordered Sets. *Annals of Mathematics*, 51(1), 161–166. doi:10.2307/1969503
+- [hopcroft1973n52](../../references.html#hopcroft1973n52) Hopcroft, J.E.; Karp, R.M. (1973) An n^(5/2) Algorithm for Maximum Matchings in Bipartite Graphs. *SIAM Journal on Computing*, 2(4), 225–231. doi:10.1137/0202019
 
 ## Antichain width {#gb_antichain_width}
 

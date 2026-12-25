@@ -34,6 +34,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [erdos1959random](../../references.html#erdos1959random) Erdős, P.; Rényi, A. (1959) On Random Graphs I. *Publicationes Mathematicae Debrecen*, 6, 290–297.
+
 ## G(n, m) random graph {#gen_gnm}
 
 Measure id: `gen_gnm`. Original family: Generators and rewiring.

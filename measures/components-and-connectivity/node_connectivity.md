@@ -38,7 +38,9 @@ The fewest nodes whose removal disconnects the network or leaves a single node; 
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [white2001fast](../../references.html#white2001fast) White, D.R.; Newman, M.E.J. (2001) Fast Approximation Algorithms for Finding Node-Independent Paths in Networks. *Santa Fe Institute Working Papers*(01-07-035).
+- [whitney1932congruent](../../references.html#whitney1932congruent) Whitney, H. (1932) Congruent Graphs and the Connectivity of Graphs. *American Journal of Mathematics*, 54(1), 150–168. doi:10.2307/2371086
+- [menger1927allgemeinen](../../references.html#menger1927allgemeinen) Menger, K. (1927) Zur allgemeinen Kurventheorie. *Fundamenta Mathematicae*, 10, 96–115. doi:10.4064/fm-10-1-96-115
 
 ## Node connectivity {#ap_node_connectivity}
 
@@ -66,7 +68,7 @@ Measure id: `ap_node_connectivity`. Original family: Graph theory and combinator
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f031">F031</a></td><td>NetworkX</td><td>defect</td><td>approximation.node_connectivity starts from a bound that can exceed the connectivity</td></tr></tbody></table></div>
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [white2001fast](../../references.html#white2001fast)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

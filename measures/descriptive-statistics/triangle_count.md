@@ -36,7 +36,7 @@ Number of triangles at each node of the simple undirected reading of the network
 
 ## References {#concept-references}
 
-[chiba1985arboricity](../../references.html#chiba1985arboricity)
+- [chiba1985arboricity](../../references.html#chiba1985arboricity) Chiba, N.; Nishizeki, T. (1985) Arboricity and Subgraph Listing Algorithms. *SIAM Journal on Computing*, 14(1), 210–223. doi:10.1137/0214017
 
 ## Triangles {#nxo_triangles}
 

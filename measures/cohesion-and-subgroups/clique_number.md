@@ -38,7 +38,9 @@ Number of nodes in the largest clique, a set of nodes all tied to each other.
 
 ## References {#concept-references}
 
-[bron1973algorithm](../../references.html#bron1973algorithm), [eppstein2010listing](../../references.html#eppstein2010listing), [matula1983smallest](../../references.html#matula1983smallest), [tomita2006worst](../../references.html#tomita2006worst)
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
+- [tomita2006worst](../../references.html#tomita2006worst) Tomita, E.; Tanaka, A.; Takahashi, H. (2006) The Worst-Case Time Complexity for Generating All Maximal Cliques and Computational Experiments. *Theoretical Computer Science*, 363(1), 28–42. doi:10.1016/j.tcs.2006.06.015
+- [eppstein2010listing](../../references.html#eppstein2010listing) Eppstein, D.; Löffler, M.; Strash, D. (2010) Listing All Maximal Cliques in Sparse Graphs in Near-Optimal Time. *Algorithms and Computation (ISAAC 2010)*, 6506, 403–414. doi:10.1007/978-3-642-17517-6\_36
 
 ## Clique number {#clique_number}
 
@@ -62,7 +64,7 @@ Measure id: `clique_number`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/subgroups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/subgroups.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/jgrapht/](https://github.com/knapply/net-oracles/tree/main/harness/golden/jgrapht/); [harness/golden/networkit/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkit/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/pyigraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/pyigraph/)
 
-**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [eppstein2010listing](../../references.html#eppstein2010listing), [matula1983smallest](../../references.html#matula1983smallest), [tomita2006worst](../../references.html#tomita2006worst)
+**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [eppstein2010listing](../../references.html#eppstein2010listing), [tomita2006worst](../../references.html#tomita2006worst)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [staudt2016networkit](../../references.html#staudt2016networkit)
 

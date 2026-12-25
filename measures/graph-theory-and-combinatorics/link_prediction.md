@@ -48,7 +48,12 @@ A score for a pair of nodes from the neighbors they share: common neighbors, Jac
 
 ## References {#concept-references}
 
-[adamic2003friends](../../references.html#adamic2003friends), [ahmad2020missing](../../references.html#ahmad2020missing), [barabasi1999emergence](../../references.html#barabasi1999emergence), [hagberg2008exploring](../../references.html#hagberg2008exploring), [liben2007link](../../references.html#liben2007link), [soundarajan2012using](../../references.html#soundarajan2012using), [zhou2009predicting](../../references.html#zhou2009predicting)
+- [liben2007link](../../references.html#liben2007link) Liben-Nowell, D.; Kleinberg, J. (2007) The Link-Prediction Problem for Social Networks. *Journal of the American Society for Information Science and Technology*, 58(7), 1019–1031. doi:10.1002/asi.20591
+- [adamic2003friends](../../references.html#adamic2003friends) Adamic, L.A.; Adar, E. (2003) Friends and Neighbors on the Web. *Social Networks*, 25(3), 211–230. doi:10.1016/S0378-8733(03)00009-1
+- [zhou2009predicting](../../references.html#zhou2009predicting) Zhou, T.; Lü, L.; Zhang, Y.C. (2009) Predicting Missing Links via Local Information. *The European Physical Journal B*, 71(4), 623–630. doi:10.1140/epjb/e2009-00335-8
+- [barabasi1999emergence](../../references.html#barabasi1999emergence) Barabási, A.L.; Albert, R. (1999) Emergence of Scaling in Random Networks. *Science*, 286(5439), 509–512. doi:10.1126/science.286.5439.509
+- [soundarajan2012using](../../references.html#soundarajan2012using) Soundarajan, S.; Hopcroft, J. (2012) Using Community Information to Improve the Precision of Link Prediction Methods. *Proceedings of the 21st International Conference on World Wide Web*, 607–608. doi:10.1145/2187980.2188150
+- [ahmad2020missing](../../references.html#ahmad2020missing) Ahmad, I.; Akhtar, M.U.; Noor, S.; Shahnaz, A. (2020) Missing Link Prediction using Common Neighbor and Centrality based Parameterized Algorithm. *Scientific Reports*, 10(1). doi:10.1038/s41598-019-57304-y
 
 ## Link prediction {#link_prediction}
 
@@ -77,7 +82,7 @@ Measure id: `link_prediction`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/linkpred.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/linkpred.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [adamic2003friends](../../references.html#adamic2003friends), [ahmad2020missing](../../references.html#ahmad2020missing), [barabasi1999emergence](../../references.html#barabasi1999emergence), [hagberg2008exploring](../../references.html#hagberg2008exploring), [liben2007link](../../references.html#liben2007link), [soundarajan2012using](../../references.html#soundarajan2012using), [zhou2009predicting](../../references.html#zhou2009predicting)
+**References:** [adamic2003friends](../../references.html#adamic2003friends), [ahmad2020missing](../../references.html#ahmad2020missing), [barabasi1999emergence](../../references.html#barabasi1999emergence), [liben2007link](../../references.html#liben2007link), [soundarajan2012using](../../references.html#soundarajan2012using), [zhou2009predicting](../../references.html#zhou2009predicting)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork)
 {% endraw %}

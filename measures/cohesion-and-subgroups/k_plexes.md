@@ -38,7 +38,8 @@ Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbour
 
 ## References {#concept-references}
 
-[bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph), [seidman1983network](../../references.html#seidman1983network)
+- [seidman1978graph](../../references.html#seidman1978graph) Seidman, S.B.; Foster, B.L. (1978) A Graph-Theoretic Generalization of the Clique Concept. *Journal of Mathematical Sociology*, 6(1), 139–154. doi:10.1080/0022250X.1978.9989883
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
 
 ## K plexes {#k_plexes}
 
@@ -56,7 +57,7 @@ Measure id: `k_plexes`. Original family: Cohesion and subgroups.
 
 - <a id="why-k_plexes-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
-**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph), [seidman1983network](../../references.html#seidman1983network)
+**References:** [bron1973algorithm](../../references.html#bron1973algorithm), [seidman1978graph](../../references.html#seidman1978graph)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 {% endraw %}

@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `graph_
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hage1995eccentricity](../../references.html#hage1995eccentricity) Hage, P.; Harary, F. (1995) Eccentricity and Centrality in Networks. *Social Networks*, 17(1), 57–63. doi:10.1016/0378-8733(94)00248-9
+
 ## Graphcent {#cat_graphcent}
 
 Measure id: `cat_graphcent`. Original family: Centrality.

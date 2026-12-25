@@ -40,7 +40,12 @@ The smallest total weight of edges whose removal splits the network in two parts
 
 ## References {#concept-references}
 
-[dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [ford1962flows](../../references.html#ford1962flows) Ford, L.R.; Fulkerson, D.R. (1962) Flows in Networks.
+- [stoer1997simple](../../references.html#stoer1997simple) Stoer, M.; Wagner, F. (1997) A Simple Min-Cut Algorithm. *Journal of the ACM*, 44(4), 585–591. doi:10.1145/263867.263872
+- [dinic1970algorithm](../../references.html#dinic1970algorithm) Dinic, E.A. (1970) Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation. *Soviet Mathematics Doklady*, 11, 1277–1280.
+- [shi2000normalized](../../references.html#shi2000normalized) Shi, J.; Malik, J. (2000) Normalized Cuts and Image Segmentation. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 22(8), 888–905. doi:10.1109/34.868688
+- [kannan2004clusterings](../../references.html#kannan2004clusterings) Kannan, R.; Vempala, S.; Vetta, A. (2004) On Clusterings: Good, Bad and Spectral. *Journal of the ACM*, 51(3), 497–515. doi:10.1145/990308.990313
 
 ## Cut measures {#cut_measures}
 
@@ -90,7 +95,7 @@ Measure id: `min_cut`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/flow.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/flow.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [tool_rustworkx](../../references.html#tool_rustworkx)
 

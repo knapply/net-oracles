@@ -38,7 +38,9 @@ The set of edges of least total weight among the largest sets in which no two ed
 
 ## References {#concept-references}
 
-[jonker1987shortest](../../references.html#jonker1987shortest), [kuhn1955hungarian](../../references.html#kuhn1955hungarian), [edmonds1965maximum](../../references.html#edmonds1965maximum), [edmonds1965paths](../../references.html#edmonds1965paths), [galil1986efficient](../../references.html#galil1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [kuhn1955hungarian](../../references.html#kuhn1955hungarian) Kuhn, H.W. (1955) The Hungarian Method for the Assignment Problem. *Naval Research Logistics Quarterly*, 2(1–2), 83–97. doi:10.1002/nav.3800020109
+- [jonker1987shortest](../../references.html#jonker1987shortest) Jonker, R.; Volgenant, A. (1987) A Shortest Augmenting Path Algorithm for Dense and Sparse Linear Assignment Problems. *Computing*, 38(4), 325–340. doi:10.1007/BF02278710
+- [edmonds1965paths](../../references.html#edmonds1965paths) Edmonds, J. (1965) Paths, Trees, and Flowers. *Canadian Journal of Mathematics*, 17, 449–467. doi:10.4153/CJM-1965-045-4
 
 ## Min weight full matching {#min_weight_full_matching}
 
@@ -80,7 +82,7 @@ Measure id: `min_weight_matching`. Original family: Graph theory and combinatori
 
 **Harness files:** [harness/manifest/matching.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/matching.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [edmonds1965maximum](../../references.html#edmonds1965maximum), [edmonds1965paths](../../references.html#edmonds1965paths), [galil1986efficient](../../references.html#galil1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [edmonds1965paths](../../references.html#edmonds1965paths)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 {% endraw %}

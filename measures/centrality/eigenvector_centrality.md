@@ -40,7 +40,11 @@ A node is central when its neighbors are: its score is proportional to the sum o
 
 ## References {#concept-references}
 
-[bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [daniel1976reorthogonalization](../../references.html#daniel1976reorthogonalization), [lanczos1950iteration](../../references.html#lanczos1950iteration), [mises1929praktische](../../references.html#mises1929praktische), [stewart2002krylov](../../references.html#stewart2002krylov), [wu2000thick](../../references.html#wu2000thick), [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [everett2013dual](../../references.html#everett2013dual), [newman2001scientific](../../references.html#newman2001scientific), [wasserman1994social](../../references.html#wasserman1994social)
+- [bonacich1972factoring](../../references.html#bonacich1972factoring) Bonacich, P. (1972) Factoring and Weighting Approaches to Status Scores and Clique Identification. *Journal of Mathematical Sociology*, 2(1), 113–120. doi:10.1080/0022250X.1972.9989806
+- [bonacich1987power](../../references.html#bonacich1987power) Bonacich, P. (1987) Power and Centrality: A Family of Measures. *American Journal of Sociology*, 92(5), 1170–1182. doi:10.1086/228631
+- [borgatti1997network](../../references.html#borgatti1997network) Borgatti, S.P.; Everett, M.G. (1997) Network Analysis of 2-Mode Data. *Social Networks*, 19(3), 243–269. doi:10.1016/S0378-8733(96)00301-2
+- [mises1929praktische](../../references.html#mises1929praktische) von Mises, R.; Pollaczek-Geiringer, H. (1929) Praktische Verfahren der Gleichungsauflösung. *ZAMM – Zeitschrift für Angewandte Mathematik und Mechanik*, 9(2), 152–164. doi:10.1002/zamm.19290090206
+- [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz) Collatz, L. (1942) Einschließungssatz für die charakteristischen Zahlen von Matrizen. *Mathematische Zeitschrift*, 48(1), 221–226. doi:10.1007/BF01180013
 
 ## Eigenvector {#eigenvector}
 
@@ -79,7 +83,7 @@ Measure id: `eigenvector`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f014">F014</a></td><td>Gephi toolkit</td><td>defect</td><td>Eigenvector centrality is not converged</td></tr><tr><td><a href="../../findings.html#f064">F064</a></td><td>NetworKit</td><td>defect</td><td>Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance</td></tr><tr><td><a href="../../findings.html#f104">F104</a></td><td>igraph (R)</td><td>defect</td><td>eigen_centrality gives 0 at every node of a weighted directed cycle</td></tr><tr><td><a href="../../findings.html#f113">F113</a></td><td>igraph (Python)</td><td>limitation</td><td>Weighted eigenvector centrality is 0 at every node when only arcs of weight 0 close the cycles</td></tr><tr><td><a href="../../findings.html#f121">F121</a></td><td>igraph (Python)</td><td>defect</td><td>eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error</td></tr><tr><td><a href="../../findings.html#f242">F242</a></td><td>igraph (Python)</td><td>defect</td><td>eigenvector_centrality(directed=False) fails on a directed graph</td></tr></tbody></table></div>
 
-**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [daniel1976reorthogonalization](../../references.html#daniel1976reorthogonalization), [lanczos1950iteration](../../references.html#lanczos1950iteration), [mises1929praktische](../../references.html#mises1929praktische), [stewart2002krylov](../../references.html#stewart2002krylov), [wu2000thick](../../references.html#wu2000thick)
+**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [mises1929praktische](../../references.html#mises1929praktische)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 
@@ -125,7 +129,7 @@ Measure id: `twomode:eigenvector`. Original family: Two-mode and bipartite.
 
 **Harness files:** [harness/manifest/twomode.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/twomode.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
 
-**References:** [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [everett2013dual](../../references.html#everett2013dual), [newman2001scientific](../../references.html#newman2001scientific), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [borgatti1997network](../../references.html#borgatti1997network)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph)
 {% endraw %}

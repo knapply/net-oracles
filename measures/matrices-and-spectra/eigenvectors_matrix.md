@@ -34,6 +34,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `eig
 
 <div class="edge-details"><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [golub2013matrix](../../references.html#golub2013matrix) Golub, G.H.; Van Loan, C.F. (2013) Matrix Computations.
+
 ## Eigenvectors of graph matrices {#eigenvectors_matrix}
 
 Measure id: `eigenvectors_matrix`. Original family: Matrices and spectra.

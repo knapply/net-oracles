@@ -6,7 +6,10 @@ Standard library only.
 from __future__ import annotations
 
 import collections
+import json
 import re
+
+import bib
 
 # Where a reference value comes from. The one sentence for it: every page that says it prints this.
 REFERENCE = ("The reference value is the value of the published definition, worked out by a direct evaluation that shares "
@@ -159,3 +162,19 @@ def benchmarks(rows) -> str:
     return ("%d timing rows, of which %s without a flag; the flag of a row says what was wrong with its run, and a flagged time proves nothing. %s"
             % (len(rows), "%d is" % clean if clean == 1 else "%d are" % clean,
                "No row has a memory figure yet." if not mem else "All have a memory figure." if mem == len(rows) else "%d of them hold a memory figure." % mem))
+
+
+def uncited(concepts, written, entries) -> list[str]:
+    """A paper that the text of a page names is in the list of the page, and the list holds what its text rests on."""
+    errs, keys = [], bib.find(entries)
+    for c in concepts:
+        e = written.get(c["id"]) or {}
+        listed = set(e.get("references", []))
+        if set(c["references"]) != listed:
+            errs.append("concepts.json: %s: references differ from those of its definition (data/definitions)" % c["id"])
+        text = json.dumps({k: v for k, v in e.items() if k != "references"}, ensure_ascii=False) + " " + c["definition"]
+        for authors, year in sorted(set(bib.named(text))):
+            found = keys(authors, year)
+            if not found: errs.append("definitions: %s: names %s %s, which references.bib does not hold" % (c["id"], authors, year))
+            elif not listed & set(found): errs.append("definitions: %s: names %s %s and does not list it (%s)" % (c["id"], authors, year, " or ".join(found)))
+    return errs

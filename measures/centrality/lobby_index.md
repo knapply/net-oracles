@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [korn2009lobby](../../references.html#korn2009lobby) Korn, A.; Schubert, A.; Telcs, A. (2009) Lobby Index in Networks. *Physica A: Statistical Mechanics and its Applications*, 388(11), 2221–2226.
+
 ## Lobby {#cat_lobby}
 
 Measure id: `cat_lobby`. Original family: Centrality.

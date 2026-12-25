@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [joyce2010leverage](../../references.html#joyce2010leverage) Joyce, K.E.; Laurienti, P.J.; Burdette, J.H.; Hayasaka, S. (2010) A New Measure of Centrality for Brain Networks. *PLoS ONE*, 5(8), e12200. doi:10.1371/journal.pone.0012200
+
 ## Leverage {#cat_leverage}
 
 Measure id: `cat_leverage`. Original family: Centrality.

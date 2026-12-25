@@ -34,6 +34,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX does not implement the Bethe Hessian for multigraphs. <em>(conventions.json gm_bethe_hessian / gm_bethe_hessian)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [saade2014spectral](../../references.html#saade2014spectral) Saade, A.; Krzakala, F.; Zdeborová, L. (2014) Spectral Clustering of Graphs with the Bethe Hessian. *Advances in Neural Information Processing Systems 27*, 406–414.
+
 ## Bethe hessian {#gm_bethe_hessian}
 
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.

@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [johnson1975finding](../../references.html#johnson1975finding) Johnson, D.B. (1975) Finding All the Elementary Circuits of a Directed Graph. *SIAM Journal on Computing*, 4(1), 77–84. doi:10.1137/0204007
+
 ## Recursive cycles {#nxs_recursive_cycles}
 
 Measure id: `nxs_recursive_cycles`. Original family: Graph theory and combinatorics.

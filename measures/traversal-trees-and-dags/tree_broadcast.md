@@ -38,6 +38,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Two nodes</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [slater1981information](../../references.html#slater1981information) Slater, P.J.; Cockayne, E.J.; Hedetniemi, S.T. (1981) Information Dissemination in Trees. *SIAM Journal on Computing*, 10(4), 692–701. doi:10.1137/0210052
+
 ## Broadcast time {#gb_broadcast_time}
 
 Measure id: `gb_broadcast_time`. Original family: Traversal, trees and DAGs.

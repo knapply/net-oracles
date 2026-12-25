@@ -36,10 +36,6 @@ Factions: a partition into k groups that best fits the ideal pattern of ties ins
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
-## References {#concept-references}
-
-[borgatti1999models](../../references.html#borgatti1999models), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [doreian2005generalized](../../references.html#doreian2005generalized), [glover1989tabu](../../references.html#glover1989tabu), [hanneman2005introduction](../../references.html#hanneman2005introduction)
-
 ## Factions {#cat_factions}
 
 Measure id: `cat_factions`. Original family: Cohesion and subgroups.
@@ -71,8 +67,6 @@ Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-factions_errors-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
-
-**References:** [borgatti1999models](../../references.html#borgatti1999models), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [doreian2005generalized](../../references.html#doreian2005generalized), [glover1989tabu](../../references.html#glover1989tabu), [hanneman2005introduction](../../references.html#hanneman2005introduction)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 {% endraw %}

@@ -38,7 +38,8 @@ Number of spanning trees (arborescences rooted at the root for a directed networ
 
 ## References {#concept-references}
 
-[kirchhoff1847ueber](../../references.html#kirchhoff1847ueber), [tutte1948dissection](../../references.html#tutte1948dissection)
+- [kirchhoff1847ueber](../../references.html#kirchhoff1847ueber) Kirchhoff, G. (1847) Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird. *Annalen der Physik*, 148(12), 497–508. doi:10.1002/andp.18471481202
+- [tutte1948dissection](../../references.html#tutte1948dissection) Tutte, W.T. (1948) The Dissection of Equilateral Triangles into Equilateral Triangles. *Mathematical Proceedings of the Cambridge Philosophical Society*, 44(4), 463–482. doi:10.1017/S030500410002449X
 
 ## Spanning trees {#gb_spanning_trees}
 

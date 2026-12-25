@@ -36,7 +36,9 @@ Edge connectivity of every pair of nodes: the fewest edges whose removal separat
 
 ## References {#concept-references}
 
-[borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+- [borgatti1990ls](../../references.html#borgatti1990ls) Borgatti, S.P.; Everett, M.G.; Shirey, P.R. (1990) LS Sets, Lambda Sets and Other Cohesive Subsets. *Social Networks*, 12(4), 337–357. doi:10.1016/0378-8733(90)90014-Z
+- [gusfield1990very](../../references.html#gusfield1990very) Gusfield, D. (1990) Very Simple Methods for All Pairs Network Flow Analysis. *SIAM Journal on Computing*, 19(1), 143–155. doi:10.1137/0219009
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
 
 ## Lambda connectivity {#lambda_connectivity}
 
@@ -56,7 +58,7 @@ Measure id: `lambda_connectivity`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [edmonds1972theoretical](../../references.html#edmonds1972theoretical), [ford1956maximal](../../references.html#ford1956maximal), [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
+**References:** [borgatti1990ls](../../references.html#borgatti1990ls), [ford1956maximal](../../references.html#ford1956maximal), [gusfield1990very](../../references.html#gusfield1990very)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

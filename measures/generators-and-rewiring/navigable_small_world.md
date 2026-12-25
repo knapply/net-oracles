@@ -30,6 +30,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_navigable_small_world">Navigable small world graph</a></td><td><code>cat_navigable_small_world</code></td><td>1</td><td>The same model under another function.</td></tr><tr><td><a href="#gen_navigable_small_world">Navigable small-world generator</a></td><td><code>gen_navigable_small_world</code></td><td>2</td><td>Run here with \(q=0\).</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [kleinberg2000smallworld](../../references.html#kleinberg2000smallworld) Kleinberg, J. (2000) The Small-World Phenomenon: An Algorithmic Perspective. *Proceedings of the 32nd Annual ACM Symposium on Theory of Computing*, 163–170.
+
 ## Navigable small world graph {#cat_navigable_small_world}
 
 Measure id: `cat_navigable_small_world`. Original family: Generators and rewiring.

@@ -38,7 +38,8 @@ CONCOR blocks: repeated splits of the nodes by iterated correlation of their cor
 
 ## References {#concept-references}
 
-[breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural), [wasserman1994social](../../references.html#wasserman1994social)
+- [breiger1975algorithm](../../references.html#breiger1975algorithm) Breiger, R.L.; Boorman, S.A.; Arabie, P. (1975) An Algorithm for Clustering Relational Data with Applications to Social Network Analysis and Comparison with Multidimensional Scaling. *Journal of Mathematical Psychology*, 12(3), 328–383. doi:10.1016/0022-2496(75)90028-0
+- [burt1976positions](../../references.html#burt1976positions) Burt, R.S. (1976) Positions in Networks. *Social Forces*, 55(1), 93–122. doi:10.2307/2577097
 
 ## Concor {#concor}
 
@@ -60,7 +61,7 @@ Measure id: `concor`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f160">F160</a></td><td>concorR</td><td>defect</td><td>concor returns no block for the nodes whose correlation with the first node is missing</td></tr><tr><td><a href="../../findings.html#f161">F161</a></td><td>concorR</td><td>convention</td><td>A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart</td></tr></tbody></table></div>
 
-**References:** [breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet)
 {% endraw %}

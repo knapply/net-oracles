@@ -28,6 +28,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#matrix_bandwidth">Sparse-matrix orderings and bandwidth/wavefront</a></td><td><code>matrix_bandwidth</code></td><td>1</td><td>Collective entry for sparse-matrix orderings and their bandwidth and wavefront; the bandwidth is written above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [cuthill1969reducing](../../references.html#cuthill1969reducing) Cuthill, E.; McKee, J. (1969) Reducing the bandwidth of sparse symmetric matrices. *Proceedings of the 1969 24th National Conference of the ACM*, 157–172. doi:10.1145/800195.805928
+
 ## Sparse-matrix orderings and bandwidth/wavefront {#matrix_bandwidth}
 
 Measure id: `matrix_bandwidth`. Original family: Matrices and spectra.

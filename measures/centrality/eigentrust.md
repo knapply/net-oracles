@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kamvar2003eigentrust](../../references.html#kamvar2003eigentrust) Kamvar, S.D.; Schlosser, M.T.; Garcia-Molina, H. (2003) The EigenTrust Algorithm for Reputation Management in P2P Networks. *Proceedings of the 12th International Conference on World Wide Web*, 640–651. doi:10.1145/775152.775242
+
 ## Eigentrust {#cat_eigentrust}
 
 Measure id: `cat_eigentrust`. Original family: Matrices and spectra.

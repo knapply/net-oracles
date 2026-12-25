@@ -34,6 +34,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chung2002average](../../references.html#chung2002average) Chung, F.; Lu, L. (2002) The Average Distances in Random Graphs with Given Expected Degrees. *Proceedings of the National Academy of Sciences*, 99(25), 15879–15882. doi:10.1073/pnas.252631999
+
 ## Chung-Lu (expected degree) generator {#gen_chung_lu}
 
 Measure id: `gen_chung_lu`. Original family: Generators and rewiring.

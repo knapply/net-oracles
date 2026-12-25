@@ -36,6 +36,11 @@ Family: [Signed and multilayer](index.html). Subfamily: Multilayer networks. Con
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kivela2014multilayer](../../references.html#kivela2014multilayer) Kivelä, M.; Arenas, A.; Barthelemy, M.; Gleeson, J.P.; Moreno, Y.; Porter, M.A. (2014) Multilayer Networks. *Journal of Complex Networks*, 2(3), 203–271. doi:10.1093/comnet/cnu016
+- [dedomenico2013mathematical](../../references.html#dedomenico2013mathematical) De Domenico, M.; Solé-Ribalta, A.; Cozzo, E.; Kivelä, M.; Moreno, Y.; Porter, M.A. et al. (2013) Mathematical Formulation of Multilayer Networks. *Physical Review X*, 3(4), 041022. doi:10.1103/PhysRevX.3.041022
+
 ## Multilayer networks (node-layers, supra-adjacency) {#multilayer}
 
 Measure id: `multilayer`. Original family: Signed and multilayer.

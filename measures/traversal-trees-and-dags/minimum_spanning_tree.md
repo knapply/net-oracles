@@ -36,7 +36,9 @@ Minimum or maximum spanning forest of an undirected network.
 
 ## References {#concept-references}
 
-[boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+- [boruvka1926jistem](../../references.html#boruvka1926jistem) Borůvka, O. (1926) O jistém problému minimálním. *Práce Moravské Přírodovědecké Společnosti*, 3, 37–58.
+- [kruskal1956shortest](../../references.html#kruskal1956shortest) Kruskal, J.B. (1956) On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem. *Proceedings of the American Mathematical Society*, 7(1), 48–50. doi:10.1090/S0002-9939-1956-0078686-7
+- [prim1957shortest](../../references.html#prim1957shortest) Prim, R.C. (1957) Shortest Connection Networks and Some Generalizations. *Bell System Technical Journal*, 36(6), 1389–1401. doi:10.1002/j.1538-7305.1957.tb01515.x
 
 ## Mst weight {#gb_mst_weight}
 
@@ -84,7 +86,7 @@ Measure id: `spanning_tree`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/trees.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 
@@ -106,7 +108,7 @@ Measure id: `spanning_weight`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/trees.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/trees.yaml); [harness/golden/boost/](https://github.com/knapply/net-oracles/tree/main/harness/golden/boost/); [harness/golden/jgrapht/](https://github.com/knapply/net-oracles/tree/main/harness/golden/jgrapht/); [harness/golden/networkit/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkit/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/rustworkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/rustworkx/)
 
-**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
+**References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

@@ -36,6 +36,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kemeny1960finite](../../references.html#kemeny1960finite) Kemeny, J.G.; Snell, J.L. (1960) Finite Markov Chains.
+
 ## Stochastic matrix {#cat_matrix_stochastic}
 
 Measure id: `cat_matrix_stochastic`. Original family: Matrices and spectra.

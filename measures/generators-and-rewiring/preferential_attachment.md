@@ -36,6 +36,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [barabasi1999emergence](../../references.html#barabasi1999emergence) Barabási, A.L.; Albert, R. (1999) Emergence of Scaling in Random Networks. *Science*, 286(5439), 509–512. doi:10.1126/science.286.5439.509
+
 ## Pa {#cat_pa}
 
 Measure id: `cat_pa`. Original family: Graph theory and combinatorics.

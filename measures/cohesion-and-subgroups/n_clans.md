@@ -36,7 +36,8 @@ n-clans: the n-cliques whose induced subgraph also has diameter at most n.
 
 ## References {#concept-references}
 
-[alba1973graph](../../references.html#alba1973graph), [luce1950connectivity](../../references.html#luce1950connectivity), [mokken1979cliques](../../references.html#mokken1979cliques)
+- [mokken1979cliques](../../references.html#mokken1979cliques) Mokken, R.J. (1979) Cliques, Clubs and Clans. *Quality and Quantity*, 13(2), 161–173. doi:10.1007/BF00139635
+- [alba1973graph](../../references.html#alba1973graph) Alba, R.D. (1973) A Graph-Theoretic Definition of a Sociometric Clique. *Journal of Mathematical Sociology*, 3(1), 113–126. doi:10.1080/0022250X.1973.9989826
 
 ## N clans {#n_clans}
 
@@ -60,7 +61,7 @@ Measure id: `n_clans`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [alba1973graph](../../references.html#alba1973graph), [luce1950connectivity](../../references.html#luce1950connectivity), [mokken1979cliques](../../references.html#mokken1979cliques)
+**References:** [alba1973graph](../../references.html#alba1973graph), [mokken1979cliques](../../references.html#mokken1979cliques)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

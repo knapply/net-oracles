@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [li2005towards](../../references.html#li2005towards) Li, L.; Alderson, D.; Doyle, J.C.; Willinger, W. (2005) Towards a Theory of Scale-Free Graphs: Definition, Properties, and Implications. *Internet Mathematics*, 2(4), 431–523. doi:10.1080/15427951.2005.10129111
+
 ## S metric {#cat_metric_s}
 
 Measure id: `cat_metric_s`. Original family: Graph theory and combinatorics.

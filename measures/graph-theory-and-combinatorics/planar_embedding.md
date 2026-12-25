@@ -34,6 +34,12 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Planarity. Conc
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [euler1741solutio](../../references.html#euler1741solutio) Euler, L. (1741) Solutio Problematis ad Geometriam Situs Pertinentis. *Commentarii Academiae Scientiarum Petropolitanae*, 8, 128–140.
+- [defraysseix1982depth](../../references.html#defraysseix1982depth) de Fraysseix, H.; Rosenstiehl, P. (1982) A Depth-First-Search Characterization of Planarity. *Graph Theory*, 13, 75–80. doi:10.1016/S0304-0208(08)73550-3
+- [brandes2009left](../../references.html#brandes2009left) Brandes, U. (2009) The Left-Right Planarity Test.
+
 ## Embedding {#st_embedding}
 
 Measure id: `st_embedding`. Original family: Graph theory and combinatorics.

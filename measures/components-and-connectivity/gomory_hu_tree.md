@@ -36,7 +36,8 @@ The Gomory-Hu tree of an undirected network: each node's parent and the minimum 
 
 ## References {#concept-references}
 
-[gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [gomory1961multi](../../references.html#gomory1961multi) Gomory, R.E.; Hu, T.C. (1961) Multi-Terminal Network Flows. *Journal of the Society for Industrial and Applied Mathematics*, 9(4), 551–570. doi:10.1137/0109047
+- [gusfield1990very](../../references.html#gusfield1990very) Gusfield, D. (1990) Very Simple Methods for All Pairs Network Flow Analysis. *SIAM Journal on Computing*, 19(1), 143–155. doi:10.1137/0219009
 
 ## Gomory hu {#gomory_hu}
 
@@ -60,7 +61,7 @@ Measure id: `gomory_hu`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/flow.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/flow.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
@@ -82,7 +83,7 @@ Measure id: `gomory_hu_values`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/flow.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/flow.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [gomory1961multi](../../references.html#gomory1961multi), [gusfield1990very](../../references.html#gusfield1990very)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

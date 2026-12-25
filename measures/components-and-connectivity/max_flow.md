@@ -36,7 +36,10 @@ The largest amount that can be sent from a source to a sink when no edge carries
 
 ## References {#concept-references}
 
-[dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [ford1956maximal](../../references.html#ford1956maximal) Ford, L.R., Jr.; Fulkerson, D.R. (1956) Maximal Flow Through a Network. *Canadian Journal of Mathematics*, 8, 399–404. doi:10.4153/CJM-1956-045-5
+- [ford1962flows](../../references.html#ford1962flows) Ford, L.R.; Fulkerson, D.R. (1962) Flows in Networks.
+- [dinic1970algorithm](../../references.html#dinic1970algorithm) Dinic, E.A. (1970) Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation. *Soviet Mathematics Doklady*, 11, 1277–1280.
+- [edmonds1972theoretical](../../references.html#edmonds1972theoretical) Edmonds, J.; Karp, R.M. (1972) Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems. *Journal of the ACM*, 19(2), 248–264. doi:10.1145/321694.321699
 
 ## Max flow {#max_flow}
 
@@ -64,7 +67,7 @@ Measure id: `max_flow`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/flow.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/flow.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [dinic1970algorithm](../../references.html#dinic1970algorithm), [ford1956maximal](../../references.html#ford1956maximal), [ford1962flows](../../references.html#ford1962flows)
 
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
 

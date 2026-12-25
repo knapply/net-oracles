@@ -32,6 +32,10 @@ Family: [Ego networks](index.html). Subfamily: Ego measures. Concept id: `ego_co
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#ego_composition">Ego composition: alter shares, Blau and Shannon heterogeneity, IQV</a></td><td><code>ego_composition</code></td><td>3</td><td>The alter category shares \(p_c\) and the three heterogeneity indices above, computed for one categorical attribute of the alters.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [perry2018egocentric](../../references.html#perry2018egocentric) Perry, B.L.; Pescosolido, B.A.; Borgatti, S.P. (2018) Egocentric Network Analysis: Foundations, Methods, and Models. doi:10.1017/9781316443255
+
 ## Ego composition: alter shares, Blau and Shannon heterogeneity, IQV {#ego_composition}
 
 Measure id: `ego_composition`. Original family: Ego networks.

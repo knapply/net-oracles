@@ -36,6 +36,12 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [matula1983smallest](../../references.html#matula1983smallest) Matula, D.W.; Beck, L.L. (1983) Smallest-Last Ordering and Clustering and Graph Coloring Algorithms. *Journal of the ACM*, 30(3), 417–427. doi:10.1145/2402.322385
+- [tarjan1984simple](../../references.html#tarjan1984simple) Tarjan, R.E.; Yannakakis, M. (1984) Simple Linear-Time Algorithms to Test Chordality of Graphs, Test Acyclicity of Hypergraphs, and Selectively Reduce Acyclic Hypergraphs. *SIAM Journal on Computing*, 13(3), 566–579. doi:10.1137/0213035
+- [berry2004maximum](../../references.html#berry2004maximum) Berry, A.; Blair, J.R.S.; Heggernes, P.; Peyton, B.W. (2004) Maximum Cardinality Search for Computing Minimal Triangulations of Graphs. *Algorithmica*, 39(4), 287–298. doi:10.1007/s00453-004-1084-3
+
 ## Vertex orderings (max cardinality, degeneracy) {#vertex_orderings}
 
 Measure id: `vertex_orderings`. Original family: Traversal, trees and DAGs.

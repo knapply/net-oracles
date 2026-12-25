@@ -38,7 +38,9 @@ Square clustering of every node: the share of possible squares through it that e
 
 ## References {#concept-references}
 
-[hagberg2008exploring](../../references.html#hagberg2008exploring), [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
+- [lind2005cycles](../../references.html#lind2005cycles) Lind, P.G.; González, M.C.; Herrmann, H.J. (2005) Cycles and Clustering in Bipartite Networks. *Physical Review E*, 72(5), 056127. doi:10.1103/PhysRevE.72.056127
+- [zhang2008clustering](../../references.html#zhang2008clustering) Zhang, P.; Wang, J.; Li, X.; Li, M.; Di, Z.; Fan, Y. (2008) Clustering Coefficient and Community Structure of Bipartite Networks. *Physica A: Statistical Mechanics and its Applications*, 387(27), 6869–6875. doi:10.1016/j.physa.2008.09.006
+- [zlatic2012networks](../../references.html#zlatic2012networks) Zlatić, V.; Garlaschelli, D.; Caldarelli, G. (2012) Networks with Arbitrary Edge Multiplicities. *EPL (Europhysics Letters)*, 97(2), 28005. doi:10.1209/0295-5075/97/28005
 
 ## Square clustering {#square_clustering}
 
@@ -67,7 +69,7 @@ Measure id: `square_clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f118">F118</a></td><td>NetworkX</td><td>limitation</td><td>square_clustering accepts a DiGraph, for which the measure is not defined</td></tr></tbody></table></div>
 
-**References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
+**References:** [lind2005cycles](../../references.html#lind2005cycles), [zhang2008clustering](../../references.html#zhang2008clustering), [zlatic2012networks](../../references.html#zlatic2012networks)
 
 **Tools cited:** [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

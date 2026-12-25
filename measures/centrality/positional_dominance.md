@@ -36,6 +36,11 @@ Family: [Centrality](index.html). Subfamily: Partial rankings (netrankr). Concep
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [brandes2016network](../../references.html#brandes2016network) Brandes, U. (2016) Network Positions. *Methodological Innovations*, 9, 2059799116630650.
+- [schoch2016reconceptualizing](../../references.html#schoch2016reconceptualizing) Schoch, D.; Brandes, U. (2016) Re-Conceptualizing Centrality in Social Networks. *European Journal of Applied Mathematics*, 27(6), 971–985.
+
 ## Positional dominance {#cat_dominance_positional}
 
 Measure id: `cat_dominance_positional`. Original family: Roles and positions.

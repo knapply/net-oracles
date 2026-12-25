@@ -36,7 +36,8 @@ Bonacich power centrality of every node for a given attenuation exponent.
 
 ## References {#concept-references}
 
-[bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative), [langville2004deeper](../../references.html#langville2004deeper)
+- [bonacich1987power](../../references.html#bonacich1987power) Bonacich, P. (1987) Power and Centrality: A Family of Measures. *American Journal of Sociology*, 92(5), 1170–1182. doi:10.1086/228631
+- [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector) Bonacich, P.; Lloyd, P. (2001) Eigenvector-Like Measures of Centrality for Asymmetric Relations. *Social Networks*, 23(3), 191–201. doi:10.1016/S0378-8733(01)00038-7
 
 ## Bonacich {#bonacich}
 
@@ -61,7 +62,7 @@ Measure id: `bonacich`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/spectral.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/spectral.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/sna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sna/)
 
-**References:** [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative), [langville2004deeper](../../references.html#langville2004deeper)
+**References:** [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 {% endraw %}

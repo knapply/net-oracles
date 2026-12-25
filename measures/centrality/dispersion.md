@@ -36,7 +36,7 @@ Dispersion of the tie between each given pair of nodes (Backstrom and Kleinberg)
 
 ## References {#concept-references}
 
-[qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
+- [backstrom2014romantic](../../references.html#backstrom2014romantic) Backstrom, L.; Kleinberg, J. (2014) Romantic Partnerships and the Dispersion of Social Ties: A Network Analysis of Relationship Status on Facebook. *Proceedings of the 17th ACM Conference on Computer Supported Cooperative Work and Social Computing*, 831–841.
 
 ## Dispersion {#cx_dispersion}
 
@@ -59,8 +59,6 @@ Measure id: `cx_dispersion`. Original family: Centrality.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_dispersion</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, loops</td><td>direction, self_loops, ties</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.dispersion(G)[u][v] for every ordered pair of adjacent nodes</code></td><td>On directed networks, and at nodes with self-loops, NetworkX's pair test is not symmetric in the two common neighbors, and NetworkX takes each pair in the iteration order of a Python set of node labels; the reference takes the pair with the smaller node index first. On undirected networks without self-loops the test is symmetric and the values agree.</td></tr><tr><td><code>cx_dispersion_params</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, loops</td><td>direction, self_loops, ties</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.dispersion(G, alpha = 2, b = 1, c = 0.5)</code></td><td>On directed networks, and at nodes with self-loops, NetworkX's pair test is not symmetric in the two common neighbors, and NetworkX takes each pair in the iteration order of a Python set of node labels; the reference takes the pair with the smaller node index first. On undirected networks without self-loops the test is symmetric and the values agree.</td></tr><tr><td><code>cx_dispersion_raw</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, loops</td><td>direction, self_loops, ties</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.dispersion(G, normalized = False)</code></td><td>On directed networks, and at nodes with self-loops, NetworkX's pair test is not symmetric in the two common neighbors, and NetworkX takes each pair in the iteration order of a Python set of node labels; the reference takes the pair with the smaller node index first. On undirected networks without self-loops the test is symmetric and the values agree.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
-
-**References:** [qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

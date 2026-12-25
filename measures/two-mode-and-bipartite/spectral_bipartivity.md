@@ -36,6 +36,10 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [estrada2005spectral](../../references.html#estrada2005spectral) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Spectral Measures of Bipartivity in Complex Networks. *Physical Review E*, 72(4), 046105. doi:10.1103/PhysRevE.72.046105
+
 ## Spectral bipartivity {#spectral_bipartivity}
 
 Measure id: `spectral_bipartivity`. Original family: Two-mode and bipartite.

@@ -36,7 +36,7 @@ Onion layer of every node, from 1: the round of the core peeling in which it is 
 
 ## References {#concept-references}
 
-[batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+- [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi) Hébert-Dufresne, L.; Grochow, J.A.; Allard, A. (2016) Multi-Scale Structure and Topological Anomaly Detection via a New Network Statistic: The Onion Decomposition. *Scientific Reports*, 6(1). doi:10.1038/srep31708
 
 ## Onion {#onion}
 
@@ -56,7 +56,7 @@ Measure id: `onion`. Original family: Cohesion and subgroups.
 
 **Harness files:** [harness/manifest/cores.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cores.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [batagelj2003algorithm](../../references.html#batagelj2003algorithm), [carmi2007model](../../references.html#carmi2007model), [goltsev2006k](../../references.html#goltsev2006k), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi), [seidman1983network](../../references.html#seidman1983network), [wang2012truss](../../references.html#wang2012truss)
+**References:** [hebertdufresne2016multi](../../references.html#hebertdufresne2016multi)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

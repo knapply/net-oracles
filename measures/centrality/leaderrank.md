@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lu2011leaders](../../references.html#lu2011leaders) Lü, L.; Zhang, Y.C.; Yeung, C.H.; Zhou, T. (2011) Leaders in Social Networks, the Delicious Case. *PLoS ONE*, 6(6), e21202. doi:10.1371/journal.pone.0021202
+
 ## Leaderrank {#cat_leaderrank}
 
 Measure id: `cat_leaderrank`. Original family: Graph theory and combinatorics.

@@ -40,7 +40,8 @@ In a directed network with a start node, node u dominates v when every path from
 
 ## References {#concept-references}
 
-[cooper2001simple](../../references.html#cooper2001simple)
+- [cooper2001simple](../../references.html#cooper2001simple) Cooper, K.D.; Harvey, T.J.; Kennedy, K. (2001) A Simple, Fast Dominance Algorithm.
+- [cytron1991efficiently](../../references.html#cytron1991efficiently) Cytron, R.; Ferrante, J.; Rosen, B.K.; Wegman, M.N.; Zadeck, F.K. (1991) Efficiently Computing Static Single Assignment Form and the Control Dependence Graph. *ACM Transactions on Programming Languages and Systems*, 13(4), 451–490. doi:10.1145/115372.115320
 
 ## Dominator {#cat_dominator}
 

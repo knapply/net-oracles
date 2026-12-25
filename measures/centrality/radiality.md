@@ -38,6 +38,11 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `radial
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [valente1998integration](../../references.html#valente1998integration) Valente, T.W.; Foreman, R.K. (1998) Integration and Radiality: Measuring the Extent of an Individual's Connectedness and Reachability in a Network. *Social Networks*, 20(1), 89–105. doi:10.1016/S0378-8733(97)00007-5
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Radiality {#cat_radiality}
 
 Measure id: `cat_radiality`. Original family: Centrality.

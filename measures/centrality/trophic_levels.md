@@ -38,7 +38,8 @@ Position of each node of a directed network in a hierarchy of who feeds on whom:
 
 ## References {#concept-references}
 
-[johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+- [levine1980several](../../references.html#levine1980several) Levine, S. (1980) Several Measures of Trophic Structure Applicable to Complex Food Webs. *Journal of Theoretical Biology*, 83(2), 195–207. doi:10.1016/0022-5193(80)90288-X
+- [johnson2014trophic](../../references.html#johnson2014trophic) Johnson, S.; Domínguez-García, V.; Donetti, L.; Muñoz, M.A. (2014) Trophic Coherence Determines Food-Web Stability. *Proceedings of the National Academy of Sciences*, 111(50), 17923–17928. doi:10.1073/pnas.1409077111
 
 ## Trophic {#cx_trophic}
 
@@ -66,7 +67,7 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f221">F221</a></td><td>NetworkX</td><td>defect</td><td>trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16</td></tr></tbody></table></div>
 
-**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
+**References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

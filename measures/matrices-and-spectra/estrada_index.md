@@ -34,6 +34,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `est
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
+
 ## Estrada index {#estrada_index}
 
 Measure id: `estrada_index`. Original family: Matrices and spectra.

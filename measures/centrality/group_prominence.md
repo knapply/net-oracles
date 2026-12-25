@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Group centrality. Concept id: `grou
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: differs. the reference searches the value without endpoints; the direct evaluation of the definition checks it. <em>(conventions.json nxo_prominent / nxo_prominent_group)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX takes the smallest weight of parallel edges; the reference reads the first (the backend leaves multigraphs to NetworkX). <em>(conventions.json nxo_prominent / nxo_prominent_group_options)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [everett1999centrality](../../references.html#everett1999centrality) Everett, M.G.; Borgatti, S.P. (1999) The Centrality of Groups and Classes. *Journal of Mathematical Sociology*, 23(3), 181–201. doi:10.1080/0022250X.1999.9990219
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+
 ## Prominent group {#nxo_prominent}
 
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.

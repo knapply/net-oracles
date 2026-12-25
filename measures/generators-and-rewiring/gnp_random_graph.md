@@ -34,6 +34,11 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [gilbert1959random](../../references.html#gilbert1959random) Gilbert, E.N. (1959) Random Graphs. *Annals of Mathematical Statistics*, 30(4), 1141–1144. doi:10.1214/aoms/1177706098
+- [erdos1959random](../../references.html#erdos1959random) Erdős, P.; Rényi, A. (1959) On Random Graphs I. *Publicationes Mathematicae Debrecen*, 6, 290–297.
+
 ## G(n, p) random graph {#gen_gnp}
 
 Measure id: `gen_gnp`. Original family: Generators and rewiring.

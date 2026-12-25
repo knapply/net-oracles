@@ -38,6 +38,14 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [kirkpatrick1983optimization](../../references.html#kirkpatrick1983optimization) Kirkpatrick, S.; Gelatt, C.D., Jr.; Vecchi, M.P. (1983) Optimization by Simulated Annealing. *Science*, 220(4598), 671–680. doi:10.1126/science.220.4598.671
+- [dueck1990threshold](../../references.html#dueck1990threshold) Dueck, G.; Scheuer, T. (1990) Threshold Accepting: A General Purpose Optimization Algorithm Appearing Superior to Simulated Annealing. *Journal of Computational Physics*, 90(1), 161–175. doi:10.1016/0021-9991(90)90201-B
+- [luby1986simple](../../references.html#luby1986simple) Luby, M. (1986) A Simple Parallel Algorithm for the Maximal Independent Set Problem. *SIAM Journal on Computing*, 15(4), 1036–1053. doi:10.1137/0215074
+- [schank2005approximating](../../references.html#schank2005approximating) Schank, T.; Wagner, D. (2005) Approximating Clustering Coefficient and Transitivity. *Journal of Graph Algorithms and Applications*, 9(2), 265–275. doi:10.7155/jgaa.00108
+- [magnien2009fast](../../references.html#magnien2009fast) Magnien, C.; Latapy, M.; Habib, M. (2009) Fast Computation of Empirically Tight Bounds for the Diameter of Massive Graphs. *ACM Journal of Experimental Algorithmics*, 13. doi:10.1145/1412228.1455266
+
 ## Nx anneal {#ap_nx_anneal}
 
 Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.

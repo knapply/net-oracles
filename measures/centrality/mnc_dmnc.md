@@ -36,6 +36,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lin2008hubba](../../references.html#lin2008hubba) Lin, C.Y.; Chin, C.H.; Wu, H.H.; Chen, S.H.; Ho, C.W.; Ko, M.T. (2008) Hubba: Hub Objects Analyzer, a Framework of Interactome Hubs Identification for Network Biology. *Nucleic Acids Research*, 36(suppl\_2), W438–W443.
+
 ## Dmnc {#cat_dmnc}
 
 Measure id: `cat_dmnc`. Original family: Graph theory and combinatorics.

@@ -36,6 +36,12 @@ Family: [Roles and positions](index.html). Subfamily: Equivalence and clustering
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [white1983graph](../../references.html#white1983graph) White, D.R.; Reitz, K.P. (1983) Graph and semigroup homomorphisms on networks of relations. *Social Networks*, 5(2), 193–234. doi:10.1016/0378-8733(83)90025-4
+- [everett1994regular](../../references.html#everett1994regular) Everett, M.G.; Borgatti, S.P. (1994) Regular equivalence: General theory. *The Journal of Mathematical Sociology*, 19(1), 29–52. doi:10.1080/0022250X.1994.9990134
+- [borgatti1993two](../../references.html#borgatti1993two) Borgatti, S.P.; Everett, M.G. (1993) Two algorithms for computing regular equivalence. *Social Networks*, 15(4), 361–376. doi:10.1016/0378-8733(93)90012-A
+
 ## Regular equivalence {#regular_equivalence}
 
 Measure id: `regular_equivalence`. Original family: Roles and positions.

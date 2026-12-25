@@ -36,7 +36,8 @@ Communicability of every pair of nodes: the matrix exponential of the adjacency 
 
 ## References {#concept-references}
 
-[estrada2008communicability](../../references.html#estrada2008communicability), [estrada2009communicability](../../references.html#estrada2009communicability)
+- [estrada2008communicability](../../references.html#estrada2008communicability) Estrada, E.; Hatano, N. (2008) Communicability in Complex Networks. *Physical Review E*, 77(3), 036111. doi:10.1103/PhysRevE.77.036111
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
 
 ## Communicability {#cx_communicability}
 
@@ -66,7 +67,7 @@ Measure id: `cx_communicability`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f116">F116</a></td><td>NetworkX</td><td>limitation</td><td>communicability leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr><tr><td><a href="../../findings.html#f117">F117</a></td><td>netrankr</td><td>limitation</td><td>indirect_relations(type = 'walks', FUN = walks_exp) leaves rounding noise where the exact value is 0 (pairs in different components)</td></tr></tbody></table></div>
 
-**References:** [estrada2008communicability](../../references.html#estrada2008communicability), [estrada2009communicability](../../references.html#estrada2009communicability)
+**References:** [estrada2008communicability](../../references.html#estrada2008communicability)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex), [schoch2018centrality](../../references.html#schoch2018centrality)
 {% endraw %}

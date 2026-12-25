@@ -36,7 +36,7 @@ Every topological order of a DAG, in the sequence of Knuth and Szwarcfiter's alg
 
 ## References {#concept-references}
 
-[knuth1974structured](../../references.html#knuth1974structured)
+- [knuth1974structured](../../references.html#knuth1974structured) Knuth, D.E.; Szwarcfiter, J.L. (1974) A Structured Program to Generate All Topological Sorting Arrangements. *Information Processing Letters*, 2(6), 153–157. doi:10.1016/0020-0190(74)90001-5
 
 ## All topological {#all_topological}
 

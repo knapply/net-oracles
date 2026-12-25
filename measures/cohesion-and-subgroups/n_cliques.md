@@ -36,7 +36,9 @@ n-cliques: maximal sets whose members are all within distance n of each other in
 
 ## References {#concept-references}
 
-[alba1973graph](../../references.html#alba1973graph), [luce1950connectivity](../../references.html#luce1950connectivity), [mokken1979cliques](../../references.html#mokken1979cliques)
+- [luce1950connectivity](../../references.html#luce1950connectivity) Luce, R.D. (1950) Connectivity and Generalized Cliques in Sociometric Group Structure. *Psychometrika*, 15(2), 169–190. doi:10.1007/BF02289199
+- [alba1973graph](../../references.html#alba1973graph) Alba, R.D. (1973) A Graph-Theoretic Definition of a Sociometric Clique. *Journal of Mathematical Sociology*, 3(1), 113–126. doi:10.1080/0022250X.1973.9989826
+- [mokken1979cliques](../../references.html#mokken1979cliques) Mokken, R.J. (1979) Cliques, Clubs and Clans. *Quality and Quantity*, 13(2), 161–173. doi:10.1007/BF00139635
 
 ## N cliques {#n_cliques}
 

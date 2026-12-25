@@ -38,6 +38,11 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kemeny1960finite](../../references.html#kemeny1960finite) Kemeny, J.G.; Snell, J.L. (1960) Finite Markov Chains.
+- [grover2016node2vec](../../references.html#grover2016node2vec) Grover, A.; Leskovec, J. (2016) node2vec: Scalable Feature Learning for Networks. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 855–864. doi:10.1145/2939672.2939754
+
 ## Random walk generation and sampling {#random_walk_sampling}
 
 Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.

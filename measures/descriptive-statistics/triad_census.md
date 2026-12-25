@@ -36,7 +36,8 @@ The 16 triad counts in MAN order (Holland and Leinhardt), one value per triad ty
 
 ## References {#concept-references}
 
-[batagelj2001subquadratic](../../references.html#batagelj2001subquadratic), [holland1976local](../../references.html#holland1976local)
+- [holland1976local](../../references.html#holland1976local) Holland, P.W.; Leinhardt, S. (1976) Local Structure in Social Networks. *Sociological Methodology*, 7, 1–45. doi:10.2307/270703
+- [batagelj2001subquadratic](../../references.html#batagelj2001subquadratic) Batagelj, V.; Mrvar, A. (2001) A Subquadratic Triad Census Algorithm for Large Sparse Networks with Small Maximum Degree. *Social Networks*, 23(3), 237–243. doi:10.1016/S0378-8733(01)00035-1
 
 ## Triad census {#triad_census}
 

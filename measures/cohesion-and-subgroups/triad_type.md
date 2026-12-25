@@ -36,6 +36,10 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Triads, motifs and loca
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [holland1976local](../../references.html#holland1976local) Holland, P.W.; Leinhardt, S. (1976) Local Structure in Social Networks. *Sociological Methodology*, 7, 1–45. doi:10.2307/270703
+
 ## Triad type {#cat_triad_type}
 
 Measure id: `cat_triad_type`. Original family: Cohesion and subgroups.

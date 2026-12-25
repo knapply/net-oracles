@@ -38,7 +38,9 @@ Stephenson and Zelen's information centrality of every node.
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2005centrality](../../references.html#brandes2005centrality), [brandes2008variants](../../references.html#brandes2008variants), [butts2008sna](../../references.html#butts2008sna), [freeman1977set](../../references.html#freeman1977set), [girvan2002community](../../references.html#girvan2002community), [hwang2008bridging](../../references.html#hwang2008bridging), [stephenson1989rethinking](../../references.html#stephenson1989rethinking), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure)
+- [stephenson1989rethinking](../../references.html#stephenson1989rethinking) Stephenson, K.; Zelen, M. (1989) Rethinking centrality: Methods and examples. *Social Networks*, 11(1), 1–37. doi:10.1016/0378-8733(89)90016-6
+- [brandes2005centrality](../../references.html#brandes2005centrality) Brandes, U.; Fleischer, D. (2005) Centrality measures based on current flow. *STACS 2005*, 3404, 533–544. doi:10.1007/978-3-540-31856-9\_44
+- [klein1993resistance](../../references.html#klein1993resistance) Klein, D.J.; Randić, M. (1993) Resistance Distance. *Journal of Mathematical Chemistry*, 12(1), 81–95. doi:10.1007/BF01164627
 
 ## Information centrality {#information_centrality}
 
@@ -67,7 +69,7 @@ Measure id: `information_centrality`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f041">F041</a></td><td>sna</td><td>limitation</td><td>Information centrality stops on a disconnected network</td></tr><tr><td><a href="../../findings.html#f080">F080</a></td><td>netrankr</td><td>convention</td><td>dist_resist with invsum is the standard value divided by n</td></tr></tbody></table></div>
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2005centrality](../../references.html#brandes2005centrality), [brandes2008variants](../../references.html#brandes2008variants), [butts2008sna](../../references.html#butts2008sna), [freeman1977set](../../references.html#freeman1977set), [girvan2002community](../../references.html#girvan2002community), [hwang2008bridging](../../references.html#hwang2008bridging), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [hagberg2008exploring](../../references.html#hagberg2008exploring), [schoch2018centrality](../../references.html#schoch2018centrality)
 
@@ -97,7 +99,7 @@ Measure id: `cx_current_flow_closeness`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f077">F077</a></td><td>centiserve</td><td>convention</td><td>Flow closeness is larger by a factor near n - 1; closeness vitality is twice the standard value on undirected networks</td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [klein1993resistance](../../references.html#klein1993resistance), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [schoch2018centrality](../../references.html#schoch2018centrality)
 {% endraw %}

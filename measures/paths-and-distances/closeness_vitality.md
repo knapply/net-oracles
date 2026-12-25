@@ -36,7 +36,8 @@ Wiener index of the network minus that of the network without the node, for ever
 
 ## References {#concept-references}
 
-[gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+- [koschutzki2005centrality](../../references.html#koschutzki2005centrality) Koschützki, D.; Lehmann, K.A.; Peeters, L.; Richter, S.; Tenfelde-Podehl, D.; Zlotowski, O. (2005) Centrality Indices. *Network Analysis: Methodological Foundations*, 3418, 16–61. doi:10.1007/978-3-540-31955-9\_3
+- [wiener1947structural](../../references.html#wiener1947structural) Wiener, H. (1947) Structural Determination of Paraffin Boiling Points. *Journal of the American Chemical Society*, 69(1), 17–20. doi:10.1021/ja01193a005
 
 ## Closeness vitality {#dm_closeness_vitality}
 
@@ -60,7 +61,7 @@ Measure id: `dm_closeness_vitality`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/distance_measures.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/distance_measures.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+**References:** [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver)
 {% endraw %}

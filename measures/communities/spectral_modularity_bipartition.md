@@ -36,6 +36,10 @@ Family: [Communities](index.html). Subfamily: Graph bisection and partitioning. 
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [newman2006modularity](../../references.html#newman2006modularity) Newman, M.E.J. (2006) Modularity and Community Structure in Networks. *Proceedings of the National Academy of Sciences*, 103(23), 8577–8582. doi:10.1073/pnas.0601602103
+
 ## Spectral modularity bipartition (community) {#cat_bipartition_modularity_spectral-community}
 
 Measure id: `cat_bipartition_modularity_spectral@community`. Original family: Communities.

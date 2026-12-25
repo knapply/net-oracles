@@ -36,6 +36,12 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [shimbel1953structural](../../references.html#shimbel1953structural) Shimbel, A. (1953) Structural Parameters of Communication Networks. *The Bulletin of Mathematical Biophysics*, 15(4), 501–507. doi:10.1007/BF02476438
+- [estrada2005subgraph](../../references.html#estrada2005subgraph) Estrada, E.; Rodríguez-Velázquez, J.A. (2005) Subgraph Centrality in Complex Networks. *Physical Review E*, 71(5), 056103. doi:10.1103/PhysRevE.71.056103
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
+
 ## Stresscent {#cat_stresscent}
 
 Measure id: `cat_stresscent`. Original family: Layout.

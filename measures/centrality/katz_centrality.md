@@ -38,7 +38,9 @@ Number of walks of every length that end at a node, each step of a walk discount
 
 ## References {#concept-references}
 
-[bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [hagberg2008exploring](../../references.html#hagberg2008exploring), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative)
+- [katz1953new](../../references.html#katz1953new) Katz, L. (1953) A New Status Index Derived from Sociometric Analysis. *Psychometrika*, 18(1), 39–43. doi:10.1007/BF02289026
+- [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector) Bonacich, P.; Lloyd, P. (2001) Eigenvector-Like Measures of Centrality for Asymmetric Relations. *Social Networks*, 23(3), 191–201. doi:10.1016/S0378-8733(01)00038-7
+- [hubbell1965input](../../references.html#hubbell1965input) Hubbell, C.H. (1965) An Input-Output Approach to Clique Identification. *Sociometry*, 28(4), 377–399. doi:10.2307/2785990
 
 ## Katz {#katz}
 
@@ -71,7 +73,7 @@ Measure id: `katz`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f063">F063</a></td><td>NetworKit</td><td>defect</td><td>Katz scores solve another equation than the documented one</td></tr><tr><td><a href="../../findings.html#f075">F075</a></td><td>igraph (Python)</td><td>limitation</td><td>Alpha and power centrality are functions of the R package only</td></tr><tr><td><a href="../../findings.html#f086">F086</a></td><td>GraphBLAS algorithms</td><td>defect</td><td>Katz centrality loses beta at nodes without in-links</td></tr></tbody></table></div>
 
-**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [hagberg2008exploring](../../references.html#hagberg2008exploring), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative)
+**References:** [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [katz1953new](../../references.html#katz1953new)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 

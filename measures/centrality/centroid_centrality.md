@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `centro
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [scardoni2009centiscape](../../references.html#scardoni2009centiscape) Scardoni, G.; Petterlini, M.; Laudanna, C. (2009) Analyzing Biological Network Parameters with CentiScaPe. *Bioinformatics*, 25(21), 2857–2859. doi:10.1093/bioinformatics/btp517
+- [grabler2012centilib](../../references.html#grabler2012centilib) Gräbler, J.; Koschuetzki, D.; Schreiber, F. (2012) CentiLib: Comprehensive Analysis and Exploration of Network Centralities. *Bioinformatics*, 28(8), 1178–1179.
+
 ## Centroid {#cat_centroid}
 
 Measure id: `cat_centroid`. Original family: Graph theory and combinatorics.

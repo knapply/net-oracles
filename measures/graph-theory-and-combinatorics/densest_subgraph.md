@@ -40,7 +40,7 @@ The set of nodes with the most edges among them per node.
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [boob2020flowless](../../references.html#boob2020flowless) Boob, D.; Gao, Y.; Peng, R.; Sawlani, S.; Tsourakakis, C.; Wang, D. et al. (2020) Flowless: Extracting Densest Subgraphs Without Flow Computations. *Proceedings of The Web Conference 2020*, 573–583. doi:10.1145/3366423.3380140
 
 ## Densest {#ap_densest}
 
@@ -60,7 +60,7 @@ Measure id: `ap_densest`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [boob2020flowless](../../references.html#boob2020flowless)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

@@ -34,6 +34,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. Parallel edges form a cycle of length 2 in the reference value's multigraph; <em>(conventions.json girth / cyc_girth)</em></li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's girth is not implemented for directed graphs. <em>(conventions.json girth / cyc_girth)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bondy2008graph](../../references.html#bondy2008graph) Bondy, J.A.; Murty, U.S.R. (2008) Graph Theory. doi:10.1007/978-1-84628-970-5
+
 ## Girth {#girth}
 
 Measure id: `girth`. Original family: Graph theory and combinatorics.

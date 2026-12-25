@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lin1976foundations](../../references.html#lin1976foundations) Lin, N. (1976) Foundations of Social Research.
+- [boldi2014axioms](../../references.html#boldi2014axioms) Boldi, P.; Vigna, S. (2014) Axioms for Centrality. *Internet Mathematics*, 10(3–4), 222–262. doi:10.1080/15427951.2013.865686
+
 ## Lincent {#cat_lincent}
 
 Measure id: `cat_lincent`. Original family: Centrality.

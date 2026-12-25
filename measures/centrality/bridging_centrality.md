@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hwang2008bridging](../../references.html#hwang2008bridging) Hwang, W.; Kim, T.; Ramanathan, M.; Zhang, A. (2008) Bridging centrality: Graph mining from element level to group level. *Proceedings of the 14th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 336–344. doi:10.1145/1401890.1401934
+
 ## Bridging centrality {#bridging_centrality}
 
 Measure id: `bridging_centrality`. Original family: Roles and positions.

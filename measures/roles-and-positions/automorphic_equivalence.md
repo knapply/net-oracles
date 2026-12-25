@@ -36,7 +36,8 @@ Orbits of the automorphism group of the binary ties: nodes that map to each othe
 
 ## References {#concept-references}
 
-[mckay2014practical](../../references.html#mckay2014practical)
+- [mckay2014practical](../../references.html#mckay2014practical) McKay, B.D.; Piperno, A. (2014) Practical graph isomorphism, II. *Journal of Symbolic Computation*, 60, 94–112. doi:10.1016/j.jsc.2013.09.003
+- [everett1985role](../../references.html#everett1985role) Everett, M.G. (1985) Role similarity and complexity in social networks. *Social Networks*, 7(4), 353–359. doi:10.1016/0378-8733(85)90013-9
 
 ## Automorphic equivalence {#automorphic_equivalence}
 

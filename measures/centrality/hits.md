@@ -36,7 +36,8 @@ Two scores for every node of a directed network: a good hub points to good autho
 
 ## References {#concept-references}
 
-[bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [hagberg2008exploring](../../references.html#hagberg2008exploring), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative)
+- [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative) Kleinberg, J.M. (1999) Authoritative Sources in a Hyperlinked Environment. *Journal of the ACM*, 46(5), 604–632. doi:10.1145/324133.324140
+- [langville2004deeper](../../references.html#langville2004deeper) Langville, A.N.; Meyer, C.D. (2004) Deeper Inside PageRank. *Internet Mathematics*, 1(3), 335–380. doi:10.1080/15427951.2004.10129091
 
 ## Hits {#hits}
 
@@ -72,7 +73,7 @@ Measure id: `hits`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f019">F019</a></td><td>Gephi toolkit</td><td>convention</td><td>HITS uses unit Euclidean scaling and ignores self-loops</td></tr><tr><td><a href="../../findings.html#f040">F040</a></td><td>igraph (R)</td><td>convention</td><td>HITS returns 1 for an edgeless network</td></tr><tr><td><a href="../../findings.html#f120">F120</a></td><td>scikit-network</td><td>defect</td><td>HITS can return normalized rounding noise instead of the scores</td></tr><tr><td><a href="../../findings.html#f122">F122</a></td><td>igraph (Python)</td><td>defect</td><td>hub_score and authority_score on the two-node digraph 1 -&gt; 0 return hubs (1, 0) and authorities (0, 0)</td></tr></tbody></table></div>
 
-**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [bonacich2001eigenvector](../../references.html#bonacich2001eigenvector), [brin1998anatomy](../../references.html#brin1998anatomy), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [hagberg2008exploring](../../references.html#hagberg2008exploring), [katz1953new](../../references.html#katz1953new), [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative)
+**References:** [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 

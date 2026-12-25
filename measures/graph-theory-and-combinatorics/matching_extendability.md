@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 
 
-*Definition partly written:* Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) is not among the checked bibliography.
+*Definition partly written:* Defined from the reference's description (largest \\(k\\) such that every matching of \\(k\\) edges lies in a perfect matching, with the reference's special cases); the primary source (Plummer 1980) was not read.
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-extendable graph</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[G\ \text{is }k\text{-extendable}\iff\text{every matching of }k\text{ edges is contained in a perfect matching}\]</div><p class="formula-where">The extendability is the largest such \(k\). It needs a perfect matching (so \(n\) even) and a connected graph; with \(k=0\) the condition is just a perfect matching.</p></div>
 
@@ -35,6 +35,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (complete6). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
+
+## References {#concept-references}
+
+- [plummer1980extendable](../../references.html#plummer1980extendable) Plummer, M.D. (1980) On n-Extendable Graphs. *Discrete Mathematics*, 31(2), 201–210. doi:10.1016/0012-365X(80)90037-0
 
 ## Maximal extendability {#maximal_extendability}
 

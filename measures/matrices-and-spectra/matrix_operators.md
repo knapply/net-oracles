@@ -28,6 +28,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#matrix_operators">Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence)</a></td><td><code>matrix_operators</code></td><td>3</td><td>Collective entry of a documented tool for the adjacency, Laplacian, Hashimoto and incidence operators; the adjacency, Laplacian and incidence forms are written on their own concept pages (adjacency_matrix, laplacian_matrix, incidence_matrix) and the Hashimoto form above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [hashimoto1989zeta](../../references.html#hashimoto1989zeta) Hashimoto, K.i. (1989) Zeta Functions of Finite Graphs and Representations of p-Adic Groups. *Automorphic Forms and Geometry of Arithmetic Varieties*, 15, 211–280. doi:10.2969/aspm/01510211
+
 ## Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence) {#matrix_operators}
 
 Measure id: `matrix_operators`. Original family: Matrices and spectra.

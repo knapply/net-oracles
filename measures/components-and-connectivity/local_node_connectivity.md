@@ -38,7 +38,9 @@ The fewest nodes whose removal separates two given nodes that are not adjacent; 
 
 ## References {#concept-references}
 
-[esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [harary1969graph](../../references.html#harary1969graph), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+- [menger1927allgemeinen](../../references.html#menger1927allgemeinen) Menger, K. (1927) Zur allgemeinen Kurventheorie. *Fundamenta Mathematicae*, 10, 96–115. doi:10.4064/fm-10-1-96-115
+- [even1975network](../../references.html#even1975network) Even, S.; Tarjan, R.E. (1975) Network Flow and Testing Graph Connectivity. *SIAM Journal on Computing*, 4(4), 507–518. doi:10.1137/0204043
+- [esfahanian1984computing](../../references.html#esfahanian1984computing) Esfahanian, A.H.; Hakimi, S.L. (1984) On Computing the Connectivities of Graphs and Digraphs. *Networks*, 14(2), 355–366. doi:10.1002/net.3230140211
 
 ## All pairs node {#all_pairs_node}
 
@@ -58,7 +60,7 @@ Measure id: `all_pairs_node`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [harary1969graph](../../references.html#harary1969graph), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975network](../../references.html#even1975network), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -102,7 +104,7 @@ Measure id: `average_node`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975algorithm](../../references.html#even1975algorithm), [even1975network](../../references.html#even1975network), [ford1956maximal](../../references.html#ford1956maximal), [harary1969graph](../../references.html#harary1969graph), [menger1927allgemeinen](../../references.html#menger1927allgemeinen), [schnorr1979bottlenecks](../../references.html#schnorr1979bottlenecks)
+**References:** [esfahanian1984computing](../../references.html#esfahanian1984computing), [even1975network](../../references.html#even1975network), [menger1927allgemeinen](../../references.html#menger1927allgemeinen)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 

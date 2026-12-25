@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [qi2012laplacian](../../references.html#qi2012laplacian) Qi, X.; Fuller, E.; Wu, Q.; Wu, Y.; Zhang, C.Q. (2012) Laplacian Centrality: A New Centrality Measure for Weighted Networks. *Information Sciences*, 194, 240–253. doi:10.1016/j.ins.2011.12.027
+
 ## Cx laplacian {#cx_laplacian}
 
 Measure id: `cx_laplacian`. Original family: Centrality.

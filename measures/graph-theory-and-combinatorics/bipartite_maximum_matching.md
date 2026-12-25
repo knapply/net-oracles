@@ -36,7 +36,8 @@ The largest set of edges of a two-mode network no two of which share a node.
 
 ## References {#concept-references}
 
-[hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [hopcroft1973n52](../../references.html#hopcroft1973n52)
+- [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm) Hopcroft, J.; Tarjan, R. (1973) Algorithm 447: Efficient Algorithms for Graph Manipulation. *Communications of the ACM*, 16(6), 372–378. doi:10.1145/362248.362272
+- [hopcroft1973n52](../../references.html#hopcroft1973n52) Hopcroft, J.E.; Karp, R.M. (1973) An n^(5/2) Algorithm for Maximum Matchings in Bipartite Graphs. *SIAM Journal on Computing*, 2(4), 225–231. doi:10.1137/0202019
 
 ## Hopcroft karp {#hopcroft_karp}
 

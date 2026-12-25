@@ -36,6 +36,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 <div class="edge-details"><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [dijkstra1959note](../../references.html#dijkstra1959note) Dijkstra, E.W. (1959) A Note on Two Problems in Connexion with Graphs. *Numerische Mathematik*, 1(1), 269–271. doi:10.1007/BF01386390
+
 ## Predecessor tree {#cat_predecessor_tree}
 
 Measure id: `cat_predecessor_tree`. Original family: Traversal, trees and DAGs.

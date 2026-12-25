@@ -34,6 +34,10 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (pair, single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Star</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (star8). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [latapy2008basic](../../references.html#latapy2008basic) Latapy, M.; Magnien, C.; Del Vecchio, N. (2008) Basic Notions for the Analysis of Large Two-Mode Networks. *Social Networks*, 30(1), 31–48. doi:10.1016/j.socnet.2007.04.006
+
 ## Node redundancy {#node_redundancy}
 
 Measure id: `node_redundancy`. Original family: Two-mode and bipartite.

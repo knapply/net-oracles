@@ -20,7 +20,7 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 
 
 
-<div class="formula-block"><p class="formula-name"><strong>Number of walks (Biggs 1974)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[W_k(u,v)=(A^k)_{uv},\qquad W_k(u)=\sum_vW_k(u,v)=(A^k\mathbf 1)_u\]</div><p class="formula-where">A walk may repeat nodes and edges. \(W_0=I\). For undirected input each edge can be used in both directions.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Number of walks (Biggs 1993)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[W_k(u,v)=(A^k)_{uv},\qquad W_k(u)=\sum_vW_k(u,v)=(A^k\mathbf 1)_u\]</div><p class="formula-where">A walk may repeat nodes and edges. \(W_0=I\). For undirected input each edge can be used in both directions.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -33,6 +33,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Traversal and orderi
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
+
+## References {#concept-references}
+
+- [biggs1993algebraic](../../references.html#biggs1993algebraic) Biggs, N. (1993) Algebraic Graph Theory. doi:10.1017/CBO9780511608704
 
 ## Walks {#gb_walks}
 

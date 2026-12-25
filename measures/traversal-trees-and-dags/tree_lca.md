@@ -34,6 +34,11 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Tree structure and e
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [aho1976finding](../../references.html#aho1976finding) Aho, A.V.; Hopcroft, J.E.; Ullman, J.D. (1976) On Finding Lowest Common Ancestors in Trees. *SIAM Journal on Computing*, 5(1), 115–132. doi:10.1137/0205011
+- [bender2005lowest](../../references.html#bender2005lowest) Bender, M.A.; Farach-Colton, M.; Pemmasani, G.; Skiena, S.; Sumazin, P. (2005) Lowest Common Ancestors in Trees and Directed Acyclic Graphs. *Journal of Algorithms*, 57(2), 75–94. doi:10.1016/j.jalgor.2005.08.001
+
 ## Tree lca {#tree_lca}
 
 Measure id: `tree_lca`. Original family: Traversal, trees and DAGs.

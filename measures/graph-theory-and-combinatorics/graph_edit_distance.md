@@ -36,6 +36,11 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the reference and the definition count deleting the loop and inserting the edge (2). <em>(conventions.json ged / ged)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [sanfeliu1983distance](../../references.html#sanfeliu1983distance) Sanfeliu, A.; Fu, K.S. (1983) A Distance Measure between Attributed Relational Graphs for Pattern Recognition. *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-13(3), 353–362. doi:10.1109/TSMC.1983.6313167
+- [abuaisheh2015exact](../../references.html#abuaisheh2015exact) Abu-Aisheh, Z.; Raveaux, R.; Ramel, J.Y.; Martineau, P. (2015) An Exact Graph Edit Distance Algorithm for Solving Pattern Recognition Problems. *Proceedings of the International Conference on Pattern Recognition Applications and Methods*, 271–278. doi:10.5220/0005209202710278
+
 ## Ged Walk {#cat_ged_walk}
 
 Measure id: `cat_ged_walk`. Original family: Paths and distances.

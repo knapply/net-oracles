@@ -38,7 +38,10 @@ Harmonic centrality of every node: the sum of 1/d over the other nodes (0 for an
 
 ## References {#concept-references}
 
-[boldi2014axioms](../../references.html#boldi2014axioms), [freeman1978centrality](../../references.html#freeman1978centrality), [marchiori2000harmony](../../references.html#marchiori2000harmony), [rochat2009closeness](../../references.html#rochat2009closeness), [sabidussi1966centrality](../../references.html#sabidussi1966centrality), [staudt2016networkit](../../references.html#staudt2016networkit), [then2014more](../../references.html#then2014more), [wasserman1994social](../../references.html#wasserman1994social)
+- [marchiori2000harmony](../../references.html#marchiori2000harmony) Marchiori, M.; Latora, V. (2000) Harmony in the Small-World. *Physica A: Statistical Mechanics and its Applications*, 285(3–4), 539–546. doi:10.1016/S0378-4371(00)00311-3
+- [boldi2014axioms](../../references.html#boldi2014axioms) Boldi, P.; Vigna, S. (2014) Axioms for Centrality. *Internet Mathematics*, 10(3–4), 222–262. doi:10.1080/15427951.2013.865686
+- [rochat2009closeness](../../references.html#rochat2009closeness) Rochat, Y. (2009) Closeness Centrality Extended to Unconnected Graphs: The Harmonic Centrality Index. *6th Conference on Applications of Social Network Analysis (ASNA 2009)*.
+- [freeman1978centrality](../../references.html#freeman1978centrality) Freeman, L.C. (1978) Centrality in Social Networks: Conceptual Clarification. *Social Networks*, 1(3), 215–239. doi:10.1016/0378-8733(78)90021-7
 
 ## Harmonic {#harmonic}
 
@@ -69,7 +72,7 @@ Measure id: `harmonic`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f190">F190</a></td><td>igraph (Python)</td><td>defect</td><td>Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1</td></tr></tbody></table></div>
 
-**References:** [boldi2014axioms](../../references.html#boldi2014axioms), [freeman1978centrality](../../references.html#freeman1978centrality), [marchiori2000harmony](../../references.html#marchiori2000harmony), [rochat2009closeness](../../references.html#rochat2009closeness), [sabidussi1966centrality](../../references.html#sabidussi1966centrality), [staudt2016networkit](../../references.html#staudt2016networkit), [then2014more](../../references.html#then2014more), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [boldi2014axioms](../../references.html#boldi2014axioms), [freeman1978centrality](../../references.html#freeman1978centrality), [marchiori2000harmony](../../references.html#marchiori2000harmony), [rochat2009closeness](../../references.html#rochat2009closeness)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [schoch2018centrality](../../references.html#schoch2018centrality), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

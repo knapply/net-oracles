@@ -38,6 +38,11 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `force_d
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [fruchterman1991graph](../../references.html#fruchterman1991graph) Fruchterman, T.M.J.; Reingold, E.M. (1991) Graph Drawing by Force-Directed Placement. *Software: Practice and Experience*, 21(11), 1129–1164. doi:10.1002/spe.4380211102
+- [kamada1989algorithm](../../references.html#kamada1989algorithm) Kamada, T.; Kawai, S. (1989) An Algorithm for Drawing General Undirected Graphs. *Information Processing Letters*, 31(1), 7–15. doi:10.1016/0020-0190(89)90102-6
+
 ## Davidson-Harel layout {#layout_dh}
 
 Measure id: `layout_dh`. Original family: Layout.

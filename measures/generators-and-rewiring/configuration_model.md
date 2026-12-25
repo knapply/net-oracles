@@ -36,6 +36,12 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [bollobas1980probabilistic](../../references.html#bollobas1980probabilistic) Bollobás, B. (1980) A Probabilistic Proof of an Asymptotic Formula for the Number of Labelled Regular Graphs. *European Journal of Combinatorics*, 1(4), 311–316. doi:10.1016/S0195-6698(80)80030-8
+- [molloy1995critical](../../references.html#molloy1995critical) Molloy, M.; Reed, B. (1995) A Critical Point for Random Graphs with a Given Degree Sequence. *Random Structures & Algorithms*, 6(2–3), 161–180. doi:10.1002/rsa.3240060204
+- [newman2001random](../../references.html#newman2001random) Newman, M.E.J.; Strogatz, S.H.; Watts, D.J. (2001) Random Graphs with Arbitrary Degree Distributions and Their Applications. *Physical Review E*, 64(2), 026118. doi:10.1103/PhysRevE.64.026118
+
 ## Configuration model {#gen_configuration}
 
 Measure id: `gen_configuration`. Original family: Generators and rewiring.

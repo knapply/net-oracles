@@ -40,7 +40,8 @@ Electrical resistance between two nodes when every edge is a resistor of one ohm
 
 ## References {#concept-references}
 
-[brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+- [klein1993resistance](../../references.html#klein1993resistance) Klein, D.J.; Randić, M. (1993) Resistance Distance. *Journal of Mathematical Chemistry*, 12(1), 81–95. doi:10.1007/BF01164627
+- [ellens2011effective](../../references.html#ellens2011effective) Ellens, W.; Spieksma, F.M.; Van Mieghem, P.; Jamakovic, A.; Kooij, R.E. (2011) Effective Graph Resistance. *Linear Algebra and its Applications*, 435(10), 2491–2506. doi:10.1016/j.laa.2011.02.024
 
 ## Effective resistance {#cx_effective_resistance}
 
@@ -68,7 +69,7 @@ Measure id: `cx_effective_resistance`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f191">F191</a></td><td>NetworkX</td><td>defect</td><td>Resistance distances and the current-flow measures lose digits, without a message, where weights span many orders of magnitude</td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [ellens2011effective](../../references.html#ellens2011effective), [klein1993resistance](../../references.html#klein1993resistance)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -98,7 +99,7 @@ Measure id: `cx_resistance`. Original family: Centrality.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f102">F102</a></td><td>NetworkX</td><td>defect</td><td>resistance_distance inverts the Laplacian's zero eigenvalue when it is computed slightly negative</td></tr></tbody></table></div>
 
-**References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [ellens2011effective](../../references.html#ellens2011effective), [klein1993resistance](../../references.html#klein1993resistance)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [schoch2018centrality](../../references.html#schoch2018centrality)
 

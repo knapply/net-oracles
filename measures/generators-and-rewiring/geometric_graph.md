@@ -34,6 +34,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice a
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [penrose2003random](../../references.html#penrose2003random) Penrose, M. (2003) Random Geometric Graphs. doi:10.1093/acprof:oso/9780198506263.001.0001
+
 ## Random geometric graph generator {#gen_geometric}
 
 Measure id: `gen_geometric`. Original family: Generators and rewiring.

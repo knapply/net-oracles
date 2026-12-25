@@ -20,7 +20,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 
 
-<div class="formula-block"><p class="formula-name"><strong>Gil-Schmidt power index (Gil and Schmidt 1996)</strong> <span class="applies">applies to: any, normalized</span></p><div class="formula">\[P(v)=\frac{\sum_{i\in R(v)}1/d(v,i)}{|R(v)|}\qquad (P(v)=0\text{ if }R(v)=\emptyset)\]</div><p class="formula-where">Mean inverse distance over the reachable nodes: 1 when \(v\) is adjacent to every node it reaches; the smallest nonzero value is \(1/(n-1)\). Without normalization the sum \(\sum_{i\in R(v)}1/d(v,i)\) is returned (Sinclair 2007 discusses its centralization).</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Gil-Schmidt power index (Gil and Schmidt 1996)</strong> <span class="applies">applies to: any, normalized</span></p><div class="formula">\[P(v)=\frac{\sum_{i\in R(v)}1/d(v,i)}{|R(v)|}\qquad (P(v)=0\text{ if }R(v)=\emptyset)\]</div><p class="formula-where">Mean inverse distance over the reachable nodes: 1 when \(v\) is adjacent to every node it reaches; the smallest nonzero value is \(1/(n-1)\). Without normalization the sum \(\sum_{i\in R(v)}1/d(v,i)\) is returned (Sinclair 2009 discusses its centralization).</p></div>
 
 ## Variants {#concept-variants}
 
@@ -33,6 +33,11 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [gil1996mexican](../../references.html#gil1996mexican) Gil-Mendieta, J.; Schmidt, S. (1996) The Origin of the Mexican Network of Power. Proceedings of the International Social Network Conference, Charleston, SC
+- [sinclair2007centralization](../../references.html#sinclair2007centralization) Sinclair, P.A. (2009) Network Centralization with the Gil Schmidt Power Centrality Index. *Social Networks*, 31(3), 214–219. doi:10.1016/j.socnet.2009.04.004
 
 ## Gilschmidt {#cat_gilschmidt}
 

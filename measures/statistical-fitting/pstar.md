@@ -30,6 +30,11 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_pstar">Pstar</a></td><td><code>cat_pstar</code></td><td>1</td><td>p* logistic regression on change statistics of the chosen terms; the term list is a tool option not recorded here.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [wasserman1996logit](../../references.html#wasserman1996logit) Wasserman, S.; Pattison, P. (1996) Logit Models and Logistic Regressions for Social Networks: I. An Introduction to Markov Graphs and p^*. *Psychometrika*, 61(3), 401–425. doi:10.1007/BF02294547
+- [strauss1990pseudolikelihood](../../references.html#strauss1990pseudolikelihood) Strauss, D.; Ikeda, M. (1990) Pseudolikelihood Estimation for Social Networks. *Journal of the American Statistical Association*, 85(409), 204–212. doi:10.1080/01621459.1990.10475327
+
 ## Pstar {#cat_pstar}
 
 Measure id: `cat_pstar`. Original family: Graph theory and combinatorics.

@@ -36,6 +36,11 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 <div class="edge-details"><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hubert1976quadratic](../../references.html#hubert1976quadratic) Hubert, L.; Schultz, J. (1976) Quadratic Assignment as a General Data Analysis Strategy. *British Journal of Mathematical and Statistical Psychology*, 29(2), 190–241. doi:10.1111/j.2044-8317.1976.tb00714.x
+- [krackhardt1987qap](../../references.html#krackhardt1987qap) Krackhardt, D. (1987) QAP Partialling as a Test of Spuriousness. *Social Networks*, 9(2), 171–186. doi:10.1016/0378-8733(87)90012-8
+
 ## QAP correlation (Y-permutation, exact and Monte Carlo) {#qap_correlation}
 
 Measure id: `qap_correlation`. Original family: Inference (QAP, null models).

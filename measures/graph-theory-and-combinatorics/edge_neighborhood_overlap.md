@@ -36,6 +36,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and 
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [easley2010networks](../../references.html#easley2010networks) Easley, D.; Kleinberg, J. (2010) Networks, Crowds, and Markets: Reasoning about a Highly Connected World. doi:10.1017/CBO9780511761942
+
 ## Edge nei overlap {#cat_edge_nei_overlap}
 
 Measure id: `cat_edge_nei_overlap`. Original family: Graph theory and combinatorics.

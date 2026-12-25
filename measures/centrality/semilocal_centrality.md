@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chen2012identifying](../../references.html#chen2012identifying) Chen, D.; Lü, L.; Shang, M.S.; Zhang, Y.C.; Zhou, T. (2012) Identifying Influential Nodes in Complex Networks. *Physica A: Statistical Mechanics and its Applications*, 391(4), 1777–1787. doi:10.1016/j.physa.2011.09.017
+
 ## Semilocal {#cat_semilocal}
 
 Measure id: `cat_semilocal`. Original family: Graph theory and combinatorics.

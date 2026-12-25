@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chen2013clusterrank](../../references.html#chen2013clusterrank) Chen, D.B.; Gao, H.; Lü, L.; Zhou, T. (2013) Identifying Influential Nodes in Large-Scale Directed Networks: The Role of Clustering. *PLoS ONE*, 8(10), e77455. doi:10.1371/journal.pone.0077455
+
 ## Clusterrank {#cat_clusterrank}
 
 Measure id: `cat_clusterrank`. Original family: Graph theory and combinatorics.

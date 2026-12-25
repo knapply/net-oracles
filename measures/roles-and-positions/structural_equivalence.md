@@ -44,7 +44,9 @@ Pairwise structural equivalence of all nodes: Euclidean distance, correlation or
 
 ## References {#concept-references}
 
-[breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural), [wasserman1994social](../../references.html#wasserman1994social)
+- [lorrain1971structural](../../references.html#lorrain1971structural) Lorrain, F.; White, H.C. (1971) Structural Equivalence of Individuals in Social Networks. *Journal of Mathematical Sociology*, 1(1), 49–80. doi:10.1080/0022250X.1971.9989788
+- [burt1976positions](../../references.html#burt1976positions) Burt, R.S. (1976) Positions in Networks. *Social Forces*, 55(1), 93–122. doi:10.2307/2577097
+- [breiger1975algorithm](../../references.html#breiger1975algorithm) Breiger, R.L.; Boorman, S.A.; Arabie, P. (1975) An Algorithm for Clustering Relational Data with Applications to Social Network Analysis and Comparison with Multidimensional Scaling. *Journal of Mathematical Psychology*, 12(3), 328–383. doi:10.1016/0022-2496(75)90028-0
 
 ## Structural equivalence {#structural_equivalence}
 
@@ -73,7 +75,7 @@ Measure id: `structural_equivalence`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f084">F084</a></td><td>blockmodeling</td><td>convention</td><td>Profiles keep the entries for the two nodes themselves on asymmetric matrices</td></tr></tbody></table></div>
 
-**References:** [breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural), [wasserman1994social](../../references.html#wasserman1994social)
+**References:** [breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [ziberna2007generalized](../../references.html#ziberna2007generalized)
 

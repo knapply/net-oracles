@@ -34,6 +34,11 @@ Family: [Centrality](index.html). Subfamily: Distance-based. Concept id: `bottle
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [przulj2004functional](../../references.html#przulj2004functional) Pržulj, N.; Wigle, D.A.; Jurisica, I. (2004) Functional Topology in a Network of Protein Interactions. *Bioinformatics*, 20(3), 340–348. doi:10.1093/bioinformatics/btg415
+- [jalili2015centiserver](../../references.html#jalili2015centiserver) Jalili, M.; Salehzadeh-Yazdi, A.; Asgari, Y.; Arab, S.S.; Yaghmaie, M.; Ghavami, B. et al. (2015) CentiServer: A Comprehensive Resource, Web-Based Application and R Package for Centrality Analysis. *PLOS ONE*, 10(11), e0143111. doi:10.1371/journal.pone.0143111
+
 ## Bottleneck {#cat_bottleneck}
 
 Measure id: `cat_bottleneck`. Original family: Graph theory and combinatorics.

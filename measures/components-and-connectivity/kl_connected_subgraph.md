@@ -36,6 +36,10 @@ Family: [Components and connectivity](index.html). Subfamily: Robustness and per
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [chung2004small](../../references.html#chung2004small) Chung, F.; Lu, L. (2004) The Small World Phenomenon in Hybrid Power Law Graphs. *Complex Networks*, 650, 89–104.
+
 ## Kl {#st_kl}
 
 Measure id: `st_kl`. Original family: Graph theory and combinatorics.

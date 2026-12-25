@@ -28,6 +28,10 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_dyconst">Dyconst</a></td><td><code>cat_dyconst</code></td><td>1</td><td>The dyadic constraint \(c_{ij}\) for each ordered pair, as in the formula above.</td></tr><tr><td><a href="#cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural">Structural holes (Burt): effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint (dyadicconstraint 6 798), "corrected constraint" FA</a></td><td><code>cat_6_798_burt_constraint_corrected_dyadic_dyadicconstraint_effective_efficiency_fa_hierarchy_holes_redundancy_size_structural</code></td><td>1</td><td>The UCINET structural holes suite: effective size, efficiency, constraint, hierarchy, dyadic redundancy and constraint, and a 'corrected constraint'; documented only and not recorded in detail.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [burt1992structural](../../references.html#burt1992structural) Burt, R.S. (1992) Structural Holes: The Social Structure of Competition. doi:10.4159/9780674029095
+
 ## Dyconst {#cat_dyconst}
 
 Measure id: `cat_dyconst`. Original family: Graph theory and combinatorics.

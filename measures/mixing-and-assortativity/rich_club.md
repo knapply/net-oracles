@@ -40,7 +40,9 @@ How densely the nodes of degree above k are tied to each other, for every k; oft
 
 ## References {#concept-references}
 
-[colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+- [zhou2004rich](../../references.html#zhou2004rich) Zhou, S.; Mondragón, R.J. (2004) The Rich-Club Phenomenon in the Internet Topology. *IEEE Communications Letters*, 8(3), 180–182. doi:10.1109/LCOMM.2004.823426
+- [colizza2006detecting](../../references.html#colizza2006detecting) Colizza, V.; Flammini, A.; Serrano, M.Á.; Vespignani, A. (2006) Detecting Rich-Club Ordering in Complex Networks. *Nature Physics*, 2(2), 110–115. doi:10.1038/nphys209
+- [maslov2002specificity](../../references.html#maslov2002specificity) Maslov, S.; Sneppen, K. (2002) Specificity and Stability in Topology of Protein Networks. *Science*, 296(5569), 910–913. doi:10.1126/science.1065103
 
 ## Rich club {#rich_club}
 
@@ -64,7 +66,7 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 
 **Harness files:** [harness/manifest/rewiring.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rewiring.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
+**References:** [colizza2006detecting](../../references.html#colizza2006detecting), [maslov2002specificity](../../references.html#maslov2002specificity), [zhou2004rich](../../references.html#zhou2004rich)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex)
 

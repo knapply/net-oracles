@@ -38,6 +38,12 @@ Family: [Generators and rewiring](index.html). Subfamily: Degree-sequence models
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [havel1955remark](../../references.html#havel1955remark) Havel, V. (1955) A Remark on the Existence of Finite Graphs. *Časopis pro pěstování matematiky*, 80, 477–480.
+- [hakimi1962realizability](../../references.html#hakimi1962realizability) Hakimi, S.L. (1962) On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph. I. *Journal of the Society for Industrial and Applied Mathematics*, 10(3), 496–506. doi:10.1137/0110037
+- [erdos1960graphs](../../references.html#erdos1960graphs) Erdős, P.; Gallai, T. (1960) Gráfok előírt fokszámú pontokkal. *Matematikai Lapok*, 11, 264–274.
+
 ## Bipartite degree-sequence realization {#gen_realize_bipartite}
 
 Measure id: `gen_realize_bipartite`. Original family: Generators and rewiring.

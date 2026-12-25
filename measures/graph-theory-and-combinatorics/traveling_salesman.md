@@ -40,6 +40,11 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Ties and equal values</summary><ul><li><strong>NetworkX</strong>: not recorded. No comparison of this tool on this kind of input. <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [christofides1976worst](../../references.html#christofides1976worst) Christofides, N. (1976) Worst-Case Analysis of a New Heuristic for the Travelling Salesman Problem.
+- [rosenkrantz1977analysis](../../references.html#rosenkrantz1977analysis) Rosenkrantz, D.J.; Stearns, R.E.; Lewis, P.M., II (1977) An Analysis of Several Heuristics for the Traveling Salesman Problem. *SIAM Journal on Computing*, 6(3), 563–581. doi:10.1137/0206041
+
 ## St tsp {#st_tsp}
 
 Measure id: `st_tsp`. Original family: Graph theory and combinatorics.

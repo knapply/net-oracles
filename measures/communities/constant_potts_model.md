@@ -36,6 +36,10 @@ Family: [Communities](index.html). Subfamily: Other detection algorithms. Concep
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [traag2011narrow](../../references.html#traag2011narrow) Traag, V.A.; Van Dooren, P.; Nesterov, Y. (2011) Narrow Scope for Resolution-Limit-Free Community Detection. *Physical Review E*, 84(1), 016114. doi:10.1103/PhysRevE.84.016114
+
 ## Constant potts model (community) {#cat_constant_model_potts-community}
 
 Measure id: `cat_constant_model_potts@community`. Original family: Statistical fitting.

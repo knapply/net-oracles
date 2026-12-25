@@ -36,6 +36,11 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>latentnet</strong>: no value. latentnet needs at least three nodes. <em>(conventions.json latent_move_delta)</em></li></ul></details><details><summary>Complete graph</summary><ul><li><strong>latentnet</strong>: no value. The maximum-likelihood fit that builds the model object stops with 'non-finite value supplied by optim' on the complete graphs, where the likelihood has no finite maximum. <em>(conventions.json latent_move_delta)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoff2002latent](../../references.html#hoff2002latent) Hoff, P.D.; Raftery, A.E.; Handcock, M.S. (2002) Latent Space Approaches to Social Network Analysis. *Journal of the American Statistical Association*, 97(460), 1090–1098. doi:10.1198/016214502388618906
+- [krivitsky2008fitting](../../references.html#krivitsky2008fitting) Krivitsky, P.N.; Handcock, M.S. (2008) Fitting Position Latent Cluster Models for Social Networks with latentnet. *Journal of Statistical Software*, 24(5), 1–23. doi:10.18637/jss.v024.i05
+
 ## Latent move delta {#latent_move_delta}
 
 Measure id: `latent_move_delta`. Original family: Statistical fitting.

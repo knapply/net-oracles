@@ -36,6 +36,10 @@ Family: [Mixing and assortativity](index.html). Subfamily: Mixing matrices. Conc
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: mixing_degree_subset; multi_loops_dir: mixing_degree_subset). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: mixing_degree_subset; multi_loops_dir: mixing_degree_subset). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (karate: mixing_degree_subset; gnp_dir_dense: mixing_degree_subset). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Edge weights</summary><ul><li><strong>NetworkX</strong>: differs. It differs as the manifest declares on the compared inputs of this kind (weighted_und: mixing_degree_subset; weighted_dir: mixing_degree_subset; real_weights_und: mixing_degree_subset; real_weights_dir: mixing_degree_subset). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [newman2003mixing](../../references.html#newman2003mixing) Newman, M.E.J. (2003) Mixing Patterns in Networks. *Physical Review E*, 67(2), 026126. doi:10.1103/PhysRevE.67.026126
+
 ## Attribute mixing matrix {#cat_attribute_matrix_mixing}
 
 Measure id: `cat_attribute_matrix_mixing`. Original family: Mixing and assortativity.

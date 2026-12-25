@@ -42,7 +42,9 @@ One-mode projection of a two-mode network onto either mode, with count, Newman o
 
 ## References {#concept-references}
 
-[bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [daniel1976reorthogonalization](../../references.html#daniel1976reorthogonalization), [everett2013dual](../../references.html#everett2013dual)
+- [breiger1974duality](../../references.html#breiger1974duality) Breiger, R.L. (1974) The Duality of Persons and Groups. *Social Forces*, 53(2), 181–190. doi:10.2307/2576011
+- [newman2001scientific](../../references.html#newman2001scientific) Newman, M.E.J. (2001) Scientific Collaboration Networks. II. Shortest Paths, Weighted Networks, and Centrality. *Physical Review E*, 64(1), 016132. doi:10.1103/PhysRevE.64.016132
+- [bonacich1972factoring](../../references.html#bonacich1972factoring) Bonacich, P. (1972) Factoring and Weighting Approaches to Status Scores and Clique Identification. *Journal of Mathematical Sociology*, 2(1), 113–120. doi:10.1080/0022250X.1972.9989806
 
 ## Project {#project}
 
@@ -69,7 +71,7 @@ Measure id: `project`. Original family: Two-mode and bipartite.
 
 **Harness files:** [harness/manifest/twomode.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/twomode.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/tnet/](https://github.com/knapply/net-oracles/tree/main/harness/golden/tnet/)
 
-**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [bonacich1987power](../../references.html#bonacich1987power), [borgatti1997network](../../references.html#borgatti1997network), [borgatti2011analyzing](../../references.html#borgatti2011analyzing), [breiger1974duality](../../references.html#breiger1974duality), [collatz1942einschliessungssatz](../../references.html#collatz1942einschliessungssatz), [daniel1976reorthogonalization](../../references.html#daniel1976reorthogonalization), [everett2013dual](../../references.html#everett2013dual)
+**References:** [bonacich1972factoring](../../references.html#bonacich1972factoring), [breiger1974duality](../../references.html#breiger1974duality)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hunter2008ergm](../../references.html#hunter2008ergm), [opsahl2010node](../../references.html#opsahl2010node)
 

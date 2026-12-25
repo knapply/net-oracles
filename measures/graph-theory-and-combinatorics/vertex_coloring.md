@@ -42,7 +42,11 @@ A color for every node such that tied nodes differ. The fewest colors are hard t
 
 ## References {#concept-references}
 
-[brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [matula1983smallest](../../references.html#matula1983smallest), [welsh1967upper](../../references.html#welsh1967upper)
+- [welsh1967upper](../../references.html#welsh1967upper) Welsh, D.J.A.; Powell, M.B. (1967) An Upper Bound for the Chromatic Number of a Graph and Its Application to Timetabling Problems. *The Computer Journal*, 10(1), 85–86. doi:10.1093/comjnl/10.1.85
+- [matula1983smallest](../../references.html#matula1983smallest) Matula, D.W.; Beck, L.L. (1983) Smallest-Last Ordering and Clustering and Graph Coloring Algorithms. *Journal of the ACM*, 30(3), 417–427. doi:10.1145/2402.322385
+- [brelaz1979new](../../references.html#brelaz1979new) Brélaz, D. (1979) New Methods to Color the Vertices of a Graph. *Communications of the ACM*, 22(4), 251–256. doi:10.1145/359094.359101
+- [kosowski2004classical](../../references.html#kosowski2004classical) Kosowski, A.; Manuszewski, K. (2004) Classical Coloring of Graphs. *Graph Colorings*, 352.
+- [kierstead2010fast](../../references.html#kierstead2010fast) Kierstead, H.A.; Kostochka, A.V.; Mydlarz, M.; Szemerédi, E. (2010) A Fast Algorithm for Equitable Coloring. *Combinatorica*, 30(2), 217–224. doi:10.1007/s00493-010-2483-5
 
 ## Coloring {#st_coloring}
 
@@ -99,7 +103,7 @@ Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f220">F220</a></td><td>NetworkX</td><td>defect</td><td>greedy_color on a DiGraph gives both ends of an arc one colour</td></tr></tbody></table></div>
 
-**References:** [brelaz1979new](../../references.html#brelaz1979new), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kosowski2004classical](../../references.html#kosowski2004classical), [matula1983smallest](../../references.html#matula1983smallest), [welsh1967upper](../../references.html#welsh1967upper)
+**References:** [brelaz1979new](../../references.html#brelaz1979new), [kosowski2004classical](../../references.html#kosowski2004classical), [matula1983smallest](../../references.html#matula1983smallest), [welsh1967upper](../../references.html#welsh1967upper)
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

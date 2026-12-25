@@ -36,6 +36,10 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kannan2004clusterings](../../references.html#kannan2004clusterings) Kannan, R.; Vempala, S.; Vetta, A. (2004) On Clusterings: Good, Bad and Spectral. *Journal of the ACM*, 51(3), 497–515. doi:10.1145/990308.990313
+
 ## Isolated Interpartition Conductance {#cat_conductance_interpartition_isolated}
 
 Measure id: `cat_conductance_interpartition_isolated`. Original family: Communities.

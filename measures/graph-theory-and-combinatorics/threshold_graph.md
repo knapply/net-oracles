@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 
 
 
-*Definition partly written:* Defined by the standard construction without a cited primary source (Chvatal and Hammer 1977 is not among the checked bibliography); the two documented entries are not specified further.
+*Definition partly written:* Defined by the standard construction from general knowledge (Chvatal and Hammer 1977, not read); the two documented entries are not specified further.
 
 <div class="formula-block"><p class="formula-name"><strong>Threshold graph</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[G\ \text{is built from }K_1\ \text{by repeatedly adding an isolated node or a node joined to all existing nodes}\]</div><p class="formula-where">Equivalent: there are node weights \(x_v\) and a threshold \(t\) with \(uv\in E\iff x_u+x_v&gt;t\). Threshold graphs are exactly the graphs without induced \(2K_2\), \(C_4\) or \(P_4\).</p></div>
 
@@ -35,6 +35,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Chordal, perfec
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [chvatal1977aggregation](../../references.html#chvatal1977aggregation) Chvátal, V.; Hammer, P.L. (1977) Aggregation of Inequalities in Integer Programming. *Studies in Integer Programming, Annals of Discrete Mathematics 1*, 145–162.
 
 ## Threshold graphs {#threshold_graph}
 

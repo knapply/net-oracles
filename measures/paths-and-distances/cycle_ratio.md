@@ -38,6 +38,10 @@ Family: [Paths and distances](index.html). Subfamily: Path enumeration and count
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Directed graph, unreachable pairs</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [karp1978characterization](../../references.html#karp1978characterization) Karp, R.M. (1978) A Characterization of the Minimum Cycle Mean in a Digraph. *Discrete Mathematics*, 23(3), 309–311.
+
 ## Minimum/maximum cycle ratio and mean cycle {#cycle_ratio}
 
 Measure id: `cycle_ratio`. Original family: Paths and distances.

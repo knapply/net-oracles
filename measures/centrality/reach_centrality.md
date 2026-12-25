@@ -38,7 +38,10 @@ Number (or share) of other nodes within distance k of every node.
 
 ## References {#concept-references}
 
-[borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2005centrality](../../references.html#brandes2005centrality), [brandes2008variants](../../references.html#brandes2008variants), [butts2008sna](../../references.html#butts2008sna), [freeman1977set](../../references.html#freeman1977set), [girvan2002community](../../references.html#girvan2002community), [hwang2008bridging](../../references.html#hwang2008bridging), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [freeman1977set](../../references.html#freeman1977set) Freeman, L.C. (1977) A Set of Measures of Centrality Based on Betweenness. *Sociometry*, 40(1), 35–41. doi:10.2307/3033543
+- [butts2008sna](../../references.html#butts2008sna) Butts, C.T. (2008) Social Network Analysis with sna. *Journal of Statistical Software*, 24(6), 1–51. doi:10.18637/jss.v024.i06
+- [borgatti2006graph](../../references.html#borgatti2006graph) Borgatti, S.P.; Everett, M.G. (2006) A Graph-Theoretic Perspective on Centrality. *Social Networks*, 28(4), 466–484. doi:10.1016/j.socnet.2005.11.005
 
 ## Mreach closeness {#cat_closeness_mreach}
 
@@ -96,7 +99,7 @@ Measure id: `reach`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2005centrality](../../references.html#brandes2005centrality), [brandes2008variants](../../references.html#brandes2008variants), [butts2008sna](../../references.html#butts2008sna), [freeman1977set](../../references.html#freeman1977set), [girvan2002community](../../references.html#girvan2002community), [hwang2008bridging](../../references.html#hwang2008bridging), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
+**References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [butts2008sna](../../references.html#butts2008sna), [freeman1977set](../../references.html#freeman1977set)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

@@ -929,6 +929,9 @@
      "definition_gives": "\\(M(K_2)=C_5\\).",
      "tools": {}
     }
+   ],
+   "references": [
+    "mycielski1955coloriage"
    ]
   },
   "attribute_matrix": {

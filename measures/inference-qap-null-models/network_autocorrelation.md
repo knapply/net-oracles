@@ -38,6 +38,10 @@ Family: [Inference (QAP, null models)](index.html). Subfamily: QAP and permutati
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [anselin1988spatial](../../references.html#anselin1988spatial) Anselin, L. (1988) Spatial Econometrics: Methods and Models. doi:10.1007/978-94-015-7799-1
+
 ## Network autocorrelation: lag/error model, Moran, Geary {#network_autocorrelation}
 
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).

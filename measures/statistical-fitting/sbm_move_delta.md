@@ -38,6 +38,12 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network of fewer than two nodes. <em>(conventions.json sbm_move_delta)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [peixoto2014efficient](../../references.html#peixoto2014efficient) Peixoto, T.P. (2014) Efficient Monte Carlo and greedy heuristic for the inference of stochastic block models. *Physical Review E*, 89(1), 012804. doi:10.1103/PhysRevE.89.012804
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+
 ## Sbm move delta {#sbm_move_delta}
 
 Measure id: `sbm_move_delta`. Original family: Statistical fitting.

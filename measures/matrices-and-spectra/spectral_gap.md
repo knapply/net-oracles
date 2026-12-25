@@ -38,6 +38,11 @@ Family: [Matrices and spectra](index.html). Subfamily: Spectra. Concept id: `spe
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoory2006expander](../../references.html#hoory2006expander) Hoory, S.; Linial, N.; Wigderson, A. (2006) Expander Graphs and Their Applications. *Bulletin of the American Mathematical Society*, 43(4), 439–561. doi:10.1090/S0273-0979-06-01126-8
+- [fiedler1973algebraic](../../references.html#fiedler1973algebraic) Fiedler, M. (1973) Algebraic Connectivity of Graphs. *Czechoslovak Mathematical Journal*, 23(2), 298–305. doi:10.21136/CMJ.1973.101168
+
 ## Spectral gap {#cat_gap_spectral}
 
 Measure id: `cat_gap_spectral`. Original family: Matrices and spectra.

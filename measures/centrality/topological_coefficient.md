@@ -34,6 +34,10 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [assenov2008topological](../../references.html#assenov2008topological) Assenov, Y.; Ramirez, F.; Schelhorn, S.E.; Lengauer, T.; Albrecht, M. (2008) Computing Topological Parameters of Biological Networks. *Bioinformatics*, 24(2), 282–284. doi:10.1093/bioinformatics/btm554
+
 ## Topocoefficient {#cat_topocoefficient}
 
 Measure id: `cat_topocoefficient`. Original family: Graph theory and combinatorics.

@@ -36,6 +36,11 @@ Family: [Centrality](index.html). Subfamily: Degree and strength. Concept id: `w
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [opsahl2010node](../../references.html#opsahl2010node) Opsahl, T.; Agneessens, F.; Skvoretz, J. (2010) Node Centrality in Weighted Networks: Generalizing Degree and Shortest Paths. *Social Networks*, 32(3), 245–251. doi:10.1016/j.socnet.2010.03.006
+- [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
+
 ## Opsahl alpha-tuned degree and closeness {#opsahl_alpha}
 
 Measure id: `opsahl_alpha`. Original family: Centrality.

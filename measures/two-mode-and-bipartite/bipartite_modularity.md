@@ -34,6 +34,10 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [barber2007modularity](../../references.html#barber2007modularity) Barber, M.J. (2007) Modularity and Community Detection in Bipartite Networks. *Physical Review E*, 76(6), 066102. doi:10.1103/PhysRevE.76.066102
+
 ## Bipartite modularity {#bipartite_modularity}
 
 Measure id: `bipartite_modularity`. Original family: Two-mode and bipartite.

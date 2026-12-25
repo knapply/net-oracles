@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_absdiff">Absdiff</a></td><td><code>cat_absdiff</code></td><td>1</td><td>Sum over ties of the absolute attribute difference.</td></tr><tr><td><a href="#cat_edgecov">Edgecov</a></td><td><code>cat_edgecov</code></td><td>1</td><td>Sum over ties of a dyadic covariate.</td></tr><tr><td><a href="#cat_nodeicov">Nodeicov</a></td><td><code>cat_nodeicov</code></td><td>1</td><td>Sum over ties of the attribute of the target.</td></tr><tr><td><a href="#cat_nodeocov">Nodeocov</a></td><td><code>cat_nodeocov</code></td><td>1</td><td>Sum over ties of the attribute of the source.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+
 ## Absdiff {#cat_absdiff}
 
 Measure id: `cat_absdiff`. Original family: Graph theory and combinatorics.

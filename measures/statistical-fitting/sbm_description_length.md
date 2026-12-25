@@ -36,6 +36,12 @@ Family: [Statistical fitting](index.html). Subfamily: Model fitting. Concept id:
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li><strong>graph-tool</strong>: no value. The oracle script does not run graph-tool on a network of fewer than two nodes (no node to move, a one-block partition of one node). <em>(conventions.json sbm_description_length)</em></li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [peixoto2017nonparametric](../../references.html#peixoto2017nonparametric) Peixoto, T.P. (2017) Nonparametric Bayesian inference of the microcanonical stochastic block model. *Physical Review E*, 95(1), 012317. doi:10.1103/PhysRevE.95.012317
+- [karrer2011stochastic](../../references.html#karrer2011stochastic) Karrer, B.; Newman, M.E.J. (2011) Stochastic blockmodels and community structure in networks. *Physical Review E*, 83(1), 016107. doi:10.1103/PhysRevE.83.016107
+- [peixoto2014hierarchical](../../references.html#peixoto2014hierarchical) Peixoto, T.P. (2014) Hierarchical Block Structures and High-Resolution Model Selection in Large Networks. *Physical Review X*, 4(1), 011047. doi:10.1103/PhysRevX.4.011047
+
 ## Sbm description length {#sbm_description_length}
 
 Measure id: `sbm_description_length`. Original family: Statistical fitting.

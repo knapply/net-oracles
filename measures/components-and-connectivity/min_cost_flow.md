@@ -38,7 +38,9 @@ A maximum flow of least cost between two nodes, with its value.
 
 ## References {#concept-references}
 
-[ahuja1993network](../../references.html#ahuja1993network), [cunningham1976network](../../references.html#cunningham1976network), [dantzig1951application](../../references.html#dantzig1951application), [grigoriadis1986efficient](../../references.html#grigoriadis1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+- [ahuja1993network](../../references.html#ahuja1993network) Ahuja, R.K.; Magnanti, T.L.; Orlin, J.B. (1993) Network Flows: Theory, Algorithms, and Applications.
+- [dantzig1951application](../../references.html#dantzig1951application) Dantzig, G.B. (1951) Application of the Simplex Method to a Transportation Problem. *Activity Analysis of Production and Allocation*, 359–373.
+- [cunningham1976network](../../references.html#cunningham1976network) Cunningham, W.H. (1976) A Network Simplex Method. *Mathematical Programming*, 11(1), 105–116. doi:10.1007/BF01580379
 
 ## Ahuja Orlin Sharma Cyclic Exchange Local Augmentation {#cat_ahuja_augmentation_cyclic_exchange_local_orlin_sharma}
 
@@ -98,7 +100,7 @@ Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
 **Harness files:** [harness/manifest/flow.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/flow.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [ahuja1993network](../../references.html#ahuja1993network), [cunningham1976network](../../references.html#cunningham1976network), [dantzig1951application](../../references.html#dantzig1951application), [grigoriadis1986efficient](../../references.html#grigoriadis1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**References:** [ahuja1993network](../../references.html#ahuja1993network), [cunningham1976network](../../references.html#cunningham1976network), [dantzig1951application](../../references.html#dantzig1951application)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [siek2002boost](../../references.html#siek2002boost)
 

@@ -38,6 +38,10 @@ Family: [Two-mode and bipartite](index.html). Subfamily: Bipartite structure. Co
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [latapy2008basic](../../references.html#latapy2008basic) Latapy, M.; Magnien, C.; Del Vecchio, N. (2008) Basic Notions for the Analysis of Large Two-Mode Networks. *Social Networks*, 30(1), 31–48. doi:10.1016/j.socnet.2007.04.006
+
 ## Latapy clustering {#latapy_clustering}
 
 Measure id: `latapy_clustering`. Original family: Two-mode and bipartite.

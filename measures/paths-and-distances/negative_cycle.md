@@ -34,6 +34,11 @@ Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (single_node). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [bellman1958routing](../../references.html#bellman1958routing) Bellman, R. (1958) On a Routing Problem. *Quarterly of Applied Mathematics*, 16(1), 87–90. doi:10.1090/qam/102435
+- [cherkassky1999negative](../../references.html#cherkassky1999negative) Cherkassky, B.V.; Goldberg, A.V. (1999) Negative-Cycle Detection Algorithms. *Mathematical Programming*, 85(2), 277–311. doi:10.1007/s101070050058
+
 ## Paths negative cycle {#paths_negative_cycle}
 
 Measure id: `paths_negative_cycle`. Original family: Paths and distances.

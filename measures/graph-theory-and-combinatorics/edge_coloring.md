@@ -36,6 +36,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Coloring. Conce
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [vizing1964estimate](../../references.html#vizing1964estimate) Vizing, V.G. (1964) On an Estimate of the Chromatic Class of a p-Graph. *Diskretnyi Analiz*, 3, 25–30.
+
 ## Bipartite edge color {#cat_bipartite_color_edge}
 
 Measure id: `cat_bipartite_color_edge`. Original family: Two-mode and bipartite.

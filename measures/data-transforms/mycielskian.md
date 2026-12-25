@@ -36,6 +36,10 @@ Family: [Data transforms](index.html). Subfamily: Graph operators. Concept id: `
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Two nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [mycielski1955coloriage](../../references.html#mycielski1955coloriage) Mycielski, J. (1955) Sur le coloriage des graphs. *Colloquium Mathematicum*, 3, 161–162.
+
 ## Mycielski graph {#cat_mycielski}
 
 Measure id: `cat_mycielski`. Original family: Generators and rewiring.

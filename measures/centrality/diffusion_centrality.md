@@ -38,6 +38,13 @@ Expected number of times a piece of news from a node is heard, over all nodes, w
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [banerjee2013diffusion](../../references.html#banerjee2013diffusion) Banerjee, A.; Chandrasekhar, A.G.; Duflo, E.; Jackson, M.O. (2013) The Diffusion of Microfinance. *Science*, 341(6144), 1236498. doi:10.1126/science.1236498
+- [pal2014centrality](../../references.html#pal2014centrality) Pal, S.K.; Kundu, S.; Murthy, C.A. (2014) Centrality Measures, Upper Bound, and Influence Maximization in Large Scale Directed Social Networks. *Fundamenta Informaticae*, 130(3), 317–342.
+- [goni2014resting](../../references.html#goni2014resting) Goñi, J.; van den Heuvel, M.P.; Avena-Koenigsberger, A. et al. (2014) Resting-Brain Functional Connectivity Predicted by Analytic Measures of Network Communication. *Proceedings of the National Academy of Sciences*, 111(2), 833–838. doi:10.1073/pnas.1315529111
+- [an2016keyplayer](../../references.html#an2016keyplayer) An, W.; Liu, Y.H. (2016) keyplayer: An R Package for Locating Key Players in Social Networks. *The R Journal*, 8(1), 257–268. doi:10.32614/RJ-2016-018
+
 ## Diffusion {#cat_diffusion}
 
 Measure id: `cat_diffusion`. Original family: Centrality.

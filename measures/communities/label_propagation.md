@@ -38,7 +38,9 @@ Communities found by giving every node its own label and letting it take, repeat
 
 ## References {#concept-references}
 
-[cordasco2010community](../../references.html#cordasco2010community), [raghavan2007near](../../references.html#raghavan2007near), [traag2023large](../../references.html#traag2023large)
+- [raghavan2007near](../../references.html#raghavan2007near) Raghavan, U.N.; Albert, R.; Kumara, S. (2007) Near Linear Time Algorithm to Detect Community Structures in Large-Scale Networks. *Physical Review E*, 76(3), 036106. doi:10.1103/PhysRevE.76.036106
+- [cordasco2010community](../../references.html#cordasco2010community) Cordasco, G.; Gargano, L. (2010) Community Detection via Semi-Synchronous Label Propagation Algorithms. *2010 IEEE International Workshop on: Business Applications of Social Network Analysis (BASNA)*, 1–8. doi:10.1109/BASNA.2010.5730298
+- [traag2023large](../../references.html#traag2023large) Traag, V.A.; Šubelj, L. (2023) Large Network Community Detection by Fast Label Propagation. *Scientific Reports*, 13(1), 2701. doi:10.1038/s41598-023-29610-z
 
 ## Label propagation {#label_propagation}
 

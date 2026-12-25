@@ -38,6 +38,11 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contr
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (empty). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Self-loops</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: agrees. No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense). <em>(harness/golden and harness/manifest (the outputs compared))</em></li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [maccioni2016scalable](../../references.html#maccioni2016scalable) Maccioni, A.; Abadi, D.J. (2016) Scalable Pattern Matching over Compressed Graphs via Dedensification. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 1755–1764. doi:10.1145/2939672.2939856
+- [tian2008efficient](../../references.html#tian2008efficient) Tian, Y.; Hankins, R.A.; Patel, J.M. (2008) Efficient Aggregation for Graph Summarization. *Proceedings of the 2008 ACM SIGMOD International Conference on Management of Data*, 567–580. doi:10.1145/1376616.1376675
+
 ## Dedensify {#gb_dedensify}
 
 Measure id: `gb_dedensify`. Original family: Traversal, trees and DAGs.

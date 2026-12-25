@@ -36,6 +36,11 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [white2003algorithms](../../references.html#white2003algorithms) White, S.; Smyth, P. (2003) Algorithms for Estimating Relative Importance in Networks. *Proceedings of the Ninth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 266–275.
+- [cornish2014santa](../../references.html#cornish2014santa) Cornish, A.J.; Markowetz, F. (2014) SANTA: Quantifying the Functional Content of Molecular Networks. *PLOS Computational Biology*, 10(9), e1003808. doi:10.1371/journal.pcbi.1003808
+
 ## Markovcent {#cat_markovcent}
 
 Measure id: `cat_markovcent`. Original family: Centrality.

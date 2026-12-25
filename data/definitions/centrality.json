@@ -1696,7 +1696,8 @@
    ],
    "references": [
     "alahakoon2011kpath",
-    "borgatti2006identifying"
+    "borgatti2006identifying",
+    "borgatti2006graph"
    ]
   },
   "load_centrality": {
@@ -4643,7 +4644,8 @@
    "references": [
     "borgatti2006identifying",
     "freeman1977set",
-    "butts2008sna"
+    "butts2008sna",
+    "borgatti2006graph"
    ]
   },
   "group_prominence": {
@@ -5466,7 +5468,7 @@
       "any",
       "normalized"
      ],
-     "where": "Mean inverse distance over the reachable nodes: 1 when \\(v\\) is adjacent to every node it reaches; the smallest nonzero value is \\(1/(n-1)\\). Without normalization the sum \\(\\sum_{i\\in R(v)}1/d(v,i)\\) is returned (Sinclair 2007 discusses its centralization)."
+     "where": "Mean inverse distance over the reachable nodes: 1 when \\(v\\) is adjacent to every node it reaches; the smallest nonzero value is \\(1/(n-1)\\). Without normalization the sum \\(\\sum_{i\\in R(v)}1/d(v,i)\\) is returned (Sinclair 2009 discusses its centralization)."
     }
    ],
    "variants": {

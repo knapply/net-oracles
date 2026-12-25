@@ -36,6 +36,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Distances betwe
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hubert1976quadratic](../../references.html#hubert1976quadratic) Hubert, L.; Schultz, J. (1976) Quadratic Assignment as a General Data Analysis Strategy. *British Journal of Mathematical and Statistical Psychology*, 29(2), 190–241. doi:10.1111/j.2044-8317.1976.tb00714.x
+
 ## Hdist {#cat_hdist}
 
 Measure id: `cat_hdist`. Original family: Graph theory and combinatorics.

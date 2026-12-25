@@ -28,6 +28,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_rmat">R-MAT generator</a></td><td><code>gen_rmat</code></td><td>2</td><td>Recursive quadrant model above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [chakrabarti2004rmat](../../references.html#chakrabarti2004rmat) Chakrabarti, D.; Zhan, Y.; Faloutsos, C. (2004) R-MAT: A Recursive Model for Graph Mining. *Proceedings of the 2004 SIAM International Conference on Data Mining*, 442–446. doi:10.1137/1.9781611972740.43
+
 ## R-MAT generator {#gen_rmat}
 
 Measure id: `gen_rmat`. Original family: Generators and rewiring.

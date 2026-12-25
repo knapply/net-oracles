@@ -36,6 +36,10 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `spectra
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [torgerson1952multidimensional](../../references.html#torgerson1952multidimensional) Torgerson, W.S. (1952) Multidimensional scaling: I. Theory and method. *Psychometrika*, 17(4), 401–419. doi:10.1007/BF02288916
+
 ## Layout spectral {#cat_layout_spectral}
 
 Measure id: `cat_layout_spectral`. Original family: Layout.

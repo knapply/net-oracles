@@ -40,7 +40,8 @@ A set of nodes that contains at least one end of every edge.
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+- [baryehuda1985local](../../references.html#baryehuda1985local) Bar-Yehuda, R.; Even, S. (1985) A Local-Ratio Theorem for Approximating the Weighted Vertex Cover Problem. *Annals of Discrete Mathematics*, 25, 27–46. doi:10.1016/S0304-0208(08)73101-3
+- [vazirani2001approximation](../../references.html#vazirani2001approximation) Vazirani, V.V. (2001) Approximation Algorithms. doi:10.1007/978-3-662-04565-7
 
 ## Vertex cover {#vertex_cover}
 
@@ -82,7 +83,7 @@ Measure id: `ap_vertex_cover`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [vazirani2001approximation](../../references.html#vazirani2001approximation), [white2001fast](../../references.html#white2001fast)
+**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [vazirani2001approximation](../../references.html#vazirani2001approximation)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

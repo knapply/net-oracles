@@ -424,7 +424,10 @@
   },
   "local_assortativity": {
    "status": "name_only",
-   "note": "Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) is not in the sources checked and no verified bibliography entry is available."
+   "note": "Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) was not read.",
+   "references": [
+    "piraveenan2008local"
+   ]
   },
   "mixing_matrix": {
    "status": "complete",

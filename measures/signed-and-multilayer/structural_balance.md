@@ -38,6 +38,12 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [harary1953notion](../../references.html#harary1953notion) Harary, F. (1953) On the Notion of Balance of a Signed Graph. *Michigan Mathematical Journal*, 2(2), 143–146. doi:10.1307/mmj/1028989917
+- [cartwright1956structural](../../references.html#cartwright1956structural) Cartwright, D.; Harary, F. (1956) Structural Balance: A Generalization of Heider's Theory. *Psychological Review*, 63(5), 277–293. doi:10.1037/h0046049
+- [doreian1996partitioning](../../references.html#doreian1996partitioning) Doreian, P.; Mrvar, A. (1996) A Partitioning Approach to Structural Balance. *Social Networks*, 18(2), 149–168. doi:10.1016/0378-8733(95)00259-6
+
 ## Structural balance, frustration index, signed blockmodels {#signed_balance}
 
 Measure id: `signed_balance`. Original family: Signed and multilayer.

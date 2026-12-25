@@ -34,6 +34,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 <div class="edge-details"><details><summary>Empty graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: no value. NetworkX's chain_decomposition rejects multigraphs. <em>(conventions.json gb_chain_count / gb_chain_count)</em></li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [schmidt2013simple](../../references.html#schmidt2013simple) Schmidt, J.M. (2013) A Simple Test on 2-Vertex- and 2-Edge-Connectivity. *Information Processing Letters*, 113(7), 241–244. doi:10.1016/j.ipl.2013.01.016
+
 ## Chain count {#gb_chain_count}
 
 Measure id: `gb_chain_count`. Original family: Traversal, trees and DAGs.

@@ -46,7 +46,10 @@ The share of the pairs of a node's neighbors that are tied to each other (Watts 
 
 ## References {#concept-references}
 
-[barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+- [watts1998collective](../../references.html#watts1998collective) Watts, D.J.; Strogatz, S.H. (1998) Collective Dynamics of Small-World' Networks. *Nature*, 393(6684), 440–442. doi:10.1038/30918
+- [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
+- [onnela2005intensity](../../references.html#onnela2005intensity) Onnela, J.P.; Saramäki, J.; Kertész, J.; Kaski, K. (2005) Intensity and Coherence of Motifs in Weighted Complex Networks. *Physical Review E*, 71(6), 065103. doi:10.1103/PhysRevE.71.065103
+- [fagiolo2007clustering](../../references.html#fagiolo2007clustering) Fagiolo, G. (2007) Clustering in Complex Directed Networks. *Physical Review E*, 76(2), 026107. doi:10.1103/PhysRevE.76.026107
 
 ## Average clustering {#average_clustering}
 
@@ -78,7 +81,7 @@ Measure id: `average_clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f021">F021</a></td><td>Gephi toolkit</td><td>convention</td><td>Average clustering leaves out nodes of degree below 2</td></tr></tbody></table></div>
 
-**References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+**References:** [barrat2004architecture](../../references.html#barrat2004architecture)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit)
 
@@ -115,7 +118,7 @@ Measure id: `clustering`. Original family: Descriptive statistics.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f051">F051</a></td><td>JGraphT</td><td>convention</td><td>Local clustering counts ordered neighbour pairs on directed input; counts loops and parallel edges in pseudographs</td></tr><tr><td><a href="../../findings.html#f052">F052</a></td><td>Boost Graph Library</td><td>convention</td><td>Clustering counts loops and parallel edges as extra neighbours</td></tr><tr><td><a href="../../findings.html#f056">F056</a></td><td>BCT (Octave)</td><td>convention</td><td>clustering_coef_bd and transitivity_bd are Fagiolo's directed coefficients</td></tr><tr><td><a href="../../findings.html#f204">F204</a></td><td>Gephi toolkit</td><td>defect</td><td>Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others</td></tr><tr><td><a href="../../findings.html#f235">F235</a></td><td>Gephi toolkit</td><td>defect</td><td>Clustering coefficients change when self-loops are added</td></tr></tbody></table></div>
 
-**References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
+**References:** [barrat2004architecture](../../references.html#barrat2004architecture)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [opsahl2010node](../../references.html#opsahl2010node), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork)
 

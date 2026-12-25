@@ -34,6 +34,10 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: DAGs and topological
 
 <div class="edge-details"><details><summary>Too few nodes for the formula</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li><strong>NetworkX</strong>: differs. NetworkX sums over every citer published up to the end of the window, including citers published before the focal node, and counts in the pool n every citer of a reference whatever its time; Funk and Owen-Smith (and the reference value's default) count only the papers published after the focal paper and at most delta after it. NetworkX 1, reference undefined, since the only citer predates the focal paper). The tolerance is NetworkX's rounding of the index to two decimals. <em>(conventions.json nxs_cd_index / nxs_cd_index_delta0)</em></li></ul></details></div>
 
+## References {#concept-references}
+
+- [funk2017dynamic](../../references.html#funk2017dynamic) Funk, R.J.; Owen-Smith, J. (2017) A Dynamic Network Measure of Technological Change. *Management Science*, 63(3), 791–817. doi:10.1287/mnsc.2015.2366
+
 ## CD index {#nxs_cd_index}
 
 Measure id: `nxs_cd_index`. Original family: Graph theory and combinatorics.

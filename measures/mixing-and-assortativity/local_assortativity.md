@@ -16,7 +16,11 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 
 
-*Definition not yet written.* Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) is not in the sources checked and no verified bibliography entry is available.
+*Definition not yet written.* Documented only (BCT): the sources give the name of a node-level assortativity function; the definition (local assortativity, e.g. Piraveenan et al. 2008) was not read.
+
+## References {#concept-references}
+
+- [piraveenan2008local](../../references.html#piraveenan2008local) Piraveenan, M.; Prokopenko, M.; Zomaya, A.Y. (2008) Local Assortativeness in Scale-Free Networks. *EPL (Europhysics Letters)*, 84(2), 28002. doi:10.1209/0295-5075/84/28002
 
 ## Local assortativity {#cat_assortativity_local}
 

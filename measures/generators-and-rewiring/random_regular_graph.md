@@ -34,6 +34,11 @@ Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs.
 
 <div class="edge-details"><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [steger1999generating](../../references.html#steger1999generating) Steger, A.; Wormald, N.C. (1999) Generating Random Regular Graphs Quickly. *Combinatorics, Probability and Computing*, 8(4), 377–396. doi:10.1017/S0963548399003867
+- [bollobas1980probabilistic](../../references.html#bollobas1980probabilistic) Bollobás, B. (1980) A Probabilistic Proof of an Asymptotic Formula for the Number of Labelled Regular Graphs. *European Journal of Combinatorics*, 1(4), 311–316. doi:10.1016/S0195-6698(80)80030-8
+
 ## Random regular graph generator {#gen_regular}
 
 Measure id: `gen_regular`. Original family: Generators and rewiring.

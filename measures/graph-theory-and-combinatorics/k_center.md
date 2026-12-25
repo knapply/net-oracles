@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 
 
 
-*Definition partly written:* Defined from the textbook problem and the farthest-first heuristic without a cited primary source (Gonzalez 1985 is not among the checked bibliography).
+*Definition partly written:* Defined from the textbook problem and the farthest-first heuristic from general knowledge (Gonzalez 1985, not read).
 
 <div class="formula-block"><p class="formula-name"><strong>\(k\)-centre problem</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\min_{|K|=k}\ \max_{v\in V}d(v,K)\]</div><p class="formula-where">Choose \(k\) centres to minimize the largest distance of a node to its nearest centre (NP-hard).</p></div>
 
@@ -37,6 +37,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Independent set
 **Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details></div>
+
+## References {#concept-references}
+
+- [gonzalez1985clustering](../../references.html#gonzalez1985clustering) Gonzalez, T.F. (1985) Clustering to Minimize the Maximum Intercluster Distance. *Theoretical Computer Science*, 38, 293–306.
 
 ## Gon Heuristic {#cat_gon_heuristic}
 

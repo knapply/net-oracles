@@ -40,7 +40,9 @@ How often an edge lies on shortest paths: over all pairs of nodes, the share of 
 
 ## References {#concept-references}
 
-[brandes2008variants](../../references.html#brandes2008variants)
+- [girvan2002community](../../references.html#girvan2002community) Girvan, M.; Newman, M.E.J. (2002) Community structure in social and biological networks. *Proceedings of the National Academy of Sciences*, 99(12), 7821–7826. doi:10.1073/pnas.122653799
+- [brandes2001faster](../../references.html#brandes2001faster) Brandes, U. (2001) A Faster Algorithm for Betweenness Centrality. *Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249
+- [brandes2008variants](../../references.html#brandes2008variants) Brandes, U. (2008) On Variants of Shortest-Path Betweenness Centrality and Their Generic Computation. *Social Networks*, 30(2), 136–145. doi:10.1016/j.socnet.2007.11.001
 
 ## Edge betweenness {#edge_betweenness}
 

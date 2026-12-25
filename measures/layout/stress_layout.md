@@ -42,7 +42,9 @@ Positions for drawing in which the distance between two nodes is as close as pos
 
 ## References {#concept-references}
 
-[brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+- [kamada1989algorithm](../../references.html#kamada1989algorithm) Kamada, T.; Kawai, S. (1989) An Algorithm for Drawing General Undirected Graphs. *Information Processing Letters*, 31(1), 7–15. doi:10.1016/0020-0190(89)90102-6
+- [gansner2005graph](../../references.html#gansner2005graph) Gansner, E.R.; Koren, Y.; North, S. (2005) Graph Drawing by Stress Majorization. *Graph Drawing (GD 2004)*, 3383, 239–250. doi:10.1007/978-3-540-31843-9\_25
+- [ortmann2017sparse](../../references.html#ortmann2017sparse) Ortmann, M.; Klimenta, M.; Brandes, U. (2017) A Sparse Stress Model. *Journal of Graph Algorithms and Applications*, 21(5), 791–821. doi:10.7155/jgaa.00440
 
 ## Layout constrained stress {#cat_constrained_layout_stress}
 
@@ -98,7 +100,7 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 **Harness files:** [harness/manifest/layout.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/layout.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+**References:** [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [ortmann2017sparse](../../references.html#ortmann2017sparse)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -120,7 +122,7 @@ Measure id: `layout_stress_value`. Original family: Layout.
 
 **Harness files:** [harness/manifest/layout.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/layout.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [brandes2007eigensolver](../../references.html#brandes2007eigensolver), [brandes2009experimental](../../references.html#brandes2009experimental), [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [mises1929praktische](../../references.html#mises1929praktische), [ortmann2017sparse](../../references.html#ortmann2017sparse)
+**References:** [gansner2005graph](../../references.html#gansner2005graph), [kamada1989algorithm](../../references.html#kamada1989algorithm), [ortmann2017sparse](../../references.html#ortmann2017sparse)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

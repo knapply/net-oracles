@@ -28,6 +28,10 @@ Family: [Matrices and spectra](index.html). Subfamily: Graph matrices. Concept i
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_matrix_tournament">Tournament matrix</a></td><td><code>cat_matrix_tournament</code></td><td>1</td><td>Tournament matrix as above; the tool entry is known by name only.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [harary1965structural](../../references.html#harary1965structural) Harary, F.; Norman, R.Z.; Cartwright, D. (1965) Structural Models: An Introduction to the Theory of Directed Graphs.
+
 ## Tournament matrix {#cat_matrix_tournament}
 
 Measure id: `cat_matrix_tournament`. Original family: Matrices and spectra.

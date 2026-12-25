@@ -28,6 +28,10 @@ Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `layered
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#layout_sugiyama">Sugiyama layered layout</a></td><td><code>layout_sugiyama</code></td><td>1</td><td>The layered drawing whose crossing-reduction step uses the barycenter rule above (after layer assignment); ordering ties are broken by an unspecified rule.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [sugiyama1981methods](../../references.html#sugiyama1981methods) Sugiyama, K.; Tagawa, S.; Toda, M. (1981) Methods for Visual Understanding of Hierarchical System Structures. *IEEE Transactions on Systems, Man, and Cybernetics*, 11(2), 109–125. doi:10.1109/TSMC.1981.4308636
+
 ## Barycenter Greedy Two Layered Bipartite Layout2 D {#cat_barycenter_bipartite_d_greedy_layered_layout2_two}
 
 Measure id: `cat_barycenter_bipartite_d_greedy_layered_layout2_two`. Original family: Layout.

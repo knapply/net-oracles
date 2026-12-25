@@ -36,7 +36,7 @@ Fluid communities of a connected undirected network: k groups found by density-p
 
 ## References {#concept-references}
 
-[pares2018fluid](../../references.html#pares2018fluid)
+- [pares2018fluid](../../references.html#pares2018fluid) Parés, F.; Garcia-Gasulla, D.; Vilalta, A.; Moreno, J.; Ayguadé, E.; Labarta, J. et al. (2018) Fluid Communities: A Competitive, Scalable and Diverse Community Detection Algorithm. *Complex Networks & Their Applications VI (COMPLEX NETWORKS 2017)*, 689, 229–240. doi:10.1007/978-3-319-72150-7\_19
 
 ## Fluid communities {#fluid_communities}
 

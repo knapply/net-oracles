@@ -540,7 +540,8 @@
    "references": [
     "frank1986markov",
     "strauss1990pseudolikelihood",
-    "morris2008specification"
+    "morris2008specification",
+    "holland1981exponential"
    ]
   },
   "ergm_mcmle": {
@@ -662,7 +663,9 @@
     "geyer1992constrained",
     "hunter2006inference",
     "hummel2012improving",
-    "snijders2002markov"
+    "snijders2002markov",
+    "frank1986markov",
+    "holland1981exponential"
    ]
   },
   "ergm_mple": {
@@ -775,7 +778,8 @@
    "references": [
     "strauss1990pseudolikelihood",
     "frank1986markov",
-    "morris2008specification"
+    "morris2008specification",
+    "holland1981exponential"
    ]
   },
   "ergm_sim_mean": {
@@ -886,7 +890,9 @@
     "hastings1970monte",
     "snijders2002markov",
     "morris2008specification",
-    "hunter2008ergm"
+    "hunter2008ergm",
+    "frank1986markov",
+    "holland1981exponential"
    ]
   },
   "ergm_statistics": {
@@ -1450,7 +1456,8 @@
    ],
    "references": [
     "peixoto2017nonparametric",
-    "peixoto2014efficient"
+    "peixoto2014efficient",
+    "karrer2011stochastic"
    ]
   },
   "statistical_inference_clustering": {
@@ -1536,7 +1543,8 @@
    "references": [
     "peixoto2017nonparametric",
     "peixoto2014efficient",
-    "peixoto2020mergesplit"
+    "peixoto2020mergesplit",
+    "karrer2011stochastic"
    ]
   },
   "gergm": {

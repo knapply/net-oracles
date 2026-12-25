@@ -38,6 +38,12 @@ Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept
 
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [alahakoon2011kpath](../../references.html#alahakoon2011kpath) Alahakoon, T.; Tripathi, R.; Kourtellis, N.; Simha, R.; Iamnitchi, A. (2011) K-Path Centrality: A New Centrality Measure in Social Networks. *Proceedings of the 4th Workshop on Social Network Systems*, 1–6.
+- [borgatti2006identifying](../../references.html#borgatti2006identifying) Borgatti, S.P. (2006) Identifying Sets of Key Players in a Social Network. *Computational and Mathematical Organization Theory*, 12(1), 21–34. doi:10.1007/s10588-006-7084-x
+- [borgatti2006graph](../../references.html#borgatti2006graph) Borgatti, S.P.; Everett, M.G. (2006) A Graph-Theoretic Perspective on Centrality. *Social Networks*, 28(4), 466–484. doi:10.1016/j.socnet.2005.11.005
+
 ## Geokpath {#cat_geokpath}
 
 Measure id: `cat_geokpath`. Original family: Paths and distances.

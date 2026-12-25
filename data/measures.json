@@ -37,12 +37,7 @@
   "definition": "Bonacich power centrality of every node for a given attenuation exponent.",
   "references": [
    "bonacich1987power",
-   "bonacich2001eigenvector",
-   "brin1998anatomy",
-   "collatz1942einschliessungssatz",
-   "katz1953new",
-   "kleinberg1999authoritative",
-   "langville2004deeper"
+   "bonacich2001eigenvector"
   ]
  },
  {
@@ -361,11 +356,8 @@
   "references": [
    "boldi2014axioms",
    "freeman1978centrality",
-   "marchiori2000harmony",
    "rochat2009closeness",
    "sabidussi1966centrality",
-   "staudt2016networkit",
-   "then2014more",
    "wasserman1994social"
   ]
  },
@@ -387,10 +379,7 @@
   "definition": "Betweenness of nodes and edges for chosen sources and targets (Brandes 2008), which includes betweenness from a sample of sources.",
   "references": [
    "brandes2001faster",
-   "brandes2007centrality",
-   "brandes2008variants",
-   "goh2001universal",
-   "piraveenan2013percolation"
+   "brandes2008variants"
   ]
  },
  {
@@ -401,8 +390,7 @@
   "variant": "Communicability",
   "definition": "Communicability of every pair of nodes: the matrix exponential of the adjacency matrix, per component (Estrada and Hatano 2008).",
   "references": [
-   "estrada2008communicability",
-   "estrada2009communicability"
+   "estrada2008communicability"
   ]
  },
  {
@@ -425,13 +413,8 @@
   "definition": "Current-flow (random-walk) betweenness of every node and edge, over all pairs of a source and a target.",
   "references": [
    "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
    "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "newman2005measure"
   ]
  },
  {
@@ -443,13 +426,8 @@
   "definition": "Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).",
   "references": [
    "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
    "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "newman2005measure"
   ]
  },
  {
@@ -461,12 +439,7 @@
   "definition": "Current-flow closeness: the inverse of a node's mean resistance distance to the others. Equal to information centrality up to scale (Brandes and Fleischer 2005).",
   "references": [
    "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
    "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
    "stephenson1989rethinking"
   ]
  },
@@ -479,13 +452,8 @@
   "definition": "Current-flow betweenness of every node and edge for flow between given source and target nodes.",
   "references": [
    "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
    "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "newman2005measure"
   ]
  },
  {
@@ -495,10 +463,7 @@
   "concept": "dispersion",
   "variant": "Dispersion",
   "definition": "Dispersion of the tie between each given pair of nodes (Backstrom and Kleinberg), one value per pair.",
-  "references": [
-   "qi2012laplacian",
-   "zhang2016identifying"
-  ]
+  "references": []
  },
  {
   "id": "cx_edge_load",
@@ -508,11 +473,8 @@
   "variant": "Edge load",
   "definition": "Load carried by every edge when each node sends one unit to every other node along shortest paths and the units split equally at every branching.",
   "references": [
-   "brandes2001faster",
-   "brandes2007centrality",
    "brandes2008variants",
-   "goh2001universal",
-   "piraveenan2013percolation"
+   "goh2001universal"
   ]
  },
  {
@@ -532,11 +494,8 @@
   "variant": "Load",
   "definition": "Load carried by every node when each node sends one unit to every other node along shortest paths and, at every branching, the unit splits equally among the next nodes (Goh, Kahng and Kim 2001). It differs from betweenness where branches rejoin.",
   "references": [
-   "brandes2001faster",
-   "brandes2007centrality",
    "brandes2008variants",
-   "goh2001universal",
-   "piraveenan2013percolation"
+   "goh2001universal"
   ]
  },
  {
@@ -548,9 +507,6 @@
   "definition": "Percolation centrality of every node for given percolation states (Piraveenan, Prokopenko and Hossain 2013).",
   "references": [
    "brandes2001faster",
-   "brandes2007centrality",
-   "brandes2008variants",
-   "goh2001universal",
    "piraveenan2013percolation"
   ]
  },
@@ -562,8 +518,6 @@
   "variant": "Reaching",
   "definition": "The global reaching centrality of a network, from the local one of every node (Mones, Vicsek and Vicsek 2012).",
   "references": [
-   "johnson2014trophic",
-   "levine1980several",
    "mones2012hierarchy",
    "tarjan1972depth"
   ]
@@ -576,14 +530,8 @@
   "variant": "Resistance",
   "definition": "Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).",
   "references": [
-   "brandes2005centrality",
    "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
-   "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "klein1993resistance"
   ]
  },
  {
@@ -594,14 +542,8 @@
   "variant": "Second order",
   "definition": "Second-order centrality of every node: the standard deviation of its return times in a random walk (Kermarrec et al. 2011).",
   "references": [
-   "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
    "kermarrec2011second",
-   "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "levene2002kemeny"
   ]
  },
  {
@@ -613,9 +555,7 @@
   "definition": "Trophic incoherence parameter of a directed network: the standard deviation of the trophic differences (Johnson et al.).",
   "references": [
    "johnson2014trophic",
-   "levine1980several",
-   "mones2012hierarchy",
-   "tarjan1972depth"
+   "levine1980several"
   ]
  },
  {
@@ -626,7 +566,6 @@
   "variant": "Voterank",
   "definition": "VoteRank: up to a given number of influential spreaders, chosen one at a time by voting, in the order chosen.",
   "references": [
-   "qi2012laplacian",
    "zhang2016identifying"
   ]
  },
@@ -661,11 +600,7 @@
    "bonacich1972factoring",
    "bonacich1987power",
    "collatz1942einschliessungssatz",
-   "daniel1976reorthogonalization",
-   "lanczos1950iteration",
-   "mises1929praktische",
-   "stewart2002krylov",
-   "wu2000thick"
+   "mises1929praktische"
   ]
  },
  {
@@ -676,11 +611,8 @@
   "variant": "Flow betweenness",
   "definition": "The maximum flow between other pairs of nodes that depends on a node (Freeman, Borgatti and White 1991): the drop in maximum flow when the node is removed, summed over the pairs. Tools scale the sum in different ways.",
   "references": [
-   "borgatti2006identifying",
    "brandes2008variants",
    "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
    "ford1956maximal",
    "freeman1991centrality",
    "koschutzki2005centrality"
@@ -696,12 +628,7 @@
   "references": [
    "borgatti2006identifying",
    "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "everett1999centrality"
   ]
  },
  {
@@ -713,13 +640,7 @@
   "definition": "Closeness of a set of nodes taken together, from the distance of every node outside the set to its nearest member (Everett and Borgatti 1999).",
   "references": [
    "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "everett1999centrality"
   ]
  },
  {
@@ -731,13 +652,7 @@
   "definition": "Degree of a set of nodes taken together: the number, or share, of the nodes outside the set that are tied to at least one member (Everett and Borgatti 1999).",
   "references": [
    "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "everett1999centrality"
   ]
  },
  {
@@ -751,11 +666,7 @@
    "boldi2014axioms",
    "freeman1978centrality",
    "marchiori2000harmony",
-   "rochat2009closeness",
-   "sabidussi1966centrality",
-   "staudt2016networkit",
-   "then2014more",
-   "wasserman1994social"
+   "rochat2009closeness"
   ]
  },
  {
@@ -766,13 +677,6 @@
   "variant": "Hits",
   "definition": "Two scores for every node of a directed network: a good hub points to good authorities, and a good authority is pointed to by good hubs (Kleinberg 1999).",
   "references": [
-   "bonacich1972factoring",
-   "bonacich1987power",
-   "bonacich2001eigenvector",
-   "brin1998anatomy",
-   "collatz1942einschliessungssatz",
-   "hagberg2008exploring",
-   "katz1953new",
    "kleinberg1999authoritative"
   ]
  },
@@ -793,13 +697,7 @@
   "variant": "Information centrality",
   "definition": "Stephenson and Zelen's information centrality of every node.",
   "references": [
-   "borgatti2006identifying",
    "brandes2005centrality",
-   "brandes2008variants",
-   "butts2008sna",
-   "freeman1977set",
-   "girvan2002community",
-   "hwang2008bridging",
    "stephenson1989rethinking"
   ]
  },
@@ -811,14 +709,8 @@
   "variant": "Katz",
   "definition": "Number of walks of every length that end at a node, each step of a walk discounted by a factor alpha, plus a constant (Katz 1953).",
   "references": [
-   "bonacich1972factoring",
-   "bonacich1987power",
    "bonacich2001eigenvector",
-   "brin1998anatomy",
-   "collatz1942einschliessungssatz",
-   "hagberg2008exploring",
-   "katz1953new",
-   "kleinberg1999authoritative"
+   "katz1953new"
   ]
  },
  {
@@ -829,14 +721,7 @@
   "variant": "Kpp_optimum / distance_fragmentation",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -847,14 +732,7 @@
   "variant": "Kpp_optimum / distance_reach",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -865,14 +743,7 @@
   "variant": "Kpp_optimum / fragmentation",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -883,14 +754,7 @@
   "variant": "Kpp_optimum / m_reach",
   "definition": "The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -901,14 +765,7 @@
   "variant": "Kpp_single / distance_fragmentation",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -919,14 +776,7 @@
   "variant": "Kpp_single / distance_reach",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -937,14 +787,7 @@
   "variant": "Kpp_single / fragmentation",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -955,14 +798,7 @@
   "variant": "Kpp_single / m_reach",
   "definition": "Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.",
   "references": [
-   "borgatti2006identifying",
-   "brandes2008variants",
-   "dinic1970algorithm",
-   "everett1999centrality",
-   "everton2012disrupting",
-   "ford1956maximal",
-   "freeman1991centrality",
-   "koschutzki2005centrality"
+   "borgatti2006identifying"
   ]
  },
  {
@@ -1036,14 +872,7 @@
   "variant": "Pagerank",
   "definition": "The share of time a random surfer spends at each node: at every step the surfer follows an outgoing edge with probability d, and otherwise jumps to a node chosen at random (Brin and Page 1998). A node without outgoing edges needs a rule of its own.",
   "references": [
-   "bonacich1972factoring",
-   "bonacich1987power",
-   "bonacich2001eigenvector",
-   "brin1998anatomy",
-   "collatz1942einschliessungssatz",
-   "hagberg2008exploring",
-   "katz1953new",
-   "kleinberg1999authoritative"
+   "brin1998anatomy"
   ]
  },
  {
@@ -1064,13 +893,8 @@
   "definition": "Number (or share) of other nodes within distance k of every node.",
   "references": [
    "borgatti2006identifying",
-   "brandes2005centrality",
-   "brandes2008variants",
    "butts2008sna",
-   "freeman1977set",
-   "girvan2002community",
-   "hwang2008bridging",
-   "stephenson1989rethinking"
+   "freeman1977set"
   ]
  },
  {
@@ -1119,10 +943,7 @@
   "references": [
    "andersen2006local",
    "brin1998anatomy",
-   "grover2016node2vec",
-   "tong2006fast",
-   "vose1991linear",
-   "walker1977new"
+   "tong2006fast"
   ]
  },
  {
@@ -1324,7 +1145,6 @@
   "references": [
    "bron1973algorithm",
    "eppstein2010listing",
-   "matula1983smallest",
    "tomita2006worst"
   ]
  },
@@ -1380,13 +1200,7 @@
   "concept": "factions",
   "variant": "Factions errors",
   "definition": "Factions: a partition into k groups that best fits the ideal pattern of ties inside groups only, by tabu search from random starts.",
-  "references": [
-   "borgatti1999models",
-   "borgatti2002ucinet",
-   "doreian2005generalized",
-   "glover1989tabu",
-   "hanneman2005introduction"
-  ]
+  "references": []
  },
  {
   "id": "graphlets",
@@ -1406,8 +1220,7 @@
   "definition": "Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbours among the others.",
   "references": [
    "bron1973algorithm",
-   "seidman1978graph",
-   "seidman1983network"
+   "seidman1978graph"
   ]
  },
  {
@@ -1418,11 +1231,6 @@
   "variant": "K truss",
   "definition": "The k-truss: the edges in at least k - 2 triangles of the subgraph, and the nodes they touch.",
   "references": [
-   "batagelj2003algorithm",
-   "carmi2007model",
-   "goltsev2006k",
-   "hagberg2008exploring",
-   "hebertdufresne2016multi",
    "seidman1983network",
    "wang2012truss"
   ]
@@ -1436,9 +1244,7 @@
   "definition": "Edge connectivity between every pair of nodes, read off Gusfield's flow tree.",
   "references": [
    "borgatti1990ls",
-   "edmonds1972theoretical",
    "ford1956maximal",
-   "gomory1961multi",
    "gusfield1990very"
   ]
  },
@@ -1451,9 +1257,6 @@
   "definition": "Gusfield's equivalent flow tree: each node's parent and the edge connectivity to it (n - 1 maximum flows).",
   "references": [
    "borgatti1990ls",
-   "edmonds1972theoretical",
-   "ford1956maximal",
-   "gomory1961multi",
    "gusfield1990very"
   ]
  },
@@ -1507,7 +1310,6 @@
   "definition": "n-clans: the n-cliques whose induced subgraph also has diameter at most n.",
   "references": [
    "alba1973graph",
-   "luce1950connectivity",
    "mokken1979cliques"
   ]
  },
@@ -1550,13 +1352,7 @@
   "variant": "Onion",
   "definition": "Onion layer of every node, from 1: the round of the core peeling in which it is removed.",
   "references": [
-   "batagelj2003algorithm",
-   "carmi2007model",
-   "goltsev2006k",
-   "hagberg2008exploring",
-   "hebertdufresne2016multi",
-   "seidman1983network",
-   "wang2012truss"
+   "hebertdufresne2016multi"
   ]
  },
  {
@@ -1576,11 +1372,6 @@
   "variant": "Truss",
   "definition": "Truss number of every edge: the largest k whose k-truss contains it.",
   "references": [
-   "batagelj2003algorithm",
-   "carmi2007model",
-   "goltsev2006k",
-   "hagberg2008exploring",
-   "hebertdufresne2016multi",
    "seidman1983network",
    "wang2012truss"
   ]
@@ -1884,13 +1675,7 @@
   "definition": "Component labels after removing the most central edges one at a time until at least k components exist (NetworkX's edge betweenness partition).",
   "references": [
    "brandes2001faster",
-   "chen2014extension",
-   "clauset2004finding",
-   "cordasco2010community",
-   "fortunato2010community",
-   "girvan2002community",
-   "hagberg2008exploring",
-   "kernighan1970efficient"
+   "girvan2002community"
   ]
  },
  {
@@ -1918,16 +1703,7 @@
   "concept": "clique_percolation",
   "variant": "K clique",
   "definition": "Clique percolation communities: unions of maximal cliques of at least k nodes that share k - 1 nodes.",
-  "references": [
-   "brandes2001faster",
-   "chen2014extension",
-   "clauset2004finding",
-   "cordasco2010community",
-   "fortunato2010community",
-   "girvan2002community",
-   "hagberg2008exploring",
-   "kernighan1970efficient"
-  ]
+  "references": []
  },
  {
   "id": "cnx_kernighan_lin",
@@ -2109,8 +1885,7 @@
   "variant": "Leading eigen",
   "definition": "Leading eigenvector communities by repeated modularity-matrix splits (Newman); returns the membership, its modularity and the number of splits.",
   "references": [
-   "newman2006modularity",
-   "wu2000thick"
+   "newman2006modularity"
   ]
  },
  {
@@ -2133,10 +1908,6 @@
   "definition": "Louvain communities of an undirected network by greedy modularity moves and aggregation.",
   "references": [
    "blondel2008fast",
-   "dugue2015directed",
-   "leicht2008community",
-   "newman2004analysis",
-   "newman2004finding",
    "newman2006modularity",
    "reichardt2006statistical",
    "traag2019louvain"
@@ -2151,10 +1922,6 @@
   "definition": "Louvain communities of an undirected network by greedy modularity moves and aggregation.",
   "references": [
    "blondel2008fast",
-   "dugue2015directed",
-   "leicht2008community",
-   "newman2004analysis",
-   "newman2004finding",
    "newman2006modularity",
    "reichardt2006statistical",
    "traag2019louvain"
@@ -2234,7 +2001,7 @@
   "family": "Communities",
   "concept": "walktrap",
   "variant": "Walktrap",
-  "definition": "Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2005).",
+  "definition": "Communities found by merging, step by step, the groups whose short random walks end in similar places (Pons and Latapy 2006).",
   "references": [
    "pons2006computing"
   ]
@@ -2248,12 +2015,8 @@
   "definition": "Local node connectivity of every ordered pair, as an n-by-n matrix.",
   "references": [
    "esfahanian1984computing",
-   "even1975algorithm",
    "even1975network",
-   "ford1956maximal",
-   "harary1969graph",
-   "menger1927allgemeinen",
-   "schnorr1979bottlenecks"
+   "menger1927allgemeinen"
   ]
  },
  {
@@ -2283,12 +2046,8 @@
   "definition": "Local node connectivity of every ordered pair, as an n-by-n matrix.",
   "references": [
    "esfahanian1984computing",
-   "even1975algorithm",
    "even1975network",
-   "ford1956maximal",
-   "harary1969graph",
-   "menger1927allgemeinen",
-   "schnorr1979bottlenecks"
+   "menger1927allgemeinen"
   ]
  },
  {
@@ -2543,12 +2302,9 @@
   "definition": "Global edge connectivity: the fewest edges whose removal disconnects the network.",
   "references": [
    "esfahanian1984computing",
-   "even1975algorithm",
-   "even1975network",
    "ford1956maximal",
    "harary1969graph",
-   "menger1927allgemeinen",
-   "schnorr1979bottlenecks"
+   "menger1927allgemeinen"
   ]
  },
  {
@@ -2587,12 +2343,9 @@
   "definition": "A smallest set of edges whose removal disconnects the network.",
   "references": [
    "esfahanian1984computing",
-   "even1975algorithm",
    "even1975network",
    "ford1956maximal",
-   "hagberg2008exploring",
-   "menger1927allgemeinen",
-   "schnorr1979bottlenecks"
+   "menger1927allgemeinen"
   ]
  },
  {
@@ -2613,8 +2366,7 @@
   "definition": "The Gomory-Hu tree of an undirected network: each node's parent and the minimum cut value to it (Gusfield).",
   "references": [
    "gomory1961multi",
-   "gusfield1990very",
-   "hagberg2008exploring"
+   "gusfield1990very"
   ]
  },
  {
@@ -2626,8 +2378,7 @@
   "definition": "The Gomory-Hu tree of an undirected network: each node's parent and the minimum cut value to it (Gusfield).",
   "references": [
    "gomory1961multi",
-   "gusfield1990very",
-   "hagberg2008exploring"
+   "gusfield1990very"
   ]
  },
  {
@@ -2676,8 +2427,7 @@
   "references": [
    "dinic1970algorithm",
    "ford1956maximal",
-   "ford1962flows",
-   "hagberg2008exploring"
+   "ford1962flows"
   ]
  },
  {
@@ -2690,9 +2440,7 @@
   "references": [
    "ahuja1993network",
    "cunningham1976network",
-   "dantzig1951application",
-   "grigoriadis1986efficient",
-   "hagberg2008exploring"
+   "dantzig1951application"
   ]
  },
  {
@@ -2705,8 +2453,7 @@
   "references": [
    "dinic1970algorithm",
    "ford1956maximal",
-   "ford1962flows",
-   "hagberg2008exploring"
+   "ford1962flows"
   ]
  },
  {
@@ -2726,13 +2473,8 @@
   "variant": "Node cut",
   "definition": "A smallest set of nodes whose removal disconnects the network.",
   "references": [
-   "esfahanian1984computing",
-   "even1975algorithm",
    "even1975network",
-   "ford1956maximal",
-   "hagberg2008exploring",
-   "menger1927allgemeinen",
-   "schnorr1979bottlenecks"
+   "menger1927allgemeinen"
   ]
  },
  {
@@ -2959,14 +2701,7 @@
   "variant": "Average clustering",
   "definition": "Mean local clustering coefficient over the nodes.",
   "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
+   "barrat2004architecture"
   ]
  },
  {
@@ -3079,8 +2814,6 @@
    "borgatti2006identifying",
    "csardi2006igraph",
    "freeman1978centrality",
-   "tarjan1972depth",
-   "tarjan1975efficiency",
    "wasserman1994social"
   ]
  },
@@ -3095,8 +2828,6 @@
    "borgatti2006identifying",
    "csardi2006igraph",
    "freeman1978centrality",
-   "tarjan1972depth",
-   "tarjan1975efficiency",
    "wasserman1994social"
   ]
  },
@@ -3111,8 +2842,6 @@
    "borgatti2006identifying",
    "csardi2006igraph",
    "freeman1978centrality",
-   "tarjan1972depth",
-   "tarjan1975efficiency",
    "wasserman1994social"
   ]
  },
@@ -3127,8 +2856,6 @@
    "borgatti2006identifying",
    "csardi2006igraph",
    "freeman1978centrality",
-   "tarjan1972depth",
-   "tarjan1975efficiency",
    "wasserman1994social"
   ]
  },
@@ -3140,14 +2867,7 @@
   "variant": "Clustering",
   "definition": "Local clustering coefficient of every node: the share of pairs of its neighbours that are tied.",
   "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
+   "barrat2004architecture"
   ]
  },
  {
@@ -3176,14 +2896,8 @@
   "variant": "Effective resistance",
   "definition": "Effective graph resistance (Kirchhoff index): the sum of resistance distances over all node pairs (Ellens et al. 2011).",
   "references": [
-   "brandes2005centrality",
    "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
-   "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "klein1993resistance"
   ]
  },
  {
@@ -3194,14 +2908,7 @@
   "variant": "Kemeny",
   "definition": "Kemeny's constant of the random walk: the expected steps to reach a stationary-distributed node, the same from every start.",
   "references": [
-   "brandes2005centrality",
-   "ellens2011effective",
-   "hestenes1952methods",
-   "kermarrec2011second",
-   "klein1993resistance",
-   "levene2002kemeny",
-   "newman2005measure",
-   "stephenson1989rethinking"
+   "levene2002kemeny"
   ]
  },
  {
@@ -3211,11 +2918,7 @@
   "concept": "degree",
   "variant": "Degree",
   "definition": "Number of edge ends at a node; in a directed network counted as in-degree, out-degree or their sum. A loop has both its ends at the node.",
-  "references": [
-   "lanczos1950iteration",
-   "newman2006modularity",
-   "wu2000thick"
-  ]
+  "references": []
  },
  {
   "id": "degree_distribution",
@@ -3251,9 +2954,7 @@
   "concept": "ego_size",
   "variant": "Ego size",
   "definition": "Number of nodes within a range of steps from each node (ego included when the range starts at 0).",
-  "references": [
-   "staudt2016networkit"
-  ]
+  "references": []
  },
  {
   "id": "krackhardt_dimensions",
@@ -3337,7 +3038,6 @@
   "variant": "Square clustering",
   "definition": "Square clustering of every node: the share of possible squares through it that exist.",
   "references": [
-   "hagberg2008exploring",
    "lind2005cycles",
    "zhang2008clustering",
    "zlatic2012networks"
@@ -3350,16 +3050,7 @@
   "concept": "global_transitivity",
   "variant": "Transitivity",
   "definition": "Transitivity of the simple undirected reading of the network: closed triples over connected triples.",
-  "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
-  ]
+  "references": []
  },
  {
   "id": "triad_census",
@@ -4651,12 +4342,7 @@
   "definition": "Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.",
   "references": [
    "colizza2006detecting",
-   "erdos2010simple",
-   "hagberg2008exploring",
-   "humphries2008network",
    "maslov2002specificity",
-   "sporns2004small",
-   "telesford2011ubiquity",
    "zhou2004rich"
   ]
  },
@@ -4668,14 +4354,9 @@
   "variant": "Small world",
   "definition": "Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).",
   "references": [
-   "colizza2006detecting",
-   "erdos2010simple",
-   "hagberg2008exploring",
    "humphries2008network",
    "maslov2002specificity",
-   "sporns2004small",
-   "telesford2011ubiquity",
-   "zhou2004rich"
+   "telesford2011ubiquity"
   ]
  },
  {
@@ -4686,14 +4367,9 @@
   "variant": "Swap contract",
   "definition": "Connectivity-preserving double edge swaps of a connected undirected network, as the rewired edge list and the number of swaps kept.",
   "references": [
-   "colizza2006detecting",
    "erdos2010simple",
    "hagberg2008exploring",
-   "humphries2008network",
-   "maslov2002specificity",
-   "sporns2004small",
-   "telesford2011ubiquity",
-   "zhou2004rich"
+   "maslov2002specificity"
   ]
  },
  {
@@ -4704,14 +4380,7 @@
   "variant": "Clique removal",
   "definition": "Ramsey-based clique removal: a large independent set and the disjoint cliques removed.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "haynes1998fundamentals",
-   "lekkerkerker1962representation",
-   "moon1968topics"
+   "boppana1992approximating"
   ]
  },
  {
@@ -4722,13 +4391,7 @@
   "variant": "Densest",
   "definition": "Densest subgraph of a simple undirected network by Greedy++ peeling, as the best density and its nodes.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
-   "white2001fast"
+   "boob2020flowless"
   ]
  },
  {
@@ -4739,13 +4402,7 @@
   "variant": "Ap dominating set",
   "definition": "Greedy dominating set of least node weight (weight per newly covered node), as node ids in the order chosen.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
-   "white2001fast"
+   "vazirani2001approximation"
   ]
  },
  {
@@ -4774,12 +4431,6 @@
   "variant": "Node connectivity",
   "definition": "Approximate node connectivity of the whole network by greedy node-disjoint shortest paths.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
    "white2001fast"
   ]
  },
@@ -4818,13 +4469,7 @@
   "variant": "Treewidth",
   "definition": "Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
-   "white2001fast"
+   "bodlaender2010treewidth"
   ]
  },
  {
@@ -4835,13 +4480,7 @@
   "variant": "Tw min degree",
   "definition": "Tree decomposition of a simple undirected network by an elimination heuristic: the bags, the edges between bags and the width.",
   "references": [
-   "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
-   "white2001fast"
+   "bodlaender2010treewidth"
   ]
  },
  {
@@ -4853,12 +4492,7 @@
   "definition": "Local-ratio vertex cover of least node cost (2-approximation), as node ids.",
   "references": [
    "baryehuda1985local",
-   "bodlaender2010treewidth",
-   "boob2020flowless",
-   "boppana1992approximating",
-   "hagberg2008exploring",
-   "vazirani2001approximation",
-   "white2001fast"
+   "vazirani2001approximation"
   ]
  },
  {
@@ -10746,14 +10380,7 @@
   "variant": "Chordless cycles",
   "definition": "Every chordless (induced) cycle.",
   "references": [
-   "depina1995applications",
-   "dias2013efficient",
-   "gupta2021finding",
-   "hagberg2008exploring",
-   "itai1978finding",
-   "johnson1975finding",
-   "kavitha2009cycle",
-   "kirchhoff1847ueber"
+   "dias2013efficient"
   ]
  },
  {
@@ -10846,7 +10473,6 @@
   "definition": "A greedy coloring: the nodes are taken in an order given by a strategy, and each gets the first color free among its neighbors.",
   "references": [
    "brelaz1979new",
-   "hagberg2008exploring",
    "kosowski2004classical",
    "matula1983smallest",
    "welsh1967upper"
@@ -10872,7 +10498,6 @@
    "adamic2003friends",
    "ahmad2020missing",
    "barabasi1999emergence",
-   "hagberg2008exploring",
    "liben2007link",
    "soundarajan2012using",
    "zhou2009predicting"
@@ -10897,8 +10522,7 @@
   "references": [
    "edmonds1965maximum",
    "edmonds1965paths",
-   "galil1986efficient",
-   "hagberg2008exploring"
+   "galil1986efficient"
   ]
  },
  {
@@ -10919,13 +10543,7 @@
   "definition": "A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).",
   "references": [
    "depina1995applications",
-   "dias2013efficient",
-   "gupta2021finding",
-   "hagberg2008exploring",
-   "itai1978finding",
-   "johnson1975finding",
-   "kavitha2009cycle",
-   "kirchhoff1847ueber"
+   "kavitha2009cycle"
   ]
  },
  {
@@ -10937,13 +10555,7 @@
   "definition": "A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).",
   "references": [
    "depina1995applications",
-   "dias2013efficient",
-   "gupta2021finding",
-   "hagberg2008exploring",
-   "itai1978finding",
-   "johnson1975finding",
-   "kavitha2009cycle",
-   "kirchhoff1847ueber"
+   "kavitha2009cycle"
   ]
  },
  {
@@ -10954,10 +10566,7 @@
   "variant": "Min weight matching",
   "definition": "A matching of least total weight among the matchings of largest size.",
   "references": [
-   "edmonds1965maximum",
-   "edmonds1965paths",
-   "galil1986efficient",
-   "hagberg2008exploring"
+   "edmonds1965paths"
   ]
  },
  {
@@ -10968,14 +10577,7 @@
   "variant": "Mis",
   "definition": "A random maximal independent set containing the start nodes (or one random node), nodes in increasing order.",
   "references": [
-   "brelaz1979new",
-   "hagberg2008exploring",
-   "kosowski2004classical",
-   "luby1986simple",
-   "magnien2009fast",
-   "matula1983smallest",
-   "schank2005approximating",
-   "welsh1967upper"
+   "luby1986simple"
   ]
  },
  {
@@ -11202,8 +10804,6 @@
   "variant": "Panther",
   "definition": "The k nodes most similar to a source by Panther: how often random paths contain both (Zhang et al. 2015).",
   "references": [
-   "hagberg2008exploring",
-   "jeh2002simrank",
    "zhang2015panther"
   ]
  },
@@ -11233,14 +10833,7 @@
   "variant": "Simple cycles",
   "definition": "Every simple cycle, by Johnson's search or a bounded depth-first search.",
   "references": [
-   "depina1995applications",
-   "dias2013efficient",
-   "gupta2021finding",
-   "hagberg2008exploring",
-   "itai1978finding",
-   "johnson1975finding",
-   "kavitha2009cycle",
-   "kirchhoff1847ueber"
+   "johnson1975finding"
   ]
  },
  {
@@ -11251,9 +10844,7 @@
   "variant": "Simrank",
   "definition": "SimRank similarity of every pair of nodes: two nodes are similar when their in-neighbors are (Jeh and Widom 2002).",
   "references": [
-   "hagberg2008exploring",
-   "jeh2002simrank",
-   "zhang2015panther"
+   "jeh2002simrank"
   ]
  },
  {
@@ -12434,11 +12025,8 @@
   "variant": "Layout stress quality",
   "definition": "How well a drawing keeps the shortest-path distances: its stress after the best rescaling.",
   "references": [
-   "brandes2007eigensolver",
-   "brandes2009experimental",
    "gansner2005graph",
    "kamada1989algorithm",
-   "mises1929praktische",
    "ortmann2017sparse"
   ]
  },
@@ -12450,11 +12038,8 @@
   "variant": "Layout stress value",
   "definition": "The stress of a given drawing: the squared differences between drawn and shortest-path distances, summed with weights.",
   "references": [
-   "brandes2007eigensolver",
-   "brandes2009experimental",
    "gansner2005graph",
    "kamada1989algorithm",
-   "mises1929praktische",
    "ortmann2017sparse"
   ]
  },
@@ -13123,14 +12708,7 @@
   "variant": "Diameter",
   "definition": "Longest shortest-path distance.",
   "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
+   "hage1995eccentricity"
   ]
  },
  {
@@ -13150,14 +12728,7 @@
   "variant": "Barycenter",
   "definition": "The nodes of smallest total distance to the others, and every node's total distance.",
   "references": [
-   "gutman1994selected",
-   "hage1995eccentricity",
-   "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
-   "marchiori2000harmony",
-   "randic1993novel",
-   "schultz1989topological"
+   "koschutzki2005centrality"
   ]
  },
  {
@@ -13168,14 +12739,7 @@
   "variant": "Center",
   "definition": "The nodes of smallest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.",
   "references": [
-   "gutman1994selected",
-   "hage1995eccentricity",
-   "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
-   "marchiori2000harmony",
-   "randic1993novel",
-   "schultz1989topological"
+   "hage1995eccentricity"
   ]
  },
  {
@@ -13186,14 +12750,7 @@
   "variant": "Closeness vitality",
   "definition": "Wiener index of the network minus that of the network without the node, for every node.",
   "references": [
-   "gutman1994selected",
-   "hage1995eccentricity",
-   "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
-   "marchiori2000harmony",
-   "randic1993novel",
-   "schultz1989topological"
+   "koschutzki2005centrality"
   ]
  },
  {
@@ -13205,10 +12762,7 @@
   "definition": "Sum of the distances over unordered pairs (ordered pairs in a directed network); infinite unless connected.",
   "references": [
    "gutman1994selected",
-   "hage1995eccentricity",
    "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
    "marchiori2000harmony",
    "randic1993novel",
    "schultz1989topological"
@@ -13222,14 +12776,7 @@
   "variant": "Local efficiency",
   "definition": "Mean over the nodes of the global efficiency of the subgraph induced by each node's neighbors.",
   "references": [
-   "gutman1994selected",
-   "hage1995eccentricity",
-   "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
-   "marchiori2000harmony",
-   "randic1993novel",
-   "schultz1989topological"
+   "latora2001efficient"
   ]
  },
  {
@@ -13240,14 +12787,7 @@
   "variant": "Periphery",
   "definition": "The nodes of largest eccentricity. On a network that is not connected the distances are infinite, and tools follow different rules.",
   "references": [
-   "gutman1994selected",
-   "hage1995eccentricity",
-   "klein1995hyper",
-   "koschutzki2005centrality",
-   "latora2001efficient",
-   "marchiori2000harmony",
-   "randic1993novel",
-   "schultz1989topological"
+   "hage1995eccentricity"
   ]
  },
  {
@@ -13258,14 +12798,7 @@
   "variant": "Eccentricity",
   "definition": "Each node's largest distance to the nodes it reaches.",
   "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
+   "hage1995eccentricity"
   ]
  },
  {
@@ -13302,16 +12835,7 @@
   "concept": "mean_distance",
   "variant": "Mean distance",
   "definition": "Mean shortest-path distance over ordered pairs of distinct nodes joined by a path.",
-  "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
-  ]
+  "references": []
  },
  {
   "id": "neighborhood_function",
@@ -13492,14 +13016,7 @@
   "variant": "Radius",
   "definition": "The smallest eccentricity of any node.",
   "references": [
-   "barrat2004architecture",
-   "chiba1985arboricity",
-   "dial1969algorithm",
-   "dijkstra1959note",
-   "garlaschelli2004patterns",
-   "hage1995eccentricity",
-   "hopcroft1973algorithm",
-   "kaiser2008mean"
+   "hage1995eccentricity"
   ]
  },
  {
@@ -13972,9 +13489,7 @@
   "definition": "CONCOR blocks: repeated splits of the nodes by iterated correlation of their correlation matrix, numbered from 1.",
   "references": [
    "breiger1975algorithm",
-   "burt1976positions",
-   "lorrain1971structural",
-   "wasserman1994social"
+   "burt1976positions"
   ]
  },
  {
@@ -14008,8 +13523,7 @@
   "references": [
    "borgatti1999models",
    "boyd2010computing",
-   "comrey1962minimum",
-   "nocedal2006numerical"
+   "comrey1962minimum"
   ]
  },
  {
@@ -14103,8 +13617,7 @@
   "references": [
    "breiger1975algorithm",
    "burt1976positions",
-   "lorrain1971structural",
-   "wasserman1994social"
+   "lorrain1971structural"
   ]
  },
  {
@@ -14522,14 +14035,10 @@
   "variant": "Branching",
   "definition": "Optimum branching or spanning arborescence of a directed network (Edmonds).",
   "references": [
-   "boruvka1926jistem",
    "camerini1979note",
    "chu1965shortest",
    "edmonds1967optimum",
-   "gabow1986efficient",
-   "hagberg2008exploring",
-   "kruskal1956shortest",
-   "prim1957shortest"
+   "gabow1986efficient"
   ]
  },
  {
@@ -14738,14 +14247,7 @@
   "variant": "Closure",
   "definition": "The pairs (u, v) of the transitive closure, sorted by source then target.",
   "references": [
-   "aho1972transitive",
-   "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
+   "aho1972transitive"
   ]
  },
  {
@@ -14756,14 +14258,8 @@
   "variant": "Dag lca",
   "definition": "One lowest common ancestor of each given pair of nodes; none where the pair has no common ancestor.",
   "references": [
-   "aho1972transitive",
    "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
+   "bender2005lowest"
   ]
  },
  {
@@ -15041,14 +14537,7 @@
   "variant": "Generations",
   "definition": "Topological generations of a DAG: the roots, then the nodes all of whose parents are in earlier generations.",
   "references": [
-   "aho1972transitive",
-   "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
+   "kahn1962topological"
   ]
  },
  {
@@ -15087,16 +14576,7 @@
   "concept": "dag_longest_path",
   "variant": "Longest length",
   "definition": "A longest path of a DAG and its length, by dynamic programming in topological order.",
-  "references": [
-   "aho1972transitive",
-   "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
-  ]
+  "references": []
  },
  {
   "id": "longest_path",
@@ -15105,16 +14585,7 @@
   "concept": "dag_longest_path",
   "variant": "Longest path",
   "definition": "A longest path of a DAG and its length, by dynamic programming in topological order.",
-  "references": [
-   "aho1972transitive",
-   "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
-  ]
+  "references": []
  },
  {
   "id": "ord_astar",
@@ -15196,14 +14667,7 @@
   "variant": "Reduction",
   "definition": "The arcs of the transitive reduction of a DAG, sorted by source then target.",
   "references": [
-   "aho1972transitive",
-   "aho1976finding",
-   "bender2005lowest",
-   "cooper2001simple",
-   "cytron1991efficiently",
-   "hagberg2008exploring",
-   "kahn1962topological",
-   "knuth1974structured"
+   "aho1972transitive"
   ]
  },
  {
@@ -15226,11 +14690,6 @@
   "definition": "Minimum or maximum spanning forest of an undirected network.",
   "references": [
    "boruvka1926jistem",
-   "camerini1979note",
-   "chu1965shortest",
-   "edmonds1967optimum",
-   "gabow1986efficient",
-   "hagberg2008exploring",
    "kruskal1956shortest",
    "prim1957shortest"
   ]
@@ -15244,11 +14703,6 @@
   "definition": "Minimum or maximum spanning forest of an undirected network.",
   "references": [
    "boruvka1926jistem",
-   "camerini1979note",
-   "chu1965shortest",
-   "edmonds1967optimum",
-   "gabow1986efficient",
-   "hagberg2008exploring",
    "kruskal1956shortest",
    "prim1957shortest"
   ]
@@ -15305,12 +14759,7 @@
   "concept": "breadth_first_search",
   "variant": "Bfs layers",
   "definition": "Levels, parents and counts of a breadth-first search from one node.",
-  "references": [
-   "luby1986simple",
-   "magnien2009fast",
-   "schank2005approximating",
-   "staudt2016networkit"
-  ]
+  "references": []
  },
  {
   "id": "trav_dfs_events",
@@ -15402,16 +14851,7 @@
   "concept": "butterflies",
   "variant": "Butterflies",
   "definition": "Butterflies (4-cycles) at each node, counted over wedges of the lower-ranked endpoint.",
-  "references": [
-   "barber2007modularity",
-   "estrada2005spectral",
-   "hagberg2008exploring",
-   "he2017birank",
-   "hopcroft1973algorithm",
-   "kuhn1955hungarian",
-   "lakhal1998polynomial",
-   "latapy2008basic"
-  ]
+  "references": []
  },
  {
   "id": "cat_bipartite",
@@ -15581,13 +15021,7 @@
   "definition": "One-mode projection of a two-mode network onto either mode, with count, Newman or product weights.",
   "references": [
    "bonacich1972factoring",
-   "bonacich1987power",
-   "borgatti1997network",
-   "borgatti2011analyzing",
-   "breiger1974duality",
-   "collatz1942einschliessungssatz",
-   "daniel1976reorthogonalization",
-   "everett2013dual"
+   "breiger1974duality"
   ]
  },
  {
@@ -15635,9 +15069,6 @@
   "definition": "Betweenness of every node in a two-mode network, optionally divided by the largest possible value (Borgatti and Everett 1997).",
   "references": [
    "borgatti1997network",
-   "borgatti2011analyzing",
-   "breiger1974duality",
-   "everett2013dual",
    "newman2001scientific",
    "wasserman1994social"
   ]
@@ -15651,10 +15082,6 @@
   "definition": "Closeness of every node in a two-mode network, normalized by the bounds of Borgatti and Everett (1997).",
   "references": [
    "borgatti1997network",
-   "borgatti2011analyzing",
-   "breiger1974duality",
-   "everett2013dual",
-   "newman2001scientific",
    "wasserman1994social"
   ]
  },
@@ -15684,12 +15111,7 @@
   "variant": "Twomode / eigenvector",
   "definition": "Eigenvector centrality of a two-mode network: the leading singular vectors of the incidence matrix, each mode of length 1.",
   "references": [
-   "borgatti1997network",
-   "borgatti2011analyzing",
-   "breiger1974duality",
-   "everett2013dual",
-   "newman2001scientific",
-   "wasserman1994social"
+   "borgatti1997network"
   ]
  },
  {

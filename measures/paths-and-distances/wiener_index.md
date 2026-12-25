@@ -44,7 +44,12 @@ Sum of the distances over unordered pairs (ordered pairs in a directed network);
 
 ## References {#concept-references}
 
-[gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+- [wiener1947structural](../../references.html#wiener1947structural) Wiener, H. (1947) Structural Determination of Paraffin Boiling Points. *Journal of the American Chemical Society*, 69(1), 17–20. doi:10.1021/ja01193a005
+- [randic1993novel](../../references.html#randic1993novel) Randić, M. (1993) Novel Molecular Descriptor for Structure-Property Studies. *Chemical Physics Letters*, 211(4–5), 478–483. doi:10.1016/0009-2614(93)87094-J
+- [klein1995hyper](../../references.html#klein1995hyper) Klein, D.J.; Lukovits, I.; Gutman, I. (1995) On the Definition of the Hyper-Wiener Index for Cycle-Containing Structures. *Journal of Chemical Information and Computer Sciences*, 35(1), 50–52. doi:10.1021/ci00023a007
+- [schultz1989topological](../../references.html#schultz1989topological) Schultz, H.P. (1989) Topological Organic Chemistry. 1. Graph Theory and Topological Indices of Alkanes. *Journal of Chemical Information and Computer Sciences*, 29(3), 227–228. doi:10.1021/ci00063a012
+- [gutman1994selected](../../references.html#gutman1994selected) Gutman, I. (1994) Selected Properties of the Schultz Molecular Topological Index. *Journal of Chemical Information and Computer Sciences*, 34(5), 1087–1089. doi:10.1021/ci00021a009
+- [marchiori2000harmony](../../references.html#marchiori2000harmony) Marchiori, M.; Latora, V. (2000) Harmony in the Small-World. *Physica A: Statistical Mechanics and its Applications*, 285(3–4), 539–546. doi:10.1016/S0378-4371(00)00311-3
 
 ## Index {#dm_index}
 
@@ -72,7 +77,7 @@ Measure id: `dm_index`. Original family: Paths and distances.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f023">F023</a></td><td>NetworkX</td><td>convention</td><td>hyper_wiener_index sums over ordered pairs and is twice the published value</td></tr><tr><td><a href="../../findings.html#f127">F127</a></td><td>graph-tool</td><td>limitation</td><td>wiener_index has no input check: a negative edge length in an undirected graph exhausts memory and ends the process</td></tr></tbody></table></div>
 
-**References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
+**References:** [gutman1994selected](../../references.html#gutman1994selected), [klein1995hyper](../../references.html#klein1995hyper), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex)
 {% endraw %}

@@ -1840,7 +1840,7 @@
   },
   "k_components": {
    "status": "partial",
-   "note": "The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; neither original paper is in the bibliography, so the formula cites only Whitney 1932 for node connectivity.",
+   "note": "The notion of a k-component (maximal subgraph of node connectivity at least k; Moody and White 2003; White and Harary 2001) is stated from the NetworkX description; the original papers were not read.",
    "notation": [
     {
      "symbol": "G=(V,E)",
@@ -1949,7 +1949,9 @@
     }
    ],
    "references": [
-    "whitney1932congruent"
+    "whitney1932congruent",
+    "moody2003structural",
+    "white2001cohesiveness"
    ]
   },
   "k_edge_components": {

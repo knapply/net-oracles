@@ -28,6 +28,10 @@ Family: [Statistical fitting](index.html). Subfamily: ERGM terms. Concept id: `e
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_receiver">Receiver</a></td><td><code>cat_receiver</code></td><td>1</td><td>In-degree of each non-baseline node.</td></tr><tr><td><a href="#cat_sender">Sender</a></td><td><code>cat_sender</code></td><td>1</td><td>Out-degree of each non-baseline node.</td></tr><tr><td><a href="#cat_sociality">Sociality</a></td><td><code>cat_sociality</code></td><td>1</td><td>Degree of each non-baseline node in an undirected network.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [morris2008specification](../../references.html#morris2008specification) Morris, M.; Handcock, M.S.; Hunter, D.R. (2008) Specification of Exponential-Family Random Graph Models: Terms and Computational Aspects. *Journal of Statistical Software*, 24(4), 1–24. doi:10.18637/jss.v024.i04
+
 ## Receiver {#cat_receiver}
 
 Measure id: `cat_receiver`. Original family: Graph theory and combinatorics.

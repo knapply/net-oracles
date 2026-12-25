@@ -40,7 +40,9 @@ Number of edge ends at a node; in a directed network counted as in-degree, out-d
 
 ## References {#concept-references}
 
-[lanczos1950iteration](../../references.html#lanczos1950iteration), [newman2006modularity](../../references.html#newman2006modularity), [wu2000thick](../../references.html#wu2000thick)
+- [freeman1978centrality](../../references.html#freeman1978centrality) Freeman, L.C. (1978) Centrality in Social Networks: Conceptual Clarification. *Social Networks*, 1(3), 215–239. doi:10.1016/0378-8733(78)90021-7
+- [wasserman1994social](../../references.html#wasserman1994social) Wasserman, S.; Faust, K. (1994) Social Network Analysis: Methods and Applications. doi:10.1017/CBO9780511815478
+- [borgatti1997network](../../references.html#borgatti1997network) Borgatti, S.P.; Everett, M.G. (1997) Network Analysis of 2-Mode Data. *Social Networks*, 19(3), 243–269. doi:10.1016/S0378-8733(96)00301-2
 
 ## Degree {#degree}
 
@@ -73,8 +75,6 @@ Measure id: `degree`. Original family: Descriptive statistics.
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f020">F020</a></td><td>Gephi toolkit</td><td>convention</td><td>Degree counts a self-loop twice</td></tr><tr><td><a href="../../findings.html#f042">F042</a></td><td>sna</td><td>convention</td><td>Degree reads an adjacency matrix: parallel edges collapse and the diagonal is ignored by default</td></tr><tr><td><a href="../../findings.html#f059">F059</a></td><td>BCT (Octave)</td><td>convention</td><td>Matrix-input calls carry no loops or parallel edges</td></tr><tr><td><a href="../../findings.html#f065">F065</a></td><td>NetworKit</td><td>convention</td><td>Core numbers of a directed graph ignore directions, and a loop adds 1 to a degree</td></tr></tbody></table></div>
-
-**References:** [lanczos1950iteration](../../references.html#lanczos1950iteration), [newman2006modularity](../../references.html#newman2006modularity), [wu2000thick](../../references.html#wu2000thick)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hunter2008ergm](../../references.html#hunter2008ergm), [opsahl2010node](../../references.html#opsahl2010node), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 

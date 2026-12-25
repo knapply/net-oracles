@@ -34,6 +34,11 @@ Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and b
 
 <div class="edge-details"><details><summary>Degenerate group or subset input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Zero weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [kou1981fast](../../references.html#kou1981fast) Kou, L.; Markowsky, G.; Berman, L. (1981) A Fast Algorithm for Steiner Trees. *Acta Informatica*, 15(2), 141–145. doi:10.1007/BF00288961
+- [mehlhorn1988faster](../../references.html#mehlhorn1988faster) Mehlhorn, K. (1988) A Faster Approximation Algorithm for the Steiner Problem in Graphs. *Information Processing Letters*, 27(3), 125–128. doi:10.1016/0020-0190(88)90066-X
+
 ## Steiner tree {#steiner_tree}
 
 Measure id: `steiner_tree`. Original family: Traversal, trees and DAGs.

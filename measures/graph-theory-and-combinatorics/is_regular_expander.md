@@ -36,6 +36,10 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Degree sequence
 
 <div class="edge-details"><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [hoory2006expander](../../references.html#hoory2006expander) Hoory, S.; Linial, N.; Wigderson, A. (2006) Expander Graphs and Their Applications. *Bulletin of the American Mathematical Society*, 43(4), 439–561. doi:10.1090/S0273-0979-06-01126-8
+
 ## Is regular expander {#cat_expander_is_regular}
 
 Measure id: `cat_expander_is_regular`. Original family: Graph theory and combinatorics.

@@ -40,7 +40,7 @@ Heuristics for a large clique or a large independent set, both hard to find exac
 
 ## References {#concept-references}
 
-[baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [haynes1998fundamentals](../../references.html#haynes1998fundamentals), [lekkerkerker1962representation](../../references.html#lekkerkerker1962representation), [moon1968topics](../../references.html#moon1968topics)
+- [boppana1992approximating](../../references.html#boppana1992approximating) Boppana, R.; Halldórsson, M.M. (1992) Approximating Maximum Independent Sets by Excluding Subgraphs. *BIT Numerical Mathematics*, 32(2), 180–196. doi:10.1007/BF01994876
 
 ## Clique removal {#ap_clique_removal}
 
@@ -64,7 +64,7 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [baryehuda1985local](../../references.html#baryehuda1985local), [bodlaender2010treewidth](../../references.html#bodlaender2010treewidth), [boob2020flowless](../../references.html#boob2020flowless), [boppana1992approximating](../../references.html#boppana1992approximating), [hagberg2008exploring](../../references.html#hagberg2008exploring), [haynes1998fundamentals](../../references.html#haynes1998fundamentals), [lekkerkerker1962representation](../../references.html#lekkerkerker1962representation), [moon1968topics](../../references.html#moon1968topics)
+**References:** [boppana1992approximating](../../references.html#boppana1992approximating)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

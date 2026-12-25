@@ -38,6 +38,11 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li><strong>NetworkX</strong>: differs. On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. <em>(conventions.json avg_deg_conn / avg_deg_conn)</em></li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [pastorsatorras2001dynamical](../../references.html#pastorsatorras2001dynamical) Pastor-Satorras, R.; Vázquez, A.; Vespignani, A. (2001) Dynamical and Correlation Properties of the Internet. *Physical Review Letters*, 87(25), 258701. doi:10.1103/PhysRevLett.87.258701
+- [barrat2004architecture](../../references.html#barrat2004architecture) Barrat, A.; Barthélemy, M.; Pastor-Satorras, R.; Vespignani, A. (2004) The Architecture of Complex Weighted Networks. *Proceedings of the National Academy of Sciences*, 101(11), 3747–3752. doi:10.1073/pnas.0400087101
+
 ## Avg deg conn {#avg_deg_conn}
 
 Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.

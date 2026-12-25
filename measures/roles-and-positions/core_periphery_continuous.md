@@ -22,7 +22,7 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 <div class="formula-block"><p class="formula-name"><strong>Continuous core-periphery fit (Borgatti and Everett 1999)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\rho(c)=\mathrm{corr}\bigl((a_{ij})_{i&lt;j},(c_ic_j)_{i&lt;j}\bigr),\qquad c^\star=\arg\max_{c}\rho(c)\]</div><p class="formula-where">Coreness is chosen to maximize the Pearson correlation between observed ties and the pattern \(c_ic_j\) over distinct pairs. The correlation is 0/0 when the ties or the pattern are constant (an empty or complete graph, or constant \(c\)).</p></div>
 
-<div class="formula-block"><p class="formula-name"><strong>MINRES coreness (Comrey 1962; Boyd, Fitzgerald and Beck 2010)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[c^\star=\arg\min_{c}\sum_{i&lt;j}\bigl(a_{ij}-c_ic_j\bigr)^2\]</div><p class="formula-where">Least-squares fit of the rank-one pattern to the off-diagonal adjacency entries; unique up to sign, with the sign fixed by non-negativity.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>MINRES coreness (Comrey 1962; Boyd et al. 2010)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[c^\star=\arg\min_{c}\sum_{i&lt;j}\bigl(a_{ij}-c_ic_j\bigr)^2\]</div><p class="formula-where">Least-squares fit of the rank-one pattern to the off-diagonal adjacency entries; unique up to sign, with the sign fixed by non-negativity.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -38,7 +38,9 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 ## References {#concept-references}
 
-[borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum), [nocedal2006numerical](../../references.html#nocedal2006numerical)
+- [borgatti1999models](../../references.html#borgatti1999models) Borgatti, S.P.; Everett, M.G. (1999) Models of Core/Periphery Structures. *Social Networks*, 21(4), 375–395. doi:10.1016/S0378-8733(99)00019-2
+- [comrey1962minimum](../../references.html#comrey1962minimum) Comrey, A.L. (1962) The Minimum Residual Method of Factor Analysis. *Psychological Reports*, 11(1), 15–18. doi:10.2466/pr0.1962.11.1.15
+- [boyd2010computing](../../references.html#boyd2010computing) Boyd, J.P.; Fitzgerald, W.J.; Mahutga, M.C.; Smith, D.A. (2010) Computing Continuous Core/Periphery Structures for Social Relations Data with MINRES/SVD. *Social Networks*, 32(2), 125–137. doi:10.1016/j.socnet.2009.09.003
 
 ## Core periphery continuous {#core_periphery_continuous}
 
@@ -63,7 +65,7 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/cpnet/](https://github.com/knapply/net-oracles/tree/main/harness/golden/cpnet/)
 
-**References:** [borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum), [nocedal2006numerical](../../references.html#nocedal2006numerical)
+**References:** [borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [tool_cpnet](../../references.html#tool_cpnet)
 {% endraw %}

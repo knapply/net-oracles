@@ -44,7 +44,12 @@ Search for the partition of the nodes into communities with the largest modulari
 
 ## References {#concept-references}
 
-[clauset2004finding](../../references.html#clauset2004finding), [newman2006modularity](../../references.html#newman2006modularity), [wu2000thick](../../references.html#wu2000thick), [traag2019louvain](../../references.html#traag2019louvain), [blondel2008fast](../../references.html#blondel2008fast), [dugue2015directed](../../references.html#dugue2015directed), [leicht2008community](../../references.html#leicht2008community), [newman2004analysis](../../references.html#newman2004analysis), [newman2004finding](../../references.html#newman2004finding), [reichardt2006statistical](../../references.html#reichardt2006statistical), [brandes2008modularity](../../references.html#brandes2008modularity)
+- [blondel2008fast](../../references.html#blondel2008fast) Blondel, V.D.; Guillaume, J.L.; Lambiotte, R.; Lefebvre, E. (2008) Fast Unfolding of Communities in Large Networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10), P10008. doi:10.1088/1742-5468/2008/10/P10008
+- [traag2019louvain](../../references.html#traag2019louvain) Traag, V.A.; Waltman, L.; van Eck, N.J. (2019) From Louvain to Leiden: Guaranteeing Well-Connected Communities. *Scientific Reports*, 9, 5233. doi:10.1038/s41598-019-41695-z
+- [clauset2004finding](../../references.html#clauset2004finding) Clauset, A.; Newman, M.E.J.; Moore, C. (2004) Finding Community Structure in Very Large Networks. *Physical Review E*, 70(6), 066111. doi:10.1103/PhysRevE.70.066111
+- [newman2006modularity](../../references.html#newman2006modularity) Newman, M.E.J. (2006) Modularity and Community Structure in Networks. *Proceedings of the National Academy of Sciences*, 103(23), 8577–8582. doi:10.1073/pnas.0601602103
+- [brandes2008modularity](../../references.html#brandes2008modularity) Brandes, U.; Delling, D.; Gaertler, M.; Görke, R.; Hoefer, M.; Nikoloski, Z. et al. (2008) On Modularity Clustering. *IEEE Transactions on Knowledge and Data Engineering*, 20(2), 172–188. doi:10.1109/TKDE.2007.190689
+- [reichardt2006statistical](../../references.html#reichardt2006statistical) Reichardt, J.; Bornholdt, S. (2006) Statistical Mechanics of Community Detection. *Physical Review E*, 74(1), 016110. doi:10.1103/PhysRevE.74.016110
 
 ## Fast greedy {#fast_greedy}
 
@@ -130,7 +135,7 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f011">F011</a></td><td>igraph (R)</td><td>convention</td><td>Leading-eigenvector modularity differs at 1e-6 through the ARPACK tolerance</td></tr><tr><td><a href="../../findings.html#f110">F110</a></td><td>igraph (R)</td><td>defect</td><td>Leading-eigenvector division never divides a community of two nodes, although dividing it can raise the modularity</td></tr></tbody></table></div>
 
-**References:** [newman2006modularity](../../references.html#newman2006modularity), [wu2000thick](../../references.html#wu2000thick)
+**References:** [newman2006modularity](../../references.html#newman2006modularity)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph)
 
@@ -251,7 +256,7 @@ Measure id: `louvain_modularity`. Original family: Communities.
 
 **Harness files:** [harness/manifest/subgroups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/subgroups.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [blondel2008fast](../../references.html#blondel2008fast), [dugue2015directed](../../references.html#dugue2015directed), [leicht2008community](../../references.html#leicht2008community), [newman2004analysis](../../references.html#newman2004analysis), [newman2004finding](../../references.html#newman2004finding), [newman2006modularity](../../references.html#newman2006modularity), [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2019louvain](../../references.html#traag2019louvain)
+**References:** [blondel2008fast](../../references.html#blondel2008fast), [newman2006modularity](../../references.html#newman2006modularity), [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2019louvain](../../references.html#traag2019louvain)
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork)
 
@@ -283,7 +288,7 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f015">F015</a></td><td>Gephi toolkit</td><td>defect</td><td>Louvain with setRandom(false) is not reproducible</td></tr><tr><td><a href="../../findings.html#f016">F016</a></td><td>Gephi toolkit</td><td>defect</td><td>Louvain sometimes does not return</td></tr><tr><td><a href="../../findings.html#f022">F022</a></td><td>Gephi toolkit</td><td>convention</td><td>Louvain resolution acts as the reciprocal of gamma</td></tr></tbody></table></div>
 
-**References:** [blondel2008fast](../../references.html#blondel2008fast), [dugue2015directed](../../references.html#dugue2015directed), [leicht2008community](../../references.html#leicht2008community), [newman2004analysis](../../references.html#newman2004analysis), [newman2004finding](../../references.html#newman2004finding), [newman2006modularity](../../references.html#newman2006modularity), [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2019louvain](../../references.html#traag2019louvain)
+**References:** [blondel2008fast](../../references.html#blondel2008fast), [newman2006modularity](../../references.html#newman2006modularity), [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2019louvain](../../references.html#traag2019louvain)
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

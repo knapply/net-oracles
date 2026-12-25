@@ -38,7 +38,10 @@ Every set of nodes that are all tied to each other and that no further node coul
 
 ## References {#concept-references}
 
-[bron1973algorithm](../../references.html#bron1973algorithm), [eppstein2010listing](../../references.html#eppstein2010listing), [matula1983smallest](../../references.html#matula1983smallest), [tomita2006worst](../../references.html#tomita2006worst)
+- [bron1973algorithm](../../references.html#bron1973algorithm) Bron, C.; Kerbosch, J. (1973) Algorithm 457: Finding All Cliques of an Undirected Graph. *Communications of the ACM*, 16(9), 575–577. doi:10.1145/362342.362367
+- [tomita2006worst](../../references.html#tomita2006worst) Tomita, E.; Tanaka, A.; Takahashi, H. (2006) The Worst-Case Time Complexity for Generating All Maximal Cliques and Computational Experiments. *Theoretical Computer Science*, 363(1), 28–42. doi:10.1016/j.tcs.2006.06.015
+- [eppstein2010listing](../../references.html#eppstein2010listing) Eppstein, D.; Löffler, M.; Strash, D. (2010) Listing All Maximal Cliques in Sparse Graphs in Near-Optimal Time. *Algorithms and Computation (ISAAC 2010)*, 6506, 403–414. doi:10.1007/978-3-642-17517-6\_36
+- [matula1983smallest](../../references.html#matula1983smallest) Matula, D.W.; Beck, L.L. (1983) Smallest-Last Ordering and Clustering and Graph Coloring Algorithms. *Journal of the ACM*, 30(3), 417–427. doi:10.1145/2402.322385
 
 ## Clique Detect {#cat_clique_detect}
 

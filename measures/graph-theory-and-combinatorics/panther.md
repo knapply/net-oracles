@@ -36,7 +36,7 @@ The k nodes most similar to a source by Panther: how often random paths contain 
 
 ## References {#concept-references}
 
-[hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+- [zhang2015panther](../../references.html#zhang2015panther) Zhang, J.; Tang, J.; Ma, C.; Tong, H.; Jing, Y.; Li, J. (2015) Panther: Fast Top-k Similarity Search on Large Networks. *Proceedings of the 21th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 1445–1454. doi:10.1145/2783258.2783267
 
 ## Panther {#panther}
 
@@ -56,7 +56,7 @@ Measure id: `panther`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/similarity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/similarity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
-**References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
+**References:** [zhang2015panther](../../references.html#zhang2015panther)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

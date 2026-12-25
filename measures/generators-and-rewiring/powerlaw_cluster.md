@@ -28,6 +28,10 @@ Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment 
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_cluster_powerlaw">Powerlaw cluster graph</a></td><td><code>cat_cluster_powerlaw</code></td><td>1</td><td>The Holme-Kim model above.</td></tr></tbody></table></div>
 
+## References {#concept-references}
+
+- [holme2002growing](../../references.html#holme2002growing) Holme, P.; Kim, B.J. (2002) Growing Scale-Free Networks with Tunable Clustering. *Physical Review E*, 65(2), 026107. doi:10.1103/PhysRevE.65.026107
+
 ## Powerlaw cluster graph {#cat_cluster_powerlaw}
 
 Measure id: `cat_cluster_powerlaw`. Original family: Generators and rewiring.

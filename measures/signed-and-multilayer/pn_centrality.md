@@ -34,6 +34,10 @@ Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept
 
 <div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Undirected versus directed input</summary><ul><li>No tool entries.</li></ul></details><details><summary>Negative weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [everett2014networks](../../references.html#everett2014networks) Everett, M.G.; Borgatti, S.P. (2014) Networks Containing Negative Ties. *Social Networks*, 38, 111–120.
+
 ## Positive-negative centrality (signed ties) {#pn_centrality}
 
 Measure id: `pn_centrality`. Original family: Signed and multilayer.

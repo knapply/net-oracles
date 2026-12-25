@@ -36,6 +36,11 @@ Family: [Centrality](index.html). Subfamily: Spectral and walk-based. Concept id
 
 <div class="edge-details"><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
+## References {#concept-references}
+
+- [lempel2001salsa](../../references.html#lempel2001salsa) Lempel, R.; Moran, S. (2001) SALSA: The Stochastic Approach for Link-Structure Analysis. *ACM Transactions on Information Systems*, 19(2), 131–160.
+- [kleinberg1999authoritative](../../references.html#kleinberg1999authoritative) Kleinberg, J.M. (1999) Authoritative Sources in a Hyperlinked Environment. *Journal of the ACM*, 46(5), 604–632. doi:10.1145/324133.324140
+
 ## Salsa {#cat_salsa}
 
 Measure id: `cat_salsa`. Original family: Centrality.
