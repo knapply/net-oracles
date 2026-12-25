@@ -1380,17 +1380,6 @@ def no_perron_vector(c) -> bool:
                for x, y in (sides, sides[::-1]))
 
 
-def _eigenvalue_skipped(c, a, k, rev) -> bool:
-    import numpy as np
-    v = np.linalg.eigvalsh(a)
-    v = v[::-1] if rev else v
-    near = lambda x, y: abs(x - y) <= 1e-6 * max(1.0, abs(x))    # noqa: E731
-    if not any(near(v[i], v[i + 1]) for i in range(min(k, len(v) - 1))):
-        return False
-    t = [r[0] for r in c.t[:k]]
-    return len(c.t) == len(c.o) and all(math.isfinite(x) and any(near(x, y) for y in v[:2 * k]) for x in t)
-
-
 def _eigen_equation(a, x, value) -> bool:
     import numpy as np
     return bool(np.abs(a.T @ x - value * x).max() <= 1e-6 * max(1.0, np.abs(a).sum(0).max()) * np.abs(x).max())
@@ -1545,31 +1534,79 @@ def zero_eigenvalue_inverted_weighted(c) -> bool:
     return bool(unit > least and np.abs(np.array(c.o) - right).max() <= least and np.abs(t - right).max() <= 6 * unit)
 
 
+def _eigenpairs_stated(a, spectrum, values, flat) -> bool:
+    """Whether a side states the eigenpairs of the symmetric matrix `a` for these eigenvalues, in the entry's own form:
+    the values, for each 1 where it is simple in the spectrum or 0, and for each a vector: NaN throughout at a 0, else of
+    unit length with its first largest entry positive, and an eigenvector of its value. A pair that is simple by less than
+    the rounding of the two solvers may be stated either way."""
+    import numpy as np
+    n, k = len(a), len(values)
+    if len(flat) != 2 * k + k * n:
+        return False
+    size = max(1.0, float(np.abs(a).sum(axis=1).max()))
+    for i, right in enumerate(values):
+        value, simple, x = flat[i], flat[k + i], np.array(flat[2 * k + i * n:2 * k + (i + 1) * n])
+        if not abs(value - right) <= 1e-9 * size or simple not in (0, 1):
+            return False
+        gap = min((abs(right - y) for y in np.delete(spectrum, int(np.argmin(np.abs(spectrum - right))))), default=math.inf)
+        if simple != (gap > 1e-8 * size) and not 0.5e-8 * size < gap < 2e-8 * size:
+            return False
+        if not simple:
+            if not np.isnan(x).all():
+                return False
+            continue
+        top = np.abs(x).max()
+        if not abs(np.linalg.norm(x) - 1) <= 1e-7 or np.abs(a @ x - right * x).max() > 1e-7 * size:
+            return False
+        if x[np.nonzero(np.abs(x) >= top * (1 - 1e-6))[0][0]] < 0:
+            return False
+    return True
+
+
+def _largest_eigenpairs(c):
+    """(the adjacency matrix without its parallel edges and its spectrum from the top, whether the other side states the
+    three largest eigenpairs of the network with them or without)."""
+    import numpy as np
+    many, k = _matrix(c, False), min(3, c.n)
+    one, o = np.minimum(many, 1.0), c.flat(c.o)
+    down = lambda a: np.linalg.eigvalsh(a)[::-1]    # noqa: E731
+    v = down(one)
+    return one, v, _eigenpairs_stated(one, v, v[:k], o) or _eigenpairs_stated(many, down(many), down(many)[:k], o)
+
+
 @cause
 def adjacency_eigenvalue_repeated(c) -> bool:
-    """One of the three largest eigenvalues is repeated, and the three the tool gives are eigenvalues of the
-    matrix (it returned the next one in place of a copy)."""
-    a = _matrix(c, False)
-    return _eigenvalue_skipped(c, a, min(3, c.n), True)
+    """One of the three largest eigenvalues is repeated, and the three the tool states are the largest of the matrix
+    without one or more of the copies (it returned the next eigenvalue in place of a copy), each stated as the entry asks;
+    the other side states the three largest."""
+    import numpy as np
+    one, v, right = _largest_eigenpairs(c)
+    k, t = min(3, c.n), c.flat(c.t)
+    if not right or len(t) != 2 * k + k * c.n:
+        return False
+    size, at, taken = max(1.0, float(np.abs(one).sum(axis=1).max())), 0, []
+    for x in t[:k]:                     # the tool's values are met in order from the top; what is passed over is a copy
+        while at < c.n and not abs(v[at] - x) <= 1e-9 * size:
+            if not (taken and abs(v[at] - v[taken[-1]]) <= 1e-9 * size):
+                return False
+            at += 1
+        if at == c.n:
+            return False
+        taken.append(at)
+        at += 1
+    return taken != list(range(k)) and _eigenpairs_stated(one, v, v[taken], t)
 
 
 @cause
 def adjacency_eigenvalue_zero_missed(c) -> bool:
-    """0 is one of the three largest eigenvalues of the network without its parallel edges, once, and the tool gives the
-    three that follow with 0 left out, each with its eigenvector; the other side gives the three largest of the network with them
-    or without."""
+    """0 is one of the three largest eigenvalues of the network without its parallel edges, once, and the tool states the
+    three largest with 0 left out; the other side states the three largest. Not only loops give a simple 0: a complete
+    network less one edge has one too."""
     import numpy as np
-    many, one = _matrix(c, False), np.minimum(_matrix(c, False), 1.0)
-    t, o = c.flat(c.t), c.flat(c.o)
-    v = np.linalg.eigvalsh(one)[::-1]
+    one, v, right = _largest_eigenpairs(c)
     zero = [i for i, x in enumerate(v) if abs(x) <= 1e-9 * max(1.0, v[0])]
-    if c.n < 5 or len(zero) != 1 or zero[0] > 2 or len(t) != 6 + 3 * c.n or len(o) != len(t):
-        return False
-    near = lambda x, y: all(abs(p - q) <= 1e-6 * max(1.0, abs(q)) for p, q in zip(x, y))    # noqa: E731
-    rows = [np.array(t[6 + i * c.n:6 + (i + 1) * c.n]) for i in range(3)]
-    return near(t[:3], np.delete(v, zero[0])[:3]) \
-        and all(np.isnan(x).all() or _eigen_equation(one, x, y) for x, y in zip(rows, t)) \
-        and any(near(o[:3], np.linalg.eigvalsh(a)[::-1][:3]) for a in (many, one))
+    return right and c.n >= 5 and len(zero) == 1 and zero[0] <= 2 \
+        and _eigenpairs_stated(one, v, np.delete(v, zero[0])[:3], c.flat(c.t))
 
 
 @cause
@@ -4869,7 +4906,7 @@ def group_updated_twice(c) -> bool:
     member on the group, can be another. The tool's number is the one computed here, rounded to two decimals."""
     t, o = c.flat(c.t), c.flat(c.o)
     k = len(o) - 1
-    if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1:
+    if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1 or not all(x in range(c.n) for x in t[1:] + o[1:]):
         return False
     div = (c.n - k) * (c.n - k - 1)
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)

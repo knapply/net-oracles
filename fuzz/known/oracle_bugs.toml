@@ -156,11 +156,10 @@ entry = "eig_adjacency_largest"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["loops"]
-# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+# eigenvalues 0 and the next one, and unit vectors: the cause computes both sides' three and checks their vectors
 within = {abs = 2.0, nonfinite = "any"}
 cause = "adjacency_eigenvalue_zero_missed"
-what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call; without loops, 40 nodes all joined but for one pair: 38.9512, -1, -1 for 38.9512, 0, -1"
 
 [[key]]
 entry = "assort_degree_subset"
@@ -290,11 +289,10 @@ entry = "eig_adjacency_largest_lanczos"
 tool = "networkit"
 class = "oracle_bug"
 group = "O10"
-when = ["loops"]
-# eigenvalues 0 and the next one, and unit vectors: the cause computes the tool's three and checks their vectors
+# eigenvalues 0 and the next one, and unit vectors: the cause computes both sides' three and checks their vectors
 within = {abs = 2.0, nonfinite = "any"}
 cause = "adjacency_eigenvalue_zero_missed"
-what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call"
+what = "NetworKit's adjacency eigensolver (SciPy's eigsh) leaves out a simple eigenvalue 0 and gives the next one in its place (F237): 180 nodes, all joined, with loops at two: 179.0112, -0.0112, -1 for 179.0112, 0, -0.0112, in every call; without loops, 40 nodes all joined but for one pair: 38.9512, -1, -1 for 38.9512, 0, -1"
 
 # Triaged from fuzz run 49090371460 (seed 20261213000; fuzz.md).
 # Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).

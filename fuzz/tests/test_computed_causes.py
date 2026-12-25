@@ -314,7 +314,8 @@ class Bounds(unittest.TestCase):
         self.assertTrue(held(tool, true))
         self.assertEqual(causes.derived("greedy_group_gap", 9, edges, True), 1.0)
         for t, o in ((true, true), (tool[:1] + true[1:], true), (true[:1] + tool[1:], true), ((0.49, 4, 2, 7), true),
-                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
+                     ((0.48, 4, 2, 1), true), (tool, tool), (tool, (value, 4, 2, 6.06)), (tool, (value, 4, 2, math.nan)),
+                     ((0.48, 4, 2, 7.07), true), (tool, (other, 4, 2, 7)), (tool, (value + 1e-3, 4, 2, 6))):
             self.assertFalse(held(t, o), (t, o))
 
 
@@ -453,26 +454,62 @@ class EigenvalueZero(unittest.TestCase):
     """The simple eigenvalue 0 that NetworKit's solver leaves out (fuzz.md, O10)."""
     N = 40
 
-    def sides(self, loops, leave_out):
+    def sides(self, loops, *left_out, n=N, without=()):
+        """(edges, the pairs without those at the places `left_out`, the three largest) in the entry's own form."""
         import numpy as np
-        edges = [(u, v, 1.0) for u in range(self.N) for v in range(u)] + [(x, x, 1.0) for x in loops]
-        a = np.zeros((self.N, self.N))
+        edges = [(u, v, 1.0) for u in range(n) for v in range(u) if (u, v) not in without] + [(x, x, 1.0) for x in loops]
+        a = np.zeros((n, n))
         for u, v, _w in edges:
             a[u, v] = a[v, u] = 1
         w, v = np.linalg.eigh(a)
-        order = list(range(self.N))[::-1]
+        order = list(range(n))[::-1]
 
         def answer(ks):
-            return [(float(w[k]),) for k in ks] + [(1.0,)] * 3 + [(float(x),) for k in ks for x in v[:, k]]
-        return edges, answer([k for i, k in enumerate(order) if i != leave_out][:3]), answer(order[:3])
+            simple = [sum(abs(w - w[k]) < 1e-8) == 1 for k in ks]
+            sign = [-1 if v[np.nonzero(abs(v[:, k]) >= abs(v[:, k]).max() * (1 - 1e-6))[0][0], k] < 0 else 1 for k in ks]
+            return [(float(w[k]),) for k in ks] + [(float(s),) for s in simple] + [
+                (float(g * x) if s else math.nan,) for k, s, g in zip(ks, simple, sign) for x in v[:, k]]
+        return edges, answer([k for i, k in enumerate(order) if i not in left_out][:3]), answer(order[:3])
+
+    def held(self, name, edges, t, o, n=N):
+        return holds(name, n, edges, t, o)
 
     def test_what_is_left_out(self):
+        name = "adjacency_eigenvalue_zero_missed"
         edges, tool, right = self.sides((1, 3), 1)
-        self.assertTrue(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool, right))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, right, right))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, edges, tool[:6] + right[6:], right))      # not their vectors
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1, 3), 2)))
-        self.assertFalse(holds("adjacency_eigenvalue_zero_missed", self.N, *self.sides((1,), 1)))      # no eigenvalue 0
+        self.assertTrue(self.held(name, edges, tool, right))
+        self.assertFalse(self.held(name, edges, right, right))
+        self.assertFalse(self.held(name, edges, tool[:6] + right[6:], right))      # not their vectors
+        self.assertFalse(self.held(name, *self.sides((1, 3), 2)))
+        self.assertFalse(self.held(name, *self.sides((1,), 1)))      # no eigenvalue 0
+
+    def test_without_loops(self):
+        """A complete network less one edge: 40 nodes, 38.9512, 0, -1; the solver gives 38.9512, -1, -1."""
+        edges, tool, right = self.sides((), 1, without={(5, 3)})
+        self.assertEqual([round(x, 4) + 0 for (x,) in tool[:3] + right[:3]], [38.9512, -1, -1, 38.9512, 0, -1])
+        self.assertTrue(self.held("adjacency_eigenvalue_zero_missed", edges, tool, right))
+
+    def test_both_sides_are_held(self):
+        """A wrong number anywhere, on either side, and a NaN in place of a vector are no known error."""
+        ring = [(i, (i + 1) % 12, 1.0) for i in range(12)]
+        import numpy as np
+        a = np.zeros((12, 12))
+        for u, v, _w in ring:
+            a[u, v] = a[v, u] = 1
+        w = np.linalg.eigvalsh(a)[::-1]
+        one = [(1 / math.sqrt(12),)] * 12
+        flags, blank = [(1.0,), (0.0,), (0.0,)], [(math.nan,)] * 24
+        repeated = (ring, [(float(w[i]),) for i in (0, 1, 3)] + flags + one + blank, [(float(x),) for x in w[:3]] + flags + one + blank)
+        for name, n, (edges, tool, right) in (("adjacency_eigenvalue_zero_missed", 40, self.sides((1, 3), 1)),
+                                              ("adjacency_eigenvalue_repeated", 12, repeated)):
+            self.assertTrue(self.held(name, edges, tool, right, n), name)
+            for i in (0, 1, 2, 3, 6, 9):
+                for bad in (math.nan, 1.01 * right[i][0] + 1e-3):
+                    self.assertFalse(self.held(name, edges, tool, right[:i] + [(bad,)] + right[i + 1:], n), (name, i, bad))
+                    self.assertFalse(self.held(name, edges, tool[:i] + [(bad,)] + tool[i + 1:], right, n), (name, i, bad))
+            empty = [(math.nan,)] * (3 * n)
+            self.assertFalse(self.held(name, edges, tool[:6] + empty, right, n), name)
+            self.assertFalse(self.held(name, edges, tool, right[:6] + empty, n), name)
 
 
 class CutOffByTheGapBelow(unittest.TestCase):
