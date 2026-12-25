@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""The explicit conda locks of the native tools' prefix (harness/tools/oracle_env.sh): one per
-conda subdir, harness/tools/locks/system-SUBDIR.conda.lock, each line a conda-forge package URL
+"""The explicit conda locks: those of the native tools' prefix (harness/tools/oracle_env.sh), one per
+conda subdir, harness/tools/locks/system-SUBDIR.conda.lock, and graph-tool's (locks/graph-tool.conda.lock,
+the oracles workflow's graph-tool group); each line a conda-forge package URL
 with its sha256 (`URL#sha256:HEX`). A conda-forge package's bytes cannot change under its name, and
 micromamba refuses a package whose sha256 is not the one the line names, so the prefix is the same
 bytes on every run: no OpenJDK, Octave, Boost or compiler moves under the outputs between runs (they
@@ -49,6 +50,8 @@ SPECS = {
 VIRTUAL = {"linux-64": {"CONDA_OVERRIDE_GLIBC": "2.39", "CONDA_OVERRIDE_ARCHSPEC": "x86_64_v3"},
            "osx-arm64": {"CONDA_OVERRIDE_OSX": "15.0"},
            "win-64": {"CONDA_OVERRIDE_WIN": "10.0"}}
+# locks with specs of their own: graph-tool's environment, at the version golden/graphtool/VERSION records
+OWN = {"graph-tool.conda.lock": ["graph-tool=4.1"]}
 LINE = re.compile(r"^(https://conda\.anaconda\.org/conda-forge/([a-z0-9-]+)/([A-Za-z0-9_.+-]+\.(?:conda|tar\.bz2)))"
                   r"#sha256:([0-9a-f]{64})$")
 FN = re.compile(r"^(.+)-([^-]+)-([^-]+)\.(?:conda|tar\.bz2)$")
@@ -77,6 +80,8 @@ def subdir_of(lock: Path) -> str:
     m = re.match(r"^system-(.+)\.conda\.lock$", lock.name)
     if m:
         return m.group(1)
+    if lock.name in OWN:
+        return "linux-64"
     sds = {g.group(2) for g in (LINE.match(s.strip()) for s in lock.read_text(encoding="utf-8").splitlines())
            if g and g.group(2) != "noarch"}
     return sds.pop() if len(sds) == 1 else ""
@@ -119,7 +124,7 @@ def check(lock: Path) -> list[str]:
     if subdir not in SPECS:
         return [f"{lock.name}: no SPECS for subdir {subdir!r}"]
     pkgs, errors = parse(lock.read_text(encoding="utf-8"), subdir)
-    for spec in SPECS[subdir]:
+    for spec in OWN.get(lock.name, SPECS[subdir]):
         name, version = spec.split("=", 1)
         if name not in pkgs:
             errors.append(f"{name} (SPECS) is not in the lock")
@@ -193,13 +198,13 @@ def main(argv: list[str]) -> int:
             print(f"wrote {make(sd).relative_to(HERE.parent.parent)}")
         return 0
     if cmd == "check":
-        locks = [Path(a) for a in args] or [lock_path(sd) for sd in SPECS]
+        locks = [Path(a) for a in args] or [lock_path(sd) for sd in SPECS] + [LOCKS / n for n in OWN]
         errors = [f"{p.name}: missing" for p in locks if not p.is_file()]
         errors += [e for p in locks if p.is_file() for e in check(p)]
         for e in errors:
             print(f"::error title=conda lock::{e}", file=sys.stderr)
         if not errors:
-            print(f"{len(locks)} system locks well formed, every package pinned by sha256")
+            print(f"{len(locks)} conda locks well formed, every package pinned by sha256")
         return 1 if errors else 0
     if cmd == "installed" and len(args) == 2:
         errors = installed(Path(args[0]), Path(args[1]))

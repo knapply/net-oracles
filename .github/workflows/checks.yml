@@ -33,9 +33,9 @@ on:
       - "examples/**"
       - "data/fixtures.json"
       - "harness/derived/**"
-      - "harness/oracles/ergm_definition_oracle.py"
-      - "harness/oracles/groups_definition_oracle.py"
-      - "harness/oracles/rem_definition_oracle.py"
+      - "harness/oracles/**"
+      - "harness/provenance/**"
+      - "_config.yml"
       - "harness/tolerance_unbounded.tsv"
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
@@ -50,7 +50,6 @@ on:
       - "harness/golden-sized/**"
       - "harness/version_stale.tsv"
       - "harness/tools/**"
-      - "harness/oracles/envs/**"
       - "fuzz/**"
       - "runner/**"
       - "agreement/**"
@@ -97,6 +96,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: What scripts/tests/test_tool_or_script.py asks beside the runner's packages (igraph; pandas, which NetworkX's prominent_group imports)
+        run: |
+          python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
+          python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)
         run: |
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
@@ -104,10 +107,12 @@ jobs:
       - name: Tests and planted faults of scripts/
         run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
         shell: bash -eo pipefail {0}
-      - name: The native tools' explicit locks are well formed, every package pinned by sha256
+      - name: The explicit conda locks (native tools, graph-tool) are well formed, every package pinned by sha256
         run: python harness/tools/conda_lock.py check
       - name: Every pin names one reference pack, and it holds the networks of the tree
         run: python scripts/pins.py check
+      - name: No value, input or generated network changed without the run that writes it (a pending update is named)
+        run: python scripts/provenance.py check
       - name: The Python locks pin every package by sha256
         run: python harness/tools/pip_lock.py check
       - name: Every defect of data/findings.json carries a runnable reproduction, recorded for the locked version

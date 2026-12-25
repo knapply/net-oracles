@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: jgrapht
 """Golden values from JGraphT 1.5.2 (Naveh and contributors), run as a black
 box through a small Java driver (system/jgrapht/Oracle.java) that reads the
 fixture files and writes golden files. Needs the private tool prefix

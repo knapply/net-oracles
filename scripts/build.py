@@ -10,9 +10,10 @@ import argparse, csv, io, json, os, re, sys, statistics, collections, glob, html
 
 from pathlib import Path
 import defects
-import excuses
+import excuse_kinds
 import reasons as reason_text
 import reproductions
+import value_trail
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -640,6 +641,21 @@ def legend_html(rel=""):
             + '<span><a href="%s%s">How entries are labelled</a></span></div>' % (rel, METHOD))
 
 
+def value_links(conv_rows, trail, tid):
+    """The script that writes the values of each variant and tool, and a file of them (scripts/value_trail.py)."""
+    base = "https://github.com/knapply/net-oracles/blob/main/"
+    rows = []
+    for x in conv_rows:
+        scripts, f = trail.of(x["tool"], x["variant"], os.path.basename(x.get("manifest", ""))[:-5])
+        if f: rows.append([code(x["variant"]), esc(tid[x["tool"]]["name"]), " or ".join("[%s](%s%s)" % (os.path.basename(s), base, s) for s in scripts),
+                           "[%s](%s%s)" % (f.split("/")[3], base, f)])
+    if not rows: return ""
+    tree = base.replace("/blob/", "/tree/") + "harness/provenance"
+    return ("\n**Where the values come from.** The script that computes each tool's reference values, and the file of one network "
+            "(the others lie beside it). [harness/provenance](%s) lists every file with its sha256 and the hosted run that wrote it; "
+            "a run's record has its commit, runner image and processor.\n\n" % tree) + table(["Variant", "Tool", "Script", "Values"], rows) + "\n"
+
+
 def harness_links(conv_rows, tool_ids, rel="../"):
     """Links into harness/; empty while the directory is absent."""
     if not os.path.isdir(HARNESS): return []
@@ -728,9 +744,9 @@ def excuses_table():
     m, rd = c["measures"], c["readings"]
     cells = c["applies"]["measures"] + c["applies"]["readings"]
     rows = [[n[0].upper() + n[1:], esc(t) + ".", f"{m['cells'][k]:,}", f"{m['sides'][k]:,}", f"{rd['cells'][k]:,}"]
-            for k, n, t in excuses.KINDS]
+            for k, n, t in excuse_kinds.KINDS]
     rows.append(["All", "", *(f"{sum(x.values()):,}" for x in (m["cells"], m["sides"], rd["cells"]))])
-    un = [ln.split("\t") for ln in open(excuses.UNSHOWN, encoding="utf-8").read().splitlines()
+    un = [ln.split("\t") for ln in open(excuse_kinds.UNSHOWN, encoding="utf-8").read().splitlines()
           if ln and not ln.startswith("#")][1:]
     names = lambda w: ", ".join(code("%s (%s)" % (e, o)) for e, o, x, _w in un if x == w) or "none"  # noqa: E731
     wit = sum(1 for _e, _o, x, w in un if x == "agrees" and w == "yes")
@@ -775,6 +791,7 @@ def build(d):
     caps_by_m = collections.defaultdict(list); caps_by_t = collections.defaultdict(list)
     for r in d["capabilities"]: caps_by_m[r["measure"]].append(r); caps_by_t[r["tool"]].append(r)
     conv_by_m = collections.defaultdict(list)
+    trail = value_trail.Trail(Path(HARNESS).parent) if os.path.isdir(HARNESS) else None
     for c in d["conventions"]: conv_by_m[c["measure"]].append(c)
     fnd_by_m = collections.defaultdict(list); fnd_by_t = collections.defaultdict(list)
     for f in d["findings"]:
@@ -985,6 +1002,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
                     esc(", ".join(x["dimensions"])), "abs %g, rel %g" % (x["tolerance"]["abs"], x["tolerance"]["rel"]), code(x["call"]) if x["call"] else "", esc(x["note"])] for x in cv]) + "\n"
                 hl = harness_links(cv, {x["tool"] for x in cv}, "../../")
                 if hl: body += "\n**Harness files:** " + "; ".join(hl) + "\n"
+                if trail: body += value_links(cv, trail, tid)
             fs = fnd_by_m.get(m["id"], [])
             if fs:
                 body += "\n**Findings**\n\n" + table(["Id", "Tool", "Kind", "Title"], [["[%s](../../findings.html#%s)" % (x["id"], x["id"].lower()), esc(tid[x["tool"]]["name"]), x["kind"], esc(x["title"])] for x in fs]) + "\n"

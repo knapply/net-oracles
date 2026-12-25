@@ -37,6 +37,13 @@ class BrokenEntries(unittest.TestCase):
         probs = schema.problems(e)
         self.assertTrue(any(needle in p for p in probs), f"{needle!r} not in {probs}")
 
+    def test_mit_without_its_text(self):
+        """BioGRID and the Copenhagen study were published for weeks with the name of their licence only."""
+        def mit(e, notices):
+            e["licence"].update(spdx="MIT", notices=notices)
+        for notices in ([], ["Copyright line: (c) X"], ["Permission is hereby granted, free of charge"]):
+            self.check(lambda e: mit(e, notices), "MIT licence asks")
+
     def test_bad_id(self):
         e = copy.deepcopy(good_entry())
         e["id"] = "Real-mid-x"

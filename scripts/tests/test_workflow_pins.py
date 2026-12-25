@@ -1,5 +1,5 @@
 """What the workflows run is pinned (finding B21): every action a workflow or a local action uses is
-named by a full commit sha with the release it is in a comment (a tag can be moved to other code; a
+named by a full commit sha with the release it is in a comment, a container by its digest, the theme of the pages by its commit (a tag can be moved to other code; a
 commit cannot); a workflow that writes (any `write` permission) runs on a named runner image, not one
 that moves; every `pip install` goes through harness/tools/pip_lock.py, which takes the packages of a
 lock and requires the sha256 the lock holds for them; and the installer of
@@ -23,6 +23,8 @@ SCRIPT = ROOT / "harness" / "tools" / "micromamba.sh"
 
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PINNED = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}")
+IMAGE = re.compile(r"docker://[a-z0-9./_-]+@sha256:[0-9a-f]{64}")
+THEME = re.compile(r"^remote_theme:\s*[\w.-]+/[\w.-]+@[0-9a-f]{40}\s*(?:#.*)?$", re.M)
 COMMENT = re.compile(r"\s+#\s*v\d+\.\d+\.\d+\s*$")
 WRITES = re.compile(r"^\s*[a-z-]+:\s*write\s*$", re.M)
 RUNS_ON = re.compile(r"^\s*runs-on:\s*(.+?)\s*$", re.M)
@@ -40,7 +42,7 @@ def unpinned_uses(text: str) -> list[str]:
         if not m:
             continue
         ref, rest = m.group(1), m.group(2)
-        if ref.startswith("./"):
+        if ref.startswith("./") or IMAGE.fullmatch(ref):
             continue
         if not PINNED.fullmatch(ref) or not COMMENT.fullmatch(rest):
             bad.append(f"{n}: {line.strip()}")
@@ -90,6 +92,19 @@ class Workflows(unittest.TestCase):
     def test_micromamba_only_through_the_checked_script(self):
         bad = {str(p.relative_to(ROOT)): unchecked_micromamba(p.read_text()) for p in installers()}
         self.assertEqual({k: v for k, v in bad.items() if v}, {})
+
+    def test_the_theme_of_the_pages_is_pinned_by_commit(self):
+        self.assertTrue(THEME.search((ROOT / "_config.yml").read_text()))
+
+    def test_plant_the_theme_or_the_container_by_name_alone(self):
+        self.assertFalse(THEME.search("remote_theme: just-the-docs/just-the-docs\n"))
+        self.assertFalse(THEME.search("remote_theme: just-the-docs/just-the-docs@v0.12.0\n"))
+        self.assertEqual(len(unpinned_uses("      - uses: docker://ghcr.io/actions/jekyll-build-pages:v1.0.13\n")), 1)
+
+    def test_no_action_runs_a_container_by_its_tag(self):
+        """actions/jekyll-build-pages, at any commit, is a tag of an image, so its image is used itself."""
+        self.assertEqual([p.name for p in workflow_files() if "actions/jekyll-build-pages@" in p.read_text().replace(
+            "docker://ghcr.io/actions/jekyll-build-pages@sha256:", "")], [])
 
     # ---- plants: the workflows as they were before the fix
     def test_plant_a_movable_tag(self):

@@ -16,7 +16,7 @@ The matrices and roles are those of the R package homophily (Knapp 2019,
 `data-raw/jemaah_islamiyah.R`), which ships the binary network with roles
 as `jemmah_islamiyah`. AZAHARI appears as HUSIN in the article's figure.
 The files are kept here so that they can be packaged as an example dataset
-later; the tests build the network from them inline.
+later; no test, measure or committed value of this repository reads them.
 
 Reference: Koschade, S. (2006). A social network analysis of Jemaah
 Islamiyah: The applications to counterterrorism and intelligence. *Studies

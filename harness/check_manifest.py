@@ -1042,6 +1042,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         if root not in sys.path:
             sys.path.insert(0, root)
         try:
+            import numpy  # noqa: F401  (hits_spectrum imports it where it computes)
             from runner import hits_spectrum
         except ImportError as e:      # the workflow's plan job installs PyYAML alone
             print(f"note: {UNIQUENESS_TABLE.name} not recomputed here ({e}); runner/tests/test_hits_spectrum.py "

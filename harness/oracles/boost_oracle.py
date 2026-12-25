@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: boost
 """Golden values from the Boost Graph Library, run as a black box through a
 small C++ driver (system/boost/oracle.cpp) that reads the fixture files and
 writes golden files. Needs the private tool prefix (tools/oracle_env.sh:

@@ -80,6 +80,8 @@ on:
       - "harness/**"
       - "scripts/oracle_jobs.py"
       - "scripts/reproduce.py"
+      - "scripts/provenance.py"
+      - ".github/actions/r-lock/**"
       - "runner/cells.py"
       - "runner/schema.py"
       - "runner/sized.py"
@@ -107,6 +109,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
+      rlock: ${{ steps.m.outputs.rlock }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -160,9 +163,35 @@ jobs:
           elif [ "$EVENT" = push ]; then
             echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
           else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
+          open=false      # an update that runs R while the R lock lacks hashes: the r-lock job makes them first
+          if [ "$MODE" = update ] && grep -Eq '"(r"|r-|sized-r-)' "$GITHUB_OUTPUT" && \
+             grep -Eq '^[A-Za-z][A-Za-z0-9.]* [0-9][^ ]* - ' harness/tools/locks/r-packages.txt; then open=true; fi
+          echo "rlock=$open" >> "$GITHUB_OUTPUT"
+
+  # The hashes of the R packages, once for the run: only while harness/tools/locks/r-packages.txt has a package
+  # without one, and only in an update that runs R. It installs the lock as the R jobs do and writes the sha256 of
+  # every archive the snapshot served; the R jobs below then hold their own downloads to them.
+  r-lock:
+    needs: plan
+    if: ${{ needs.plan.outputs.rlock == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Install R from the lock and write the hashes it lacks
+        uses: ./.github/actions/r-lock
+        with:
+          fill: "true"
+      - run: cp harness/tools/locks/r-packages.txt out/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: r-lock
+          path: out/
+          retention-days: 14
 
   run:
-    needs: plan
+    needs: [plan, r-lock]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.r-lock.result == 'success' || needs.r-lock.result == 'skipped') }}
     name: ${{ matrix.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 345
@@ -175,6 +204,12 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
+
+      # who writes this group's values: the run, the commit, the runner image and the processor
+      - name: Record the machine
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python scripts/provenance.py machine "$GROUP" --out out
 
       - name: What the group needs
         id: needs
@@ -232,6 +267,16 @@ jobs:
         with:
           path: ~/.cache/net-oracles/downloads
           key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
+
+      - name: The R lock with the hashes this run made
+        if: ${{ steps.needs.outputs.kind == 'r' && needs.r-lock.result == 'success' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: r-lock
+          path: r-lock
+      - name: Take the R lock into the tree
+        if: ${{ steps.needs.outputs.kind == 'r' && needs.r-lock.result == 'success' }}
+        run: mv r-lock/r-packages.txt harness/tools/locks/ && rm -r r-lock
 
       # R and its packages from the lock (shared with the fuzz workflow).
       - name: Install (R from the lock)
@@ -535,8 +580,8 @@ jobs:
           exit 1
 
   update:
-    needs: [plan, run]
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' }}
+    needs: [plan, r-lock, run]
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' && needs.run.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -547,6 +592,15 @@ jobs:
         with:
           path: artifacts
           pattern: oracles-*
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        if: ${{ needs.r-lock.result == 'success' }}
+        with:
+          name: r-lock
+          path: r-lock
       # Every group of the run or nothing: a group that uploaded no outputs, an archive that is not
       # its manifest, two groups that disagree on a file, or a deletion of a file that is not tracked
       # refuses before any file changes (scripts/oracle_outputs.py). A group whose run failed is named
@@ -559,12 +613,24 @@ jobs:
         env:
           ALLOW: ${{ github.event.inputs.allow_fewer_sized }}
         run: python3 scripts/oracle_jobs.py guard-sized $([ "$ALLOW" = true ] && echo --allow-fewer)
+      # the sha256 and the run of every value the jobs wrote or reproduced, the runs' machines, and what is still
+      # pending (scripts/provenance.py); the hashes of the R lock with them
+      - name: Record which run and machine wrote every value
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
+        run: |
+          set -euo pipefail
+          if [ -f r-lock/r-packages.txt ]; then mv r-lock/r-packages.txt harness/tools/locks/; fi
+          rm -rf r-lock
+          python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
+          tail -n 1 provenance.log >> "$GITHUB_STEP_SUMMARY"
       - name: Commit to a review branch
         run: |
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
           # every path apply wrote or removed must be staged, or this fails (never "no change")
           python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
+          git add -A -- harness/provenance harness/tools/locks/r-packages.txt
           if git diff --cached --quiet; then echo "::notice::no change"; exit 0; fi
           b="oracles/${{ github.run_id }}"
           git checkout -q -b "$b"

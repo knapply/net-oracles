@@ -22,10 +22,17 @@ jobs:
       - name: Check generated pages are current
         run: python3 scripts/build.py --check
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
-      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697  # v1.0.13
-        with:
-          source: ./
-          destination: ./_site
+      # the image of actions/jekyll-build-pages v1.0.13 itself, by digest (the action names it by a tag);
+      # the inputs are those its action.yml gives the container
+      - name: Build the site
+        uses: docker://ghcr.io/actions/jekyll-build-pages@sha256:6791ebfd912185ed59bfb5fb102664fa872496b79f87ff8b9cfba292a7345041
+        env:
+          INPUT_SOURCE: ./
+          INPUT_DESTINATION: ./_site
+          INPUT_FUTURE: "false"
+          INPUT_BUILD_REVISION: ${{ github.sha }}
+          INPUT_VERBOSE: "true"
+          INPUT_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
 
   deploy:
