@@ -499,7 +499,7 @@ bridging_centrality:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "exact unnormalized betweenness times the bridging coefficient"
+      call: "exact unnormalized betweenness times the bridging coefficient; no value for a node without a contact (0 / 0)"
     networkx:
       call: "nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient"
       expect: [{same_as: definition/bridging_centrality_as_networkx}]
@@ -764,7 +764,7 @@ block_fit:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic"
+      call: "overall density and the squared Pearson correlation of ties with their block's density over off-diagonal pairs, exact arithmetic; no value where the ties do not vary (0 / 0)"
     sna:
       call: "c(sna::gden(m, mode, diag = FALSE), stats::cor(x, y)^2): x the off-diagonal ties, y their block's density from sna::blockmodel(m, v %% 3, block.content = 'density')$block.model (r_roles.R)"
       undefined_on: [single_node]

@@ -1963,7 +1963,10 @@ def cell(variant, spec, fx):
     if "edgeless" in e and all(ignored and a == b for a, b in zip(fx.src, fx.tgt)):
         return [float(e["edgeless"])] * fx.n
     if "rule" not in e:
-        return in_time(evaluated, fx, e)
+        values = in_time(evaluated, fx, e)
+        if "no_value" in e and values:
+            return [float(e["no_value"]) if x != x else x for x in values]
+        return values
     try:
         return in_time(RULES[e["rule"]], fx, e)
     except ZeroDivisionError:

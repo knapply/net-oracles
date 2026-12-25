@@ -175,7 +175,7 @@ def prominent_value(fx, k):
         return [NA]
     best, _, _, _ = _best_groups(fx, k)
     n = fx.n
-    return [two_decimals(best / ((n - k) * (n - k - 1)))]
+    return [float(best / ((n - k) * (n - k - 1)))]
 
 
 def prominent_group(fx, k):
@@ -188,7 +188,7 @@ def prominent_group(fx, k):
     if len(arg) != 1:
         return None
     n = fx.n
-    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
+    return [float(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
 
 
 def _path_counts(fx):
@@ -277,15 +277,7 @@ def prominent_greedy(fx, k):
         group.append(arg[0])
     through, _ = _group_betweenness(adj, searches, set(group))
     n = fx.n
-    return [two_decimals(through / ((n - k) * (n - k - 1))), tuple(group)]
-
-
-def two_decimals(value):
-    """The exact value rounded to two decimals, a half rounded up (29/40 = 0.725 gives
-    0.73); the float of the exact value would round a half by its binary error instead
-    (float(29/40) is just below 0.725 and formats as 0.72)."""
-    value = Fraction(value)
-    return float(Fraction(math.floor(value * 100 + Fraction(1, 2)), 100))
+    return [float(through / ((n - k) * (n - k - 1))), tuple(group)]
 
 
 def first_seen_lists(n, arcs):
@@ -571,7 +563,7 @@ def prominent_weighted_value(fx, k):
     x, y, z in that order are the ones through x then z with y on a shortest x-z path. Summed over
     the pairs (s, t) first, each group costs O(k!) lookups. The search runs in floating point;
     every group within 1e-9 (relative) of its maximum is then recomputed in exact fractions and
-    the largest is written, to two decimals as NetworkX reports it."""
+    the largest is written."""
     if k != 3:
         raise ValueError("the weighted search is written for k = 3")
     if fx.n < k:
@@ -690,7 +682,7 @@ def prominent_weighted_value(fx, k):
     scores = {c: fgroup(c) for c in itertools.combinations(range(n), k)}
     top = max(scores.values())
     best = max(group(c) for c, v in scores.items() if v >= top - 1e-9 * max(1.0, abs(top)))
-    return [two_decimals(best)]
+    return [float(best)]
 
 
 def _rows(values):

@@ -304,7 +304,12 @@ gt_diversity:
     definition:
       call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength (all weights 1); NaN for k < 2; loops ignored"
     pyigraph:
-      call: "g.diversity(weights=None), as NaN for nodes with under two edges (igraph returns 1.0 there; the normalized entropy of one share is 0 / 0)"
+      call: "g.diversity(weights=None)"
+      expect: [{values: [1]}]
+      differs_when: [undirected]
+      everywhere: no tag marks a node with fewer than two edges
+      reason: >-
+        The normalized entropy of fewer than two shares is 0 / 0, no value. igraph gives 1 to every node with one edge or none.
       undefined_when: [multi_edges, loops]
       undefined_reason: igraph's diversity is documented for simple graphs (it rejects parallel edges)
 
@@ -323,7 +328,12 @@ gt_diversity_weighted:
         (836 negative edges) the formula gave 82 of the 92 nodes with a value more than 1, up to
         3.838, which no normalized entropy reaches, and 38 nodes no value.
     pyigraph:
-      call: "g.diversity(weights='weight'), as NaN for nodes with under two edges (igraph returns 0.0 for one edge; the normalized entropy of one share is 0 / 0)"
+      call: "g.diversity(weights='weight')"
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: no tag marks a node with fewer than two edges
+      reason: >-
+        The normalized entropy of fewer than two shares is 0 / 0, no value. igraph gives 0 to a node with one edge.
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         igraph's diversity is documented for simple graphs (it rejects parallel

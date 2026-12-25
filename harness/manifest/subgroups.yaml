@@ -218,7 +218,7 @@ modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed)"
+      call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed); no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None) on the multigraph"
       expect: [{values: [0]}]
@@ -299,7 +299,7 @@ modularity_resolution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact double sum with resolution 1/2"
+      call: "exact double sum with resolution 1/2; no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)"
       expect: [{values: [0]}]

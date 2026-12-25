@@ -135,7 +135,7 @@ ego_density:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "ties among alters / pairs of alters, in exact arithmetic"
+      call: "ties among alters / pairs of alters, in exact arithmetic; no value where there is no such pair (0 / 0)"
     networkx:
       call: "nx.density(nx.ego_graph(simple G, v, undirected = True, center = False)); undefined below two alters"
     igraph:
@@ -150,7 +150,7 @@ ego_density_out:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "arcs among successors / ordered pairs of successors"
+      call: "arcs among successors / ordered pairs of successors; no value where there is no such pair (0 / 0)"
     networkx:
       call: "nx.density(nx.ego_graph(simple G, v, center = False)); undefined below two alters"
     igraph:

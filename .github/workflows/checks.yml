@@ -148,6 +148,9 @@ jobs:
       - name: Every two measures that no network tells apart are listed with a reason (the open ones may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/separation.py check
+      - name: An entry whose definition meets a zero divisor says what it gives there and why (plants in scripts/tests/test_zero_division.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/zero_division.py check
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py nonnumbers

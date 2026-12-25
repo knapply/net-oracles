@@ -43,7 +43,7 @@ walktrap:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Pons and Latapy (2006) in exact arithmetic; exact modularity of the best level"
+      call: "Pons and Latapy (2006) in exact arithmetic; exact modularity of the best level; no value without an edge (0 / 0)"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 4)))"
       differs_when: &walktrap_ties [symmetric_nodes, loops, multi_edges]
@@ -131,7 +131,7 @@ walktrap_steps2:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Pons and Latapy (2006) with t = 2 in exact arithmetic"
+      call: "Pons and Latapy (2006) with t = 2 in exact arithmetic; no value without an edge (0 / 0)"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 2)))"
       differs_when: [symmetric_nodes, loops, multi_edges]
@@ -1051,7 +1051,7 @@ optimal_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "maximum of exact modularity over every partition (n <= 10), or of the Brandes et al. (2008) integer program solved by scipy.optimize.milp with zero gap"
+      call: "maximum of exact modularity over every partition (n <= 10), or of the Brandes et al. (2008) integer program solved by scipy.optimize.milp with zero gap; no value without an edge (0 / 0)"
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -1096,7 +1096,7 @@ optimal_modularity_resolution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
+      call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5; no value without an edge (0 / 0)"
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -1203,7 +1203,7 @@ voronoi_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact modularity of the Voronoi partition of voronoi_membership (the highest over every radius where the partition can change)"
+      call: "exact modularity of the Voronoi partition of voronoi_membership (the highest over every radius where the partition can change); no value without an edge (0 / 0)"
       undefined_on: *voronoi_search_ties
       undefined_reason: *voronoi_not_unique
     igraph:
@@ -1795,7 +1795,7 @@ compare_nmi:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "2 I(A, B) / (H(A) + H(B)), 1 when both entropies are zero"
+      call: "2 I(A, B) / (H(A) + H(B)), 1 when both entropies are zero, where that is 0 / 0: the convention igraph and cdlib (through scikit-learn) share"
     igraph:
       call: "compare(a, b, method = 'nmi')"
       undefined_when: [null_graph]
@@ -1859,11 +1859,18 @@ compare_adjusted_rand:
         the tags, so that every graph of that size is covered (single_node and the fuzz lane's).
 
 compare_ami:
+  non_numbers: [nan]
   params: {fn: compare_partitions, method: ami}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Vinh, Epps, and Bailey (2010), expected mutual information summed with log-gamma terms, arithmetic-mean normalization"
+      call: "Vinh, Epps, and Bailey (2010), expected mutual information summed with log-gamma terms, arithmetic-mean normalization; no value where both partitions are one block or both are all single nodes: the information, its expected value and the mean entropy are then equal, 0 / 0"
     cdlib:
       call: "cdlib.evaluation.adjusted_mutual_information(blocks, stripes)"
+      expect: [{values: [1]}]
+      differs_when: [one_node, two_nodes, three_nodes]
+      reason: >-
+        On one, two and three nodes (and on no larger number) both fixed partitions are all single
+        nodes, where the adjusted value is 0 / 0. cdlib (through scikit-learn) returns 1, its value for
+        identical partitions; no second tool gives one, and compare_adjusted_rand has no value there either.

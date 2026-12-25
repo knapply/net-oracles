@@ -26,7 +26,7 @@ reciprocity:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "reciprocated distinct arcs / distinct arcs between distinct nodes (descriptive_definition_oracle.py)"
+      call: "reciprocated distinct arcs / distinct arcs between distinct nodes (descriptive_definition_oracle.py); no value without an arc (0 / 0)"
     networkx:
       call: "nx.overall_reciprocity(DiGraph without self-loops)"
       undefined_on: [empty]
@@ -66,7 +66,7 @@ reciprocity_ratio:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "mutual dyads / non-null dyads"
+      call: "mutual dyads / non-null dyads; no value without such a dyad (0 / 0)"
     igraph:
       call: "igraph::reciprocity(igraph::simplify(g), mode = 'ratio')"
       undefined_on: [empty]
@@ -97,7 +97,7 @@ reciprocity_correlation:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Pearson correlation of x_ij and x_ji over ordered pairs i != j, by numpy (Garlaschelli and Loffredo 2004 show it equals (r - p) / (1 - p))"
+      call: "Pearson correlation of x_ij and x_ji over ordered pairs i != j, by numpy (Garlaschelli and Loffredo 2004 show it equals (r - p) / (1 - p)); no value where x_ij does not vary (0 / 0)"
     sna:
       call: "sna::grecip(m with its diagonal set to 0, measure = 'correlation')"
       undefined_on: [empty, complete5_dir, real_small_state_migration]
@@ -120,7 +120,7 @@ transitivity:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "closed / connected ordered paths i - j - k over the simple undirected reading, by enumeration"
+      call: "closed / connected ordered paths i - j - k over the simple undirected reading, by enumeration; no value without a connected path i - j - k (0 / 0)"
     igraph:
       call: "igraph::transitivity(simplify(as_undirected(g)), type = 'global')"
       undefined_on: [empty, pair, single_node]
@@ -238,11 +238,22 @@ clustering:
     pyigraph:
       call: "python-igraph: su.transitivity_local_undirected(mode=\"nan\")"
     networkit:
-      call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False), NaN below degree 2"
+      call: "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False)"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. NetworKit writes 0, the convention of clustering_zero.
     graphtool:
       call: >-
-        gt.local_clustering(g) on the simple undirected reading, nan at a node with fewer than two
-        neighbours (graph-tool writes 0 there, the zero convention) (graphtool_core_oracle.py)
+        gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. graph-tool writes 0, the convention of clustering_zero.
 
 clustering_zero:
   params: {fn: clustering, weighting: none, undefined: zero}
@@ -262,7 +273,7 @@ clustering_zero:
         four networks with loops (multi_loops_dir, multi_loops_und, bea_use71, state_migration), and
         with the loops removed they equal the simple-graph definition.
     definition:
-      call: "as clustering, 0 below two neighbors"
+      call: "as clustering, 0 below two neighbors, where the quotient is 0 / 0: the convention NetworkX, BCT, graph-tool and NetworKit share and igraph's documentation offers by name (isolates = \"zero\")"
     networkx:
       call: "nx.clustering(nx.Graph of the network, self-loops removed)"
     igraph:
@@ -342,7 +353,10 @@ average_clustering:
     graphtool:
       call: >-
         mean of gt.local_clustering(g) on the simple undirected reading over the nodes with two
-        neighbours or more (nan if none) (graphtool_core_oracle.py)
+        neighbours or more (graphtool_core_oracle.py)
+      undefined_when: [no_two_paths]
+      undefined_reason: >-
+        No node has two neighbours: the mean over no node is 0 / 0, no value, and the script takes none.
 
 average_clustering_zero:
   params: {fn: average_clustering, weighting: none, undefined: zero}
@@ -350,7 +364,7 @@ average_clustering_zero:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "mean local coefficient over all nodes, 0 below two neighbors"
+      call: "mean local coefficient over all nodes, 0 below two neighbors, the convention of clustering_zero"
     networkx:
       call: "nx.average_clustering(nx.Graph of the network, self-loops removed)"
     igraph:
@@ -415,7 +429,7 @@ clustering_barrat:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Barrat et al. (2004): sum over ordered neighbor pairs (j, h) of (w_ij + w_ih) / 2 a_jh, over s_i (k_i - 1), in exact arithmetic"
+      call: "Barrat et al. (2004): sum over ordered neighbor pairs (j, h) of (w_ij + w_ih) / 2 a_jh, over s_i (k_i - 1), in exact arithmetic; no value at a node with fewer than two neighbors (0 / 0)"
     igraph:
       call: "igraph::transitivity(g, type = 'barrat', weights = E(g)$weight, isolates = 'NaN')"
       differs_when: [loops]
@@ -455,8 +469,14 @@ clustering_barrat:
         edgelist', senate_month).
     graphtool:
       call: >-
-        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'barrat') on the multigraph, nan
-        at a node with fewer than two neighbours (graph-tool writes 0) (graphtool_core_oracle.py)
+        gt.local_clustering(g, weight = g.ep.weight, weight_type = 'barrat') on the multigraph
+        (graphtool_core_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: no tag marks a node with fewer than two neighbours
+      reason: >-
+        A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no
+        value. graph-tool writes 0, the convention of clustering_zero.
 
 clustering_onnela:
   non_numbers: ["-inf"]
@@ -800,7 +820,7 @@ mean_distance:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
     definition:
-      call: "mean of the finite exact distances between distinct nodes"
+      call: "mean of the finite exact distances between distinct nodes; no value without a pair to take the mean over (0 / 0)"
     networkx:
       call: "mean of nx.all_pairs_shortest_path_length over distinct pairs (equal to nx.average_shortest_path_length where NetworkX defines it, which the oracle checks)"
       undefined_on: [empty, single_node]
@@ -833,7 +853,7 @@ mean_distance_all:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
     definition:
-      call: "mean finite distance, direction ignored"
+      call: "mean finite distance, direction ignored; no value without a pair to take the mean over (0 / 0)"
     igraph:
       call: "igraph::mean_distance(g, directed = FALSE, unconnected = TRUE, weights = NA)"
     pyigraph:
@@ -855,7 +875,7 @@ mean_distance_connected:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "mean distance, infinite if some node does not reach every other"
+      call: "mean distance, infinite if some node does not reach every other; no value without a pair to take the mean over (0 / 0)"
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = FALSE, weights = NA)"
     pyigraph:
@@ -1462,7 +1482,7 @@ mean_distance_in:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "mean of the finite exact distances along incoming arcs"
+      call: "mean of the finite exact distances along incoming arcs; no value without a pair to take the mean over (0 / 0)"
     networkx:
       call: "mean of the finite lengths of nx.all_pairs_shortest_path_length(G.reverse())"
       undefined_on: [empty]

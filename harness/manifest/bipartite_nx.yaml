@@ -314,7 +314,7 @@ bipartite_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals"
+      call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals; no value without an edge (0 / 0)"
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
       expect: [{same_as: definition/bipartite_modularity_as_networkx}]

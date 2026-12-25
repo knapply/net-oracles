@@ -331,7 +331,7 @@ nxo_node_reciprocity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "2 |pred and succ| / (|pred| + |succ|) per node, distinct neighbours, exact fractions"
+      call: "2 |pred and succ| / (|pred| + |succ|) per node, distinct neighbours, exact fractions; no value for a node without a neighbor (0 / 0)"
     networkx:
       call: "nx.reciprocity(nx.DiGraph(G), nodes = every node)"
     graphblas:
@@ -343,21 +343,21 @@ nxo_node_reciprocity:
         (the last weight wins); the definition counts each edge.
 
 # The prominent group (Puzis, Elovici, and Dolev 2007) of k = 2 nodes:
-# NetworkX's value (rounded to two decimals as NetworkX reports it), then
-# the group in the order found. NA (no value) where NetworkX has no answer: fewer
+# the value (NetworkX rounds its own to two decimals: its side is held within half a unit
+# of the second), then the group in the order found. NA (no value) where NetworkX has no answer: fewer
 # than k + 2 nodes (it divides by zero) or a directed graph that is not
 # strongly connected (it looks up distances that do not exist).
 nxo_prominent_value:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2, value_only: true}
   applies_to: any
-  tolerance: {rel: 0, abs: 0}
+  tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
       call: >-
         largest, over all 2-node groups C, of the sum over ordered pairs s != t
         outside C of the fraction of shortest s-t paths through C, over
-        (n - 2)(n - 3); exact fractions, rounded to two decimals; NA
+        (n - 2)(n - 3); exact fractions; NA
         with fewer than 4 nodes, where that divisor is 0 or there is no group
       undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
@@ -367,6 +367,10 @@ nxo_prominent_value:
         is not computed here.
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
+      tolerance: {rel: 1.0e-12, abs: 0.005}
+      note: >-
+        NetworkX rounds the value to two decimals (round(value, 2)), so it lies within half a unit of
+        the second decimal of the exact one, 0.005; the entry itself does not round.
       undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
         weighted_dir]
@@ -422,7 +426,7 @@ nxo_prominent_group_members:
   non_numbers: [NA]
   params: {fn: oracle_only, kind: nxo_prominent, k: 2, members: sorted}
   applies_to: any
-  tolerance: {rel: 0, abs: 0}
+  tolerance: {rel: 1.0e-12, abs: 0}
   note: >-
     Oracle-only: nxo_prominent_group with the members in increasing order. nxo_prominent_group follows
     NetworkX's member order.
@@ -452,6 +456,10 @@ nxo_prominent_group_members:
         source it is not written here).
     networkx:
       call: "nx.prominent_group(G, 2), value then sorted(group)"
+      tolerance: {rel: 1.0e-12, abs: 0.005}
+      note: >-
+        NetworkX rounds the value to two decimals (round(value, 2)), so it lies within half a unit of
+        the second decimal of the exact one, 0.005; the entry itself does not round.
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, path10, two_cliques,
         cut_node_multi, repeated_arc_dir, twomode_split, real_small_activsg200,
         real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate,
@@ -511,7 +519,7 @@ nxo_prominent_value_options:
   params: {fn: nxo_prominent, k: 3, endpoints: true, normalized: false, weighted: true, value_only: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 0, abs: 0}
+  tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
       call: >-
@@ -520,7 +528,7 @@ nxo_prominent_value_options:
         in C counting as passing through (endpoints); every group searched, path lengths as
         exact integers (the weights' decimals scaled by their common denominator), the paths
         through C counted by inclusion-exclusion over its members, the best groups recomputed
-        in exact fractions; rounded to two decimals as NetworkX reports it. NA with
+        in exact fractions. NA with
         fewer than 3 nodes
       undefined_when: [multi_edges, zero_weights, negative_weights]
       undefined_reason: >-
@@ -530,6 +538,10 @@ nxo_prominent_value_options:
         fix).
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)[0]"
+      tolerance: {rel: 1.0e-12, abs: 0.005}
+      note: >-
+        NetworkX rounds the value to two decimals (round(value, 2)), so it lies within half a unit of
+        the second decimal of the exact one, 0.005; the entry itself does not round.
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month, weighted_dir]
       undefined_reason: >-
         As nxo_prominent_group_options: NetworkX keeps the shortest of parallel edges, a
@@ -563,14 +575,14 @@ nxo_prominent_greedy:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 3, greedy: true}
   applies_to: any
-  tolerance: {rel: 0, abs: 0}
+  tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
       call: >-
         three times, the node whose joining gives the largest group betweenness with
         endpoints (the sum over ordered pairs s != t of the share of shortest s-t paths
         through the group, a pair with s or t in it counting whole), in exact fractions; then
-        the group betweenness without endpoints over (n - 3)(n - 4), rounded to two decimals,
+        the group betweenness without endpoints over (n - 3)(n - 4),
         and the group in the order of joining (Puzis, Elovici and Dolev 2007, the successive
         greedy search NetworkX documents); NA with fewer than 5 nodes, where
         (n - 3)(n - 4) is 0 or there is no group
@@ -584,6 +596,7 @@ nxo_prominent_greedy:
         pick one by a tie rule.
     networkx:
       call: "nx.prominent_group(G, 3, greedy = True)"
+      tolerance: {rel: 1.0e-12, abs: 0.005}
       undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
         weighted_dir]
@@ -604,6 +617,8 @@ nxo_prominent_greedy:
         definition finds no tie and no renaming changes NetworkX's answer. On a network
         without edges NetworkX returns a group of no nodes where three were asked (F291).
       note: >-
+        NetworkX rounds the value to two decimals (round(value, 2)), so it lies within half a unit of
+        the second decimal of the exact one, 0.005; the entry itself does not round.
         On a directed graph the greedy search adds members by the same path-betweenness update
         as the exact one, which overstates contributions from the second member on (F115), so
         its value need not be the group betweenness of the group it returns: on cycle7_dir

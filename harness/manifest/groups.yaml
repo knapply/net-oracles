@@ -258,7 +258,7 @@ factions_correlation_k2:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation with the ideal pattern over every partition into 2 non-empty groups"
+      call: "largest correlation with the ideal pattern over every partition into 2 non-empty groups; no value where the ties, or the ideal pattern of every partition, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -290,7 +290,7 @@ girvan_newman:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "edge betweenness from distance tables, the first of equally central edges removed (a choice of this harness), exact modularity of each component partition"
+      call: "edge betweenness from distance tables, the first of equally central edges removed (a choice of this harness), exact modularity of each component partition; no value without an edge (0 / 0)"
       expect: [{within: {rel: 0, abs: 0.02}}]
       differs_on: [path10, twomode_weighted]
       reason: >-
@@ -395,7 +395,7 @@ leading_eigen:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix"
+      call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix; no value without an edge (0 / 0)"
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n)) with the weight attribute removed"
@@ -540,7 +540,7 @@ fast_greedy:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "every connected pair of groups scored in exact arithmetic, the first of equally good pairs merged (a choice of this harness)"
+      call: "every connected pair of groups scored in exact arithmetic, the first of equally good pairs merged (a choice of this harness); no value without an edge (0 / 0)"
       expect: [{within: {rel: 0, abs: 0.04}}]
       differs_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200,
                    real_weights_und, southern_women, twomode_weighted, uniform_weights,
@@ -694,7 +694,7 @@ fast_greedy_resolution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "greedy merges in exact arithmetic with resolution 1/2"
+      call: "greedy merges in exact arithmetic with resolution 1/2; no value without an edge (0 / 0)"
       expect: [{within: {rel: 0, abs: 0.04}}]
       differs_on: [gnp_und_sparse, path10, real_small_activsg200, real_weights_und, uniform_weights,
                    weighted_und]
@@ -722,7 +722,7 @@ core_periphery:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs left out"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs left out; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -752,7 +752,7 @@ core_periphery_ones:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs expected tied"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs expected tied; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -782,7 +782,7 @@ core_periphery_zeros:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "largest correlation over every core (exhaustive), core-periphery pairs expected untied"
+      call: "largest correlation over every core (exhaustive), core-periphery pairs expected untied; no value where the ties, or the ideal pattern of every core, do not vary (0 / 0)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -993,7 +993,7 @@ core_periphery_correlation:
   tolerance: {rel: 0, abs: 1.0e-9}
   oracles:
     definition:
-      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares) and the limits of one dominant node (c_h to infinity: the correlation with the pairs at h weighted v_j >= 0, by nonnegative least squares), the largest"
+      call: "scipy BFGS from 31 starts maximizing corr(a_ij, c_i c_j) over c = t^2, each end point scored without cancellation near a constant c, the limit of a constant c (multiple correlation of a_ij with the node indicators, least squares) and the limits of one dominant node (c_h to infinity: the correlation with the pairs at h weighted v_j >= 0, by nonnegative least squares), the largest; no value where the ties do not vary (0 / 0)"
       undefined_on: [real_small_activsg200, real_small_go_slim, real_small_osm_village]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), go_slim (61 nodes, 53 edges), osm_village (106
@@ -1123,7 +1123,7 @@ compactness:
   conditioned: reciprocal_mean  # a sum of n (n - 1) positive terms in double precision (fuzz.md, conditioned tolerances)
   oracles:
     definition:
-      call: "mean of 1/d over ordered pairs, distances by Floyd-Warshall in exact arithmetic"
+      call: "mean of 1/d over ordered pairs, distances by Floyd-Warshall in exact arithmetic; no value below two nodes (0 / 0)"
     networkx:
       call: "nx.global_efficiency (undirected), or mean of 1/d from nx.shortest_path_length (directed)"
     igraph:
@@ -1214,7 +1214,7 @@ small_world_observed_local:
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean local clustering (0 below two neighbors) from triangle counts; mean distance, nan without a connected pair"
+      call: "mean local clustering (0 below two neighbors, the convention of clustering_zero) from triangle counts; mean distance, nan without a connected pair"
     networkx:
       call: "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs, nan written where there is none"
     igraph:

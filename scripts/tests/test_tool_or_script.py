@@ -241,5 +241,29 @@ class Stated(unittest.TestCase):
                 self.assertEqual(CONVENTIONS[entry, tool]["call"], call)
 
 
+class RawValue(unittest.TestCase):
+    """Where the definition has no value the script hands over the number the tool gives, and the manifest
+    declares it. Before, each script wrote a nan of its own there and the row counted as the tool's agreement."""
+
+    def test_a_node_with_one_neighbour(self):
+        path = graph(3, [(0, 1), (1, 2)], weights=[1.0, 3.0])
+        self.assertEqual(cell("networkit_oracle", "clustering", path), [0, 0, 0])
+        self.assertEqual(cell("graph_theory_pyigraph_oracle", "gt_diversity", path), [1, 1, 1])
+        ends = cell("graph_theory_pyigraph_oracle", "gt_diversity_weighted", path)
+        self.assertEqual((ends[0], ends[2]), (0, 0))
+        for entry, tool in (("clustering", "networkit"), ("clustering", "graphtool"), ("gt_diversity", "pyigraph"),
+                            ("network_autocorrelation_geary", "sna")):
+            self.assertIn("values", str(MANIFEST[entry]["oracles"][tool]["expect"]), (entry, tool))
+
+    def test_a_factor_of_our_own_is_no_second_source(self):
+        """n / k and the division by the pairs are the script's: the side has the definition's lineage."""
+        rows = [x.split("\t") for x in (ROOT / "agreement" / "delivers.tsv").read_text().splitlines()]
+        says = {(x[0], x[1]): x[2] for x in rows if len(x) == 4}
+        for entry in ("cx_bc_sampled", "cx_bc_sampled_raw", "cx_bc_sampled_weighted", "cx_ebc_sampled",
+                      "cx_bc_subset_nx_normalized"):
+            self.assertEqual(says[entry, "pyigraph"], "steps", entry)
+        self.assertEqual(says["cx_bc_subset_nx", "pyigraph"], "value")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -268,7 +268,7 @@ st_mwm:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]"
+      call: "integer programs (HiGHS): [max weight, its size, max weight among maximum matchings, size, min weight among maximum matchings, size]; no value for the first size where maximum-weight matchings of different sizes exist"
       partial: true
       note: >-
         The size of a maximum-weight matching is published only when every

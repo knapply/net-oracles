@@ -613,7 +613,7 @@ dm_harmonic_diameter:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "n(n - 1) / sum over ordered pairs of 1/d"
+      call: "n(n - 1) / sum over ordered pairs of 1/d; no value below two nodes, 0 / 0"
     networkx:
       call: "nx.harmonic_diameter(G)"
     graphtool:
@@ -805,7 +805,7 @@ dm_closeness_vitality:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Wiener index of G minus that of G without the node, from exact distances"
+      call: "Wiener index of G minus that of G without the node, from exact distances; no value where both are infinite"
     networkx:
       call: "nx.closeness_vitality(G)"
       undefined_when: [null_graph, one_node]

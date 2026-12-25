@@ -270,3 +270,8 @@ why = "some node reaches no other: NetworkX raises NetworkXNoPath and the script
 kind = "undefined"
 entries = ["rst_valid"]
 why = "a disconnected network has no spanning tree: the definition writes the empty list and no tool is asked"
+
+[[marker]]
+kind = "undefined"
+entries = ["fast_greedy", "fast_greedy_resolution", "fast_greedy_weighted", "girvan_newman"]
+why = "a network without edges has no modularity, 0 / 0: the scripts write the nan themselves and do not ask the tools"

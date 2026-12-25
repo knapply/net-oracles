@@ -12,6 +12,7 @@
 #   edges: each | share  an edge measure on merged parallel edges, given back to each edge or shared
 #                        among them; absent, the value of an edge that the reading drops (nan)
 # or  rule: NAME         a formula of the tool that no change of input states;
+# no_value, the value the tool gives where the entry has none (nan);
 # edgeless, the value the tool gives every node of a network without edges.
 
 hits_hubs_as_gephi:
@@ -1066,15 +1067,14 @@ core_shell_k1_as_networkx:
         one; loops left out
 
 betweenness_normalized_as_networkx:
-  params: {fn: reading, of: betweenness_normalized, tool: networkx, graph: [one_edge]}
+  params: {fn: reading, of: betweenness_normalized, tool: networkx, graph: [one_edge], no_value: 0}
   applies_to: any
-  non_numbers: [nan, NA]
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
         the definition of betweenness_normalized on the network as networkx reads it: parallel
-        edges as one
+        edges as one, and 0 below three nodes, where the definition has no value (0 / 0)
 
 bridging_centrality_as_networkx:
   params: {fn: reading, of: bridging_centrality, tool: networkx, graph: [one_edge]}

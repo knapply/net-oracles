@@ -99,7 +99,7 @@ css_accuracy_central:
   tolerance: {rel: 1.0e-15, abs: 1.0e-15}
   oracles:
     definition:
-      call: "per informant: agreement, hit rate, false alarm rate against the central graph (css_definition_oracle.py)"
+      call: "per informant: agreement, hit rate, false alarm rate against the central graph (css_definition_oracle.py); a rate over no cells has no value (0 / 0)"
     sna:
       call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]
@@ -114,7 +114,7 @@ css_accuracy_las_intersection:
   tolerance: {rel: 1.0e-15, abs: 1.0e-15}
   oracles:
     definition:
-      call: "per informant: agreement, hit rate, false alarm rate against the LAS intersection (css_definition_oracle.py)"
+      call: "per informant: agreement, hit rate, false alarm rate against the LAS intersection (css_definition_oracle.py); a rate over no cells has no value (0 / 0)"
     sna:
       call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]

@@ -42,7 +42,7 @@ bb_disparity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions"
+      call: "min over the ends of (1 - w / s)^(k - 1), 1 at a node of degree 1, exact fractions; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -105,7 +105,7 @@ bb_disparity_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the source's out-edge and the target's in-edge disparity p-values"
+      call: "min of the source's out-edge and the target's in-edge disparity p-values; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -134,7 +134,7 @@ bb_lans:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min over the ends of the share of the node's edges heavier than w"
+      call: "min over the ends of the share of the node's edges heavier than w; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -160,7 +160,7 @@ bb_lans_directed:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "min of the shares at the source's out-edges and the target's in-edges"
+      call: "min of the shares at the source's out-edges and the target's in-edges; no value for a loop, which is left out"
       undefined_when: [negative_weights]
       undefined_reason: >-
         The backbone filters test a weight as a share of its node's strength (Serrano et al.;
@@ -196,7 +196,7 @@ bb_mlf:
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions"
+      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; no value for a loop, which is left out"
       undefined_when: [fractional_weights]
       undefined_reason: >-
         The null model places T unit weights one at a time, so a weight is a count of them: a

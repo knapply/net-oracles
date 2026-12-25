@@ -471,5 +471,25 @@ class WholeLengths(Base):
             d[0][1] = 5             # a kept result cannot be written to
 
 
+class ZeroDivisor(Base):
+    """No value where one tool alone writes a number (method.html, "Where a formula divides by zero")."""
+
+    def test_adjusted_mutual_information_of_two_partitions_into_single_nodes(self):
+        """On three nodes both fixed partitions are single nodes: I, its expected value and the mean entropy
+        are all ln 3, 0 / 0. scikit-learn's rule, taken before, gives 1."""
+        self.same(value("communities", "compare_ami", net([(0, 1, 1)], 3)), [math.nan])
+        self.same(value("communities", "compare_nmi", net([(0, 1, 1)], 1)), [1])
+
+    def test_networkx_reads_a_normalized_betweenness_of_two_nodes_as_zero(self):
+        pair = net([(0, 1, 1)], 2)
+        self.same(value("core", "betweenness_normalized", pair), [math.nan, math.nan])
+        self.same(reading("betweenness_normalized_as_networkx", pair), [0, 0])
+
+    def test_the_best_group_is_not_rounded(self):
+        """The path 0-1-2-3-4-5 and the group {1, 4}: of the 6 pairs of 0, 2, 3 and 5 only 2-3 does not pass it, 5/6.
+        NetworkX rounds to 0.83, which was the definition's value too."""
+        self.same(value("nx_order", "nxo_prominent_value", net([(i, i + 1, 1) for i in range(5)], 6)), [5 / 6])
+
+
 if __name__ == "__main__":
     unittest.main()

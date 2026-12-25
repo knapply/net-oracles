@@ -27,7 +27,7 @@ kpp_fragmentation_single:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "1 - reachable ordered pairs / (n'(n' - 1)) in G - v, from breadth-first search (resilience_definition_oracle.py)"
+      call: "1 - reachable ordered pairs / (n'(n' - 1)) in G - v, from breadth-first search (resilience_definition_oracle.py); no value where fewer than two nodes are left (0 / 0)"
     sna:
       call: "1 - (sum of sna::reachability(m[-v, -v]) off the diagonal) / (n'(n' - 1)) for each node v, n' = n - 1"
 
@@ -49,7 +49,7 @@ kpp_distance_fragmentation_single:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "1 - sum over ordered pairs of 1/d / (n'(n' - 1)) in G - v (Borgatti 2006, eq. 9)"
+      call: "1 - sum over ordered pairs of 1/d / (n'(n' - 1)) in G - v (Borgatti 2006, eq. 9); no value where fewer than two nodes are left (0 / 0)"
     keyplayer:
       call: "keyplayer::fragment(adjacency, v, binary = TRUE) for each node v: 1 - sum_{j,k != v} 1/d_jk / (d (n - 1)(n - 2)), d the largest 1/d_jk (An and Liu 2016, eq. 7)"
       undefined_when: [directed, edgeless]
@@ -190,7 +190,7 @@ kpp_fragmentation_optimum_k2:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "maximum of F(G - S) over every pair S"
+      call: "maximum of F(G - S) over every pair S; no value where fewer than two nodes are left (0 / 0)"
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
                      real_weights_dir, real_weights_und, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
@@ -213,7 +213,7 @@ kpp_distance_fragmentation_optimum_k2:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "maximum of DF(G - S) over every pair S"
+      call: "maximum of DF(G - S) over every pair S; no value where fewer than two nodes are left (0 / 0)"
       undefined_on: [les_miserables, gnp_dir_sparse, gnp_und_sparse, weighted_dir, weighted_und,
                      real_weights_dir, real_weights_und, real_small_activsg200,
                      real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
@@ -244,7 +244,7 @@ kpp_distance_reach_optimum_k2:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "maximum of DR(S) over every pair S, from the all-pairs distance matrix"
+      call: "maximum of DR(S) over every pair S, from the all-pairs distance matrix; no value where there is no such set"
     keyplayer:
       call: "maximum over every pair S of (|S| + (n - |S|) kpcent(adjacency, S, 'mreach.closeness', M = Inf, method = 'min', binary = TRUE, cmode = 'outdegree')) / n"
       undefined_on: [empty, pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
@@ -267,7 +267,7 @@ kpp_m_reach_optimum_k3:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "maximum over every set of three nodes of the number of non-members adjacent to the set"
+      call: "maximum over every set of three nodes of the number of non-members adjacent to the set; no value where there is no such set"
       undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
@@ -292,7 +292,7 @@ group_degree:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "non-members with an arc from a member / (n - k) (Everett and Borgatti 1999)"
+      call: "non-members with an arc from a member / (n - k) (Everett and Borgatti 1999); no value where every node is a member (0 / 0)"
     networkx:
       call: "nx.group_degree_centrality(G, C) (out-neighbours in directed graphs: nx.group_out_degree_centrality)"
       undefined_on: [single_node]
@@ -427,7 +427,7 @@ group_betweenness:
   conditioned: group_endpoints  # fuzz.md, Conditioned tolerances: NetworkX subtracts the endpoint count
   oracles:
     definition:
-      call: "sum over pairs of non-members of the share of shortest paths through a member, over the number of such pairs, with exact path counts"
+      call: "sum over pairs of non-members of the share of shortest paths through a member, over the number of such pairs, with exact path counts; no value where there is no such pair (0 / 0)"
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = True) on the simple graph"
       expect: [{same_as: definition/group_betweenness_as_networkx}]
@@ -520,7 +520,7 @@ flow_betweenness_normalized:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "raw flow betweenness / total maximum flow between pairs not involving v"
+      call: "raw flow betweenness / total maximum flow between pairs not involving v; no value where that total is 0 (0 / 0)"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:

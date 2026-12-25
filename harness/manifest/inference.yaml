@@ -273,14 +273,15 @@ network_autocorrelation_moran:
     which is (n - 1) / n times Moran's I (path of 7 nodes, lag 1: -0.41879 against -0.48858).
   oracles:
     definition:
-      call: "Moran's I of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
+      call: "Moran's I of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
-        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
-        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
-        pairs: partial, the same neighbourhood type and mode) has none.
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode), as returned"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag says which distances no pair of nodes has
+      reason: >-
+        A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value,
+        0 / 0; sna writes 0 there.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -292,14 +293,15 @@ network_autocorrelation_geary:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Geary's C of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
+      call: "Geary's C of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
-        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
-        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
-        pairs: partial, the same neighbourhood type and mode) has none.
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode), as returned"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag says which distances no pair of nodes has
+      reason: >-
+        A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value,
+        0 / 0; sna writes 0 there.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -331,14 +333,15 @@ network_autocorrelation_covariance:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "network autocovariance of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
+      call: "network autocovariance of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py); no value at a lag without pairs (0 / 0)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
-        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
-        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
-        pairs: partial, the same neighbourhood type and mode) has none.
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode), as returned"
+      expect: [{values: [0]}]
+      differs_when: [directed, undirected]
+      everywhere: no tag says which distances no pair of nodes has
+      reason: >-
+        A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value,
+        0 / 0; sna writes 0 there.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -350,14 +353,15 @@ network_autocorrelation_moran_in:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Moran's I of num7 over in-neighbourhoods, lags 0 to 3 (inference_definition_oracle.py)"
+      call: "Moran's I of num7 over in-neighbourhoods, lags 0 to 3 (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'in', mode = 'digraph'); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
-        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
-        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
-        pairs: partial, the same neighbourhood type and mode) has none.
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'in', mode = 'digraph'), as returned"
+      expect: [{values: [0]}]
+      differs_when: [directed]
+      everywhere: no tag says which distances no pair of nodes has
+      reason: >-
+        A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value,
+        0 / 0; sna writes 0 there.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -369,14 +373,15 @@ network_autocorrelation_geary_total:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Geary's C of num7 over undirected neighbourhoods, lags 0 to 3 (inference_definition_oracle.py)"
+      call: "Geary's C of num7 over undirected neighbourhoods, lags 0 to 3 (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'total', mode = 'digraph'); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
-        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
-        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
-        pairs: partial, the same neighbourhood type and mode) has none.
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'total', mode = 'digraph'), as returned"
+      expect: [{values: [0]}]
+      differs_when: [directed]
+      everywhere: no tag says which distances no pair of nodes has
+      reason: >-
+        A lag with no pairs at that distance (lag 2 or 3 of a dense or small network) has no value,
+        0 / 0; sna writes 0 there.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -388,7 +393,7 @@ network_autocorrelation_moran_exact:
   tolerance: {rel: 0, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pr(I <= observed), Pr(I >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
+      call: "Pr(I <= observed), Pr(I >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
     sna:
@@ -403,7 +408,7 @@ network_autocorrelation_geary_exact:
   tolerance: {rel: 0, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pr(C <= observed), Pr(C >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py)"
+      call: "Pr(C <= observed), Pr(C >= observed) per lag over all n! relabelings of y (inference_definition_oracle.py); no value at a lag without pairs, or where num7 does not vary (0 / 0)"
       only_on: [complete5_dir, complete6, cycle7_dir, empty, pair, single_node, star8, two_triangles_isolate]
       undefined_reason: exhaustive enumeration of n! relabelings, run on the fixtures of at most 8 nodes
     sna:

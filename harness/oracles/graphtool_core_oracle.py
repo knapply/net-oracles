@@ -203,7 +203,7 @@ def neighbour_degrees(fx, e):
     is weighed by its weight where the entry says so. The edges are given as arcs from the node to
     its neighbour: an undirected edge from both ends (a loop is met from both), a directed one from
     its tail (source out), its head (in) or both. A bin without
-    edges holds no neighbour to average over: nan."""
+    edges is written as graph-tool gives it."""
     per_node = e["fn"] == "avg_nbr_deg"
     kinds = [e.get(k, "out" if per_node else "in+out") if fx.directed else "in+out" for k in ("source", "target")]
     whole = build(fx)
@@ -219,15 +219,15 @@ def neighbour_degrees(fx, e):
     to = g.new_vp("int", vals=far)
     here = nodes if per_node else sorted({int(near[v]) for v in nodes})
     if g.num_edges() == 0:
-        mean = {}
-    else:
-        mean = gt.avg_neighbor_corr(g, at, to, bins=np.arange(max(here) + 2),
-                                    weight=g.ep.weight if e.get("weighted") else None)[0]
-        used = {int(at[v]) for v in nodes if g.vertex(v).out_degree()}
-        mean = {k: float(mean[k]) for k in used}
-        if not all(math.isfinite(x) for x in mean.values()):
-            raise unit.Declined("the weights at some degree add up to 0: a mean of nothing")
-    return [mean.get(k, math.nan) if per_node else (k, mean.get(k, math.nan)) for k in here]
+        raise unit.Declined("no edges: there is no neighbour to average over")
+    mean = gt.avg_neighbor_corr(g, at, to, bins=np.arange(max(here) + 2),
+                                weight=g.ep.weight if e.get("weighted") else None)[0]
+    if len(mean) <= max(here):
+        raise unit.Declined("graph-tool gives no number for the last bin")
+    used = {int(at[v]) for v in nodes if g.vertex(v).out_degree()}
+    if not all(math.isfinite(mean[k]) for k in used):
+        raise unit.Declined("the weights at some degree add up to 0: a mean of nothing")
+    return [float(mean[k]) if per_node else (k, float(mean[k])) for k in here]
 
 
 def centralization(fx, e):
@@ -313,19 +313,16 @@ def compute(variant, spec, fx):
         else:
             g = build(fx)
             c = vals(gt.local_clustering(g, weight=g.ep.weight, weight_type=kind), n)
-        if e.get("undefined") == "nan":
-            # graph-tool writes 0 at a node with fewer than two neighbours (its convention, the
-            # entry's `undefined: zero`); where the entry leaves the coefficient undefined it is
-            # nan there, so the node is marked from the neighbour count, never from its value
+        if fn == "average_clustering" and e.get("undefined") == "nan":
+            # graph-tool writes 0 at a node with fewer than two neighbours: the mean over the others
             nbrs = [set() for _ in range(n)]
             for a, b, _w in simple_edges(fx, undirected=True):
                 nbrs[a].add(b)
                 nbrs[b].add(a)
-            c = [x if len(nbrs[v] - {v}) >= 2 else math.nan for v, x in enumerate(c)]
-            if fn == "average_clustering":
-                kept = [x for x in c if not math.isnan(x)]
-                return [sum(kept) / len(kept) if kept else math.nan]
-            return c
+            kept = [x for v, x in enumerate(c) if len(nbrs[v] - {v}) >= 2]
+            if not kept:
+                raise unit.Declined("no node with two neighbours: a mean of nothing")
+            return [sum(kept) / len(kept)]
         if fn == "average_clustering":
             if n == 0:
                 raise unit.Declined("no nodes")

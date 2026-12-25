@@ -75,22 +75,14 @@ def degrees(fx):
     return d
 
 
-def below_two_edges_undefined(fx, values):
-    """The normalized entropy of fewer than two edge shares is 0 / 0. igraph
-    fills it by convention (1.0 for every node of the unweighted call, 0.0 for
-    one edge of the weighted call, NaN for none); the entry leaves it NaN, so
-    these nodes carry no igraph value and are written as NaN."""
-    return [float("nan") if d < 2 else float(x) for x, d in zip(values, degrees(fx))]
-
-
 @measure("gt_diversity")
 def _diversity(fx, e):
-    return below_two_edges_undefined(fx, build(fx).diversity(weights=None))
+    return [float(x) for x in build(fx).diversity(weights=None)]
 
 
 @measure("gt_diversity_weighted")
 def _diversity_weighted(fx, e):
-    return below_two_edges_undefined(fx, build(fx).diversity(weights="weight"))
+    return [float(x) for x in build(fx).diversity(weights="weight")]
 
 
 def fit(fx, xmin, method):

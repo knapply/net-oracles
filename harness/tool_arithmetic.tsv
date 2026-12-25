@@ -112,7 +112,6 @@ graph_matrices_networkx_oracle.py	top = np.abs(x).max()	input	-	a vector of unit
 graph_matrices_networkx_oracle.py	x = -x	scale	gm_fiedler_vector,gm_fiedler_vector_normalized	negated where its sign is not this entry's
 graph_matrices_networkx_oracle.py	x = v / np.linalg.norm(v)	input	-	a vector of unit length already, or the entry that decides its sign
 graph_theory_powerlaw_oracle.py	if math.isnan(value):	input	-	a nan is refused by name, not replaced
-graph_theory_pyigraph_oracle.py	return [float("nan") if d < 2 else float(x) for x, d in zip(values, degrees(fx))]	scale	gt_diversity,gt_diversity_weighted	as NaN for nodes with under two edges
 graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
@@ -121,12 +120,9 @@ graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0)
 graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
 graphtool_core_oracle.py	bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]	input	-	count, numbering or bound: no answer is changed
 graphtool_core_oracle.py	c = -c # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	centralization_eigenvector	signed to a positive sum
-graphtool_core_oracle.py	c = [x if len(nbrs[v] - {v}) >= 2 else math.nan for v, x in enumerate(c)]	scale	clustering,clustering_barrat	nan at a node with fewer than two neighbours
 graphtool_core_oracle.py	c = [x if r == n else 0.0 for x, r in zip(c, reached)]	scale	centralization_closeness_sna	0 at a node that does not reach every other
 graphtool_core_oracle.py	f = c.a - res.a	formula	-	flow: capacity less residual
-graphtool_core_oracle.py	if not all(math.isfinite(x) for x in mean.values()):	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
 graphtool_core_oracle.py	inv.a = np.where(g.ep.weight.a != 0, 1.0 / np.where(g.ep.weight.a != 0, g.ep.weight.a, 1.0), 0.0)	input	-	edge lengths given to the tool: reciprocal weights
-graphtool_core_oracle.py	kept = [x for x in c if not math.isnan(x)]	formula	-	mean over the nodes with a coefficient
 graphtool_core_oracle.py	key = g.new_ep("double", vals=-w if e.get("maximum") else w)	input	-	input, numbering or bound: no answer is changed
 graphtool_core_oracle.py	mean = gt.avg_neighbor_corr(g, at, to, bins=np.arange(max(here) + 2),	input	-	bins given to the tool
 graphtool_core_oracle.py	out.append((outside - inside) / (outside + inside) if inside + outside else math.nan)	formula	-	(E - I) / (E + I) from the tool's table of counts
@@ -135,13 +131,14 @@ graphtool_core_oracle.py	return [0.0 if v == 0 else float(dom[v]) if reach[v] el
 graphtool_core_oracle.py	return [float(v) for v in (x / top if top else x)]	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	scaled to largest 1 | scaled to unit length
 graphtool_core_oracle.py	return [float(x) - 1 for x in gt.count_reachable(g).a[:n]]	scale	reachability,reachability_in,reachability_all	- 1
 graphtool_core_oracle.py	return [sum(c) / n]	formula	-	mean over the nodes
-graphtool_core_oracle.py	return [sum(kept) / len(kept) if kept else math.nan]	formula	-	mean over the nodes with two neighbours or more
 graphtool_core_oracle.py	return float((1 - c / c.max()).sum() / (n - 2))	formula	-	centralization: sum of the distances to the largest score over n - 2
 graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-	centralization: sum of the distances to the largest score over the entry's divisor
 graphtool_core_oracle.py	top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))	formula	-	the entry's divisor, the largest sum of differences of a digraph
 graphtool_core_oracle.py	value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if a in out and b not in out) - \	formula	-	value of the flow: out less in at the source, or at the two sources
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
+graphtool_core_oracle.py	if not all(math.isfinite(mean[k]) for k in used):	input	-	no value is written where graph-tool gives inf or nan at a bin with edges; none is replaced
+graphtool_core_oracle.py	return [sum(kept) / len(kept)]	formula	-	mean over the nodes with two neighbours or more
 graphtool_matrices_oracle.py	m = m + m.T - np.diag(np.diag(m)) # an edge between classes in both cells	scale	gm_class_matrix,gm_class_matrix_weighted	the two cells of a pair of classes added | as gm_class_matrix
 graphtool_more_oracle.py	big = 2.0 * float(np.abs(g.ep.w.a).sum()) + 1.0	input	-	input, numbering or bound: no answer is changed
 graphtool_more_oracle.py	h = graph_of(n, [(n - 1 - a, n - 1 - b) for a, b in zip(fx.src, fx.tgt)][::-1], fx.directed)	input	-	input, numbering or bound: no answer is changed
@@ -197,11 +194,10 @@ nauty_oracle.py	flip = (lambda v: fx.n - 1 - v) if reverse else (lambda v: v)	in
 nauty_oracle.py	size = (CAP if g2 >= 4 else round(g1 * 10 ** g2)) if same else 0	formula	-	group order: nauty returns it as g1 * 10^g2
 networkit_oracle.py	alpha = e["alpha_fraction"] / top if top > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 networkit_oracle.py	c = [x / (n - 1) for x in c]	scale	closeness	divided by n - 1
-networkit_oracle.py	c = [x if deg[v] >= 2 else math.nan for v, x in enumerate(c)]	scale	clustering	NaN below degree 2
 networkit_oracle.py	largest = np.abs(v).max()	input	-	count, numbering or bound: no answer is changed
 networkit_oracle.py	return [float(x) for x in (-v if v[first] < 0 else v)]	scale	eig_laplacian_smallest,eig_laplacian_smallest_lanczos,eig_laplacian_weighted,eig_adjacency_largest,eig_adjacency_largest_lanczos,eig_adjacency_smallest	signed
 networkit_oracle.py	return [gd.scoreOfGroup(group) / (n - len(group))]	scale	group_degree,group_degree_in	/ (n - |S|)
-networkit_oracle.py	return [math.nan if a == b else 1.0 - float(values[g.edgeId(a, b)])	scale	bb_disparity	1 -
+networkit_oracle.py	return [1.0 - float(values[g.edgeId(a, b)]) for a, b in zip(fx.src, fx.tgt)]	scale	bb_disparity	1 -
 networkit_oracle.py	return [sum(scores(nk.centrality.LocalClusteringCoefficient(g, turbo=False))) / n]	formula	-	mean of the clustering coefficients
 networkit_oracle.py	return [tuple(math.inf if x > 1e300 else float(x) for x in d[i]) for i in range(n)]	scale	distances,distances_all,distances_weighted	written inf
 networkit_oracle.py	return [v / top for v in x] if top else x	scale	eigenvector,eigenvector_weighted	scaled to largest 1

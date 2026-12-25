@@ -270,7 +270,7 @@ betweenness_normalized:
         where the constant (n - 1)(n - 2) is 0
     networkx:
       call: "nx.betweenness_centrality(G, normalized = True)"
-      expect: [{same_as: definition/betweenness_normalized_as_networkx}, {values: [0]}]
+      expect: [{same_as: definition/betweenness_normalized_as_networkx}]
       differs_when: [multi_edges, one_node, two_nodes]
       reason: >-
         NetworkX counts parallel edges as a single shortest path. Below three nodes there is no pair
