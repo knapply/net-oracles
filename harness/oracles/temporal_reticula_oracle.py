@@ -99,21 +99,19 @@ def served(e) -> bool:
     return traversal == "zero" or "max_wait" not in e
 
 
-def arcs_of(fx, e):
+def times_of(fx, e) -> list[tuple[int, int]]:
+    """(departure, arrival) of every contact, loops among them: the window runs over the whole sequence."""
     start, end = contact_times(fx, e.get("instantaneous", False))
     traversal = e.get("traversal", "zero")
+    return [(int(s), int(s) if traversal == "zero" else int(x) if traversal == "duration" else int(s) + int(traversal))
+            for s, x in zip(start, end)]
+
+
+def arcs_of(fx, e):
     arcs = []
-    for c in range(len(fx.src)):
-        u, v = fx.src[c], fx.tgt[c]
+    for (s, a), u, v in zip(times_of(fx, e), fx.src, fx.tgt):
         if u == v:
             continue
-        s = int(start[c])
-        if traversal == "zero":
-            a = s
-        elif traversal == "duration":
-            a = int(end[c])
-        else:
-            a = s + int(traversal)
         arcs.append((u, v, s, a))
         if not fx.directed:
             arcs.append((v, u, s, a))
@@ -145,14 +143,17 @@ def build(fx, e):
         for k in range(min(n_slots, tails[s] + 1)):
             effect = a * n_slots + (k if a == s else 0)
             events.append(EDGE(u, v, float(s * n_slots + k), float(effect)))
+    # the first departure and the last arrival of any contact, as the definition and tsna's side take them:
+    # a loop carries no walk and is a contact of the sequence all the same
+    times = times_of(fx, e)
     if "start" in e:
         lo = Fraction(e["start"])
     else:
-        lo = Fraction(min((s for _, _, s, _ in arcs), default=0))
+        lo = Fraction(min((s for s, _ in times), default=0))
     if "end" in e:
         hi = Fraction(e["end"])
     else:
-        hi = Fraction(max((a for _, _, _, a in arcs), default=int(lo)))
+        hi = Fraction(max((a for _, a in times), default=int(lo)))
     if "max_wait" in e:
         adjacency = ret.temporal_adjacency.limited_waiting_time[EDGE](float(e["max_wait"] * n_slots))
     else:

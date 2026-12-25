@@ -14,6 +14,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -1607,6 +1608,284 @@ class SampledPairsOnLoops(unittest.TestCase):
             self.assertIn("loops", g.tags)
             for x, y in zip(cd.current_flow(g, e), cn.compute({"params": e}, g), strict=True):
                 self.assertAlmostEqual(x, y, delta=1e-12)
+
+
+
+class TheWindowOfAContactSequence(unittest.TestCase):
+    """A loop is a contact of the sequence, though no walk takes it: reticula's side of the temporal entries took
+    the window from the contacts between two nodes, so its latest departures and closenesses differed from the
+    definition's and tsna's where the first or the last contact is a loop (seed 20261230000, s015_messy)."""
+
+    def test_both_sides_take_the_same_window(self):
+        import common
+        import temporal_definition_oracle as definition
+        with unittest.mock.patch.dict(sys.modules, {"reticula": unittest.mock.MagicMock()}):
+            sys.modules.pop("temporal_reticula_oracle", None)
+            import temporal_reticula_oracle as ret
+        try:
+            loops = 0
+            for m in range(1, 9):
+                for at in range(m):
+                    src = [0] * m
+                    tgt = [0 if c == at else 1 for c in range(m)]
+                    fx = common.Fixture("t", 2, True, False, [], src, tgt, None)
+                    for e in ({}, {"traversal": "duration"}, {"traversal": 1}, {"instantaneous": True}, {"end": 2}):
+                        model = definition.Model(fx, e)
+                        _net, _adjacency, lo, hi = ret.build(fx, dict(e, strict=True))
+                        self.assertEqual((lo, hi), (model.lo, model.hi), (m, at, e))
+                        kept = [(s, a) for _u, _v, s, a in ret.arcs_of(fx, e)]
+                        loops += bool(kept) and (min(s for s, _ in kept), max(a for _, a in kept)) != (lo, hi)
+            self.assertGreater(loops, 0)        # the window of the contacts between two nodes is another one
+        finally:
+            sys.modules.pop("temporal_reticula_oracle", None)
+
+
+class WeakSymmetrizationInErgm(unittest.TestCase):
+    """ergm 4.12.0 (F420): the change statistics of Symmetrize(~triangle, rule = "weak") read a network without the
+    pairs tied both ways. By hand: 1 <-> 2 -> 3, where the tie 1 -> 3 closes a triangle and ergm's change is 0."""
+
+    def test_the_reading_and_the_definition(self):
+        import common
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        term = 'Symmetrize(~triangle, rule = "weak")'
+        fx = lambda edges: common.Fixture("t", 3, True, False, [], *map(list, zip(*edges)), None)  # noqa: E731
+        params = {"fn": "oracle_only", "kind": "change_sums", "terms": [term, "cycle(3:4)"]}
+        mutual, single = [(0, 1), (1, 0), (1, 2)], [(0, 1), (1, 2)]
+        # 1 -> 3 and 3 -> 1, neither tied: one triangle each; the tie 2 -> 3 and the pair 1, 2 close none
+        self.assertEqual(ergm.catalog_value(params, fx(mutual))[0], [2.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(mutual))[0], [0.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(single))[0], [2.0])
+        self.assertEqual([len(ergm.catalog_value(dict(params, **w), fx(single))[1]) for w in ({}, {"written": "ergm"})], [2, 1])
+        g = common.load_fixture("multi_loops_dir")
+        a = np.array(ergm.adjacency_of(g.n, True, ergm.simple_pairs(g)), dtype=int)
+        entry = common.load_manifest()["ergm_terms_change_sums_directed"]["params"]["terms"]
+        want = common.read_values("ergm", "multi_loops_dir", "ergm_terms_change_sums_directed")[entry.index(term)]
+        self.assertEqual([ergm.weak_triangle_changes_without_mutual(a)], [float(x) for x in (want if isinstance(want, (list, tuple)) else [want])])
+
+
+class WhatErgmWritesWhereATermHasNothingToCount(unittest.TestCase):
+    """ergm 4.12.0 on small networks (seed 20261231777): coincidence with a second mode of one node, and the number
+    of cycles of a network with a loop and a doubled edge."""
+
+    def test_coincidence_without_a_pair(self):
+        import ergm_definition_oracle as ergm
+        import numpy as np
+        one, two = np.array([[1], [1]]), np.array([[1, 1], [1, 0]])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2]), [])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2], "ergm"), [0])
+        for written in (None, "ergm"):          # one shared partner of the only pair
+            self.assertEqual(ergm.bipartite_term("coincidence", two, [0, 1], [2, 3], written), [1])
+
+    def test_cycles_of_a_network_object(self):
+        import common
+        import readings_definition_oracle as readings
+        import traversal_b_definition_oracle as definition
+        man = common.load_manifest()
+        # a triangle with one edge doubled and a loop: the loop, the doubled edge and the triangle are 3 cycles
+        fx = common.Fixture("t", 3, False, False, ["loops", "multi_edges"], [0, 0, 1, 2, 2], [1, 1, 2, 0, 2], None)
+        self.assertEqual(list(definition.cell("gb_cycle_count", man["gb_cycle_count"], fx)), [3])
+        self.assertEqual(list(readings.cell("gb_cycle_count_as_ergm", man["gb_cycle_count_as_ergm"], fx)), [1])
+
+
+@unittest.skipUnless(shutil.which("Rscript"), "Rscript not installed")
+class ATermThatFailsIsNoValue(unittest.TestCase):
+    """r_ergm.R wrote NaN for a term that failed or ran into its limit of 20 seconds, and the manifest took the NaN of
+    hamming() for ergm's own answer, one that changes from run to run (real_small_activsg200, real_small_go_slim).
+    The entry now has no value there, and the reason names the term. The function is run as it stands in the script,
+    with a summary() in ergm's place that answers one term and stops at the other."""
+
+    def test_the_entry_names_the_term_and_writes_nothing(self):
+        code = """
+        for (e in parse("harness/oracles/r_ergm.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("catalog_value"))) eval(e)
+        fixtures_dir <- ""; catalog_errors <- new.env()
+        elsewhere <- function(...) FALSE
+        catalog_network <- function(...) globalenv()
+        summary <- function(f) if (grepl("slow", deparse(f))) stop("reached elapsed time limit") else 7
+        try_terms <- function(...) tryCatch(unlist(catalog_value("e", list(params = list(kind = "stats", terms = list(...)),
+          oracles = list(ergm = list())), list(name = "g", n = 5))), error = conditionMessage)
+        cat(try_terms("quick"), "\n", try_terms("quick", "slow"), "\n", sep = "")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["7", "the term slow: reached elapsed time limit"])
+
+
+def network(n, edges, directed=False, weights=None):
+    return SimpleNamespace(n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed, weighted=weights is not None,
+                           weights=weights or [1.0] * len(edges), name="g", m=len(edges), meta={})
+
+
+class AFailureIsNoValue(unittest.TestCase):
+    """What a script could not compute (a failure of the tool, a limit of time or size) is a refusal with a reason. Written
+    as NA or NaN it reads as the tool's answer, and two sides that both gave up agree. A failure is planted in each script
+    that had such a place."""
+
+    def test_the_cycles_of_a_large_network_are_not_counted(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        for n in (12, 13):
+            g, spec = network(n, [(i, (i + 1) % n) for i in range(n)]), {"params": {"fn": "gb_cycle_count", "max_nodes": 12}}
+            for side in (definition, nx_side):
+                if n == 12:
+                    self.assertEqual(side.compute(spec, g), [1.0])
+                else:
+                    with self.assertRaisesRegex(unit.Declined, "more than 12 nodes"):
+                        side.compute(spec, g)
+        code = """
+        find <- function(e) {
+          if (!is.recursive(e) || is.function(e)) return(NULL)
+          if (is.call(e) && identical(e[[1]], as.name("switch")) && "gb_cycle_count" %in% names(e)) return(e[["gb_cycle_count"]])
+          for (x in as.list(e)) if (!missing(x)) { r <- find(x); if (!is.null(r)) return(r) }
+        }
+        count <- NULL
+        for (x in parse("harness/oracles/r_ergm.R")) if (is.null(count)) count <- find(x)
+        n <- 13; e <- list(max_nodes = 12); decline <- function(why) paste("declined:", why)
+        cat(eval(count))
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, "declined: more than 12 nodes")
+
+    def test_walks_are_counted_on_any_size(self):
+        import traversal_b_definition_oracle as definition
+        import traversal_b_networkx_oracle as nx_side
+        spec = {"params": {"fn": "gb_walks", "k": 2}}
+        for directed in (True, False):
+            g = network(45, [(i, i + 1) for i in range(44)] + [(3, 3), (5, 6), (5, 6)], directed)
+            self.assertEqual(definition.compute(spec, g), nx_side.compute(spec, g))
+            self.assertEqual(len(definition.compute(spec, g)), 45 * 45)
+
+    def test_networkx_answers_or_fails(self):
+        """NetworkX's "graph contains a cycle" is an answer; any other exception of its is none."""
+        import networkx as nx
+        import traversal_b_networkx_oracle as nx_side
+        import unit
+        from common import NA
+        spec = {"params": {"fn": "gb_topo_levels"}}
+        self.assertEqual(nx_side.compute(spec, network(3, [(0, 1), (1, 2), (2, 0)], True)), [NA])
+        for planted in (nx.NetworkXError("planted"), ValueError("planted")):
+            with unittest.mock.patch.object(nx, "topological_generations", side_effect=planted), \
+                    self.assertRaisesRegex(unit.Refused, "planted"):
+                nx_side.compute(spec, network(3, [(0, 1)], True))
+        with self.assertRaisesRegex(unit.Declined, "fractional"):
+            nx_side.compute({"params": {"fn": "gb_mincost"}}, network(3, [(0, 1), (1, 2)], True, [0.5, 2.0]))
+        for fn in ("gb_mcb_weight", "gb_spanner_ok", "gb_k_edge_subgraphs"):
+            with self.assertRaisesRegex(unit.Declined, "parallel edges"):
+                nx_side.compute({"params": {"fn": fn}}, network(3, [(0, 1), (0, 1), (1, 2)]))
+
+    def test_a_node_without_a_cd_index_is_told_from_a_failure(self):
+        import networkx as nx
+        import nx_shims_networkx_oracle as shims
+        g = network(3, [(0, 1), (1, 2)], True)
+        self.assertTrue(any(math.isnan(x) for x in shims.cd_index(g, 1, False)))
+        with unittest.mock.patch.object(nx, "cd_index", side_effect=nx.NetworkXError("planted")), \
+                self.assertRaisesRegex(nx.NetworkXError, "planted"):
+            shims.cd_index(g, 1, False)
+
+    def test_a_division_by_zero_in_a_power_iteration(self):
+        import networkx as nx
+        import nx_power_networkx_oracle as power
+        import unit
+        from common import NA
+        e = {"fn": "nxp_pagerank", "personalization": "mod3"}
+        self.assertEqual(power.compute(network(1, [], True), e), [NA])      # the one node has a share of 0
+        with unittest.mock.patch.object(nx, "pagerank", side_effect=ZeroDivisionError("planted")), \
+                self.assertRaisesRegex(unit.Refused, "planted"):
+            power.compute(network(3, [(0, 1)], True), e)
+
+    def test_every_algorithm_of_cpnet_counts(self):
+        """The bound is the best of three coreness vectors. The tool is a stand-in here, for it has an environment of its own."""
+        import importlib
+        import unit
+
+        class Fine:
+            def detect(self, g):
+                self.g = g
+
+            def get_coreness(self):
+                return {v: 0.5 for v in self.g}
+
+        class Fails(Fine):
+            def detect(self, g):
+                raise AttributeError("planted")
+        cpnet = SimpleNamespace(MINRES=Fine, Rombach=Fine, Rossa=Fine)
+        spec = {"params": {"fn": "core_periphery_continuous"}}
+        with unittest.mock.patch.dict(sys.modules, {"cpnet": cpnet, "numba": SimpleNamespace(njit=lambda f: f)}):
+            sys.modules.pop("cpnet_oracle", None)
+            script = importlib.import_module("cpnet_oracle")
+            try:
+                self.assertEqual(len(script.compute("e", spec, network(3, [(0, 1)]))), 1)
+                cpnet.Rossa = Fails
+                with self.assertRaisesRegex(unit.Refused, "cpnet.Rossa: AttributeError: planted"):
+                    script.compute("e", spec, network(3, [(0, 1)]))
+            finally:
+                sys.modules.pop("cpnet_oracle", None)
+
+    def test_a_gradient_that_latentnet_does_not_give(self):
+        code = """
+        for (e in parse("harness/oracles/r_latentnet.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("evaluate"))) eval(e)
+        theta <- list(Z = matrix(0, 3, 2)); ns <- new.env(); ns$ergmm.lpY <- function(...) 1
+        for (grad in list(function(...) list(beta = 2, Z = matrix(3, 3, 2)), function(...) stop("planted"), function(...) list(beta = 2))) {
+          ns$ergmm.lpY.grad <- grad
+          cat(tryCatch(unlist(evaluate(NULL, theta)), error = conditionMessage), "\n")
+        }
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual([x.strip() for x in out.stdout.splitlines()],
+                         ["1 2 3 3 3 3 3 3", "planted", "latentnet's gradient lacks the intercept or the positions"])
+
+    def test_every_scaling_of_psych_counts(self):
+        code = """
+        for (e in parse("harness/oracles/r_groups.R"))
+          if (is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("psych_minres"))) eval(e)
+        calls <- 0
+        stand_ins <- list(simplify = identity, as_adjacency_matrix = function(g, ...) g,
+                          fa = function(...) { calls <<- calls + 1; planted(calls) })
+        `::` <- function(package, name) stand_ins[[as.character(substitute(name))]]
+        ask <- function(f) { planted <<- f; calls <<- 0
+          tryCatch(psych_minres(list(params = list(fit = "minres", output = "residual")), matrix(c(0, 1, 1, 0), 2), list(n = 2, directed = FALSE)),
+                   error = conditionMessage) }
+        fine <- list(loadings = c(1, 1))
+        cat(is.numeric(ask(function(k) fine)), ask(function(k) if (k == 3) stop("planted") else fine),
+            ask(function(k) if (k == 3) list(loadings = c(1, NaN)) else fine), sep = "\n")
+        """
+        out = subprocess.run(["Rscript", "--vanilla", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(),
+                         ["TRUE", "psych::fa on the ties over 4: planted", "psych::fa on the ties over 4 gave no loadings"])
+
+    def test_the_mean_of_gephis_runs_is_of_all_of_them(self):
+        """louvainRuns as it stands in Oracle.java, with a Louvain20 that hangs or ends at its third run."""
+        source = (ROOT / "harness" / "oracles" / "system" / "gephi" / "Oracle.java").read_text()
+        body = source[source.index("    static double[] louvainRuns("):source.index("    static void process(Fx f)")]
+        planted = """
+            import java.io.*; import java.nio.file.*; import java.util.*;
+            public class Planted {
+                static class Fx { Path dir; }
+            %s
+                public static void main(String[] a) {
+                    for (String way : new String[] {"well", "hangs", "ends"}) {
+                        Fx f = new Fx(); f.dir = Paths.get(way);
+                        try { System.out.println(louvainRuns(f, false, 4, 5).length); }
+                        catch (Exception e) { System.out.println(e.getMessage()); }
+                    }
+                }
+            }
+            class Louvain20 {
+                public static void main(String[] a) throws Exception {
+                    for (int i = 0; i < 4; i++) {
+                        if (i == 2 && a[0].equals("hangs")) Thread.sleep(60000);
+                        if (i == 2 && a[0].equals("ends")) System.exit(1);
+                        System.out.println("R " + i + " 0.5");
+                    }
+                }
+            }""" % body
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "Planted.java").write_text(planted)
+            subprocess.run(["javac", "-d", d, str(Path(d) / "Planted.java")], capture_output=True, text=True, check=True)
+            out = subprocess.run(["java", "-cp", d, "Planted"], capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.splitlines(), ["4", "run 2 of 4 did not finish in 5 s", "Louvain20 ended at run 2 of 4"])
 
 
 if __name__ == "__main__":

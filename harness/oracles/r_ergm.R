@@ -430,8 +430,11 @@ catalog_network <- function(fx, type) {
   env$dmat <- clean((i + 2 * j) %% 5)
   env$amats <- (row(matrix(0, 3, 3)) + col(matrix(0, 3, 3)) - 2) %% 4
   env$amatd <- (row(matrix(0, 3, 3)) - 1 + 2 * (col(matrix(0, 3, 3)) - 1)) %% 5
-  env$sbin <- clean(((i + j) %% 3 == 0) * 1)
-  env$dbin <- clean(((i + 2 * j) %% 3 == 0) * 1)
+  # As networks: given a matrix, hamming() takes 5 s on 90 nodes and 49 s on 148, given a network 0.1 s,
+  # and the statistics and change statistics are the same (compared on 4 to 148 nodes).
+  held <- function(m, directed) if (n < 2) m else network::network(m, directed = directed, matrix.type = "adjacency")
+  env$sbin <- held(clean(((i + j) %% 3 == 0) * 1), FALSE)
+  env$dbin <- held(clean(((i + 2 * j) %% 3 == 0) * 1), TRUE)
   if (!is.null(type)) {
     i <- row(matrix(0, n1, n - n1)) - 1
     j <- col(matrix(0, n1, n - n1)) - 1
@@ -444,7 +447,7 @@ catalog_value <- function(variant, spec, fx) {
   e <- spec$params
   o <- spec$oracles$ergm
   if (is.null(e$terms)) return(NULL)
-  if (!is.null(o$only_on) && !(fx$name %in% unlist(o$only_on))) return(NULL)
+  if (elsewhere(o, fx$name, fx$n, fixtures_dir)) return(NULL)
   bip <- identical(e$mode, "bipartite")
   env <- catalog_network(fx, if (bip) read_types(fx$name) else NULL)
   t0 <- Sys.time()
@@ -462,7 +465,9 @@ catalog_value <- function(variant, spec, fx) {
       if (d > 3) message(sprintf("  slow: %s on %s: %s %.0f s", variant, fx$name, term, d))
     })
     tryCatch({
-      # A term that takes more than 20 s on one fixture counts as rejected.
+      # A term that fails, or takes more than 20 s, leaves the entry without a value and is named in the
+      # reason. It was written as NaN before, which reads as ergm's answer: hamming() ran into the limit
+      # on real_small_activsg200, and in one of two runs on real_small_go_slim.
       setTimeLimit(elapsed = 20, transient = TRUE)
       f <- stats::as.formula(paste("nw ~", term), env = env)
       if (identical(e$kind, "change_sums")) {
@@ -479,7 +484,7 @@ catalog_value <- function(variant, spec, fx) {
       catalog_errors[[key]] <- list(n = (if (is.null(old)) 0L else old$n) + 1L,
         first = if (is.null(old)) paste0(fx$name, ": ", substr(conditionMessage(err), 1, 90))
                 else old$first)
-      NaN
+      stop(sprintf("the term %s: %s", term, conditionMessage(err)))
     })
   })
 }
@@ -488,27 +493,28 @@ compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
   if (e$fn == "oracle_only") return(catalog_value(variant, spec, fx))
-  if (n < 1) return(NULL)
+  if (n < 1) return(decline("no node: a network object needs one"))
   nw <- as_network(fx)
   if (startsWith(e$fn, "ergm_")) return(model_value(spec, fx, nw))
   switch(e$fn,
-    triad_census = if (fx$directed && n >= 3) stat(nw, nw ~ triadcensus(0:15)),
+    triad_census = if (!fx$directed) decline("the triad census of a directed network") else
+      if (n < 3) decline("fewer than three nodes: no triad") else stat(nw, nw ~ triadcensus(0:15)),
     density = if (!isTRUE(e$loops) && n >= 2) {
       pairs <- if (fx$directed) n * (n - 1) else n * (n - 1) / 2
       stat(nw, nw ~ edges) / pairs
-    },
+    } else if (isTRUE(e$loops)) decline("the density with loops, which a network object drops") else
+      decline("no pair of nodes that could be tied"),
     reciprocity = if (fx$directed && identical(e$mode, "default")) {
       m <- stat(nw, nw ~ edges)
-      if (m > 0) 2 * stat(nw, nw ~ mutual) / m
-    },
+      if (m > 0) 2 * stat(nw, nw ~ mutual) / m else decline("no tie between two nodes")
+    } else decline("the share of mutual ties of a directed network"),
     transitivity = if (!fx$directed) {
       k2 <- stat(nw, nw ~ kstar(2))
       if (k2 > 0) 3 * stat(nw, nw ~ triangle) / k2 else
-        if (identical(e$undefined, "zero")) 0
-    },
-    # Counted only up to max_nodes nodes; beyond that the measure has
-    # no value (NA), as for every oracle (cycle enumeration is exponential).
-    gb_cycle_count = if (n > e$max_nodes) NO_VALUE else if (n < 2) 0 else {
+        if (identical(e$undefined, "zero")) 0 else decline("no two-path")
+    } else decline("the triangles of an undirected network"),
+    # Counted only up to max_nodes nodes: counting cycles is exponential.
+    gb_cycle_count = if (n > e$max_nodes) decline("more than 12 nodes") else if (n < 2) 0 else {
       ks <- if (fx$directed) 2:n else if (n >= 3) 3:n else integer()
       if (length(ks)) sum(stat(nw, nw ~ cycle(ks))) else 0
     },

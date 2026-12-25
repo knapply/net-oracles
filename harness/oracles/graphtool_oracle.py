@@ -188,7 +188,9 @@ def compute(variant, spec, fx):
         return None
     if e["fn"] == "epidemic_simulate":
         return epidemic_curve(e, fx)
-    if fx.n < 2 or not fx.src and e["fn"] in ("sbm_fit", "sbm_sample_posterior"):
+    if fx.n < 2:
+        raise unit.Declined("fewer than two nodes: no partition to score")
+    if not fx.src and e["fn"] in ("sbm_fit", "sbm_sample_posterior"):
         return None
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]

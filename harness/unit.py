@@ -102,7 +102,7 @@ def declared_undefined(ospec: dict, fx) -> bool:
     """Whether the manifest declares that the oracle has no answer on this fixture."""
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     return (fx.name in ospec.get("undefined_on", []) or bool(tags & set(ospec.get("undefined_when", [])))
-            or ("only_on" in ospec and fx.name not in ospec["only_on"]))
+            or common.elsewhere(ospec, fx))
 
 
 def sample_params(spec: dict, fx) -> dict:

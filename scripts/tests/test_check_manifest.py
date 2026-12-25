@@ -176,6 +176,16 @@ class Manifest(unittest.TestCase):
         ospec["precision"] = {"abs": 0, "rel": 1e-12}
         self.assertTrue(any(f"oracle {name}: a sampled side declares no precision" in p for p in cm.check()))
 
+    def test_random_graphs_stands_beside_only_on_and_names_tags(self):
+        spec = self.areas["ergm"]["ergm_terms_change_sums_directed"]["oracles"]["definition"]
+        self.assertEqual(spec["random_graphs"], ["small"])
+        for bad in ([], "small", ["tiny"]):
+            spec["random_graphs"] = bad
+            self.assertTrue(any("random_graphs is no list of fixture tags" in p for p in cm.check()), bad)
+        spec["random_graphs"] = ["small"]
+        del spec["only_on"]
+        self.assertTrue(any("random_graphs says which random graphs" in p for p in cm.check()))
+
     def test_a_rerun_band_needs_its_reason_and_fits_the_tolerance(self):
         spec, name, ospec = self.oracle_of(*ONE_SIDED)
         ospec["tolerance"] = {"abs": 1e-6, "rel": 1e-3}

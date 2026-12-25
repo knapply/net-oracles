@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "gb_edge_disjoint",
+ "group": "C7",
+ "tool": "networkx"
+}

@@ -6,7 +6,7 @@ from fractions import Fraction as F
 
 from runner import known
 from runner.adapters import networkx as adapter
-from runner.tests import test_known_support as sup
+from runner.tests import known_support as sup
 
 
 class K2(sup.AdapterCase):

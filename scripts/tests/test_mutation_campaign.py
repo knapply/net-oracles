@@ -57,8 +57,6 @@ class SuitesThatRunNothing(unittest.TestCase):
     """The hosted checks run `python -m unittest discover`, which passes over a function outside a
     TestCase without a word: this file's five were such functions until 24 December 2026."""
 
-    HELPERS = {"runner/tests/test_known_support.py"}     # no tests: test_known_formulas.py and others import it
-
     @staticmethod
     def problems(text):
         tree = ast.parse(text)
@@ -69,7 +67,7 @@ class SuitesThatRunNothing(unittest.TestCase):
 
     def test_every_test_file_has_tests_that_unittest_finds(self):
         files = [p for d in ("scripts", "runner", "fuzz", "bench", "sizes", "harness", "answers")
-                 for p in sorted((ROOT / d).rglob("test_*.py")) if "tests" in p.parts and str(p.relative_to(ROOT)) not in self.HELPERS]
+                 for p in sorted((ROOT / d).rglob("test_*.py")) if "tests" in p.parts]
         self.assertGreater(len(files), 50)
         self.assertEqual({str(p.relative_to(ROOT)): self.problems(p.read_text()) for p in files
                           if self.problems(p.read_text())}, {})

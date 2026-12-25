@@ -6750,7 +6750,7 @@
   "tool": "cpnet",
   "scope": "any",
   "weights_required": false,
-  "call": "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)",
+  "call": "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa without a negative element; where one of the three fails there is no value",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -14263,7 +14263,11 @@
   "call": "mple <- ergmMPLE(nw ~ <the terms of ergm_stats_directed>, output = \"matrix\"); colSums(mple$predictor * mple$weights)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -14273,10 +14277,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
-  },
-  "no_value_on_inputs": [
-   "pair"
-  ]
+  }
  },
  {
   "measure": "ergm_change_sums",
@@ -14288,7 +14289,11 @@
   "call": "mple <- ergmMPLE(nw ~ <the terms of ergm_stats_undirected>, output = \"matrix\"); colSums(mple$predictor * mple$weights)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -14298,10 +14303,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
-  },
-  "no_value_on_inputs": [
-   "single_node"
-  ]
+  }
  },
  {
   "measure": "ergm_mcmle",
@@ -14508,7 +14510,11 @@
   "call": "summary(nw ~ edges + mutual + isolates + istar(2) + ostar(2) + ttriple + ctriple + triangle + gwidegree(0.5, fixed = TRUE, cutoff = 100) + gwodegree(0.5, fixed = TRUE, cutoff = 100) + gwesp(0.5, fixed = TRUE, cutoff = 100) + gwdsp(0.5, fixed = TRUE, cutoff = 100) + nodematch(\"mod3\") + nodefactor(\"mod3\") + nodecov(\"num7\"))",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [
    "normalization"
@@ -14517,10 +14523,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-09
-  },
-  "no_value_on_inputs": [
-   "pair"
-  ]
+  }
  },
  {
   "measure": "ergm_statistics",
@@ -14532,7 +14535,11 @@
   "call": "summary(nw ~ edges + isolates + kstar(2:3) + triangle + gwdegree(0.5, fixed = TRUE, cutoff = 100) + gwesp(0.5, fixed = TRUE, cutoff = 100) + gwdsp(0.5, fixed = TRUE, cutoff = 100) + nodematch(\"mod3\") + nodefactor(\"mod3\") + nodecov(\"num7\"))",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [
    "normalization"
@@ -14541,10 +14548,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-09
-  },
-  "no_value_on_inputs": [
-   "single_node"
-  ]
+  }
  },
  {
   "measure": "fast_greedy",
@@ -15066,7 +15070,36 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ]
  },
  {
   "measure": "gb_cycle_count",
@@ -15076,16 +15109,45 @@
   "scope": "any",
   "weights_required": false,
   "call": "len(list(nx.simple_cycles(M)))",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "As for the definition, counted up to 12 nodes.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "davis_twomode",
+   "florentine",
+   "gnp_dir_dense",
+   "gnp_dir_sparse",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_dir",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_dir",
+   "weighted_und"
+  ]
  },
  {
   "measure": "gb_d_separated",

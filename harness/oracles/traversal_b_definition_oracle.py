@@ -445,8 +445,7 @@ def compute(spec, fx):
                     dist[b] = dist[a] + x
         return NONE if dist[n - 1] is None else [rounded(dist[n - 1])]
     if fn == "gb_cycle_count":
-        if n > spec["params"].get("max_nodes", 12):
-            return NONE
+        unit.within(n, spec["params"].get("max_nodes", 12))
         every = cycles_of(fx)
         if every is None:
             raise unit.Declined(f"more than {MAX_CYCLES} cycles")
@@ -580,15 +579,19 @@ def compute(spec, fx):
         touched = set(fx.src) | set(fx.tgt)
         return [float(v) for v in range(n) if v not in touched]
     if fn == "gb_walks":
-        if n > 40:
-            return NONE
-        A = [[0] * n for _ in range(n)]
+        A = [{} for _ in range(n)]          # the arcs from each node, counted by where they lead
         for a, b in zip(fx.src, fx.tgt):
-            A[a][b] += 1
+            A[a][b] = A[a].get(b, 0) + 1
             if not fx.directed and a != b:
-                A[b][a] += 1
-        return [float(sum(A[i][k] * A[k][j] for k in range(n))) for i in range(n)
-                for j in range(n)]
+                A[b][a] = A[b].get(a, 0) + 1
+        out = []
+        for i in range(n):
+            row = [0] * n
+            for k, x in A[i].items():
+                for j, y in A[k].items():
+                    row[j] += x * y
+            out += [float(x) for x in row]
+        return out
     if fn == "gb_chain_count":
         pairs = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
         adj = succ_sets(fx)

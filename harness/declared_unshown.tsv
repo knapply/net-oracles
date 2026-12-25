@@ -31,6 +31,8 @@ eigenvector	graphtool	agrees	yes
 eigenvector	igraph	agrees	yes
 eigenvector_weighted	graphtool	agrees	yes
 eigenvector_weighted	pyigraph	agrees	yes
+ergm_terms_change_sums_bipartite	ergm	agrees	yes
+ergm_terms_stats_bipartite	ergm	agrees	yes
 fast_greedy	definition	nowhere	no
 fast_greedy	networkx	nowhere	no
 fast_greedy_resolution	definition	nowhere	no

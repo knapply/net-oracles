@@ -97,7 +97,7 @@ from runner import declared  # noqa: E402
 
 APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
-               "undefined_when", "undefined_reason", "note", "only_on", "partial",
+               "undefined_when", "undefined_reason", "note", "only_on", "random_graphs", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
                "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
@@ -1060,6 +1060,12 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                             problems.append(f"{q}: unknown fixture tag {tag!r} in {k}")
                 if "only_on" in ospec and not ospec.get("undefined_reason"):
                     problems.append(f"{q}: only_on needs an undefined_reason")
+                if "random_graphs" in ospec:
+                    want = ospec["random_graphs"]
+                    if "only_on" not in ospec or "/" in oracle:
+                        problems.append(f"{q}: random_graphs says which random graphs a side with only_on answers too")
+                    if not isinstance(want, list) or not want or set(want) - TAGS - {"small"}:
+                        problems.append(f"{q}: random_graphs is no list of fixture tags (or `small`)")
                 if "size_limit" in ospec:
                     sl = ospec["size_limit"]
                     if not isinstance(sl, dict) or not sl or set(sl) - SIZE_LIMIT_KEYS:

@@ -1,0 +1,12 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "periodic",
+    "symmetric_nodes",
+    "three_nodes"
+  ],
+  "source": "case ergm_terms_stats_directed--ergm--e3052f59"
+}

@@ -1939,7 +1939,7 @@ def remstats_recency_ties(fx, e):
     spec = dict(base_params(e), _n=fx.n)
     stream = rem_definition_oracle.event_stream(fx, ties=True)
     if not stream[2]:
-        return None
+        raise unit.Declined("no tie between two nodes, so no event")
     late = [i for i, t in enumerate(stream[2]) if t != stream[2][0]]
     kept = [np.asarray([column[i] for i in late], dtype=kind)
             for column, kind in zip(stream, (int, int, float, float, None))]

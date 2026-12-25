@@ -1075,9 +1075,6 @@ networkx	project_second_newman	onemode	0	the measure needs two node sets, and th
 networkx	project_second_product	onemode	0	the measure needs two node sets, and the graph has no node types
 networkx	projection_count	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
-networkx	reference_lattice	never	0	its only script, rewiring_networkx_oracle.py, runs for four entries on generated graphs (fuzz/run.py ENTRIES); this one redraws without an end on some graphs
-networkx	reference_random	never	0	its only script, rewiring_networkx_oracle.py, runs for four entries on generated graphs (fuzz/run.py ENTRIES); this one redraws without an end on some graphs
-networkx	rich_club_normalized	never	0	its only script, rewiring_networkx_oracle.py, runs for four entries on generated graphs (fuzz/run.py ENTRIES); this one is a sample mean of a random search
 networkx	rst_edge_freq	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	rst_edge_freq_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	rst_pair_freq	no_two_paths	0	the script or the tool gives no value without a connected triple
@@ -1086,8 +1083,6 @@ networkx	rst_valid	no_two_paths	0	the script or the tool gives no value without 
 networkx	rst_valid_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	rw_valid_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 networkx	rws_nodes_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
-networkx	small_world_omega	never	0	its only script, rewiring_networkx_oracle.py, runs for four entries on generated graphs (fuzz/run.py ENTRIES); this one is a sample mean of a random search
-networkx	small_world_sigma	never	0	its only script, rewiring_networkx_oracle.py, runs for four entries on generated graphs (fuzz/run.py ENTRIES); this one is a sample mean of a random search
 networkx	st_kl		13	the script answers small graphs only: a cap on its size
 networkx	st_polynomials	null_graph	0	NetworkX refuses a graph without nodes
 networkx	twomode_betweenness	onemode	0	the measure needs two node sets, and the graph has no node types

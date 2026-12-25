@@ -55,6 +55,7 @@ on:
       - "data/tools.json"
       - "scripts/agreement.py"
       - "scripts/defects.py"
+      - "scripts/oracle_jobs.py"
       - "scripts/parts.py"
       - "scripts/pins.py"
       - "scripts/reasons.py"

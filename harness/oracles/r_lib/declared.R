@@ -45,6 +45,16 @@ size_skip <- function(spec, oracle, name,
   n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n + m > lim("n_plus_m")
 }
 
+# Whether the side's `only_on` leaves this graph out (`o`: its manifest block, `n`: the graph's nodes), the
+# meaning of harness/common.py elsewhere: `random_graphs` beside `only_on` names the tags of the graphs outside
+# the committed corpus on which it answers too, `small` being at most 20 nodes.
+elsewhere <- function(o, name, n, dir = Sys.getenv("NETORACLES_FIXTURES_DIR", "fixtures")) {
+  if (is.null(o$only_on) || name %in% unlist(o$only_on)) return(FALSE)
+  want <- unlist(o$random_graphs)
+  if (is.null(want) || file.exists(file.path("fixtures", name, "meta.json"))) return(TRUE)
+  !all(want %in% c(fixture_tags(name, dir), if (n <= 20) "small"))
+}
+
 # The tags of a fixture's meta.json and its direction, read without a JSON dependency (the file
 # holds one flat `tags` list and a `directed` flag).
 fixture_tags <- function(name, dir) {

@@ -350,8 +350,8 @@ nd_aggregate <- function(e, meta, params) {
   }
   if (nrow(seen) == 0L) return(character())
   seen <- seen[order(seen$edge.id), ]
-  pr <- contact_pairs(e, meta)
-  g <- pr$id[seen$edge.id]
+  pr <- contact_pairs(e[seen$edge.id, ], meta)     # an undirected pair is named as its first contact there is
+  g <- pr$id
   count <- tapply(seen$duration, g, length)
   total <- tapply(seen$duration, g, sum)
   first <- tapply(full$onset[seen$edge.id], g, min)
@@ -513,7 +513,7 @@ paths_of <- function(fx, step) {
 run_oracle("tsna", sprintf("tsna %s; networkDynamic %s", utils::packageVersion("tsna"),
                            utils::packageVersion("networkDynamic")),
            function(variant, spec, fx) {
-             if (fx$n == 0L) return(NULL)
+             if (fx$n == 0L) return(decline("no node: a network object needs one"))
              params <- spec$params
              if (params$fn %in% SLICES) return(nd_slices(fx$e, fx$meta, params))
              if (params$fn == "temporal_aggregate") return(nd_aggregate(fx$e, fx$meta, params))

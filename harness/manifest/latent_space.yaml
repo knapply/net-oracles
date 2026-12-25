@@ -127,6 +127,8 @@ latent_move_delta_d2:
   oracles:
     definition:
       call: "log-likelihood after the move minus before, gradient after (latent_definition_oracle.py)"
+      undefined_when: [null_graph]
+      undefined_reason: A network without nodes has no node to move.
     latentnet:
       call: "latentnet ergmm.lpY(model, theta) at the intercept and positions after the move minus before, and ergmm.lpY.grad after (r_latentnet.R)"
       partial: true

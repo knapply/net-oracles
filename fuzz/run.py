@@ -26,12 +26,11 @@ Oracles. A graph directory is written as a fixture directory
 NETORACLES_FIXTURES_DIR and NETORACLES_GOLDEN_DIR point each oracle script
 at it and at a scratch golden directory: nothing in the scripts is
 reimplemented. The scripts are those of the scheduled oracle job groups
-(scripts/oracle_jobs.py), restricted to the ones the fuzz runs (SELECT): the
-definition and NetworkX scripts of each area (except the areas listed in
-SKIP_AREAS, whose oracles are stochastic, need derived inputs a generated
-graph does not have, or are too slow per graph), the igraph (Python),
-NetworKit, rustworkx, cdlib and graph-tool tool scripts, and the R
-scripts but R_SKIP.
+(scripts/oracle_jobs.py), all of them but those of LEFT_OUT, for every entry
+but those of ENTRIES_LEFT_OUT, on every graph but those above MAX_NODES;
+each of the three says why. The event streams, contact times, blocks and
+positions that some areas take beside the graph are functions of its edge
+list (harness/derived), so a random graph has them too.
 
 A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero), or take far
@@ -71,6 +70,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -85,35 +85,52 @@ sys.path.insert(0, str(HERE))
 from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
 from unit import CELL_DECLINED, CELL_ERROR, CELL_ERRORS, ORACLE_RE  # noqa: E402
 
-# Areas whose oracles are stochastic, need derived inputs that do not exist
-# for generated graphs (event streams, contact times, models), or are far too
-# slow to run per graph.
-SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "models"}
-# Scripts run for these entries only: the others of the script are sample means of a random search, or
-# (reference_random, reference_lattice) procedures that redraw without an end on some graphs.
-ENTRIES = {"rewiring_networkx_oracle.py": ["rich_club", "swap_connected", "swap_directed", "swap_double"]}
-# Tool scripts (not named after an area) run on generated graphs; cdlib is the
-# second side of the partition comparisons (igraph the first). graph-tool runs
-# its core and its second-source measures (graphtool_core_oracle.py,
-# graphtool_more_oracle.py, graphtool_matrices_oracle.py, graphtool_centrality_oracle.py and
-# graphtool_search_oracle.py; not its block-model and epidemic script); the core
-# ones take about 10 minutes for a night's 225 graphs on one machine.
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
-                "graphtool_core_oracle.py", "graphtool_more_oracle.py",
-                "graphtool_matrices_oracle.py", "graphtool_centrality_oracle.py",
-                "graphtool_search_oracle.py", "relations_pyigraph_oracle.py",
-                "communities_leidenalg_oracle.py", "communities_networkit_oracle.py",
-                "graphblas_oracle.py", "sknetwork_oracle.py", "bctpy_oracle.py",
-                "graspologic_oracle.py", "infomap_oracle.py", "graph_theory_powerlaw_oracle.py",
-                "nx_shims_cdindex_oracle.py", "trees_rustworkx_oracle.py",
-                "bmatching_networkit_oracle.py", "spatial_scipy_oracle.py", "nauty_oracle.py",
-                "automorphisms_nauty_oracle.py", "motifs_directed4_pyigraph_oracle.py",
-                "paths_pyigraph_oracle.py", "traversal_b_pyigraph_oracle.py",
-                "cycles_pyigraph_oracle.py", "flow_pyigraph_oracle.py",
-                "connectivity_pyigraph_oracle.py", "boost_oracle.py", "planarity_boost_oracle.py",
-                "jgrapht_oracle.py", "gephi_oracle.py", "graph_theory_pyigraph_oracle.py",
-                "bct_oracle.py", "communities_pyigraph_oracle.py"]
-R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
+# What does not run, each with its reason: whole scripts here, single entries in ENTRIES_LEFT_OUT, graphs
+# above a size in MAX_NODES. Every other script of the oracle job groups runs, so a new one is in the lane
+# from the start and a skip is a line of these tables. fuzz.md lists them, with the entries that no random
+# graph reaches, from here (fuzz/not_reached.py); fuzz/tests/test_not_in_the_lane.py holds it to that.
+_CORPUS_INPUT = "reads committed inputs made for the corpus (harness/derived), not a graph"
+LEFT_OUT = {
+    "cpnet_oracle.py": "heuristics with random starts, each a one-sided bound on the optimum of its own criterion; "
+                       "no other tool gives that optimum on a graph too large to enumerate, so there is nothing "
+                       "for the bound to be wrong against",
+    "epidemics_eon_oracle.py": "stochastic simulation: means over thousands of runs, compared within a sampling error",
+    "generators_ext_rustworkx_oracle.py": _CORPUS_INPUT,
+    "io_formats_jgrapht_oracle.py": _CORPUS_INPUT,
+    "io_formats_networkit_oracle.py": _CORPUS_INPUT,
+    "io_formats_pyigraph_oracle.py": _CORPUS_INPUT,
+    "io_formats_scipy_oracle.py": _CORPUS_INPUT,
+    "layout_random_boost_oracle.py": "positions drawn at random from committed inputs, compared as a distribution",
+    "layout_random_rustworkx_oracle.py": "positions drawn at random from committed inputs, compared as a distribution",
+    "published_oracle.py": "values printed in papers for named networks",
+    "r_siena.R": "means of a simulated process (RSiena's simulated panel), within a sampling error",
+    "temporal_pathpy_oracle.py": "a probe, not a source: no entry lists pathpy",
+}
+# {script: {pattern of entry names: why no random graph is given to them}}.
+_FIT = "an estimate: the maximum of a likelihood need not exist on a random graph, and a fit then returns wherever it stopped"
+_SIM = "means of a simulation, within a sampling error"
+_ERGM_OUT = {"ergm_mple_*": _FIT, "ergm_fit_*": _FIT, "ergm_mcmle_*": _FIT + "; found by simulation", "ergm_sim_*": _SIM}
+_REM_OUT = {"rem_fit_*": _FIT}
+_REDRAWS = "redraws without an end on some graphs"
+ENTRIES_LEFT_OUT = {
+    "ergm_definition_oracle.py": {**_ERGM_OUT, "saom_sim_*": _SIM},
+    "r_ergm.R": {**_ERGM_OUT,
+                 "ergm_terms_valued_only": "ergm is the only side", "ergm_terms_operators": "ergm is the only side",
+                 "ergm_terms_tergm_undefined": "ergm is the only side"},
+    "rem_definition_oracle.py": _REM_OUT,
+    "r_rem.R": _REM_OUT,
+    "graphtool_oracle.py": {"epi_*": _SIM, "sbm_posterior*": "a sample of a posterior",
+                            "sbm_fit*": "the best of a random search, a bound on the optimum"},
+    "rewiring_networkx_oracle.py": {"reference_*": _REDRAWS, "small_world_*": "means of a random search",
+                                    "rich_club_normalized": "a mean over random rewirings"},
+}
+MAX_NODES: dict[str, tuple[int, str]] = {
+    "r_latentnet.R": (40, "every entry fits a position for each node before its likelihood is read: five entries take "
+                          "45 seconds on 27 nodes and three minutes on 72"),
+    "r_rem.R": (100, "remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute "
+                     "on 81 nodes with 278 events and four minutes on 148 with 147"),
+    "rem_definition_oracle.py": (100, "remstats, the only tool it is compared with, gets no larger graph"),
+}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
 DEFAULTS = {"small": 2, "medium": 1, "large": 4}
@@ -143,11 +160,22 @@ TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # and fails on graphs of two or three nodes (sna 2.7.2 locally: 300 s for one
 # fit, 600 s for two), so the hundred-odd case graphs of other areas, run first,
 # used up its budget before it reached the cases of its own area.
-CASE_AREA = {"r_inference.R": "inference.yaml"}
+# The scripts of the areas that joined on 25 December 2026 (streams of events, contact times, block models,
+# exponential random graphs) likewise: no case of another area says anything about them. A name without .yaml
+# is a tool: the entries that list it.
+CASE_AREA = {"r_inference.R": "inference.yaml", "r_ergm.R": "ergm", "ergm_definition_oracle.py": "ergm.yaml",
+             "r_rem.R": "rem.yaml", "rem_definition_oracle.py": "rem.yaml",
+             "r_temporal.R": "temporal.yaml", "temporal_definition_oracle.py": "temporal.yaml",
+             "temporal_reticula_oracle.py": "temporal.yaml", "graphtool_oracle.py": "sbm.yaml",
+             "sbm_definition_oracle.py": "sbm.yaml", "r_latentnet.R": "latent_space.yaml",
+             "latent_definition_oracle.py": "latent_space.yaml"}
 
 
 def area_entries(area: str) -> set[str]:
     import yaml
+    if not area.endswith(".yaml"):
+        return {k for p in (HARNESS / "manifest").glob("*.yaml") for k, v in (yaml.safe_load(p.read_text()) or {}).items()
+                if isinstance(v, dict) and area in (v.get("oracles") or {})}
     return {k for k, v in (yaml.safe_load((HARNESS / "manifest" / area).read_text()) or {}).items()
             if isinstance(v, dict)}
 
@@ -267,12 +295,39 @@ def write_graphs(out: Path, seed: int, small: int, medium: int, large: int, case
 # ----------------------------------------------------------------- scripts
 
 def selected(script: Path) -> bool:
-    name = script.name
-    if name.endswith(".R"):
-        return name.startswith("r_") and name not in R_SKIP
-    if name.endswith("_definition_oracle.py") or name.endswith("_networkx_oracle.py"):
-        return name.rsplit("_", 2)[0] not in SKIP_AREAS
-    return name in TOOL_SCRIPTS
+    return script.name not in LEFT_OUT
+
+
+def entries_left_out(script: str, entries) -> dict[str, str]:
+    """{entry: why} of the entries (names) the fuzz does not ask a script for."""
+    return {e: why for e in entries for pat, why in ENTRIES_LEFT_OUT.get(script, {}).items() if fnmatchcase(e, pat)}
+
+
+def manifest_entries() -> dict[str, dict]:
+    global _MANIFEST
+    if _MANIFEST is None:
+        import yaml
+        _MANIFEST = {k: v for p in sorted((HARNESS / "manifest").glob("*.yaml")) if p.stem != "presets"
+                     for k, v in (yaml.safe_load(p.read_text()) or {}).items() if isinstance(v, dict)}
+    return _MANIFEST
+
+
+_MANIFEST: dict | None = None
+
+
+def only_entries(script: Path, graph: str) -> tuple[dict[str, str], set[str]]:
+    """(environment, cells) that keep a script to the entries it is asked for: NETORACLES_MANIFEST_ONLY for a
+    Python script (harness/common.py); for an R script the cells of the others, which harness/unit.R leaves out
+    (NETORACLES_SKIP_CELLS), and ERGM_ENTRY_FILTER, which r_ergm.R reads in place of them."""
+    if script.name not in ENTRIES_LEFT_OUT:
+        return {}, set()
+    every = manifest_entries()
+    out = entries_left_out(script.name, every)
+    keep = [e for e in every if e not in out]
+    if script.suffix == ".py":
+        return {"NETORACLES_MANIFEST_ONLY": ",".join(keep)}, set()
+    cells = {f"{o} {e} {graph}" for e in out for o in every[e].get("oracles") or {} if "/" not in o}
+    return {"ERGM_ENTRY_FILTER": "^(" + "|".join(e for e in keep if "ergm" in (every[e].get("oracles") or {})) + ")$"}, cells
 
 
 def groups() -> dict[str, list[Path]]:
@@ -327,15 +382,16 @@ TIME_LIMIT = "time limit"       # the output of a stop at the limit (fuzz/triage
 PARTS = 4
 
 
-def run_parts(cmd: list[str], env: dict, timeout: float,
-              goldir: Path) -> tuple[int | None, str, list[tuple[str, str]]]:
+def run_parts(cmd: list[str], env: dict, timeout: float, goldir: Path,
+              not_asked: set[str] = frozenset()) -> tuple[int | None, str, list[tuple[str, str]]]:
     """(exit code or None, output, [(entry, why)] of the entries that stopped the script). A script that is
     stopped at `timeout`, or that ends in the middle of an entry, is started again for the entries it has not
     answered, so one entry costs its own value and not those of the entries after it. The entry it was at is
     left out from then on; at the time limit only when it alone had run for half of it, otherwise it gets
     another try, now among the first. At most PARTS starts; None: the last one was stopped too. A script that
-    does not name its cells (harness/unit.py and unit.R do) gets one start."""
-    texts, left_out, lost = [], set(), []
+    does not name its cells (harness/unit.py and unit.R do) gets one start. `not_asked`: cells left out from
+    the first start (only_entries)."""
+    texts, left_out, lost = [], set(not_asked), []
     with tempfile.TemporaryDirectory() as tmp:
         progress, skip = Path(tmp) / "progress", Path(tmp) / "skip"
         env = dict(env, NETORACLES_PROGRESS=str(progress), NETORACLES_SKIP_CELLS=str(skip))
@@ -416,9 +472,8 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float, build: 
     if build:                                     # compiled drivers are built once per run
         env["NETORACLES_BUILD_DIR"] = str(build)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
-    if script.name in ENTRIES:
-        env["NETORACLES_MANIFEST_ONLY"] = ",".join(ENTRIES[script.name])
-    code, text, lost = run_parts(cmd + [str(script)], env, timeout, goldir)
+    more, not_asked = only_entries(script, fixdir.name)
+    code, text, lost = run_parts(cmd + [str(script)], {**env, **more}, timeout, goldir, not_asked)
     cells, ended = cell_errors(text)
     cells += lost
     own = ORACLE_RE.search(script.read_text(encoding="utf-8")) if script.suffix == ".py" else None
@@ -475,6 +530,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     # that runs out of budget loses the largest.
     names = sorted((p.name for p in graphs.iterdir() if (p / "meta.json").exists()),
                    key=lambda nm: (not nm.startswith("case-"), size(nm)))
+    nodes = {nm: json.loads((graphs / nm / "meta.json").read_text())["n"] for nm in names}
     for nm in names:
         shutil.copytree(graphs / nm, work / "in" / nm / nm)
     log(f"{group}: {len(scripts)} scripts on {len(names)} graphs, {timeout:.0f}s per graph, "
@@ -483,7 +539,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
     fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
     status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "over_budget": [],
-                       "conflicts": [], "declined": [], "not_given": []}
+                       "conflicts": [], "declined": [], "not_given": [],
+                       "not_asked": sorted(entries_left_out(s.name, manifest_entries()))}
               for s in scripts}
     too_large: list[str] = []
     lock = threading.Lock()
@@ -496,6 +553,10 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
             with lock:
                 rec["not_given"].append(nm)       # a case of another area: nothing of this script's to check
+            return
+        if nodes[nm] > MAX_NODES.get(script.name, (nodes[nm], ""))[0]:
+            with lock:
+                rec["not_given"].append(nm)       # above the size the script is given
             return
         # The budget stops generated graphs only: a known-key case always runs.
         if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):

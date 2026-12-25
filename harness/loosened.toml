@@ -1203,6 +1203,19 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The random graphs of the fuzz reach these lists of terms where the graph is small: before, the entries were on no random graph at all. A tie needs two counts of every term, 9 seconds on 20 nodes and growing with the fifth power, so the larger graphs stay with the committed networks."
+items = [
+  "ergm_terms_change_sums_bipartite/definition: random_graphs: none -> [\"small\", \"twomode\"]",
+  "ergm_terms_change_sums_bipartite/ergm: random_graphs: none -> [\"small\", \"twomode\"]",
+  "ergm_terms_change_sums_directed/definition: random_graphs: none -> [\"small\"]",
+  "ergm_terms_change_sums_undirected/definition: random_graphs: none -> [\"small\"]",
+  "ergm_terms_change_sums_undirected_contested/definition: random_graphs: none -> [\"small\"]",
+  "ergm_terms_stats_bipartite/definition: random_graphs: none -> [\"small\", \"twomode\"]",
+  "ergm_terms_stats_bipartite/ergm: random_graphs: none -> [\"small\", \"twomode\"]",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
@@ -1500,6 +1513,8 @@ items = [
   "eigenvector_weighted_networkx/definition: undefined_when: + edgeless",
   "eigenvector_weighted_networkx/networkx: undefined_on: + real_mid_fem_mesh2d",
   "eigenvector_weighted_networkx/networkx: undefined_when: + disconnected, not_strongly_connected, one_node",
+  "ergm_change_sums_directed/ergm: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_change_sums_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_fit_exact7_kstar: tolerance abs: 0.1 -> 0.2",
   "ergm_fit_exact7_missing: tolerance abs: 0.1 -> 0.23",
   "ergm_fit_mple/ergm: tolerance abs: none -> 1e-11",
@@ -1512,9 +1527,25 @@ items = [
   "ergm_mple_directed/ergm: tolerance rel: none -> 5e-08",
   "ergm_mple_undirected/ergm: tolerance abs: none -> 1e-11",
   "ergm_mple_undirected/ergm: tolerance rel: none -> 5e-08",
-  "ergm_terms_change_sums_directed/ergm: differs_on: + multi_loops_dir",
+  "ergm_stats_directed/ergm: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_stats_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_terms_change_sums_bipartite/definition: undefined_when: + null_graph, one_node",
+  "ergm_terms_change_sums_bipartite/ergm: differs_when: + twomode",
+  "ergm_terms_change_sums_bipartite/ergm: undefined_when: + null_graph, one_node",
+  "ergm_terms_change_sums_directed/definition: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_terms_change_sums_directed/ergm: differs_when: + directed",
+  "ergm_terms_change_sums_directed/ergm: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_terms_change_sums_undirected/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_terms_change_sums_undirected/ergm: differs_when: + undirected",
-  "ergm_terms_stats_directed/ergm: undefined_on: + pair",
+  "ergm_terms_change_sums_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_terms_change_sums_undirected_contested/definition: undefined_when: + null_graph",
+  "ergm_terms_change_sums_undirected_contested/ergm: undefined_when: + null_graph",
+  "ergm_terms_stats_bipartite/definition: undefined_when: + null_graph, one_node",
+  "ergm_terms_stats_bipartite/ergm: differs_when: + twomode",
+  "ergm_terms_stats_bipartite/ergm: undefined_when: + null_graph, one_node",
+  "ergm_terms_stats_directed/definition: undefined_when: + null_graph, one_node, two_nodes",
+  "ergm_terms_stats_directed/ergm: differs_when: + three_nodes",
+  "ergm_terms_stats_directed/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_terms_stats_undirected/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_terms_stats_undirected/ergm: differs_when: + undirected",
   "ergm_terms_stats_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
@@ -1571,7 +1602,10 @@ items = [
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_bound5_digest: + cyc_chordless_bound5_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_digest: + cyc_chordless_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of pagerank_networkx: + pagerank_networkx / jgrapht / undeclared",
+  "gb_cycle_count/definition: undefined_on: + davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more (0745915d68)",
   "gb_cycle_count/ergm: differs_when: + loops, multi_edges",
+  "gb_cycle_count/ergm: undefined_on: + davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more (0745915d68)",
+  "gb_cycle_count/networkx: undefined_on: + davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 21 more (0745915d68)",
   "gb_edge_disjoint/networkx: differs_when: + multi_edges",
   "gb_mcb_weight/definition: undefined_when: + multi_edges",
   "gb_mincost/networkx: undefined_when: + fractional_weights",
@@ -1853,6 +1887,7 @@ items = [
   "latapy_clustering_min/networkx: differs_when: + undirected",
   "latapy_clustering_min/networkx: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "latapy_clustering_min/networkx: undefined_when: + loops",
+  "latent_move_delta_d2/definition: undefined_when: + null_graph",
   "layout_stress_vs_kamada_kawai/networkx: rerun abs: none -> 1e-09",
   "layout_stress_vs_kamada_kawai/networkx: rerun rel: none -> 1e-06",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun abs: none -> 1e-09",
@@ -2109,7 +2144,7 @@ items = [
   "rem_receiver_in_window/remstats: undefined_when: + edgeless",
   "rem_receiver_out/remstats: undefined_when: + edgeless",
   "rem_recency_dyad/remstats: undefined_when: + edgeless",
-  "rem_recency_dyad_ties/remstats: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques, twomode_split",
+  "rem_recency_dyad_ties/remstats: differs_when: + directed, undirected",
   "rem_recency_dyad_ties/remstats: undefined_when: + edgeless",
   "rem_recency_receiver_in/remstats: undefined_when: + edgeless",
   "rem_recency_receiver_out/remstats: undefined_when: + edgeless",

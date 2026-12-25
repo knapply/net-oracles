@@ -45,14 +45,12 @@ eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
 eigenvector_weighted_networkx	graphtool	tags
 epi_sir_continuous	igraph	tags
-ergm_terms_change_sums_directed	ergm	fixtures
 ergm_terms_change_sums_directed_contested	ergm	tags
 ergm_terms_change_sums_undirected_contested	ergm	tags
 ergm_terms_stats_directed_contested	ergm	tags
 fast_greedy	igraph	tags
 fast_greedy_membership	networkx	tags
 fast_greedy_weighted	igraph	tags
-flow_betweenness_capacity	sna	tags
 girvan_newman	igraph	tags
 girvan_newman_membership	igraph	tags
 group_betweenness_weighted	networkx	tags
@@ -62,7 +60,6 @@ infomap_quality	igraph	tags
 information_centrality	sna	tags
 krackhardt_dimensions	sna	tags
 label_prop_fast_seeds	pyigraph	tags
-leiden_quality	networkx	tags
 leiden_seeds	leidenalg	fixtures
 leiden_seeds	networkit	fixtures
 leiden_seeds	networkx	fixtures

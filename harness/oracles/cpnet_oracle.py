@@ -16,9 +16,9 @@ objective:
   not). An answer's best correlation must be at least that.
 - `core_periphery_minres_vs_cpnet`: the least residual sum of squares
   sum (a_ij - c_i c_j)^2 over non-negative coreness vectors. The coreness
-  vectors of cpnet's continuous algorithms (MINRES, Rombach, Rossa; those
-  the installed version provides) are feasible, and the smallest residual
-  among them is written. An answer's residual must be at most that.
+  vectors of cpnet's continuous algorithms (MINRES, Rombach, Rossa) are
+  feasible where no element is negative, and the smallest residual among
+  them is written; where one of the three fails there is no bound. An answer's residual must be at most that.
 
 cpnet's searches draw from NumPy's global generator, inside numba-compiled code (which keeps
 a state of its own that only compiled code can seed) and outside it. The script seeds both before
@@ -55,6 +55,10 @@ NO_VARIANCE = "the observed values do not vary: the definition has no value here
 
 
 SEED = 20261223
+
+# cpnet 0.0.21 writes np.Infinity, which NumPy 2.0 removed; its Rossa ends in an AttributeError without the old name.
+if not hasattr(np, "Infinity"):
+    np.Infinity = np.inf
 
 
 @numba.njit
@@ -118,10 +122,12 @@ def coreness_vectors(fx):
             alg.detect(g)
             x = alg.get_coreness()
             c = np.array([float(x[v]) for v in range(fx.n)])
-            if np.all(np.isfinite(c)) and np.all(c >= 0):
-                out.append(c)
-        except Exception:  # an algorithm that rejects this network is skipped
-            continue
+        except Exception as exc:
+            # The bound is the best of all three: passed over, a failure would loosen it and nobody would know. Rossa
+            # failed on every network that way (np.Infinity) until 25 December 2026.
+            raise unit.Refused(f"cpnet.{name}: {type(exc).__name__}: {exc}") from exc
+        if np.all(np.isfinite(c)) and np.all(c >= 0):       # the entry bounds coreness vectors without a negative element
+            out.append(c)
     return out
 
 
@@ -144,7 +150,9 @@ def compute(variant: str, spec: dict, fx):
     if np.var(a[mask]) == 0:
         raise unit.Refused(NO_VARIANCE)
     best = [residual(fx, c, weighted) for c in coreness_vectors(fx)]
-    return [min(best)] if best else None
+    if not best:
+        raise unit.Refused("none of cpnet's coreness vectors is free of negative elements: they bound nothing")
+    return [min(best)]
 
 
 def version() -> str:

@@ -225,16 +225,23 @@ gb_cycle_count:
   oracles:
     definition:
       call: "number of simple cycles as cyclic sequences of distinct nodes (depth-first enumeration from the least node): a loop is one, two nodes joined by parallel undirected edges are one whatever the multiplicity, and parallel edges do not multiply longer cycles"
+      undefined_on: *bigcut
+      undefined_reason: >-
+        Counted up to 12 nodes (max_nodes): the number of cycles grows exponentially. A larger network has a
+        count that nobody made; every script wrote NA there until 25 December 2026, and three sides agreed on nothing.
     networkx:
       call: "len(list(nx.simple_cycles(M)))"
+      undefined_on: *bigcut
+      undefined_reason: As for the definition, counted up to 12 nodes.
     ergm:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
+      undefined_on: *bigcut
+      undefined_reason: As for the definition, counted up to 12 nodes.
       expect: [{same_as: definition/gb_cycle_count_as_ergm}]
       differs_when: [loops, multi_edges]
       reason: >-
-        The network our script builds has neither loops nor parallel edges, and the term counts cycles
-        from length 2 (directed) or 3: a loop and a pair joined by parallel undirected edges, one
-        cycle each by the definition, are not in its count.
+        A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
+        edges are none; every longer cycle is counted alike.
 
 gb_mcb_weight:
   non_numbers: [NA]
@@ -282,7 +289,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
-      witness: [cx_cfb_raw--netrankr--3bf32bfd]
+      witness: [gb_edge_disjoint--networkx--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
@@ -328,7 +335,7 @@ gb_stoer_wagner:
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; no value here), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
     pyigraph:
@@ -339,7 +346,7 @@ gb_stoer_wagner:
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; no value here), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
 

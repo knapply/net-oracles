@@ -2859,7 +2859,88 @@ ergm_terms_change_sums_undirected_as_ergm:
         float before the factor 100, and 0 where the nodes of the term have no two-path (entry
         ergm_terms_change_sums_undirected)
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
-      undefined_reason: the entry it reads counts its terms on these small undirected networks only
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: the entry it reads counts its terms on networks of 3 to 20 nodes only
+
+gb_cycle_count_as_ergm:
+  params: {fn: reading, of: gb_cycle_count, tool: ergm, graph: [no_loops, one_edge]}
+  applies_to: any
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the number of simple cycles without the loops and with parallel edges once, as a network
+        object holds the ties (entry gb_cycle_count)
+      undefined_when: [null_graph]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                     gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_senate_month, real_small_state_migration,
+                     real_weights_dir, real_weights_und, southern_women, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: a network without nodes is not read, and cycles are counted up to 12 nodes (entry gb_cycle_count)
+
+ergm_terms_stats_directed_as_ergm:
+  params: {fn: reading, of: ergm_terms_stats_directed, tool: ergm, with: {written: ergm}}
+  applies_to: directed
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        the terms of the entry, without a statistic for a cycle longer than there are nodes (entry
+        ergm_terms_stats_directed)
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: As for the definition of ergm_terms_stats_directed, whose undefined_reason says why.
+
+ergm_terms_change_sums_directed_as_ergm:
+  params: {fn: reading, of: ergm_terms_change_sums_directed, tool: ergm, with: {written: ergm}}
+  applies_to: directed
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the change sums of the entry, those of Symmetrize(~triangle, rule = "weak") counted in the
+        symmetrized network less the pairs tied both ways, and none for a cycle longer than there
+        are nodes (entry ergm_terms_change_sums_directed)
+      only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: the entry it reads counts its terms on networks of 3 to 20 nodes only
+
+ergm_terms_stats_bipartite_as_ergm:
+  params: {fn: reading, of: ergm_terms_stats_bipartite, tool: ergm, with: {written: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        the terms of the entry, with one 0 for coincidence where the second mode has fewer than two
+        nodes (entry ergm_terms_stats_bipartite)
+      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
+      undefined_reason: As for the definition of ergm_terms_stats_bipartite, whose undefined_reason says why.
+
+ergm_terms_change_sums_bipartite_as_ergm:
+  params: {fn: reading, of: ergm_terms_change_sums_bipartite, tool: ergm, with: {written: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the change sums of the entry, with one 0 for coincidence where the second mode has fewer than two
+        nodes (entry ergm_terms_change_sums_bipartite)
+      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
+      undefined_when: [null_graph, one_node]
+      undefined_reason: As for the definition of ergm_terms_change_sums_bipartite, whose undefined_reason says why.
 
 network_autocorrelation_correlation_sna_as_sna:
   params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}
@@ -2899,17 +2980,6 @@ centralization_closeness_sna_as_sna:
         divided by (n-1)^2/n on a digraph, the value sna's closeness gives for tmaxdev = TRUE
         (finding F043), and by (n-1)(n-2)/(2n-3) on an undirected network (entry
         centralization_closeness_sna)
-
-gb_cycle_count_as_ergm:
-  params: {fn: reading, of: gb_cycle_count, tool: ergm, graph: [one_edge, no_loops]}
-  applies_to: any
-  non_numbers: [NA]
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of gb_cycle_count on the network as our script hands it to ergm: parallel
-        edges as one, and no loops
 
 project_first_as_igraph:
   params: {fn: reading, of: project_first, tool: igraph, graph: [unit_weights], with: {weight: product}}

@@ -211,8 +211,17 @@ COUNTED = {
     "r_core.R": ("sna", ["degree_all", "degree_out", "degree_in"]),
     "r_resilience.R": ("sna", ["flow_betweenness", "flow_betweenness_capacity"]),
     "r_netrankr.R": ("netrankr", ["betweenness", "cx_resistance", "cx_cfc", "cx_cfb_raw"]),
+    # every parallel edge is an event or a contact of its own
+    "r_rem.R": ("remstats", ["rem_inertia", "rem_sender_out", "rem_transitive"]),
+    "r_temporal.R": ("tsna", ["temporal_inter_event_nodes"]),
+    "temporal_reticula_oracle.py": ("reticula", ["temporal_earliest_arrival_window", "temporal_latest_departure_max_wait"]),
 }
 BY_THE_BEST = {"r_tnet.R": ("tnet", ["betweenness_weighted_strength"])}
+# A network object holds a tie or none, so parallel edges are one tie to these, whatever they weigh
+HELD_ONCE = {
+    "r_ergm.R": ("ergm", ["density", "gb_cycle_count", "ergm_terms_stats_directed", "ergm_terms_stats_undirected"]),
+    "r_latentnet.R": ("latentnet", ["latent_loglik_d2", "latent_move_delta_d2"]),
+}
 
 
 class WhatOtherToolsGet(unittest.TestCase):
@@ -238,7 +247,8 @@ class WhatOtherToolsGet(unittest.TestCase):
                     (g / "meta.json").write_text(json.dumps({"n": 5, "directed": directed, "weighted": True, "tags": ["multi_edges", "weighted"]}))
                     (g / "edges.csv").write_text("from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
             r = subprocess.run([*cmd, str(path)], cwd=ROOT / "harness", capture_output=True, text=True,
-                               env=dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out")))
+                               env=dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"),
+                                        ERGM_ENTRY_FILTER="^(" + "|".join(entries) + ")$"))
             if r.returncode == 3 or "there is no package" in r.stderr:
                 self.skipTest(f"{script}: {tool} is not installed")
             self.assertEqual(r.returncode, 0, r.stderr[-800:])
@@ -274,6 +284,11 @@ class WhatOtherToolsGet(unittest.TestCase):
         for script, (tool, entries) in COUNTED.items():
             with self.subTest(script=script):
                 self.one(script, tool, entries, True)
+
+    def test_held_once(self):
+        for script, (tool, entries) in HELD_ONCE.items():
+            with self.subTest(script=script):
+                self.one(script, tool, entries, False)
 
     def test_the_best_of_them(self):
         """Neither the lightest nor the heaviest is the one taken away."""

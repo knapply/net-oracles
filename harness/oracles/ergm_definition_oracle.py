@@ -53,7 +53,7 @@ from scipy.linalg import expm
 from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, FIXTURES, applies  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES, applies, elsewhere  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -953,9 +953,10 @@ def directed_cycles(a, k):
     return count
 
 
-def directed_term(term, a, cov, census=None):
+def directed_term(term, a, cov, census=None, written=None):
     """The statistics of one ergm term (the manifest's spelling) on the 0/1
-    matrix `a` of a directed graph without loops."""
+    matrix `a` of a directed graph without loops. `written: ergm`: as ergm writes them, no statistic for a
+    cycle longer than there are nodes."""
     n = a.shape[0]
     ind, outd = a.sum(0), a.sum(1)
     ei, ej = np.nonzero(a)
@@ -1036,7 +1037,7 @@ def directed_term(term, a, cov, census=None):
                         out[typ] += len({e1, (j, k), e3}) == 3
         return [float(out[t]) for t in ("RRR", "RRL", "LRR", "LRL")]
     if name == "cycle":
-        return [float(directed_cycles(a, k)) for k in term_numbers(args)]
+        return [float(directed_cycles(a, k)) for k in term_numbers(args) if not (written == "ergm" and k > n)]
     if name in ("triangle", "ttriple", "ctriple"):
         tt, ct = triples(a * same if same is not None else a)
         return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct}[name]]
@@ -1328,7 +1329,7 @@ def undirected_term(term, a, cov, written=None):
     raise ValueError(term)
 
 
-def bipartite_term(term, b, o1, o2):
+def bipartite_term(term, b, o1, o2, written=None):
     """The statistics of one bipartite ergm term on the biadjacency matrix
     `b` (first-mode nodes by second-mode nodes, each mode in fixture order,
     as r_ergm.R numbers them); o1, o2 are the fixture ids of each mode's
@@ -1350,7 +1351,7 @@ def bipartite_term(term, b, o1, o2):
         w = ((i + 2 * j) % 5).astype(float) if name != "edges" else np.ones((n1, n2))
         return [float((b * w).sum())]
     if name == "density":
-        return [float(b.sum()) / (n1 * n2)]
+        return [float(b.sum()) / (n1 * n2) if n1 * n2 else math.nan]       # 0/0: no pair could be tied
     if name == "meandeg":
         return [2.0 * b.sum() / (n1 + n2)]
     if name == "isolates":
@@ -1360,7 +1361,8 @@ def bipartite_term(term, b, o1, o2):
         return [int(((d1[r] == 1) & (d2[c] == 1)).sum())]
     if name == "coincidence":                 # shared partners of each pair of second-mode nodes
         s = b.T @ b
-        return [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        pairs = [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        return pairs or ([0] if written == "ergm" else [])       # ergm writes one 0 where no pair exists
     if name == "nodemix":                     # (first-mode level, second-mode level), first cell dropped
         a1, a2 = attr(names[0], o1), attr(names[0], o2)
         r, c = np.nonzero(b)
@@ -1454,19 +1456,30 @@ def bipartite_value(e, fx):
             s, t = t, s
         b[p1[s], p2[t]] = 1
     if e.get("kind") != "change_sums":
-        return [bipartite_term(t, b, o1, o2) for t in e["terms"]]
+        return [bipartite_term(t, b, o1, o2, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        total = np.zeros(len(bipartite_term(t, b, o1, o2, e.get("written"))))        # what a sum over no pair leaves
         for i in range(len(o1)):
             for j in range(len(o2)):
                 hi, lo = b.copy(), b.copy()
                 hi[i, j], lo[i, j] = 1, 0
-                d = (np.array(bipartite_term(t, hi, o1, o2), float)
-                     - np.array(bipartite_term(t, lo, o1, o2), float))
-                total = d if total is None else total + d
+                d = (np.array(bipartite_term(t, hi, o1, o2, e.get("written")), float)
+                     - np.array(bipartite_term(t, lo, o1, o2, e.get("written")), float))
+                total = total + d
         out.append(list(total))
     return out
+
+
+def weak_triangle_changes_without_mutual(a):
+    """The change sum of Symmetrize(~triangle, rule = "weak") as ergm gives it, seen in its output: over the
+    ordered pairs without the reverse tie, the shared partners of the pair in the weakly symmetrized network
+    less the pairs tied both ways. The definition counts the partners in the whole of it, and so does ergm's own
+    statistic: its difference at each pair is the definition's change."""
+    one_way = ((a + a.T) == 1).astype(int)
+    shared = one_way @ one_way
+    np.fill_diagonal(shared, 0)
+    return float((shared * (a.T == 0)).sum())
 
 
 def catalog_value(e, fx):
@@ -1482,15 +1495,19 @@ def catalog_value(e, fx):
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":
-        return [directed_term(t, a, cov) for t in e["terms"]]
+        return [directed_term(t, a, cov, written=e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        if e.get("written") == "ergm" and t.startswith("Symmetrize("):
+            out.append([weak_triangle_changes_without_mutual(a)])
+            continue
+        total = np.zeros(len(directed_term(t, a, cov, written=e.get("written"))))        # what a sum over no pair leaves
         for i, j in dyads(n, True):
             hi, lo = a.copy(), a.copy()
             hi[i, j], lo[i, j] = 1, 0
-            d = np.array(directed_term(t, hi, cov), float) - np.array(directed_term(t, lo, cov), float)
-            total = d if total is None else total + d
+            d = (np.array(directed_term(t, hi, cov, written=e.get("written")), float)
+                 - np.array(directed_term(t, lo, cov, written=e.get("written")), float))
+            total = total + d
         out.append(list(total))
     return out
 
@@ -1505,14 +1522,14 @@ def undirected_catalog(e, fx):
         return [undirected_term(t, a, cov, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        total = np.zeros(len(undirected_term(t, a, cov, e.get("written"))))        # what a sum over no pair leaves
         for i, j in dyads(n, False):
             hi, lo = a.copy(), a.copy()
             hi[i, j] = hi[j, i] = 1
             lo[i, j] = lo[j, i] = 0
             d = (np.array(undirected_term(t, hi, cov, e.get("written")), float)
                  - np.array(undirected_term(t, lo, cov, e.get("written")), float))
-            total = d if total is None else total + d
+            total = total + d
         out.append(list(total))
     return out
 
@@ -1571,7 +1588,7 @@ def cell(variant, v, fx):
     ospec = v["oracles"].get(ORACLE)
     if ospec is None or not applies(v, fx):
         return None
-    if "only_on" in ospec and name not in ospec["only_on"]:
+    if elsewhere(ospec, fx):
         return None
     if name in ospec.get("undefined_on", []):
         return None

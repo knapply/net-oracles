@@ -1,0 +1,13 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "case gb_edge_disjoint--networkx--3bf32bfd"
+}
