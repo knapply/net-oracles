@@ -116,6 +116,13 @@ class Run(unittest.TestCase):
         self.assertEqual(self.ends("import os; os._exit(9)"),
                          ("cells", [("a", "exit status 9 without output")], ["b"]))
 
+    def test_an_entry_on_which_a_starved_process_ends_has_another_try(self):
+        """`a` meets the memory limit, and the process ends on `b` for want of memory, not by a fault of `b`."""
+        plant = "raise MemoryError()\n    if variant == 'b' and unit.left(fx):\n        sys.exit('starved')"
+        with mock.patch.dict(globals(), SCRIPT=SCRIPT.replace("import unit\n", "import unit\n" + (
+                "unit.left = lambda fx: not unit.skip_cells()\n"))):
+            self.assertEqual(self.ends(plant), ("cells", [("a", "MemoryError: ")], ["b"]))
+
     def test_an_entry_at_the_time_limit_costs_that_entry_only(self):
         """The half-written file of the entry goes; its reason is the limit."""
         self.assertEqual(self.ends("import time; unit.common.write_values('plant', fx.name, 'a', ['1.0']); time.sleep(60)", 4),

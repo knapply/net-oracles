@@ -327,7 +327,7 @@ def run_parts(cmd: list[str], env: dict, timeout: float,
     with tempfile.TemporaryDirectory() as tmp:
         progress, skip = Path(tmp) / "progress", Path(tmp) / "skip"
         env = dict(env, NETORACLES_PROGRESS=str(progress), NETORACLES_SKIP_CELLS=str(skip))
-        for part in range(PARTS):
+        for _part in range(PARTS):
             progress.write_text("")
             skip.write_text("".join(c + "\n" for c in sorted(left_out)))
             code, text = run_bounded(cmd, env, timeout)
@@ -342,17 +342,21 @@ def run_parts(cmd: list[str], env: dict, timeout: float,
             if code in (0, 3) or not at:
                 break
             alone = time.time() - progress.stat().st_mtime
+            failed = cell_errors(text)[0]
+            # after an entry that met the memory limit the process may fail anywhere: the next one, on which it
+            # ended, has another try in a new process
+            starved = code is not None and any("MemoryError" in why for _e, why in failed)
             value(goldir, at).unlink(missing_ok=True)       # written in part, if at all
             entry = at.split(" ")[1]
-            if code is not None:
+            if starved:
+                pass
+            elif code is not None:
                 lost.append((entry, tail_of(text) or f"exit status {code} without output"))
             elif alone >= timeout / 2:
                 lost.append((entry, TIME_LIMIT))
-            if code is not None or alone >= timeout / 2:
+            if not starved and (code is not None or alone >= timeout / 2):
                 left_out.add(at)
-                if code is not None and part == PARTS - 1:
-                    break
-            errors = {e for e, _why in cell_errors(text)[0]}
+            errors = {e for e, _why in failed}
             left_out |= {c for c in begun[:-1] if c and (c.split(" ")[1] in errors or value(goldir, c).exists())}
     return code, "\n".join(texts), lost
 
