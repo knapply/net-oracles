@@ -1,5 +1,7 @@
 """fuzz.md, "What random graphs never reach": made from the skips of fuzz/run.py, so that none comes in unseen."""
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -123,8 +125,29 @@ class RandomGraphs(unittest.TestCase):
             if name.startswith("s000"):
                 meta = {"n": n, "tags": tags, "directed": False}
                 self.assertEqual(compare.undefined(block, name, triage.tags_of(meta)), want, (name, n, tags))
+        self.r_reader(block)
         fx = common.Fixture("s000", 5, False, False, ["twomode"], [], [], None)
         self.assertTrue(unit.declared_undefined({"only_on": ["karate"]}, fx))
+
+    def r_reader(self, block):
+        """harness/oracles/r_lib/declared.R elsewhere() says what harness/common.py elsewhere() says."""
+        if shutil.which("Rscript") is None:
+            return
+        lists = ", ".join(f"{k} = list({', '.join(json.dumps(x) for x in v)})" for k, v in block.items())
+        cases = [(name, n, tags) for name in ("s000", "karate", "star8") for n in (5, 20, 21) for tags in ([], ["twomode"])]
+        with tempfile.TemporaryDirectory() as tmp:
+            code = [f'source("oracles/r_lib/declared.R"); o <- list({lists})']
+            want = []
+            for i, (name, n, tags) in enumerate(cases):
+                d = Path(tmp) / str(i) / name
+                d.mkdir(parents=True)
+                (d / "meta.json").write_text(json.dumps({"n": n, "directed": False, "tags": tags}, indent=2))
+                code.append(f'cat(elsewhere(o, "{name}", {n}, "{d.parent}"), "\n")')
+                want.append(str(common.elsewhere(block, common.Fixture(name, n, False, False, tags, [], [], None))).upper())
+            out = subprocess.run(["Rscript", "--vanilla", "-e", "\n".join(code)], cwd=ROOT / "harness", check=True,
+                                 capture_output=True, text=True).stdout.split()
+        self.assertEqual(out, want)
+        self.assertEqual(set(want), {"TRUE", "FALSE"})
 
 
 if __name__ == "__main__":

@@ -585,12 +585,13 @@ def entries_of(script: str) -> tuple[str, tuple[str, ...]]:
 
 def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]:
     """The oracle scripts of the run that write this oracle's values of an entry of the area; none when the
-    fuzz does not run the oracle there: the one named after the area, the tool's general one, those whose
-    `# oracle-entries: ORACLE in AREA ...` line names the area, and the R script that is the tool's alone
+    fuzz does not run the oracle there: the one named after the area, the tool's general one (unless its line
+    names other areas), those whose `# oracle-entries: ORACLE in AREA ...` line names the area, and the R script
+    that is the tool's alone
     (`# oracle-entries: ORACLE`: r_ergm.R writes ergm's values of the entries of every area). `here`: the oracles
     that wrote a VERSION in the run, the R packages the area's R script calls among them."""
     named = (f"{area}_{oracle}_oracle.py", f"{oracle}_oracle.py")
-    out = [s for s in named if s in ran]
+    out = [s for s in named if s in ran and (s != named[1] or area in (entries_of(s)[1] or (area,)))]
     out += [s for s in sorted(ran) if s.endswith(".R") and entries_of(s) == (oracle, ())]
     out += [s for s in sorted(ran) if s not in named and entries_of(s)[0] == oracle and area in entries_of(s)[1]]
     if out:

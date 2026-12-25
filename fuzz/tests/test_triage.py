@@ -1345,6 +1345,10 @@ class Silence(unittest.TestCase):
         self.assertEqual(triage.scripts_of("graphtool", "no_such_area", ran, set()), [])
         self.assertIn("relations_pyigraph_oracle.py", triage.scripts_of("pyigraph", "bipartite_nx", ran, set()))
         self.assertEqual(triage.scripts_of("networkx", "motifs_directed4", ran, set()), [])
+        # the general script counts for the areas its line names only
+        ran["graphtool_oracle.py"] = {}
+        self.assertEqual(triage.scripts_of("graphtool", "core", ran, set()), ["graphtool_core_oracle.py"])
+        self.assertEqual(triage.scripts_of("graphtool", "sbm", ran, set()), ["graphtool_oracle.py"])
 
     def test_a_time_limit_is_a_stop_of_its_own(self):
         ran = dict(self.RAN, **{"a_networkx_oracle.py": {"timeouts": ["h"]}})
