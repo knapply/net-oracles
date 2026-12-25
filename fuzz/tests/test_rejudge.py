@@ -119,6 +119,13 @@ class Entries(unittest.TestCase):
         self.assertIn("not asked", self.refused(lambda m: m["x"]["oracles"].update(igraph={}))["x"])
         self.assertIn("not in the manifest", self.refused(lambda m: m.update(z=m["x"]))["z"])
 
+    def test_an_entry_judged_by_means_of_a_refused_one_is_refused(self):
+        m = {"a": {"oracles": {"t": {"expect": [{"same_as": "definition/b"}]}}}, "b": {"oracles": {}},
+             "c": {"oracles": {"t": {}}}, "d": {"oracles": {"t": {}}}}
+        known = {("c", "t"): [{"entry": "c", "same_as": "definition/a"}], ("d", "t"): [{"entry": "d"}]}
+        self.assertEqual(sorted(rejudge.with_dependents({"b": "x"}, m, known)), ["a", "b", "c"])
+        self.assertEqual(rejudge.with_dependents({}, m, known), {})
+
     def test_words_and_tolerances_are_this_tree_s_to_say(self):
         def change(m):
             m["x"]["tolerance"] = {"rel": 1e-9}

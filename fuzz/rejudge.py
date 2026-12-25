@@ -14,8 +14,10 @@ tree would make it the same way: an entry is refused, whole and with its reason,
 - the entry, or the tool in it, is not in the manifest the values were made by, or a declaration that kept the
   tool from being asked (undefined_on, undefined_when, only_on, size_limit) has changed;
 
-and a case graph whose edges are not those of the case in this tree is left out. The values of a refused entry
-are not read, so a known key that is explained by one of them (`same_as`) does not hold here. fuzz/same_values.tsv
+- it is judged by means of a refused entry: a known key or an `expect` of it names one as `same_as`, or the one is
+  the other half of its HITS vectors;
+
+and a case graph whose edges are not those of the case in this tree is left out. fuzz/same_values.tsv
 names pairs of versions of one file between which no value can change (a change of the message of an error): a file
 that moved from the one to the other is taken as the same.
 
@@ -257,6 +259,29 @@ def refusals(old: dict, new: dict, areas: dict, wrote: list, moved: dict) -> dic
     return out
 
 
+def named_entries(x) -> set[str]:
+    """The entries that `same_as` names anywhere in a manifest entry or a known key ("oracle/entry")."""
+    if isinstance(x, dict):
+        own = {x["same_as"].split("/")[-1]} if isinstance(x.get("same_as"), str) else set()
+        return own.union(*map(named_entries, x.values()))
+    return set().union(*map(named_entries, x)) if isinstance(x, (list, tuple)) else set()
+
+
+def with_dependents(refused: dict[str, str], manifest: dict, known: dict) -> dict[str, str]:
+    """The refused entries and those judged by means of one of them, to the end."""
+    from runner import not_unique
+    needs = {e: named_entries(spec) for e, spec in manifest.items() if spec.get("oracles")}
+    for (e, _tool), recs in known.items():
+        if e in needs:
+            needs[e] |= named_entries(recs)
+    for e in needs:
+        needs[e] |= {not_unique.partner(manifest, e)} - {None}
+    out = dict(refused)
+    while more := {e: min(n & set(out)) for e, n in needs.items() if e not in out and n & set(out)}:
+        out.update({e: f"it is judged by means of {by}, which is refused" for e, by in more.items()})
+    return out
+
+
 # ------------------------------------------------------- the pack
 
 def unpack(pack: Path, dest: Path, refuse) -> tuple[dict, int]:
@@ -331,7 +356,9 @@ def judge(pack: Path, tree: str, values_commit: str | None = None, cases: Path |
             found["scripts"] = scripts
             names = sorted(set(areas.values()))
             wrote = [w for t in trees for w in writers(t, scripts, names, declared_oracles)]
-        found["refused"] = refusals(triage.load_manifest(dest / "manifest"), new, areas, wrote, found["moved"])
+        found["refused"] = with_dependents(
+            refusals(triage.load_manifest(dest / "manifest"), new, areas, wrote, found["moved"]), new,
+            triage.load_known(triage.KNOWN))
         return found["refused"]
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -359,7 +386,8 @@ def told(res: dict) -> str:
              f"entries judged {res['entries_judged']}, refused {len(res['refused'])}; scripts changed "
              f"{len(res['scripts_changed'])} of {res['scripts_run']}; {res['values_unread']} value files not read; case graphs "
              f"left out {len(res['graphs_left_out'])}, case graphs with a refused entry {len(res['cases_refused'])}"]
-    why = Counter(re.sub(r"^[\w.-]+: (\S+ changed)", r"\1", w) for w in res["refused"].values())
+    why = Counter(re.sub(r"by means of \S+, which", "by means of an entry that", re.sub(
+        r"^[\w.-]+: (\S+ changed)", r"\1", w)) for w in res["refused"].values())
     lines += [f"REFUSED {n} entries: {w}" for w, n in why.most_common()]
     lines += [f"LEFT OUT {g}: its edges are not those of the case in this tree" for g in res["graphs_left_out"]]
     return "\n".join(lines)
