@@ -20,7 +20,9 @@ manifest file (or every manifest file for a script not named after an
 area), and the installed versions of the packages the script imports
 (read in the interpreter that runs it), so an upgraded tool reruns too. The hash of those inputs and the oracles the
 script declares (declared_oracles: ORACLE of a unit, the run_oracle calls of an R script) are kept
-in golden/.hashes/<script>.json (one small committed file per script). The record is a function
+in golden/.hashes/<script>.json (one small committed file per script), with the hash of each part (the
+script, its helpers, its lock, the fixtures, the manifest) and the tools' versions, by which
+scripts/provenance.py check holds every record to the tree on each push without a tool installed. The record is a function
 of the script's text and its inputs alone: the same inputs always write the same bytes, whatever
 ran beside it (it once listed every VERSION file that moved while the script ran, so a neighbour's
 oracle entered it and update diffs depended on the order of the run). A script whose hash is unchanged is
@@ -48,6 +50,7 @@ installed tool versions enter the hash.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -236,9 +239,33 @@ def source_bytes(path: Path) -> bytes:
     return path.read_bytes().replace(b"\r\n", b"\n")
 
 
+PARTS = ("script", "helpers", "lock", "fixtures", "manifest")     # what a record keeps apart, so that a check names what moved
+
+
 def input_hash(script: Path, cmd: list[str]) -> str:
+    return inputs_of(script, cmd)["inputs"]
+
+
+@functools.lru_cache(maxsize=256)
+def _parsed(text: str) -> dict:
+    """A manifest file's entries (read only): parsed once per text, not once per script."""
+    import yaml
+    return yaml.safe_load(text) or {}
+
+
+def inputs_of(script: Path, cmd: list[str] | None) -> dict:
+    """{"inputs": the hash of every input, "parts": {part: hash of that part's files}, "tools": the
+    installed versions}. The parts are functions of the repository's files alone, so
+    scripts/provenance.py recomputes them where no tool is installed (`cmd` None: no "inputs" and no
+    "tools", which only the script's own interpreter can say)."""
     h = hashlib.sha256()
+    parts = {k: hashlib.sha256() for k in PARTS}
     added = set()
+    part = "script"
+
+    def feed(data: bytes) -> None:
+        h.update(data)
+        parts[part].update(data)
 
     def add(path: Path) -> None:
         added.add(path)
@@ -246,10 +273,11 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             name = path.relative_to(ROOT).as_posix()
         except ValueError:          # a module of the repository's own packages (runner/)
             name = "../" + path.relative_to(HERE.parent).as_posix()
-        h.update(name.encode() + b"\0")
-        h.update(source_bytes(path) + b"\0")
+        feed(name.encode() + b"\0")
+        feed(source_bytes(path) + b"\0")
 
     add(script)
+    part = "helpers"
     if script.suffix == ".py":
         add(HERE / "common.py")
         if "tool_common" in script.read_text():
@@ -272,18 +300,25 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         for p in local_modules(script):
             if p not in added:
                 add(p)
+    part = "lock"
     lock = lock_of(script)
     if lock is not None:
         add(lock)
         if lock.name == "oracle_env.sh":
             # the explicit lock it installs on the platform that writes the reference outputs
             add(HERE / "tools" / "locks" / "system-linux-64.conda.lock")
+        if lock.name == "r.txt":
+            # every package r.txt brings with it, and the system libraries they link
+            add(HERE / "tools" / "locks" / "r-packages.txt")
+            add(HERE / "tools" / "locks" / "r-system.txt")
+    part = "fixtures"
     for d in (HERE / "fixtures", HERE / "derived"):
         for p in sorted(d.rglob("*")):
             # Bytecode caches are written when a script or check imports
             # derived/ (they hold source times), so they never enter the hash.
             if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
                 add(p)
+    part = "manifest"
     # presets.yaml holds candidate-side convention checks only (no oracle
     # computes them), so it never reruns a script.
     manifests = sorted(p for p in (HERE / "manifest").glob("*.yaml")
@@ -294,17 +329,16 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         # The script computes only the entries that list its oracle, so only
         # those (call parameters and that oracle's block) enter the hash, and
         # editing other entries does not rerun it.
-        import yaml
         name = entries.group(1)
         only = set(entries.group(2).split()) if entries.group(2) else None
         for p in manifests:
             if only is not None and p.stem not in only:
                 continue
-            for key, spec in (yaml.safe_load(p.read_text()) or {}).items():
+            for key, spec in _parsed(p.read_text()).items():
                 if name in spec.get("oracles", {}):
-                    part = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}
-                    part["oracle"] = spec["oracles"][name]
-                    h.update(json.dumps([key, part], sort_keys=True).encode() + b"\0")
+                    call = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}
+                    call["oracle"] = spec["oracles"][name]
+                    feed(json.dumps([key, call], sort_keys=True).encode() + b"\0")
     else:
         area = area_of(script, [p.stem for p in manifests])
         for p in manifests:
@@ -312,13 +346,18 @@ def input_hash(script: Path, cmd: list[str]) -> str:
                 add(p)
         if area == "readings":
             # a reading evaluates another entry (`of`) under that entry's parameters
-            import yaml
-            specs = {k: v for p in manifests for k, v in (yaml.safe_load(p.read_text()) or {}).items()}
+            specs = {k: v for p in manifests for k, v in _parsed(p.read_text()).items()}
             of = {v["params"]["of"] for v in specs.values() if v["params"].get("fn") == "reading"}
-            h.update(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
-    h.update(tool_versions(script, cmd).encode())
-    h.update(json.dumps(KERNEL, sort_keys=True).encode())
-    return h.hexdigest()
+            feed(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
+    kernel = json.dumps(KERNEL, sort_keys=True).encode()
+    parts["lock"].update(kernel)
+    out = {"parts": {k: v.hexdigest() for k, v in parts.items()}}
+    if cmd is not None:
+        tools = tool_versions(script, cmd)
+        h.update(tools.encode())
+        h.update(kernel)
+        out.update(inputs=h.hexdigest(), tools=tools.split("\n")[:-1])
+    return out
 
 
 R_RUN_RE = re.compile(r"^\s*run_oracle\(\"([A-Za-z0-9_.-]+)\"", re.M)
@@ -333,9 +372,13 @@ def declared_oracles(script: Path) -> list[str] | None:
     return sorted(set(found)) or None
 
 
-def record_text(digest: str, oracles: list[str]) -> str:
-    """The bytes of an input record: the same for the same inputs."""
-    return json.dumps({"inputs": digest, "oracles": sorted(set(oracles))}, indent=1) + "\n"
+def record_text(digest: str, oracles: list[str], detail: dict | None = None) -> str:
+    """The bytes of an input record: the same for the same inputs. `detail` (inputs_of) adds the hash
+    of each part and the tools' versions, by which scripts/provenance.py holds the record to the tree."""
+    rec = {"inputs": digest, "oracles": sorted(set(oracles))}
+    if detail:
+        rec.update(parts=detail["parts"], tools=detail["tools"])
+    return json.dumps(rec, indent=1) + "\n"
 
 
 def record_path(script: Path) -> Path:
@@ -369,6 +412,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     digest = input_hash(script, cmd)
     if not force and up_to_date(script, digest):
         return script.name, "unchanged", ""
+    detail = inputs_of(script, cmd)
     t0 = time.monotonic()
     # A script that does not end must not hold its job for hours: after this many
     # minutes it is stopped and reported as FAILED (its outputs stay as they were).
@@ -391,7 +435,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     if p.returncode:
         return script.name, f"FAILED ({secs:.0f}s)", out
     HASHES.mkdir(parents=True, exist_ok=True)
-    record_path(script).write_text(record_text(digest, oracles), newline="")
+    record_path(script).write_text(record_text(digest, oracles, detail), newline="")
     return script.name, f"ran ({secs:.0f}s)", out
 
 
@@ -409,7 +453,7 @@ def rehash(scripts: list[Path]) -> int:
             print(f"== {script.name}: skipped ({why or 'no record'})")
             continue
         digest = input_hash(script, cmd)
-        text = record_text(digest, declared_oracles(script) or old.get("oracles", []))
+        text = record_text(digest, declared_oracles(script) or old.get("oracles", []), inputs_of(script, cmd))
         if record_path(script).read_text() == text:
             counts["unchanged"] += 1
             continue
