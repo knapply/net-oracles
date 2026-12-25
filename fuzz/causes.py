@@ -3969,6 +3969,12 @@ def potential_digits(n: int, directed: bool, edges) -> float:
     return 6 * 2.0 ** -53 * float((d[:, None] + d[None, :] - 2 * y).max())
 
 
+def potential_digits_pairs(n: int, directed: bool, edges) -> float:
+    """potential_digits for a sum over the n (n - 1) / 2 pairs of nodes instead of their mean. On paths, stars and random
+    trees of 20 to 427 nodes, whose edges carry k (n - k) / 2 exactly, NetworkX's error was at most 1.5 u R a pair."""
+    return potential_digits(n, directed, edges) * n * (n - 1) / 2
+
+
 def sna_load_gap(n: int, directed: bool, edges) -> float:
     """The most that sna's rule for loads on lengths (_sna_load) moves a node of this very network, with the nine digits to
     which the cause holds either side."""
@@ -4121,7 +4127,7 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "resistance_digits": _digits_lost("resistance", "cx_resistance"),
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
-           "potential_digits": potential_digits,
+           "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,
            "trophic_digits": trophic_digits,
            "smallest_tie_digits": smallest_tie_digits,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),

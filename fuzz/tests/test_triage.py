@@ -1010,6 +1010,8 @@ class CausesOfSeed20261230929(unittest.TestCase):
         path = [(i, i + 1, 5.0) for i in range(117)]
         self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
         self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
+        self.assertAlmostEqual(causes.derived("potential_digits_pairs", 118, path, False)
+                               / causes.derived("potential_digits", 118, path, False), 118 * 117 / 2, places=6)
 
     def test_a_key_whose_reading_is_missing_is_named(self):
         known = {("e", "x"): [{"same_as": "definition/e_as_x"}], ("e", "y"): [{}]}
