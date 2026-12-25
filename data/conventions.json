@@ -21184,7 +21184,7 @@
   "tool": "bctpy",
   "scope": "directed",
   "weights_required": true,
-  "call": "bct.clustering_coef_wd(W / max(weights)), W the first of parallel arcs, loops left out",
+  "call": "bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
