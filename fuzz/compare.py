@@ -403,15 +403,21 @@ def _path_sums_bound(n, edges, directed, params, offset):
     which a distance far below the offset does not survive: 1 / d moves by e / (d (d - e)). To first
     order: h is the hops of the shortest path (the most of equally short ones). A length 1 / w is
     itself rounded, by u of it. The sum of r positive terms adds (r + 3) u of itself (its rounding, and
-    the operations that scale it), and closeness moves by dS / (S - dS) of itself."""
+    the operations that scale it), and closeness moves by dS / (S - dS) of itself.
+
+    The largest finite distance (diameter) moves by no more than the largest e, and the mean of the finite ones between two
+    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there."""
     import heapq
     if n * len(edges) > PATH_SUMS_STEPS:
         return None
     strength = params.get("weights_as") == "strength"
     mode = params.get("mode", "out") if directed else "all"
+    whole = params["fn"] in ("diameter", "mean_distance")
+    if whole and (strength or not params.get("unconnected", True)):
+        return None
     out_arcs = [[] for _ in range(n)]
     for a, b, w in edges:
-        if not w > 0:
+        if not w > 0 and not (whole and w == 0):
             return None
         if a == b:
             continue
@@ -420,7 +426,7 @@ def _path_sums_bound(n, edges, directed, params, offset):
             out_arcs[int(a)].append((int(b), length))
         if mode != "out":
             out_arcs[int(b)].append((int(a), length))
-    bounds = []
+    bounds, far, most, sums, errors, pairs = [], 0.0, 0.0, 0.0, 0.0, 0
     for s in range(n):
         dist, heap, total, moved, reached = {}, [(0.0, 0, s)], 0.0, 0.0, 0
         while heap:
@@ -430,7 +436,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             dist[v] = d
             if v != s:
                 e = (1 - hops) * U * (offset + d) + (U * d if strength else 0.0)
-                if not e < d / 2:
+                far, most, sums, errors, pairs = max(far, d), max(most, e), sums + d, errors + e, pairs + 1
+                if not whole and not e < d / 2:
                     return None
                 reached += 1
                 harmonic = params["fn"] == "harmonic"
@@ -439,6 +446,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             for t, x in out_arcs[v]:
                 if t not in dist:
                     heapq.heappush(heap, (d + x, hops - 1, t))
+        if whole:
+            continue
         if not reached:
             bounds.append(0.0)
             continue
@@ -449,6 +458,9 @@ def _path_sums_bound(n, edges, directed, params, offset):
             bounds.append(moved / (n - 1) if params.get("normalized") else moved)
         else:
             bounds.append((reached if params.get("normalized") else 1.0) / total * (moved / (total - moved) + 3 * U))
+    if whole:
+        value, moved = (far, most) if params["fn"] == "diameter" else (sums / max(pairs, 1), errors / max(pairs, 1) + (pairs + 3) * U * sums / max(pairs, 1))
+        return [moved] if moved <= CONDITIONED_MAX * value else None
     return bounds
 
 
@@ -525,9 +537,14 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     give |mu - lambda| <= mu |u'd| / (c u'v). Under the guard 4 ||M||_2 ||S||_2 ||Q||_2 T <= 1
     (||Q||_2 = ||u||_2 / u'v with v of unit length), and c >= 1/2 (which the guard gives through
     ||g||_2 <= 1/2, to first order: this step is a continuity argument, not a proof, for a matrix
-    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2 and |g'_i| <= ||row i of S||_2 2
-    ||M||_2 ||Q||_2 T, ||g'||_2 <= ||S||_2 2 ||M||_2 ||Q||_2 T = E. x_k and v have unit length, so
-    x_k = c'v + g' with |c' - 1| <= E: the bound is |g'_i| + E v_i. No bound where the guard fails
+    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2. S commutes with that inverse, so with R = S M Q, h = R d
+    and D = 2 ||M||_2 max_j u_j / u'v T >= |mu - lambda|, g' = h + (mu - lambda) S (I - (mu - lambda) S)^-1 h: |g'_i| <=
+    |h_i| + 2 D ||row i of S||_2 ||h||_2 and ||g'||_2 <= 2 ||h||_2 = E, where |h_i| <= T max_j |R_ij| and ||h||_2 <= T
+    max_j ||column j of R||_2, for ||d||_1 < T. (A node that the leading class does not reach has v_i = 0 and a row of R
+    from the nodes that reach it only.) x_k and v have unit length, so x_k = c'v + g' with |c' - 1| <= |v'g'| + ||g'||_2^2 = N,
+    |v'g'| <= T max_j |(v'R)_j| + 2 D ||v'S||_2 ||h||_2: the bound is |g'_i| + N v_i. The step as computed is d + e,
+    e the rounding of a product and a normalization, ||e||_2 <= 2 TAU ||M||_2 / lambda: it enters through R like d, by its
+    2-norm, and once more in the vector returned. No bound where the guard fails
     (the rule does not determine the vector on that graph at that tolerance), where the Perron
     vector is not unique, or with a negative weight.
 
@@ -618,9 +635,14 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     step = big + tau(n)
     if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
         return None
-    rows = np.sqrt((s ** 2).sum(axis=1))
-    total = 2 * m2 * q * step * s2
-    return [float(x) for x in 2 * m2 * q * step * rows + total * v + (n + 2) * U * v]
+    r = s @ m @ proj
+    off = 2 * tau(n) * m2 / (1 + rho)
+    h = big * np.abs(r).max(axis=1) + off * np.sqrt((r ** 2).sum(axis=1))
+    size = big * float(np.sqrt((r ** 2).sum(axis=0)).max()) + off * float(np.linalg.norm(r, 2))
+    moved = 2 * m2 * (big * float(u.max()) + off * float(np.linalg.norm(u))) / uv
+    along, side = v @ r, float(np.linalg.norm(v @ s))
+    scale = big * float(np.abs(along).max()) + off * float(np.linalg.norm(along)) + 2 * moved * side * size + (2 * size) ** 2
+    return [float(x) for x in h + 2 * moved * np.sqrt((s ** 2).sum(axis=1)) * size + scale * v + off]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):
@@ -685,10 +707,20 @@ def _eigen_bound(kind, n, edges, directed, params, power_tol):
     numpy's eigh, whose error relative to delta is about n u ||A|| / delta: the bound is taken (1 +
     4 n u ||A|| / delta) larger and only where that ratio is below 0.01. A pair whose gap delta is
     not larger than 2 r has no bound: the side's vector is not determined at its precision (a gap
-    at the rounding level of A is a tie, which the definition oracles report as not unique)."""
+    at the rounding level of A is a tie, which the definition oracles report as not unique).
+
+    On a directed graph (mode in, unit length, a loop once) A is not symmetric and only the iteration has a bound: x_k =
+    (I + A') x_{k-1} / mu_k with the same stop is the map of nxp_eigenvector, whose bound (_nx_power_bound) holds the side.
+    A side that declares no `power_tol` is allowed nothing beyond the flat tolerance there, nor is an element whose bound
+    exceeds CONDITIONED_MAX_EIGEN."""
     import numpy as np
     if n > EIGEN_MAX_NODES:
         return None
+    if kind == "eigenvector" and directed and params.get("fn") == "eigenvector" and params.get("scale") == "unit" \
+            and params.get("mode", "in") == "in" and params.get("loops") == "once" \
+            and not params.get("simple") and not params.get("symmetrize"):
+        b = _nx_power_bound(n, edges, True, {"fn": "nxp_eigenvector", "weighted": bool(params.get("weighted"))}, power_tol, None, False)
+        return None if b is None else [x if x <= CONDITIONED_MAX_EIGEN else 0.0 for x in b]
     built = _eigen_matrix(kind, n, edges, directed, params)
     if built is None:
         return None

@@ -5,6 +5,7 @@ fuzz/leiden_runs.py; fuzz.md, O51, O42, C24, C34, C39, H18): each holds with the
 """
 import csv
 import math
+import random
 import sys
 import unittest
 from collections import Counter
@@ -482,6 +483,62 @@ class CutOffByTheGapBelow(unittest.TestCase):
         with mock.patch.object(causes, "_degrees", lambda c: self.DEGREES):
             for tool, other, ok in ((4, 3, True), (3, 3, False), (4, 4, False), (5, 3, False), (18, 3, False), (7, 3, False)):
                 self.assertEqual(holds("cutoff_by_gap_below", 49, [], [(float(tool),)], [(float(other),)]), ok, (tool, other))
+
+
+class GapBelowAtTheFoundExponent(unittest.TestCase):
+    """The powerlaw package's distance at the exponent its optimizer stops at (fuzz.md, O44): seed 20270105777, m003_star."""
+    def test_the_star(self):
+        with mock.patch.object(causes, "_degrees", lambda c: [1] * 150 + [2, 3, 153]):
+            for tool, other, ok in ((0.25172048494089017, 0.30391976212075666, True), (0.2516, 0.30391976212075666, False),
+                                    (0.2518, 0.30391976212075666, False), (0.30391976212075666, 0.30391976212075666, False),
+                                    (0.25172048494089017, 0.3035, False)):
+                self.assertEqual(holds("gap_below_the_points", 153, [], [(tool,)], [(other,)]), ok, (tool, other))
+
+
+class PathsListedPartByPart(unittest.TestCase):
+    """NetworkX's list of shortest paths (fuzz.md, O16) on digraphs with edges of length 0 and without direction, against
+    the list made path by path; seed 20270106888, m009_sbm: 17,840 paths to one node."""
+    def by_hand(self, n, directed, edges):
+        g = nx.DiGraph()
+        g.add_nodes_from(range(n))
+        for u, v, w in edges:
+            for a, b in ((u, v),) if directed else ((u, v), (v, u)):
+                if a != b:
+                    g.add_edge(a, b, weight=min(w, g.edges[a, b]["weight"] if g.has_edge(a, b) else w))
+        d = nx.single_source_dijkstra_path_length(g, 0)
+        out = []
+        for t in range(n):
+            if t in d:
+                ps = [[0]] if t == 0 else [p for p in nx.all_simple_paths(g, 0, t) if nx.path_weight(g, p, "weight") == d[t]]
+                back = [u for u in d if g.has_edge(u, 0) and d[u] + g.edges[u, 0]["weight"] == 0]
+                out.append((len(ps), sum(1 + sum(u not in p for u in back) for p in ps)))
+            else:
+                out.append((0, 0))
+        return out
+
+    def test_random_graphs(self):
+        r, more = random.Random(6), 0
+        for _ in range(300):
+            n, directed = r.randint(1, 7), r.random() < 0.6
+            edges = tuple((r.randrange(n), r.randrange(n), float(r.choice((0, 0, 0, 1, 2)))) for _ in range(r.randint(0, 3 * n)))
+            want = self.by_hand(n, directed, edges)
+            self.assertEqual(causes._paths_listed(n, directed, edges), want, (n, directed, edges))
+            right, tool = [(float(x),) for x, _ in want], [(float(y),) for _, y in want]
+            if right != tool:
+                more += 1
+                self.assertTrue(holds("paths_counted_again", n, edges, tool, right, directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, [(tool[0][0] + 1,), *tool[1:]], right, directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, tool, [(right[0][0] + 1,), *right[1:]], directed))
+                self.assertFalse(holds("paths_counted_again", n, edges, [(math.nan,), *tool[1:]], right, directed))
+        self.assertGreater(more, 50)
+
+    def test_a_chain_of_parts(self):
+        """2 ways through each of 40 squares: 2^40 paths, listed part by part."""
+        edges = [(0, 1, 0.0), (1, 0, 0.0)]
+        for i in range(40):
+            a = 1 + 3 * i
+            edges += [(a, a + 1, 1.0), (a, a + 2, 1.0), (a + 1, a + 3, 1.0), (a + 2, a + 3, 1.0)]
+        self.assertEqual(causes._paths_listed(122, True, tuple(edges))[121], (2 ** 40, 2 ** 40))
 
 
 class ListedPaths(unittest.TestCase):

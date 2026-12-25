@@ -95,14 +95,15 @@ pair (x, y) of a key that blames x, the third sides with a value there are asked
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
 
     one agrees with x and not with y      the key is contradicted
-    one agrees with y and not with x      the blame is borne out
+    one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
     none decides                          the key explains the pair only where its `alone` names y,
                                           the sides it was triaged against with nobody else to ask
 
 Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
 here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
-that a third library's sample is short of them.
+that a third library's sample is short of them. A side that agrees with one of the pair outright and differs from the
+other counts for the first alone, whatever a key says of that difference.
 
 (y itself the definition oracle: nobody is asked.) The status is `changed` when keys apply and every one of them is
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
@@ -1168,10 +1169,17 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
     else:
         asked = [w for w in witnesses if w not in (t, other) and not one_library(w, t) and not one_library(w, other)]
 
-    def agrees(x, y):
-        found = outcomes.get(tuple(sorted((x, y))), ("",))[0]
-        return found == "agree" or found == "differs" and alike(*sorted((x, y)))
-    votes = {(agrees(w, t), agrees(w, other)) for w in asked}
+    def found(x, y):
+        return outcomes.get(tuple(sorted((x, y))), ("",))[0]
+
+    def vote(w):
+        """(agrees with the tool, agrees with the other). Two answers of one leading singular subspace are both right."""
+        for x, y, turn in ((t, other, 1), (other, t, -1)):
+            if found(w, y) in ("agree", "subspace") and found(w, x) == "differs":
+                # the same value as one side and not the other's, whatever a key says of that difference
+                return (False, True)[::turn]
+        return tuple(found(w, x) in ("agree", "subspace") or found(w, x) == "differs" and alike(*sorted((w, x))) for x in (t, other))
+    votes = {vote(w) for w in asked}
     if (True, False) in votes:
         return "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
