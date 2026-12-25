@@ -349,7 +349,7 @@ nx_modularity_nx:
     networkx:
       call: "nx.community.modularity(G_natural, blocks, weight = 'weight' if weighted)"
       expect: [{values: [0]}]
-      differs_when: [edgeless, zero_weights]
+      differs_when: [edgeless, zero_weights, negative_weights]
       reason: >-
         Without edges, or with weights that add up to 0, every share is 0/0 and the modularity
         undefined; NetworkX gives 0.

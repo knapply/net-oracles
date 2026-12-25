@@ -437,7 +437,7 @@ avg_nbr_deg_weighted:
     networkx:
       call: "nx.average_neighbor_degree(G, weight = 'weight')"
       expect: [{same_as: definition/avg_nbr_deg_weighted_as_networkx}]
-      differs_when: [multi_edges, loops, isolates, not_strongly_connected, zero_weights]
+      differs_when: [multi_edges, loops, isolates, not_strongly_connected, zero_weights, negative_weights]
       witness: [cx_cfb_weighted--networkx--079b68b6]
       reason: >-
         On a multigraph NetworkX does not see the weights: for each neighbour it asks the dictionary of

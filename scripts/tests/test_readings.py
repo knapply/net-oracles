@@ -128,7 +128,7 @@ class Basis(unittest.TestCase):
     """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
-    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bct_directed_clustering",
+    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness",
               "bctpy_charpath", "gephi_eigenvector", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
               "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
               "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]

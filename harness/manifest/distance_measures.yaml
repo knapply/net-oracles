@@ -695,9 +695,9 @@ dm_global_efficiency:
     networkx:
       call: "nx.global_efficiency(G)"
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [one_node, null_graph]
       reason: >-
-        One node has no pair to average over: 0/0, nan. NetworkX gives 0.
+        One node (or none) has no pair to average over: 0/0, nan. NetworkX gives 0.
       undefined_when: [directed]
       undefined_reason: >-
         NetworkX's global_efficiency is not implemented for directed graphs.
@@ -710,9 +710,9 @@ dm_global_efficiency:
       call: >-
         gt.global_efficiency(g) (graphtool_more_oracle.py)
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [one_node, null_graph]
       reason: >-
-        One node has no pair to average over: 0/0, nan. graph-tool gives 0.
+        One node (or none) has no pair to average over: 0/0, nan. graph-tool gives 0.
 
 dm_global_efficiency_weighted:
   non_numbers: [nan]
@@ -745,9 +745,9 @@ dm_global_efficiency_weighted:
       call: >-
         gt.global_efficiency(g, weight = w) (graphtool_more_oracle.py)
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [one_node, null_graph]
       reason: >-
-        One node has no pair to average over: 0/0, nan. graph-tool gives 0.
+        One node (or none) has no pair to average over: 0/0, nan. graph-tool gives 0.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-
