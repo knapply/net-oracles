@@ -65,7 +65,8 @@ load_values <- function(mw, meta) {
   l - rowSums(r) - colSums(r) - 1
 }
 
-# The fixture with its matrix of edge values (loops dropped; zero when unweighted).
+# The fixture with its matrix of edge lengths (loops dropped; zero when unweighted): of parallel edges the shortest,
+# which is the one on every shortest path. A matrix holds one, and without this it is the last of the file.
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -76,8 +77,14 @@ load_fixture <- function(name) {
   e <- e[e$from != e$to, , drop = FALSE]
   mw <- matrix(0, meta$n, meta$n)
   if (nrow(e) && meta$weighted) {
-    mw[cbind(e$from + 1L, e$to + 1L)] <- e$weight
-    if (!meta$directed) mw[cbind(e$to + 1L, e$from + 1L)] <- e$weight
+    ends <- cbind(e$from, e$to) + 1L
+    len <- e$weight
+    if (!meta$directed) {
+      ends <- rbind(ends, ends[, 2:1])
+      len <- c(len, len)
+    }
+    far <- order(len, decreasing = TRUE)      # the shortest is written last
+    mw[ends[far, , drop = FALSE]] <- len[far]
   }
   fx$mw <- mw
   fx

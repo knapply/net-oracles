@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
@@ -51,8 +52,8 @@ def shortest(adj, s):
     """Exact distances and path counts from s (parallel arcs count)."""
     n = len(adj)
     dist = [None] * n
-    dist[s] = Fraction(0)
-    heap = [(Fraction(0), s)]
+    dist[s] = 0
+    heap = [(0, s)]
     done = [False] * n
     order = []
     while heap:
@@ -80,6 +81,9 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
         return None         # no shortest path: around a cycle of negative length every path has a shorter one
     adj = arcs(fx, weighted, strength)
     n = fx.n
+    # in whole numbers of one unit: the same comparisons, sooner
+    unit_length = exact_lengths.scale_of(length for row in adj for _, length in row)
+    adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
     table = [shortest(adj, s) for s in range(n)]
     bc = [Fraction(0)] * n
     listed = any(length == 0 for row in adj for _, length in row)
@@ -94,6 +98,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                             bc[v] += Fraction(k, count[t])
         except listed_paths.TooMany:
             raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
+    paths: list = [{} for _ in range(n)]      # by node: {number of paths of a pair: those through the node}, summed
     for s in range(0 if listed else n):
         ds, ss = table[s]
         for t in range(n):
@@ -104,7 +109,9 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                     continue
                 dv, sv = table[v]
                 if dv[t] is not None and ds[v] + dv[t] == ds[t]:
-                    bc[v] += Fraction(ss[v] * sv[t], ss[t])
+                    paths[v][ss[t]] = paths[v].get(ss[t], 0) + ss[v] * sv[t]
+    for v in range(n):
+        bc[v] += sum(Fraction(through, count) for count, through in paths[v].items())
     scale = Fraction(1) if fx.directed else Fraction(1, 2)
     if normalized:
         if n < 3:

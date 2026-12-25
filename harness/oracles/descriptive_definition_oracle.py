@@ -35,6 +35,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -160,6 +161,9 @@ def local(fx, weighting):
     at a strength of zero)."""
     nb = neighbor_sets(fx)
     w = weight_matrix(fx) if weighting != "none" else None
+    if weighting == "onnela" and w:         # its products are over the cube of the largest: any unit does
+        scale = exact_lengths.scale_of(w.values())
+        w = {p: exact_lengths.whole(x, scale) for p, x in w.items()}
 
     def wt(a, b):
         return w[(min(a, b), max(a, b))]
@@ -211,29 +215,6 @@ def average_clustering(fx, weighting, undefined):
 
 # ---- Distances ----------------------------------------------------------------
 
-def floyd_warshall(n, arcs):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
-    for a, b, length in arcs:
-        if a != b and (d[a][b] is INF or length < d[a][b]):
-            d[a][b] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
-
-
 def distance_matrix(fx, e):
     """All-pairs shortest distances, or None when a cycle of negative length exists: a walk
     round it can be repeated without end, so no shortest distance is defined (an undirected
@@ -241,7 +222,7 @@ def distance_matrix(fx, e):
     Floyd-Warshall itself would return finite numbers that depend on its order of updates."""
     arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
                      e.get("weights_as") == "strength")
-    d = floyd_warshall(fx.n, arcs)
+    d = exact_lengths.distances(fx.n, arcs)
     if any(a == b and length < 0 for a, b, length in arcs) or any(d[v][v] < 0 for v in range(fx.n)):
         return None
     return d
@@ -253,7 +234,7 @@ def distances(fx, e):
     no walk between the two meets such a cycle (0 from a node to itself, infinite where there is no walk)."""
     arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
                      e.get("weights_as") == "strength")
-    d = floyd_warshall(fx.n, arcs)
+    d = exact_lengths.distances(fx.n, arcs)
     # A node of each negative cycle's strong component has a negative d[v][v] or a negative loop
     round_ = {a for a, b, length in arcs if a == b and length < 0} | {v for v in range(fx.n) if d[v][v] < 0}
     out = [[mark(x) for x in row] for row in d]
