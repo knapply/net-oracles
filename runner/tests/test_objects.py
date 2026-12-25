@@ -16,6 +16,8 @@ CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object
 
 # Entries whose objects are not in data/object_cases.json but tested here: NetworkX's committed
 # ap_nx_ramsey and ap_nx_anneal goldens, its trees drawn in the test, the hand-traced realizations.
+# the tool whose exact answers are recorded; the definition's side is an answer's property, on every fixture
+EXACT_TOOL = {"gt_fas_valid": "pyigraph", "gt_fvs_valid": "pyigraph", "gt_tsp_exact_valid": "jgrapht"}
 OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid_weighted",
              "gen_havel_hakimi", "gen_kleitman_wang"}
 REALIZATIONS = os.path.join(os.path.dirname(CASES), "degree_realizations.json")
@@ -94,6 +96,10 @@ class OtherLineages(unittest.TestCase):
             if entry in OWN_TESTS:
                 continue
             for p in glob.glob(os.path.join(HARNESS, "golden", "*", "*", entry + ".csv")):
+                oracle, fixture = p.split(os.sep)[-3:-1]
+                if oracle == "definition" and entry in EXACT_TOOL and not os.path.exists(
+                        refs.golden_path(HARNESS, EXACT_TOOL[entry], fixture, entry)):
+                    continue                # the one tool with an exact search does not run it there
                 if not no_value(p):
                     self.assertIn((entry, p.split(os.sep)[-2]), have, p)
 
@@ -235,7 +241,7 @@ class Planted(unittest.TestCase):
         bad[a] = bad[min(self.karate.simple_adj()[a])]
         self.assertEqual(run("greedy_color_valid", self.karate, bad, p)[0], 0.0)
         many = [float(v) for v in range(self.karate.n)]                    # proper, far above the bound
-        self.assertEqual(run("greedy_color_valid", self.karate, many, p), [1.0, 0.0])
+        self.assertEqual(run("greedy_color_valid", self.karate, many, p), [0.0, 0.0])
         with self.assertRaises(objects.ObjectError):
             run("greedy_color_valid", self.karate, [1.0, 1.0], p)          # the constant: not a colouring
 
@@ -314,7 +320,10 @@ class Planted(unittest.TestCase):
         nb = float(min(self.karate.simple_adj()[int(s[0])]))
         self.assertEqual(run("clique_removal_valid", self.karate, [s + (nb,)] + good[1:])[0], 0.0)
         self.assertEqual(run("clique_removal_valid", self.karate, good[:-1])[1], 0.0)   # a node not covered
-        self.assertEqual(run("clique_removal_valid", self.karate, [1.0, 1.0]), [1.0, 0.0])  # the constant
+        self.assertEqual(run("clique_removal_valid", self.karate, [1.0, 1.0]), [0.0, 0.0])  # the constant
+        alone = [(float(v),) for v in range(self.karate.n)]
+        self.assertEqual(run("clique_removal_valid", self.karate, [()] + alone), [0.0, 1.0])  # nothing found
+        self.assertEqual(run("clique_removal_valid", self.karate, good + [()])[1], 0.0)     # an empty clique
 
     def test_ramsey(self):
         p = os.path.join(HARNESS, "golden", "networkx", "karate", "ap_nx_ramsey.csv")
@@ -330,6 +339,11 @@ class Planted(unittest.TestCase):
         self.assertEqual(run("nx_ramsey_valid", self.karate, bad)[0], 0.0)
         with self.assertRaises(objects.ObjectError):
             run("nx_ramsey_valid", self.karate, [1.0] * 6)
+        for large in (-12345.0, 1.0, 6.0, 4.5, math.nan):           # karate's largest clique has five nodes
+            self.assertEqual(run("nx_ramsey_valid", self.karate, flat[:-1] + [large]), [1.0] * 4 + [0.0, 1.0])
+        lone = [x for v in range(34) for x in (1.0, float(v))]
+        self.assertEqual(run("nx_ramsey_valid", self.karate, [0.0, 0.0, 0.0, 34.0] + lone + [0.0, 0.0, 5.0]),
+                         [0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
 
     def test_fixed_point(self):
         good = self.case("label_prop_fixed_point")
@@ -429,7 +443,7 @@ class Planted(unittest.TestCase):
         self.assertEqual(run("louvain_partition", self.karate, good), [1.0, 1.0])
         self.assertEqual(run("louvain_partition", self.karate, good[1:]), [0.0, 0.0])  # nodes in no group
         self.assertEqual(run("louvain_partition", self.karate, good + [good[0][:1]]), [0.0, 0.0])   # one in two
-        self.assertEqual(run("louvain_partition", self.karate, [float(v) for v in range(34)]), [1.0, 1.0])
+        self.assertEqual(run("louvain_partition", self.karate, [float(v) for v in range(34)]), [1.0, 0.0])   # none moved
         # the leaves of a star in one group, no edge inside: worse than the singletons
         star = graph_of(self.common.load_fixture("star8"))
         hub = max(star.simple_adj(), key=lambda v: len(star.simple_adj()[v]))
@@ -814,6 +828,178 @@ class ToolAnswers(unittest.TestCase):
             bad[k + 1] = 9.0 if bad[k + 1] != 9.0 else 0.0              # node 9 hangs on node 8 alone
             got = run("tour_walks_valid", g, bad)
             self.assertEqual((got[i], sum(got[:3])), (0.0, 2.0), i)
+
+
+def flags(check, g, lines, params=None):
+    return [x for ln in run(check, g, lines, params) for x in objects.group(ln)]
+
+
+class HoldsWhatItSays(unittest.TestCase):
+    """Answers a check once let through, each with the bound or rule that refuses it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.common = _harness()
+        cls.graph = {f: graph_of(cls.common.load_fixture(f)) for f in ("karate", "star8", "davis_twomode", "path10")}
+
+    def split_up(self, g, due):
+        """A proper colouring with `due` colours: a two- or greedy colouring whose classes are split."""
+        colour = {}
+        for v, near in g.simple_adj().items():
+            colour[v] = next(c for c in range(g.n) if all(colour.get(u) != c for u in near))
+        while len(set(colour.values())) < due:
+            by = {}
+            for v, c in colour.items():
+                by.setdefault(c, []).append(v)
+            colour[max(by.values(), key=len)[-1]] = max(colour.values()) + 1
+        return [float(colour[v]) for v in range(g.n)]
+
+    def test_colours_are_held_to_the_bound_of_the_order(self):
+        for fixture, strategy, due in (("karate", "largest_first", 18), ("star8", "largest_first", 8),
+                                       ("davis_twomode", "saturation_largest_first", 15)):
+            g = self.graph[fixture]
+            self.assertIn(0.0, flags("greedy_color_valid", g, self.split_up(g, due), {"strategy": strategy}), fixture)
+        g = self.graph["karate"]                              # and in all five of st_coloring_valid
+        got = flags("st_coloring_valid", g, [float(v) for v in range(g.n)] * 5)
+        self.assertEqual(got[:3], [0.0] * 3)
+
+    def test_an_equitable_colouring_may_be_numbered_from_one(self):
+        edge = objects.Graph(2, False, [(0, 1, 1.0)])
+        self.assertEqual(flags("st_coloring_valid", edge, [1.0, 2.0] * 5), [1.0] * 5)
+
+    def test_matchings_reach_half_of_the_largest_weight(self):
+        path = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 5.0), (2, 3, 1.0)], True)
+        got = flags("two_matchings_valid", path, [2.0, 0.0, 2.0, 0.0])
+        self.assertIn(0.0, got[:2])
+        self.assertEqual(got[2], 0.0)
+        self.assertEqual(flags("two_matchings_valid", path, [1.0, 1.0, 1.0, 1.0]), [1.0] * 3)
+
+    def test_feedback_sets_are_the_smallest_or_minimal(self):
+        g = self.graph["karate"]
+        every = [float(i) for i in range(len(g.edges))]
+        self.assertEqual(flags("feedback_arc_set", g, every), [0.0])
+        ring = objects.Graph(4, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0), (2, 3, 1.0), (3, 0, 1.0)])
+        self.assertEqual(flags("feedback_arc_set", ring, [0.0]), [1.0])
+        self.assertEqual(flags("feedback_arc_set", ring, [2.0, 4.0]), [0.0])            # minimal, and one too many
+        heuristic = {"fn": "gt_fas_eades_valid"}
+        self.assertEqual(flags("feedback_arc_set", ring, [2.0, 4.0], heuristic), [1.0])     # as a heuristic may
+        self.assertEqual(flags("feedback_arc_set", ring, [0.0, 1.0, 3.0], heuristic), [0.0])    # above half the arcs
+        loop = objects.Graph(2, True, [(1, 0, 1)] * 4 + [(0, 1, 1), (1, 1, 1)])      # python-igraph's answer (F350)
+        self.assertEqual(flags("feedback_arc_set", loop, [0.0, 1.0, 2.0, 3.0, 5.0], heuristic), [0.0])
+        self.assertEqual(flags("feedback_arc_set", loop, [4.0, 5.0], heuristic), [1.0])
+        two = objects.Graph(5, False, [(0, 1, 1), (1, 2, 1), (2, 0, 1), (2, 3, 1), (3, 4, 1), (4, 2, 1)])
+        self.assertEqual(flags("feedback_vertex_set", two, [2.0]), [1.0])
+        self.assertEqual(flags("feedback_vertex_set", two, [0.0, 3.0]), [0.0])
+        self.assertEqual(flags("feedback_vertex_set", two, [float(v) for v in range(5)]), [0.0])
+
+    def test_tours_are_what_their_names_say(self):
+        path = objects.Graph(5, False, [(i, i + 1, 1.0) for i in range(4)])
+        crossing = [12.0, 0.0, 3.0, 1.0, 4.0, 2.0, 0.0]              # 3 + 2 + 3 + 2 + 2
+        line = [8.0, 0.0, 1.0, 2.0, 3.0, 4.0, 0.0]
+        self.assertEqual(flags("closed_tour", path, crossing), [0.0])
+        self.assertEqual(flags("closed_tour", path, line), [1.0])
+        for k in (1, 3):                                             # 2-opt and nearest neighbour are local rules
+            self.assertEqual(flags("five_closed_tours", path, [x for i in range(5) for x in (crossing if i == k else line)]),
+                             [float(i != k) for i in range(5)])
+
+    def test_the_stated_length_is_held_at_the_scale_of_the_weights(self):
+        tiny = objects.Graph(3, False, [(0, 1, 1e-10), (1, 2, 1e-10)], True)
+        for length, right in ((4e-10, 1.0), (0.0, 0.0), (-5e-10, 0.0), (4e-10 * (1 + 1e-12), 1.0)):
+            self.assertEqual(flags("closed_tour", tiny, [length, 0.0, 1.0, 2.0, 0.0]), [right], length)
+
+    def test_a_tie_that_rounding_breaks_is_a_tie(self):
+        """0.1 + 0.2 is above 0.3 in floating point: a tool may take two such distances in either order."""
+        unit = 10**16
+        for off, right in ((0, True), (5, True), (unit // 1000, False)):
+            # every pair at distance 1 but 2-3 at 2, and 0-1 longer by `off`: each start of the round 0-1-2-3
+            # goes over 0-1 while another node is at distance 1
+            d = [[0, unit + off, unit, unit], [unit + off, 0, unit, unit], [unit, unit, 0, 2 * unit],
+                 [unit, unit, 2 * unit, 0]]
+            self.assertEqual(objects._nearest_neighbour(d, [0, 1, 2, 3]), right, off)
+            line = [[0, unit, unit + off, unit], [unit, 0, 9 * unit, 9 * unit],
+                    [unit + off, 9 * unit, 0, 9 * unit], [unit, 9 * unit, 9 * unit, 0]]
+            # node 0 is near the three others: the greedy tour takes any two of them that tie
+            self.assertEqual(objects._greedy_edge(line, [0, 2, 3, 1]), right, off)
+
+    def test_a_flow_keeps_every_capacity_and_may_be_rounded(self):
+        g = objects.Graph(3, True, [(0, 1, 1e15), (1, 2, 1.0)], True)
+        self.assertEqual(flags("maximum_flow", g, [4.0, 4.0, 4.0]), [4.0, 0.0])
+        self.assertEqual(flags("maximum_flow", g, [1.0, 1.0, 1.0]), [1.0, 1.0])
+        self.assertEqual(flags("maximum_flow", g, [1.0, 1.0, 1.0 + 1e-10]), [1.0, 1.0])      # a solver right to 1e-10
+        self.assertEqual(flags("maximum_flow", g, [1.0, 1.0, 1.0 + 1e-6]), [1.0, 0.0])
+
+    def test_nothing_is_hidden_in_a_line(self):
+        path = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
+        for check, lines in (("closed_tour", [(4.0, 99.0), (0.0, 7.0), 1.0, 2.0, 0.0]),
+                             ("two_matchings_valid", [(1.0, 9.0), 0.0, 1.0, 0.0]),
+                             ("maximum_flow", [(1.0, 5.0), 1.0, 1.0]),
+                             ("fluid_group_count", [(0.0, 1.0), 0.0, 0.0])):
+            with self.assertRaises(objects.ObjectError, msg=check):
+                run(check, path, lines)
+
+    def test_labels_are_numbers(self):
+        g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)])
+        for check in ("energy_of_partition", "codelength_of_partition"):
+            for bad in (math.nan, cells.NA, math.inf):
+                try:
+                    self.assertEqual(flags(check, g, [0.0, bad, bad, bad]), [0.0], (check, bad))
+                except objects.ObjectError:
+                    pass
+
+    def test_a_copy_of_an_edge_is_a_number(self):
+        double = objects.Graph(2, False, [(0, 1, 1.0), (0, 1, 1.0)])
+        self.assertEqual(flags("euler_circuit", double, [(k % 2, 1 - k % 2, float(k)) for k in range(4)]), [1.0] * 3)
+        self.assertIn(0.0, flags("euler_circuit", double, [(k % 2, 1 - k % 2, float("nan")) for k in range(4)]))
+
+    def test_no_edge_no_component(self):
+        none = objects.Graph(3, False, [])
+        self.assertEqual(run("biconnected_components", none, []), [])
+        self.assertNotEqual(run("biconnected_components", none, [(999.0, -5.0)]), [])
+
+    def test_random_trees_differ(self):
+        g = self.graph["karate"]
+        seen, tree = {0}, []
+        for _ in range(g.n):
+            for i, (a, c, _w) in enumerate(g.edges):
+                if (a in seen) != (c in seen):
+                    seen |= {a, c}
+                    tree.append(float(i))
+        spec = object_entries()["rst_valid"]
+        self.assertIn(0.0, flags("spanning_trees_valid", g, [tuple(tree)] * 55, spec["params"]))
+
+    def test_a_declared_difference_is_not_excused_by_an_idle_answer(self):
+        """runner/declared.py has_property: an answer that needs no work is no evidence of the difference."""
+        from runner import declared
+        g, n = self.graph["karate"], self.graph["karate"].n
+        everyone = tuple(float(v) for v in range(n))
+        for check, lines in (("no_better_merge", [0.0] * n), ("no_better_merge_arcs", [0.0] * n),
+                             ("tree_decomposition_valid", [float(n - 1), (0.0,) + everyone]),
+                             ("junction_tree_valid", [(0.0,) + everyone]), ("chordal_cliques_valid", [everyone])):
+            got, _why = declared.has_property(check, g, {}, refs.mode_values(lines, "values"))
+            self.assertIsNot(got, True, check)
+        self.assertIs(declared.has_property("no_better_merge", g, {}, [0.0])[0], False)
+
+    def test_a_check_that_breaks_says_nothing_of_a_declared_difference(self):
+        from unittest import mock
+        from runner import declared
+
+        def boom(g, params, lines):
+            raise ZeroDivisionError("planted")
+        with mock.patch.dict(objects.CHECKS, {"planted": boom}):
+            with self.assertRaisesRegex(declared.CheckFailed, "ZeroDivisionError: planted"):
+                declared.has_property("planted", self.graph["star8"], {}, [1.0])
+
+    def test_a_declared_difference_is_read_under_the_limits(self):
+        from unittest import mock
+        from runner import declared, guarded
+
+        def spins(g, params, lines):
+            while True:
+                pass
+        with mock.patch.dict(objects.CHECKS, {"planted": spins}), mock.patch.dict(guarded.call.__kwdefaults__, {"cpu": 1}):
+            ok, why = declared.has_property("planted", self.graph["star8"], {}, [1.0])
+        self.assertIsNone(ok)
+        self.assertIn("more than 1 s", why)
 
 
 class Decoding(unittest.TestCase):

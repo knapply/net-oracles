@@ -220,3 +220,4 @@ resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_node
 roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
 twomode_networkx_oracle.py	IndexError: too many indices for array: array is 0-dimensional	two_nodes	0	numpy's covariance of a single node is a number, not a matrix, and the script reads its diagonal
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
+flow_networkx_oracle.py	^ValueError: min\(\) iterable argument is empty|^IndexError: list index out of range	directed,fractional_weights	5	NetworkX's preflow_push is left with an excess that is rounding alone and has no arc to push it on (F351)

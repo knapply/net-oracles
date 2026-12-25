@@ -231,11 +231,13 @@ naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
-What a verdict says. A row that passes agreed with the established answer,
-agrees in part, differs as the manifest documents, differs by the candidate's own
+What a verdict says. A row that passes agreed with the established answer (of an object: it is a valid
+answer with the property the entry states, and the entry's `proves` says where that does not show that the
+method it is named after made it), agrees in part, is valid only (an object with the property asked for,
+which one that takes no work has too, `runner/standing.py`), is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own
 declaration, was not judged or was declined, and the last line of a run counts each
 apart: "gate passes with A rows agreed with the established answer, B agree in part,
-C differ as the manifest documents (T of them tested against its stated form), D
+V valid only, U undecided, C differ as the manifest documents (T of them tested against its stated form), D
 differ by the candidate's own tested declaration (P% of the rows held to a value, at
 most 10% in a pass), E unverified by its author's word, F not judged, G declined by
 the candidate", then the same by cell (fixture, measure). "Agreed" counts the rows
@@ -277,7 +279,8 @@ agreed with an established answer; or when the candidate declined more than half
 the rows. The line begins "gate does not pass: no row failed, and" and gives each
 reason with its number. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
-files), 3 (gate only) no row failed and one of these limits is passed. A
+files) or the runner's own check broke on an answer (`check_failed`: the
+runner's error, which says nothing of the candidate), 3 (gate only) no row failed and one of these limits is passed. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),

@@ -171,7 +171,7 @@ ap_clique_removal_valid:
     lines: "the answer's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
-      call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
+      call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph, none empty; the set and the largest clique are as large as the Ramsey procedure ensures (n < C(s + t, t), s and t their sizes); the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
 
 ap_large_clique_size:
   params: {fn: ap_large_clique_size}
@@ -247,7 +247,7 @@ ap_nx_ramsey_valid:
     lines: "ap_nx_ramsey's answer (the answer's sets in its own order)"
   oracles:
     definition:
-      call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
+      call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent, large_clique_size the size of a clique (2 where there is an edge, at most the clique number); each pair of sets as large as the Ramsey procedure ensures (n < C(s + t, t), s and t the sizes of the clique and the independent set); the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 
@@ -339,9 +339,10 @@ ap_nx_anneal_valid:
   object:
     check: anneal_tours_valid
     lines: "ap_nx_anneal's answer: each of the four tours as its number of nodes, then the nodes in order; NA where there is no tour"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once; the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
+      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once and is no longer than (ceil(log2 n) + 1) / 2 times the shortest, the ratio of the nearest-neighbour tour that annealing starts from; the nodes in index order, unless that is a shortest tour, are valid only (runner/standing.py); the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
     networkx:
       call: "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)"
       undefined_when: [disconnected, null_graph, one_node, two_nodes]

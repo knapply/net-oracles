@@ -1546,7 +1546,7 @@ fast_greedy,networkx,checked-convention,greedy_modularity_communities; naive_gre
 fast_greedy,pyigraph,reported-in-docs,community_fastgreedy,0,0,API listing
 fast_greedy,ucinet,reported-in-docs,"Community detection (6.7xx): FastGreedy, LabelProp, LocalGreedy (6.809), Louvain-type, Moca, Girvan-Newman, factor-analysis clustering, polish partitions, Initi; FastGreedy",0,0,published documentation
 feedback_sets,igraph,reported-in-docs,feedback_arc_set; feedback_vertex_set,0,0,API listing
-feedback_sets,pyigraph,reported-in-docs,feedback_arc_set; feedback_vertex_set,0,0,API listing
+feedback_sets,pyigraph,checked-defect,feedback_arc_set; feedback_vertex_set,0,0,API listing
 find_cycle,igraph,reported-in-docs,find_cycle,0,0,API listing
 find_cycle,jgrapht,reported-in-docs,CycleDetector,0,0,API listing
 find_cycle,networkx,checked-agrees,find_cycle,55,0,
@@ -2050,7 +2050,7 @@ max_flow,boost,reported-in-docs,boykov_kolmogorov_max_flow; edmonds_karp_max_flo
 max_flow,graphtool,reported-in-docs,boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow,0,0,API listing
 max_flow,igraph,reported-in-docs,max_flow,0,0,API listing
 max_flow,networkit,reported-in-docs,EdmondsKarp,0,0,API listing
-max_flow,networkx,checked-agrees,boykov_kolmogorov; capacity_scaling; dinitz; edmonds_karp; maximum_flow; maximum_flow_value; preflow_push; shortest_augmenting_path,140,0,
+max_flow,networkx,checked-defect,boykov_kolmogorov; capacity_scaling; dinitz; edmonds_karp; maximum_flow; maximum_flow_value; preflow_push; shortest_augmenting_path,140,0,
 max_flow,pyigraph,checked-agrees,maxflow; maxflow_value,140,0,
 max_flow,sna,reported-in-docs,maxflow,0,0,API listing
 max_flow_min_cost,boost,reported-in-docs,cycle_canceling; successive_shortest_path_nonnegative_weights,0,0,API listing

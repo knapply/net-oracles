@@ -379,7 +379,7 @@ color_largest_first_valid:
     lines: "one line per node, its colour (the answer's largest-first greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), every node of colour c next to a node of each smaller colour whose degree is at least its own, which is exact: true of every first fit by falling degree, ties in any order, and of nothing else (the degree counts neighbours or, as NetworkX's of a digraph or multigraph, edges), and at most max_i min(i, d_i + 1) colours, d the degrees in falling order (Welsh and Powell 1967); the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
 
@@ -392,7 +392,7 @@ color_saturation_largest_first_valid:
     lines: "one line per node, its colour (the answer's saturation-largest-first greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), given by first fit in some order that takes a node of most colours among its neighbours each time, ties in any order (searched for; valid only where the search is cut short), and at most the largest degree + 1 colours, two on a bipartite graph, where the order is exact (Brélaz 1979); the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'saturation_largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
 
@@ -403,9 +403,10 @@ color_smallest_last_valid:
   object:
     check: greedy_color_valid
     lines: "one line per node, its colour (the answer's smallest-last greedy colouring)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, every node of colour c next to one of each smaller colour, as first fit leaves it, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
@@ -416,6 +417,7 @@ color_independent_set_valid:
   object:
     check: greedy_color_valid
     lines: "one line per node, its colour (the answer's independent-set greedy colouring)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"

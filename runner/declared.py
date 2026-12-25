@@ -56,7 +56,7 @@ for `property` where the judge has no graph at hand.
 """
 import math
 
-from runner import cells, judge as judgemod, objects as objmod, ranges
+from runner import cells, guarded, judge as judgemod, objects as objmod, ranges
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
@@ -195,16 +195,30 @@ def property_of(expect) -> str | None:
     return next((f["property"] for f in expect or [] if "property" in f), None)
 
 
-def has_property(check, graph, params, flat) -> tuple[bool, str]:
-    """(holds, detail): the object check `check` on the tool's flat vector. An answer the check
-    cannot read (a node out of range, a missing line) does not have the property."""
-    try:
-        got = objmod.evaluate({"check": check}, graph, params, flat)
-    except objmod.ObjectError as e:
-        return False, f"{check}: {e}"
+class CheckFailed(RuntimeError):
+    """The runner's own check broke on an answer: an error to repair, never a word on the answer."""
+
+
+def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
+    """(holds, detail): the object check `check` on the tool's flat vector, in a process of its own with the
+    limits of runner/guarded.py. An answer the check cannot read (a node out of range, a missing line) does
+    not have the property; a check that breaks raises CheckFailed, which ends the caller's run. None: the
+    check stopped undecided or at a limit, or the answer has the property and so has one that takes no work, with
+    nothing to tell the two apart (runner/standing.py): that is no evidence of the declared difference."""
+    how, got = guarded.call(objmod.judged, {"check": check}, graph, params, flat,
+                            known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
+    if how in ("NotDecided", guarded.STOPPED):
+        return None, f"{check} undecided: {got}"
+    if how in ("TooLarge", "ObjectError"):
+        return False, f"{check}: {got}"
+    if how != guarded.OK:
+        raise CheckFailed(f"the runner's own check {check} failed, which says nothing of the answer: {got}")
+    got, only = got
     flags = [x for ln in got for x in objmod.group(ln)]
     bad = [i for i, x in enumerate(flags) if x != 1.0]
-    return not bad, f"{check}: test {bad[0] + 1} of {len(flags)} gives {flags[bad[0]]!r}" if bad else f"passes {check}"
+    if bad:
+        return False, f"{check}: test {bad[0] + 1} of {len(flags)} gives {flags[bad[0]]!r}"
+    return (None, f"{check} valid only: {only}") if only else (True, f"passes {check}")
 
 
 def groups_of(flat, mode) -> list[set]:
@@ -293,7 +307,7 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
                 ok, d = has_property(v, graph, params, tool)
                 if ok:
                     return True, d
-                said.append(d)
+                (said if ok is False else missing).append(d)
         elif k in ("ge", "le") and mode in GROUPS:
             small, large = (tool, other) if k == "le" else (other, tool)
             try:
@@ -338,7 +352,7 @@ def holds_alone(expect, tool, tol, named=None, graph=None, params=None) -> tuple
     read none: `property`, `instead`, and `same_as` of an output of another entry (a tool of the same entry
     says nothing here: it would have been the value to compare with). None: the block has no such form, or
     one whose output is not at hand, or an element form beside a `same_as`, which could excuse the value."""
-    said, open_ = [], False
+    said, open_, idle = [], False, False
     for f in expect or []:
         (k, v), = f.items()
         if k == "property" and graph is not None:
@@ -354,8 +368,11 @@ def holds_alone(expect, tool, tol, named=None, graph=None, params=None) -> tuple
             continue
         if ok:
             return True, ""
+        if ok is None:
+            open_ = idle = True
+            continue
         said.append(d)
-    if said and (not open_ or property_of(expect)):
+    if said and (not open_ or property_of(expect) and not idle):
         return False, "; ".join(said)
     return None, ""
 

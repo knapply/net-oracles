@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
-all permutations, Floyd-Warshall, direct-sum zeta functions). Inputs and
-encodings: manifest/graph_theory.yaml.
+all permutations, Floyd-Warshall, direct-sum zeta functions). The sizes of the
+smallest feedback sets beyond SUBSETS_TO nodes, where subsets are too many, come
+from the exact search of runner/optima.py, which the object checks use too.
+Inputs and encodings: manifest/graph_theory.yaml.
 
 With the weights as lengths (Voronoi cells, the metric closure of the
 travelling salesman entries), a cycle of negative length (a negative loop, or a
@@ -23,8 +25,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import optima  # noqa: E402
 
 ORACLE = "definition"
 AREA = "graph_theory"
@@ -193,6 +197,16 @@ def scc_groups(n, arcs):
     return groups
 
 
+SUBSETS_TO = 22                 # 4,194,304 subsets
+SEARCH_STEPS = 4_000_000
+
+
+def searched(size):
+    if size is None:
+        raise unit.Refused("the search for a smallest feedback set was stopped before it had proved one")
+    return size
+
+
 def directed_fas_size(fx):
     loops = sum(1 for a, b in zip(fx.src, fx.tgt) if a == b)
     arcs = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
@@ -203,7 +217,9 @@ def directed_fas_size(fx):
         index = {v: i for i, v in enumerate(group)}
         inner = [(index[a], index[b]) for a, b in arcs if a in index and b in index]
         k = len(group)
-        if len(inner) <= 20:
+        if k > SUBSETS_TO:
+            total += searched(optima.smallest_feedback_arcs(k, inner, True, optima.short_order(k, inner), SEARCH_STEPS))
+        elif len(inner) <= 20:
             for size in range(len(inner) + 1):
                 if any(acyclic(k, [x for i, x in enumerate(inner) if i not in cut], True)
                        for cut in itertools.combinations(range(len(inner)), size)):
@@ -248,6 +264,8 @@ def _fas_bound(fx, e):
 @measure("gt_fvs_size")
 def _fvs_size(fx, e):
     edges = list(zip(fx.src, fx.tgt))
+    if fx.n > SUBSETS_TO:
+        return [searched(optima.smallest_feedback_nodes(fx.n, edges, fx.directed, fx.n, SEARCH_STEPS))]
     forced = {a for a, b in edges if a == b}
     free = [v for v in range(fx.n) if v not in forced]
     for size in range(len(free) + 1):
