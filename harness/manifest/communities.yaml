@@ -162,7 +162,7 @@ walktrap_weighted:
         are built on is not defined; igraph refuses it likewise.
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = E(g)$weight, steps = 4)))"
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000, real_small_activsg200]
+      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
       undefined_when: [loops, multi_edges, negative_weights]
       undefined_reason: >-
@@ -846,11 +846,10 @@ leiden_quality:
       # open side: modularity is below 1 and at least -1/2 (Brandes et al. 2008), so 1 -
       # reference <= 1 + |reference|
       other_side: {abs: 1, rel: 1}
-      differs_when: [edge_case, loops, multi_edges]
+      differs_when: [loops, multi_edges]
       reason: >-
-        NetworkX runs on the simple graph here, while igraph and leidenalg
-        count parallel edges with their multiplicity; without edges modularity
-        is undefined (0 / 0; NetworkX writes 0)
+        NetworkX runs on the simple graph here, while igraph and leidenalg count parallel edges with
+        their multiplicity and loops.
     igraph:
       seed_sample: leiden_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
@@ -911,13 +910,13 @@ spinglass_energy:
       expect: [{le: true}]
       differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
       reason: >-
-        Not unique: spinglass is simulated annealing, and the value is that
-        of one run. On these fixtures igraph's 50 runs end at many energies,
-        all lower than one given outcome of the method, which
-        none reaches (igraph's most frequent against that outcome: gnp_und_dense
-        -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5
-        against -43.043; uniform_weights -37.341 in 17 against -36.995;
-        weighted_und -50.289 in 10 against -48.647).
+        Not unique: spinglass is simulated annealing, and the value is that of one run. On these
+        fixtures igraph's 50 runs end at many energies, all lower than one given outcome of the
+        method, which none reaches (igraph's most frequent against that outcome: gnp_und_dense
+        -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5 against -43.043;
+        uniform_weights -37.341 in 17 against -36.995; weighted_und -50.289 in 10 against -48.647).
+        No closer form: where a random search stops has no rule, and the lowest energy of all is not
+        known.
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
@@ -961,8 +960,9 @@ spinglass_energy_simple:
       reason: >-
         Not unique, as for spinglass_energy: igraph's runs end lower than the scored partition's
         value, which none of the 50 reaches (les_miserables -188.831 in 24 against -181.039;
-        real_weights_und -57.790 in 34 against -56.776; weighted_und -75.031 in 17 against
-        -74.814).
+        real_weights_und -57.790 in 34 against -56.776; weighted_und -75.031 in 17 against -74.814).
+        No closer form: where a random search stops has no rule, and the lowest energy of all is not
+        known.
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.

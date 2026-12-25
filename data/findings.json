@@ -2036,7 +2036,7 @@
   "status": "observed",
   "title": "Binary closure statistics with decay memory forget events whose decay weight underflows",
   "reproduction": null,
-  "observed": "A past event counts towards the binary statistic only while exp(-(t - 1 - t_e) ln 2 / 5) is positive in double precision, so events more than about 5,370 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.",
+  "observed": "A past event counts towards the binary statistic only while exp(-(t - 1 - t_e) ln 2 / 5) is positive in double precision, so events more than 5,376 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.",
   "expected": "a shared partner with any past event counts, whatever its age: the decay weights are positive",
   "evidence": "Seen with remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = 'decay', memory_value = 5) on the event streams of real_small_bea_use71 and real_small_senate_month (harness/derived/rem.py), whose time spans exceed 5,400 units. On the other networks the time spans are shorter and remstats agrees with the definition exactly.",
   "references": [],

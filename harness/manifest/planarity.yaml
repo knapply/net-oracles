@@ -43,6 +43,8 @@ pl_embedding:
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; NA if not planar"
       expect: [{property: planar_embedding_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-
@@ -70,6 +72,8 @@ pl_embedding_smallest:
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; NA if not planar"
       expect: [{property: planar_embedding_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-

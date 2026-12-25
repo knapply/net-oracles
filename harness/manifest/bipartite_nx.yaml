@@ -337,6 +337,8 @@ nx_hk_mates:
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched"
       expect: [{property: bipartite_matching_maximum}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
@@ -367,6 +369,8 @@ nx_eppstein:
     networkx:
       call: "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order"
       expect: [{property: bipartite_matching_maximum}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in

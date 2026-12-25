@@ -631,11 +631,13 @@ nxs_fw_tree_dist:
         numbers from them.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
         undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
-        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
+        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected'). On
+        bea_use71 the one negative length lies on no negative cycle; the entry takes none (see the
+        definition).
 
 nxs_fw_tree_pred:
   params: {fn: nxs_fw_tree, part: pred, negative: false}

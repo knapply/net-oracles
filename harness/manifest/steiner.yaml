@@ -122,6 +122,9 @@ steiner_kou:
         A tree joining the terminals need not exist on a disconnected network, and with parallel
         edges the edge positions of a tree are not unique. With a negative weight a cheapest
         connected subgraph need not be a tree, and shortest paths need not exist.
+      expect: [{property: steiner_mehlhorn_valid}]
+      differs_on: [davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
+      reason: one of the trees Kou's construction can end at (see the definition), so no reference; any answer is checked as a tree of its bound
 
 steiner_kou_weighted:
   params: {fn: steiner_tree, method: kou, stat: edges, terminals: three, weighted: true}
@@ -146,6 +149,9 @@ steiner_kou_weighted:
         A tree joining the terminals need not exist on a disconnected network, and with parallel
         edges the edge positions of a tree are not unique. With a negative weight a cheapest
         connected subgraph need not be a tree, and shortest paths need not exist.
+      expect: [{property: steiner_mehlhorn_valid}]
+      differs_on: [uniform_weights, weighted_und]
+      reason: one of the trees Kou's construction can end at (see the definition), so no reference; any answer is checked as a tree of its bound
 
 steiner_bounds_mehlhorn:
   params: {fn: steiner_tree, method: mehlhorn, stat: bounds, terminals: few}

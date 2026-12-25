@@ -172,11 +172,10 @@ simrank_weighted:
     networkx:
       call: "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges; tolerance 1e-4: an iterate)"
       tolerance: {rel: 0, abs: 9.81e-4}  # as simrank: 9 times the last step its stopping rule allows; measured at most 7.6e-4 (weighted_und)
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights. SimRank's iteration, which needs non-negative
-        weights to be a contraction, does not converge (NetworkX: ExceededMaxIterations
-        after 1000 iterations).
+        As for the definition. On senate_month NetworkX's iteration does not converge
+        (ExceededMaxIterations after 1000 iterations); on bea_use71 it returns numbers.
 
 simrank_pairwise:
   params: {fn: simrank, stop: relative}
@@ -274,10 +273,11 @@ ged:
       expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost
-        when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0);
-        the definition counts deleting the loop and inserting the edge (2). Under every node map
-        NetworkX's cost is at most the definition's, so its distance is never the larger.
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when
+        the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the
+        definition counts deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger. No closer
+        form: the cost depends on the order in which NetworkX matches the edges of two nodes (F003).
 ged_node_labels:
   params: {fn: ged, labels: nodes}
   applies_to: any
@@ -310,10 +310,11 @@ ged_node_labels:
       expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost
-        when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0);
-        the definition counts deleting the loop and inserting the edge (2). Under every node map
-        NetworkX's cost is at most the definition's, so its distance is never the larger.
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when
+        the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the
+        definition counts deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger. No closer
+        form: the cost depends on the order in which NetworkX matches the edges of two nodes (F003).
 ged_labels:
   params: {fn: ged, labels: both}
   applies_to: any
@@ -348,4 +349,5 @@ ged_labels:
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost, as
         without labels (F003, a defect); the definition counts deleting the loop and inserting the
-        edge. Under every node map NetworkX's cost is at most the definition's.
+        edge. Under every node map NetworkX's cost is at most the definition's. No closer form: the
+        cost depends on the order in which NetworkX matches the edges of two nodes (F003).

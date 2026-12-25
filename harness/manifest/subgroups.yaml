@@ -200,7 +200,8 @@ clique_number:
         cliques instead of seven edges), so its largest clique is smaller on gnp_dir_dense (7
         against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
         cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
-        as its underlying graph.
+        as its underlying graph. No closer form: what it returns on arcs follows the finder's own
+        order of the nodes.
       undefined_reason: >-
         BronKerboschCliqueFinder refuses loops and parallel edges ('Graph must be simple').
     graphtool:
@@ -559,12 +560,13 @@ louvain_quality_weighted:
       expect: [{le: true}]
       differs_on: [real_small_activsg200]
       reason: >-
-        Gephi's search stops at a poorer partition of this network. All 20 of its runs (setRandom(false),
-        so the nodes in order) end at the same partition, 0.85877, against a mean of 0.86576 for NetworkX
-        (2,000 seeds: 0.86374 to 0.86625, never as low) and 0.86585 for igraph. It is the partition and
-        not the scale: the modularity of Gephi's own partitions, evaluated directly, is what Gephi
-        reports (to 4.2e-9, 80 runs). With setRandom(true) 40 runs spread from 0.85790 to 0.86431,
-        mean 0.86067, still lower.
+        Gephi's search stops at a poorer partition of this network. All 20 of its runs
+        (setRandom(false), so the nodes in order) end at the same partition, 0.85877, against a mean
+        of 0.86576 for NetworkX (2,000 seeds: 0.86374 to 0.86625, never as low) and 0.86585 for
+        igraph. It is the partition and not the scale: the modularity of Gephi's own partitions,
+        evaluated directly, is what Gephi reports (to 4.2e-9, 80 runs). With setRandom(true) 40 runs
+        spread from 0.85790 to 0.86431, mean 0.86067, still lower. No closer form: a local search
+        has no rule for the partition it stops at.
     networkx:
       seed_sample: louvain_seeds_weighted/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = 'weight', seed = s), weight = 'weight')"

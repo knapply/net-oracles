@@ -202,6 +202,8 @@ nx_kernighan_lin:
         same bisection, are known answers (answers/families/nx_communities_seeded_forced.toml).
     networkx:
       call: "nx.community.kernighan_lin_bisection(G_sorted, (first half, rest), max_iter = 10, weight = 'weight' if weighted)"
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [florentine, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
@@ -243,6 +245,8 @@ nx_label_propagation:
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
       expect: [{property: label_prop_fixed_point}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
         karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
@@ -283,6 +287,8 @@ nx_greedy_modularity:
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
         kite, multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_osm_village,
@@ -323,6 +329,8 @@ nx_greedy_modularity_res:
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
@@ -494,6 +502,8 @@ nx_seeded_labels:
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)"
       expect: [{property: seeded_labels_fixed}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
@@ -546,6 +556,8 @@ nx_louvain_seeded:
     networkx:
       call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -596,6 +608,8 @@ nx_leiden_seeded:
     networkx:
       call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -653,6 +667,8 @@ nx_naive_greedy_exact:
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
         gnp_und_sparse, kite, multi_loops_und, path10, real_small_borders_africa,
         real_small_borders_europe, real_weights_dir, real_weights_und, southern_women,

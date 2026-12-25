@@ -2691,7 +2691,7 @@ rem_recency_dyad_ties_as_remstats:
       undefined_reason: As for remstats's side of rem_recency_dyad_ties, whose undefined_reason says why.
 
 rem_shared_in_binary_decay_as_remstats:
-  params: {fn: reading, of: rem_shared_in_binary_decay, tool: remstats, with: {memory: window, param: 5361}}
+  params: {fn: reading, of: rem_shared_in_binary_decay, tool: remstats, with: {memory: window, param: 5376}}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
@@ -2699,7 +2699,7 @@ rem_shared_in_binary_decay_as_remstats:
       call: >-
         the definition of rem_shared_in_binary_decay with a window in place of the decay: a
         past event counts while its decay weight, evaluated one time unit early, is above 0
-        in double precision, which with half-life 5 is for 5,361 time units (F107)
+        in double precision, which with half-life 5 is for 5,376 time units (F107)
       undefined_when: [edgeless]
       undefined_on: [pair]
       undefined_reason: As for remstats's side of rem_shared_in_binary_decay, whose undefined_reason says why.
@@ -2748,3 +2748,27 @@ st_triads_as_networkx:
         NetworkX's triadic_census of a set S of nodes (its source, BSD): for each node v of S a loop
         outside S counts as half of a mutual dyad, less those at neighbours of v, so 102 gains
         floor(L / 2) - floor(l / 2) for each v and 003 loses it. (entry st_triads)
+
+efficiency_as_manynet:
+  params: {fn: reading, of: efficiency, tool: manynet, rule: manynet_efficiency}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        manynet's efficiency, fitted to its output: its effective size over the total
+        degree, the parallel ties out of and into the node counted, a loop twice. (entry
+        efficiency)
+
+assortativity_degree_as_homophily:
+  params: {fn: reading, of: assortativity_degree, tool: homophily, rule: homophily_assortativity}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        homophily's degree assortativity, fitted to its output: the correlation over all
+        arcs, an undirected edge both ways and so a loop twice, of degrees that are sums of
+        the adjacency matrix, where a loop is 1. (entry assortativity_degree)

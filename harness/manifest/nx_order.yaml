@@ -273,6 +273,8 @@ nxo_directed_clustering_weighted:
       reason: >-
         nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the
         definition keeps the first.
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition; NetworkX returns numbers.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
@@ -361,10 +363,12 @@ nxo_prominent_value:
       differs_when: [disconnected]
       reason: >-
         NetworkX's exact search maximizes the group betweenness with endpoints and subtracts the
-        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so NetworkX
-        can return a group that is not the best (finding F002), and which of several equally good groups it stops
-        at follows its pruning. The definition oracle searches the value without endpoints over every group. What it returns is the value of a group, never above the best
-        one's.
+        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so
+        NetworkX can return a group that is not the best (finding F002), and which of several
+        equally good groups it stops at follows its pruning. The definition oracle searches the
+        value without endpoints over every group. What it returns is the value of a group, never
+        above the best one's. No closer form: which group its pruning keeps depends on the order of
+        the nodes.
 nxo_prominent_group:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2}

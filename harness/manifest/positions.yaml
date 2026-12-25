@@ -219,6 +219,7 @@ efficiency:
       reason: NetworkX keeps self-loops in the effective size (see effective_size).
     manynet:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
+      expect: [{same_as: definition/efficiency_as_manynet}]
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a

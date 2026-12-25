@@ -1334,6 +1334,33 @@ def manynet_effective_size(fx, e):
     return out
 
 
+@rule("manynet_efficiency", "output")
+def manynet_efficiency(fx, e):
+    """manynet's efficiency, fitted to its output: its effective size over the total degree, the parallel ties out of
+    and into the node counted, a loop twice."""
+    total = [0] * fx.n
+    for a, b in zip(fx.src, fx.tgt):
+        total[a] += 1
+        total[b] += 1
+    return [x / t if t else math.nan for x, t in zip(manynet_effective_size(fx, e), total)]
+
+
+@rule("homophily_assortativity", "output")
+def homophily_assortativity(fx, e):
+    """homophily's degree assortativity, fitted to its output: the correlation over all arcs, an undirected edge both
+    ways and so a loop twice, of degrees that are sums of the adjacency matrix, where a loop is 1."""
+    ends = list(zip(fx.src, fx.tgt))
+    out, into = [0] * fx.n, [0] * fx.n
+    for a, b in ends if fx.directed else ends + [(b, a) for a, b in ends if a != b]:
+        out[a] += 1
+        into[b] += 1
+    pairs = [(out[a], into[b]) for a, b in (ends if fx.directed else ends + [(b, a) for a, b in ends])]
+    m, x, y = len(pairs), sum(p for p, _ in pairs), sum(q for _, q in pairs)
+    xx, yy, xy = (m * sum(t) - u for t, u in (((p * p for p, _ in pairs), x * x), ((q * q for _, q in pairs), y * y),
+                                              ((p * q for p, q in pairs), x * y)))
+    return [xy / math.sqrt(xx * yy) if xx and yy else math.nan]
+
+
 @rule("sna_lubness", "output")
 def sna_lubness(fx, e):
     """sna's least upper boundedness, fitted to its output (F260): a pair of one weak component is no violation where

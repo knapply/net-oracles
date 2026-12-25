@@ -46,19 +46,19 @@ nxp_eigenvector:
       power_tol: 1.0e-6
       tolerance: {rel: 0, abs: 8.4e-4}  # the largest stopping-rule bound over the fixtures (gnp_dir_sparse); measured at most 2.3e-5 (gnp_und_sparse)
       undefined_when: [multi_edges]
-      undefined_on: [pair, real_small_activsg200, real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
+      undefined_on: [empty, single_node, two_triangles_isolate, pair, real_small_activsg200, real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
         real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties]
       undefined_reason: >-
-        NetworkX does not implement eigenvector_centrality for multigraphs.
-        On the fixtures listed its iteration has not met the stopping rule
-        after 100 steps and it raises PowerIterationFailedConvergence: no
-        value from the tool. The vector exists on activsg200, osm_village and
-        senate_month (the definition gives it); pair and glottolog_chibchan
-        have none. Our call passes max_iter 100 and tol 1e-6 (NetworkX's
-        defaults). The three mid networks have the vector too: their largest
-        eigenvalue is simple (8.99396 before 8.98490 on fem_mesh2d, 3.23240
-        before 3.23194 on minnesota, 6.73143 before 6.65743 on us_counties),
-        and the iteration closes gaps this small in more than 100 steps.
+        On empty, single_node and two_triangles_isolate the vector is not unique (see the
+        definition), and NetworkX's is where its iteration from the uniform start ends. NetworkX
+        does not implement eigenvector_centrality for multigraphs. On the fixtures listed its
+        iteration has not met the stopping rule after 100 steps and it raises
+        PowerIterationFailedConvergence: no value from the tool. The vector exists on activsg200,
+        osm_village and senate_month (the definition gives it); pair and glottolog_chibchan have
+        none. Our call passes max_iter 100 and tol 1e-6 (NetworkX's defaults). The three mid
+        networks have the vector too: their largest eigenvalue is simple (8.99396 before 8.98490 on
+        fem_mesh2d, 3.23240 before 3.23194 on minnesota, 6.73143 before 6.65743 on us_counties), and
+        the iteration closes gaps this small in more than 100 steps.
 
 nxp_eigenvector_weighted_capped:
   non_numbers: [NA]

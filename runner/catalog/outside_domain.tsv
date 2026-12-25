@@ -12,14 +12,31 @@
 bb_disparity	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_as_backbone	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity_directed	backbone	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity_directed	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_directed_as_backbone	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity_kept	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_disparity_kept	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_kept_as_backbone	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_lans	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_lans	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans_as_backbone	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_lans_directed	backbone	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 bb_lans_directed	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans_directed_as_backbone	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted	sna	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted	sna	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_negative	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_negative	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_negative	sna	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_negative	sna	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_rescale	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_rescale	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_rescale	sna	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bonacich_weighted_rescale	sna	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 closeness_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
 closeness_weighted	graphtool	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
 closeness_weighted	igraph	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
@@ -37,6 +54,9 @@ constraint_weighted	networkx	real_small_bea_use71	the source of the measure defi
 constraint_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 constraint_weighted	pyigraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 constraint_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted_as_igraph	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted_as_igraph	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted_as_networkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_cfb_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_cfb_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_cfc_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -48,16 +68,19 @@ cx_kemeny_weighted	networkx	real_small_senate_month	the source of the measure de
 cx_laplacian_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_laplacian_weighted	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_laplacian_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_laplacian_weighted_as_networkit	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_resistance_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_resistance_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_second_order_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_second_order_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_second_order_weighted_as_networkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_trophic_levels_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_trophic_levels_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 effective_size_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 effective_size_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 effective_size_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 effective_size_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+effective_size_weighted_as_networkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 ergm_terms_operators	ergm	complete5_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
 ergm_terms_operators	ergm	complete6	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
 ergm_terms_operators	ergm	cycle7_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
@@ -195,16 +218,34 @@ information_centrality_weighted	networkx	real_small_bea_use71	the source of the 
 information_centrality_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 information_centrality_weighted	sna	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 information_centrality_weighted	sna	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted_as_sna	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted_as_sna	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 katz_alpha_080_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted_as_graphtool	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted_as_graphtool	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	graphblas	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	graphblas	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	networkit	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	rustworkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_weighted	rustworkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 map_equation_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 map_equation_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 map_equation_weighted	infomap	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 map_equation_weighted	infomap	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted_as_infomap	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted_as_infomap	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_eigenvector_weighted_capped	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_eigenvector_weighted_capped	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_eigenvector_weighted_capped	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -213,6 +254,8 @@ nxp_hits_raw_weighted	definition	real_small_bea_use71	the source of the measure 
 nxp_hits_raw_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_hits_raw_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_hits_raw_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted_as_networkx	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted_as_networkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_katz_weighted_raw	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_katz_weighted_raw	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_katz_weighted_raw	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -221,6 +264,8 @@ nxp_pagerank_personalized_weighted	definition	real_small_bea_use71	the source of
 nxp_pagerank_personalized_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_pagerank_personalized_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 nxp_pagerank_personalized_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxs_fw_tree_dist	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist
+nxs_fw_tree_dist	networkx	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist
 nxs_fw_tree_valid	definition	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
 nxs_fw_tree_valid	networkx	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
 pagerank_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -245,12 +290,26 @@ pagerank_weighted	rustworkx	real_small_bea_use71	the source of the measure defin
 pagerank_weighted	rustworkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted	sknetwork	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted	sknetwork	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_gephi	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_gephi	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_graphblas	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_graphblas	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_jgrapht	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_jgrapht	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_networkit	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_networkit	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_rustworkx	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_rustworkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_sknetwork	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_as_sknetwork	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pagerank_weighted_networkx_damping_060	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060_as_graphtool	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060_as_graphtool	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 pl_layout_valid	definition	pair	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
 pl_layout_valid	definition	single_node	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
 pl_layout_valid	networkx	pair	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
@@ -272,7 +331,9 @@ rws_nodes_weighted	definition	real_small_bea_use71	the source of the measure def
 rws_nodes_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 rws_nodes_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 rws_nodes_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+simrank_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 simrank_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+simrank_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 simrank_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walks_ppr_push_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walks_ppr_push_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -280,5 +341,7 @@ walks_ppr_push_weighted	networkx	real_small_bea_use71	the source of the measure 
 walks_ppr_push_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walks_ppr_push_weighted	pyigraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walks_ppr_push_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted_as_networkx	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted_as_networkx	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walktrap_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 walktrap_weighted	igraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates

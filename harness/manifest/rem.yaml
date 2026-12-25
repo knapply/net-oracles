@@ -678,7 +678,7 @@ rem_shared_in_binary_decay:
       differs_on: [real_small_bea_use71, real_small_senate_month]
       reason: >-
         remstats counts a past event only while its decay weight, evaluated one time unit early, is
-        positive in double precision (F107), which with a half-life of 5 holds for 5,361 time units
+        positive in double precision (F107), which with a half-life of 5 holds for 5,376 time units
         and no longer. The definition with a window of that length gives remstats exactly on
         bea_use71 and senate_month, whose streams span longer than that, and changes nothing
         elsewhere.
