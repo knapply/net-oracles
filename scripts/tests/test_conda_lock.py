@@ -86,7 +86,7 @@ class Format(Tmp):
         bad = self.d / "graph-tool.conda.lock"
         bad.write_text(re.sub(r"#sha256:[0-9a-f]{64}", "#" + "0" * 32, good, count=1))
         self.assertEqual(len(cl.check(bad)), 1)
-        bad.write_text(good.replace("/graph-tool-4.1-", "/graph-tool-4.0-"))
+        bad.write_text(good.replace("/graph-tool-4.6-", "/graph-tool-4.0-"))
         self.assertTrue(any("graph-tool: the lock has 4.0" in e for e in cl.check(bad)))
 
     def test_plant_a_line_without_sha256(self):
