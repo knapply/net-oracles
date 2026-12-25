@@ -1035,7 +1035,7 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "The networks are new. NetworkX counts paths of any length there as on the others listed (F097); its rows are held to the values of that reading, definition/st_kl_as_networkx."
+why = "The networks are new. NetworkX counts paths of any length there as on the others listed (F097); its rows are held to the values of that reading, definition/st_kl_as_networkx, which the hosted update makes for all of them."
 items = [
   "st_kl/networkx: differs_on: + cut_node_multi, repeated_arc_dir, twomode_split",
 ]
