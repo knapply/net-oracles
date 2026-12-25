@@ -53,7 +53,7 @@ from scipy.linalg import expm
 from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, FIXTURES, applies  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES, applies, elsewhere  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -1350,7 +1350,7 @@ def bipartite_term(term, b, o1, o2):
         w = ((i + 2 * j) % 5).astype(float) if name != "edges" else np.ones((n1, n2))
         return [float((b * w).sum())]
     if name == "density":
-        return [float(b.sum()) / (n1 * n2)]
+        return [float(b.sum()) / (n1 * n2) if n1 * n2 else math.nan]       # 0/0: no pair could be tied
     if name == "meandeg":
         return [2.0 * b.sum() / (n1 + n2)]
     if name == "isolates":
@@ -1457,14 +1457,14 @@ def bipartite_value(e, fx):
         return [bipartite_term(t, b, o1, o2) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        total = np.zeros(len(bipartite_term(t, b, o1, o2)))        # what a sum over no pair leaves
         for i in range(len(o1)):
             for j in range(len(o2)):
                 hi, lo = b.copy(), b.copy()
                 hi[i, j], lo[i, j] = 1, 0
                 d = (np.array(bipartite_term(t, hi, o1, o2), float)
                      - np.array(bipartite_term(t, lo, o1, o2), float))
-                total = d if total is None else total + d
+                total = total + d
         out.append(list(total))
     return out
 
@@ -1485,12 +1485,12 @@ def catalog_value(e, fx):
         return [directed_term(t, a, cov) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        total = np.zeros(len(directed_term(t, a, cov)))        # what a sum over no pair leaves
         for i, j in dyads(n, True):
             hi, lo = a.copy(), a.copy()
             hi[i, j], lo[i, j] = 1, 0
             d = np.array(directed_term(t, hi, cov), float) - np.array(directed_term(t, lo, cov), float)
-            total = d if total is None else total + d
+            total = total + d
         out.append(list(total))
     return out
 
@@ -1505,14 +1505,14 @@ def undirected_catalog(e, fx):
         return [undirected_term(t, a, cov, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = None
+        total = np.zeros(len(undirected_term(t, a, cov, e.get("written"))))        # what a sum over no pair leaves
         for i, j in dyads(n, False):
             hi, lo = a.copy(), a.copy()
             hi[i, j] = hi[j, i] = 1
             lo[i, j] = lo[j, i] = 0
             d = (np.array(undirected_term(t, hi, cov, e.get("written")), float)
                  - np.array(undirected_term(t, lo, cov, e.get("written")), float))
-            total = d if total is None else total + d
+            total = total + d
         out.append(list(total))
     return out
 
@@ -1571,7 +1571,7 @@ def cell(variant, v, fx):
     ospec = v["oracles"].get(ORACLE)
     if ospec is None or not applies(v, fx):
         return None
-    if "only_on" in ospec and name not in ospec["only_on"]:
+    if elsewhere(ospec, fx):
         return None
     if name in ospec.get("undefined_on", []):
         return None

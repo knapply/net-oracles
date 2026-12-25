@@ -3034,7 +3034,9 @@ ergm_terms_change_sums_undirected_as_ergm:
         float before the factor 100, and 0 where the nodes of the term have no two-path (entry
         ergm_terms_change_sums_undirected)
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
-      undefined_reason: the entry it reads counts its terms on these small undirected networks only
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: the entry it reads counts its terms on networks of 3 to 20 nodes only
 
 network_autocorrelation_correlation_sna_as_sna:
   params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}

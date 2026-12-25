@@ -169,6 +169,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
+from harness.common import all_tags  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
 from runner import declared as dmod, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
@@ -337,7 +338,7 @@ def applies(spec: dict, meta: dict) -> bool:
 
 
 def tags_of(meta: dict) -> set[str]:
-    return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
+    return all_tags(meta["tags"], meta["n"], meta["directed"])
 
 
 def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None,
@@ -584,11 +585,13 @@ def entries_of(script: str) -> tuple[str, tuple[str, ...]]:
 
 def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]:
     """The oracle scripts of the run that write this oracle's values of an entry of the area; none when the
-    fuzz does not run the oracle there: the one named after the area, the tool's general one, and those whose
-    `# oracle-entries: ORACLE in AREA ...` line names the area. `here`: the oracles that wrote a VERSION in the
-    run, the R packages the area's R script calls among them."""
+    fuzz does not run the oracle there: the one named after the area, the tool's general one, those whose
+    `# oracle-entries: ORACLE in AREA ...` line names the area, and the R script that is the tool's alone
+    (`# oracle-entries: ORACLE`: r_ergm.R writes ergm's values of the entries of every area). `here`: the oracles
+    that wrote a VERSION in the run, the R packages the area's R script calls among them."""
     named = (f"{area}_{oracle}_oracle.py", f"{oracle}_oracle.py")
     out = [s for s in named if s in ran]
+    out += [s for s in sorted(ran) if s.endswith(".R") and entries_of(s) == (oracle, ())]
     out += [s for s in sorted(ran) if s not in named and entries_of(s)[0] == oracle and area in entries_of(s)[1]]
     if out:
         return out
@@ -643,10 +646,12 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
     stops, silent = silences
     reasons = reasons_of(ran)
     for g, e, o in quiet:
-        mine = [s for s in scripts_of(o, areas.get(e), ran, here) if g not in ran[s].get("not_given", ())]
+        mine = [s for s in scripts_of(o, areas.get(e), ran, here) if g not in ran[s].get("not_given", ())
+                and e not in ran[s].get("not_asked", ())]
         if not mine:
-            continue            # no script of the tool runs in the fuzz (run.py SKIP_AREAS), or not on this
-                                # case (CASE_AREA): the run asked nothing, so nothing is missing
+            continue            # no script of the tool runs in the fuzz (run.py LEFT_OUT), or not for this entry
+                                # (ENTRIES_LEFT_OUT) or on this graph (CASE_AREA, MAX_NODES): the run asked
+                                # nothing, so nothing is missing
         tags, n, why = tags_of(metas[g]), metas[g]["n"], ""
         at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
         if at:

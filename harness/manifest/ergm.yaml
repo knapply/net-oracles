@@ -1180,9 +1180,12 @@ ergm_terms_change_sums_undirected:
         sum over unordered pairs of g(x with the tie) - g(x without it),
         each side counted from the term's definition (ergm_definition_oracle.py)
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
         for the directed catalog: each pair needs two counts of every term.
+        Below three nodes some terms have no statistic (ergm_terms_stats_undirected).
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
@@ -1227,6 +1230,7 @@ ergm_terms_change_sums_undirected_contested:
         sum over unordered pairs of g(x with the tie) - g(x without it),
         each side counted from the term's definition (ergm_definition_oracle.py)
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      random_graphs: [small]
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
         for the other change sums of the catalog.
@@ -1361,7 +1365,7 @@ ergm_terms_stats_directed:
   oracles:
     definition:
       call: "each term counted from its published definition (ergm_definition_oracle.py)"
-      undefined_on: [pair]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Three terms of the list need three nodes: sender(nodes = 1:3) and
         receiver(nodes = 1:3) name a third node, and a directed 3-cycle needs
@@ -1370,9 +1374,10 @@ ergm_terms_stats_directed:
         pair of the two differs from dbin.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (directed)"
-      undefined_on: [pair, real_small_go_slim]
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [real_small_go_slim]
       undefined_reason: >-
-        pair: three terms need three nodes, and what ergm writes for them there is its own (see the
+        Below three nodes: three terms need three nodes, and what ergm writes for them there is its own (see the
         definition). real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term
         but hamming(dbin), for which one run wrote 6409 and the other NaN (measured); the value of
         that term is not reproducible, and the entry holds all terms of the network in one file, so
@@ -1428,10 +1433,13 @@ ergm_terms_change_sums_directed:
         sum over ordered pairs of g(x with the tie) - g(x without it), each
         side counted from the term's definition (ergm_definition_oracle.py)
       only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      random_graphs: [small]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Counted only on the directed fixtures of at most 20 nodes: each
         ordered pair needs two counts of every term (about 9 s on 20
-        nodes, growing as n^5 for the triad census).
+        nodes, growing as n^5 for the triad census). Below three nodes some terms have
+        no statistic (ergm_terms_stats_directed).
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
@@ -1466,6 +1474,7 @@ ergm_terms_change_sums_directed_contested:
         sum over ordered pairs of g(x with the tie) - g(x without it), each
         side counted from the term's definition (ergm_definition_oracle.py)
       only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      random_graphs: [small]
       undefined_reason: >-
         Counted only on the directed fixtures of at most 20 nodes, as for
         ergm_terms_change_sums_directed.
@@ -1544,12 +1553,14 @@ ergm_terms_stats_bipartite:
     definition:
       call: "each term counted from its published definition (ergm_definition_oracle.py)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
       undefined_reason: >-
         Bipartite terms need the two modes; only the fixtures with a `type`
         array have them.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (bipartite)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
       undefined_reason: >-
         ergm's bipartite terms need a two-mode network with the first mode
         numbered first; only the fixtures with a `type` array are two-mode.
@@ -1569,6 +1580,7 @@ ergm_terms_change_sums_bipartite:
     definition:
       call: "sum over first-mode by second-mode pairs of g(x with the tie) - g(x without it), each counted from the term's definition (ergm_definition_oracle.py)"
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
       undefined_reason: >-
         Bipartite terms need the two modes; only the fixtures with a `type`
         array have them.
@@ -1577,6 +1589,7 @@ ergm_terms_change_sums_bipartite:
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (bipartite)
       only_on: [davis_twomode, twomode_random, twomode_weighted]
+      random_graphs: [small, twomode]
       undefined_reason: >-
         ergm's bipartite terms need a two-mode network with the first mode
         numbered first; only the fixtures with a `type` array are two-mode.

@@ -280,6 +280,29 @@ def load_fixture(name: str) -> Fixture:
                    src, tgt, w if meta["weighted"] else None)
 
 
+SMALL_NODES = 20      # the tag `small`, which like `directed` is not written in meta.json but read from it
+
+
+def generated(name: str) -> bool:
+    """Whether a graph is none of the committed corpus: a random graph or a saved case of the fuzz lane."""
+    return not (HERE / "fixtures" / name / "meta.json").exists()
+
+
+def all_tags(tags, n: int, directed: bool) -> set[str]:
+    """The tags of a graph with those its size and its direction give."""
+    return set(tags) | {"directed" if directed else "undirected"} | ({"small"} if n <= SMALL_NODES else set())
+
+
+def elsewhere(ospec: dict, fx: Fixture) -> bool:
+    """Whether a side's `only_on` leaves this graph out. `only_on` names networks of the committed corpus, so
+    it leaves out every random graph, unless `random_graphs` beside it names the tags of those the side
+    answers too (all of them; the tag `small`: at most SMALL_NODES nodes)."""
+    if "only_on" not in ospec or fx.name in ospec["only_on"]:
+        return False
+    want = ospec.get("random_graphs")
+    return not (want and generated(fx.name) and set(want) <= all_tags(fx.tags, fx.n, fx.directed))
+
+
 def declared_undefined(spec: dict, oracle: str, fx: Fixture) -> bool:
     """Whether the manifest declares entry `spec`'s value undefined for `oracle` on this fixture:
     `undefined_on` names it, or `undefined_when` names one of its tags (`directed` or

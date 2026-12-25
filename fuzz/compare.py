@@ -1581,8 +1581,12 @@ def read_edges(text: str) -> list[tuple[int, int]]:
 
 
 def undefined(ospec: dict, graph: str, tags: set[str]) -> bool:
+    """Whether the side is declared without a value on a graph of the fuzz lane. `only_on` names committed
+    networks; `random_graphs` beside it the tags of the random graphs the side answers too (harness/common.py
+    elsewhere)."""
     return (graph in ospec.get("undefined_on", []) or bool(tags & set(ospec.get("undefined_when", [])))
-            or ("only_on" in ospec and graph not in ospec["only_on"]))
+            or ("only_on" in ospec and graph not in ospec["only_on"]
+                and not (ospec.get("random_graphs") and set(ospec["random_graphs"]) <= tags)))
 
 
 def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
