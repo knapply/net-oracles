@@ -181,7 +181,7 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
         t, o = named_by_first(t), named_by_first(o)
     for side, own, base in (("tool", t, o), ("other", o, o)):
         got = [(k, w) for k, w in plants(base, mode, rng) if k != "size"]
-        if mode != "sets":
+        if mode not in ("sets", "distribution"):       # the order of a sample says nothing
             got.append(("reversed", base[::-1] if mode != "partition" else named_by_first(base[::-1])))
         if mode == "values":
             got.append(("ones", mapped(base, lambda x: 1.0)))
@@ -357,8 +357,9 @@ def record(out: dict, part: str, r: dict, spec: dict, g: Graph, vdir: Path, side
     out["graphs"].setdefault(g.name, {
         "meta": {k: g.meta[k] for k in ("n", "directed", "weighted", "tags")},
         "edges": (g.path / "edges.csv").read_text().splitlines()})
-    out["values"].setdefault(g.name, {})[r["entry"]] = {
-        k: encode(v) for k, v in sorted({**sides, **other_entries(spec, vdir, g.source, r)}.items())}
+    entries = out["values"].setdefault(g.name, {})      # another key of the entry can name another reading
+    entries[r["entry"]] = dict(sorted((entries.get(r["entry"], {}) | {
+        k: encode(v) for k, v in {**sides, **other_entries(spec, vdir, g.source, r)}.items()}).items()))
     out[part].setdefault(key_id(r), []).extend([g.name, x, o] for x, o in pairs)
 
 
@@ -434,7 +435,10 @@ def merged(teeth: dict, more: dict) -> dict:
     out = {p: dict(teeth.get(p, {})) for p in ("graphs", "values", "keys", "defects")}
     for g, rec in more["graphs"].items():
         out["graphs"][g] = rec
-        out["values"][g] = out["values"].get(g, {}) | more["values"][g]
+        had = dict(out["values"].get(g, {}))
+        for e, sides in more["values"][g].items():
+            had[e] = had.get(e, {}) | sides              # the sides another key of the entry refers to stay
+        out["values"][g] = had
     for p in ("keys", "defects"):
         out[p] |= more.get(p, {})
     used = {(g, k.split("/")[0]) for p in ("keys", "defects") for k, v in out[p].items() for g, *_ in v}

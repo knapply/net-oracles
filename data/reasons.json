@@ -449,6 +449,24 @@
   }
  },
  {
+  "measure": "assortativity_values",
+  "tool": "networkx",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value (F360). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 37 comparisons with the reference value 37 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value (F360).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F360: The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "expected": "F360: NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
+  "findings": [
+   "F360"
+  ],
+  "comparisons": {
+   "agreeing": 37,
+   "differing": 0
+  }
+ },
+ {
   "measure": "attribute_matrix",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -2394,14 +2412,15 @@
   "measure": "branching",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 80 comparisons with the reference value 80 agree and 0 differ. The networks compared do not meet the defect.",
-  "short": "Wrong on some inputs: minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114).",
+  "reason": "NetworkX gives a wrong result on some inputs. minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114); minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph (F270). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 80 comparisons with the reference value 80 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence (F114); minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph (F270).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F114: NetworkXException ('No maximum spanning arborescence in G.', 'No minimum spanning arborescence in G.'); the same with nx.DiGraph. The documentation says the exception is raised if the graph does not contain one.",
-  "expected": "F114: The arborescence 2 -> 1 -> 3 -> 0 of weight 3 (the only one of the first graph: node 2 has no incoming arc) and 1 -> 0, 1 -> 2, 0 -> 3, 3 -> 4 of weight 12 (the only one of the second); nx.is_arborescence accepts both.",
+  "observed": "F114: NetworkXException ('No maximum spanning arborescence in G.', 'No minimum spanning arborescence in G.'); the same with nx.DiGraph. The documentation says the exception is raised if the graph does not contain one. F270: The arc of weight 0.001 beside one of 1e12 comes back with weight 0.0009765625 in the result of all three functions, and has that weight in the caller's graph after the call. On a complete digraph of 150 nodes with weights from 1e-6 to 1e6 (seed 20261230525, m004_clique) the minimum arborescence weighs 1.7898646e-4 by its attributes where its arcs weigh 1.7898749e-4, 6e-6 of the value off.",
+  "expected": "F114: The arborescence 2 -> 1 -> 3 -> 0 of weight 3 (the only one of the first graph: node 2 has no incoming arc) and 1 -> 0, 1 -> 2, 0 -> 3, 3 -> 4 of weight 12 (the only one of the second); nx.is_arborescence accepts both. F270: The weights of the arcs as given (0.001), in the result and in the graph passed in; maximum_branching returns them.",
   "findings": [
-   "F114"
+   "F114",
+   "F270"
   ],
   "comparisons": {
    "agreeing": 80,
@@ -26794,7 +26813,7 @@
   "measure": "lr_qap",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on complete5_dir, complete6 and empty.",
+  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. The p-values compared are counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal; netlogit compares exactly, so on a network with such ties its own p-values follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another). They are recorded beside ours where no draw ties. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on complete5_dir, complete6 and empty.",
   "short": "Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -26875,7 +26894,7 @@
     }
    }
   ],
-  "why": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations.",
+  "why": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. The p-values compared are counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal; netlogit compares exactly, so on a network with such ties its own p-values follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another). They are recorded beside ours where no draw ties.",
   "convention": [
    "undefined values"
   ]

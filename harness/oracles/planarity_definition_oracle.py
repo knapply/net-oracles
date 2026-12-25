@@ -79,6 +79,11 @@ def _kuratowski(fx, e):
     return [NA] if planar(fx.n, pairs_of(fx)) else [1, 1]
 
 
+@measure("pl_kuratowski_contained")
+def _kuratowski_contained(fx, e):
+    return _kuratowski(fx, e)
+
+
 @measure("pl_kuratowski_nx")
 def _kuratowski_nx(fx, e):
     """NetworkX's deletion order on the graph built edge by edge in the

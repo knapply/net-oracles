@@ -123,6 +123,7 @@ definition	block_fit		41	the script answers small graphs only: a cap on its size
 definition	blockmodel_criterion_generalized	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	blockmodel_criterion_regular	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	blockmodel_criterion_structural	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bmatching_greedy_bsuitor	fractional_weights	0	the definition declines where edges of equal weight compete for the capacity of a node: the greedy matching is not fixed by the weights
 definition	bonacich		41	the script answers small graphs only: a cap on its size
 definition	bonacich	negative_weights	0	the script or the tool gives no value with negative weights
 definition	bonacich	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -424,6 +425,7 @@ definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no valu
 definition	mixing_matrix_nodes_in	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	n_cliques_3_min4		12	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_correlation_sna	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_covariance		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_covariance	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_geary		41	the script answers small graphs only: a cap on its size
@@ -1044,7 +1046,9 @@ networkx	nxs_find_cycle_ignore_source	null_graph	0	the script or the tool gives 
 networkx	nxs_find_cycle_none_source	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_find_cycle_reverse_source	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_forest_flags	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_from_prufer	isolates	0	the tree searched from node 0 is that node alone where it has no neighbour, and no sequence encodes it: the script hands NetworkX nothing
 networkx	nxs_from_prufer	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_from_prufer_edges	isolates	0	the tree searched from node 0 is that node alone where it has no neighbour, and no sequence encodes it: the script hands NetworkX nothing
 networkx	nxs_from_prufer_edges	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_fw_tree_dist	negative_weights	0	the script or the tool gives no value with negative weights
 networkx	nxs_fw_tree_pred	negative_weights	0	the script or the tool gives no value with negative weights
@@ -1330,6 +1334,9 @@ sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph w
 sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	motif_census_3	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_correlation_sna	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_autocorrelation_correlation_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_correlation_sna	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	network_autocorrelation_covariance	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_autocorrelation_covariance	zero_weights	0	the script or the tool gives no value with weights of 0

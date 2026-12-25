@@ -100,7 +100,8 @@ def compute(fx, e):
                 elif p == "connected":
                     nx.connected_double_edge_swap(h, nswap=20, seed=7)
                 elif p == "directed":
-                    nx.directed_edge_swap(h, nswap=5, max_tries=500, seed=7)
+                    # a dense digraph takes up to 1 try in 7,000 (11 nodes, 103 of 110 arcs)
+                    nx.directed_edge_swap(h, nswap=5, max_tries=100000, seed=7)
                 elif p == "random":
                     h = nx.random_reference(g, niter=2, seed=7)
                 else:

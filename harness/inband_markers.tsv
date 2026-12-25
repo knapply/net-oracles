@@ -49,3 +49,6 @@ networkx	assortativity_degree_networkx	-1	a genuine value, not a marker: a corre
 pyigraph	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 pyigraph	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
 sna	bonacich_sna	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6
+igraph	bonacich_sna	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5
+pyigraph	assort_degree_subset_both_ends	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+sna	bonacich_unit	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5

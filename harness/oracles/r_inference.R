@@ -151,6 +151,15 @@ limited <- function(what, expr) {
 # read it back as the method name "y".
 method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
 
+# Whether some draw equals the observed statistic, or its size, up to rounding (d: one column of draws
+# per coefficient). netlogit's comparison d <= t0 then falls either way with the last bit.
+reported_depends_on_rounding <- function(d, t0) {
+  any(vapply(seq_along(t0), function(k) {
+    h <- 1e-9 * max(1, abs(t0[k]))
+    !is.finite(t0[k]) || any(abs(d[, k] - t0[k]) <= h | abs(abs(d[, k]) - abs(t0[k])) <= h)
+  }, NA))
+}
+
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
@@ -168,7 +177,15 @@ compute <- function(variant, spec, fx) {
       set.seed(as.integer(e$seed))
       fit <- limited("netlogit", sna::netlogit(m, list(x1, x2), intercept = TRUE, mode = mode,
                                    diag = FALSE, nullhyp = nullhyp, reps = as.integer(e$reps)))
-      if (identical(e$part, "p")) {
+      if (identical(e$part, "p_reported")) {
+        # netlogit's own numbers. It compares its draws with the observed statistic exactly, so where a
+        # draw reproduces the statistic up to rounding they depend on the processor: no value there.
+        d <- as.matrix(fit$dist)
+        t0 <- as.numeric(fit$tstat)
+        if (reported_depends_on_rounding(d, t0))
+          return(decline("a draw of netlogit equals the observed statistic up to rounding, or the estimate is not finite"))
+        list(as.numeric(fit$pleeq), as.numeric(fit$pgreq), as.numeric(fit$pgreqabs))
+      } else if (identical(e$part, "p")) {
         # The tails from netlogit's own draws (fit$dist) and observed statistics, counting a draw
         # within 1e-10 max(1, |observed|) of the observed value as tied (in both tails), as the
         # definition oracle does. netlogit compares exactly (its pleeq is mean(dist <= tstat)),
@@ -203,14 +220,10 @@ compute <- function(variant, spec, fx) {
       lag_max <- as.integer(e$lag_max)
       nacf <- function(v, type) as.numeric(sna::nacf(m, v, lag.max = lag_max, type = type,
                                                      neighborhood.type = e$neighborhood, mode = mode))
-      # The autocorrelation is sigma_i / sigma_0 of nacf's own autocovariances (help(nacf)). Its type
-      # 'correlation' divides by var(y), whose divisor is n - 1, and writes 1 at lag 0, so
-      # its lags do not share one denominator.
-      ac <- function(v) {
-        if (e$kind != "correlation") return(nacf(v, e$kind))
-        s <- nacf(v, "covariance")
-        s / s[1L]
-      }
+      ac <- function(v) nacf(v, e$kind)
+      # nacf's own 'correlation', as it returns it: 1 at lag 0, 0 at a lag without pairs, and var(y),
+      # whose divisor is n - 1, below the autocovariance at every other lag.
+      if (identical(e$kind, "correlation")) return(limited("nacf", ac(y)))
       if (!isTRUE(e$exhaustive)) {
         out <- limited("nacf", ac(y))
         # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,

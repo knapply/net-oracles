@@ -408,3 +408,4 @@ r_positions.R	^declined: a profile that does not vary: a correlation of 0 / 0$		
 sknetwork_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 sknetwork_oracle.py	^declined: fewer than three nodes$		0	the measure is of what the graph lacks
 sknetwork_oracle.py	^declined: fewer than three nodes, or one without ties$		0	the measure is of what the graph lacks
+r_inference.R	^declined: a draw of netlogit equals the observed statistic up to rounding, or the estimate is not finite$		0	netlogit compares its draws with the statistic exactly, so its own p-values hang on the last bit there
