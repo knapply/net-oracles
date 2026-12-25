@@ -182,10 +182,11 @@ gb_maxflow:
                              twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Enumerating bipartitions is not run on fixtures of more than 12
-        nodes.
+        nodes. On bea_use71 and senate_month a capacity is negative and no flow exists, as said for
+        NetworkX.
     networkx:
       call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_maxflow_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         The function takes no multigraph, so the script hands it the simple graph, which keeps
@@ -199,7 +200,7 @@ gb_maxflow:
         as for flow_max_value (flow.yaml).
     pyigraph:
       call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_maxflow_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         The script hands it, as it hands NetworkX, the simple graph, which keeps
@@ -252,8 +253,9 @@ gb_mcb_weight:
       undefined_on: [real_small_senate_month]
       undefined_when: [multi_edges]
       undefined_reason: >-
-        senate_month has negative weights: no shortest-path tree, so no Horton candidates
-        (and the minimum over every simple cycle is not run above 12 nodes). With parallel
+        Not computed on senate_month: its negative weights leave no shortest-path tree, so no Horton
+        candidates, and the minimum over every simple cycle, which exists, is not run above 12
+        nodes. With parallel
         edges the cycle space is the multigraph's (each parallel edge closes a cycle of its own,
         m - n + c basis cycles); the routines here work on a simple graph, whose basis is not
         that object, so there is no value, as for NetworkX (which refuses multigraphs).
@@ -261,11 +263,8 @@ gb_mcb_weight:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        NetworkX's minimum_cycle_basis rejects multigraphs. senate_month: negative weights
-        taken as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need
-        non-negative lengths: they raise 'Contradictory paths found: negative weights?' or
-        return values that are not shortest-path lengths (senate_month has 836 negative
-        edges (on an undirected network each is a negative cycle)).
+        NetworkX's minimum_cycle_basis rejects multigraphs. Not computed on senate_month: its
+        searches are Dijkstra's and need non-negative lengths, and 836 edges are negative there.
       undefined_when: [multi_edges]
     pyigraph:
       call: "total length of g.minimum_cycle_basis() on the multigraph (traversal_b_pyigraph_oracle.py)"
@@ -288,7 +287,7 @@ gb_edge_disjoint:
         nodes.
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
@@ -296,7 +295,7 @@ gb_edge_disjoint:
         paths (the definition: 2). Without parallel edges the counts agree.
     pyigraph:
       call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         The script hands igraph the simple graph, so parallel edges count as one: two parallel
@@ -333,7 +332,7 @@ gb_stoer_wagner:
         nodes.
     networkx:
       call: "nx.stoer_wagner(nx.Graph(M))"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
@@ -349,7 +348,7 @@ gb_stoer_wagner:
         -1), and no source enumerates the 2^129 bipartitions.
     pyigraph:
       call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of

@@ -10,7 +10,7 @@ coreness_all:
       call: "repeated deletion of nodes below degree k (oracles/subgroups_definition_oracle.py)"
     networkx:
       call: "nx.core_number(nx.Graph(G) | nx.DiGraph(G)) after removing self-loops"
-      expect: [{le: true}]
+      expect: [{same_as: definition/coreness_all_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph
@@ -255,7 +255,7 @@ modularity:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     cdlib:
       call: "cdlib.evaluation.newman_girvan_modularity(MultiGraph, blocks3)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/modularity_as_cdlib}]
       differs_when: [multi_edges]
       reason: >-
         cdlib's newman_girvan_modularity counts the parallel edges inside a community once while
@@ -270,7 +270,7 @@ modularity:
       undefined_on: [single_node]
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, weight_attribute = 'weight')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/modularity_as_graspologic}]
       differs_when: [loops]
       reason: >-
         graspologic-native adds an undirected self-loop's weight once to the community's internal weight
@@ -283,7 +283,7 @@ modularity:
         (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/modularity_as_graphtool}]
       differs_when: [directed]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 / 2E
@@ -317,7 +317,7 @@ modularity_resolution:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, resolution = 0.5)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/modularity_resolution_as_graspologic}]
       differs_when: [loops]
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree in graspologic-native
@@ -328,7 +328,7 @@ modularity_resolution:
         (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/modularity_resolution_as_graphtool}]
       differs_when: [directed]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
@@ -412,7 +412,7 @@ modularity_weighted:
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
-      expect: [{le: true}, {values: [-inf]}]
+      expect: [{same_as: definition/modularity_weighted_as_graphtool}, {values: ['-inf']}]
       differs_when: [directed, negative_weights]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every

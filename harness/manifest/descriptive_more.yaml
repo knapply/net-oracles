@@ -158,6 +158,7 @@ krackhardt_lubness:
       call: "the rule sna's help page states for the least upper boundedness of Krackhardt (1994), whose chapter was not read: LUBness = 1 - V / sum over weak components of c nodes of (c - 1)(c - 2) / 2, V the pairs of one component with no least upper bound: an upper bound k of i and j reaches both (a node reaches itself) and the least one is the upper bound that every other upper bound reaches; the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where no component has 3 nodes (nan)"
     sna:
       call: "sna::lubness(m) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
+      expect: [{same_as: definition/krackhardt_lubness_as_sna}]
       differs_when: [not_strongly_connected]
       reason: >-
         The normalization, the weak-component sum and the NaN rule agree with sna on every

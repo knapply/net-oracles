@@ -31,13 +31,13 @@ nxo_triangles_sorted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
-      expect: [{within: {abs: 2}}]
+      expect: [{same_as: definition/nxo_triangles_sorted_as_gephi}]
       differs_when: [loops]
       reason: >-
-        At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
-        for some of its neighbours and not for others (F204); 2 is the largest difference seen
-        (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
-        simple-graph definition.
+        Gephi counts, for a node with a self-loop, the triangle of the node itself twice and a
+        neighbour, for some neighbours and not for others (F204; clustering_zero states the rule,
+        fitted to its output). With the loops removed (parallel edges kept) its triangle counts
+        equal the simple-graph definition.
     definition:
       call: "triples of mutually adjacent nodes of the simple graph, sorted"
     networkx:

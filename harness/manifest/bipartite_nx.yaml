@@ -11,7 +11,10 @@
 # defines them. Format: see ../../README.md; runners, derived inputs, and
 # encodings in a candidate's adapter. Every tool reads the
 # simple graph of each fixture. `top`, the side an entry names, is the set of
-# nodes of type 0 of a two-mode fixture, else the even-numbered nodes.
+# nodes of type 0 of a two-mode fixture, else the even-numbered nodes. The matchings and
+# the vertex cover need `top` to be a side of a bipartition; where the even nodes are none and the graph
+# is bipartite (star8, southern_women) they take, in each component, the nodes at an even distance from
+# its lowest one. The size and the least weight do not depend on which side is named.
 
 bipartite_color:
   params: {fn: bipartite_color}
@@ -248,17 +251,15 @@ vertex_cover:
   oracles:
     definition:
       call: "(size of a minimum vertex cover by integer programming (SciPy milp), 1): König's theorem gives the cover of a maximum matching that size"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.to_vertex_cover(G, nx.bipartite.hopcroft_karp_matching(G, top), top_nodes = top): (size, 1 if it covers every edge)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
 
 maximal_extendability:
@@ -293,17 +294,15 @@ hopcroft_karp:
   oracles:
     definition:
       call: "(size of a maximum matching by integer programming (SciPy milp), 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): (size, 1 if nx.is_matching)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
 
 min_weight_full_matching:
@@ -313,17 +312,15 @@ min_weight_full_matching:
   oracles:
     definition:
       call: "(least total cost of a matching covering the smaller side, by integer programming (SciPy milp), 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "nx.bipartite.minimum_weight_full_matching(G, top, weight = c): (total cost, 1 if it covers the smaller side)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
 
 nx_hk_mates:
@@ -340,7 +337,7 @@ nx_hk_mates:
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched"
       expect: [{property: bipartite_matching_maximum}]
-      differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
+      differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -352,10 +349,9 @@ nx_hk_mates:
         fixtures not listed no renaming changed it. What changes is the matching itself
         (another maximum matching). The renamings keep each node on its side. hopcroft_karp
         checks the size of a candidate's matching and that it is a matching.
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
 
 nx_eppstein:
@@ -371,7 +367,7 @@ nx_eppstein:
     networkx:
       call: "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order"
       expect: [{property: bipartite_matching_maximum}]
-      differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
+      differs_on: [davis_twomode, real_small_senate_month, southern_women, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -384,10 +380,9 @@ nx_eppstein:
         (another maximum matching). The renamings keep each node on its side.
         nx_eppstein_size checks the size of a candidate's matching and that every pair is an
         edge matched both ways.
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
 
 nx_eppstein_size:
@@ -397,15 +392,13 @@ nx_eppstein_size:
   oracles:
     definition:
       call: "(maximum matching size by integer programming, 1)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.
     networkx:
       call: "(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)"
-      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women, star8, two_triangles_isolate, uniform_weights, weighted_und]
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, two_triangles_isolate, uniform_weights, weighted_und]
       undefined_reason: >-
-        An edge joins two nodes of `top` or two nodes outside it, so `top` is not a side of a
-        bipartition and the measure has no value. Both scripts wrote -1 here as a value until 23
+        The graph has an odd cycle: no bipartition, and the measure has no value. Both scripts wrote -1 here as a value until 23
         December 2026.

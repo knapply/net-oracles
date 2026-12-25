@@ -1927,7 +1927,7 @@ group_shares:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
-      expect: [{ge: true}]
+      expect: [{same_as: definition/group_shares_as_homophily}]
       differs_when: [loops]
       reason: >-
         homophily's mixing matrix counts a self-loop as an internal tie (both ends in a graph, once in a

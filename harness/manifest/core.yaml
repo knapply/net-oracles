@@ -162,7 +162,7 @@ strength_all:
       call: "python-igraph: g.strength(mode=\"all\", loops=True, weights=w)"
     tnet:
       call: "tnet::degree_w(net, measure = 'output') (out + in when directed), loops dropped, parallel edges summed"
-      expect: [{le: true}, {values: [nan]}]
+      expect: [{same_as: definition/strength_all_as_tnet}]
       differs_when: [loops, isolates, zero_weights]
       reason: >-
         tnet drops self-loops from the strength (two nodes, one edge and a loop at a node, all of

@@ -742,7 +742,7 @@ cx_cfc:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{le: true}]
+      expect: [{same_as: definition/cx_cfc_as_netrankr}]
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
@@ -956,7 +956,7 @@ cx_resistance:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{ge: true}]
+      expect: [{same_as: definition/cx_resistance_as_netrankr}]
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
@@ -1123,7 +1123,7 @@ cx_communicability:
       call: "indirect_relations(g, 'walks', FUN = walks_exp)"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
-      expect: [{le: true}]
+      expect: [{same_as: definition/cx_communicability_as_netrankr}]
       differs_when: [loops, multi_edges]
       reason: >-
         netrankr reads the simple graph (parallel edges collapsed, loops dropped); the

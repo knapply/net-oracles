@@ -225,6 +225,13 @@ nxp_hits:
         networks the leading singular value of A is simple, so the vectors
         exist, but the second one is at 0.93 (osm_town) to 0.99993
         (activsg2000) of it, too close for 100 steps.
+      expect: [{same_as: definition/nxp_hits_as_networkx}]
+      differs_on: [cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      reason: >-
+        The leading singular value is repeated on the listed fixtures (see
+        the definition), so NetworkX's vector is where its iteration stops
+        from the uniform start, one of many valid ones and no reference. The
+        iteration run again gives it (the reading named).
 
 nxp_hits_raw_weighted:
   non_numbers: [NA]
@@ -237,14 +244,15 @@ nxp_hits_raw_weighted:
     definition:
       call: "as nxp_hits on the weighted adjacency, each vector scaled to largest element 1"
       undefined_when: [negative_weights]
-      undefined_on: [real_small_activsg200, real_small_osm_village, twomode_weighted]
+      undefined_on: [twomode_weighted]
       undefined_reason: >-
         With a negative weight A A' has no Perron vector (bea_use71,
         senate_month). On twomode_weighted the leading singular value is
-        repeated (an undirected bipartite graph), and on activsg200 and
-        osm_village the two leading singular values are too close for the
-        vector to be determined in double precision (runner/hits_spectrum.py:
-        unresolved): no vector is the answer.
+        repeated (an undirected bipartite graph), so no vector is the
+        answer. On activsg200 and osm_village the two leading singular
+        values are distinct but too close for double precision; the
+        vectors are computed there in integer arithmetic of 120 digits
+        (harness/perron_exact.py).
     networkx:
       call: "nx.hits(G, normalized = False)"
       power_step: 1.0e-8
@@ -257,12 +265,21 @@ nxp_hits_raw_weighted:
         returns numbers, some negative, on bea_use71 and senate_month). On
         activsg200 and state_migration its iteration has not met the stopping
         rule after 100 steps and it raises PowerIterationFailedConvergence:
-        no value from the tool (on state_migration the vectors exist and the
-        definition gives them). Our call passes max_iter 100 and tol 1e-8
+        no value from the tool (the vectors exist and the definition gives
+        them). Our call passes max_iter 100 and tol 1e-8
         (NetworkX's defaults). On the five mid networks the leading singular
         value of the weighted A is simple, so the vectors exist, but the
         second one is at 0.91 (gnm_dir_real_2500) to 0.9999998 (activsg2000)
         of it, too close for 100 steps.
+      expect: [{same_as: definition/nxp_hits_raw_weighted_as_networkx}]
+      differs_on: [real_small_osm_village, twomode_weighted]
+      reason: >-
+        On osm_village the two leading singular values agree to 14 digits
+        (72.339736996775), and a step below 1e-8 leaves any mixture of their
+        vectors in place: NetworkX stops at one that is up
+        to 0.965 from the leading pair (F138). On twomode_weighted the
+        leading value is repeated, and its vector is one of many valid ones.
+        The iteration run again gives NetworkX's vector (the reading named).
 
 nxp_google:
   params: {fn: nxp_google}

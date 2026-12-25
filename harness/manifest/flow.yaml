@@ -39,7 +39,8 @@ flow_max_value:
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         enumerating every node subset is limited to fixtures of at most 20
-        nodes
+        nodes. On bea_use71 and senate_month a capacity is negative and no flow exists, as said for
+        NetworkX.
         With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
         would be a sink: no flow problem, and no value.
     networkx:

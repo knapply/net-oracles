@@ -342,7 +342,7 @@ avg_nbr_deg:
       call: "mean target degree over arcs from each node, divided by its source degree (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_nbr_deg_as_networkx}]
       differs_when: [multi_edges, loops]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -362,7 +362,7 @@ avg_nbr_deg_in_in:
       call: "over predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in', target = 'in')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_nbr_deg_in_in_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -379,7 +379,7 @@ avg_nbr_deg_total:
       call: "over successors and predecessors, total degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in+out', target = 'in+out')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_nbr_deg_total_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -396,7 +396,7 @@ avg_nbr_deg_out_in:
       call: "over successors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'out', target = 'in')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_nbr_deg_out_in_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -434,7 +434,7 @@ avg_nbr_deg_subset:
       call: "the even nodes' values (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, nodes = even nodes)"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_nbr_deg_subset_as_networkx}]
       differs_when: [multi_edges, loops]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -479,7 +479,7 @@ avg_deg_conn_out_out:
       call: "successors, out-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'out', target = 'out')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_deg_conn_out_out_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
@@ -496,7 +496,7 @@ avg_deg_conn_in_in:
       call: "predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'in', target = 'in')"
-      expect: [{le: true}]
+      expect: [{same_as: definition/avg_deg_conn_in_in_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with

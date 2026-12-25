@@ -20,7 +20,10 @@ an iterate stopped at a tolerance.
                  system (alpha < 1).
     HITS         the leading left and right singular vectors of A, where
                  sigma_1 is simple (runner/hits_spectrum.py decides, from
-                 the graph alone); NA without edges.
+                 the graph alone); NA without edges. Where the largest
+                 singular values lie too close for double precision
+                 (`unresolved`), the pair comes from integer arithmetic of
+                 120 digits (perron_exact.py), or no value is written.
 
 Every solve is checked before its value is written (`certified`): the
 residual of the computed solution, carried through the inverse of the
@@ -46,6 +49,7 @@ from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
 import perron  # noqa: E402
+import perron_exact  # noqa: E402
 
 ORACLE = "definition"
 AREA = "nx_power"
@@ -378,18 +382,21 @@ def pagerank(fx, e):
 def hits(fx, e):
     """Hubs then authorities: the leading singular vectors of A where sigma_1 is simple, each
     summing to 1, or (not normalized) each with largest element 1."""
-    n = fx.n
     a = matrix(fx, e.get("weighted"))
     if (a < 0).any():
         return None
     if not a.any():
         return [NA]
     sp = hits_spectrum.classify(a)
-    if sp.cls != "unique":
+    if sp.cls == "unresolved":
+        near = sorted({b for b, _k in sp.cluster})
+        pair = perron_exact.leading([(sp.blocks[b].rows, sp.blocks[b].cols) for b in near], a)
+    else:
+        pair = [np.abs(hits_spectrum.basis(sp, which)[:, 0]) for which in ("hubs", "authorities")]
+    if sp.cls == "not_unique" or pair is None:
         return None
     out = []
-    for which in ("hubs", "authorities"):
-        x = np.abs(hits_spectrum.basis(sp, which)[:, 0])
+    for x in pair:
         out += list(x / (x.sum() if e.get("normalized", True) else x.max()))
     return out
 

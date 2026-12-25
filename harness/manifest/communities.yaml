@@ -47,12 +47,14 @@ walktrap:
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 4)))"
       differs_when: &walktrap_ties [symmetric_nodes, loops, multi_edges]
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_tie_reason >-
-        exact ties between pairs of groups occur during the merges, which the definition oracle
-        breaks by group names and igraph by an undocumented rule; on the seeded mid-size random
-        networks listed by name igraph merges pairs that do not have the smallest delta sigma
-        (finding F010), which leads to a different best level; with self-loops or parallel edges
+        On the networks listed by name igraph merges pairs that do not have the smallest delta sigma
+        (finding F010), which leads to a different best level: on karate it joins {5, 6} with
+        {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every
+        way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact
+        ties between pairs of groups occur during the merges, which the definition oracle
+        breaks by group names and igraph by an undocumented rule; with self-loops or parallel edges
         igraph's treatment of them in the walk is not documented and its result is its own, which
         on multi_loops_und is the definition's partition (best level of modularity 0.35388, the
         same two groups at the cut)
@@ -76,7 +78,7 @@ walktrap_membership:
     igraph:
       call: "membership(cluster_walktrap(g, weights = NULL, steps = 4))"
       differs_when: *walktrap_ties
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
       undefined_on: [large_gnm_und_300k, large_plc_und_300k]
       undefined_reason: >-
@@ -93,14 +95,12 @@ walktrap_merges:
       call: "cluster_walktrap(g, weights = NULL, steps = 4)$merges - 1"
       expect: [{permutation: true}]
       differs_when: [symmetric_nodes]
-      differs_on: [weighted_und, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [weighted_und, karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_order_reason >-
         exact ties between pairs of groups (symmetric positions) occur
         during the merges, which the definition oracle breaks by group names and igraph
-        by an undocumented rule; on weighted_und igraph merges a pair that
-        does not have the smallest delta sigma (see the note above the
-        Walktrap entries), an igraph exception listed by name; the same on
-        the mid-size random networks listed by name (finding F010). On the
+        by an undocumented rule; on the networks listed by name igraph merges
+        pairs that do not have the smallest delta sigma (finding F010). On the
         connected networks compared every group but the last is merged exactly
         once, so however ties are broken the merge lists hold the same group
         numbers in another order.
@@ -135,12 +135,13 @@ walktrap_steps2:
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 2)))"
       differs_when: [symmetric_nodes, loops, multi_edges]
-      differs_on: [twomode_weighted, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [twomode_weighted, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
-        as for walktrap_merges: ties broken differently, and on
-        twomode_weighted igraph merges pairs that do not have the smallest
-        delta sigma, which leads to a different best level; the same on the
-        mid-size random networks listed by name (finding F010); with
+        On the networks listed by name igraph merges pairs that do not have
+        the smallest delta sigma (finding F010), which leads to a different
+        best level however exact ties are broken: on davis_twomode and
+        southern_women 8 with 24 at merge 3, on twomode_weighted 14 with
+        {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with
         self-loops or parallel edges igraph's treatment of them in the walk is
         not documented and its result is its own (on multi_loops_und a best
         level of modularity 0.33169, where the definition's is 0.35619)
@@ -181,7 +182,7 @@ walktrap_cut2:
     igraph:
       call: "cut_at(cluster_walktrap(g, weights = NULL, steps = 4), no = 2)"
       differs_when: [symmetric_nodes, loops, multi_edges, disconnected]
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
         ties and igraph's own treatment of self-loops and parallel edges as for
         walktrap (on multi_loops_und the same two groups as the definition); on

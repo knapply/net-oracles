@@ -197,7 +197,7 @@ def mates(out, m):
     """Each node's mate (-1 unmatched), as the set of matched pairs; [-1] is no answer."""
     if list(out) == [-1]:
         return "none"
-    return frozenset(frozenset((m[v], m[w])) for v, w in enumerate(out) if w != -1)
+    return frozenset(frozenset((m[v], m[w])) for v, w in enumerate(out) if isinstance(w, int) and w >= 0)
 
 
 def matched_pairs(out, m):
@@ -284,7 +284,7 @@ def _side(fx):
     """The side of each node (the fixture's `type`, else even and odd names), as the bipartite
     oracle script reads it."""
     import bipartite_nx_networkx_oracle
-    top = set(bipartite_nx_networkx_oracle.top(fx))
+    top = bipartite_nx_networkx_oracle.side(fx) or set()
     return [int(v not in top) for v in range(fx.n)]
 
 

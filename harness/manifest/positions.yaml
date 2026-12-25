@@ -103,7 +103,7 @@ constraint_weighted:
         (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
-      expect: [{ge: true}, {values: [0]}]
+      expect: [{same_as: definition/constraint_weighted_as_igraph}]
       differs_when: [loops]
       reason: >-
         igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
@@ -124,7 +124,7 @@ constraint_weighted:
         (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
-      expect: [{ge: true}, {values: [0]}]
+      expect: [{same_as: definition/constraint_weighted_as_igraph}]
       differs_when: [loops]
       reason: >-
         python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
@@ -150,6 +150,7 @@ effective_size:
         volume and can be its strongest tie. The definition ignores loops.
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
+      expect: [{same_as: definition/effective_size_as_manynet}]
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
@@ -262,12 +263,12 @@ structural_equivalence_euclidean:
         node: sedist compares pairs of nodes, and there is no pair.
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
-        agrees with the definition. On an asymmetric one it compares full row and column profiles
-        including the entries for the two nodes themselves (k = i, j), where the definition, like
-        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
-        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
-        root, so its distance is never the smaller.
-      expect: [{ge: true}]
+        agrees with the definition. On an asymmetric one it also compares the two nodes' ties to
+        each other, a_ij with a_ji, once in the row and once in the column, where the definition,
+        like sna::sedist, leaves them out: the squared distance is the definition's plus 2 (a_ij -
+        a_ji)^2. That gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on pair
+        against 0, and it is blockmodeling's value on every fixture (the reading named).
+      expect: [{same_as: definition/structural_equivalence_euclidean_as_blockmodeling}]
       differs_when: [directed]
 
 structural_equivalence_correlation:
@@ -337,12 +338,12 @@ structural_equivalence_euclidean_weighted:
       call: "blockmodeling::sedist(W, method = 'euclidean')"
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
-        agrees with the definition. On an asymmetric one it compares full row and column profiles
-        including the entries for the two nodes themselves (k = i, j), where the definition, like
-        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
-        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
-        root, so its distance is never the smaller.
-      expect: [{ge: true}]
+        agrees with the definition. On an asymmetric one it also compares the two nodes' ties to
+        each other, a_ij with a_ji, once in the row and once in the column, where the definition,
+        like sna::sedist, leaves them out: the squared distance is the definition's plus 2 (a_ij -
+        a_ji)^2. That gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on pair
+        against 0, and it is blockmodeling's value on every fixture (the reading named).
+      expect: [{same_as: definition/structural_equivalence_euclidean_weighted_as_blockmodeling}]
       differs_when: [directed]
 
 concor:
