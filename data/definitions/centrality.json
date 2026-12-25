@@ -7312,7 +7312,7 @@
     }
    ],
    "variants": {
-    "eigenvector": "The principal eigenvector with a connectedness flag and the eigenvalue; scaling and direction are options.",
+    "eigenvector": "The principal eigenvector and its eigenvalue; scaling and direction are options.",
     "nxp_eigenvector": "The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.",
     "twomode:eigenvector": "The singular-vector version for the two modes."
    },

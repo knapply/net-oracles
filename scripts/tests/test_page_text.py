@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s scripts/tests -p 'test_page_text.py'
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -64,6 +65,15 @@ class Reference(Pages):
             self.assertIn(page_text.REFERENCE, self.files[page])
             rest = self.files[page].replace(page_text.REFERENCE, "").lower()
             self.assertNotRegex(rest, r"reference value\W+(is|:) the (value of the )?published|not another tool's answer")
+
+
+class Neutral(Pages):
+    BAD = re.compile(r"u32::|\bpreset\b|\bchosen tool\b|connectedness flag|reproduced step for step|none mark|input edge positions|the candidate's|from memory")
+
+    def test_no_definition_describes_one_implementation(self):
+        for x in self.d["concepts"] + self.d["measures"]:
+            self.assertIsNone(self.BAD.search(x["definition"]), x["id"])
+        self.assertIsNotNone(self.BAD.search("PageRank of every node by power iteration, with a GAP-suite preset."))
 
 
 class Definitions(unittest.TestCase):

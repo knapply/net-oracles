@@ -28,7 +28,7 @@ A node is central when its neighbors are: its score is proportional to the sum o
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eigenvector">Eigenvector</a></td><td><code>eigenvector</code></td><td>11</td><td>The principal eigenvector with a connectedness flag and the eigenvalue; scaling and direction are options.</td></tr><tr><td><a href="#nxp_eigenvector">Nxp eigenvector</a></td><td><code>nxp_eigenvector</code></td><td>1</td><td>The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</td></tr><tr><td><a href="#twomode-eigenvector">Twomode / eigenvector</a></td><td><code>twomode:eigenvector</code></td><td>2</td><td>The singular-vector version for the two modes.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eigenvector">Eigenvector</a></td><td><code>eigenvector</code></td><td>11</td><td>The principal eigenvector and its eigenvalue; scaling and direction are options.</td></tr><tr><td><a href="#nxp_eigenvector">Nxp eigenvector</a></td><td><code>nxp_eigenvector</code></td><td>1</td><td>The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</td></tr><tr><td><a href="#twomode-eigenvector">Twomode / eigenvector</a></td><td><code>twomode:eigenvector</code></td><td>2</td><td>The singular-vector version for the two modes.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -52,7 +52,7 @@ Measure id: `eigenvector`. Original family: Centrality.
 
 **Definition.** A node is central when its neighbors are: its score is proportional to the sum of their scores, which makes the scores the leading eigenvector of the adjacency matrix (Bonacich 1972). Tools scale the vector in different ways.
 
-<p><strong>What is computed.</strong> The principal eigenvector with a connectedness flag and the eigenvalue; scaling and direction are options.</p>
+<p><strong>What is computed.</strong> The principal eigenvector and its eigenvalue; scaling and direction are options.</p>
 
 **Implementations**
 
