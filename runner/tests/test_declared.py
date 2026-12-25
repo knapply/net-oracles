@@ -21,7 +21,7 @@ class Forms(unittest.TestCase):
             self.assertEqual(d.problems(e, ("sna",)), [], e)
 
     def test_malformed(self):
-        for e in ([], {"scale": 2}, [{"scale": 2, "ge": True}], [{"scale": "two"}], [{"scale": 1}],
+        for e in ([], {"scale": 2}, [{"scale": 2, "ge": True}], [{"scale": "two"}], [{"scale": 1}], [{"scale": 0}],
                   [{"within": {"tol": 1}}], [{"values": []}], [{"twice": True}], [{"same_as": "nobody"}],
                   [{"ge": False}], [{"property": "no_such_check"}],
                   [{"same_as": "2 * nobody"}], [{"same_as": "1 * sna"}], [{"same_as": "two * sna"}]):
@@ -45,6 +45,25 @@ class Holds(unittest.TestCase):
         ok, why = d.holds([{"scale": 2}], [2.0, 4.0, 6.5], X, TOL)
         self.assertEqual(ok, False)
         self.assertIn("index 2", why)
+
+    def test_one_factor_for_the_whole_answer(self):
+        x = [0.0, 3.5, 12.0, 7.25, 1.0]
+        self.assertEqual(d.holds([{"scale": 2}], [0.0, 7.0, 12.0, 14.5, 1.0], x, TOL)[0], False)   # some doubled
+        self.assertEqual(d.holds([{"scale": 2}], [2 * v for v in x], x, TOL)[0], True)
+        self.assertEqual(d.holds([{"scale": 2}, {"scale": 3}], [0.0, 7.0, 36.0, 14.5, 2.0], x, TOL)[0], False)
+        self.assertEqual(d.holds([{"scale": 2}, {"values": ["nan"]}], [0.0, 7.0, math.nan, 14.5, 2.0], x, TOL)[0], True)
+
+    def test_a_form_that_takes_in_every_answer_holds_nothing(self):
+        ref, unit = [0.2, 0.9], (0.0, 1.0)
+        wide, fine = {"within": {"abs": 1}}, {"within": {"abs": 0.05}}
+        self.assertEqual(d.holding([wide, fine], "value", ref, unit), [fine])
+        self.assertEqual(d.holding([{"within": {"abs": 0.8}}], "value", ref, unit), [])     # from 0.2 it reaches 0 and 1
+        self.assertEqual(d.holding([{"within": {"rel": 1}}], "value", ref), [])
+        self.assertEqual(d.bounding([{"ge": True}], [1.0, 1.0], unit), [])                  # at the top already
+        self.assertEqual(d.bounding([{"ge": True}], [0.5, 1.0], unit), [{"ge": True}])
+        reads_the_tool_alone = [{"values": [0]}, {"instead": [0]}, {"same_as": "sna"}, {"property": "mis_check"}]
+        self.assertEqual(d.holding(reads_the_tool_alone, "value", ref), [])
+        self.assertEqual(d.holding(reads_the_tool_alone, "tool", ref), reads_the_tool_alone[2:3])
 
     def test_values_per_element(self):
         e = [{"values": [0, "nan"]}]
@@ -143,9 +162,11 @@ class Holds(unittest.TestCase):
         self.assertIsNone(d.holds(e, t, X, TOL)[0])
 
     def test_two_documented_sides(self):
-        a, b = [0.0, 2.0, 3.0], [1.0, 2.0, 6.0]
+        a, b = [0.0, 2.0, 3.0], [1.0, 4.0, 6.0]
         self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], b, TOL)[0], True)
-        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 2.0, 7.0], TOL)[0], False)
+        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 4.0, 7.0], TOL)[0], False)
+        # the factor holds for the whole answer: one element equal, the next doubled, is no convention
+        self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 2.0, 6.0], TOL)[0], False)
         self.assertEqual(d.holds_pair([{"values": [0]}], a, None, X, TOL)[0], True)
         self.assertIsNone(d.holds_pair(None, a, None, b, TOL)[0])
 

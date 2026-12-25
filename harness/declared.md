@@ -22,7 +22,7 @@ implementation all lanes read). Write t for the block's own value and x for the 
 
 | form | meaning | use |
 |---|---|---|
-| `scale: k` | t[i] = k x[i] | another normalization (ordered pairs counted twice: `scale: 2`) |
+| `scale: k` | t = k x, one factor for the whole output; k is neither 0 nor 1 | another normalization (ordered pairs counted twice: `scale: 2`) |
 | `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size |
 | `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
 | `ge: true`, `le: true` | t[i] never below, never above x[i], and both within the measure's range (harness/value_ranges.tsv) | a search that stops early |
@@ -36,9 +36,10 @@ early, so it also holds the range the definition gives the measure, its ends eva
 (runner/ranges.py: `n - 1`, `m`, the sum of the weights). A block with `ge` needs a high end in
 harness/value_ranges.tsv, one with `le` a low end; scripts/declared.py refuses it without.
 
-The first five are element forms: the vectors have the same length, and each element must equal
-x[i] within the comparison's tolerance or fit one of the element forms listed. The other four are
-vector forms. A value passes when it equals x, fits a vector form, or fits element by element;
+`scale` is read for the whole output: either every element is k times its x[i], or none is, so an output in
+which some elements equal x and others are k times x fits neither (0 fits both). `within`, `values`, `ge` and `le`
+are element forms: the vectors have the same length, and each element must equal x[i] (or k x[i]) within the
+comparison's tolerance or fit one of the element forms listed. The other four are vector forms. A value passes when it equals x, fits a vector form, or fits element by element;
 otherwise it "fits neither the established value nor the declared convention" and is refused.
 
 What a form means depends on how the entry is compared; where it has no one meaning it is refused
@@ -83,16 +84,22 @@ reading (section 5).
   pack cut before `expect` existed have none and are judged as before; the reference outputs of
   the tree are held by scripts/declared.py meanwhile.
 - **Verify lane (runner/verify.py, settle).** The reference of a waived row is the tool's value t.
-  A candidate that follows the tool matches it. A candidate that carries the established value x
-  stands in the declared relation to t, so the judge evaluates the `expect` with the candidate's
-  vector as x. A candidate value that fits neither is `mismatch.value`, whether or not it is
-  pinned. `same_as` cannot be decided from a candidate's row (the named output is another
-  reference, not the candidate's), so such a row stays held by its pin.
+  A candidate that follows the tool matches it. Any other is held to the established value x of the
+  same graph and measure (the definition's, or else a side that documents no difference): equal to
+  it, and t shown to stand in the declared relation to it (`same_as` with the named output read from
+  the pack), the row is documented and `tested`; equal to it with the relation not shown (no
+  `expect`, a named output missing) it is documented and `untested`; not equal, it is
+  `mismatch.value`, whether or not it is pinned. Where no side gives an established value, the
+  candidate's vector stands as x in the forms that read it (`scale`, `within`, `ge`, `le`,
+  `permutation`), a `property` is asked of the candidate's own answer on the graph (a necessary
+  condition: `property`, never `tested`), and a form that reads t alone (`values`, `instead`,
+  `same_as`) or that takes in every value of the measure's range (`within` an absolute 1 for a
+  coefficient, a `ge` from the low end) tests nothing: the row is `untested`, held by its pin.
 - **Fuzz triage (fuzz/triage.py, as_declared).** On a generated graph that carries a tag of
   `differs_when`, a disagreement is `documented` only if the `expect` holds there; otherwise it is
   `differs` and goes to the known keys, and an unexplained one fails the run. `same_as` reads the
   named oracle's value on the same graph (undecided, and documented, where it did not run). A
-  `property` is undecided in the agreement, verify and fuzz lanes, which hand the judge no graph:
+  `property` is undecided in the agreement and fuzz lanes, which hand the judge no graph:
   there it excuses no less and no more than before, and the committed outputs are its test.
 
 Blocks without an `expect`, `pending_on` cells, partial tables and seed distributions are taken at
@@ -157,7 +164,9 @@ Most of them are of three kinds.
 - scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
   meet, stays documented) and `undeclared` (one wrong value under that `expect`: differs).
 - python3 -m runner selftest: `VE2` (a waived row whose pinned candidate value fits neither the
-  reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented).
+  reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented);
+  `VSB` and `VSG` the same for a `same_as` row; `VWO` and `VWH` a factor on part of the answer and on all of it.
+- python3 -m runner.garbage: a candidate whose every answer is none, pinned and declared, holds no cell.
 - scripts/key_teeth.py: the same for the known keys of the fuzz triage (fuzz.md, "Keys with teeth").
 - fuzz/tests/test_triage.py: a tagged graph with a wrong value under an `expect` is `differs`;
   a witness that does not differ fails its case.

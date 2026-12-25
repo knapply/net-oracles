@@ -111,6 +111,41 @@ class OwnDeclarations(unittest.TestCase):
         self.assertIn("3 unverified by its author's word", line)
         self.assertIn("3 own_untested", line)    # the cells, by reason
 
+    def test_nothing_but_zeros_is_no_reading(self):
+        ref = [0.0, 3.5, 12.0, 7.25, 1.0]
+        manifest = [("core", "e", {"oracles": {"definition": {}}})]
+        d = verify.Declaration("our convention")
+        d.reading = [{"scale": 0}]
+        self.assertTrue(verify.own_reading_problems({("g", "e", "definition"): d}, manifest))
+        for reading in ([{"scale": 2}], [{"values": [0]}], [{"le": True}], [{"within": {"abs": 1}}]):
+            m = own(reading, range=(0.0, 1.0))
+            unit = [x / 12.0 for x in ref]
+            self.assertNotIn(settle(m, [0.0] * 5, unit)[2], (verify.OWN_TESTED, verify.OWN_UNLISTED), reading)
+
+    def test_some_elements_equal_and_some_scaled_is_no_reading(self):
+        out, _d, _c = settle(own([{"scale": 2}]), [0.0, 7.0, 12.0, 14.5, 1.0], [0.0, 3.5, 12.0, 7.25, 1.0])
+        self.assertEqual(out, Outcome.mismatch_value)
+
+    def test_a_constant_inside_the_tolerance_is_not_excused_by_a_reading(self):
+        wide, ref = {"abs": 0.04, "rel": 0.0}, [0.31, 0.30, 0.33, 0.32]
+        self.assertEqual(settle(own([{"scale": 2}]), [0.315] * 4, ref, wide)[2], verify.OWN_UNTESTED)
+
+    def test_the_readings_the_manifest_knows(self):
+        spec = {"oracles": {"definition": {}, "a": {"expect": [{"scale": 2}]}, "b": {"expect": [{"same_as": "definition/e_b"}]}}}
+        for form, listed in (({"scale": 2.0}, True), ({"scale": 3}, False), ({"same_as": "a"}, True),
+                             ({"same_as": "definition/e_b"}, True), ({"same_as": "definition/other"}, False),
+                             ({"same_as": "2 * a"}, False)):
+            self.assertEqual(verify.listed_reading(form, spec), listed, form)
+        m = own([{"scale": 3}], own_listed=[])
+        self.assertEqual(settle(m, [3.0, 6.0], [1.0, 2.0])[2], verify.OWN_UNLISTED)
+
+    def test_a_factor_against_a_summary(self):
+        from runner import sized
+        ref = [float(i % 97) + 0.5 for i in range(3000)]
+        m = own([{"scale": 2}], summary=sized.summarize(ref), exact=False)
+        self.assertEqual(settle(m, [2 * x for x in ref], [])[2], verify.OWN_TESTED)
+        self.assertEqual(settle(m, [2 * x for x in ref[:-1]] + [ref[-1] + 9], [])[0], Outcome.mismatch_value)
+
     def test_a_reading_whose_named_output_is_absent_stays_untested(self):
         m = own([{"same_as": "networkx"}], named={"networkx": None})
         self.assertEqual(settle(m, [2.0], [1.0])[2], verify.OWN_UNTESTED)
@@ -125,6 +160,45 @@ class OwnDeclarations(unittest.TestCase):
         self.assertEqual(d[("g", "e", "definition")].reading, [{"scale": 2}])
         self.assertIsNone(d[("h", "e", "definition")].reading)
         self.assertEqual("x: " + d[("h", "e", "definition")], "x: our convention")
+
+
+class DocumentedRows(unittest.TestCase):
+    """The reference is a tool's value under its documented difference: what holds the candidate's."""
+
+    def row(self, ours, ref, expect, known=None, **kw):
+        m = meta(decl="differs", waiver="tag", expect=expect, established=known, **kw)
+        out, detail, cls = settle(m, ours, ref)
+        return (out, verify.row_group(cls, m, detail)) if out == Outcome.documented else (out, None)
+
+    def test_the_established_value_is_asked_for(self):
+        for expect in ([{"same_as": "x"}], [{"values": [0]}], [{"instead": [0]}], [{"le": True}], None):
+            named = {"x": [0.0]}
+            self.assertEqual(self.row([5.0], [0.0], expect, (False, "definition"), named=named)[0], Outcome.mismatch_value, expect)
+        self.assertEqual(self.row([5.0], [0.0], [{"same_as": "x"}], (True, "definition"), named={"x": [0.0]})[1],
+                         ("manifest", "tested"))
+        # the named output is missing: the row is untested, and never pinned
+        self.assertEqual(self.row([5.0], [0.0], [{"same_as": "x"}], (True, "definition"), named={"x": None})[1],
+                         ("manifest", "untested"))
+
+    def test_without_one_a_form_that_reads_the_tool_alone_tests_nothing(self):
+        nan = float("nan")
+        for expect, ref, ours in (([{"instead": ["NA"]}], [verify.cells.NA], [123.0, 456.0]),
+                                  ([{"values": [0, "nan"]}], [0.0, nan, 0.0], [5.0, 1e9, -3.0]),
+                                  ([{"same_as": "x"}], [1.0], [7.0]), ([{"within": {"abs": 1}}], [0.5], [0.9])):
+            got = self.row(ours, ref, expect, named={"x": [1.0]}, range=(0.0, 1.0) if ref == [0.5] else None)
+            self.assertEqual(got[1], ("manifest", "untested"), expect)
+        self.assertEqual(self.row([1.0, 2.0], [2.0, 4.0], [{"scale": 2}])[1], ("manifest", "tested"))
+        self.assertEqual(self.row([1.0, 4.0, 3.0], [2.0, 4.0, 6.0], [{"scale": 2}])[0], Outcome.mismatch_value)
+        self.assertEqual(self.row([1e12], [1.0], [{"le": True}])[1], ("manifest", "direction"))
+        self.assertEqual(self.row([0.0], [1.0], [{"ge": True}], range=(0.0, 1.0))[1], ("manifest", "untested"))
+        self.assertEqual(self.row([-9.0], [1.0], None)[1], ("manifest", "pinned"))
+
+    def test_a_property_is_asked_of_the_candidate(self):
+        from runner import objects
+        g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
+        e = [{"property": "greedy_color_valid"}]
+        self.assertEqual(self.row([1.0, 0.0, 1.0], [0.0, 1.0, 0.0], e, graph=g)[1], ("manifest", "property"))
+        self.assertEqual(self.row([1.0, 1.0, 0.0], [0.0, 1.0, 0.0], e, graph=g)[0], Outcome.mismatch_value)
 
 
 class VerdictLine(unittest.TestCase):
@@ -197,6 +271,13 @@ class NoInformation(unittest.TestCase):
             self.assertNotEqual(verify.settle(meta(), ours, ref, self.WIDE, None, None)[0], Outcome.match, ours)
         self.assertEqual(verify.settle(meta(), list(ref), ref, self.WIDE, None, None)[2], "match")
 
+    def test_a_last_bit_decides_nothing(self):
+        solver, residue = {"abs": 0.0, "rel": 1e-5}, [0.2 + 5e-7, 0.2 - 5e-7, 0.2, 0.2, 0.2]
+        for ref, tol, want in ((residue, solver, Outcome.match), (self.REF, self.WIDE, Outcome.mismatch_value)):
+            mu = sum(ref) / len(ref)
+            for ours in ([mu] * len(ref), [mu + 1e-12] + [mu] * (len(ref) - 1)):
+                self.assertEqual(verify.settle(meta(), ours, ref, tol, None, None)[0], want)
+
     def test_a_reference_without_variation_is_a_value(self):
         ref = [0.25] * 6
         self.assertEqual(verify.settle(meta(), list(ref), ref, self.WIDE, None, None)[2], "match")
@@ -262,6 +343,16 @@ class Cells(unittest.TestCase):
         two = (Outcome.match, verify.BOUNDED, meta(special="le"), {})
         self.assertEqual(self.state(one), "not_judged:one_sided")
         self.assertEqual(self.state(one, two), "bounded")
+
+    def test_a_waived_row_is_not_covered_by_one_that_agrees(self):
+        right = (Outcome.match, "match", meta(), {})
+        self.assertEqual(self.state(right, (Outcome.documented, verify.OWN_UNTESTED, own(), {})), "not_judged:own_untested")
+        self.assertEqual(self.state(right, (Outcome.documented, verify.OWN_TESTED, own(), {})), "reading")
+
+    def test_rows_that_hold_a_part_hold_no_cell(self):
+        for cls in ("partial", verify.MATCH_CONSTANT, "waived_match"):
+            self.assertEqual(verify.row_group(cls, meta()), ("in_part", cls))
+            self.assertEqual(self.state((Outcome.match, cls, meta(), {})), "not_judged:" + cls)
 
     def test_a_failed_row_fails_the_cell(self):
         self.assertEqual(self.state((Outcome.mismatch_value, "mismatch.value", meta(), {}),
@@ -344,10 +435,21 @@ class ExitCode(unittest.TestCase):
     WRONG = (meta(), [1.0, 3.0], [1.0, 2.0])
 
     def test_a_pass_exits_0(self):
-        rc, text, written = self.run_gate([self.AGREE, self.TESTED])
+        rc, text, written = self.run_gate([self.AGREE] * 9 + [self.TESTED])
         self.assertEqual(rc, 0, text)
         self.assertIn("gate passes with", text)
         self.assertEqual(written["exit"], 0)
+
+    def test_the_candidates_own_conventions_may_not_carry_the_run(self):
+        rc, text, _w = self.run_gate([self.AGREE] * 8 + [self.TESTED])
+        self.assertEqual(rc, 3, text)
+        self.assertIn("1 of the 9 rows held to a value differ by the candidate's own convention, more than 10%", text)
+
+    def test_a_reading_the_manifest_does_not_know_exits_3(self):
+        m, ours, ref = self.TESTED
+        rc, text, _w = self.run_gate([self.AGREE] * 20 + [(dict(m, own_listed=[]), ours, ref)])
+        self.assertEqual(rc, 3, text)
+        self.assertIn("1 of them fit a reading that the manifest does not know", text)
 
     def test_rows_on_their_authors_word_exit_3(self):
         rc, text, written = self.run_gate([self.AGREE, self.WORD])

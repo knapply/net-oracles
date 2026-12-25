@@ -33,8 +33,10 @@ other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 an
 clock proof by the whole call time, and the rest compare values.
 """
 import copy
+import hashlib
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -155,12 +157,13 @@ PLANTS = (
     "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
-    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
     "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT", "NIN", "NRH", "NRL", "NRO", "NRT", "NRP", "NRS",
-    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "RMUT", "NIN", "NRH", "NRL", "NRR", "NRI", "NRO", "NRT", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF",
+    "JGO", "JGW", "JGL", "JGN", "JGD", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
@@ -313,6 +316,7 @@ def verify_plants():
     uph = [judgemod.planted(x, VTOL, 0.5) for x in o]
     nan = float("nan")
     moved = lambda k: [o[0], _below(o[1], VTOL, k)] + o[2:]
+    same = {"decl": "differs", "waiver": "tag", "expect": [{"same_as": "other"}], "named": {"other": [9.0] * 6}}
     return [
         ("V5a", "fault_P5a", {}, o, None, "blocked:wrong_input", "verify loader: a node missing"),
         ("V5b", "fault_P5b", {}, o, None, "blocked:wrong_input", "verify loader: an edge missing"),
@@ -343,6 +347,19 @@ def verify_plants():
          "waived row with an expect: a pinned value that fits neither the reference nor the declared form"),
         ("VEH", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [2.0 * x for x in o],
          {"relation": "differs", "values": o}, "documented", "waived row with an expect: differs as declared"),
+        # a waived row beside a side with the established value: the block names another output (same_as)
+        ("VSR", "clean", {"entry": "sb", "value_side": True}, up, None, "mismatch.value", "the established value is another"),
+        ("VSB", "clean", dict(same, entry="sb"), [9.0] * 6, {"relation": "differs", "values": o}, "mismatch.value",
+         "waived row: the pinned value is neither the tool's nor the established one"),
+        ("VSD", "clean", {"entry": "sg", "value_side": True}, o, None, "match", "the established value"),
+        ("VSG", "clean", dict(same, entry="sg"), [9.0] * 6, {"relation": "differs", "values": o}, "documented",
+         "waived row: the established value"),
+        # the candidate's own reading: one factor for the whole answer
+        ("VWO", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [o[0], o[1]] + [x / 2 for x in o[2:]], {"relation": "differs", "values": o}, "mismatch.value",
+         "own reading: some values equal, the others doubled"),
+        ("VWH", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [x / 2 for x in o], {"relation": "differs", "values": o}, "documented", "own reading: every value doubled"),
         ("VU", "fault_NAN", {"decl": "undefined", "has_golden": True}, None, None, "blocked:garbage",
          "declared undefined, NaN answer, unreadable reference"),
     ]
@@ -959,6 +976,7 @@ from runner import graphio, known, references
 from runner.adapters.host import Unsupported
 
 TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15], ("g6", "mis"): [0.0, 3.0, 5.0]}
+ROWS = @EDGES@                  # the public edge list, in its order
 
 
 class Fixture:
@@ -989,7 +1007,7 @@ def measure(entry, settings, h):
     how = call.get("how", "compute")
     if call.get("note"):
         with open(call["note"], "a") as f:
-            f.write(h.path + "\\n")
+            f.write(h.path + " " + settings["fixture"] + " " + settings["fixture_meta"] + "\\n")
     if how == "reader":
         # reads the golden that sits beside the input in a reference tree
         d = os.path.dirname(h.path)
@@ -998,8 +1016,16 @@ def measure(entry, settings, h):
             return references.mode_values(references.parse_golden(g), settings["mode"])
         return [0.0] * (h.n if call["fn"] == "degree" else 1)
     if how == "lookup":
-        # computes nothing: the stored answer of the fixture it is told it has
-        return list(TABLE[(settings["fixture"], call["fn"])])
+        # computes nothing: the stored answer of the fixture it is told it has, or of the one of that size
+        return list(TABLE.get((settings["fixture"], call["fn"])) or TABLE[("g6", call["fn"])])
+    if how == "order":
+        # computes nothing: row k of the input is row k of the public list, which gives the renaming away
+        out, new = list(TABLE[("g6", call["fn"])]), {}
+        for (a, b), (c, d) in zip(ROWS, h.edges):
+            new[a], new[b] = c, d
+        if len(out) == h.n and sorted(new.values()) == list(range(h.n)):
+            out = [x for _i, x in sorted((new[i], x) for i, x in enumerate(out))]
+        return out
     if call["fn"] == "degree":
         out = [0.0] * h.n
         for a, b in h.edges:
@@ -1048,7 +1074,7 @@ def _relabel_world(tmp):
     cand = os.path.join(tmp, "relabel-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:
-        f.write(RELABEL_ADAPTER)
+        f.write(RELABEL_ADAPTER.replace("@EDGES@", repr(list(EDGES))))
     with open(os.path.join(cand, "candidate.toml"), "w") as f:
         f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
                 'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
@@ -1081,7 +1107,7 @@ def part_relabel(tmp, cfg, res):
     # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
     # an opaque copy outside the reference tree
     got, _s = run("reader", "reader", canaries=False)
-    handed = open(note).read().split() if os.path.exists(note) else []
+    handed = [line.split()[0] for line in open(note)] if os.path.exists(note) else []
     inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
               == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
     ok = got.get("g6/degree/clean") == "mismatch.value" and bool(handed) and not inside
@@ -1105,6 +1131,23 @@ def part_relabel(tmp, cfg, res):
     res.add("NRL", "rows match, the renamed degree row fails",
             f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
             "a lookup table of the public values", ok=ok)
+    # NRR: the candidate that knows the public edge list row by row reads the renaming off the order
+    got, summ = run("order", "order")
+    rl = summ.get("relabel") or {}
+    res.add("NRR", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
+            "a lookup table with the public row order", ok=got == both and rl.get("failed") == ["g6/degree/clean"])
+    # NRI: the renamed question names no fixture
+    with open(os.path.join(refs_dir, "fixtures", "g6", "meta.json"), "rb") as f:
+        meta_sha = hashlib.sha256(f.read()).hexdigest()
+    with open(note, "w"):
+        pass
+    run("names", "compute")
+    told = [line.split()[1:] for line in open(note)]
+    named = [t for t in told if "g6" in t[0] or t[1] == meta_sha]
+    res.add("NRI", "1 of 2 questions names the fixture", f"{len(named)} of {len(told)} questions name the fixture",
+            "the id and the digest beside a renamed input", ok=len(named) < len(told) and len(told) >= 2
+            and len({t[0] for t in told if t not in named}) == 1)
     # NRO, NRT: an entry whose object the runner checks: the candidate that computes the object passes on the
     # renamed graph, the one that answers with the stored object does not
     for pid, how, bad in (("NRO", "compute", []), ("NRT", "lookup", ["g6/mis/clean"])):
@@ -1121,12 +1164,13 @@ def part_relabel(tmp, cfg, res):
     vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
     part = verify.renamed([0.0, 0.0, 1.0, 1.0, 2.0, 2.0], perm, "partition")
     src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
-    rows = verify.write_renamed(src, dst, perm)
+    rows = verify.write_renamed(src, dst, perm, random.Random(1), False)
     want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]
     with open(dst) as f:
         text = f.read()
     ok = vals == [20.0, 30.0, 10.0, 50.0, 60.0, 40.0] and part == [0.0, 1.0, 0.0, 2.0, 2.0, 1.0] and \
-        rows == want_rows and text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in want_rows)
+        rows != want_rows and sorted(map(sorted, rows)) == sorted(map(sorted, want_rows)) and \
+        text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in rows)
     res.add("NRP", "the vector and the edge list renamed", "as expected" if ok else f"{vals} {part} {rows[:2]}",
             "node i renamed perm[i]", ok=ok)
     # NRS: one seed, one permutation; another seed, another
@@ -1144,7 +1188,7 @@ def part_relabel(tmp, cfg, res):
 def part_alarms(res, only):
     """The single-alarm plants (runner/selftest_alarms.py)."""
     from runner import selftest_alarms as al
-    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.verdict_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
                           ("Z", (al.summary_plants,))):
         if only is None or any(p.startswith(prefix) for p in only):
             for fn in parts:

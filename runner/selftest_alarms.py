@@ -104,9 +104,39 @@ def flat_plants():
     got = verify.row_raw(dict(meta, sampled_reference=rec2), [sum(wide) / 6] * 6, wide, tol)[0]
     out.append(_row("JCE", "mismatch.value", got,
                     f"an estimate from 1000000 draws varies by 0.045, its error gives {verify.reference_noise(rec2, wide):.4f}"))
+    # a right constant beside a solver's residue inside the row's tolerance, and a last-bit nudge of either answer
+    solver, residue = {"abs": 0.0, "rel": 1e-5}, [0.2 + 5e-7, 0.2 - 5e-7, 0.2, 0.2, 0.2]
+    nudged = lambda c, n: [c + 1e-12] + [c] * (n - 1)
+    got = [verify.row_raw(meta, v, residue, solver)[0] for v in ([0.2] * 5, nudged(0.2, 5))]
+    out.append(_row("JCN", "match, match", ", ".join(got), "the constant answer to a nearly constant reference, and nudged"))
+    got = [verify.row_raw(meta, v, ref, tol)[0] for v in (mean, nudged(mean[0], 6))]
+    out.append(_row("JCF", "mismatch.value, mismatch.value", ", ".join(got),
+                    "a constant for a reference that varies, and the same nudged by 1e-12"))
     summ = {"kind": "float", "n": 6, "min": 0.30, "max": 0.33}
     why = judgemod.flat_against_varied(mean, summ["min"], summ["max"])
     out.append(_row("JCS", "refused", "refused" if why else "accepted", "the same against a summary's extremes"))
+    return out
+
+
+def verdict_plants():
+    """When a gate with no failing row is still no pass (verify.not_a_pass), each limit alone."""
+    from runner import verify
+    out = []
+
+    def code(**kw):
+        groups = dict({g: {} for g in verify.GROUPS + ("failed",)}, **{g: {"x": n} for g, n in kw.items()})
+        return verify.exit_code(True, True, groups)
+    out.append(_row("JGO", "0, 3", f"{code(agreed=90, own_tested=10)}, {code(agreed=89, own_tested=11)}",
+                    "the candidate's own conventions on a tenth of the rows, and on more"))
+    out.append(_row("JGW", "3", code(agreed=99, own_untested=1), "one row on its author's word"))
+    m = {"decl": "differs", "waiver": "file", "special": None, "mode": "values", "has_golden": True, "own_listed": [],
+         "own_reading": [{"scale": 2}]}
+    cls = verify.settle(m, [2.0, 4.0], [1.0, 2.0], REL, {"relation": "differs", "values": [2.0, 4.0]}, None)[2]
+    out.append(_row("JGL", "own_unlisted, own_untested", f"{cls}, {verify.row_group(cls, m)[0]}",
+                    "a reading that holds and that the manifest does not know"))
+    out.append(_row("JGN", "3", code(manifest=5, not_judged=5), "no row agrees with an established answer"))
+    out.append(_row("JGD", "0, 3", f"{code(agreed=50, declined=50)}, {code(agreed=49, declined=51)}",
+                    "half of the rows declined, and more"))
     return out
 
 

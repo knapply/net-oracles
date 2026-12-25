@@ -90,21 +90,30 @@ def _eq(a, b, tol):
 # every exactly constant vector of one source that passes another exact source's varying vector
 # has a spread under 1e-9 and under 1e-6 of its scale).
 FLAT_FLOOR = {"abs": 1e-9, "rel": 1e-6}
+# A row's own tolerance may state a coarser solver. A reference that varies by less than NEARLY_FLAT of
+# its level, all of it within the tolerance of one constant, is what such a solver gives for a constant.
+NEARLY_FLAT = 1e-3
 
 
-def flat_against_varied(ours, lo, hi, noise=0.0):
-    """Why a candidate vector of two or more equal finite values cannot pass a reference whose
-    finite values span lo .. hi, or "": the reference varies by more than FLAT_FLOOR and more than
+def flat_against_varied(ours, lo, hi, noise=0.0, tol=None):
+    """Why a candidate vector of two or more finite values without variation cannot pass a reference whose
+    finite values span lo .. hi, or "". Without variation: a spread of at most FLAT_FLOOR, so that a last-bit
+    difference in one value decides nothing. The reference varies by more than FLAT_FLOOR, more than
     `noise`, the spread its own sampling error can produce (0 for an exact reference;
-    runner/catalog/sampling.toml)."""
-    if len(ours) < 2 or lo is None or hi is None:
+    runner/catalog/sampling.toml), and more than the residue that the row's tolerance `tol` states
+    (NEARLY_FLAT)."""
+    if len(ours) < 2 or lo is None or hi is None or not all(map(math.isfinite, ours)):
         return ""
-    a = ours[0]
-    if not math.isfinite(a) or any(v != a for v in ours):
+    level = lambda a, b: FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(a), abs(b))
+    a, z = min(ours), max(ours)
+    if z - a > level(a, z):
         return ""
-    floor = max(float(noise), FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(lo), abs(hi)))
+    floor = max(float(noise), level(lo, hi))
+    if tol is not None:
+        top = max(abs(lo), abs(hi))
+        floor = max(floor, min(2 * (tol.get("abs", 0.0) + tol.get("rel", 0.0) * top), NEARLY_FLAT * top))
     if hi - lo > floor:
-        return (f"every one of the {len(ours)} values is {a!r}, and the reference varies from {lo!r} to {hi!r} "
+        return (f"the {len(ours)} values lie within {z - a:.3g} of {a!r}, and the reference varies from {lo!r} to {hi!r} "
                 f"(more than {floor:.3g}): a vector with no variation does not pass a reference with variation")
     return ""
 
