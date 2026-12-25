@@ -66,6 +66,7 @@ import graph_matrices_definition_oracle  # noqa: E402
 import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
 import inference_definition_oracle  # noqa: E402
+import laplacian  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
 import nx_shims_definition_oracle  # noqa: E402
@@ -1572,6 +1573,35 @@ def homophily_assortativity(fx, e):
     xx, yy, xy = (m * sum(t) - u for t, u in (((p * p for p, _ in pairs), x * x), ((q * q for _, q in pairs), y * y),
                                               ((p * q for p, q in pairs), x * y)))
     return [xy / math.sqrt(xx * yy) if xx and yy else math.nan]
+
+
+@rule("sna_infocent", "output")
+def sna_infocent(fx, e):
+    """sna's infocent of a valued matrix, fitted to its output. On a directed network whose matrix is not symmetric the values
+    are lost: every pair with a tie of weight not 0 has a tie of value 1. Nodes without such a tie have 0 and are left out of
+    the matrix C = (L + J)^-1, but 1 / I_i = C_ii + (T - 2 R) / n, T the trace of C and R its row sum 1 / k, divides by
+    the number n of all nodes and not by the k that are left. No value where these hang in several parts (C does not
+    exist, and the tool gives rounding or an error)."""
+    a = np.zeros((fx.n, fx.n))
+    for s, t, w in edges_of(fx):
+        if s != t:
+            a[s, t] += w
+            if not fx.directed:
+                a[t, s] += w
+    if (a != a.T).any():
+        a = ((a != 0) | (a.T != 0)).astype(float)
+    kept = [v for v in range(fx.n) if a[v].any()]
+    if not kept:
+        return [0.0] * fx.n
+    a, k = a[np.ix_(kept, kept)], len(kept)
+    if centrality_extra_definition_oracle.components(a)[1] > 1:
+        return None
+    far = [math.fsum(map(float, row)) / k for row in laplacian.resistances(a)]      # C_ii + (T - 2 / k) / k
+    rest = (math.fsum(far) - 2 / k) / 2                                              # T - 2 / k
+    out = [0.0] * fx.n
+    for v, x in zip(kept, far):
+        out[v] = 1 / (x - rest / k + rest / fx.n)
+    return out
 
 
 @rule("sna_lubness", "output")

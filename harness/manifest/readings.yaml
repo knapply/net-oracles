@@ -880,17 +880,18 @@ square_clustering_as_graphblas:
       undefined_reason: As for the definition of square_clustering, whose undefined_reason says why.
 
 information_centrality_weighted_as_sna:
-  non_numbers: [nan]
-  params: {fn: reading, of: information_centrality_weighted, tool: sna, graph: [no_zero_weights, unit_weights, union]}
+  params: {fn: reading, of: information_centrality_weighted, tool: sna, rule: sna_infocent}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        the definition of information_centrality_weighted on the network as sna reads it: edges
-        of weight 0 left out; every edge with weight 1; directions ignored and each pair joined
-        once
+        sna's infocent of a valued matrix, fitted to its output: on a directed network whose matrix
+        is not symmetric every tie of weight not 0 has value 1; nodes without such a tie have 0 and
+        are left out of the matrix, but the mean over the others still divides by the number of all
+        nodes; no value where the rest hangs in several parts. (entry
+        information_centrality_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of information_centrality_weighted, whose undefined_reason says why.
 

@@ -137,7 +137,7 @@ class Basis(unittest.TestCase):
               "igraph_powerlaw_cutoff", "igraph_strength_assortativity", "igraph_symmetrize",
               "infomap_fixed_partition", "jgrapht_clustering", "jgrapht_transitivity",
               "manynet_effective_size", "manynet_efficiency", "networkit_diameter", "no_single_nodes",
-              "remstats_recency_ties", "sna_lubness", "tnet_strength"]
+              "remstats_recency_ties", "sna_infocent", "sna_lubness", "tnet_strength"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
         self.assertEqual(set(r.BASIS), set(r.RULES))
@@ -447,6 +447,17 @@ class FoundOnRandomGraphs(unittest.TestCase):
         key = "constraint_weighted_as_igraph"
         self.assertEqual(str(self.value(key, net([(0, 1, 3), (2, 0, 0)], n=3))), "[1.0, 1.0, nan]")
         self.assertEqual(str(self.value(key, net([(0, 1, 3), (2, 0, 0), (1, 2, 0)], n=3))), "[nan, nan, nan]")
+
+    def test_sna_counts_the_nodes_it_leaves_out(self):
+        """0-3 of weight 1/2 among five nodes: C = (L + J)^-1 has 3/4 on its diagonal and trace 3/2, rows of sum 1/2, so
+        1 / I = 3/4 + (3/2 - 1) / 5 = 17/20 where the definition divides by 2 and has 1. As two arcs of weight 1/2 the matrix is
+        symmetric and keeps its values; with one arc alone the tie has value 1: C 1/2, trace 1 and 1/2 + 0 / 5 (sna 2.8)."""
+        key = "information_centrality_weighted_as_sna"
+        for arcs, directed, want in (([(0, 3, .5)], False, 20 / 17), ([(0, 3, .5), (3, 0, .5)], True, 20 / 17),
+                                     ([(0, 3, .5)], True, 2.0)):
+            got = self.value(key, net(arcs, n=5, directed=directed))
+            for x, y in zip(got, (want, 0, 0, want, 0)):
+                self.assertAlmostEqual(x, y, 14, (arcs, directed))
 
     def test_a_loop_carries_current_to_the_grounded_node(self):
         """The path 0-1-2, sources 0 and 2, target 0, node 0 grounded: C_11 = C_12 = 1, C_22 = 2. A loop at 1 or 2
