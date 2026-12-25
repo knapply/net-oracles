@@ -530,7 +530,9 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     |h_i| + 2 D ||row i of S||_2 ||h||_2 and ||g'||_2 <= 2 ||h||_2 = E, where |h_i| <= T max_j |R_ij| and ||h||_2 <= T
     max_j ||column j of R||_2, for ||d||_1 < T. (A node that the leading class does not reach has v_i = 0 and a row of R
     from the nodes that reach it only.) x_k and v have unit length, so x_k = c'v + g' with |c' - 1| <= |v'g'| + ||g'||_2^2 = N,
-    |v'g'| <= T max_j |(v'R)_j| + 2 D ||v'S||_2 ||h||_2: the bound is |g'_i| + N v_i. No bound where the guard fails
+    |v'g'| <= T max_j |(v'R)_j| + 2 D ||v'S||_2 ||h||_2: the bound is |g'_i| + N v_i. The step as computed is d + e,
+    e the rounding of a product and a normalization, ||e||_2 <= 2 TAU ||M||_2 / lambda: it enters through R like d, by its
+    2-norm, and once more in the vector returned. No bound where the guard fails
     (the rule does not determine the vector on that graph at that tolerance), where the Perron
     vector is not unique, or with a negative weight.
 
@@ -622,12 +624,13 @@ def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate
     if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
         return None
     r = s @ m @ proj
-    h = big * np.abs(r).max(axis=1) + tau(n) * np.sqrt((r ** 2).sum(axis=1))        # a rounding is known by its 2-norm
-    size = big * float(np.sqrt((r ** 2).sum(axis=0)).max()) + tau(n) * float(np.linalg.norm(r, 2))
-    moved = 2 * m2 * (big * float(u.max()) + tau(n) * float(np.linalg.norm(u))) / uv
+    off = 2 * tau(n) * m2 / (1 + rho)
+    h = big * np.abs(r).max(axis=1) + off * np.sqrt((r ** 2).sum(axis=1))
+    size = big * float(np.sqrt((r ** 2).sum(axis=0)).max()) + off * float(np.linalg.norm(r, 2))
+    moved = 2 * m2 * (big * float(u.max()) + off * float(np.linalg.norm(u))) / uv
     along, side = v @ r, float(np.linalg.norm(v @ s))
-    scale = big * float(np.abs(along).max()) + tau(n) * float(np.linalg.norm(along)) + 2 * moved * side * size + (2 * size) ** 2
-    return [float(x) for x in h + 2 * moved * np.sqrt((s ** 2).sum(axis=1)) * size + scale * v + (n + 2) * U * v]
+    scale = big * float(np.abs(along).max()) + off * float(np.linalg.norm(along)) + 2 * moved * side * size + (2 * size) ** 2
+    return [float(x) for x in h + 2 * moved * np.sqrt((s ** 2).sum(axis=1)) * size + scale * v + off]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):
