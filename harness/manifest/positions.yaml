@@ -104,7 +104,7 @@ constraint_weighted:
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{same_as: definition/constraint_weighted_as_igraph}]
-      differs_when: [loops]
+      differs_when: [loops, zero_weights]
       reason: >-
         igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
         definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term
@@ -112,6 +112,8 @@ constraint_weighted:
         igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16.
         A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined;
         igraph reports 0.
+        A node whose ties all weigh 0 has shares 0 / 0: a node joined to it and to a contact of it
+        gets nan.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       undefined_on: [real_small_senate_month]
@@ -125,7 +127,7 @@ constraint_weighted:
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{same_as: definition/constraint_weighted_as_igraph}]
-      differs_when: [loops]
+      differs_when: [loops, zero_weights]
       reason: >-
         python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
         definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term
@@ -133,6 +135,8 @@ constraint_weighted:
         python-igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to
         4e-16. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is
         undefined; python-igraph reports 0.
+        A node whose ties all weigh 0 has shares 0 / 0: a node joined to it and to a contact of it
+        gets nan.
 
 effective_size:
   non_numbers: [nan]

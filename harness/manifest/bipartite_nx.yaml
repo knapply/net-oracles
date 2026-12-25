@@ -310,10 +310,12 @@ bipartite_modularity:
       call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals"
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
-      expect: [{values: [0]}]
-      differs_when: [edgeless]
+      expect: [{same_as: definition/bipartite_modularity_as_networkx}]
+      differs_when: [edgeless, isolates]
       reason: >-
-        Without edges every share is 0/0 and the modularity undefined; NetworkX gives 0.
+        Where no edge but a loop has an end in the first mode, the edges within the second mode do
+        not count, every share is 0/0 and the modularity undefined; NetworkX gives 0. Every node of
+        the first mode is isolated there but for its loops.
 
 vertex_cover:
   params: {fn: vertex_cover}

@@ -90,10 +90,12 @@ bb_disparity_kept:
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
-      differs_when: [multi_edges]
+      differs_when: [undirected]
+      everywhere: no tag marks a p-value equal to the threshold, which rounding puts on either side
       reason: >-
-        backbone reads the weighted adjacency matrix, where parallel edges
-        are summed into one entry.
+        backbone reads the weighted adjacency matrix, where parallel edges are summed into one
+        entry, and compares p-values computed in doubles: 1 - 4/5 is 0.19999999999999996 there and
+        below 0.2, where the exact p-value 1/5 is not.
 
 bb_disparity_directed:
   non_numbers: [nan]

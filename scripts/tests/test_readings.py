@@ -130,7 +130,7 @@ class Basis(unittest.TestCase):
     """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
-    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bctpy_charpath",
+    FITTED = ["backbone_disparity_kept", "bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bctpy_charpath",
               "blockmodeling_sedist", "cdlib_modularity", "gephi_clustering", "gephi_eigenvector",
               "gephi_harmonic", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
               "homophily_assortativity", "homophily_shares", "igraph_constraint", "igraph_pairs_whole",
@@ -372,6 +372,90 @@ class FloatTies(unittest.TestCase):
         fx = net([(0, 1, 10), (1, 2, 5), (0, 2, 10 / 3)], n=3)
         self.assertGreater(1 / 10 + 1 / 5, 1 / (10 / 3))
         self.assertEqual(r.networkx_float_ties(fx, {"of": "betweenness_weighted_strength"}), [0.0, 0.0, 0.0])
+
+
+class FoundOnRandomGraphs(unittest.TestCase):
+    """Cases no network of the corpus has, worked by hand; the tools' own values are the same (graspologic 3.4.4,
+    NetworkX 3.7)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.man = common.load_manifest()
+
+    def value(self, key, fx):
+        return r.cell(key, self.man[key], fx)
+
+    def test_graspologic_counts_a_loop_as_one_edge_where_the_entry_has_no_weights(self):
+        """0-1 of weight 2, a loop of weight 5 at 0, node 2 alone, a group each. Every edge 1: 2m = 4, degrees 3 and 1,
+        the loop inside once: 1/4 - (9 + 1)/16, and half the last term at resolution 1/2. With the weights: 2m = 14,
+        degrees 12 and 2: 5/14 - (144 + 4)/196. The weights had entered the first two."""
+        fx = net([(0, 1, 2), (0, 0, 5)], n=3)
+        for key, want in (("modularity", Fraction(-3, 8)), ("modularity_resolution", Fraction(-1, 16)),
+                          ("modularity_weighted", Fraction(5, 14) - Fraction(148, 196))):
+            self.assertAlmostEqual(self.value(f"{key}_as_graspologic", fx)[0], float(want), 14, key)
+
+    def test_networkx_bipartite_modularity_without_an_edge_of_the_first_mode(self):
+        """The first mode is nodes 0 and 2. The edge 1-3 has no end in it, nor does a loop at 0 count: 0/0, NetworkX 0.
+        With 0-1 as well m = 1, node 1 has degree 2 and the group of 0 and 1 holds one edge: 1 - 1 * 2."""
+        import bipartite_nx_definition_oracle as definition
+        man, key = self.man, "bipartite_modularity"
+        for edges, plain, tool in (([(1, 3, 1)], math.nan, 0.0), ([(1, 3, 1), (0, 0, 1)], math.nan, 0.0),
+                                   ([(0, 0, 1)], math.nan, 0.0), ([(1, 3, 1), (0, 1, 1)], -1.0, -1.0),
+                                   ([(0, 1, 1), (2, 3, 1)], 0.25, 0.25)):
+            with unittest.mock.patch.object(definition, "top", lambda fx: [0, 2]):
+                fx = net(edges)
+                self.assertEqual(str(definition.cell(key, man[key], fx)[0]), str(plain), edges)
+                self.assertEqual(self.value(f"{key}_as_networkx", fx), [tool], edges)
+
+    def test_networkx_halves_no_edge_of_a_single_node(self):
+        """A loop of length 0 at the only node, source and target: its own predecessor, credited 1. Two such loops share
+        it, a longer one has none. On two nodes the sum is halved: the loop at 0 carries 1/2 there."""
+        key = "cx_ebc_subset_nx_weighted_as_networkx"
+        for loops, want in (([0], [1.0]), ([0, 0], [0.5, 0.5]), ([0, 3], [1.0, 0.0])):
+            self.assertEqual(self.value(key, net([(0, 0, w) for w in loops], n=1)), want)
+        self.assertEqual(self.value(key, net([(0, 0, 0)], n=2)), [0.5])
+
+    def test_tnet_lists_the_nodes_up_to_the_last_with_a_tie(self):
+        """Ties 0-1 and 3-4 of six nodes, a loop at 5 and a tie of weight 0 from 2 to 5 dropped: node 2 has 0, node 5
+        no row (tnet 3.0.16)."""
+        fx = net([(0, 1, 1), (3, 4, 2), (5, 5, 3), (2, 5, 0)], n=6)
+        self.assertEqual(str(self.value("strength_all_as_tnet", fx)), "[1.0, 1.0, 0.0, 2.0, 2.0, nan]")
+
+    def test_backbone_keeps_a_pair_whose_p_value_is_the_threshold(self):
+        """Node 0 holds 4 to 1 and 1 to 2: p = 1 - 4/5 = 1/5 for the first, not below 0.2, but 0.19999999999999996 in
+        doubles (backbone 3.0.4 gives 1 and 0). A loop and a tie of weight 0 change neither."""
+        import backbone_definition_oracle as definition
+        key, edges = "bb_disparity_kept", [(0, 1, 4), (0, 2, 1)]
+        self.assertEqual(definition.cell(key, self.man[key], net(edges, n=3)), [0, 0])
+        for more in ([], [(0, 0, 7), (1, 2, 0)]):
+            self.assertEqual(self.value(f"{key}_as_backbone", net(edges + more, n=3)), [1.0] + [0.0] * (1 + len(more)))
+
+    def test_gephi_pairs_opposite_arcs_one_to_one(self):
+        """Arcs 0-1, 1-0 and 1-0 again: two edges, not one, and the same in any order of the arcs. With 0-2 and 2-0, one
+        edge: node 0 has degree 3 and gives node 1 and node 2 a third of its rank each (a parallel edge counts in the
+        degree alone, F017), node 1 a half and node 2 the whole back: x0 = 0.05 + 0.85 (x1 / 2 + x2), x1 = x2 =
+        0.05 + 0.85 x0 / 3 (Gephi 0.11.3: 0.1780822, 0.1004566 twice)."""
+        arcs = [(0, 1, 1), (0, 2, 1), (2, 0, 1), (1, 0, 1), (1, 0, 1)]
+        for order in (arcs, arcs[::-1], arcs[2:] + arcs[:2]):
+            fx = net(order, n=3, directed=True)
+            self.assertEqual(len(r.opposites_once(fx).src), 3)
+            for x, y in zip(self.value("pagerank_undirected_as_gephi", fx), (13 / 73, 22 / 219, 22 / 219)):
+                self.assertAlmostEqual(x, y, 12)
+
+    def test_igraph_has_no_number_next_to_a_node_whose_ties_weigh_nothing(self):
+        """0-1 of weight 3 and node 2 joined to 0 by a tie of weight 0: its shares are 0 / 0. Alone it enters no path
+        between contacts of 0, whose constraint is 1; joined to 1 as well it does, and all three have none (igraph 2.3.4)."""
+        key = "constraint_weighted_as_igraph"
+        self.assertEqual(str(self.value(key, net([(0, 1, 3), (2, 0, 0)], n=3))), "[1.0, 1.0, nan]")
+        self.assertEqual(str(self.value(key, net([(0, 1, 3), (2, 0, 0), (1, 2, 0)], n=3))), "[nan, nan, nan]")
+
+    def test_a_loop_carries_current_to_the_grounded_node(self):
+        """The path 0-1-2, sources 0 and 2, target 0, node 0 grounded: C_11 = C_12 = 1, C_22 = 2. A loop at 1 or 2
+        adds |C_v2 - C_v0| / 2 at its node, one at 0 nothing."""
+        key, path = "cx_cfb_subset_nx_as_networkx", [(0, 1, 1), (1, 2, 1)]
+        for loops, want in (([], [-0.75, -0.5, -0.75]), ([1], [-0.75, 0.0, -0.75]), ([0, 2], [-0.75, -0.5, 0.25])):
+            got = self.value(key, net(path + [(v, v, 1) for v in loops], n=3))
+            for x, y in zip(got, want):
+                self.assertAlmostEqual(x, y, 14, loops)
 
 
 if __name__ == "__main__":
