@@ -503,9 +503,10 @@ class FoundOnRandomGraphs(unittest.TestCase):
     def test_a_loop_carries_current_to_the_grounded_node(self):
         """The path 0-1-2, sources 0 and 2, target 0, node 0 grounded: C_11 = C_12 = 1, C_22 = 2. A loop at 1 or 2
         adds |C_v2 - C_v0| / 2 at its node, one at 0 nothing."""
-        key, path = "cx_cfb_subset_nx_as_networkx", [(0, 1, 1), (1, 2, 1)]
+        import centrality_extra_definition_oracle as cx
+        key, path = "cx_cfb_subset_nx", [(0, 1, 1), (1, 2, 1)]
         for loops, want in (([], [-0.75, -0.5, -0.75]), ([1], [-0.75, 0.0, -0.75]), ([0, 2], [-0.75, -0.5, 0.25])):
-            got = self.value(key, net(path + [(v, v, 1) for v in loops], n=3))
+            got = cx.cell(key, self.man[key], net(path + [(v, v, 1) for v in loops], n=3))
             for x, y in zip(got, want):
                 self.assertAlmostEqual(x, y, 14, loops)
 

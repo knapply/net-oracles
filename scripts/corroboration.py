@@ -85,8 +85,8 @@ file, and on a line there that no row bears out. summary.json counts the corrobo
 only a marker which the tools gave.
 
 A restated definition carries its tool's name only on a row where that tool has a value. Entries whose
-references are equal on every fixture and from every oracle both have (`repeats`) are one piece of
-evidence: summary.json `told_apart` counts each group once.
+references are equal on every fixture and from every oracle both have (`repeats`), or that
+harness/inseparable.toml proves equal on every network, are one piece of evidence: summary.json `told_apart` counts each group once.
 
 Disagreements. Two sides of class `value` and of different lineages on one row are two reference
 values for one answer. When they differ beyond the pair tolerance `check` fails and names the row:
@@ -587,11 +587,21 @@ def object_checked(names) -> int:
     return sum(constant_outcomes().get(e) == "b" for e in names)
 
 
+def one_answer(lin: dict, manifest: dict, listed: Path = HARNESS / "inseparable.toml") -> list[list[str]]:
+    """The groups that are one question however their files differ: [[same]] of agreement/lineage.toml, and the pairs
+    harness/inseparable.toml proves equal on every network ([[equal]]), whose files may part in the last digit."""
+    groups = [s["entries"] for s in lin.get("same", [])]
+    for block in tomllib.loads(listed.read_text()).get("equal", []):
+        names, others = block["entries"], block.get("with") or []
+        groups += [[a, b] for a in names for b in others if a != b] if others else [names]
+    return [g for g in groups if set(g) <= set(manifest)]
+
+
 def repeats(harness: Path, entries, skip=(), same=()) -> list[list[str]]:
     """Groups of entries that no fixture tells apart: their references are equal on every fixture both
     have, from every oracle both have, and one oracle gives them the same files on at least
     refs.CONSTANT_MIN fixtures. Such a group is one piece of evidence, whatever its entries ask.
-    `same`: groups declared in agreement/lineage.toml ([[same]]), the same question in two areas."""
+    `same`: groups that are one question by a declaration (one_answer)."""
     entries = set(entries) - set(skip)
     have = collections.defaultdict(lambda: collections.defaultdict(dict))
     for p in sorted((harness / "golden").glob("*/*/*.csv")):
@@ -1124,7 +1134,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             "delivers": dict(sorted(collections.Counter(k for k, _g in lin["delivers"].values()).items())),
             "object_rows": object_rows, "marker_rows": dict(sorted(marker_rows.items())),
             "lin": lin, "links": entry_links(manifest)["links"],
-            "repeats": repeats(harness, manifest, constant, [s["entries"] for s in lin.get("same", []) if set(s["entries"]) <= set(manifest)])}
+            "repeats": repeats(harness, manifest, constant, one_answer(lin, manifest))}
 
 
 def lane_of(a: str) -> str:

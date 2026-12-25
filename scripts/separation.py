@@ -9,6 +9,12 @@ network, by a theorem or because they are one quantity under two names, with the
 or `open`, they differ on some network that is not in harness/fixtures, with the reason they agree on
 those that are. The number of open pairs is pinned in the same file and may only fall.
 
+A copy is refused, whatever its reason. An entry that equals another and whose tools are all declared to
+differ from it on every network where they answer holds nothing: its value is the other entry's, and what
+its tool does is compared with neither. It must hold the tool's own reading, or go, with the tool's
+difference declared at the entry that remains. (Two entries that are one answer and both have a tool that
+agrees are one piece of evidence: scripts/corroboration.py counts them once.)
+
 Two entries are not told apart when, on every network both cover, the reference of one passes the
 comparison of the other (its `compare` mode and its tolerance, runner/verify.py), in one direction or
 in the other: a one-way pass is enough for a wrong answer to be accepted. An entry compared as a bound
@@ -178,8 +184,30 @@ def listing(data: dict) -> tuple[dict[tuple, str], list[str]]:
     return out, problems
 
 
+def copies(r: References, listed: dict) -> list[str]:
+    """The entries of a pair `equal` that no tool of theirs stands beside anywhere, while the other entry has one. An entry
+    that is a bound on its tool's answer (compare: le, ge) reads the tool all the same."""
+    def tools(entry):
+        sides = {o: s for o, s in (r.manifest[entry].get("oracles") or {}).items() if o != "definition"}
+        blocks = (r.manifest[entry].get("oracles") or {}).values()
+        bound = {"le", "ge"} & {r.manifest[entry].get("compare"), *(s.get("compare") for s in blocks if isinstance(s, dict))}
+        return bool(sides) and not bound, any(
+            f"{os.sep}definition{os.sep}" not in p for paths in r.files.get(entry, {}).values() for p in paths)
+    out = set()
+    for (a, b), kind in listed.items():
+        if kind == "equal" and a in r.manifest and b in r.manifest:
+            for one, other in ((a, b), (b, a)):
+                has, stands = tools(one)
+                if has and not stands and tools(other)[1]:
+                    out.add(f"{one} is a copy of {other}: every tool it has is declared to differ from it on every network, so "
+                            f"its value is the other entry's and it reads no tool. Let its definition be the tool's reading, or "
+                            f"drop it and declare the difference at {other}")
+    return sorted(out)
+
+
 def check(r: References, data: dict) -> list[str]:
     listed, problems = listing(data)
+    problems += copies(r, listed)
     found = pairs(r)
     for (a, b), common in found.items():
         if (a, b) not in listed:

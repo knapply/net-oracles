@@ -715,8 +715,7 @@ cx_ecfb_raw:
         solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
         number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfb_subset_nx:
-  non_numbers: [nan]
-  params: {fn: cx_current_flow_subset, as_returned: true}   # as_returned: the tool's value as it gives it
+  params: {fn: cx_current_flow_subset, networkx: true, as_returned: true}   # NetworkX's reading, and its value as it gives it
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
@@ -729,20 +728,35 @@ cx_cfb_subset_nx:
         (on a disconnected network no current flows between the components, so the sum over all
         pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0 or forms a
         random walk without steps.
-      expect: [{same_as: definition/cx_cfb_subset_nx_as_networkx}]
-      differs_when: [undirected]
-      everywhere: the constant is subtracted on every network
+      expect: [{within: {rel: 1.7e-11, abs: 1.3e-13}}]
+      differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX credits each end of a pair with half the unit current it sends or takes in, and
-        then subtracts 1 / (n - 2) from every node, the credit of all pairs, whatever the two sets
-        (finding F095): values fall below 0. cx_cfb_subset holds the same flows with both undone.
-        The tolerance is the rounding bound of NetworkX's dense solve on senate_month, as in
-        cx_cfb_subset: largest difference from the reading 3.0e-14.
-      tolerance: {rel: 1.7e-11, abs: 1.3e-13}
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
+        the throughput the solve gives, not to the value: the entry subtracts 1 / (n - 2) = 1/128 =
+        0.0078 from every node, so node 111 (throughput 0.0076861) is left with -0.00012637083809288444
+        (exact, 200-bit integers), where NetworkX has -0.00012637083808113639, off by 1.2e-14: 9.3e-11 of
+        the small rest and 1.5e-12 of the throughput. The absolute part is that term's share, 1.7e-11 / 128. The
+        entry reads the network unweighted; its negative weights play no part.
     definition:
       call: >-
-        as cx_cfb_subset: throughput over ordered pairs s in even, t in thirds, s != t, endpoints
-        excluded, / (n - 1)(n - 2)
+        what the function returns (source, BSD), and no measure of its own: cx_cfb_subset with each
+        end of a pair credited half the unit current, then 1 / (n - 2) subtracted from every node,
+        the credit of all pairs, whatever the two sets (F095); a loop at v adds, at v, the current an
+        edge from v to the node NetworkX grounds would carry, the first of its reverse
+        Cuthill-McKee ordering (flow_matrix.py)
+      undefined_on: [single_node]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
+      undefined_reason: >-
+        Compared where NetworkX defines the measure (connected simple graphs).
 
 cx_cfb_approx:
   non_numbers: [nan]

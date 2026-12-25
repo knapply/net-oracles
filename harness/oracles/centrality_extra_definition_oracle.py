@@ -649,8 +649,9 @@ def current_flow(fx, e):
                 if s == t:
                     continue
                 tau, cur = throughputs(n, pairs, x, s, t)
-                # The definition leaves the endpoints out. NetworkX (its reading) credits each
-                # with half the unit current it sends or receives ...
+                # The definition leaves the endpoints out. NetworkX (cx_cfb_subset_nx, its reading:
+                # current_flow_betweenness_subset.py and flow_matrix.py, BSD) credits each with
+                # half the unit current it sends or receives ...
                 tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
                 node += tau
                 pair_cur += 0.5 * cur
@@ -659,8 +660,20 @@ def current_flow(fx, e):
         pair_cur *= scale
         if e.get("networkx") and normalized:
             # ... and subtracts the endpoint share of the all-pairs measure,
-            # 1 / (n - 2), from every node whatever the subsets.
+            # 1 / (n - 2), from every node whatever the subsets (F095).
             node -= 1.0 / (n - 2)
+            looped = {a for a, b in zip(fx.src, fx.tgt) if a == b}
+            if looped and not edges:
+                # A loop of conductance 1 at v carries what an edge from v to the grounded node
+                # would, the first of the reverse Cuthill-McKee ordering: the row of the incidence
+                # matrix holds one end alone. The sum over the pairs of |C_vs - C_vt|, C the inverse
+                # of the Laplacian without the grounded node, is added at v.
+                ground = cuthill_mckee(fx)[0]
+                rest = [v for v in range(n) if v != ground]
+                inverse = np.zeros((n, n))
+                inverse[np.ix_(rest, rest)] = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[np.ix_(rest, rest)])
+                for v in looped:
+                    node[v] += scale * math.fsum(abs(inverse[v, s] - inverse[v, t]) for s in src for t in tgt)
     elif fn == "cx_current_flow_approx":
         drawn = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
         if not drawn or (n < 3 and normalized):

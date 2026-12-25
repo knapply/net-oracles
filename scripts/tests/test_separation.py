@@ -125,6 +125,27 @@ class Planted(unittest.TestCase):
             got = self.check(equal=[*full, {"entries": ["b", "a"], "reason": "again"}], open_pairs=0)
             self.assertEqual(got, ["a and b: listed more than once"])
 
+    def test_a_copy_whose_tools_all_differ_is_refused(self):
+        """b has a's value and its one tool is declared to differ from it on every network: the value is counted at a, and
+        nothing holds the tool. Where the tool stands on one network, or the entry is a bound on it, b reads it."""
+        two = {"triangle": [1, 2], "square": [3, 4]}
+        listed = [{"entries": ["a", "b"], "reason": "one quantity"}]
+        tool = "    sna:\n      call: planted\n"
+        for g in ("triangle", "square"):
+            for name, last in (("a", 4), ("b", 9)):
+                p = self.root / "golden" / "sna" / g
+                p.mkdir(parents=True, exist_ok=True)
+                (p / f"{name}.csv").write_text("value\n" + ("1\n2\n" if g == "triangle" else f"3\n{last}\n"))
+        for block, copies in (("      differs_when: [undirected]\n", 1), ("      differs_on: [square]\n", 0),
+                              ("      differs_when: [undirected]\n      compare: le\n", 0)):
+            with self.subTest(block):
+                self.text = ""
+                self.entry("a", two, block=tool)
+                self.entry("b", two, block=tool + block)
+                got = self.check(equal=listed, open_pairs=0)
+                self.assertEqual([x for x in got if "b is a copy of a" in x], got)
+                self.assertEqual(len(got), copies)
+
     def test_the_open_pairs_are_pinned(self):
         self.entry("a", {"triangle": [1]})
         self.entry("b", {"triangle": [1]})

@@ -346,8 +346,8 @@ class ToolProcedures(Base):
         self.same(value(NX, "cx_ebc_subset_nx_weighted", zero), [0, 0])
         self.same(reading("cx_ebc_subset_nx_weighted_as_networkx", zero), [1 / 2, 1 / 2])
         # The current: the same paths. NetworkX adds 1/2 for each end (node 0 ends 2 pairs, 2 ends 2, 3 ends 2), over 6, less 1/2.
-        self.same(value(NX, "cx_cfb_subset_nx", fx), [0, 1 / 3, 1 / 6, 0])
-        self.same(reading("cx_cfb_subset_nx_as_networkx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])
+        self.same(value(NX, "cx_cfb_subset", fx), [0, 1 / 3, 1 / 6, 0])
+        self.same(value(NX, "cx_cfb_subset_nx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])
 
     def test_edges_of_a_subset_by_paths_not_by_neighbours(self):
         """One source, 0, and one target, 3, three paths: 0-1-5-17-3, 0-7-13-17-3, 0-11-13-17-3 (arcs). Two of them pass 13 -> 17
@@ -375,10 +375,8 @@ class ToolProcedures(Base):
         """Edge 0-1, node 2 alone, values 0, 7, 3: deviations -10/3, 11/3, -1/3, squares 222/9. At lag 1 the mean product is
         -110/9 over the variance 222/27: -55/37. sna's variance has the divisor 2: -110/111; and it writes 0 where no pair is."""
         fx = net([(0, 1, 1)], 3)
-        e = "network_autocorrelation_correlation_sna"
-        self.same(value("inference", e, fx), [1, -55 / 37, NAN, NAN])
         self.same(value("inference", "network_autocorrelation_moran", fx), [1, -55 / 37, NAN, NAN])
-        self.same(reading(e + "_as_sna", fx), [1, -110 / 111, 0, 0])
+        self.same(value("inference", "network_autocorrelation_correlation_sna", fx), [1, -110 / 111, 0, 0])
 
     def test_the_empty_map_is_an_isomorphism(self):
         self.same(value("isomorphism", "vf2pp_iso", net([], 0)), [1, 1])

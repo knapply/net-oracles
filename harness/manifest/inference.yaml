@@ -305,25 +305,21 @@ network_autocorrelation_geary:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_correlation_sna:
-  non_numbers: [nan]
-  params: {fn: network_autocorrelation, kind: correlation, neighborhood: out, lag_max: 3}
+  params: {fn: network_autocorrelation, kind: correlation, convention: sna, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   note: >-
-    The network autocorrelation as the help page of sna's nacf defines it, the autocovariance at the
-    lag over the one at lag 0, which is Moran's I (network_autocorrelation_moran): the entry is here
-    for what the function returns under type = 'correlation', which is another number.
+    The number sna's function returns under type = 'correlation', as it returns it, and no measure of
+    its own: its help page defines the autocovariance at the lag over the one at lag 0, which is
+    Moran's I (network_autocorrelation_moran); the function divides by the variance of num7 with
+    divisor n - 1, writes 1 at lag 0 all the same, and writes 0 at a lag without pairs.
   oracles:
     definition:
-      call: "rho_k = sigma_k / sigma_0 of num7 at lags 0 to 3, exact rationals, NaN at a lag without pairs (inference_definition_oracle.py); the source is sna's help page"
+      call: "sna's rule, found from its output: 1 at lag 0, 0 at a lag without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of squares, exact rationals (inference_definition_oracle.py)"
+      undefined_when: [one_node]
+      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode), as returned"
-      expect: [{same_as: definition/network_autocorrelation_correlation_sna_as_sna}]
-      differs_when: [directed, undirected]
-      everywhere: the divisor n - 1 differs on every network
-      reason: >-
-        nacf divides the autocovariance by the variance of num7 with divisor n - 1, not by the one at
-        lag 0, whose divisor is n, writes 1 at lag 0 all the same, and writes 0 at a lag without pairs.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.

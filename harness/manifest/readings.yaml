@@ -2986,19 +2986,6 @@ bipartite_modularity_as_networkx:
         where no edge but a loop has an end in the first mode (0/0 by the definition) (entry
         bipartite_modularity)
 
-cx_cfb_subset_nx_as_networkx:
-  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, rule: networkx_current_flow_subset}
-  applies_to: undirected
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition with each end of a pair credited half the unit current, then 1 / (n - 2)
-        subtracted from every node (F095); a loop at v adds, at v, the current an edge from v to the
-        node NetworkX grounds would carry, the first of its reverse Cuthill-McKee ordering
-        (flow_matrix.py, BSD) (entry cx_cfb_subset_nx)
-
 ergm_terms_stats_undirected_as_ergm:
   params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
@@ -3027,20 +3014,6 @@ ergm_terms_change_sums_undirected_as_ergm:
         ergm_terms_change_sums_undirected)
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
       undefined_reason: the entry it reads counts its terms on these small undirected networks only
-
-network_autocorrelation_correlation_sna_as_sna:
-  params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        what sna's nacf(type = 'correlation') writes, found from its output: 1 at lag 0, 0 at a lag
-        without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of
-        squares, the autocovariance over the variance with divisor n - 1 (entry
-        network_autocorrelation_correlation_sna)
-      undefined_when: [one_node]
-      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
 
 centralization_closeness_as_igraph:
   params: {fn: reading, of: centralization_closeness, tool: igraph, with: {convention: igraph}}
