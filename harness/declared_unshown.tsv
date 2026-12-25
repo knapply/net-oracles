@@ -13,7 +13,7 @@ assortativity_degree_weighted	pyigraph	agrees	yes
 average_clustering_onnela	bctpy	agrees	yes
 avg_deg_conn_weighted	graphtool	agrees	no
 avg_nbr_deg_weighted	networkx	agrees	yes
-bb_disparity_kept	backbone	agrees	no
+bb_disparity_kept	backbone	agrees	yes
 betweenness_normalized	graphtool	agrees	no
 betweenness_normalized	rustworkx	agrees	no
 bipartite_modularity	networkx	agrees	no

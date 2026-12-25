@@ -91,6 +91,7 @@ bb_disparity_kept:
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
       differs_when: [undirected]
+      witness: [bb_disparity_kept--backbone--351cf331]
       everywhere: no tag marks a p-value equal to the threshold, which rounding puts on either side
       reason: >-
         backbone reads the weighted adjacency matrix, where parallel edges are summed into one
