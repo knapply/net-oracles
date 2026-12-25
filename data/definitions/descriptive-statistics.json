@@ -2245,8 +2245,8 @@
      "definition_gives": "Loops do not affect the classification of a triple of distinct nodes.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_dir: st_triads).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2256,8 +2256,8 @@
      "definition_gives": "A dyad is tied or not: parallel arcs count once.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_dir: st_triads).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {

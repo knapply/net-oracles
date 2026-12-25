@@ -56,4 +56,6 @@
 # 120 to 119 (wrap-fix4): NetworkX's annealed tours are held to the property every tour has (anneal_tours_valid).
 # 119 to 117 (corroborate-9): Girvan and Newman's division is compared where every choice among tied edges gives it, and
 # classical scaling by what every right configuration has, so neither declares a difference any more.
-unchecked = 117
+# 117 to 112 (excuse-fix): homophily's degree assortativity, manynet's effective size and efficiency and sna's lubness
+# are held to their exact rules, and st_triads' difference is NetworkX's, held to its rule on loops, not the definition's.
+unchecked = 112

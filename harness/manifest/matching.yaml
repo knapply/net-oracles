@@ -325,7 +325,8 @@ color_connected_sequential_bfs:
       reason: >-
         Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
         node and take a node's neighbours in any order, and another choice gives other colours there
-        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring. NetworkX
+        makes the same choice on all of them.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
       expect: [{property: greedy_color_valid}]
@@ -355,7 +356,8 @@ color_connected_sequential_dfs:
       reason: >-
         Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
         node and take a node's neighbours in any order, and another choice gives other colours there
-        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring. NetworkX
+        makes the same choice on all of them.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
       expect: [{property: greedy_color_valid}]

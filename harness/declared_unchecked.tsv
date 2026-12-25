@@ -5,8 +5,7 @@
 entry	oracle	scope
 ap_clique_removal	networkx	tags
 ap_large_clique_size	networkx	tags
-ap_nx_random	networkx	fixtures
-assortativity_degree	homophily	tags
+ap_nx_random	networkx	tags+fixtures
 bb_disparity	networkit	tags
 bcapprox_all_weighted	networkx	tags
 betweenness_weighted	definition	tags
@@ -42,8 +41,6 @@ dm_barycenter_weighted	definition	tags
 dm_barycenter_weighted	networkx	tags
 dm_periphery_weighted	definition	tags
 edge_betweenness_weighted	networkx	tags
-effective_size	manynet	tags
-efficiency	manynet	tags
 ei_index_node_homophily	homophily	tags
 eig_laplacian_smallest	networkit	tags
 eig_laplacian_smallest_lanczos	networkit	tags
@@ -74,7 +71,6 @@ infomap_codelength	infomap	fixtures
 infomap_quality	igraph	tags
 information_centrality	sna	tags
 krackhardt_dimensions	sna	tags
-krackhardt_lubness	sna	tags
 label_prop_fast_seeds	pyigraph	tags
 leiden_cpm	pyigraph	fixtures
 leiden_modularity	pyigraph	fixtures
@@ -98,7 +94,7 @@ max_cliques	jgrapht	tags
 mixing_matrix_nodes	homophily	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
-nx_kernighan_lin	networkx	fixtures
+nx_kernighan_lin	networkx	tags+fixtures
 nxo_prominent_greedy	networkx	tags+fixtures
 nxo_prominent_group	networkx	tags
 nxo_prominent_group_members	networkx	tags
@@ -108,10 +104,9 @@ rem_fit_activity	remstats	fixtures
 rem_fit_basic	remstats	fixtures
 rem_fit_closure	remstats	fixtures
 rem_fit_ties	remstats	fixtures
-st_hampath	networkx	fixtures
-st_kfactor_edges	networkx	fixtures
-st_mwm_pairs	networkx	fixtures
-st_triads	definition	tags
+st_hampath	networkx	tags+fixtures
+st_kfactor_edges	networkx	tags+fixtures
+st_mwm_pairs	networkx	tags+fixtures
 triad_census	igraph	tags
 triad_census	pyigraph	tags
 voronoi_radius1	pyigraph	fixtures

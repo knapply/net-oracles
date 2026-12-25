@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "networks": 37,
+ "entries": {
+  "measures": 1537,
+  "readings": 211
+ },
+ "applies": {
+  "measures": 45025,
+  "readings": 5544
+ },
+ "measures": {
+  "cells": {
+   "value": 37173,
+   "bound": 798,
+   "tested": 839,
+   "untested": 303,
+   "missing": 40,
+   "not_computed": 730,
+   "outside": 179,
+   "undefined": 1744,
+   "elsewhere": 3219
+  },
+  "sides": {
+   "value": 93488,
+   "bound": 1014,
+   "tested": 2872,
+   "untested": 755,
+   "missing": 441,
+   "not_computed": 2684,
+   "outside": 303,
+   "undefined": 6734,
+   "elsewhere": 7301
+  }
+ },
+ "readings": {
+  "cells": {
+   "value": 3743,
+   "bound": 0,
+   "tested": 0,
+   "untested": 0,
+   "missing": 1490,
+   "not_computed": 58,
+   "outside": 47,
+   "undefined": 206,
+   "elsewhere": 0
+  },
+  "sides": {
+   "value": 3743,
+   "bound": 0,
+   "tested": 0,
+   "untested": 0,
+   "missing": 1490,
+   "not_computed": 58,
+   "outside": 47,
+   "undefined": 206,
+   "elsewhere": 0
+  }
+ }
+}

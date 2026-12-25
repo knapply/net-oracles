@@ -303,13 +303,14 @@ class InPlaceOfABound(unittest.TestCase):
             for a, b in zip(x, y))
 
     def test_the_rule_is_the_tools_value_and_the_definition_is_not(self):
-        entries = common.load_manifest()
+        entries, still = common.load_manifest(), set()
         for name, tool in self.READINGS.items():
             spec, seen, moved = entries[name], 0, 0
             of = spec["params"]["of"]
             tol, ordered = entries[of]["tolerance"], entries[of].get("compare") != "sorted"
             tol = entries[of]["oracles"][tool].get("tolerance", tol)
-            for network in self.NETWORKS:
+            # of the weighted networks the migration between states has loops and ties of weight 0
+            for network in (*self.NETWORKS, *(["real_small_state_migration"] if spec.get("requires_weights") else [])):
                 fx = common.load_fixture(network)
                 if not common.applies(spec, fx) or not (common.GOLDEN / tool / network / f"{of}.csv").exists():
                     continue
@@ -322,10 +323,15 @@ class InPlaceOfABound(unittest.TestCase):
                 broken[-1] = float(broken[-1]) + 1 if math.isfinite(float(str(broken[-1]).replace("NA", "nan"))) else 1.0
                 self.assertTrue(self.apart(got, broken, tol, ordered), (name, network, "one value moved by 1"))
                 seen += 1
-                if (common.GOLDEN / "definition" / network / f"{of}.csv").exists():
-                    moved += self.apart(common.read_values("definition", network, of), want, tol, ordered)
+                plain = "definition" if "definition" in entries[of]["oracles"] else "igraph"
+                if (common.GOLDEN / plain / network / f"{of}.csv").exists():
+                    moved += self.apart(common.read_values(plain, network, of), want, tol, ordered)
             self.assertGreater(seen, 0, name)
-            self.assertGreater(moved, 0, f"{name} is needed nowhere here")
+            if not moved:
+                still.add((of, tool))
+        shown_nowhere = {tuple(ln.split("\t")[:2]) for ln in (ROOT / "harness" / "declared_unshown.tsv").read_text()
+                         .splitlines()}
+        self.assertEqual(still - shown_nowhere, set(), "readings that no network here needs")
 
     def test_the_census_of_a_set_counts_half_a_loop(self):
         """Loops at 1 and 3, S = {0} with node 1 next to it: floor(2 / 2) - floor(1 / 2) = 1; without the

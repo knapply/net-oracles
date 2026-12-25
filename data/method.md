@@ -66,6 +66,10 @@ The tolerance of every record is stored in `data/conventions.json` (`tolerance`:
 
 The distribution of the tolerances used is in the [table below](#tolerance-table). A tolerance is never widened to make an entry agree: where a tool differs by more than the tolerance and the difference is a convention, the entry is `checked-convention`.
 
+## How much is held to a value, and what is excused {#excuses}
+
+{{EXCUSES}}
+
 ## What each state means {#states}
 
 {{STATE_SECTIONS}}

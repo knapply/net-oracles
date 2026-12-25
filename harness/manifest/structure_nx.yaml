@@ -54,7 +54,7 @@ st_kl:
     networkx:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
-      undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
+      undefined_reason: "Not computed: NetworkX deep-copies the graph once per edge, and the 784-arc fixture is skipped for time"
       size_limit: {edges: 300}
       size_reason: >-
         NetworkX deep-copies the graph once per edge and searches paths in the whole graph for each
@@ -212,7 +212,7 @@ st_embedding:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar"
-      expect: [{property: planar_embedding_valid}]
+      expect: [{property: planar_embedding_valid}, {same_as: definition/st_embedding_euler}]  # the second: NA, not planar
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
@@ -490,7 +490,7 @@ st_tsp:
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)).
-      expect: [{property: tour_walks_valid}]
+      expect: [{property: tour_walks_valid}, {same_as: definition/st_tsp_valid}]  # the second: NA, no walk
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,

@@ -10,7 +10,9 @@ nodes (set and dict order), which NetworkX does not document, and not by the gra
 answers fit the documented procedure, so the value is not uniquely defined there and may not
 stand as a reference. Such a fixture belongs in the entry's `differs_on`; the entry's property
 check (named in its reason) judges a candidate's answer instead. A fixture where no renaming
-changes the answer keeps NetworkX's value as a reference. The renamings are the reversal and 39
+changes the answer is no evidence that the definition singles it out: where the definition gives
+no answer, NetworkX's is no reference on any fixture (scripts/excuses.py), and such an entry also
+declares its difference `everywhere`; its `differs_on` stays the list of the witnesses. The renamings are the reversal and 39
 shuffles of random.Random(20261220), in that order; the first one that changes the answer is the
 witness.
 
@@ -45,7 +47,7 @@ within each half; nx_hk_mates and nx_eppstein read each node's side from the fix
 are renamed within their side (CLASSES). An
 entry whose single run is slow gets the reversal and two shuffles above 40 nodes instead of 40
 renamings (tries): a renaming that changes the answer is a witness however few were tried, and a
-fixture without one keeps NetworkX's value. A fixture the manifest declares undefined for NetworkX
+fixture without one is left out of the list. A fixture the manifest declares undefined for NetworkX
 has no value and is not run.
 
     python3 scripts/order_dependence.py list [ENTRY ...]    # entry, fixture, witness renaming (or none)

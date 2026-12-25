@@ -594,7 +594,8 @@ def _no_better_merge_arcs(g, params, lines):
 def _bipartite_matching(g, params, lines):
     """[every pair an edge and no node in two pairs, as many pairs as a maximum matching has] of a
     matching of the simple graph, which must be bipartite. Object: a line per node, its mate or NA;
-    or a line `node mate` per matched node (both ends listed)."""
+    or a line `node mate` per matched node (both ends listed), and the one line `-2 -2` where no node is
+    matched."""
     adj = g.simple_adj()
     rows = [group(ln) for ln in lines]
     if all(len(r) == 1 for r in rows):
@@ -602,7 +603,7 @@ def _bipartite_matching(g, params, lines):
             raise ObjectError(f"a mate per node is due ({g.n} lines)")
         pairs = [(float(v), r[0]) for v, r in enumerate(rows) if not cells.is_na(r[0])]
     else:
-        pairs = list(rows)
+        pairs = [] if rows == [(-2.0, -2.0)] else list(rows)
     mate = {}
     for r in pairs:
         if len(r) != 2 or node(g, r[0]) is None or node(g, r[1]) is None or r[0] in mate:
@@ -751,12 +752,13 @@ def _steiner(g, params, lines):
     """[a tree that spans the terminals and ends only in terminals, no heavier than a minimum
     spanning tree of the terminals' shortest-path distances] of a Steiner tree: the bound that
     Mehlhorn's (1988) construction proves for every way of breaking its ties (within 2 (1 - 1/t) of
-    the optimum). Terminals: every third node. Object: one input position per edge."""
+    the optimum), as Kou's (1981) does. Terminals: every third node, or the first three (`terminals: three`) or
+    five (`few`) of them. Object: one input position per edge."""
     cut = _removed_arcs(g, lines)
     if cut is None:
         return [0.0, 0.0]
     weigh = Fraction if params.get("weighted") else (lambda _w: Fraction(1))
-    terms = list(range(0, g.n, 3))
+    terms = list(range(0, g.n, 3))[:{"three": 3, "few": 5}.get(params.get("terminals"))]
     tree = [g.edges[i] for i in sorted(cut)]
     nodes = {x for a, c, _w in tree for x in (a, c)}
     ends = [x for a, c, _w in tree for x in (a, c)]

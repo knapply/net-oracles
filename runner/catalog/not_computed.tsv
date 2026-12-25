@@ -94,7 +94,6 @@ automorphism_order_multi	definition	real_small_senate_month
 automorphism_order_multi	networkx	real_small_activsg200
 automorphism_order_multi	networkx	real_small_go_slim
 automorphism_order_multi	networkx	real_small_senate_month
-bb_mlf_directed	definition	real_small_bea_use71
 bb_mlf_directed	definition	real_small_state_migration
 bb_mlf_directed_as_backbone	definition	real_small_state_migration
 canonical_pairs	nauty	real_small_glottolog_chibchan
@@ -1088,6 +1087,7 @@ flow_betweenness_all_pairs	definition	weighted_und
 flow_betweenness_all_pairs	sna	real_small_activsg200
 flow_betweenness_all_pairs	sna	real_small_osm_village
 flow_betweenness_all_pairs	sna	real_small_senate_month
+flow_betweenness_all_pairs	sna	single_node
 flow_betweenness_all_pairs_as_sna	definition	gnp_dir_dense
 flow_betweenness_all_pairs_as_sna	definition	gnp_und_dense
 flow_betweenness_all_pairs_as_sna	definition	les_miserables
@@ -1193,6 +1193,7 @@ flow_betweenness_max	definition	weighted_und
 flow_betweenness_max	sna	real_small_activsg200
 flow_betweenness_max	sna	real_small_osm_village
 flow_betweenness_max	sna	real_small_senate_month
+flow_betweenness_max	sna	single_node
 flow_betweenness_max_as_sna	definition	gnp_dir_dense
 flow_betweenness_max_as_sna	definition	gnp_und_dense
 flow_betweenness_max_as_sna	definition	les_miserables
@@ -2870,6 +2871,7 @@ st_kfactor	networkx	real_small_bea_use71
 st_kfactor	networkx	real_small_state_migration
 st_kfactor_edges	networkx	real_small_bea_use71
 st_kfactor_edges	networkx	real_small_senate_month
+st_kl	networkx	gnp_dir_dense
 st_polynomials	definition	davis_twomode
 st_polynomials	definition	gnp_und_dense
 st_polynomials	definition	gnp_und_sparse
