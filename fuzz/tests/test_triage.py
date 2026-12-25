@@ -161,11 +161,8 @@ class Within(unittest.TestCase):
         chord = [*path, (0, 2, 1.0)]                         # three nodes all tied are never missed
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts], [parts, square]))
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts, square[:3]], [parts, square]))
-        # networkx's sets stand by their node connectivity, not by networkx's word: a set of its own that is too large
-        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)
-        said = {1: [set(range(5))], 2: [set(range(5))]}
-        with mock.patch("networkx.k_components", return_value=said):
-            self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
+        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)          # the tail hangs on one node
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
         ring = [(v, (v + 1) % 5, 1.0) for v in range(5)]
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, ring, False, [wrong[0]], list(wrong)))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))

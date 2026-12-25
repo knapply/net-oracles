@@ -30,6 +30,7 @@ on:
       - "harness/*.tsv"
       - "harness/golden/.hashes"
       - "answers/**"
+      - "packs/requirements.txt"
       - ".github/workflows/agreement.yml"
 
 permissions:

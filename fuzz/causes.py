@@ -507,11 +507,35 @@ def every_arc_a_tie(c) -> bool:
         for k in (("nul", "com"), ("nul", "reg"), ("nul", "com", "reg", "rre", "cre")))
 
 
+def _each_has_its_own(choices) -> bool:
+    """Whether every one of the lists can be given one of its elements, no element twice: a matching by augmenting paths
+    (Berge 1957)."""
+    owner: dict = {}
+    for i in range(len(choices)):
+        back, queue, end = {}, [i], None
+        for j in queue:
+            for x in choices[j]:
+                if x not in back:
+                    back[x] = j
+                    if x not in owner:
+                        end = x
+                        break
+                    queue.append(owner[x])
+            if end is not None:
+                break
+        if end is None:
+            return False
+        while end is not None:              # every list on the path takes the next element and leaves its own to the one before
+            j = back[end]
+            before = next((x for x, k in owner.items() if k == j), None)
+            owner[end], end = j, before
+    return True
+
+
 def _voronoi_possible(n, arcs, rows, apart):
     """Whether a partition is one that the Voronoi method (Deritei et al. 2014) can end with at radius 1 on a simple digraph,
     over every order of the generators of equal density and every choice between equally near generators. `apart`: an arc
     and its reverse count as two ties, in the degrees and densities and in the common neighbours; otherwise as one."""
-    import networkx as nx
     ties = Counter()
     for u, v in set(arcs):
         ties[u, v] += 1
@@ -553,13 +577,9 @@ def _voronoi_possible(n, arcs, rows, apart):
     def fits(chosen) -> bool:
         if len(chosen) < len(cells):       # a generator at distance 0 from another one may keep no node
             return False
-        g = nx.Graph()
         least = [min((far[s][v] for s in chosen if far[s][v] is not None), default=None) for v in range(n)]
-        for x, members in cells.items():
-            g.add_node(("cell", x))
-            g.add_edges_from((("cell", x), s) for s in chosen
-                             if all(far[s][v] is not None and far[s][v] == least[v] for v in members))
-        return len(nx.bipartite.maximum_matching(g, [("cell", x) for x in cells])) == 2 * len(cells) if cells else True
+        return _each_has_its_own([[s for s in chosen if all(far[s][v] is not None and far[s][v] == least[v] for v in members)]
+                                  for members in cells.values()])
 
     left = [groups[x] for x in sorted(groups, reverse=True)]
     seen, stack = set(), [(0, frozenset(), frozenset())]
@@ -3726,20 +3746,48 @@ def cycle_entered_late(c) -> bool:
     return any(min(reached(a, after) & reached(a, before)) < a for a in range(c.n))
 
 
+def _simple_cycles(n, arcs, bound=None):
+    """Every simple cycle of a directed graph (of at most `bound` arcs) once, from its smallest node; a loop is a cycle of
+    one, parallel arcs are one. A path from s goes on only to nodes from which s can still be reached past the path and
+    within the bound, so every step leads to a cycle (Read and Tarjan 1975)."""
+    out_of, into = [set() for _ in range(n)], [set() for _ in range(n)]
+    for u, v in arcs:
+        out_of[u].add(v)
+        into[v].add(u)
+
+    def back(s, path) -> dict:
+        """The arcs from each node to s that avoid the path and the nodes before s."""
+        far, queue = {s: 0}, [s]
+        for v in queue:
+            for u in into[v]:
+                if u > s and u not in far and u not in path:
+                    far[u] = far[v] + 1
+                    queue.append(u)
+        return far
+    for s in range(n):
+        todo = [(s,)]
+        while todo:
+            path = todo.pop()
+            far = back(s, set(path))
+            for v in sorted(out_of[path[-1]], reverse=True):
+                if v == s:
+                    yield path
+                elif v in far and (bound is None or len(path) + far[v] <= bound):
+                    todo.append((*path, v))
+
+
 def _cycles_left_out(c, bound) -> bool:
     """Whether the other side lists every simple cycle (of at most `bound` edges) once, from its smallest node, parallel
-    edges apart, and the tool some of them and nothing else."""
-    import networkx as nx
-    g = nx.MultiDiGraph()
-    g.add_nodes_from(range(c.n))
-    g.add_edges_from((u, v) for u, v, _w in c.edges)
-    every: Counter = Counter()
-    for k, cycle in enumerate(nx.simple_cycles(g, length_bound=bound)):
-        if k >= 10_000:
+    edges as one, and the tool some of them and nothing else."""
+    theirs, every = Counter(c.o), Counter()
+    if Counter(c.t) - theirs:
+        return False
+    for k, cycle in enumerate(_simple_cycles(c.n, {(u, v) for u, v, _w in c.edges}, bound)):
+        row = tuple(map(float, cycle))
+        if k >= 10_000 or row not in theirs:
             return False
-        i = cycle.index(min(cycle))
-        every[tuple(map(float, cycle[i:] + cycle[:i]))] += 1
-    return Counter(c.o) == every and not Counter(c.t) - every
+        every[row] += 1
+    return every == theirs
 
 
 @cause
@@ -3754,39 +3802,111 @@ def cycles_left_out_four(c) -> bool:
     return _cycles_left_out(c, 4)
 
 
+def _cut_below(adj, inside, k):
+    """Fewer than k nodes whose removal parts the nodes `inside` of a simple graph, or None. Such a cut misses one of any k
+    nodes, and that one lies apart from some node it is not tied to (Even 1975); between two nodes, a largest set of paths
+    that share no node gives the least cut (Menger 1927)."""
+    inside = set(inside)
+    near = {v: adj[v] & inside for v in inside}
+    v = min(sorted(inside), key=lambda v: len(near[v]))
+    if len(near[v]) < k and len(near[v]) + 1 < len(inside):
+        return near[v]
+    for s in sorted(inside)[:k]:
+        for t in inside - near[s] - {s}:
+            # a node is an arc from (v, 0), where paths arrive, to (v, 1), where they leave; `used`: the arcs with a path
+            used: set = set()
+            for _ in range(k):
+                back, queue = {(s, 1): None}, [(s, 1)]
+                for v, side in queue:
+                    if (v, side) == (t, 0):
+                        break
+                    ways = [(w, 0) for w in near[v]] if side else [(u, 1) for u in near[v] if ((u, 1), (v, 0)) in used]
+                    if (((v, 0), (v, 1)) in used) == bool(side) and v != s:
+                        ways.append((v, 1 - side))
+                    for x in ways:
+                        if x not in back:
+                            back[x] = (v, side)
+                            queue.append(x)
+                if (t, 0) not in back:
+                    return {v for v in inside if v != s and (v, 0) in back and (v, 1) not in back}
+                x = (t, 0)
+                while back[x] is not None:
+                    a = back[x]
+                    if (x, a) in used:
+                        used.discard((x, a))
+                    else:
+                        used.add((a, x))
+                    x = a
+    return None
+
+
+def _maximal_blocks(adj, k, among) -> set:
+    """The largest sets of more than k nodes, each inside one of the sets `among`, that no k - 1 nodes part. A set that is
+    parted by a cut of fewer than k nodes has each of its own such sets inside one part with the cut (Moody and White
+    2003)."""
+    found, seen, todo = set(), set(), [frozenset(s) for s in among]
+    while todo:
+        s = todo.pop()
+        if s in seen or len(s) <= k:
+            continue
+        seen.add(s)
+        cut = _cut_below(adj, s, k)
+        if cut is None:
+            found.add(s)
+            continue
+        left = set(s) - cut
+        while left:
+            part, queue = set(), [min(left)]
+            while queue:
+                v = queue.pop()
+                if v in left:
+                    left.discard(v)
+                    part.add(v)
+                    queue.extend(adj[v] & left)
+            todo.append(frozenset(part | cut))
+    return {s for s in found if not any(s < x for x in found)}
+
+
 @cause
 def blocks_not_maximal(c) -> bool:
     """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
     the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
     components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
-    one another, which no cut parts (3000 random graphs of 4 to 60 nodes). Every set the tool lacks is shown to be
-    k-connected by its node connectivity, a flow computation of its own, so that a larger set than the tool's stands
-    without a third side."""
-    import networkx as nx
-    g = nx.Graph()
-    g.add_nodes_from(range(c.n))
-    g.add_edges_from((u, v) for u, v, _w in c.ties)
-    right = {(k, frozenset(s)) for k, parts in nx.k_components(g).items() for s in parts if len(s) > k}
+    one another, which no cut parts (3000 random graphs of 4 to 60 nodes). The maximal sets are computed here from
+    least cuts (_maximal_blocks), so that a larger set than the tool's stands without a third side."""
+    from runner.objects import _maximal_cliques
 
     def sets(rows) -> list:
         return [(int(r[0]) // 1000, frozenset(int(x) % 1000 for x in r)) for r in rows
                 if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
     t, o = sets(c.t), sets(c.o)
-    if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o) or set(o) != right:
+    if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o):
         return False
-    if any(nx.node_connectivity(g.subgraph(s)) < k for k, s in right - set(t)):
+    adj = {v: set() for v in range(c.n)}
+    for u, v, _w in c.ties:
+        if u != v:
+            adj[u].add(v)
+            adj[v].add(u)
+    right, k, among = set(), 1, {frozenset(adj)}
+    while among and all(among):
+        among = _maximal_blocks(adj, k, among)
+        right |= {(k, s) for s in among}
+        k += 1
+    if set(o) != right:
         return False
+
+    def tied(a) -> int:
+        return max((len(q) for q in _maximal_cliques({v: adj[v] & a for v in a})), default=0)
     return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
-        any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k
+        any(k == j and a <= b for j, b in right) and len(a) > k and _cut_below(adj, a, k) is None
         for k, a in set(t) - right) and all(
-        any(k == j and b <= a for j, b in t) or all(len(q) <= k for q in nx.find_cliques(g.subgraph(a))) for k, a in right)
+        any(k == j and b <= a for j, b in t) or tied(a) <= k for k, a in right)
 
 
 def _power_law_distances(values, low) -> tuple[float, float]:
     """The largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
     them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
     import numpy as np
-    from scipy.optimize import minimize_scalar
     steps = np.arange(4000.0)
 
     def zeta(a, q) -> float:
@@ -3797,9 +3917,23 @@ def _power_law_distances(values, low) -> tuple[float, float]:
 
     tail = [x for x in values if x >= low]
     logs, n = math.fsum(math.log(x / low) for x in tail), len(tail)
-    # over log(a - 1): the exponent of degrees 242 to 251 is 110, and nothing bounds it from above
-    a = 1 + math.exp(minimize_scalar(lambda b: (1 + math.exp(b)) * logs + n * math.log(zeta(1 + math.exp(b), low)),
-                                     bounds=(-9, 14), method="bounded", options={"xatol": 1e-11}).x)
+    # over log(a - 1): the exponent of degrees 242 to 251 is 110, and nothing bounds it from above; the interval that holds
+    # the least value shrinks by the golden section
+    def cost(b) -> float:
+        return (1 + math.exp(b)) * logs + n * math.log(zeta(1 + math.exp(b), low))
+    lo, hi, gold = -9.0, 14.0, (math.sqrt(5) - 1) / 2
+    x, y = hi - gold * (hi - lo), lo + gold * (hi - lo)
+    fx, fy = cost(x), cost(y)
+    while hi - lo > 1e-10:
+        if fx <= fy:
+            hi, y, fy = y, x, fx
+            x = hi - gold * (hi - lo)
+            fx = cost(x)
+        else:
+            lo, x, fx = x, y, fy
+            y = lo + gold * (hi - lo)
+            fy = cost(y)
+    a = 1 + math.exp((lo + hi) / 2)
     share = lambda x: (x / low) ** -a * zeta(a, x) / zeta(a, low)  # noqa: E731
     below = at = 0.0
     seen = 0
