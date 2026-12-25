@@ -107,7 +107,7 @@ reciprocity_correlation:
         an arc (2,652 of 2,652; the zero flows are arcs of weight 0 and the binary matrix the
         script hands sna counts them), so the correlation is 0 / 0 as on complete5_dir.
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [two_nodes]
       reason: >-
         On a two-node network with one arc the two ordered pairs give the
         perfectly anticorrelated values (1, 0) and (0, 1), so the correlation

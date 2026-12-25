@@ -156,7 +156,7 @@ effective_size:
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       expect: [{same_as: definition/effective_size_as_manynet}]
-      differs_when: [directed, loops, multi_edges, edge_case]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
         contact's redundancy by the tie to that contact twice: with z_j the number of parallel
@@ -225,7 +225,7 @@ efficiency:
     manynet:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       expect: [{same_as: definition/efficiency_as_manynet}]
-      differs_when: [directed, loops, multi_edges, edge_case]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
         contact's redundancy by the tie to that contact twice: with z_j the number of parallel

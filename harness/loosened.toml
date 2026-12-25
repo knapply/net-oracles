@@ -1165,6 +1165,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The difference was declared already, by the name single_node or by edge_case, which also holds of two joined nodes; the tag of the case itself takes their place, and random graphs carry it."
+items = [
+  "louvain_modularity/networkx: differs_when: + edgeless",
+  "louvain_modularity_resolution/networkx: differs_when: + edgeless",
+  "reciprocity_correlation/sna: differs_when: + two_nodes",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 158 more (c08da9bbd2)",
@@ -1189,6 +1198,7 @@ items = [
   "assort_degree_weighted/bctpy: differs_when: + loops, multi_edges, negative_weights, zero_weights",
   "assort_numeric_subset/networkx: differs_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, repeated_arc_dir, star8 and 2 more (1853c0b878)",
   "assortativity_degree/bct: differs_when: + directed, loops, multi_edges",
+  "assortativity_nominal_networkx/networkx: differs_when: + edgeless",
   "average_clustering/gephi: differs_when: + loops",
   "average_clustering_onnela/bctpy: differs_when: + zero_weights",
   "average_clustering_zero/bct: differs_when: + directed",
@@ -1373,9 +1383,10 @@ items = [
   "degree_out/bct: differs_when: + loops, multi_edges",
   "density/gephi: differs_when: + loops, one_node",
   "density/igraph: differs_when: + loops",
-  "density/networkx: differs_when: + loops",
+  "density/networkx: differs_when: + loops, null_graph, one_node",
   "density/pyigraph: differs_when: + loops",
   "density_simple/networkit: differs_when: + null_graph, one_node",
+  "density_simple/networkx: differs_when: + null_graph, one_node",
   "diameter/bct: differs_when: + edgeless, loops",
   "diameter/bctpy: differs_when: + isolates, not_strongly_connected",
   "diameter/boost: differs_when: + disconnected, not_strongly_connected",
@@ -1827,6 +1838,7 @@ items = [
   "leiden_seeds_weighted/leidenalg: differs_on: + uniform_weights",
   "leiden_seeds_weighted/pyigraph: differs_on: + uniform_weights",
   "louvain_quality/gephi: differs_when: + loops",
+  "louvain_quality/networkx: differs_when: + edgeless",
   "louvain_quality_weighted/gephi: differs_on: + real_small_activsg200",
   "louvain_quality_weighted/gephi: differs_when: + loops",
   "louvain_seeds/networkx: differs_on: + twomode_weighted",
@@ -1851,7 +1863,9 @@ items = [
   "modularity/graspologic: undefined_when: + edgeless",
   "modularity/networkit: differs_when: + directed, loops",
   "modularity/networkit: undefined_when: + edgeless",
+  "modularity/networkx: differs_when: + edgeless",
   "modularity_resolution/graspologic: undefined_when: + edgeless",
+  "modularity_resolution/networkx: differs_when: + edgeless",
   "modularity_weighted/graspologic: undefined_when: + edgeless",
   "modularity_weighted/networkit: differs_when: + directed, loops",
   "modularity_weighted/networkit: undefined_when: + edgeless",
@@ -2153,6 +2167,7 @@ items = [
   "transitivity/jgrapht: differs_when: + loops, multi_edges",
   "transitivity/networkit: differs_when: + no_two_paths",
   "tree_minimal_branching/networkx: differs_when: + fractional_weights",
+  "triad_census/sna: differs_when: + null_graph, one_node, two_nodes",
   "twomode_betweenness/definition: undefined_when: + onemode",
   "twomode_betweenness/networkx: undefined_when: + onemode",
   "twomode_betweenness_raw/definition: undefined_when: + onemode",

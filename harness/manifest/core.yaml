@@ -618,7 +618,7 @@ triad_census:
         sna's undirected triad census has four classes, not sixteen, so no
         golden values are written for undirected fixtures.
       expect: [{values: [nan]}]
-      differs_when: [undirected, edge_case]
+      differs_when: [undirected, null_graph, one_node, two_nodes]
       reason: >-
         sna returns NaN for networks with fewer than three nodes, which have no triads, so
         every count is 0. For undirected graphs sna reports only the four undirected triad

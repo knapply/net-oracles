@@ -95,7 +95,7 @@ density:
     networkx:
       call: "nx.density(MultiGraph/MultiDiGraph)"
       expect: [{same_as: definition/density_as_igraph}, {values: [0]}]
-      differs_when: [edge_case, loops]
+      differs_when: [null_graph, one_node, loops]
       reason: >-
         NetworkX returns 0 for a graph with one node, where there are no possible edges;
         igraph and sna report the density as undefined.
@@ -170,8 +170,8 @@ density_simple:
     networkx:
       call: "nx.density(nx.Graph/DiGraph without self-loops)"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
-      reason: NetworkX returns 0 for a graph with one node.
+      differs_when: [null_graph, one_node]
+      reason: NetworkX returns 0 for a graph without nodes or with one node.
     sna:
       call: "sna::gden(m, mode = 'digraph' | 'graph', diag = FALSE)"
     ergm:

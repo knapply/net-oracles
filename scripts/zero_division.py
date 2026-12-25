@@ -21,6 +21,10 @@ The text of an entry is its definition's `call`, `note` and `undefined_reason`, 
 entries it names ("as closeness_wf"). An entry that holds a tool's own reading (fn: reading) gives what
 the tool gives and is left out. A row that no branch or entry needs is refused, so the table stays true.
 
+A tool that gives a number where an entry has no value declares it (`expect: [{values: [0]}]`) by the tag of the
+case (edgeless, one_node, null_graph), which a random graph carries too, and not by the names of networks nor by
+`edge_case`, which also holds of two joined nodes, where a 0 would be wrong.
+
 Boundary: a branch that no network of NETWORKS and no committed reference reaches is not seen, and a
 division that Python itself refuses is an error of the script, not a value.
 """
@@ -285,6 +289,22 @@ def problems(manifest: dict, taken: dict, nan: set, listed: list[dict], slow=())
     return out
 
 
+def untagged(manifest: dict) -> list[str]:
+    """The declarations of a number against no value that a random graph does not meet, or that excuse more."""
+    out = []
+    for e, spec in manifest.items():
+        if "nan" not in (spec.get("non_numbers") or []) or (spec.get("params") or {}).get("fn") == "reading":
+            continue
+        for tool, o in spec["oracles"].items():
+            if not any({str(v) for v in x.get("values", [])} & {"0", "1", "inf"} for x in o.get("expect") or []):
+                continue
+            when = o.get("differs_when") or []
+            if "edge_case" in when or not when:
+                out.append(f"{e}/{tool}: declares a number where the entry has no value by "
+                           f"{'edge_case' if when else 'the names of networks'}: name the tag of the case")
+    return out
+
+
 def main(command: str) -> int:
     mark_imports()
     by = common.load_manifest_by_area()
@@ -302,7 +322,7 @@ def main(command: str) -> int:
             elif ("nan",) in taken.get(e, ()) or e in nan:
                 print(e, "no value", "", "", sep="\t")
         return 0
-    bad = problems(entries, taken, nan, listed, slow | {areas[e] for e in slow})
+    bad = problems(entries, taken, nan, listed, slow | {areas[e] for e in slow}) + untagged(manifest)
     for p in bad:
         print(f"::error title=zero division::{p}")
     print(f"{len(entries)} definitions, {len(slow)} stopped after {SECONDS} s, {len(listed)} rows, {len(bad)} problems")

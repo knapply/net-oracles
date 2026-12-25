@@ -851,7 +851,7 @@
   "call": "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -9304,7 +9304,8 @@
   "call": "nx.density(MultiGraph/MultiDiGraph)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case",
+   "null_graph",
+   "one_node",
    "loops"
   ],
   "undefined_when": [],
@@ -9505,14 +9506,15 @@
   "call": "nx.density(nx.Graph/DiGraph without self-loops)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "null_graph",
+   "one_node"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a graph with one node.",
+  "note": "NetworkX returns 0 for a graph without nodes or with one node.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -12268,7 +12270,6 @@
   "outcome": "differs",
   "differs_when": [
    "directed",
-   "edge_case",
    "loops",
    "multi_edges"
   ],
@@ -12347,7 +12348,6 @@
   "outcome": "differs",
   "differs_when": [
    "directed",
-   "edge_case",
    "loops",
    "multi_edges"
   ],
@@ -19180,7 +19180,9 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [
    "complete6",
@@ -19207,7 +19209,9 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [
    "complete6",
@@ -19288,7 +19292,7 @@
   "call": "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -20574,7 +20578,7 @@
   "call": "nx.community.modularity(G, blocks, weight = None) on the multigraph",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -20697,7 +20701,7 @@
   "call": "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -25979,7 +25983,7 @@
   "call": "sna::grecip(m with its diagonal set to 0, measure = 'correlation')",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "two_nodes"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -29970,8 +29974,10 @@
   "call": "sna::triad.census(m, mode = 'digraph')",
   "outcome": "differs",
   "differs_when": [
-   "edge_case",
-   "undirected"
+   "undirected",
+   "null_graph",
+   "one_node",
+   "two_nodes"
   ],
   "undefined_when": [
    "undirected"

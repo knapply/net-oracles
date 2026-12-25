@@ -1647,7 +1647,7 @@ assortativity_nominal_networkx:
     networkx:
       call: "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         Without edges the mixing matrix is empty and the coefficient is 0 / 0; NetworkX returns 0,
         igraph NaN.

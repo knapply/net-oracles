@@ -112,5 +112,17 @@ class Tree(unittest.TestCase):
         self.assertEqual(got.returncode, 0, got.stderr[-800:])
 
 
+class Tagged(unittest.TestCase):
+    def test_a_number_against_no_value_is_declared_by_the_tag_of_the_case(self):
+        def tool(**block):
+            return {"non_numbers": ["nan"], "oracles": {"definition": {}, "t": {"expect": [{"values": [0]}], **block}}}
+        planted = {"a": tool(differs_when=["edge_case"]), "b": tool(differs_on=["single_node"]),
+                   "c": tool(differs_when=["edgeless"]), "d": tool(differs_when=["one_node"], differs_on=["karate"])}
+        self.assertEqual([x.split("/")[0] for x in zd.untagged(planted)], ["a", "b"])
+
+    def test_the_committed_manifest(self):
+        self.assertEqual(zd.untagged(zd.common.load_manifest()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

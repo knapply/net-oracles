@@ -222,7 +222,7 @@ modularity:
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None) on the multigraph"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
         returns NaN.
@@ -303,7 +303,7 @@ modularity_resolution:
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
         returns NaN.
@@ -470,7 +470,7 @@ louvain_modularity:
       only_on: *louvain_unique
       undefined_reason: *louvain_own_reason
       expect: [{values: [0]}]
-      differs_on: [single_node]
+      differs_when: [edgeless]
       reason: &louvain_nx_reason >-
         NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).
       size_limit: {nodes: 500}
@@ -495,7 +495,7 @@ louvain_modularity_resolution:
       only_on: *louvain_unique_half
       undefined_reason: *louvain_own_reason
       expect: [{values: [0]}]
-      differs_on: [single_node]
+      differs_when: [edgeless]
       reason: *louvain_nx_reason
       size_limit: {nodes: 500}
       size_reason: *louvain_size_reason
@@ -526,7 +526,7 @@ louvain_quality:
       seed_sample: louvain_seeds/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0.
     igraph:
