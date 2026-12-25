@@ -28,6 +28,9 @@ Each line is a row of harness/tool_arithmetic.tsv: file, the line's text, kind, 
              manifest entries (comma separated) of the script's oracle, and `words` the words that
              say it: they must stand in the `call` of each of those blocks. Several forms of
              words are separated by " | ": each block must say one of them.
+             A scale has two more fields, in the words the pages print beside the state of the entry
+             (scripts/entries.py): `step`, what the script does, and `tool_returns`, what the tool
+             itself returns there.
     formula  the value is computed from several answers of the tool by a formula of the script
              (a ratio of counts, a mean over runs); `words` says which.
     input    the line prepares what the tool is given, or bounds, checks or numbers something: no
@@ -51,7 +54,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REGISTER = "harness/tool_arithmetic.tsv"
 KINDS = {"scale", "formula", "input"}
-HEAD = "file\tline\tkind\tentries\twords"
+HEAD = "file\tline\tkind\tentries\twords\tstep\ttool_returns"
 # Modules whose calls are not a tool's answer: the standard library, NumPy and the harness's own.
 OWN = set(sys.stdlib_module_names) | {
     "numpy", "unit", "common", "tool_common", "runner", "derived", "cpu_limit", "cell_limit",
@@ -244,10 +247,10 @@ def problems(root: Path, manifest: dict, pages: list[dict]) -> list[str]:
         if block is not None and norm(c["call"]) != norm(block["call"]):
             out.append(f"data/conventions.json: the page's call of {c['variant']}/{c['tool']} is not the manifest's")
     for row in register(root):
-        if len(row) != 5:
-            out.append(f"{REGISTER}: {len(row)} fields, not 5: {row}")
+        if len(row) != (7 if row[2:3] == ("scale",) else 5):
+            out.append(f"{REGISTER}: {len(row)} fields, not {7 if row[2:3] == ('scale',) else 5}: {row}")
             continue
-        file, line, kind, entries, words = row
+        file, line, kind, entries, words = row[:5]
         q = f"{file}: {line!r}"
         if (file, line) in seen:
             out.append(f"{q}: registered twice")
@@ -256,6 +259,8 @@ def problems(root: Path, manifest: dict, pages: list[dict]) -> list[str]:
             out.append(f"{q}: registered, but the script has no such line")
         if kind not in KINDS:
             out.append(f"{q}: unknown kind {kind!r}")
+        if not all(x.strip() for x in row[5:]):
+            out.append(f"{q}: a scale without its step or without what the tool returns")
         if not words.strip():
             out.append(f"{q}: no words")
         if kind != "scale":
@@ -289,7 +294,7 @@ def main(argv: list[str]) -> int:
     from common import load_manifest
     bad = problems(ROOT, load_manifest(), json.loads((ROOT / "data" / "conventions.json").read_text()))
     print("\n".join(bad))
-    n = collections.Counter(r[2] for r in register(ROOT) if len(r) == 5)
+    n = collections.Counter(r[2] for r in register(ROOT) if len(r) >= 5)
     print(f"tool arithmetic: {sum(n.values())} lines ({', '.join(f'{v} {k}' for k, v in sorted(n.items()))}), "
           f"{len(bad)} problems")
     return 1 if bad else 0

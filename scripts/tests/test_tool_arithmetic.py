@@ -43,10 +43,15 @@ class Planted(unittest.TestCase):
             pages = [{"variant": "betweenness", "tool": "networkit", "call": call if page is None else page}]
             return ta.problems(root, manifest, pages)
 
-    ROW = ("networkit_oracle.py", LINE, "scale", "betweenness", "halved when undirected")
+    ROW = ("networkit_oracle.py", LINE, "scale", "betweenness", "halved when undirected", "halved", "twice the value")
 
     def test_a_declared_scale_passes(self):
         self.assertEqual(self.problems(rows=[self.ROW]), [])
+
+    def test_a_scale_without_what_the_tool_returns_is_refused(self):
+        """The pages print both; a row that lacks one would say "agrees" with half of the reason."""
+        self.assertIn("without its step", self.problems(rows=[(*self.ROW[:6], " ")])[0])
+        self.assertIn("5 fields, not 7", self.problems(rows=[self.ROW[:5]])[0])
 
     def test_an_unregistered_scale_is_found(self):
         self.assertIn("computes with a tool's answer", self.problems()[0])

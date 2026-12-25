@@ -31,7 +31,13 @@ The direct evaluations of the definition do not run on networks of thousands of 
 
 Two limits remain. About half of the values on these networks come from one tool alone (`alone` in `sized-summary.json`) and are not cross-checked; on the large networks only igraph, NetworKit and rustworkx have values. And agreement between two tools is not proof against the definition: that would need a direct evaluation that scales, which does not exist for most measures.
 
-Each tool is run through its public interface (released library, jar, binary or R or Python package, at the version listed on its page); tools under the GPL or LGPL are run strictly as black boxes. The options of the call select which published quantity is computed (for example normalized or raw, directed or undirected, weighted or not); they are never used to correct the tool's value.
+Each tool is run through its public interface (released library, jar, binary or R or Python package, at the version listed on its page); tools under the GPL or LGPL are run strictly as black boxes. The options of the call select which published quantity is computed (for example normalized or raw, directed or undirected, weighted or not).
+
+### Steps between a tool's answer and the comparison {#steps}
+
+Some tools return the quantity in another form: a sum over ordered pairs that is twice the sum over unordered ones, a count that includes the node itself, an eigenvector of either sign. In {{STEPS_N}} of the {{STEPS_ALL}} entries that agree (pairs of a measure and a tool), and in {{STEPS_OTHER}} other run entries, our script takes a fixed step first: it halves, subtracts 1, divides by n, turns a sign, or writes a tool's marker for "no path" as infinity. Such an entry does not read *checked, agrees* but *checked, agrees after a step* (✓\* in the matrix), and beside it stand the exact step and what the tool itself returns. That difference is a convention of the tool, or a choice the definition leaves open, and a user who calls the tool will meet it. For example, NetworKit's betweenness on an undirected network is twice the reference value; it agrees after halving.
+
+Every line of our scripts that computes with a tool's answer is registered in `harness/tool_arithmetic.tsv`, and a check fails when a line is missing there (`scripts/tool_arithmetic.py`); the steps on the pages are generated from that list (`data/entries.csv`, `scripts/entries.py`). Two limits: a value that no tool function gives, and that our script forms from several answers of a tool by a formula (a mean over runs, a ratio of two counts), is registered as a formula and is not marked on the pages; its call says how it is formed. And a tool of the same kind may be compared as it comes: then its difference is listed as a convention instead.
 
 ### The inputs {#inputs}
 

@@ -297,7 +297,7 @@ Tool: [keyplayer](tools/keyplayer.html) 1.0.4. Kind: convention. Status: reprodu
 
 Last tested: 1.0.4, 2026-12-24.
 
-**Entry:** [Kpp\_single / distance\_reach](measures/centrality/key_player_single.html#kpp_single-distance_reach) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). [Full reason](measures/centrality/key_player_single.html#why-kpp_single-distance_reach-keyplayer).
+**Entry:** [Kpp\_single / distance\_reach](measures/centrality/key_player_single.html#kpp_single-distance_reach) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). [Full reason](measures/centrality/key_player_single.html#why-kpp_single-distance_reach-keyplayer). Before comparing, our script takes a step (`kpp_distance_reach_single`, `kpp_distance_reach_single_in`): the group's own nodes added and the sum divided by n. keyplayer itself returns the mean of 1/d over the nodes outside the group, without the group itself. Before comparing, our script takes a step (`kpp_distance_reach_single_weighted`): divided by the smallest edge value; the group's own nodes added and the sum divided by n. keyplayer itself returns a score in which every 1/d is multiplied by the smallest edge value; the mean of 1/d over the nodes outside the group, without the group itself.
 
 **Observed:** 0.447619 for an end of the path with lengths 0.5, 2, 1
 
@@ -675,7 +675,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Index](measures/paths-and-distances/wiener_index.html#dm_index) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Index](measures/paths-and-distances/wiener_index.html#dm_index) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a> Before comparing, our script takes a step (`dm_hyper_wiener`): halved. NetworkX itself returns twice the published index.
 
 **Observed:** 30.0 on the path of 4 nodes: 1/2 of the sum of d + d^2 over ordered pairs, as its documentation writes the formula
 
@@ -987,7 +987,7 @@ Tool: [cdlib](tools/cdlib.html) 0.4.1. Kind: convention. Status: observed.
 
 Last tested: 0.4.1, 2026-12-14.
 
-**Entry:** [Compare partitions](measures/communities/compare_partitions.html#compare_partitions) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (undefined values): For partitions of a single node the adjusted Rand index is 0 / 0: cdlib returns 1, the reference value and igraph NaN. [Full reason](measures/communities/compare_partitions.html#why-compare_partitions-cdlib).
+**Entry:** [Compare partitions](measures/communities/compare_partitions.html#compare_partitions) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (undefined values): For partitions of a single node the adjusted Rand index is 0 / 0: cdlib returns 1, the reference value and igraph NaN. [Full reason](measures/communities/compare_partitions.html#why-compare_partitions-cdlib). Before comparing, our script takes a step (`compare_vi`): multiplied by ln 2. cdlib itself returns the value with logarithms to base 2, where the reference value uses natural ones.
 
 **Observed:** 1
 
@@ -1185,7 +1185,7 @@ Tool: [Boost Graph Library](tools/boost.html) 1.92. Kind: convention. Status: ob
 
 Last tested: 1.92, 2026-12-24.
 
-**Entry:** [Closeness](measures/centrality/closeness.html#closeness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (unreachable nodes): Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity. [Full reason](measures/centrality/closeness.html#why-closeness-boost).
+**Entry:** [Closeness](measures/centrality/closeness.html#closeness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (unreachable nodes): Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity. [Full reason](measures/centrality/closeness.html#why-closeness-boost). Before comparing, our script takes a step (`closeness`): 1 over the largest double written as 0. Boost Graph Library itself returns 1 over the largest double, a number that is not quite 0, for a node that does not reach every other.
 
 **Observed:** about 5.6e-309 for unreachable cases; Infinity on one node; equals the unnormalized closeness on connected networks
 
@@ -1215,7 +1215,7 @@ Tool: [Boost Graph Library](tools/boost.html) 1.92. Kind: convention. Status: ob
 
 Last tested: 1.92, 2026-12-24.
 
-**Entry:** [Eccentricity](measures/paths-and-distances/eccentricity.html#eccentricity) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (direction and unreachable nodes): Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. [Full reason](measures/paths-and-distances/eccentricity.html#why-eccentricity-boost).
+**Entry:** [Eccentricity](measures/paths-and-distances/eccentricity.html#eccentricity) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (direction and unreachable nodes): Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. [Full reason](measures/paths-and-distances/eccentricity.html#why-eccentricity-boost). Before comparing, our script takes a step (`eccentricity`, `eccentricity_out`): the largest double written as infinity. Boost Graph Library itself returns the largest double (about 1.8e308) where no path joins some pair.
 
 **Observed:** DBL\_MAX
 
@@ -1365,7 +1365,7 @@ Tool: [NetworKit](tools/networkit.html) 11.3. Kind: convention. Status: observed
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a> Before comparing, our script takes a step (`betweenness`, `betweenness_weighted`): halved on undirected networks. NetworKit itself returns each unordered pair of ends counted twice: twice the reference value on undirected networks.
 
 **Observed:** twice the standard value
 
@@ -1381,7 +1381,7 @@ Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Closeness](measures/centrality/closeness.html#closeness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Closeness ignores normalized = False (F061). [Full reason](measures/centrality/closeness.html#why-closeness-networkit).
+**Entry:** [Closeness](measures/centrality/closeness.html#closeness) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Closeness ignores normalized = False (F061). [Full reason](measures/centrality/closeness.html#why-closeness-networkit). Before comparing, our script takes a step (`closeness`): divided by n - 1. NetworKit itself returns the normalized value, n - 1 times the reference value, also when it is asked not to normalize.
 
 **Observed:** 0.666667, 1, 0.666667 on the path of 3 nodes with either value of the argument; 1 at every node of the complete graph of 6.
 
@@ -1416,7 +1416,7 @@ Tool: [NetworKit](tools/networkit.html) 11.3. Kind: convention. Status: observed
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Edge betweenness](measures/centrality/edge_betweenness.html#edge_betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Edge betweenness](measures/centrality/edge_betweenness.html#edge_betweenness) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a> Before comparing, our script takes a step (`edge_betweenness`): halved on undirected networks. NetworKit itself returns each unordered pair of ends counted twice: twice the reference value on undirected networks.
 
 **Observed:** not the input edge order
 
@@ -1466,7 +1466,7 @@ Tool: [NetworKit](tools/networkit.html) 11.3. Kind: defect. Status: reproduced.
 
 Last tested: 11.3, 2026-12-24.
 
-**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance (F064). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-networkit).
+**Entry:** [Eigenvector](measures/centrality/eigenvector_centrality.html#eigenvector) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Eigenvector power iteration alternates on bipartite graphs and stops short of the requested tolerance (F064). [Full reason](measures/centrality/eigenvector_centrality.html#why-eigenvector-networkit). Before comparing, our script takes a step (`eigenvector`, `eigenvector_weighted`): divided by its largest entry; turned to a positive sum. NetworKit itself returns a vector of another length: the definition leaves the length free; a vector of either sign: the definition leaves the sign free.
 
 **Observed:** 0.408248, 0.816497, 0.408248 on the path of 3 nodes for any tol; with tol 1e-15 an error of 2e-8 on a triangle with a pendant node
 
@@ -1743,7 +1743,7 @@ Tool: [netrankr](tools/netrankr.html) 2.0.0. Kind: convention. Status: observed.
 
 Last tested: 2.0.0, 2026-12-12.
 
-**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and self-loops): netrankr reads the network as simple and undirected, with parallel edges as one tie and no self-loops. [Full reason](measures/centrality/betweenness.html#why-betweenness-netrankr).
+**Entry:** [Betweenness](measures/centrality/betweenness.html#betweenness) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (parallel edges and self-loops): netrankr reads the network as simple and undirected, with parallel edges as one tie and no self-loops. [Full reason](measures/centrality/betweenness.html#why-betweenness-netrankr). Before comparing, our script takes a step (`betweenness`): halved. netrankr itself returns the sum over ordered pairs: twice the reference value.
 
 **Observed:** twice the standard value; parallel edges and loops dropped
 
@@ -1759,7 +1759,7 @@ Tool: [netrankr](tools/netrankr.html) 2.0.0. Kind: convention. Status: observed.
 
 Last tested: 2.0.0, 2026-12-12.
 
-**Entry:** [Information centrality](measures/centrality/information_centrality.html#information_centrality) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Information centrality](measures/centrality/information_centrality.html#information_centrality) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a> Before comparing, our script takes a step (`information_centrality`): multiplied by n. netrankr itself returns 1 over the sum of the resistance distances, the reference value divided by n.
 
 **Observed:** ratio n on all connected fixtures
 
@@ -2030,7 +2030,7 @@ Tool: [keyplayer](tools/keyplayer.html) 1.0.4. Kind: limitation. Status: reprodu
 
 Last tested: 1.0.4, 2026-12-24.
 
-**Entry:** [Kpp\_optimum / distance\_reach](measures/centrality/key_player_set.html#kpp_optimum-distance_reach) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Kpp\_optimum / distance\_reach](measures/centrality/key_player_set.html#kpp_optimum-distance_reach) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees after a step</a> Before comparing, our script takes a step (`kpp_distance_reach_optimum_k2`): the group's own nodes added and the sum divided by n. keyplayer itself returns the mean of 1/d over the nodes outside the group, without the group itself.
 
 **Observed:** no number for every set of two nodes on edgeless networks, such as the 5-node fixture `empty` and the 3-node edgeless graphs of fuzz seed 20261214000 (kpcent 'mreach.closeness', M = Inf, binary = TRUE); the -Inf first recorded here was the start value of the oracle script's search over the sets, which it returned when no set scored a number (corrected 14 December 2026)
 
@@ -2061,7 +2061,7 @@ Tool: [remstats / remify](tools/remstats.html) 4.1.0 (remify 4.1.0). Kind: defec
 
 Last tested: 4.1.0 (remify 4.1.0), 2026-12-24.
 
-**Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats).
+**Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats). Before comparing, our script takes a step (`rem_inertia_decay`, `rem_receiver_in_decay`, `rem_sender_out_decay`, `rem_shared_out_decay`, `rem_shared_out_weighted_decay`, `rem_transitive_decay`): multiplied by (ln 2 / 5) 2^(-1/5). remstats / remify itself returns the statistic with weights that lack the factor of the published decay. Before comparing, our script takes a step (`rem_transitive_product_decay`): the matrix of recent events multiplied by (ln 2 / 5) 2^(-1/5) and then by itself. remstats / remify itself returns the matrix alone, with weights that lack this factor.
 
 **Observed:** On the ordinal event streams of harness/derived/rem.py with events in simultaneous pairs (time floor(k / 2) + 1), remstats(reh, tie\_effects = ~ recencyContinue()) gives, at every time point, the dyad recencies 1 / (1 + t - t\_last) computed with the two events of time 1 left out of the history: on cycle7\_dir, 0 at time 2 where the events 6 -&gt; 5 and 2 -&gt; 3 of time 1 give 1/2 each, and the dyad 6 -&gt; 5 (whose only event is at time 1) missing from every later sum. Line by line on all 25 fixtures with more than one time point (hosted run 48789087007; manifest entry rem\_recency\_dyad\_ties).
 
@@ -2100,7 +2100,7 @@ Tool: [remstats / remify](tools/remstats.html) remstimate 3.1.0 (remstats 4.1.0,
 
 Last tested: remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0), 2026-12-24.
 
-**Entry:** [Rem fit](measures/temporal-and-events/rem_fit.html#rem_fit) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). [Full reason](measures/temporal-and-events/rem_fit.html#why-rem_fit-remstats).
+**Entry:** [Rem fit](measures/temporal-and-events/rem_fit.html#rem_fit) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). [Full reason](measures/temporal-and-events/rem_fit.html#why-rem_fit-remstats). Before comparing, our script takes a step (`rem_fit_decay`): divided by (ln 2 / 5) 2^(-1/5). remstats / remify itself returns coefficients for statistics whose weights lack the factor of the published decay.
 
 **Observed:** With events in simultaneous pairs, remstimate(method = "MLE") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta\_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem\_fit\_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012.
 
@@ -2116,7 +2116,7 @@ Tool: [sna](tools/sna.html) 2.8. Kind: defect. Status: reproduced.
 
 Last tested: 2.8, 2026-12-24.
 
-**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
+**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna). Before comparing, our script takes a step (`cx_load_weighted_definition`): the credit for a node's own pairs subtracted. sna itself returns the load with the two ends of every pair counted too.
 
 **Observed:** counts\[2, 3\] = 2 for the undirected valued 4-node network in the reproduction, with gdist\[2, 3\] = 4; on the fixture real\_weights\_und, 31 node pairs are reported with 2 shortest paths. sna's loadcent and betweenness with ignore.eval = FALSE inherit the counts
 
@@ -2152,7 +2152,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Current flow subset](measures/centrality/current_flow_betweenness.html#cx_current_flow_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: current\_flow\_betweenness\_centrality\_subset subtracts the all-pairs endpoint correction and returns negative values (F095). [Full reason](measures/centrality/current_flow_betweenness.html#why-cx_current_flow_subset-networkx).
+**Entry:** [Current flow subset](measures/centrality/current_flow_betweenness.html#cx_current_flow_subset) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: current\_flow\_betweenness\_centrality\_subset subtracts the all-pairs endpoint correction and returns negative values (F095). [Full reason](measures/centrality/current_flow_betweenness.html#why-cx_current_flow_subset-networkx). Before comparing, our script takes a step (`cx_cfb_subset`): 1 / (n - 2) added and half the unit current taken off for every pair a node ends. NetworkX itself returns a value that credits both ends of every pair with half the current and subtracts 1 / (n - 2).
 
 **Observed:** -1/3 for the inner nodes 1 and 2 of the path 0-1-2-3 with source 0 and target 3 (normalized), and 0 without normalization; the endpoints get -5/12 and -1/4. On the fixture corpus every value equals the subset throughput with each endpoint credited 1/2 per pair, over (n - 1)(n - 2), less 1/(n - 2), to 1e-15
 
@@ -2328,7 +2328,7 @@ Tool: [sna](tools/sna.html) 2.8. Kind: defect. Status: reproduced.
 
 Last tested: 2.8, 2026-12-24.
 
-**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna).
+**Entry:** [Load](measures/centrality/load_centrality.html#cx_load) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). [Full reason](measures/centrality/load_centrality.html#why-cx_load-sna). Before comparing, our script takes a step (`cx_load_weighted_definition`): the credit for a node's own pairs subtracted. sna itself returns the load with the two ends of every pair counted too.
 
 **Observed:** 1 1 for the single arc 1 -&gt; 2, and 1 1 1 when a third node is isolated; with a second arc sna gives its usual credits (3 2 2 for the out-star of node 1, 3 4 3 1 for the path 1 -&gt; 2 -&gt; 3 and an isolated node, 3 3 for one undirected edge). The single arc also ends R with a segmentation fault in some runs: sna 2.8 in the hosted run 51408022635 on the matrix of the reproduction, which gave 1 1 1 before, and sna 2.7.2 on an arc of value 3 with ignore.eval = FALSE.
 
@@ -2554,7 +2554,7 @@ Tool: [remstats / remify](tools/remstats.html) 4.1.0. Kind: limitation. Status: 
 
 Last tested: 4.1.0, 2026-12-24.
 
-**Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats).
+**Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats). Before comparing, our script takes a step (`rem_inertia_decay`, `rem_receiver_in_decay`, `rem_sender_out_decay`, `rem_shared_out_decay`, `rem_shared_out_weighted_decay`, `rem_transitive_decay`): multiplied by (ln 2 / 5) 2^(-1/5). remstats / remify itself returns the statistic with weights that lack the factor of the published decay. Before comparing, our script takes a step (`rem_transitive_product_decay`): the matrix of recent events multiplied by (ln 2 / 5) 2^(-1/5) and then by itself. remstats / remify itself returns the matrix alone, with weights that lack this factor.
 
 **Observed:** A past event counts towards the binary statistic only while exp(-(t - 1 - t\_e) ln 2 / 5) is positive in double precision, so events more than about 5,370 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.
 
@@ -2910,7 +2910,7 @@ Tool: [scikit-network](tools/sknetwork.html) 0.33.5. Kind: defect. Status: repro
 
 Last tested: 0.33.5, 2026-12-24.
 
-**Entry:** [Hits](measures/centrality/hits.html#hits) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: HITS can return normalized rounding noise instead of the scores (F120). [Full reason](measures/centrality/hits.html#why-hits-sknetwork).
+**Entry:** [Hits](measures/centrality/hits.html#hits) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: HITS can return normalized rounding noise instead of the scores (F120). [Full reason](measures/centrality/hits.html#why-hits-sknetwork). Before comparing, our script takes a step (`hits_authorities_networkx`, `hits_hubs_networkx`): divided by its sum. scikit-network itself returns a singular vector of unit length and of either sign: the definition leaves both free.
 
 **Observed:** In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0 and the largest score is noise of the size 1e-17 brought to unit length. On the real network go\_slim the default solver is wrong in 85 of 300 calls. The two signs are also chosen apart: on the undirected path 0 - 1 - 2, where the leading singular value is repeated, 212 of 400 default calls return hubs that are no multiple of A times the authorities, so the two are not one answer.
 
@@ -4080,7 +4080,7 @@ Tool: [Boost Graph Library](tools/boost.html) 1.92.0. Kind: defect. Status: repr
 
 Last tested: 1.92.0, 2026-12-24.
 
-**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
+**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost). Before comparing, our script takes a step (`cr_mean_max`, `cr_mean_min`, `cr_mean_weighted_max`, `cr_mean_weighted_min`, `cr_ratio_max`, `cr_ratio_min`): infinity and NaN written as no value. Boost Graph Library itself returns an infinite or undefined number for a network without a cycle.
 
 **Observed:** infinity, the value documented for a graph without cycles, where maximum\_cycle\_mean gives 5; with cost -5 maximum\_cycle\_mean gives -infinity; the two arcs 0 -&gt; 1 -&gt; 0 of cost 0 give infinity and -infinity
 
@@ -5103,7 +5103,7 @@ Tool: [remstats / remify](tools/remstats.html) remstimate 3.1.0 (remstats 4.1.0,
 
 Last tested: remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0), 2026-12-24.
 
-**Entry:** [Rem fit](measures/temporal-and-events/rem_fit.html#rem_fit) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). [Full reason](measures/temporal-and-events/rem_fit.html#why-rem_fit-remstats).
+**Entry:** [Rem fit](measures/temporal-and-events/rem_fit.html#rem_fit) <a class="st st-t st-conv" href="method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). [Full reason](measures/temporal-and-events/rem_fit.html#why-rem_fit-remstats). Before comparing, our script takes a step (`rem_fit_decay`): divided by (ln 2 / 5) 2^(-1/5). remstats / remify itself returns coefficients for statistics whose weights lack the factor of the published decay.
 
 **Observed:** With simultaneous events (manifest entry rem\_fit\_ties), remstimate(method = "MLE") on gnp\_dir\_dense returns 1.163, 0.887, 0.934 for inertia, reciprocity and otp; the likelihood it maximizes (F093) has its maximum at 1.400, 1.010, 1.102, 36.5 higher in log likelihood, and at the returned point its gradient has a component of 397. On complete6 it stops 3.2e-3 short. With single events, where its likelihood is the ordinary partial likelihood, it stops up to 6.6e-4 short on complete5\_dir and 2.7e-4 on gnp\_dir\_dense (rem\_fit\_basic), where on the other networks compared it is within 6.6e-5.
 
@@ -5513,7 +5513,7 @@ Tool: [Boost Graph Library](tools/boost.html) 1.92.0. Kind: defect. Status: repr
 
 Last tested: 1.92.0, 2026-12-25.
 
-**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost).
+**Entry:** [Minimum/maximum cycle ratio and mean cycle](measures/paths-and-distances/cycle_ratio.html#cycle_ratio) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: maximum\_ and minimum\_cycle\_mean (and \_ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum\_ and maximum\_cycle\_mean (and \_ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). [Full reason](measures/paths-and-distances/cycle_ratio.html#why-cycle_ratio-boost). Before comparing, our script takes a step (`cr_mean_max`, `cr_mean_min`, `cr_mean_weighted_max`, `cr_mean_weighted_min`, `cr_ratio_max`, `cr_ratio_min`): infinity and NaN written as no value. Boost Graph Library itself returns an infinite or undefined number for a network without a cycle.
 
 **Observed:** 2.5 where the costs are 1, 2, 3 and 7; 0.004 for the same network with every cost divided by 1000; infinity, the value documented for a network without a cycle, for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out. On a directed network of 150 nodes with weights from 1e-6 to 1e6 the least mean comes out as 1.2078e-06, where it is 1.1110e-06.
 

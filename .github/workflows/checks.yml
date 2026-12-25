@@ -120,6 +120,8 @@ jobs:
         run: python scripts/declared.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
         run: python scripts/tool_arithmetic.py check
+      - name: The step before a comparison and what it is compared with, as the pages print them, are the manifest's
+        run: python scripts/entries.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show
         run: python scripts/edge_agreements.py check
       - name: Every sentence about our own reference files holds for those files (data/file_facts.toml)
