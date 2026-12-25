@@ -60,7 +60,7 @@ Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f136">F136</a></td><td>NetworkX</td><td>convention</td><td>bethe_hessian_matrix's default regularizer is without the square root of the papers it cites</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f136">F136</a></td><td>NetworkX</td><td>convention</td><td>bethe_hessian_matrix's default regularizer is without the square root of the papers it cites</td></tr><tr><td><a href="../../findings.html#f408">F408</a></td><td>graph-tool</td><td>defect</td><td>The default regularizer of the Bethe Hessian is 1 where the documented formula gives less</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

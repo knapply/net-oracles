@@ -302,6 +302,15 @@ gmx_non_backtracking:
         Size skip, as for the definition oracle: the dense operator is 15.1 million lines on
         bea_use71, 31.2 million on senate_month and 7.3 million on state_migration;
         gmx_non_backtracking_ones holds the same matrix on these three.
+    graphtool:
+      call: >-
+        graph_tool.spectral.hashimoto(g), g the digraph whose arc 2e is edge e as given and 2e + 1
+        its reverse (a directed graph: its own arcs): 1 from arc i -> j to arc j -> k with k != i,
+        as documented; rows and columns are the numbers of the arcs
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Size skip, as for the definition oracle: the dense operator has 7 to 31 million entries there;
+        gmx_non_backtracking_ones holds the same matrix on these three.
 
 gmx_non_backtracking_ones:
   params: {fn: matrix_operators, kind: non_backtracking, form: ones}
@@ -315,6 +324,10 @@ gmx_non_backtracking_ones:
         row; built from the arcs leaving each node, not by scanning the dense matrix
     networkx:
       call: "the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a MultiDiGraph) are NetworkX's; the selection is ours: those with y not returning to x's tail, as (row, column) of x and y, sorted; not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)"
+    graphtool:
+      call: >-
+        graph_tool.spectral.hashimoto(g, csr = False) as for gmx_non_backtracking: the rows and
+        columns of its ones, sorted
 
 gmx_ihara_bass:
   non_numbers: [-inf]

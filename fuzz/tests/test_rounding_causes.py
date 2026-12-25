@@ -121,6 +121,27 @@ class Systems(unittest.TestCase):
         self.assertLess(bound, 1e-5 * level)
         self.assertLess(causes.derived("trophic_digits", 3, [(0, 1, 1.0), (1, 2, 1.0)], True), 1e-13)
 
+    def test_kemeny_from_the_inverse_without_the_first_node(self):
+        # K = sum over i < j of d_i d_j R_ij / sum d, in whole fractions on a path: R_ij is the sum of 1 / w between them
+        def exact(weights):
+            w = [Fraction(x) for x in weights]
+            d = [a + b for a, b in zip([0] + w, w + [0])]
+            return float(sum(d[i] * d[j] * sum(1 / x for x in w[i:j]) for j in range(len(d)) for i in range(j)) / sum(d))
+        light = [1.0] * 5 + [1e9]
+        k = exact(light)
+        edges = [(i, i + 1, w) for i, w in enumerate(light)]
+        bound = causes.derived("kemeny_grounded_digits", 7, edges, False)
+        self.assertGreater(abs(25.5000002585 - k), 1e-9 * k)        # graph-tool 4.6, a light edge at its first node
+        self.assertLess(abs(25.5000002585 - k), bound)
+        self.assertLess(bound, 1e-3 * k)
+        # numbered from the heavy end nothing is lost, and a value as far off as above is no rounding
+        turned = [(6 - a, 6 - b, w) for a, b, w in edges]
+        self.assertLess(causes.derived("kemeny_grounded_digits", 7, turned, False), 1e-10 * k)
+        self.assertLess(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1.0), (1, 2, 1.0)], False), 1e-13)
+        # two parts have no constant, and an edge of weight 1e-20 beside one of 1 no bound
+        self.assertEqual(causes.derived("kemeny_grounded_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
+        self.assertEqual(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1e-20), (1, 2, 1.0)], False), 0.0)
+
     def test_a_laplacian_too_badly_conditioned_for_doubles(self):
         # a path: the resistance of its ends is the sum of the lengths
         from fuzz import compare

@@ -4032,6 +4032,45 @@ def trophic_digits(n: int, directed: bool, edges) -> float:
                   + compare.tau(n) * np.abs(level)).max())
 
 
+def kemeny_grounded_digits(n: int, directed: bool, edges) -> float:
+    """What graph-tool's Kemeny constant of a connected network may lose in double precision. Its documentation gives the
+    method: K = d' R d / (2 sum d), taken from the diagonal and the row sums of C, the inverse of the Laplacian with one
+    node removed, so K = sum_i d_i C_ii - d' C d / sum d, two numbers that can be far larger than K. The node removed is
+    the first: on 400 numberings of a path of 7 nodes with weights 1 and 1e9 its error is 0 in every numbering that puts
+    an end of the heavy edge first, and never where another node is first (measured, the source not read).
+
+    The factors of the matrix M that is left satisfy M + E with |E| <= g |L| |D| |L'|, at most g (|m_ij| + 2 sqrt(m_ii
+    m_jj)) an element, g = 4 n u for the factors, the solves and the sums of weights on the diagonal; C moves by C E C and
+    K by the sum over i, j of E_ij times (C diag(d) C - (C d)(C d)' / sum d)_ij, over 1 - ||E C|| for the higher orders; the
+    two sums round by g of their size. 0, no bound, where ||E C|| is not below 1/2."""
+    import numpy as np
+    if directed or n < 2:
+        return 0.0
+    a = np.zeros((n, n))
+    for u, v, w in edges:
+        a[u, v] += w
+        if u != v:
+            a[v, u] += w
+    d = a.sum(axis=1)
+    m = (np.diag(d) - a)[1:, 1:]
+    if (a < 0).any() or not (np.diag(m) > 0).all():
+        return 0.0
+    try:
+        c = np.linalg.inv(m)
+    except np.linalg.LinAlgError:
+        return 0.0
+    g = 4 * n * 2.0 ** -53
+    e = g * (np.abs(m) + 2 * np.sqrt(np.outer(np.diag(m), np.diag(m))))
+    lost = float(np.linalg.norm(e @ np.abs(c), 2))
+    if not lost < 0.5:
+        return 0.0
+    r = d[1:]
+    rows = c @ r
+    moved = np.abs(c @ (r[:, None] * c) - np.outer(rows, rows) / d.sum())
+    sums = float(r @ np.diag(c)) + float(r @ rows) / float(d.sum())
+    return float((e * moved).sum()) / (1 - lost) + g * sums
+
+
 def smallest_tie_digits(n: int, directed: bool, edges) -> float:
     """keyplayer's fragmentation of a network of lengths is 1 - w x, w the smallest length and x the mean of the inverse
     distances (F012), a number of double precision at most 1: a spacing of u. The script takes x = (1 - f) / w from
@@ -4124,7 +4163,7 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
            "potential_digits": potential_digits,
            "trophic_digits": trophic_digits,
-           "smallest_tie_digits": smallest_tie_digits,
+           "smallest_tie_digits": smallest_tie_digits, "kemeny_grounded_digits": kemeny_grounded_digits,
            "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),
            "infinite_length_tally": infinite_length_tally(False),
            "infinite_length_tally_edges": infinite_length_tally(True),

@@ -81,7 +81,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O6"
 when = ["zero_weights"]
-alone = ["centiserve"]
+alone = ["centiserve", "graphtool"]
 within = {abs = 0.67, nonfinite = "tool"}
 cause = "zero_ties_not_communicating"
 what = "The script passes the weighted graph; NetworkX builds the matrix from the weights and keeps the nonzero entries, so a zero-weight edge disappears, and where that parts two nodes it returns nan, 0/0, for every other node"
@@ -101,8 +101,8 @@ entry = "cx_cbc"
 tool = "networkx"
 class = "oracle_bug"
 group = "O9"
-against = ["definition", "centiserve"]
-alone = ["centiserve"]
+against = ["centiserve", "definition", "graphtool"]
+alone = ["centiserve", "graphtool"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
@@ -112,11 +112,21 @@ entry = "cx_cbc"
 tool = "centiserve"
 class = "oracle_bug"
 group = "O9"
-against = ["definition", "networkx"]
-alone = ["networkx"]
+against = ["definition", "graphtool", "networkx"]
+alone = ["graphtool", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
+
+[[key]]
+entry = "cx_cbc"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "definition", "networkx"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+what = "Communicability betweenness from two matrix exponentials in double precision, graph-tool's by scaling and squaring: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential (F409; derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
 entry = "eig_adjacency_largest"
@@ -190,9 +200,9 @@ entry = "cx_resistance"
 tool = "networkx"
 class = "oracle_bug"
 group = "O13"
-against = ["definition", "netrankr"]
+against = ["definition", "graphtool", "netrankr"]
 within = {abs = 0.01}
-alone = ["netrankr"]
+alone = ["graphtool", "netrankr"]
 cause = "zero_eigenvalue_inverted"
 what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"
 
@@ -521,18 +531,37 @@ entry = "cx_cfb_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "current_flow_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+outside = true
+within = {derived = "current_flow_digits"}
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191); a node that carries nothing can come out a little below 0"
 
 [[key]]
 entry = "cx_cfc_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "current_flow_closeness_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "current_flow_closeness_digits"}
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
 entry = "information_centrality_weighted"
@@ -548,29 +577,57 @@ entry = "cx_resistance_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "resistance_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "resistance_digits"}
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
 entry = "cx_effective_resistance_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "effective_resistance_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision sum over the Laplacian eigenvalues loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_effective_resistance_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "effective_resistance_digits"}
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
 [[key]]
 entry = "cx_second_order_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "second_order_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision solve loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
 # Found when scikit-network joined the fuzz lane; fuzz.md, O31.
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "second_order_digits"}
+what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
+
 [[key]]
 entry = "hits_hubs_networkx"
 tool = "sknetwork"
@@ -767,7 +824,7 @@ entry = "cx_voterank"
 tool = "networkx"
 class = "oracle_bug"
 group = "O38"
-against = ["definition"]
+against = ["definition", "graphtool"]
 # the list is longer; its picks are held one by one to the rounds of the graph
 within = {peak = 1.2, shape = true}
 cause = "votes_of_rounding"
@@ -1070,9 +1127,18 @@ entry = "cx_kemeny_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "kemeny_digits"}
 what = "Weights over many orders of magnitude: Kemeny's constant sums 1 / (1 - lambda) over the eigenvalues of the walk, and one within 1e-11 of 1 has lost the digits of the difference in double precision (F191)"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "kemeny_grounded_digits"}
+what = "Weights over many orders of magnitude: graph-tool takes Kemeny's constant as the difference of two sums over the inverse of the Laplacian without its first node, as documented; where that node hangs on light edges both are far larger than the constant and their digits are lost (F191; bound: fuzz/causes.py kemeny_grounded_digits)"
 
 [[key]]
 entry = "information_centrality_weighted"
@@ -1089,7 +1155,7 @@ entry = "cx_cbc"
 tool = "*"
 class = "oracle_bug"
 group = "O9"
-against = ["centiserve", "networkx"]
+against = ["centiserve", "graphtool", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "any"}
 what = "Communicability betweenness from two matrix exponentials in double precision, as for either tool against the definition: both divide one rounding error by another"

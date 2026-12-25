@@ -240,7 +240,7 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "harness"
 group = "H12"
-against = ["definition"]
+against = ["definition", "graphtool"]
 within = {derived = "potential_digits"}
 what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
 

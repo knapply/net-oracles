@@ -1130,6 +1130,13 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "graph-tool's resistance_distance is a third independent side of cx_resistance and gives the definition's value where NetworkX inverts the Laplacian's zero eigenvalue (F102). The key names every side that contradicts NetworkX there; its limit and its cause are as before."
+items = [
+  "known key cx_resistance/networkx/O13: against: [\"definition\", \"netrankr\"] -> [\"definition\", \"graphtool\", \"netrankr\"]",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
@@ -1493,6 +1500,7 @@ items = [
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_mean_weighted_min: + cr_mean_weighted_min / boost / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_ratio_max: + cr_ratio_max / boost / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_ratio_min: + cr_ratio_min / boost / undeclared",
+  "fuzz/known/undeclared_in_manifest.tsv: rows of cx_cbc: + cx_cbc / graphtool / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_bound5_digest: + cyc_chordless_bound5_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_digest: + cyc_chordless_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of pagerank_networkx: + pagerank_networkx / jgrapht / undeclared",
@@ -1650,16 +1658,25 @@ items = [
   "known key cr_ratio_max/boost/O33: + known",
   "known key cr_ratio_min/boost/O33: + known",
   "known key cx_cbc/*/O9: + known",
+  "known key cx_cbc/centiserve/O9: against: [\"definition\", \"networkx\"] -> [\"definition\", \"graphtool\", \"networkx\"]",
+  "known key cx_cbc/graphtool/O9: + known",
+  "known key cx_cbc/networkx/O9: against: [\"definition\", \"centiserve\"] -> [\"centiserve\", \"definition\", \"graphtool\"]",
   "known key cx_cfb/networkx/H12: + known",
   "known key cx_cfb_raw/*/H12: + known",
+  "known key cx_cfb_weighted/graphtool/O30: + known",
   "known key cx_cfb_weighted/networkx/C22: + known",
   "known key cx_cfb_weighted/networkx/O30: + known",
+  "known key cx_cfc_weighted/graphtool/O30: + known",
   "known key cx_cfc_weighted/networkx/C22: + known",
   "known key cx_cfc_weighted/networkx/O30: + known",
+  "known key cx_effective_resistance_weighted/graphtool/O30: + known",
   "known key cx_effective_resistance_weighted/networkx/O30: + known",
+  "known key cx_kemeny_weighted/graphtool/O30: + known",
   "known key cx_kemeny_weighted/networkx/C22: + known",
   "known key cx_kemeny_weighted/networkx/O30: + known",
+  "known key cx_resistance_weighted/graphtool/O30: + known",
   "known key cx_resistance_weighted/networkx/O30: + known",
+  "known key cx_second_order_weighted/graphtool/O30: + known",
   "known key cx_second_order_weighted/networkx/C22: + known",
   "known key cx_second_order_weighted/networkx/O30: + known",
   "known key cx_trophic_levels_weighted/networkx/O49: + known",

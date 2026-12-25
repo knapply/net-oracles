@@ -170,6 +170,16 @@ gm_bethe_hessian:
       undefined_reason: >-
         NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
         passed to it is 0 / 0, so there is nothing to call it with.
+    graphtool:
+      call: >-
+        graph_tool.spectral.bethe_hessian(g, r = sqrt(sum d^2 / sum d - 1)); r is passed, though it
+        is the documented default, because graph-tool takes 1 where the formula gives less (finding
+        F408)
+      undefined_when: [edgeless, loops]
+      undefined_reason: >-
+        graph-tool leaves a self-loop out of A and counts it twice in D, as documented, where the
+        entry has it once in both, as NetworkX does: it is not asked there. Without edges the
+        regularizer is 0 / 0.
 
 gm_bethe_hessian_weighted:
   params: {fn: gm_bethe_hessian, weighted: true}
@@ -185,6 +195,15 @@ gm_bethe_hessian_weighted:
       undefined_reason: >-
         NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
         passed to it is 0 / 0, so there is nothing to call it with.
+    graphtool:
+      call: >-
+        graph_tool.spectral.bethe_hessian(g, r = sqrt(sum d^2 / sum d - 1), weight): weighted A and
+        D, as documented; r from the unweighted degrees, passed as in gm_bethe_hessian
+      undefined_when: [edgeless, loops]
+      undefined_reason: >-
+        graph-tool leaves a self-loop out of A and counts it twice in D, as documented, where the
+        entry has it once in both, as NetworkX does: it is not asked there. Without edges the
+        regularizer is 0 / 0.
 
 gm_modularity:
   non_numbers: [nan]

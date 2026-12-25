@@ -437,6 +437,12 @@ graphtool_core_oracle.py	^declined: no nodes$		0	the measure is of what the grap
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
+graphtool_centrality_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_centrality_oracle.py	^declined: no pair of other nodes$		0	the mean over the pairs of other nodes, of which there are none
+graphtool_centrality_oracle.py	^declined: more than one component$		0	the measure is of what the graph lacks: a current or a walk between every two nodes
+graphtool_centrality_oracle.py	^declined: one node: no step to take$		0	the measure is of what the graph lacks
+graphtool_centrality_oracle.py	^declined: a negative weight$	negative_weights	0	a conductance, a resistance or a probability is not negative
+graphtool_centrality_oracle.py	^declined: a resistance of 0$	zero_weights	0	the formula divides by the value
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 approx_centrality_definition_oracle.py	^refused: group closeness needs a connected network of two nodes or more$		0	the measure is not defined on such a graph, and the definition says so

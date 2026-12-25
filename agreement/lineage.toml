@@ -245,7 +245,7 @@ lineage = "networkx"
 what = "convention"
 entries = ["cx_voterank"]
 why = "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated"
-corroborated_by = "the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
+corroborated_by = "the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows; graph-tool's voterank now documents the same reading of digraphs, self-loops and ties, and keeps the abilities as whole numbers"
 
 [[restated]]
 area = "traversal"
@@ -341,7 +341,7 @@ lineage = "networkx"
 what = "convention"
 entries = ["gm_bethe_hessian_weighted"]
 why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
-corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
+corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers); graph-tool's bethe_hessian now documents the same matrix, weighted A and weighted D, and is a second tool for it when it is given the same r"
 
 [[restated]]
 area = "distance_measures"
@@ -365,7 +365,7 @@ lineage = "networkx"
 what = "convention"
 entries = ["cx_second_order_weighted"]
 why = "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights"
-corroborated_by = "nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
+corroborated_by = "nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate; graph-tool's second_order_centrality now documents the same extension of the walk to weights and is a second tool for it"
 
 [[restated]]
 area = "centrality_extra"

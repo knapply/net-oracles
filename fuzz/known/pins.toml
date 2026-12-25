@@ -25,4 +25,6 @@ toothless_keys = 3
 # (O9 for both tools, O47, O50, C53)
 # 24 to 23 (fuzz-last6): sna's loads are worked out (O12)
 # 23 to 23 (gt-46): one went with its key (O50: repaired in graph-tool 4.6), eigenvector's key of C53 came
-loose_keys = 23
+# 23 to 24 (gt-46): graph-tool joined cx_cbc as a third tool that divides one rounding error by another (O9; F409): no bound
+# holds for G_pq below the error of the exponential, as for the two tools listed before it
+loose_keys = 24
