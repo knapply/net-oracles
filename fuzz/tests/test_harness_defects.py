@@ -1583,7 +1583,7 @@ class TheWindowOfAContactSequence(unittest.TestCase):
 
 
 class WeakSymmetrizationInErgm(unittest.TestCase):
-    """ergm 4.12.0 (F404): the change statistics of Symmetrize(~triangle, rule = "weak") read a network without the
+    """ergm 4.12.0 (F420): the change statistics of Symmetrize(~triangle, rule = "weak") read a network without the
     pairs tied both ways. By hand: 1 <-> 2 -> 3, where the tie 1 -> 3 closes a triangle and ergm's change is 0."""
 
     def test_the_reading_and_the_definition(self):

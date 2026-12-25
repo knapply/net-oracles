@@ -1442,7 +1442,7 @@ ergm_terms_change_sums_directed:
       differs_when: [directed]
       everywhere: no tag marks a network with a pair tied both ways
       reason: >-
-        Every term agrees except two. Symmetrize(~triangle, rule = "weak"), F404: ergm's change
+        Every term agrees except two. Symmetrize(~triangle, rule = "weak"), F420: ergm's change
         statistic counts the shared partners of a pair in the symmetrized network without the pairs
         tied both ways (multi_loops_dir: 332, the definition 382), while its own statistic, summary()
         with the tie less summary() without it, gives the definition's change at every pair.
