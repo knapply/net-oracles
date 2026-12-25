@@ -11,8 +11,10 @@ them come, and from nothing else:
 
 - bench/results/hosted.md, hosted-ratios.csv, hosted-aa.csv (bench/verdict.py);
 - data/benchmarks/hosted.csv: one row per tool, graph, measure and thread mode, from one replicate job
-  named in the row (`job`): the replicate whose median time is the median of the replicates (the lower
-  middle one of an even number), so a row is a measurement of one machine, not a mixture;
+  named in the row (`job`): the replicate whose median time is the median of the clean replicates (the lower
+  middle one of an even number; of all that finished where none is clean), so a row is a measurement of one
+  machine, not a mixture. `replicates` counts those that finished, `flag` is the worst thing wrong with any
+  of those planned, with its count: a row with a flag is not a clean result. `no speed claim` in it: a check of the instrument (d8) or mostly call overhead;
 - data/benchmarks/hosted-environments.json: the machine of every job a tool has rows in;
 - bench/results/hosted-changes.json: the changes of rule that altered published verdicts without a new
   measurement (CHANGES), each with the cells of the records it bears on.
@@ -30,13 +32,16 @@ refuse records that do not, so numbers measured without it cannot be published:
 - load: every timed cell has the load before its graph, and the CPU time everything else used during
   each of its timed requests;
 - memory: every timed cell has the memory of its call;
-- matched cores: a cell of mode `one` that gets a verdict ran one thread, and every faster, slower or
-  within-band verdict is between two tools that both used one core or both used several, as measured.
+- cores: every faster, slower or within-band verdict is between two tools that were both held to one CPU
+  (mode `one`) or both used more than one core (mode `all`), as measured; and no cell held to one CPU shows
+  more than the rounding of the CPU clock can make of one core (verdict.py cores_limit), or it was not held;
+- references: none that a cell is held to differs from what the definition gives (bench/definitions.py).
 """
 from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import gzip
 import io
 import json
@@ -65,9 +70,13 @@ CHANGES = [
                "converted graphs, which is on by default. The method page said that the backend left no choice: that was false. The "
                "times stay, as times of the conversion and the call, and have no ratio to tools that convert once."},
     {"date": "2026-12-24", "flag": "one-core-used",
-     "change": "In mode all, these cells declare several threads and used one core (CPU time over wall time under 1.5). They were "
-               "published as having used every core, and compared with tools that had. They are now marked as one core used and "
-               "compared, where at all, with tools that used one."},
+     "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever "
+               "number of threads they declare. They were published as having used every core, and compared with tools that had. They have no "
+               "ratio in mode all now; their ratios are in mode one."},
+    {"date": "2026-12-24", "flag": "replicate-not-clean",
+     "change": "These cells are clean themselves, but another replicate of the same tool, graph and measure is not: it did not finish, or its "
+               "answer or clock cannot be trusted. Until this date the page gave a ratio from the replicates that had one, counted every "
+               "replicate, and did not say so. Such a tool has no ratio now, and the page and hosted.csv show the worst flag with its count."},
     {"date": "2026-12-24", "flag": "memory-of-imports",
      "change": "These memory figures are withdrawn. The memory before the graph was read was taken before the adapters imported what "
                "they need: numpy for the Python tools and GAP (about 12 to 20 MB of every figure), a compiled library for graphblas "
@@ -75,6 +84,11 @@ CHANGES = [
                "igraph for R (25 MB) and nx-parallel (7 MB) load on a first call. In 491 of 810 GAP cells no sample saw the kernel's "
                "process at all, only the wrapper's. What is left (networkit, sna) has nothing equal to stand beside. New records take "
                "the figure after every call has been made on a small graph, and hold none when the kernel was not seen."},
+    {"date": "2026-12-25", "flag": "no-speed-claim",
+     "change": "These cells keep their ratios on the page and are called neither faster nor slower: the group d8 is a check of the instrument "
+               "(two replicates of it, on two processor models, gave ratios up to 2.4 times apart), and where the reference's call takes "
+               "under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the "
+               "same date faster and slower are said only where the interval of every replicate and the joint one agree."},
 ]
 # Published files that no page builds on any more, and why.
 WITHDRAWN = [
@@ -126,17 +140,44 @@ def dump(recs, path):
         f.write(raw.getvalue())
 
 
-def hosted_rows(cells):
+def joined_in(ratios, jobs, cells, refused):
+    """V.join_replicates as the ratio table says it (one source for the page, the table and hosted.csv); the loads,
+    which are not in that table, have no flags and are joined here."""
+    for c in cells:
+        c.setdefault("flags", [])
+    out = V.join_replicates(jobs, [c for c in cells if c["entry"] == "load"], refused)
+    for r in csv.DictReader(io.StringIO(ratios)):
+        key = r["group"], r["mode"], r["graph"], r["entry"], r["subject"]
+        j = out.setdefault(key, {"finished": int(r["finished"]), "clean": [], "flag": r["replicate_flag"]})
+        j["no_claim"] = r["no_claim"]
+        if r["status"] == "ok" and not r["flags"]:
+            j["clean"].append(r["job"])
+    return out
+
+
+def hosted_rows(jobs, cells, refused, ratios):
     """The rows of data/benchmarks/hosted.csv (see the module text)."""
+    joined = joined_in(ratios, jobs, cells, refused)
     by = collections.defaultdict(list)
-    for r in V.legacy_rows(cells):
-        by[(r["tool"], r["graph"], r["measure"], r["thread_mode"])].append(r)
+    for c in cells:
+        for r in V.legacy_rows([c]):
+            key = V.group_of(c["job"]), V.mode_of(c), c["graph"]["name"], c["entry"], c["subject"]["name"]
+            by[(r["tool"], r["graph"], r["measure"], r["thread_mode"])].append((r, joined[key]))
     out = []
     for key in sorted(by, key=lambda k: (k[0], k[1], k[2], MODE_ORDER.get(k[3], 9), k[3])):
-        rs = sorted(by[key], key=lambda r: r["job"])
-        timed = sorted([r for r in rs if r["status"] == "ok" and r["seconds"]], key=lambda r: (float(r["seconds"]), r["job"]))
-        out.append(timed[(len(timed) - 1) // 2] if timed else rs[0])
+        rs, j = sorted((r for r, _ in by[key]), key=lambda r: r["job"]), by[key][0][1]
+        why = j.get("no_claim") or V.INSTRUMENT.get(V.group_of(rs[0]["job"]), "")  # the loads are not in the ratio table
+        timed = [r for r in rs if r["status"] == "ok" and r["seconds"]]
+        timed = sorted([r for r in timed if r["job"] in j["clean"]] or timed, key=lambda r: (float(r["seconds"]), r["job"]))
+        out.append((timed[(len(timed) - 1) // 2] if timed else rs[0]) | {
+            "replicates": j["finished"], "flag": "; ".join(x for x in (j["flag"], why and f"no speed claim ({why})") if x)})
     return out
+
+
+def measures():
+    import yaml
+    with open(os.path.join(HERE, "measures.yaml")) as f:
+        return yaml.safe_load(f)
 
 
 def environments(jobs, cells):
@@ -178,25 +219,27 @@ def carries(cell, flag):
         return cell["status"] == "ok" and (cell.get("memory") or {}).get("above_preload_mb") is not None and not V.memory_of(cell)
     if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
         return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
-            and (cell.get("threads") or 1) > 1 and V.ran_on(cell) == "one"
+            and V.ran_on(cell) == "one"
+    if flag == "no-speed-claim":
+        return bool(cell.get("no_claim"))
+    if flag == "replicate-not-clean":
+        return bool(cell.get("withheld"))
     return any(f.split(" ")[0] == flag for f in cell.get("flags", []))
 
 
-def derive_data(records=RECORDS):
-    """{path: text} of the two files under data/ (no verdicts are needed for them: quick)."""
-    jobs, cells, _ = V.read_all([records])
-    return {"data/benchmarks/hosted.csv": V.csv_text(hosted_rows(cells), V.LEGACY),
+def derive_data(records, ratios):
+    """{path: text} of the two files under data/, from the records and the text of the ratio table."""
+    jobs, cells, refused = V.read_all([records])
+    return {"data/benchmarks/hosted.csv": V.csv_text(hosted_rows(jobs, cells, refused, ratios), V.LEGACY),
             "data/benchmarks/hosted-environments.json": json.dumps(environments(jobs, cells), indent=1) + "\n"}
 
 
-def derive(records=RECORDS, data_only=False):
+def derive(records=RECORDS):
     """{path relative to the repository: text} of every published file the records give."""
-    if data_only:
-        return derive_data(records)
     out = V.outputs([records])
     return {"bench/results/hosted.md": out["page"], "bench/results/hosted-ratios.csv": out["ratios"],
             "bench/results/hosted-aa.csv": out["aa"],
-            "bench/results/hosted-changes.json": json.dumps(changes(out["_"][1]), indent=1) + "\n"} | derive_data(records)
+            "bench/results/hosted-changes.json": json.dumps(changes(out["_"][1]), indent=1) + "\n"} | derive_data(records, out["ratios"])
 
 
 def protocol_problems(recs, rows=None):
@@ -240,21 +283,32 @@ def protocol_problems(recs, rows=None):
          [c for c in timed if not c.get("foreign") or len(c["foreign"]) != len(c.get("samples") or [])
           or any(x is None for x in c["foreign"])])
     many("have no memory of their call", [c for c in timed if not c.get("memory")])
+    many("were held to one CPU and used more than the limit for one core",
+         [c for c in timed if V.mode_of(c) == "one" and c.get("cpus_allowed") == 1 and (V.cpu_cores(c) or 0) > V.cores_limit(c, 1)])
+    for g, e, form, says, _ in V.reference_sources(cells, measures()) if rows else []:
+        if says == "differs":
+            out.append(f"the reference of {e} ({form}) on {g} is not what the definition gives")
     verdicts = [r for r in rows if r["verdict"].startswith(("faster", "slower", "within band"))]
     odd = [r for r in verdicts if r.get("ran_on") is None or r["ran_on"] != r.get("reference_ran_on")
-           or (r["mode"] == "one" and r["threads"] != 1)]
+           or r["ran_on"] != ("one" if r["mode"] == "one" else "several") or (r["mode"] == "one" and r["threads"] != 1)]
     if odd:
         r = odd[0]
-        out.append(f"{len(odd)} verdicts between one core and several (the first: {r['job']} mode {r['mode']} {r['graph']} "
+        out.append(f"{len(odd)} verdicts not between equal kinds of cores (the first: {r['job']} mode {r['mode']} {r['graph']} "
                    f"{r['entry']}: {r['subject']} on {r.get('ran_on')} against {r['reference']} on {r.get('reference_ran_on')})")
     return out
 
 
 def check(records=RECORDS, root=ROOT, data_only=False):
     """The published files that differ from what the records give (their paths), [] when none does.
-    `data_only`: the files under data/ alone (scripts/build.py --check does that on every build)."""
+    `data_only`: the files under data/ alone, their flags taken from the committed ratio table: quick, and with
+    the standard library only (scripts/build.py --check does that on every build)."""
     bad = []
-    for rel, text in derive(records, data_only).items():
+    if data_only:
+        with open(os.path.join(root, "bench/results/hosted-ratios.csv"), newline="") as f:
+            texts = derive_data(records, f.read())
+    else:
+        texts = derive(records)
+    for rel, text in texts.items():
         try:
             with open(os.path.join(root, rel), newline="") as f:
                 same = f.read() == text

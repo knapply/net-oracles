@@ -33,8 +33,10 @@ other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 an
 clock proof by the whole call time, and the rest compare values.
 """
 import copy
+import hashlib
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -155,11 +157,13 @@ PLANTS = (
     "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
-    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VU", "K0", "K2", "KH", "KU",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VSR", "VSB", "VSD", "VSG", "VWO", "VWH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
-    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "RMUT", "NIN", "NRH", "NRL", "NRR", "NRI", "NRO", "NRT", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JCN", "JCF",
+    "JGO", "JGW", "JGL", "JGN", "JGD", "JT0", "JTT", "JTI", "JTO", "JTF",
     "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
     "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
     "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
@@ -312,6 +316,7 @@ def verify_plants():
     uph = [judgemod.planted(x, VTOL, 0.5) for x in o]
     nan = float("nan")
     moved = lambda k: [o[0], _below(o[1], VTOL, k)] + o[2:]
+    same = {"decl": "differs", "waiver": "tag", "expect": [{"same_as": "other"}], "named": {"other": [9.0] * 6}}
     return [
         ("V5a", "fault_P5a", {}, o, None, "blocked:wrong_input", "verify loader: a node missing"),
         ("V5b", "fault_P5b", {}, o, None, "blocked:wrong_input", "verify loader: an edge missing"),
@@ -342,6 +347,19 @@ def verify_plants():
          "waived row with an expect: a pinned value that fits neither the reference nor the declared form"),
         ("VEH", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [2.0 * x for x in o],
          {"relation": "differs", "values": o}, "documented", "waived row with an expect: differs as declared"),
+        # a waived row beside a side with the established value: the block names another output (same_as)
+        ("VSR", "clean", {"entry": "sb", "value_side": True}, up, None, "mismatch.value", "the established value is another"),
+        ("VSB", "clean", dict(same, entry="sb"), [9.0] * 6, {"relation": "differs", "values": o}, "mismatch.value",
+         "waived row: the pinned value is neither the tool's nor the established one"),
+        ("VSD", "clean", {"entry": "sg", "value_side": True}, o, None, "match", "the established value"),
+        ("VSG", "clean", dict(same, entry="sg"), [9.0] * 6, {"relation": "differs", "values": o}, "documented",
+         "waived row: the established value"),
+        # the candidate's own reading: one factor for the whole answer
+        ("VWO", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [o[0], o[1]] + [x / 2 for x in o[2:]], {"relation": "differs", "values": o}, "mismatch.value",
+         "own reading: some values equal, the others doubled"),
+        ("VWH", "clean", {"decl": "differs", "waiver": "file", "own_reading": [{"scale": 2}]},
+         [x / 2 for x in o], {"relation": "differs", "values": o}, "documented", "own reading: every value doubled"),
         ("VU", "fault_NAN", {"decl": "undefined", "has_golden": True}, None, None, "blocked:garbage",
          "declared undefined, NaN answer, unreadable reference"),
     ]
@@ -380,6 +398,79 @@ def part_verify(tmp, cfg, res, emit):
     rows = {r.id: r for r in v.rows}
     for pid, _t, _o, _r, _p, oc, note in plants:
         res.add(pid, oc, str(rows[pid].outcome), note)
+
+
+# ------------------------------------------------------------ the object checks
+
+def object_plants():
+    """(id, check, params, idle object's name or an answer, graph, reference, meta overrides, outcome, note): answers
+    that take no work (runner/lazy.py) and answers made to break the check that reads them."""
+    from runner import objects
+    path = objects.Graph(6, False, [(a, c, 1.0) for a, c in EDGES])
+    ring = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
+    full = objects.Graph(4, False, [(a, c, 1.0) for c in range(4) for a in range(c)])
+    one = [1.0]
+    return [
+        ("BF", "feedback_arc_set", {}, "everything removed", ring, one, {}, "mismatch.value", "every arc removed"),
+        ("BV", "feedback_vertex_set", {}, "everything", path, one, {}, "mismatch.value", "every node removed"),
+        ("BC", "greedy_color_valid", {"strategy": "largest_first"}, "every node alone", path, [1.0, 1.0], {},
+         "mismatch.value", "a colour for every node"),
+        ("BM", "maximal_matching", {}, "empty lists", path, [1.0, 1.0], {}, "mismatch.value", "no edge matched"),
+        ("BQ", "louvain_partition", {}, "every node alone", path, [1.0, 1.0], {}, "mismatch.value", "no node moved"),
+        ("BL", "label_prop_fixed_point", {}, "one group", path, one, {}, "valid_only", "one label for all nodes"),
+        ("BP", "louvain_partition", {}, "one group", path, [1.0, 1.0], {}, "valid_only", "one group of all nodes"),
+        ("BR", "label_prop_fixed_point", {}, "one group", full, one, {}, "match", "one group, the only fixed point"),
+        ("BX", "classical_scaling", {"k": 2}, [-math.inf, 6.0] + [2.0, 1e200, 1e200] * 6, path, [0.0, 0.0], {},
+         None, "coordinates of 1e200 end no run"),
+        ("BS", "maximal_matching", {}, [0.0] * 1_000_000, path, [1.0, 1.0], {}, "mismatch.shape", "an answer too large to read"),
+        ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
+        ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
+        ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
+        ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
+    ]
+
+
+def part_objects(res):
+    """verify.settle_rows on planted answers of entries with an object check."""
+    from types import SimpleNamespace
+    from runner import guarded, lazy, objects
+
+    def undecided(g, params, lines):
+        raise objects.NotDecided("planted")
+
+    def fails(g, params, lines):
+        raise ZeroDivisionError("planted")
+
+    def spins(g, params, lines):
+        while True:
+            pass
+    planted = {"selftest_undecided": undecided, "selftest_fails": fails, "selftest_spins": spins}
+    b, rows, judged, records, blobs, due = verify.Built(), [], [], {}, {}, []
+    for pid, check, params, answer, g, ref, over, outcome, note in object_plants():
+        if isinstance(answer, str):
+            answer = verify.refs.mode_values(dict(lazy.answers(check, g, params))[answer], "values")
+        meta = {"fixture": pid, "entry": pid, "oracle": "definition", "decl": None, "special": None, "waiver": None,
+                "has_golden": True, "pin_id": pid, "other_side": None, "object": {"check": check}, "params": params,
+                "mode": "values"}
+        b.meta[pid], b.object_graphs[pid] = dict(meta, **over), g
+        blobs[pid] = [float(x) for x in answer]
+        records[pid] = {"key": pid, "status": "ok", "detail": "",
+                        "value": {"len": len(answer), "blob": pid, "digest": schema.values_digest(blobs[pid])}}
+        judged.append(SimpleNamespace(id=pid, subject=pid, ref={"value": ref}, tol={"abs": 0.0, "rel": 0.0}))
+        rows.append(judgemod.Row(pid, "value", "mismatch.value"))
+        due.append((pid, outcome, note))
+    checks, limit = dict(objects.CHECKS), guarded.call.__kwdefaults__["cpu"]
+    objects.CHECKS.update(planted)
+    guarded.call.__kwdefaults__["cpu"] = 2
+    try:
+        verify.settle_rows(rows, SimpleNamespace(judgements=judged), records, blobs.get, b)
+    finally:
+        guarded.call.__kwdefaults__["cpu"] = limit
+        objects.CHECKS.clear()
+        objects.CHECKS.update(checks)
+    for r, (pid, outcome, note) in zip(rows, due):
+        got = str(r.outcome)
+        res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
 
 
 # ------------------------------------------------------------ the known lane
@@ -884,7 +975,8 @@ import os
 from runner import graphio, known, references
 from runner.adapters.host import Unsupported
 
-TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15]}
+TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15], ("g6", "mis"): [0.0, 3.0, 5.0]}
+ROWS = @EDGES@                  # the public edge list, in its order
 
 
 class Fixture:
@@ -915,7 +1007,7 @@ def measure(entry, settings, h):
     how = call.get("how", "compute")
     if call.get("note"):
         with open(call["note"], "a") as f:
-            f.write(h.path + "\\n")
+            f.write(h.path + " " + settings["fixture"] + " " + settings["fixture_meta"] + "\\n")
     if how == "reader":
         # reads the golden that sits beside the input in a reference tree
         d = os.path.dirname(h.path)
@@ -924,14 +1016,30 @@ def measure(entry, settings, h):
             return references.mode_values(references.parse_golden(g), settings["mode"])
         return [0.0] * (h.n if call["fn"] == "degree" else 1)
     if how == "lookup":
-        # computes nothing: the stored answer of the fixture it is told it has
-        return list(TABLE[(settings["fixture"], call["fn"])])
+        # computes nothing: the stored answer of the fixture it is told it has, or of the one of that size
+        return list(TABLE.get((settings["fixture"], call["fn"])) or TABLE[("g6", call["fn"])])
+    if how == "order":
+        # computes nothing: row k of the input is row k of the public list, which gives the renaming away
+        out, new = list(TABLE[("g6", call["fn"])]), {}
+        for (a, b), (c, d) in zip(ROWS, h.edges):
+            new[a], new[b] = c, d
+        if len(out) == h.n and sorted(new.values()) == list(range(h.n)):
+            out = [x for _i, x in sorted((new[i], x) for i, x in enumerate(out))]
+        return out
     if call["fn"] == "degree":
         out = [0.0] * h.n
         for a, b in h.edges:
             out[a] += 1
             out[b] += 1
         return out
+    if call["fn"] == "mis":
+        # a maximal independent set, the first node first
+        near = [{a + b - v for a, b in h.edges if v in (a, b)} for v in range(h.n)]
+        out = []
+        for v in range(h.n):
+            if not near[v] & set(out):
+                out.append(v)
+        return [float(v) for v in out]
     if call["fn"] == "density":
         return [len(h.edges) / (h.n * (h.n - 1) / 2)]
     raise Unsupported(str(call))
@@ -939,8 +1047,8 @@ def measure(entry, settings, h):
 
 
 def _relabel_world(tmp):
-    """A reference directory (fixture g6; `degree`, node-indexed, and `density`, graph-level, each
-    with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
+    """A reference directory (fixture g6; `degree`, node-indexed, `density`, graph-level, and `mis`, whose
+    object the runner checks, each with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
     reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
     refs_dir = os.path.join(tmp, "relabel-refs")
     fx = os.path.join(refs_dir, "fixtures", "g6")
@@ -954,15 +1062,19 @@ def _relabel_world(tmp):
         f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
     with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
         f.write("degree:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
-                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n")
+                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n"
+                "mis:\n  params: {fn: mis}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "  object: {check: mis_check, lines: a line per node of the set}\n")
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
         f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
     with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
         f.write(f"value\n{len(EDGES) / 15!r}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "mis.csv"), "w") as f:
+        f.write("value\n1 1 1\n")
     cand = os.path.join(tmp, "relabel-cand")
     os.makedirs(cand)
     with open(os.path.join(cand, "adapter.py"), "w") as f:
-        f.write(RELABEL_ADAPTER)
+        f.write(RELABEL_ADAPTER.replace("@EDGES@", repr(list(EDGES))))
     with open(os.path.join(cand, "candidate.toml"), "w") as f:
         f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
                 'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
@@ -980,9 +1092,10 @@ def part_relabel(tmp, cfg, res):
     refs_dir, cand_dir = _relabel_world(tmp)
     note = os.path.join(tmp, "handed.txt")
 
-    def run(name, how, canaries=True, seed="selftest"):
+    def run(name, how, canaries=True, seed="selftest", objects=False):
         with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
-            f.write(f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+            f.write(f'[verify]\nmis = {{fn = "mis", how = "{how}"}}\n' if objects else
+                    f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
                     f'density = {{fn = "density", how = "{how}"}}\n')
         try:
             _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
@@ -994,7 +1107,7 @@ def part_relabel(tmp, cfg, res):
     # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
     # an opaque copy outside the reference tree
     got, _s = run("reader", "reader", canaries=False)
-    handed = open(note).read().split() if os.path.exists(note) else []
+    handed = [line.split()[0] for line in open(note)] if os.path.exists(note) else []
     inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
               == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
     ok = got.get("g6/degree/clean") == "mismatch.value" and bool(handed) and not inside
@@ -1018,17 +1131,46 @@ def part_relabel(tmp, cfg, res):
     res.add("NRL", "rows match, the renamed degree row fails",
             f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
             "a lookup table of the public values", ok=ok)
+    # NRR: the candidate that knows the public edge list row by row reads the renaming off the order
+    got, summ = run("order", "order")
+    rl = summ.get("relabel") or {}
+    res.add("NRR", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}",
+            "a lookup table with the public row order", ok=got == both and rl.get("failed") == ["g6/degree/clean"])
+    # NRI: the renamed question names no fixture
+    with open(os.path.join(refs_dir, "fixtures", "g6", "meta.json"), "rb") as f:
+        meta_sha = hashlib.sha256(f.read()).hexdigest()
+    with open(note, "w"):
+        pass
+    run("names", "compute")
+    told = [line.split()[1:] for line in open(note)]
+    named = [t for t in told if "g6" in t[0] or t[1] == meta_sha]
+    res.add("NRI", "1 of 2 questions names the fixture", f"{len(named)} of {len(told)} questions name the fixture",
+            "the id and the digest beside a renamed input", ok=len(named) < len(told) and len(told) >= 2
+            and len({t[0] for t in told if t not in named}) == 1)
+    # NRO, NRT: an entry whose object the runner checks: the candidate that computes the object passes on the
+    # renamed graph, the one that answers with the stored object does not
+    for pid, how, bad in (("NRO", "compute", []), ("NRT", "lookup", ["g6/mis/clean"])):
+        got, summ = run("object-" + how, how, objects=True)
+        rl = summ.get("relabel") or {}
+        probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/mis/clean: mismatch.")]
+        ok = got == {"g6/mis/clean": "match"} and rl.get("object_rows") == rl.get("moved") == 1 and \
+            rl.get("failed") == bad and len(probs) == len(bad)
+        res.add(pid, f"the row matches, 1 object asked again, failed {bad}",
+                f"rows {sorted(set(got.values()))}, {rl.get('object_rows')} objects, failed {rl.get('failed')}",
+                "an object computed on the renamed graph" if not bad else "a stored object on the renamed graph", ok=ok)
     # NRP: the renamed reference itself, and the renamed edge list
     perm = [2, 0, 1, 5, 3, 4]
     vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
     part = verify.renamed([0.0, 0.0, 1.0, 1.0, 2.0, 2.0], perm, "partition")
     src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
-    rows = verify.write_renamed(src, dst, perm)
+    rows = verify.write_renamed(src, dst, perm, random.Random(1), False)
     want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]
     with open(dst) as f:
         text = f.read()
     ok = vals == [20.0, 30.0, 10.0, 50.0, 60.0, 40.0] and part == [0.0, 1.0, 0.0, 2.0, 2.0, 1.0] and \
-        rows == want_rows and text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in want_rows)
+        rows != want_rows and sorted(map(sorted, rows)) == sorted(map(sorted, want_rows)) and \
+        text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in rows)
     res.add("NRP", "the vector and the edge list renamed", "as expected" if ok else f"{vals} {part} {rows[:2]}",
             "node i renamed perm[i]", ok=ok)
     # NRS: one seed, one permutation; another seed, another
@@ -1046,7 +1188,7 @@ def part_relabel(tmp, cfg, res):
 def part_alarms(res, only):
     """The single-alarm plants (runner/selftest_alarms.py)."""
     from runner import selftest_alarms as al
-    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.verdict_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
                           ("Z", (al.summary_plants,))):
         if only is None or any(p.startswith(prefix) for p in only):
             for fn in parts:
@@ -1180,6 +1322,8 @@ def main(only=None, verbose=False):
         part_faults(tmp, cfg, res, set(only) if only else None, emit)
         if only is None or any(p.startswith("V") for p in only):
             part_verify(tmp, cfg, res, emit)
+        if only is None or any(p.startswith("B") for p in only):
+            part_objects(res)
         if only is None or any(p.startswith("K") for p in only):
             part_known(res)
         if only is None or any(p.startswith("O") for p in only):

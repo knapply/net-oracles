@@ -23,8 +23,8 @@
                      pins.tsv       the vectors of rows that are not value-checked (--pin)
                      reasons.toml   a reason of the candidate's own on a declared-undefined row (optional)
                      documented.toml per-cell waivers: {fixture, measure, oracle, reason, reading}; `reading` is the
-                     difference in a form the runner tests (verify.load_declared); without it the row
-                     is unverified, by its author's word
+                     difference in a form the runner tests (verify.load_declared); without it, or with
+                     one the manifest does not know, the row is unverified, by its author's word
                      declined.toml  kinds of input the candidate does not take, with a reason
                                     (runner.declined): it must refuse them, and such rows are
                                     counted apart as declined

@@ -36,6 +36,10 @@ Bethe Hessian. Entries grouped here: Bethe hessian.
 
 ## Bethe hessian {#gm_bethe_hessian}
 
+**Not established for every form.** `gm_bethe_hessian_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `gm_bethe_hessian` on 1 of 20.
+
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
 **Definition.** Bethe hessian.
@@ -49,6 +53,10 @@ Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>gm_bethe_hessian</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 1e-12, rel 1e-12</td><td><code>nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)</code></td><td>NetworkX does not implement the Bethe Hessian for multigraphs.</td></tr><tr><td><code>gm_bethe_hessian_weighted</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 1e-12, rel 1e-12</td><td><code>nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)</code></td><td>NetworkX does not implement the Bethe Hessian for multigraphs.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/graph_matrices.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/graph_matrices.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>gm_bethe_hessian</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graph_matrices_networkx_oracle.py">graph_matrices_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/gm_bethe_hessian.csv">karate</a></td></tr><tr><td><code>gm_bethe_hessian_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graph_matrices_networkx_oracle.py">graph_matrices_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/gm_bethe_hessian_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
 **Findings**
 

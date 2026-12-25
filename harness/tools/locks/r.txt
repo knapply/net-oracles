@@ -11,7 +11,8 @@
 # R script and reviews what moved.
 #
 # Lines: `snapshot DATE`, `R VERSION`, then `PACKAGE VERSION [SOURCE]`.
-# VERSION `-` takes whatever the snapshot has (recorded in the job's log).
+# Every version is named (tools/r_lock.py refuses `-`). r-packages.txt lists every package these
+# bring with them, each with its sha256, and is made from this snapshot: a new date needs a new list.
 # SOURCE `github:OWNER/REPO@COMMIT` installs that commit instead of CRAN.
 snapshot 2026-11-30
 R 4.6.2
@@ -28,11 +29,12 @@ influenceR 0.1.5
 keyplayer 1.0.4
 latentnet 2.12.0
 manynet 2.5.0
-migraph -
+migraph 1.7.2
 netrankr 2.0.0
 netrics 1.2.0
 network 1.20.0
 networkDynamic 0.12.0
+pak 0.11.2
 psych 2.6.9
 remify 4.1.0
 remotes 2.5.0

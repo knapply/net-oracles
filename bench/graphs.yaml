@@ -109,7 +109,7 @@ groups:
   g14: {budget: 60, graphs: [kron14, urand14, road14, lfr14, dgnm14, dkron14]}
   g16: {budget: 60, graphs: [kron16, urand16, road16, lfr16, dgnm16, dkron16]}
   g18: {budget: 60, graphs: [kron18, urand18, road18, dgnm18, dkron18]}
-  # small directed graphs: every tool within its size gates (sna's triad census and closeness grow with n^3 and n^2)
+  # a check of the instrument, in no summary and no speed claim (verdict.py INSTRUMENT): small directed graphs, every tool within its size gates (sna's triad census and closeness grow with n^3 and n^2)
   d8: {budget: 60, graphs: [dgnm8, dkron8, dgnm10, dkron10]}
   # statistical-model tools (R): fits on the datasets and the small size ladder; A/A pair on `network`
   statnet: {budget: 240, tools: [network, ergm, latentnet, tergm, rsiena], aa: network,

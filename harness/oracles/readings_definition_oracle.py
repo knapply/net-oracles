@@ -62,17 +62,21 @@ import cycles_definition_oracle  # noqa: E402
 import descriptive_definition_oracle  # noqa: E402
 import descriptive_more_definition_oracle  # noqa: E402
 import eigenvectors_definition_oracle  # noqa: E402
+import ergm_definition_oracle  # noqa: E402
 import graph_matrices_definition_oracle  # noqa: E402
 import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
+import inference_definition_oracle  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
 import nx_shims_definition_oracle  # noqa: E402
 import positions_definition_oracle  # noqa: E402
 import random_walks_definition_oracle  # noqa: E402
+import rem_definition_oracle  # noqa: E402
 import resilience_definition_oracle  # noqa: E402
 import roles_definition_oracle  # noqa: E402
 import spectral_definition_oracle  # noqa: E402
+import structure_nx_definition_oracle  # noqa: E402
 import subgroups_definition_oracle  # noqa: E402
 import topography_definition_oracle  # noqa: E402
 import trees_definition_oracle  # noqa: E402
@@ -94,16 +98,20 @@ UNITS = {
     "descriptive": descriptive_definition_oracle,
     "descriptive_more": descriptive_more_definition_oracle,
     "eigenvectors": eigenvectors_definition_oracle,
+    "ergm": ergm_definition_oracle,
     "graph_matrices": graph_matrices_definition_oracle,
     "groups": groups_definition_oracle,
+    "inference": inference_definition_oracle,
     "matching": matching_definition_oracle,
     "nx_order": nx_order_definition_oracle,
     "nx_shims": nx_shims_definition_oracle,
     "positions": positions_definition_oracle,
     "random_walks": random_walks_definition_oracle,
+    "rem": rem_definition_oracle,
     "resilience": resilience_definition_oracle,
     "roles": roles_definition_oracle,
     "spectral": spectral_definition_oracle,
+    "structure_nx": structure_nx_definition_oracle,
     "subgroups": subgroups_definition_oracle,
     "topography": topography_definition_oracle,
     "trees": trees_definition_oracle,
@@ -186,6 +194,7 @@ STEPS = {
     "unit_weights": lambda fx: with_edges(fx, [(a, b, 1.0) for a, b, _w in edges_of(fx)]),
     "union": union,
     "opposites_once": opposites_once,
+    "undirected": lambda fx: with_edges(fx, edges_of(fx), directed=False),    # an arc as an edge, all kept
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
     "half_loops": half_loops,                                  # use with weighted: true
@@ -464,18 +473,18 @@ def networkx_neighbours(fx, e):
     default = "in+out" if conn else "out"
     src, tgt = ((p.get("source", default), p.get("target", default)) if fx.directed else ("in+out",) * 2)
     plain = not weighted or parallel(fx)    # every edge read as weight 1
-    to = [{} for _ in range(fx.n)]          # neighbour: weight of the edge
+    to = [{} for _ in range(fx.n)]          # neighbour (and which way, of a digraph): weight of the edge
     for a, b, w in edges_of(fx):
         w = Fraction(1) if plain else Fraction(w)
         if not fx.directed or "out" in src:
-            to[a][b] = w
+            to[a][b, 0] = w
         if not fx.directed or src == "in":
-            to[b][a] = w
-    if fx.directed and not conn and src == "in+out":
-        raise ValueError("no entry reads successors and predecessors here")
+            to[b][a, 0] = w
+        elif src == "in+out" and not conn:
+            to[b][a, 1] = w
     k, strength, end = ends(fx, src, False), ends(fx, src, weighted), ends(fx, tgt, False)
     nodes = [v for v in range(fx.n) if not p.get("subset") or v % 2 == 0]
-    near = {v: sum((w * end[u] for u, w in to[v].items()), Fraction(0)) for v in nodes}
+    near = {v: sum((w * end[u] for (u, _way), w in to[v].items()), Fraction(0)) for v in nodes}
     if not conn:
         return [float(near[v] / strength[v]) if strength[v] else 0.0 for v in nodes]
     top, under = {}, {}
@@ -529,6 +538,57 @@ def networkx_second_order(fx, e):
     return centrality_extra_definition_oracle.return_deviation(a - np.diag(np.diag(a)), row)
 
 
+@rule("networkx_edge_load", "source")
+def networkx_edge_load(fx, e):
+    """NetworkX's edge_load_centrality (networkx/algorithms/centrality/load.py, BSD), in rational
+    arithmetic: every source gives 1 to both ordered keys (u, v) and (v, u) of every edge; from
+    each source s, the shortest-path predecessors of every node within the cutoff (edge
+    directions followed, weights, parallel edges and loops ignored: a predecessor is a distinct
+    neighbour one step nearer s); then, nodes taken from the farthest inward, for each
+    predecessor w of v that is not s and each predecessor x of w, the key (w, x) gains the value
+    of (v, w) and the key (x, w) the value of (w, v), each divided by w's number of
+    predecessors. Values for (u, v) and (v, u) of every edge, in edge-list order."""
+    n = fx.n
+    cutoff = base_params(e).get("cutoff")
+    out_nbrs = [set() for _ in range(n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a == b:
+            continue
+        out_nbrs[a].add(b)
+        if not fx.directed:
+            out_nbrs[b].add(a)
+    keys = set()
+    for a, b in zip(fx.src, fx.tgt):
+        keys.add((a, b))
+        keys.add((b, a))
+    total = {k: Fraction(0) for k in keys}
+    for s in range(n):
+        dist = {s: 0}
+        frontier = [s]
+        while frontier and (cutoff is None or dist[frontier[0]] < cutoff):
+            nxt = []
+            for u in frontier:
+                for w in out_nbrs[u]:
+                    if w not in dist:
+                        dist[w] = dist[u] + 1
+                        nxt.append(w)
+            frontier = nxt
+        preds = {v: sorted(u for u in dist if dist[u] == dist[v] - 1 and v in out_nbrs[u])
+                 for v in dist}
+        val = {k: Fraction(1) for k in keys}
+        for v in sorted(dist, key=lambda x: -dist[x]):
+            for w in preds[v]:
+                if w == s:
+                    continue
+                share = len(preds[w])
+                for x in preds[w]:
+                    val[(w, x)] += val[(v, w)] / share
+                    val[(x, w)] += val[(w, v)] / share
+        for k in keys:
+            total[k] += val[k]
+    return [(float(total[(a, b)]), float(total[(b, a)])) for a, b in zip(fx.src, fx.tgt)]
+
+
 @rule("igraph_bonacich", "documentation")
 def igraph_bonacich(fx, e):
     """igraph's power_centrality has no weights: it reads the graph as edge counts, whatever the
@@ -576,7 +636,7 @@ def bctpy_charpath(fx, e):
 
 @rule("gephi_pagerank", "output")
 def gephi_pagerank(fx, e):
-    """Gephi's PageRank, fitted to its output (findings F017, F105 and F205). Unweighted, a node's rank
+    """Gephi's PageRank, fitted to its output (findings F017 and F205). Unweighted, a node's rank
     goes to each of its distinct neighbours, itself left out, in shares of 1 / its degree, which counts
     every parallel edge and its loops (an undirected loop twice), so the shares of the others are lost.
     Weighted, the shares are the weights over the total weight of the edges to other nodes: 0 / 0
@@ -714,8 +774,7 @@ def igraph_powerlaw_cutoff(fx, e):
     for cut in values[:-last]:
         tail = [x for x in xs if x >= cut]
         alpha = fit.alpha_discrete(tail, cut)
-        norm = fit.zeta(alpha, cut)
-        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.zeta(alpha, x) / norm) for x in set(tail))
+        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.share_from(alpha, x, cut)) for x in set(tail))
         if best is None or d < best[0] - 1e-9:
             best = (d, cut)
     return [float(best[1])]
@@ -730,18 +789,6 @@ def strict_eccentricity(fx, e):
     d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", False, False))
     ecc = [math.inf if any(x is do.INF for x in row) else float(max(row)) for row in d]
     return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
-
-
-@rule("bct_directed_clustering", "output")
-def bct_directed_clustering(fx, e):
-    """BCT's clustering_coef_wd (Fagiolo 2007) on a matrix of weights in which 0 is no connection,
-    fitted to its output: the definition on the arcs whose weight is not 0, the first of parallel arcs, its weights over
-    the largest weight of the network as given."""
-    g = STEPS["no_zero_weights"](STEPS["one_edge"](fx))
-    if not g.src:
-        return [0.0] * fx.n
-    x = nx_order_definition_oracle.directed_clustering(g, True)
-    return [v * max(g.weights) / max(fx.weights) for v in x]
 
 
 @rule("bct_betweenness", "output")
@@ -975,6 +1022,94 @@ def networkx_float_ties(fx, e):
     return float_ties(fx, True, base_params(e)["fn"] == "edge_betweenness")
 
 
+@rule("networkx_subsets", "source")
+def networkx_subsets(fx, e):
+    """NetworkX's betweenness from a set of sources, of nodes or of edges, to all nodes or to a set of
+    targets (betweenness.py and betweenness_subset.py of networkx/algorithms/centrality, BSD): a
+    Dijkstra search in double precision from each source, a predecessor of v being a node at a
+    distance equal to v's less the edge, whatever was searched before, so the two ends of an edge of
+    length 0 precede each other (F103); a node's share goes to its predecessors by their numbers of
+    paths, but over the edges of a subset in equal parts unless the node is a target (F024).
+    Parallel edges are one edge of the least length, whose share the edges of that length divide.
+    Scaled as NetworkX scales subsets and samples (networkx_scaled)."""
+    p, n = base_params(e), fx.n
+    near = [{} for _ in range(n)]
+    for i, (a, b, w) in enumerate(edges_of(fx)):
+        for u, v in [(a, b)] if fx.directed else [(a, b), (b, a)]:
+            near[u].setdefault(v, []).append((float(w) if p.get("weighted") else 1.0, i))
+    of_edges, sampled = p.get("output") == "edges", None
+    if "sample" in p:
+        sampled = centrality_extra_definition_oracle.sampled_sources(n, min(int(p["sample"]), n), int(p["seed"]))
+    sources = centrality_extra_definition_oracle.node_subset(n, p.get("sources", "all")) if sampled is None else sampled
+    targets = set(centrality_extra_definition_oracle.node_subset(n, p.get("targets", "all")))
+    node, arc = [0.0] * n, {}
+    for s in sources:
+        order, back, paths, dist, seen, turn = [], {}, [0.0] * n, {}, {s: 0.0}, 1
+        paths[s], heap = 1.0, [(0.0, 0, s, s)]
+        while heap:
+            d, _, before, v = heapq.heappop(heap)
+            if v in dist:
+                continue
+            paths[v] += paths[before]
+            order.append(v)
+            dist[v] = d
+            for w, ps in near[v].items():
+                y = d + min(ps)[0]
+                if w not in dist and (w not in seen or y < seen[w]):
+                    seen[w] = y
+                    heapq.heappush(heap, (y, turn, v, w))
+                    turn += 1
+                    paths[w], back[w] = 0.0, [v]
+                elif y == seen[w]:
+                    paths[w] += paths[v]
+                    back.setdefault(w, []).append(v)
+        share = [0.0] * n
+        for w in reversed(order):
+            whole = share[w] + (w in targets and (of_edges or w != s))
+            for v in back.get(w, []):
+                if of_edges:                # read again for every predecessor: a loop of length 0 has added to it
+                    whole = share[w] + (w in targets)
+                part = (share[w] / len(back[w]) if of_edges and w not in targets
+                        else paths[v] / paths[w] * whole)
+                share[v] += part
+                arc[v, w] = arc.get((v, w), 0.0) + part
+            if w != s:
+                node[w] += share[w]
+    scale = centrality_extra_definition_oracle.networkx_scaled
+    if not of_edges:
+        return [math.nan if x is None else x for x in scale(
+            node, n, fx.directed, bool(p.get("normalized")), False, "networkx" if sampled else "networkx_subset", sampled)]
+    out = [0.0] * len(fx.src)
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        same = [j for x, j in near[a][b] if x == min(near[a][b])[0]]
+        if i in same:
+            both = arc.get((a, b), 0.0) + (arc.get((b, a), 0.0) if not fx.directed and a != b else 0.0)
+            out[i] = both / len(set(same)) / (1 if fx.directed else 2)
+    return out
+
+
+@rule("networkx_triads", "source")
+def networkx_triads(fx, e):
+    """NetworkX's triadic_census (networkx/algorithms/triads.py, BSD): the census of the simple digraph,
+    but for a subset of the nodes the mutual dyads outside it are half the number of (node, mutual
+    neighbour) pairs, and a looped node is its own mutual neighbour (finding F262). With l looped
+    nodes outside the subset, l(v) of them neighbours of v, 102 gains l // 2 - l(v) // 2 for every v
+    of the subset, and 003, the rest, loses it."""
+    out, n = evaluated(fx, {"of": e["of"]}), fx.n
+    looped = {a for a, b in zip(fx.src, fx.tgt) if a == b}
+    near = [set() for _ in range(n)]
+    for a, b in zip(fx.src, fx.tgt):
+        near[a].add(b)
+        near[b].add(a)
+    for i, subset in enumerate((set(range(n)), set(range(0, n, 2)), set(range(min(n, 1))))):
+        far = looped - subset
+        more = sum(len(far) // 2 - len(far & near[v]) // 2 for v in subset)
+        kinds = len(out) // 3
+        out[i * kinds + structure_nx_definition_oracle.TRIADS.index("102")] += more
+        out[i * kinds + structure_nx_definition_oracle.TRIADS.index("003")] -= more
+    return out
+
+
 @rule("graphtool_float_ties", "output")
 def graphtool_float_ties(fx, e):
     """graph-tool's betweenness, fitted to its output: float_ties with every parallel edge a path of its
@@ -985,8 +1120,10 @@ def graphtool_float_ties(fx, e):
 @rule("networkx_onnela", "documentation")
 def networkx_onnela(fx, e):
     """NetworkX divides the weights by the largest of the network, a self-loop's included (its
-    documentation): the coefficient over ties, times their largest weight over that one."""
-    x = evaluated(fx, {"of": e["of"]})
+    documentation): the coefficient over ties, times their largest weight over that one. A DiGraph
+    holds the last of parallel arcs. 0 at a node with fewer than two partners."""
+    fx = STEPS["last_edge"](fx) if fx.directed else fx
+    x = evaluated(fx, {"of": e["of"], "with": {"undefined": "zero"}})
     ties = [w for a, b, w in edges_of(fx) if a != b]
     every = max((w for _a, _b, w in edges_of(fx)), default=0.0)
     return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
@@ -1389,6 +1526,343 @@ def version() -> str:
 
 
 GENERATED_LIMIT = 20     # seconds per cell on the graphs of a fuzz run (a graph has 180 s in all)
+
+
+# ------------------------------------------------ rules in place of a one-sided bound
+
+def both_ways(fx, weighted=False):
+    """z[i][j]: the edges from i to j (or their weights), an undirected edge both ways and its loop once."""
+    z = [[0] * fx.n for _ in range(fx.n)]
+    for a, b, w in edges_of(fx):
+        w = Fraction(w) if weighted else 1
+        z[a][b] += w
+        if not fx.directed and a != b:
+            z[b][a] += w
+    return z
+
+
+@rule("manynet_effective_size", "output")
+def manynet_effective_size(fx, e):
+    """manynet's effective size, fitted to its output: with z_j the parallel ties from the node to contact j, k
+    contacts (itself, where it has a loop) and d_j the contacts that j has a tie to, k - sum over the
+    other contacts of z_j^2 d_j / (sum_q z_q max_q z_q); no value without a tie out."""
+    z, out = both_ways(fx), []
+    for i, row in enumerate(z):
+        near = [j for j, x in enumerate(row) if x]
+        redundant = sum(row[j] ** 2 * sum(1 for q in near if z[j][q]) for j in near if j != i)
+        out.append(float(len(near) - Fraction(redundant, sum(row) * max(row))) if near else math.nan)
+    return out
+
+
+@rule("manynet_efficiency", "output")
+def manynet_efficiency(fx, e):
+    """manynet's efficiency, fitted to its output: its effective size over the total degree, the parallel ties out of
+    and into the node counted, a loop twice."""
+    total = [0] * fx.n
+    for a, b in zip(fx.src, fx.tgt):
+        total[a] += 1
+        total[b] += 1
+    return [x / t if t else math.nan for x, t in zip(manynet_effective_size(fx, e), total)]
+
+
+@rule("homophily_assortativity", "output")
+def homophily_assortativity(fx, e):
+    """homophily's degree assortativity, fitted to its output: the correlation over all arcs, an undirected edge both
+    ways and so a loop twice, of degrees that are sums of the adjacency matrix, where a loop is 1."""
+    ends = list(zip(fx.src, fx.tgt))
+    out, into = [0] * fx.n, [0] * fx.n
+    for a, b in ends if fx.directed else ends + [(b, a) for a, b in ends if a != b]:
+        out[a] += 1
+        into[b] += 1
+    pairs = [(out[a], into[b]) for a, b in (ends if fx.directed else ends + [(b, a) for a, b in ends])]
+    m, x, y = len(pairs), sum(p for p, _ in pairs), sum(q for _, q in pairs)
+    xx, yy, xy = (m * sum(t) - u for t, u in (((p * p for p, _ in pairs), x * x), ((q * q for _, q in pairs), y * y),
+                                              ((p * q for p, q in pairs), x * y)))
+    return [xy / math.sqrt(xx * yy) if xx and yy else math.nan]
+
+
+@rule("sna_lubness", "output")
+def sna_lubness(fx, e):
+    """sna's least upper boundedness, fitted to its output (F260): a pair of one weak component is no violation where
+    one of its upper bounds reaches every other upper bound, the most distant one, where sna's help
+    page asks for one that every other reaches."""
+    n = fx.n
+    down = [1 << v for v in range(n)]                 # the nodes v reaches, as bits
+    for a, b in descriptive_more_definition_oracle.arcs_of(fx):
+        down[a] |= 1 << b
+    for k in range(n):
+        for i in range(n):
+            if down[i] >> k & 1:
+                down[i] |= down[k]
+    up = [sum(1 << k for k in range(n) if down[k] >> v & 1) for v in range(n)]
+    one = {reach: v for v, reach in enumerate(down)}  # nodes that reach the same set reach each other
+    violations, most, known = 0, 0, {}
+    for comp in descriptive_more_definition_oracle.weak_components(fx):
+        if len(comp) < 3:
+            continue
+        most += (len(comp) - 1) * (len(comp) - 2) // 2
+        for i, j in combinations(comp, 2):
+            bounds = up[i] & up[j]
+            if bounds not in known:
+                known[bounds] = not any(bounds >> v & 1 and reach & bounds == bounds for reach, v in one.items())
+            violations += known[bounds]
+    return [float(1 - Fraction(violations, most)) if most else math.nan]
+
+
+@rule("blockmodeling_sedist", "output")
+def blockmodeling_sedist(fx, e):
+    """blockmodeling's sedist, fitted to its output: the squared distance of the definition plus 2 (a_ij - a_ji)^2,
+    the two nodes' ties to each other compared with each other in the row and in the column."""
+    n, weighted = fx.n, bool(base_params(e).get("weighted"))
+    a = np.array([[float(x) for x in r] for r in positions_definition_oracle.tie_matrix(fx, weighted)]).reshape(n, n)
+    if not weighted:
+        a = (a != 0).astype(float)
+    profiles, out = np.hstack([a, a.T]), []
+    for i in range(n):
+        square = (profiles - profiles[i]) ** 2
+        for j in range(n):
+            square[j, [i, j, n + i, n + j]] = 0
+        out.append(tuple(float(x) for x in np.sqrt(square.sum(axis=1) + 2 * (a[i] - a[:, i]) ** 2)))
+    return out
+
+
+@rule("homophily_shares", "output")
+def homophily_shares(fx, e):
+    """The shares from homophily's mixing matrix, fitted to its output: a loop is an internal tie at both its ends."""
+    groups = spectral_definition_oracle.rule(base_params(e)["groups"], fx.n)
+    out = []
+    for c in sorted(set(groups)):
+        ends = [groups[b] == c for s, t in zip(fx.src, fx.tgt) for a, b in ((s, t), (t, s)) if groups[a] == c]
+        size, inside = groups.count(c), sum(ends)
+        out.append((float(size), float(inside), float(len(ends) - inside), inside / len(ends) if ends else math.nan,
+                    (size - 1) / (fx.n - 1) if fx.n > 1 else math.nan))
+    return out
+
+
+@rule("gephi_harmonic", "output")
+def gephi_harmonic(fx, e):
+    """Gephi's harmonic closeness, fitted to its output: the sum of 1 / distance over the number of nodes the node
+    reaches, 0 where it reaches none."""
+    to = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        to[a].add(b)
+        if not fx.directed:
+            to[b].add(a)
+    out = []
+    for s in range(fx.n):
+        dist, queue = {s: 0}, [s]
+        for v in queue:
+            for u in to[v]:
+                if u not in dist:
+                    dist[u] = dist[v] + 1
+                    queue.append(u)
+        out.append(math.fsum(1 / d for d in dist.values() if d) / (len(dist) - 1) if len(dist) > 1 else 0.0)
+    return out
+
+
+@rule("gephi_clustering", "output")
+def gephi_clustering(fx, e):
+    """Gephi's local clustering on a network with loops, fitted to its output (F204): a node with a loop has itself
+    as one more neighbour, so its triangles are over k (k + 1) / 2 pairs for k others. The triangle of
+    itself, itself and a neighbour is counted for the neighbours outside a set H, and for none where
+    the node is in H: the floor(sqrt n) nodes with the most neighbours, itself among them, the lower
+    number first. The average is over the nodes with two neighbours or more, itself among them."""
+    near = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        near[a].add(b)
+        near[b].add(a)
+    top = set(sorted(range(fx.n), key=lambda v: (-len(near[v]), v))[:math.isqrt(fx.n)])
+    counts, values = [], []
+    for v in range(fx.n):
+        others = near[v] - {v}
+        k = len(near[v])
+        t = sum(len(near[u] & others - {u}) for u in others) // 2
+        if v in near[v] and v not in top:
+            t += len(others - top)
+        counts.append(t)
+        values.append(2 * t / (k * (k - 1)) if k > 1 else 0.0)
+    fn = base_params(e)["fn"]
+    if fn == "nxo_triangles":
+        return counts
+    if fn != "average_clustering":
+        return values
+    some = [x for x, k in zip(values, map(len, near)) if k > 1]
+    return [math.fsum(some) / len(some) if some else math.nan]
+
+
+@rule("networkx_kl", "source")
+def networkx_kl(fx, e):
+    """NetworkX's kl_connected_subgraph (its source, BSD; F097) with k = 2 and l = 2, 3: an edge of the simple graph
+    stays where, the edge itself taken away, the graph still holds a path between its ends (l = 2),
+    and a second one after a shortest such path is taken away too (l = 3), of any length. Which
+    shortest path is taken can decide l = 3: here the first in the order of the node numbers."""
+    edges = sorted({pair(fx, a, b) for a, b in zip(fx.src, fx.tgt) if a != b})
+    to = [[] for _ in range(fx.n)]
+    for a, b in edges:
+        to[a].append(b)
+        if not fx.directed:
+            to[b].append(a)
+    to = [sorted(x) for x in to]
+
+    def path(a, b, gone):
+        before, queue = {a: None}, [a]
+        for v in queue:
+            for u in to[v]:
+                if u in before or pair(fx, v, u) in gone:
+                    continue
+                before[u] = v
+                queue.append(u)
+                if u == b:
+                    steps = set()
+                    while before[u] is not None:
+                        steps.add(pair(fx, before[u], u))
+                        u = before[u]
+                    return steps
+        return None
+
+    out = []
+    for a, b in edges:
+        first = path(a, b, {(a, b)})
+        second = path(a, b, {(a, b)} | first) if first else None
+        out.append((int(first is not None), int(second is not None)))
+    return out
+
+
+@rule("cdlib_modularity", "output")
+def cdlib_modularity(fx, e):
+    """cdlib's newman_girvan_modularity, fitted to its output: parallel edges inside a group count once, in the edge
+    total and the degrees each of them does."""
+    m = len(fx.src)
+    if not m:
+        return None
+    group = [3 * v // fx.n for v in range(fx.n)]      # partition blocks3
+    volume = [0, 0, 0]
+    for a, b in zip(fx.src, fx.tgt):
+        volume[group[a]] += 1
+        volume[group[b]] += 1
+    inside = len({pair(fx, a, b) for a, b in zip(fx.src, fx.tgt) if group[a] == group[b]})
+    return [float(Fraction(inside, m) - sum(Fraction(v, 2 * m) ** 2 for v in volume))]
+
+
+@rule("igraph_constraint", "output")
+def igraph_constraint(fx, e):
+    """igraph's weighted constraint, fitted to its output: Burt's formula with a neighbour joined only by ties of
+    weight 0 kept as a contact, and 0 for a node whose only ties are loops."""
+    n = fx.n
+    a = positions_definition_oracle.tie_matrix(fx, True)
+    contacts, loop = [set() for _ in range(n)], {s for s, t in zip(fx.src, fx.tgt) if s == t}
+    for s, t in zip(fx.src, fx.tgt):
+        if s != t:
+            contacts[s].add(t)
+            contacts[t].add(s)
+    z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
+    total, out = [sum(r) for r in z], []
+    for i in range(n):
+        if not contacts[i] or not total[i]:
+            out.append(0.0 if i in loop and not contacts[i] else math.nan)
+            continue
+        share = {q: z[i][q] / total[i] for q in range(n) if z[i][q]}
+        out.append(float(sum((share.get(j, 0) + sum(x * z[q][j] / total[q] for q, x in share.items() if q != j)) ** 2
+                             for j in contacts[i])))
+    return out
+
+
+@rule("tnet_strength", "output")
+def tnet_strength(fx, e):
+    """tnet's strength, fitted to its output: loops and ties of weight 0 dropped, NaN for a node left without a tie."""
+    ties = [[] for _ in range(fx.n)]
+    for a, b, w in edges_of(fx):
+        if a != b and w:
+            ties[a].append(w)
+            ties[b].append(w)
+    return [math.fsum(x) if x else math.nan for x in ties]
+
+
+@rule("remstats_recency_ties", "output")
+def remstats_recency_ties(fx, e):
+    """remstats' recency of the dyad with simultaneous events, fitted to its output (F092): the events of the first time
+    point are left out of the history."""
+    spec = dict(base_params(e), _n=fx.n)
+    stream = rem_definition_oracle.event_stream(fx, ties=True)
+    if not stream[2]:
+        return None
+    late = [i for i, t in enumerate(stream[2]) if t != stream[2][0]]
+    kept = [np.asarray([column[i] for i in late], dtype=kind)
+            for column, kind in zip(stream, (int, int, float, float, None))]
+    spec["_arrays"] = tuple(kept)
+    off, out, seen = ~np.eye(fx.n, dtype=bool), [], {}
+    for s, r, t in zip(*stream[:3]):
+        if t not in seen:
+            last = rem_definition_oracle.history(kept, t, spec)[2]
+            m = rem_definition_oracle.recency(last, t)
+            seen[t] = (m, m[off].sum(), (m[off] ** 2).sum())
+        m, total, squares = seen[t]
+        out.append((m[s, r], total, squares))
+    return out
+
+
+def simple_capacity(fx, unit_capacity):
+    """The capacities of the simple graph the script hands the tool: the last of parallel edges, no loops."""
+    cap = [{} for _ in range(fx.n)]
+    for a, b, w in edges_of(fx):
+        if a != b:
+            cap[a][b] = Fraction(1) if unit_capacity else Fraction(w)
+            if not fx.directed:
+                cap[b][a] = cap[a][b]
+    return cap
+
+
+@rule("simple_flow", "documentation")
+def simple_flow(fx, e):
+    """The largest flow from node 0 to node n - 1 of the simple graph that our script hands the tool (the last of
+    parallel edges; capacity 1 each for edge-disjoint paths), by augmenting paths in exact
+    arithmetic. The definition enumerates cuts and stops at 12 nodes; this does not."""
+    if fx.n < 2:
+        return [common.NA]
+    cap = simple_capacity(fx, base_params(e)["fn"] == "gb_disjoint_paths")
+    return [float(resilience_definition_oracle.max_flow(cap, 0, fx.n - 1))]
+
+
+@rule("simple_least_cut", "documentation")
+def simple_least_cut(fx, e):
+    """The least cut of the simple graph that our script hands the tool (the last of parallel edges): the smallest
+    of the largest flows from node 0 to each other node; no value on a disconnected network."""
+    if fx.n < 2:
+        return [common.NA]
+    cap = simple_capacity(fx, False)
+    flows = [resilience_definition_oracle.max_flow(cap, 0, t) for t in range(1, fx.n)]
+    reached, queue = {0}, [0]
+    for v in queue:
+        for u in cap[v]:
+            if u not in reached:
+                reached.add(u)
+                queue.append(u)
+    return [float(min(flows))] if len(reached) == fx.n else [common.NA]
+
+
+@rule("networkx_hits", "source")
+def networkx_hits(fx, e):
+    """NetworkX's hits (algorithms/link_analysis/hits_alg.py, BSD) by its power iteration: from hubs 1/n, each step
+    takes a = A^T h and h = A a, h over its largest element, until h moves by less than 1e-8 in sum, in
+    at most 100 steps (no value beyond). Where the two leading singular values are equal or close, that
+    is a mixture of their vectors (F138); an undirected loop counts once."""
+    p = base_params(e)
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    h = np.full(fx.n, 1.0 / fx.n)
+    for _ in range(100):
+        last, auth = h, a.T @ h
+        h = a @ auth
+        if not h.max():
+            return None
+        h = h / h.max()
+        if np.abs(h - last).sum() < 1e-8:
+            break
+    else:
+        return None
+    auth = auth / auth.max()
+    if p.get("normalized", True):
+        h, auth = h / h.sum(), auth / auth.sum()
+    return [float(v) for v in np.concatenate([h, auth])]
 
 
 def cell(variant, spec, fx):

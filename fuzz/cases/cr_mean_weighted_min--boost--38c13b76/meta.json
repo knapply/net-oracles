@@ -1,0 +1,15 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "fractional_weights",
+    "onemode",
+    "periodic",
+    "symmetric_nodes",
+    "three_nodes",
+    "weighted"
+  ],
+  "source": "written by hand"
+}

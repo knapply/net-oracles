@@ -132,7 +132,7 @@ def compute(spec, fx):
             else:
                 r = nx.betweenness_centrality(g, k=k, normalized=normalized, weight=weight,
                                               endpoints=e.get("endpoints", False), seed=seed)
-        elif e.get("rescale") == "networkx_subset":
+        elif e.get("rescale") == "sets":
             src = node_subset(n, e.get("sources", "all"))
             tgt = node_subset(n, e.get("targets", "all"))
             f = (nx.edge_betweenness_centrality_subset if edges

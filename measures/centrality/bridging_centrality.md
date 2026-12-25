@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Bridging centrality {#concept-top}
 
+**Not established: one source.** [Bridging centrality](#bridging_centrality): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `bridging_centrality`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -36,6 +38,8 @@ Bridging centrality. Entries grouped here: Bridging centrality.
 
 ## Bridging centrality {#bridging_centrality}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`bridging_centrality`).
+
 Measure id: `bridging_centrality`. Original family: Roles and positions.
 
 **Definition.** Bridging centrality.
@@ -46,7 +50,7 @@ Measure id: `bridging_centrality`. Original family: Roles and positions.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-bridging_centrality-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on multi\_loops\_dir and multi\_loops\_und.
+- <a id="why-bridging_centrality-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX counts two adjacent nodes once, however many parallel edges join them; the reference value counts each parallel edge as a shortest path of its own. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on multi\_loops\_dir and multi\_loops\_und.
 - <a id="why-bridging_centrality-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring)

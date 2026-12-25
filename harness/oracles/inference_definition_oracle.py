@@ -256,7 +256,7 @@ def autocorrelation(dist, y, kind, lag):
     zz = sum(v * v for v in z)
     pairs = [(i, j) for i in range(n) for j in range(n) if dist[i][j] == lag]
     s0 = len(pairs)
-    if kind == "correlation":
+    if kind == "correlation_as_sna":
         # What sna's nacf(type = "correlation") writes, seen from its output: 1 at lag 0, 0 at a lag
         # without pairs, else the autocovariance over the variance of y with divisor n - 1.
         if lag == 0:
@@ -276,21 +276,22 @@ def autocorrelation(dist, y, kind, lag):
         return None
     # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
     # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so it is a second
-    # name of this one and no entry of its own; the kind "correlation" is the number sna's function of
-    # that name returns, which is another (manifest/inference.yaml).
+    # name of this one (kind "correlation"); what sna's function returns under that name is another
+    # number, its reading ("correlation_as_sna", manifest/inference.yaml).
     return Fraction(n, s0) * cross / zz
 
 
 def nacf(fx, e):
     if fx.n == 0:
         return None
-    if e["kind"] == "correlation" and fx.n == 1:
+    kind = e["kind"] + ("_as_sna" if e.get("convention") == "sna" else "")
+    if kind == "correlation_as_sna" and fx.n == 1:
         raise unit.Refused("one node: nacf's divisor n - 1 is 0")
     dist = distances(fx, e.get("neighborhood", "out"))
     y = num7(fx.n)
     out = []
     for lag in range(e.get("lag_max", 3) + 1):
-        v = autocorrelation(dist, y, e["kind"], lag)
+        v = autocorrelation(dist, y, kind, lag)
         out.append(NAN if v is None else float(v))
     return out
 

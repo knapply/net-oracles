@@ -44,13 +44,19 @@ Shortest-path lengths from one node by Delta-stepping; infinity for unreached no
 
 ## Astar {#ord_astar}
 
+**One source on some networks:** `ord_astar` on 15 of 32.
+
 Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Astar.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ord_astar-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ord_astar-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -58,9 +64,15 @@ Measure id: `ord_astar`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/traversal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ord_astar</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_astar.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Bellman ford {#ord_bellman_ford}
+
+**One source on some networks:** `ord_bellman_ford` on 10 of 36.
 
 Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
@@ -72,7 +84,7 @@ Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ord_bellman_ford-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. goldberg\_radzik raises NetworkXUnbounded for any negative self-loop (F004). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 35 agree and 0 differ. The networks compared do not meet the defect. Findings: [F004](../../findings.html#f004).
+- <a id="why-ord_bellman_ford-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. goldberg\_radzik raises NetworkXUnbounded for any negative self-loop (F004). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F004](../../findings.html#f004). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 - <a id="why-ord_bellman_ford-graphtool"></a>**[graph-tool](../../tools/graphtool.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.
 - <a id="why-ord_bellman_ford-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.
 - <a id="why-ord_bellman_ford-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. JGraphT 1.5.2 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*).
@@ -84,6 +96,10 @@ Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/traversal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ord_bellman_ford</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_bellman_ford.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f004">F004</a></td><td>NetworkX</td><td>defect</td><td>goldberg_radzik raises NetworkXUnbounded for any negative self-loop</td></tr></tbody></table></div>
@@ -92,13 +108,19 @@ Measure id: `ord_bellman_ford`. Original family: Traversal, trees and DAGs.
 
 ## Bidir bfs {#ord_bidir_bfs}
 
+**One source on some networks:** `ord_bidir_bfs` on 18 of 33.
+
 Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Bidir bfs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ord_bidir_bfs-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ord_bidir_bfs-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 27 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -106,9 +128,15 @@ Measure id: `ord_bidir_bfs`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/traversal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ord_bidir_bfs</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_bidir_bfs.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Bidir dijkstra {#ord_bidir_dijkstra}
+
+**One source on some networks:** `ord_bidir_dijkstra` on 18 of 36.
 
 Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
@@ -116,7 +144,11 @@ Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ord_bidir_dijkstra-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ord_bidir_dijkstra-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 25 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -124,9 +156,17 @@ Measure id: `ord_bidir_dijkstra`. Original family: Traversal, trees and DAGs.
 
 **Harness files:** [harness/manifest/traversal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ord_bidir_dijkstra</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_bidir_dijkstra.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Dijkstra {#ord_dijkstra}
+
+**Not established for every form.** `ord_dijkstra_unit`, `ord_dijkstra_weighted`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `ord_dijkstra_preds` on 7 of 36.
 
 Measure id: `ord_dijkstra`. Original family: Traversal, trees and DAGs.
 
@@ -134,13 +174,21 @@ Measure id: `ord_dijkstra`. Original family: Traversal, trees and DAGs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ord_dijkstra-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ord_dijkstra-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ord_bfs_preds</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 1e-12</td><td><code>nx.dijkstra_predecessor_and_distance(M, 0, weight = None)[0]</code></td><td></td></tr><tr><td><code>ord_dijkstra_preds</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 1e-12</td><td><code>nx.dijkstra_predecessor_and_distance(M, 0)[0]</code></td><td></td></tr><tr><td><code>ord_dijkstra_unit</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 1e-12</td><td><code>nx.single_source_dijkstra(M, 0, weight = None): (node, distance, parent) in dict order; the source has no parent (NA)</code></td><td></td></tr><tr><td><code>ord_dijkstra_weighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 1e-12</td><td><code>nx.single_source_dijkstra(M, 0)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/traversal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/traversal.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ord_bfs_preds</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_bfs_preds.csv">karate</a></td></tr><tr><td><code>ord_dijkstra_preds</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_dijkstra_preds.csv">karate</a></td></tr><tr><td><code>ord_dijkstra_unit</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_dijkstra_unit.csv">karate</a></td></tr><tr><td><code>ord_dijkstra_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/traversal_networkx_oracle.py">traversal_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/ord_dijkstra_weighted.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
@@ -209,6 +257,10 @@ Measure id: `paths_multi_source`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>paths_multi_source_unweighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_multi_source_unweighted.csv">karate</a></td></tr><tr><td><code>paths_multi_source_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_multi_source_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Paths negative {#paths_negative}
@@ -231,6 +283,10 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>paths_bellman_ford_potential</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/paths_bellman_ford_potential.csv">complete5_dir</a></td></tr><tr><td><code>paths_bellman_ford_shift</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_bellman_ford_shift.csv">karate</a></td></tr><tr><td><code>paths_goldberg_radzik_potential</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/paths_goldberg_radzik_potential.csv">complete5_dir</a></td></tr><tr><td><code>paths_goldberg_radzik_shift</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_goldberg_radzik_shift.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f125">F125</a></td><td>graph-tool</td><td>defect</td><td>Bellman-Ford search reports an undirected graph with a negative edge as minimized</td></tr></tbody></table></div>
@@ -238,6 +294,8 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Paths predecessors {#paths_predecessors}
+
+**One source on some networks:** `paths_predecessors_weighted` on 2 of 11.
 
 Measure id: `paths_predecessors`. Original family: Paths and distances.
 
@@ -253,9 +311,15 @@ Measure id: `paths_predecessors`. Original family: Paths and distances.
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>paths_predecessors_unweighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_predecessors_unweighted.csv">karate</a></td></tr><tr><td><code>paths_predecessors_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_predecessors_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Paths sssp {#paths_sssp}
+
+**One source on some networks:** `paths_sssp_cutoff_weighted` on 1 of 11.
 
 Measure id: `paths_sssp`. Original family: Paths and distances.
 
@@ -281,6 +345,10 @@ Measure id: `paths_sssp`. Original family: Paths and distances.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>paths_sssp_cutoff_unweighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.single_source_shortest_path_length(G, s, cutoff = 2) for every s</code></td><td></td></tr><tr><td><code>paths_sssp_cutoff_weighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.single_source_dijkstra_path_length(G, s, cutoff = 2.5, weight = 'weight') for every s</code></td><td></td></tr><tr><td><code>paths_sssp_strength</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.single_source_dijkstra_path_length(G, s, weight = lambda u, v, d: min(1 / w)) for every s</code></td><td></td></tr><tr><td><code>paths_sssp_unweighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.single_source_shortest_path_length(G, s) for every s; the script also runs nx.all_pairs_shortest_path_length(G), len(nx.bidirectional_shortest_path(G, s, t)) - 1 and nx.astar_path_length(G, s, t, heuristic = the exact distance) and stops when one differs</code></td><td></td></tr><tr><td><code>paths_sssp_unweighted_all</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.single_source_shortest_path_length(G.to_undirected(), s) for every s</code></td><td></td></tr><tr><td><code>paths_sssp_unweighted_in</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.single_target_shortest_path_length(G, s) for every s</code></td><td></td></tr><tr><td><code>paths_sssp_weighted</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) negative_weights</td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.single_source_dijkstra_path_length(G, s, weight = 'weight') for every s; the script also runs nx.all_pairs_dijkstra_path_length, nx.bidirectional_dijkstra(G, s, t), nx.astar_path_length(G, s, t, heuristic = half the exact distance) and nx.floyd_warshall and stops when one differs by more than 1e-12 relative</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>paths_sssp_cutoff_unweighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_sssp_cutoff_unweighted.csv">karate</a></td></tr><tr><td><code>paths_sssp_cutoff_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_sssp_cutoff_weighted.csv">les_miserables</a></td></tr><tr><td><code>paths_sssp_strength</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_sssp_strength.csv">les_miserables</a></td></tr><tr><td><code>paths_sssp_unweighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_sssp_unweighted.csv">karate</a></td></tr><tr><td><code>paths_sssp_unweighted_all</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/paths_sssp_unweighted_all.csv">complete5_dir</a></td></tr><tr><td><code>paths_sssp_unweighted_in</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/paths_sssp_unweighted_in.csv">complete5_dir</a></td></tr><tr><td><code>paths_sssp_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_sssp_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 

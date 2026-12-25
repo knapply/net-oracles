@@ -260,7 +260,10 @@ gm_fiedler_vector:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
+      call: >-
+        unit eigenvector of the second smallest eigenvalue; the vector is defined up to its sign,
+        and both sides are brought to one sign before they are compared (the first entry above 1e-9
+        of the largest is negative), so the comparison is up to sign
     networkx:
       call: >-
         nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1),
@@ -294,7 +297,8 @@ gm_fiedler_vector_normalized:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "as gm_fiedler_vector for the normalized Laplacian"
+      call: >-
+        as gm_fiedler_vector for the normalized Laplacian, up to sign in the same way
     networkx:
       call: >-
         nx.fiedler_vector(G, normalized = True, tol = 1e-12, method =

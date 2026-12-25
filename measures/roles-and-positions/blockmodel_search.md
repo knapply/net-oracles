@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Direct blockmodel search {#concept-top}
 
+**Not established: no reference value.** [Direct blockmodel search (structural, regular, generalised block types)](#blockmodel_search): see the first lines there.
+
 Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `blockmodel_search`. 1 measure.
 
 ## Definition {#concept-definition}
@@ -19,6 +21,8 @@ Direct blockmodel search. Entries grouped here: Direct blockmodel search (struct
 *Definition not yet written.* Documented only (blockmodeling, UCINET), never run. Direct blockmodel search minimizes an inconsistency criterion over partitions for ideal block types (Doreian, Batagelj and Ferligoj 2005; Ziberna 2007); the criterion functions of the individual block types are not recorded in the sources checked.
 
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
+
+**Not established: no reference value.** Only a limit is compared, not a value (`blockmodel_search_generalized_k3`, `blockmodel_search_regular`, `blockmodel_search_structural`, `blockmodel_search_structural_k3`).
 
 Measure id: `blockmodel_search`. Original family: Roles and positions.
 

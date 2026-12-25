@@ -144,6 +144,56 @@ class Units(unittest.TestCase):
         self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1)))
         self.assertIsNone(ag.state_of(C(alone=5)))
 
+    def test_no_state_rests_on_a_network_outside_the_corpus(self):
+        """A difference documented on a larger network takes no state away and is written beside the entry; the
+        same difference documented on a network of the corpus still does (the planted case)."""
+        manifest = {"e": {"oracles": {"definition": None, "networkx": {"differs_on": ["large"]}}}}
+        agreed = [{"fixture": g, "entry": "e", "oracle": "networkx", "tool": "networkx", "outcome": "agree", "waiver": ""}
+                  for g in ("a", "b", "c")]
+
+        def state(units):
+            cnt = collections.Counter(u["outcome"] for u in units)
+            cnt["documented_unjudged"] = sum(map(ag.documented_unjudged, units))
+            return ag.state_of(cnt)
+        out = ag.outside_units(manifest, {"a", "b", "c"}, {"networkx": "networkx"})
+        self.assertEqual([(u["fixture"], u["outcome"]) for u in out], [("large", "outside")])
+        self.assertEqual(state(agreed + out), "checked-agrees")
+        self.assertEqual(ag.outside_rows([dict(u, measure="m") for u in agreed + out]),
+                         [{"measure": "m", "tool": "networkx", "entry": "e", "networks": "large"}])
+        for outcome in ("agree", "alone", "notrun", "bound", "constant", "vacuous", "one_source"):
+            planted = dict(agreed[0], fixture="d", outcome=outcome, waiver="cell")
+            self.assertIsNone(state(agreed + out + [planted]), outcome)
+        self.assertIsNone(state(agreed + [dict(agreed[0], fixture="d", outcome="undefined_valued")]))
+
+
+class OneSource(unittest.TestCase):
+    """Equality with a restatement of the tool, or with our own formula on its output, is no agreement."""
+    MANIFEST = {"e": {"oracles": {"definition": None, "networkx": None, "igraph": None}}}
+
+    def outcome(self, lin, *pairs, tool="networkx"):
+        full = {"library": {"networkx": "networkx", "igraph": "igraph"}, "wrapper": [], "shared": [], "restated": [], "delivers": {}, **lin}
+        units = [{"fixture": "g", "entry": "e", "oracle": tool, "tool": tool, "outcome": "agree"}]
+        ag.one_source(units, [pair(a, b, "agree") for a, b in pairs], self.MANIFEST, {"e": "area"}, full)
+        return units[0]["outcome"], units[0].get("steps")
+
+    def test_the_rule(self):
+        copy = {"restated": [{"area": "area", "lineage": "networkx", "entries": ["e"]}]}
+        steps = {"delivers": {("networkx", "e"): ("steps", "parts")}}
+        nd, ni = ("networkx", "definition"), ("networkx", "igraph")
+        self.assertEqual(self.outcome({}, nd), ("agree", None))
+        self.assertEqual(self.outcome(copy, nd), ("one_source", False))
+        self.assertEqual(self.outcome(steps, nd), ("one_source", True))
+        self.assertEqual(self.outcome(copy, nd, ni), ("agree", None))
+        # the definition that restates NetworkX is another source for igraph
+        self.assertEqual(self.outcome(copy, ("igraph", "definition"), tool="igraph"), ("agree", None))
+
+    def test_the_state(self):
+        self.assertIsNone(ag.state_of(collections.Counter(one_source=5)))
+        self.assertEqual(ag.state_of(collections.Counter(one_source=5, agree=2)), "checked-agrees")
+        z = ag.not_judged_reason(("m", "t"), collections.Counter(one_source=1), collections.defaultdict(list, restated=["karate/e"]))
+        self.assertIn("restates this tool's own procedure", z["why"])
+        self.assertTrue(z["short"].startswith("Not judged: one source."))
+
 
 class Trace(unittest.TestCase):
     def test_committed_rows_trace(self):

@@ -36,6 +36,8 @@ Temporal paths. Entries grouped here: Temporal paths.
 
 ## Temporal paths {#temporal_paths}
 
+**One source on some networks:** `temporal_earliest_arrival_duration` on 2 of 37, `temporal_earliest_arrival_max_wait` on 2 of 37, `temporal_fastest` on 36 of 37, `temporal_fastest_duration_strict` on 30 of 37, `temporal_fastest_in` on 36 of 37, `temporal_fastest_max_wait` on 30 of 37, `temporal_latest_departure` on 36 of 37, `temporal_latest_departure_duration_strict` on 30 of 37, `temporal_latest_departure_max_wait` on 30 of 37, `temporal_latest_departure_out` on 36 of 37, `temporal_shortest` on 2 of 37, `temporal_shortest_in` on 2 of 37, `temporal_shortest_max_wait` on 2 of 37, `temporal_shortest_window` on 2 of 37.
+
 Measure id: `temporal_paths`. Original family: Temporal and events.
 
 **Definition.** Temporal paths.
@@ -49,6 +51,10 @@ Measure id: `temporal_paths`. Original family: Temporal and events.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>temporal_earliest_arrival_instantaneous</code></td><td>tsna / networkDynamic</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>start + tPath(nd, v, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0)$tdist for every v</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/temporal.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/temporal.yaml); [harness/golden/tsna/](https://github.com/knapply/net-oracles/tree/main/harness/golden/tsna/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>temporal_earliest_arrival_instantaneous</code></td><td>tsna / networkDynamic</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_temporal.R">r_temporal.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/tsna/karate/temporal_earliest_arrival_instantaneous.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [handcock2008statnet](../../references.html#handcock2008statnet)
 {% endraw %}

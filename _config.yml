@@ -2,7 +2,7 @@ title: net-oracles
 description: A neutral, citable survey of network-analysis software, with machine-readable data
 url: https://knapply.github.io
 baseurl: /net-oracles
-remote_theme: just-the-docs/just-the-docs
+remote_theme: just-the-docs/just-the-docs@e390a7f2d5057de5c82b95f384ee9f0e72d3495a   # its main branch on 23 December 2026; the release 0.12.0 but for one line of CSS
 plugins:
   - jekyll-remote-theme
 search_enabled: true

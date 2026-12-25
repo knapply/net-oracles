@@ -56,6 +56,10 @@ Measure id: `butterflies`. Original family: Two-mode and bipartite.
 
 **Harness files:** [harness/manifest/bipartite_nx.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/bipartite_nx.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>butterflies</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/bipartite_nx_networkx_oracle.py">bipartite_nx_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/butterflies.csv">karate</a></td></tr></tbody></table></div>
+
 **References:** [barber2007modularity](../../references.html#barber2007modularity), [estrada2005spectral](../../references.html#estrada2005spectral), [hagberg2008exploring](../../references.html#hagberg2008exploring), [he2017birank](../../references.html#he2017birank), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kuhn1955hungarian](../../references.html#kuhn1955hungarian), [lakhal1998polynomial](../../references.html#lakhal1998polynomial), [latapy2008basic](../../references.html#latapy2008basic)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)

@@ -42,6 +42,10 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 ## Core periphery continuous {#core_periphery_continuous}
 
+**Not established for every form.** `core_periphery_minres_vs_cpnet`: only a limit is compared, not a value.
+
+**One source on some networks:** `core_periphery_correlation` on 31 of 34, `core_periphery_minres` on 2 of 34.
+
 Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 **Definition.** Continuous core-periphery fit: a coreness score per node by MINRES or by correlation with the pattern c\_i c\_j.
@@ -60,6 +64,10 @@ Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>core_periphery_minres_vs_cpnet</code></td><td>cpnet</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-09, rel 1e-09</td><td><code>smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/cpnet/](https://github.com/knapply/net-oracles/tree/main/harness/golden/cpnet/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>core_periphery_minres_vs_cpnet</code></td><td>cpnet</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/cpnet_oracle.py">cpnet_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/cpnet/karate/core_periphery_minres_vs_cpnet.csv">karate</a></td></tr></tbody></table></div>
 
 **References:** [borgatti1999models](../../references.html#borgatti1999models), [boyd2010computing](../../references.html#boyd2010computing), [comrey1962minimum](../../references.html#comrey1962minimum), [nocedal2006numerical](../../references.html#nocedal2006numerical)
 

@@ -585,7 +585,7 @@
       },
       "graspologic": {
        "status": "differs",
-       "behaviour": "Undirected fixtures agree.",
+       "behaviour": "On directed graphs the form I-DAD scales by in-degrees, where the reference scales by out-degrees. On undirected graphs the two agree.",
        "source": "conventions.json gm_laplacian / gm_normalized_laplacian",
        "measure": "gm_laplacian",
        "finding": "F072"
@@ -982,7 +982,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "The second-smallest Laplacian eigenvalue; positive exactly when the graph is connected (\\(n\\ge 2\\)). The Fiedler vector is orthogonal to the constant vector and is unique up to sign when \\(\\mu_2\\) is simple."
+     "where": "The second-smallest Laplacian eigenvalue; positive exactly when the graph is connected (\\(n\\ge 2\\)). The Fiedler vector is orthogonal to the constant vector and is unique up to sign when \\(\\mu_2\\) is simple; it is compared up to its sign."
     },
     {
      "name": "Normalized form",

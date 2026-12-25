@@ -5,6 +5,7 @@ holds anything but its lock is refused. Unpinned, OpenJDK moved from 25.0.1 to 2
 micromamba itself (a package of other bytes refused) runs where MICROMAMBA names a binary."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -76,6 +77,17 @@ class Format(Tmp):
     def test_the_committed_locks_are_well_formed(self):
         for sd in cl.SPECS:
             self.assertEqual(cl.check(cl.lock_path(sd)), [], sd)
+        for name in cl.OWN:
+            self.assertEqual(cl.check(cl.LOCKS / name), [], name)
+
+    def test_plant_the_graph_tool_lock_with_an_md5(self):
+        """Every line of it had the md5 only until 24 December 2026, and nothing read it."""
+        good = (cl.LOCKS / "graph-tool.conda.lock").read_text()
+        bad = self.d / "graph-tool.conda.lock"
+        bad.write_text(re.sub(r"#sha256:[0-9a-f]{64}", "#" + "0" * 32, good, count=1))
+        self.assertEqual(len(cl.check(bad)), 1)
+        bad.write_text(good.replace("/graph-tool-4.1-", "/graph-tool-4.0-"))
+        self.assertTrue(any("graph-tool: the lock has 4.0" in e for e in cl.check(bad)))
 
     def test_plant_a_line_without_sha256(self):
         self.lock.write_text(lock_text().replace("#sha256:" + PKGS[0][3], "#538c2493de55d1fe2d90e0adc23d4948"))

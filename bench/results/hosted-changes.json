@@ -96,26 +96,90 @@
  {
   "date": "2026-12-24",
   "flag": "one-core-used",
-  "change": "In mode all, these cells declare several threads and used one core (CPU time over wall time under 1.5). They were published as having used every core, and compared with tools that had. They are now marked as one core used and compared, where at all, with tools that used one.",
+  "change": "In mode all, these cells used one core (CPU time over wall time not above 1.10, the limit bench/verdict.py derives), whatever number of threads they declare. They were published as having used every core, and compared with tools that had. They have no ratio in mode all now; their ratios are in mode one.",
   "cells": {
+   "ergm": {
+    "ergm_mcmle": 3,
+    "ergm_mple": 18
+   },
    "graphblas": {
-    "bfs": 69,
+    "bfs": 64,
     "pagerank": 69,
-    "triangles": 52
+    "triangles": 27
    },
    "graphtool": {
-    "bfs": 81,
+    "bfs": 65,
     "closeness": 6,
     "components": 81,
     "pagerank": 6
+   },
+   "igraph": {
+    "bfs": 81,
+    "closeness": 48,
+    "components": 81,
+    "pagerank": 81,
+    "triad_census": 29,
+    "triangles": 81
+   },
+   "latentnet": {
+    "latent_fit": 6
+   },
+   "network": {
+    "network_build": 18,
+    "network_frame": 18
    },
    "networkit": {
     "bfs": 81,
     "components": 81
    },
+   "networkx": {
+    "betweenness": 45,
+    "bfs": 45,
+    "closeness": 30,
+    "components": 45,
+    "pagerank": 45,
+    "triad_census": 19,
+    "triangles": 45
+   },
    "nx_parallel": {
-    "components": 39,
-    "triangles": 7
+    "components": 31,
+    "triangles": 6
+   },
+   "pyigraph": {
+    "betweenness": 81,
+    "bfs": 81,
+    "closeness": 48,
+    "components": 81,
+    "pagerank": 81,
+    "triad_census": 29,
+    "triangles": 81
+   },
+   "rsiena": {
+    "siena_mom": 3
+   },
+   "sna": {
+    "closeness": 15,
+    "components": 45,
+    "triad_census": 6
+   },
+   "tergm": {
+    "tergm_fit": 3
+   }
+  }
+ },
+ {
+  "date": "2026-12-24",
+  "flag": "replicate-not-clean",
+  "change": "These cells are clean themselves, but another replicate of the same tool, graph and measure is not: it did not finish, or its answer or clock cannot be trusted. Until this date the page gave a ratio from the replicates that had one, counted every replicate, and did not say so. Such a tool has no ratio now, and the page and hosted.csv show the worst flag with its count.",
+  "cells": {
+   "igraph": {
+    "triad_census": 4
+   },
+   "networkx": {
+    "triad_census": 2
+   },
+   "pyigraph": {
+    "triad_census": 4
    }
   }
  },
@@ -212,6 +276,26 @@
    },
    "tergm": {
     "tergm_fit": 6
+   }
+  }
+ },
+ {
+  "date": "2026-12-25",
+  "flag": "no-speed-claim",
+  "change": "These cells keep their ratios on the page and are called neither faster nor slower: the group d8 is a check of the instrument (two replicates of it, on two processor models, gave ratios up to 2.4 times apart), and where the reference's call takes under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the same date faster and slower are said only where the interval of every replicate and the joint one agree.",
+  "cells": {
+   "igraph": {
+    "triad_census": 12
+   },
+   "networkx": {
+    "components": 12,
+    "triad_census": 12
+   },
+   "pyigraph": {
+    "triad_census": 12
+   },
+   "sna": {
+    "triad_census": 6
    }
   }
  },

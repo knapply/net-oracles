@@ -103,7 +103,7 @@ constraint_weighted:
         (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
-      expect: [{ge: true}, {values: [0]}]
+      expect: [{same_as: definition/constraint_weighted_as_igraph}]
       differs_when: [loops]
       reason: >-
         igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
@@ -124,7 +124,7 @@ constraint_weighted:
         (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
-      expect: [{ge: true}, {values: [0]}]
+      expect: [{same_as: definition/constraint_weighted_as_igraph}]
       differs_when: [loops]
       reason: >-
         python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
@@ -150,6 +150,7 @@ effective_size:
         volume and can be its strongest tie. The definition ignores loops.
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
+      expect: [{same_as: definition/effective_size_as_manynet}]
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
@@ -218,6 +219,7 @@ efficiency:
       reason: NetworkX keeps self-loops in the effective size (see effective_size).
     manynet:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
+      expect: [{same_as: definition/efficiency_as_manynet}]
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
         manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
@@ -248,7 +250,9 @@ structural_equivalence_euclidean:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "row and column profiles compared over k != i, j (oracles/positions_definition_oracle.py)"
+      call: >-
+        row and column profiles compared over k != i, j, so without the pair's own cells, the
+        variant of the published distance the page states (oracles/positions_definition_oracle.py)
     sna:
       call: "sna::sedist(m, method = 'euclidean')"
       undefined_on: [single_node]
@@ -262,51 +266,35 @@ structural_equivalence_euclidean:
         node: sedist compares pairs of nodes, and there is no pair.
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
-        agrees with the definition. On an asymmetric one it compares full row and column profiles
-        including the entries for the two nodes themselves (k = i, j), where the definition, like
-        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
-        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
-        root, so its distance is never the smaller.
-      expect: [{ge: true}]
+        agrees with the definition. On an asymmetric one it also compares the two nodes' ties to
+        each other, a_ij with a_ji, once in the row and once in the column, where the definition,
+        like sna::sedist, leaves them out: the squared distance is the definition's plus 2 (a_ij -
+        a_ji)^2. That gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on pair
+        against 0, and it is blockmodeling's value on every fixture (the reading named).
+      expect: [{same_as: definition/structural_equivalence_euclidean_as_blockmodeling}]
       differs_when: [directed]
 
 structural_equivalence_correlation:
+  non_numbers: [nan]
   params: {fn: structural_equivalence, method: correlation}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pearson correlation of row and column profiles over k != i, j, exact moments"
+      call: "Pearson correlation of row and column profiles over k != i, j, exact moments; nan where a profile does not vary (0/0)"
     sna:
       call: "sna::sedist(m, method = 'correlation')"
+      expect: [{same_as: definition/structural_equivalence_correlation_as_sna}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        which nodes have a profile that does not vary (tied to nobody else, or to everybody) is no
+        tag of a graph
+      reason: >-
+        The correlation with a profile that does not vary is 0/0. sna writes 0 there, which reads as
+        "no relation between the two positions"; the two agree on every other pair.
       undefined_on: [single_node]
       undefined_reason: >-
         sna::sedist() fails on a network with one node.
-    stats:
-      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
-      undefined_on:
-        [complete5_dir, complete6, empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_dir, multi_loops_und, pair, path10,
-        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_small_state_migration, single_node, star8,
-        two_triangles_isolate, twomode_random, weighted_und]
-      undefined_reason: >-
-        A profile that does not vary over k != i, j (a node tied to nobody else, or to
-        everybody) has no correlation: 0/0, NA in R. The entry writes 0 there, as sna does;
-        R's cor gives no value to compare. structural_equivalence_correlation_missing holds
-        the undefined pairs as undefined and compares all the others.
-
-# The same correlations, with no value where a profile does not vary (its variance is 0 and the quotient is
-# 0/0): the published coefficient without the 0 that sna writes in place of the missing one.
-structural_equivalence_correlation_missing:
-  non_numbers: [nan]
-  params: {fn: structural_equivalence, method: correlation, undefined: missing}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: "Pearson correlation of row and column profiles over k != i, j, exact moments; nan where a profile is constant"
     stats:
       call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
 
@@ -337,12 +325,12 @@ structural_equivalence_euclidean_weighted:
       call: "blockmodeling::sedist(W, method = 'euclidean')"
       reason: >-
         On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
-        agrees with the definition. On an asymmetric one it compares full row and column profiles
-        including the entries for the two nodes themselves (k = i, j), where the definition, like
-        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
-        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
-        root, so its distance is never the smaller.
-      expect: [{ge: true}]
+        agrees with the definition. On an asymmetric one it also compares the two nodes' ties to
+        each other, a_ij with a_ji, once in the row and once in the column, where the definition,
+        like sna::sedist, leaves them out: the squared distance is the definition's plus 2 (a_ij -
+        a_ji)^2. That gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on pair
+        against 0, and it is blockmodeling's value on every fixture (the reading named).
+      expect: [{same_as: definition/structural_equivalence_euclidean_weighted_as_blockmodeling}]
       differs_when: [directed]
 
 concor:

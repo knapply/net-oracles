@@ -674,14 +674,14 @@ rem_shared_in_binary_decay:
         A network without edges has no events: the script does not hand remify an empty stream,
         so the tool was not asked and nothing is written.
         remify rejects a stream this short (one edge).
-      expect: [{le: true}]
+      expect: [{same_as: definition/rem_shared_in_binary_decay_as_remstats}]
       differs_on: [real_small_bea_use71, real_small_senate_month]
       reason: >-
         remstats counts a past event only while its decay weight, evaluated one time unit early, is
-        positive in double precision, so events more than about 5,370 time units old drop out (F107);
-        that rule reproduces remstats exactly on bea_use71 and senate_month, whose streams span longer
-        than that. The statistic counts partners with a past event and only loses events, so no row, sum
-        or sum of squares exceeds the definition's.
+        positive in double precision (F107), which with a half-life of 5 holds for 5,376 time units
+        and no longer. The definition with a window of that length gives remstats exactly on
+        bea_use71 and senate_month, whose streams span longer than that, and changes nothing
+        elsewhere.
       note: >-
         The binary statistic counts shared partners with any past event, which the
         decay weights (all positive) do not change, so no decay scale applies.
@@ -868,7 +868,7 @@ rem_recency_dyad_ties:
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
         row.
-      expect: [{le: true}]
+      expect: [{same_as: definition/rem_recency_dyad_ties_as_remstats}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
                    gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
                    multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
@@ -1297,7 +1297,7 @@ rem_fit_ties:
         by 24, 48 080 and 29 066 per unit without end, so what remstimate returns is where it gave up.
         On complete6 and gnp_dir_dense the maximum exists and remstimate stops short of it, by up to
         3.2e-3 and 0.24 (1.163, 0.887, 0.934 against 1.400, 1.010, 1.102; the largest gradient
-        component is 397 there): findings F250.
+        component is 397 there); F250 is held back until a program shows it.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
                      twomode_random, twomode_weighted]

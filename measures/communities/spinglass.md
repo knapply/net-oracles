@@ -40,18 +40,22 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 ## Spinglass {#spinglass}
 
+**Not established for every form.** `spinglass_energy`, `spinglass_energy_simple`: the value is one random run of a single tool, which no other run repeats.
+
+**One source on some networks:** `spinglass_quality` on 15 of 17.
+
 Measure id: `spinglass`. Original family: Communities.
 
 **Definition.** Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is no independent value to compare it with. <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a></td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: cluster_spinglass reports a modularity that is not that of its partition (F400). <a href="#why-spinglass-igraph">details</a></td><td><code>cluster_spinglass</code></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (random choices): Spinglass is simulated annealing, and one run gives one of many outcomes. <a href="#why-spinglass-pyigraph">details</a></td><td><code>community_spinglass</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more.
-- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 38 comparisons with the reference value 31 agree and 7 differ, on gnp\_und\_dense, les\_miserables, real\_weights\_und, uniform\_weights and weighted\_und.
+- <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> igraph (R) gives a wrong result on some inputs. cluster\_spinglass reports a modularity that is not that of its partition (F400). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (R) 2.3.4 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F400](../../findings.html#f400). **State by the comparisons alone** (not judged): igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more.
+- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 22 comparisons with the reference value 15 agree and 7 differ, on gnp\_und\_dense, les\_miserables, real\_weights\_und, uniform\_weights and weighted\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -59,9 +63,13 @@ Measure id: `spinglass`. Original family: Communities.
 
 **Harness files:** [harness/manifest/communities.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/communities.yaml); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>spinglass_quality</code></td><td>igraph (R)</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_communities.R">r_communities.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/igraph/karate/spinglass_quality.csv">karate</a></td></tr></tbody></table></div>
+
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass reads the network as simple</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f038">F038</a></td><td>igraph (R)</td><td>convention</td><td>Spinglass reads the network as simple</td></tr><tr><td><a href="../../findings.html#f400">F400</a></td><td>igraph (R)</td><td>defect</td><td>cluster_spinglass reports a modularity that is not that of its partition</td></tr></tbody></table></div>
 
 **References:** [reichardt2006statistical](../../references.html#reichardt2006statistical), [traag2009community](../../references.html#traag2009community)
 

@@ -40,6 +40,10 @@ Second-order centrality of every node: the standard deviation of its return time
 
 ## Second order {#cx_second_order}
 
+**Not established for every form.** `cx_second_order_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_second_order` on 13 of 20.
+
 Measure id: `cx_second_order`. Original family: Centrality.
 
 **Definition.** Second-order centrality of every node: the standard deviation of its return times in a random walk (Kermarrec et al. 2011).
@@ -53,6 +57,10 @@ Measure id: `cx_second_order`. Original family: Centrality.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_second_order</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>undirected, (no value) disconnected, (no value) multi_edges</td><td>defaults, multi_edges, normalization, ties</td><td>abs 1e-14, rel 1e-12</td><td><code>nx.second_order_centrality(G)</code></td><td>NetworkX's walk takes each edge with probability 1 / d_max, the walk of Kermarrec et al. (2009) with probability min(1 / d_i, 1 / d_j): the values are the same only where every edge has an end of the largest degree. NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.</td></tr><tr><td><code>cx_second_order_weighted</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) multi_edges</td><td>defaults, multi_edges, normalization, ties</td><td>abs 1e-14, rel 1e-12</td><td><code>nx.second_order_centrality(G, weight = 'weight')</code></td><td>NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_second_order</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_second_order.csv">karate</a></td></tr><tr><td><code>cx_second_order_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/cx_second_order_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
 **References:** [brandes2005centrality](../../references.html#brandes2005centrality), [ellens2011effective](../../references.html#ellens2011effective), [hestenes1952methods](../../references.html#hestenes1952methods), [kermarrec2011second](../../references.html#kermarrec2011second), [klein1993resistance](../../references.html#klein1993resistance), [levene2002kemeny](../../references.html#levene2002kemeny), [newman2005measure](../../references.html#newman2005measure), [stephenson1989rethinking](../../references.html#stephenson1989rethinking)
 

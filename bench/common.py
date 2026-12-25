@@ -221,6 +221,9 @@ class Adapter:
         """Drop what earlier calls kept with the graph (a copy converted for an engine), so that the next
         call costs what a first call on this graph costs."""
 
+    def forget_derived(self, G):
+        """Drop what calls keep beyond the converted graph (the adapter names it in `keeps`), and only that."""
+
 
 def report(a, args, extra):
     row = {"tool": a.tool, "tool_version": "", "measure": args.measure, "graph": os.path.basename(args.graph),
@@ -286,11 +289,16 @@ def session(cls, stdin=None, stdout=None):
                          "outside_clock": getattr(a, "outside_clock", ""), "forget": True}
                 if getattr(a, "clock_resolution", None):
                     resp["clock_resolution"] = a.clock_resolution
+                if getattr(a, "keeps", ""):
+                    resp["keeps"] = a.keeps
                 if getattr(a, "conversion", ""):
                     resp["conversion"] = a.conversion
             elif op == "forget":
-                a.forget(G)
-                release()
+                if req.get("only") == "derived":
+                    a.forget_derived(G)
+                else:
+                    a.forget(G)
+                    release()
                 resp["ok"] = True
             elif op == "load":
                 G = ctx = None

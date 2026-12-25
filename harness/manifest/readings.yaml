@@ -237,7 +237,9 @@ betweenness_weighted_as_bct:
         betweenness_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the measure: a negative length leaves shortest paths without a definition here.
+        No tool's answer is compared here: the bct side of betweenness_weighted, the only one that
+        reads this entry, is not asked where a length is negative, because BCT settles nodes in the
+        order of their distance (Dijkstra), which needs lengths of 0 or more.
 
 degree_in_as_bct:
   params: {fn: reading, of: degree_in, tool: bct, graph: [no_loops, one_edge]}
@@ -415,16 +417,15 @@ average_clustering_onnela_as_bctpy:
         matrix of weights is no connection)
 
 nxo_directed_clustering_weighted_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, rule: bct_directed_clustering}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights], with: {undefined: zero}}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        Fagiolo's coefficient on the arcs whose weight is not 0 (0 in a matrix of weights is no
-        connection), the first of parallel arcs, the weights over the largest weight of the network as
-        given. Fitted to its output. (entry nxo_directed_clustering_weighted)
+        Fagiolo's coefficient on the arcs whose summed weight is not 0 (0 in a matrix of weights is
+        no connection), 0 at a node with fewer than two partners. (entry nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition, which takes weights of at least 0.
@@ -528,8 +529,9 @@ betweenness_weighted_as_bctpy:
         betweenness_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
-        A negative length leaves shortest paths without a definition here; betweenness_weighted
-        declares the same.
+        No tool's answer is compared here: the bctpy side of betweenness_weighted, the only one that
+        reads this entry, is not asked where a length is negative, because bctpy settles nodes in
+        the order of their distance (Dijkstra), which needs lengths of 0 or more.
 
 radius_as_bctpy:
   params: {fn: reading, of: radius, tool: bctpy, rule: bctpy_charpath}
@@ -1134,20 +1136,21 @@ cyc_min_basis_weights_weighted_as_networkx:
         parallel edges as one, with the least weight
       undefined_when: [negative_weights]
       undefined_reason: >-
-        A negative edge of an undirected network is a negative cycle (walk along it and back),
-        so shortest paths with the weights as lengths, which choose the candidate cycles, are
-        not defined.
+        Not computed, as for the definition of cyc_min_basis_weights_weighted: with negative
+        edges shortest paths cannot choose the cycles to start from.
 
 nxo_directed_clustering_weighted_as_networkx:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: networkx, graph: [last_edge]}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: networkx, rule: networkx_onnela}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of nxo_directed_clustering_weighted on the network as networkx reads it:
-        parallel edges as one, with the weight of the last
+        NetworkX reads the last of parallel arcs and divides the weights by the largest of the
+        network, a self-loop's included (its documentation): the coefficient over arcs between
+        distinct nodes, times their largest weight over that one, 0 at a node with fewer than two
+        partners. (entry nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of nxo_directed_clustering_weighted, whose undefined_reason says why.
 
@@ -1685,7 +1688,7 @@ pagerank_undirected_as_gephi:
       call: >-
         the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in shares of
         1 / the degree with every parallel edge and loop counted (the shares of the others are lost,
-        findings F017 and F105), opposite arcs one edge; the iteration ends at the first step in which
+        finding F017), opposite arcs one edge; the iteration ends at the first step in which
         no score grows. Fitted to its output. (entry pagerank_undirected)
 
 pagerank_as_gephi:
@@ -1697,7 +1700,7 @@ pagerank_as_gephi:
       call: >-
         the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in shares of
         1 / the degree with every parallel edge and loop counted (the shares of the others are lost,
-        findings F017 and F105); the iteration ends at the first step in which no score grows. Fitted to
+        finding F017); the iteration ends at the first step in which no score grows. Fitted to
         its output. (entry pagerank)
 
 modularity_weighted_as_graspologic:
@@ -1882,36 +1885,6 @@ bb_disparity_kept_as_backbone:
         pair's value
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of bb_disparity_kept, whose undefined_reason says why.
-
-blockmodel_criterion_structural_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_structural, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_structural on the network as blockmodeling reads
-        it: every edge with weight 1
-
-blockmodel_criterion_regular_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_regular, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_regular on the network as blockmodeling reads it:
-        every edge with weight 1
-
-blockmodel_criterion_generalized_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_generalized, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_generalized on the network as blockmodeling reads
-        it: every edge with weight 1
 
 katz_as_graphtool:
   params: {fn: reading, of: katz, tool: graphtool, with: {loops: twice}}
@@ -2240,3 +2213,819 @@ leading_eigen_weighted_as_igraph:
         output. (entry leading_eigen_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for igraph's side of leading_eigen_weighted, whose undefined_reason says why.
+
+density_as_igraph:
+  params: {fn: reading, of: density, tool: igraph, with: {count_loops: true}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-14, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        every edge, loops among them, over the pairs of distinct nodes: igraph's edge_density with
+        loops = FALSE, NetworkX's density of a multigraph and Gephi's (entry density)
+
+avg_deg_conn_weighted_as_graphtool:
+  params: {fn: reading, of: avg_deg_conn_weighted, tool: graphtool, with: {average: pooled}}
+  applies_to: any
+  requires_weights: true
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's avg_neighbor_corr with one bin per degree, read off its values: the mean over
+        the edges whose source has degree k, each by its weight: the sums w_ij k_j of the nodes of
+        degree k added up, over their strengths added up. (entry avg_deg_conn_weighted)
+
+structural_equivalence_correlation_as_sna:
+  params: {fn: reading, of: structural_equivalence_correlation, tool: sna, with: {undefined: zero}}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of structural_equivalence_correlation with 0 for the correlation of a profile
+        that does not vary, which is 0/0. Fitted to its output. (entry
+        structural_equivalence_correlation)
+
+avg_nbr_deg_as_networkx:
+  params: {fn: reading, of: avg_nbr_deg, tool: networkx, rule: networkx_neighbours}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_nbr_deg)
+
+avg_nbr_deg_in_in_as_networkx:
+  params: {fn: reading, of: avg_nbr_deg_in_in, tool: networkx, rule: networkx_neighbours}
+  applies_to: directed
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_nbr_deg_in_in)
+
+avg_nbr_deg_total_as_networkx:
+  params: {fn: reading, of: avg_nbr_deg_total, tool: networkx, rule: networkx_neighbours}
+  applies_to: directed
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_nbr_deg_total)
+
+avg_nbr_deg_out_in_as_networkx:
+  params: {fn: reading, of: avg_nbr_deg_out_in, tool: networkx, rule: networkx_neighbours}
+  applies_to: directed
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_nbr_deg_out_in)
+
+avg_nbr_deg_subset_as_networkx:
+  params: {fn: reading, of: avg_nbr_deg_subset, tool: networkx, rule: networkx_neighbours}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_nbr_deg_subset)
+
+avg_deg_conn_out_out_as_networkx:
+  params: {fn: reading, of: avg_deg_conn_out_out, tool: networkx, rule: networkx_neighbours}
+  applies_to: directed
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_deg_conn_out_out)
+
+avg_deg_conn_in_in_as_networkx:
+  params: {fn: reading, of: avg_deg_conn_in_in, tool: networkx, rule: networkx_neighbours}
+  applies_to: directed
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's average_neighbor_degree and average_degree_connectivity (their source,
+        BSD): the sum over a node's distinct neighbours of their degrees, each times the
+        weight of the edge, over the node's degree (weighted) with every parallel edge; on a
+        multigraph the weight is looked up among the keys of the parallel edges, not on an
+        edge, and is always 1. For the connectivity by degree the two sums run over the
+        nodes of each degree, and of a digraph's neighbours only the successors count when
+        the degree is in and out together. (entry avg_deg_conn_in_in)
+
+cx_cfc_as_netrankr:
+  params: {fn: reading, of: cx_cfc, tool: netrankr, graph: [one_edge, no_loops]}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_cfc on the network as netrankr reads it: parallel edges as one,
+        and no loops
+      undefined_when: [directed, disconnected]
+      undefined_on: [single_node]
+      undefined_reason: As for netrankr's side of cx_cfc, whose undefined_reason says why.
+
+cx_resistance_as_netrankr:
+  params: {fn: reading, of: cx_resistance, tool: netrankr, graph: [one_edge, no_loops]}
+  applies_to: undirected
+  non_numbers: [inf]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_resistance on the network as netrankr reads it: parallel edges
+        as one, and no loops
+      undefined_when: [directed, disconnected]
+      undefined_on: [single_node]
+      undefined_reason: As for netrankr's side of cx_resistance, whose undefined_reason says why.
+
+cx_communicability_as_netrankr:
+  params: {fn: reading, of: cx_communicability, tool: netrankr, graph: [one_edge, no_loops]}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-09, abs: 1.0e-10}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_communicability on the network as netrankr reads it: parallel
+        edges as one, and no loops
+      undefined_on: [single_node]
+      undefined_reason: As for netrankr's side of cx_communicability, whose undefined_reason says why.
+
+strength_all_as_tnet:
+  params: {fn: reading, of: strength_all, tool: tnet, rule: tnet_strength}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        tnet's strength, fitted to its output: loops and ties of weight 0 dropped, NaN for a
+        node left without a tie. (entry strength_all)
+      undefined_when: [negative_weights]
+      undefined_reason: As for tnet's side of strength_all, whose undefined_reason says why.
+
+cyc_basis_check_as_networkx:
+  params: {fn: reading, of: cyc_basis_check, tool: networkx, graph: [one_edge]}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of cyc_basis_check on the network as networkx reads it: parallel
+        edges as one
+
+cyc_min_basis_check_as_networkx:
+  params: {fn: reading, of: cyc_min_basis_check, tool: networkx, graph: [one_edge]}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of cyc_min_basis_check on the network as networkx reads it: parallel
+        edges as one
+      undefined_on: [real_small_senate_month]
+      undefined_reason: As for networkx's side of cyc_min_basis_check, whose undefined_reason says why.
+
+cyc_girth_as_networkx:
+  params: {fn: reading, of: cyc_girth, tool: networkx, graph: [one_edge]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of cyc_girth on the network as networkx reads it: parallel edges as
+        one
+      undefined_when: [directed]
+      undefined_reason: As for networkx's side of cyc_girth, whose undefined_reason says why.
+
+constraint_weighted_as_igraph:
+  params: {fn: reading, of: constraint_weighted, tool: igraph, rule: igraph_constraint}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        igraph's weighted constraint, fitted to its output: Burt's formula with a neighbour
+        joined only by ties of weight 0 kept as a contact, and 0 for a node whose only ties
+        are loops. (entry constraint_weighted)
+      undefined_when: [negative_weights]
+      undefined_on: [real_small_senate_month]
+      undefined_reason: As for igraph's side of constraint_weighted, whose undefined_reason says why.
+
+coreness_all_as_networkx:
+  params: {fn: reading, of: coreness_all, tool: networkx, graph: [one_edge, no_loops]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of coreness_all on the network as networkx is given it: parallel
+        edges as one, and no loops
+
+gb_maxflow_as_networkx:
+  params: {fn: reading, of: gb_maxflow, tool: networkx, rule: simple_flow}
+  applies_to: any
+  non_numbers: [NA]
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        The largest flow from node 0 to node n - 1 of the simple graph that our script hands
+        the tool (the last of parallel edges; capacity 1 each for edge-disjoint paths), by
+        augmenting paths in exact arithmetic. The definition enumerates cuts and stops at 12
+        nodes; this does not. (entry gb_maxflow)
+      undefined_when: [negative_weights]
+      undefined_reason: As for networkx's side of gb_maxflow, whose undefined_reason says why.
+
+gb_edge_disjoint_as_networkx:
+  params: {fn: reading, of: gb_edge_disjoint, tool: networkx, rule: simple_flow}
+  applies_to: any
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        The largest flow from node 0 to node n - 1 of the simple graph that our script hands
+        the tool (the last of parallel edges; capacity 1 each for edge-disjoint paths), by
+        augmenting paths in exact arithmetic. The definition enumerates cuts and stops at 12
+        nodes; this does not. (entry gb_edge_disjoint)
+
+gb_stoer_wagner_as_networkx:
+  params: {fn: reading, of: gb_stoer_wagner, tool: networkx, rule: simple_least_cut}
+  applies_to: undirected
+  non_numbers: [NA]
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        The least cut of the simple graph that our script hands the tool (the last of
+        parallel edges): the smallest of the largest flows from node 0 to each other node;
+        no value on a disconnected network. (entry gb_stoer_wagner)
+      undefined_when: [negative_weights]
+      undefined_reason: As for networkx's side of gb_stoer_wagner, whose undefined_reason says why.
+
+modularity_as_graspologic:
+  params: {fn: reading, of: modularity, tool: graspologic, rule: graspologic_modularity}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        Fitted to its output: graspologic-native adds an undirected loop's weight once to
+        its group's internal weight and twice to the node's degree: modularity less the
+        loops' share w / 2m of the internal weight. (entry modularity)
+      undefined_when: [directed, edgeless]
+      undefined_reason: As for graspologic's side of modularity, whose undefined_reason says why.
+
+modularity_resolution_as_graspologic:
+  params: {fn: reading, of: modularity_resolution, tool: graspologic, rule: graspologic_modularity}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        Fitted to its output: graspologic-native adds an undirected loop's weight once to
+        its group's internal weight and twice to the node's degree: modularity less the
+        loops' share w / 2m of the internal weight. (entry modularity_resolution)
+      undefined_when: [directed, edgeless]
+      undefined_reason: As for graspologic's side of modularity_resolution, whose undefined_reason says why.
+
+modularity_as_cdlib:
+  params: {fn: reading, of: modularity, tool: cdlib, rule: cdlib_modularity}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        cdlib's newman_girvan_modularity, fitted to its output: parallel edges inside a
+        group count once, in the edge total and the degrees each of them does. (entry
+        modularity)
+      undefined_when: [directed]
+      undefined_on: [single_node]
+      undefined_reason: As for cdlib's side of modularity, whose undefined_reason says why.
+
+modularity_as_graphtool:
+  params: {fn: reading, of: modularity, tool: graphtool, graph: [undirected]}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of modularity on the network as graph-tool's formula reads it: every
+        arc an edge without direction
+
+modularity_resolution_as_graphtool:
+  params: {fn: reading, of: modularity_resolution, tool: graphtool, graph: [undirected]}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of modularity_resolution on the network as graph-tool's formula reads
+        it: every arc an edge without direction
+
+modularity_weighted_as_graphtool:
+  params: {fn: reading, of: modularity_weighted, tool: graphtool, graph: [undirected]}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of modularity_weighted on the network as graph-tool's formula reads
+        it: every arc an edge without direction
+
+effective_size_as_manynet:
+  params: {fn: reading, of: effective_size, tool: manynet, rule: manynet_effective_size}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        manynet's effective size, fitted to its output: with z_j the parallel ties from the
+        node to contact j, k contacts (itself, where it has a loop) and d_j the contacts
+        that j has a tie to, k - sum over the other contacts of z_j^2 d_j / (sum_q z_q max_q
+        z_q); no value without a tie out. (entry effective_size)
+
+krackhardt_lubness_as_sna:
+  params: {fn: reading, of: krackhardt_lubness, tool: sna, rule: sna_lubness}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        sna's least upper boundedness, fitted to its output (F260): a pair of one weak
+        component is no violation where one of its upper bounds reaches every other upper
+        bound, the most distant one, where sna's help page asks for one that every other
+        reaches. (entry krackhardt_lubness)
+
+structural_equivalence_euclidean_as_blockmodeling:
+  params: {fn: reading, of: structural_equivalence_euclidean, tool: blockmodeling, rule: blockmodeling_sedist}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        blockmodeling's sedist, fitted to its output: the squared distance of the definition
+        plus 2 (a_ij - a_ji)^2, the two nodes' ties to each other compared with each other
+        in the row and in the column. (entry structural_equivalence_euclidean)
+      undefined_on: [single_node]
+      undefined_reason: As for blockmodeling's side of structural_equivalence_euclidean, whose undefined_reason says why.
+
+structural_equivalence_euclidean_weighted_as_blockmodeling:
+  params: {fn: reading, of: structural_equivalence_euclidean_weighted, tool: blockmodeling, rule: blockmodeling_sedist}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        blockmodeling's sedist, fitted to its output: the squared distance of the definition
+        plus 2 (a_ij - a_ji)^2, the two nodes' ties to each other compared with each other
+        in the row and in the column. (entry structural_equivalence_euclidean_weighted)
+
+group_shares_as_homophily:
+  params: {fn: reading, of: group_shares, tool: homophily, rule: homophily_shares}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-14, abs: 1.0e-15}
+  oracles:
+    definition:
+      call: >-
+        The shares from homophily's mixing matrix, fitted to its output: a loop is an
+        internal tie at both its ends. (entry group_shares)
+      undefined_on: [single_node]
+      undefined_reason: As for homophily's side of group_shares, whose undefined_reason says why.
+
+harmonic_normalized_as_gephi:
+  params: {fn: reading, of: harmonic_normalized, tool: gephi, rule: gephi_harmonic}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        Gephi's harmonic closeness, fitted to its output: the sum of 1 / distance over the
+        number of nodes the node reaches, 0 where it reaches none. (entry
+        harmonic_normalized)
+
+clustering_zero_as_gephi:
+  params: {fn: reading, of: clustering_zero, tool: gephi, rule: gephi_clustering}
+  applies_to: any
+  tolerance: {rel: 1.0e-14, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        Gephi's local clustering on a network with loops, fitted to its output (F235): a
+        node with a loop has itself as one more neighbour, so its triangles are over k (k +
+        1) / 2 pairs for k others. The triangle of itself, itself and a neighbour is counted
+        for the neighbours outside a set H, and for none where the node is in H: the
+        floor(sqrt n) nodes with the most neighbours, itself among them, the lower number
+        first. `average`: the mean over all nodes; `triangles`: the counts. (entry
+        clustering_zero)
+
+average_clustering_as_gephi:
+  params: {fn: reading, of: average_clustering, tool: gephi, rule: gephi_clustering}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        Gephi's local clustering on a network with loops, fitted to its output (F235): a
+        node with a loop has itself as one more neighbour, so its triangles are over k (k +
+        1) / 2 pairs for k others. The triangle of itself, itself and a neighbour is counted
+        for the neighbours outside a set H, and for none where the node is in H: the
+        floor(sqrt n) nodes with the most neighbours, itself among them, the lower number
+        first. `average`: the mean over all nodes; `triangles`: the counts. (entry
+        average_clustering)
+
+nxo_triangles_sorted_as_gephi:
+  params: {fn: reading, of: nxo_triangles_sorted, tool: gephi, rule: gephi_clustering}
+  applies_to: undirected
+  compare: sorted
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        Gephi's local clustering on a network with loops, fitted to its output (F235): a
+        node with a loop has itself as one more neighbour, so its triangles are over k (k +
+        1) / 2 pairs for k others. The triangle of itself, itself and a neighbour is counted
+        for the neighbours outside a set H, and for none where the node is in H: the
+        floor(sqrt n) nodes with the most neighbours, itself among them, the lower number
+        first. `average`: the mean over all nodes; `triangles`: the counts. (entry
+        nxo_triangles_sorted)
+
+st_kl_as_networkx:
+  params: {fn: reading, of: st_kl, tool: networkx, rule: networkx_kl}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's kl_connected_subgraph (its source, BSD; F097) with k = 2 and l = 2, 3: an
+        edge of the simple graph stays where, the edge itself taken away, the graph still
+        holds a path between its ends (l = 2), and a second one after a shortest such path
+        is taken away too (l = 3), of any length. Which shortest path is taken can decide l
+        = 3: here the first in the order of the node numbers. (entry st_kl)
+
+rem_recency_dyad_ties_as_remstats:
+  params: {fn: reading, of: rem_recency_dyad_ties, tool: remstats, rule: remstats_recency_ties}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+  oracles:
+    definition:
+      call: >-
+        remstats' recency of the dyad with simultaneous events, fitted to its output (F092):
+        the events of the first time point are left out of the history. (entry
+        rem_recency_dyad_ties)
+      undefined_when: [edgeless]
+      undefined_on: [pair]
+      undefined_reason: As for remstats's side of rem_recency_dyad_ties, whose undefined_reason says why.
+
+rem_shared_in_binary_decay_as_remstats:
+  params: {fn: reading, of: rem_shared_in_binary_decay, tool: remstats, with: {memory: window, param: 5376}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+  oracles:
+    definition:
+      call: >-
+        the definition of rem_shared_in_binary_decay with a window in place of the decay: a
+        past event counts while its decay weight, evaluated one time unit early, is above 0
+        in double precision, which with half-life 5 is for 5,376 time units (F107)
+      undefined_when: [edgeless]
+      undefined_on: [pair]
+      undefined_reason: As for remstats's side of rem_shared_in_binary_decay, whose undefined_reason says why.
+
+nxp_hits_as_networkx:
+  params: {fn: reading, of: nxp_hits, tool: networkx, rule: networkx_hits}
+  applies_to: any
+  non_numbers: [NA]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-13}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's hits (algorithms/link_analysis/hits_alg.py, BSD) by its power iteration:
+        from hubs 1/n, each step takes a = A^T h and h = A a, h over its largest element,
+        until h moves by less than 1e-8 in sum, in at most 100 steps (no value beyond).
+        Where the two leading singular values are equal or close, that is a mixture of their
+        vectors (F138); an undirected loop counts once. (entry nxp_hits)
+      undefined_on: [empty, single_node, real_small_activsg200, real_small_osm_village, real_mid_activsg10k, real_mid_activsg2000, real_mid_copenhagen, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_osm_town, real_mid_us_counties]
+      undefined_reason: As for networkx's side of nxp_hits, whose undefined_reason says why.
+
+nxp_hits_raw_weighted_as_networkx:
+  params: {fn: reading, of: nxp_hits_raw_weighted, tool: networkx, rule: networkx_hits}
+  applies_to: any
+  requires_weights: true
+  non_numbers: [NA]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-13}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's hits (algorithms/link_analysis/hits_alg.py, BSD) by its power iteration:
+        from hubs 1/n, each step takes a = A^T h and h = A a, h over its largest element,
+        until h moves by less than 1e-8 in sum, in at most 100 steps (no value beyond).
+        Where the two leading singular values are equal or close, that is a mixture of their
+        vectors (F138); an undirected loop counts once. (entry nxp_hits_raw_weighted)
+      undefined_when: [negative_weights]
+      undefined_on: [real_small_activsg200, real_small_state_migration, mid_gnm_dir_real_2500, mid_messy_dir_int_2000, real_mid_activsg2000, real_mid_clics3, real_mid_osm_town]
+      undefined_reason: As for networkx's side of nxp_hits_raw_weighted, whose undefined_reason says why.
+
+st_triads_as_networkx:
+  params: {fn: reading, of: st_triads, tool: networkx, rule: networkx_triads}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's triadic_census (networkx/algorithms/triads.py, BSD): for a subset, a looped node
+        outside it counts as a mutual neighbour of itself, so half the looped nodes outside the
+        subset, less half those beside v, are added to 102 and taken from 003 for every v of it
+        (F262) (entry st_triads)
+
+efficiency_as_manynet:
+  params: {fn: reading, of: efficiency, tool: manynet, rule: manynet_efficiency}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        manynet's efficiency, fitted to its output: its effective size over the total
+        degree, the parallel ties out of and into the node counted, a loop twice. (entry
+        efficiency)
+
+assortativity_degree_as_homophily:
+  params: {fn: reading, of: assortativity_degree, tool: homophily, rule: homophily_assortativity}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        homophily's degree assortativity, fitted to its output: the correlation over all
+        arcs, an undirected edge both ways and so a loop twice, of degrees that are sums of
+        the adjacency matrix, where a loop is 1. (entry assortativity_degree)
+
+cx_bc_sampled_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled, tool: networkx, with: {rescale: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sums over the sampled sources scaled as NetworkX does
+        (networkx/algorithms/centrality/betweenness.py, BSD): over k - 1 sources at a node that is
+        one of them, over k elsewhere, and 0 below three nodes (entry cx_bc_sampled)
+
+cx_bc_sampled_raw_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled_raw, tool: networkx, with: {rescale: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sums over the sampled sources scaled as NetworkX does
+        (networkx/algorithms/centrality/betweenness.py, BSD): over k - 1 sources at a node that is
+        one of them, over k elsewhere, and 0 below three nodes (entry cx_bc_sampled_raw)
+
+cx_bc_sampled_weighted_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); over k - 1 sources at a node that is one of them, over k elsewhere (entry
+        cx_bc_sampled_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_bc_sampled_weighted, whose undefined_reason says why.
+
+cx_bc_subset_nx_weighted_as_networkx:
+  params: {fn: reading, of: cx_bc_subset_nx_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); halved on an undirected network (entry cx_bc_subset_nx_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_bc_subset_nx_weighted, whose undefined_reason says why.
+
+cx_ebc_subset_nx_as_networkx:
+  params: {fn: reading, of: cx_ebc_subset_nx, tool: networkx, with: {rescale: networkx_subset, edge_split: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's subset accumulation (networkx/algorithms/centrality/betweenness_subset.py, BSD)
+        in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path
+        predecessor, any other node delta_w in equal parts (F024); halved on an undirected network
+        (entry cx_ebc_subset_nx)
+
+cx_ebc_subset_nx_weighted_as_networkx:
+  params: {fn: reading, of: cx_ebc_subset_nx_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); over the edges a node that is no target passes its share on in equal parts
+        (F024); halved on an undirected network (entry cx_ebc_subset_nx_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_ebc_subset_nx_weighted, whose undefined_reason says why.
+
+cx_load_as_networkx:
+  params: {fn: reading, of: cx_load, tool: networkx, graph: [reversed]}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition on the network with its arcs turned round, which is the unit sent back from t
+        to s and split among the nodes just before, NetworkX's order
+        (networkx/algorithms/centrality/load.py, BSD) (entry cx_load)
+
+cx_load_normalized_as_networkx:
+  params: {fn: reading, of: cx_load_normalized, tool: networkx, graph: [reversed], with: {below: zero}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition on the network with its arcs turned round, which is the unit sent back from t
+        to s and split among the nodes just before, NetworkX's order
+        (networkx/algorithms/centrality/load.py, BSD); 0 below three nodes (entry
+        cx_load_normalized)
+
+cx_edge_load_as_networkx:
+  params: {fn: reading, of: cx_edge_load, tool: networkx, rule: networkx_edge_load}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's edge_load_centrality (networkx/algorithms/centrality/load.py, BSD) in rational
+        arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each
+        source, values passed inward from the farthest node, divided by the predecessor's number of
+        predecessors, summed over the sources (entry cx_edge_load)
+
+cx_edge_load_cutoff_as_networkx:
+  params: {fn: reading, of: cx_edge_load_cutoff, tool: networkx, rule: networkx_edge_load}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's edge_load_centrality (networkx/algorithms/centrality/load.py, BSD) in rational
+        arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each
+        source, values passed inward from the farthest node, divided by the predecessor's number of
+        predecessors, summed over the sources (entry cx_edge_load_cutoff)
+
+cx_cfb_subset_nx_as_networkx:
+  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, with: {networkx: true}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition with each end of a pair credited half the unit current, then 1 / (n - 2)
+        subtracted from every node (F095) (entry cx_cfb_subset_nx)
+
+nxo_directed_clustering_as_bctpy:
+  params: {fn: reading, of: nxo_directed_clustering, tool: bctpy, with: {undefined: zero}}
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        Fagiolo's coefficient, 0 at a node with fewer than two partners, as the Brain Connectivity
+        Toolbox and bctpy write it (entry nxo_directed_clustering)
+
+ergm_terms_stats_undirected_as_ergm:
+  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {tripercent: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        the terms of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit float
+        before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        ergm_terms_stats_undirected)
+
+ergm_terms_change_sums_undirected_as_ergm:
+  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {tripercent: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the change sums of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit
+        float before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        ergm_terms_change_sums_undirected)
+
+network_autocorrelation_correlation_sna_as_sna:
+  params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        what sna's nacf(type = 'correlation') writes, found from its output: 1 at lag 0, 0 at a lag
+        without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of
+        squares, the autocovariance over the variance with divisor n - 1 (entry
+        network_autocorrelation_correlation_sna)
+      undefined_when: [one_node]
+      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
+
+centralization_closeness_as_igraph:
+  params: {fn: reading, of: centralization_closeness, tool: igraph, with: {convention: igraph}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sum of differences of the closeness over the nodes reached (no value where a node
+        reaches no other), divided by (n-1)^2/n on a digraph and by (n-1)(n-2)/(2n-3) on an
+        undirected network, igraph's documented theoretical maximum (entry centralization_closeness)
+
+centralization_closeness_sna_as_sna:
+  params: {fn: reading, of: centralization_closeness_sna, tool: sna, with: {convention: sna}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sum of differences of the closeness, 0 at a node that does not reach every other,
+        divided by (n-1)^2/n on a digraph, the value sna's closeness gives for tmaxdev = TRUE
+        (finding F043), and by (n-1)(n-2)/(2n-3) on an undirected network (entry
+        centralization_closeness_sna)

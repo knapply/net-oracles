@@ -40,6 +40,8 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 ## Network autocorrelation: lag/error model, Moran, Geary {#network_autocorrelation}
 
+**One source on some networks:** `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_moran_exact` on 1 of 8.
+
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).
 
 **Definition.** Network autocorrelation: lag/error model, Moran, Geary.

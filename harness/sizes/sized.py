@@ -8,7 +8,8 @@ pack per (oracle, fixture): golden-sized/<oracle>/<fixture>.json.gz,
     {"oracle": ..., "fixture": ..., "version": "networkx 3.x",
      "entries": {<entry>: <value record>, ...},
      "skipped": {<entry>: <reason>, ...},
-     "carried": {<entry>: <why no run recomputes it>, ...}}
+     "carried": {<entry>: <why no run recomputes it>, ...},
+     "graph_sha256": <the network the values were computed on (graph_digest)>}
 
 `carried` is present only where an update kept committed values that its run could not
 write (scripts/oracle_jobs.py carry_over): those values are not of the pack's `version`.
@@ -524,16 +525,21 @@ def graph_digest(n, directed, weighted, edges_csv):
 
 
 def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: dict,
-               root: Path | None = None, source_sha256: str | None = None) -> Path:
+               root: Path | None = None, source_sha256: str | None = None,
+               graph_sha256: str | None = None) -> Path:
     """`source_sha256`: for a real network, the sha256 of the pinned source file the values were
     computed on (meta.json `source_sha256`); the judge refuses a pack that does not name the
-    pin. Generated fixtures have none."""
+    pin. Generated fixtures have none. `graph_sha256`: the network the values were computed on
+    (graph_digest), generated or real; scripts/provenance.py check holds it to
+    generated.lock.tsv and sources.lock.json."""
     p = pack_path(oracle, fixture, root)
     p.parent.mkdir(parents=True, exist_ok=True)
     rec = {"oracle": oracle, "fixture": fixture, "version": version,
            "entries": entries, "skipped": skipped}
     if source_sha256:
         rec["source_sha256"] = source_sha256
+    if graph_sha256:
+        rec["graph_sha256"] = graph_sha256
     blob = json.dumps(rec, separators=(",", ":"), allow_nan=True)
     with open(p, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0,
                                              compresslevel=9) as gz:
@@ -541,10 +547,15 @@ def write_pack(oracle: str, fixture: str, version: str, entries: dict, skipped: 
     return p
 
 
-def stale(pack: dict | None, source_sha: str | None) -> bool:
+def stale(pack: dict | None, source_sha: str | None, graph_sha: str | None = None) -> bool:
     """A pack of a real network computed on another file than the pinned one (or on none
-    recorded): its values must not be kept or extended."""
-    return bool(pack) and bool(source_sha) and pack.get("source_sha256") != source_sha
+    recorded), or one that names another graph (graph_sha256): its values must not be kept or
+    extended."""
+    if not pack:
+        return False
+    if graph_sha and pack.get("graph_sha256", graph_sha) != graph_sha:
+        return True
+    return bool(source_sha) and pack.get("source_sha256") != source_sha
 
 
 _cache: dict[tuple[str, str], dict | None] = {}

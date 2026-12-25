@@ -16,9 +16,11 @@ Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness
 
 Krackhardt graph-theoretic dimensions. Entries grouped here: Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness).
 
-*Definition not yet written.* Documented only (sna and UCINET Krackhardt graph-theoretic dimensions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
+*Definition not yet written.* Connectedness, hierarchy and efficiency as sna documents them: 1 less the violations over the largest possible number of them. The source, Krackhardt's (1994) chapter, was not read, so the values are held to sna's documentation and have no established answer. UCINET's version is documented only and was not run.
 
 ## Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness) {#krackhardt_dimensions}
+
+**Not established for every form.** `krackhardt_dimensions`: the reading or the scale is sna's own, which the reference restates.
 
 Measure id: `krackhardt_dimensions`. Original family: Descriptive statistics.
 

@@ -626,16 +626,18 @@ nxs_fw_tree_dist:
       call: "plain Floyd-Warshall"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): no value is defined, although the oracle computes
-        numbers from them.
+        The one arc of bea_use71 below 0 lies on no negative cycle, so distances exist there, but
+        the entry takes no negative length. senate_month: a negative edge of an undirected network
+        is a negative cycle, and there is no distance.
     networkx:
       call: "nx.floyd_warshall_tree(G): finite distances, sorted"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
         undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are
-        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected').
+        not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected'). On
+        bea_use71 the one negative length lies on no negative cycle; the entry takes none (see the
+        definition).
 
 nxs_fw_tree_pred:
   params: {fn: nxs_fw_tree, part: pred, negative: false}
@@ -666,16 +668,14 @@ nxs_fw_tree_valid:
       call: "one 1 per reachable pair of distinct nodes (checked against plain Floyd-Warshall)"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): no value is defined, although the oracle computes
-        numbers from them.
+        The one arc of bea_use71 below 0 lies on no negative cycle, so distances exist there, but
+        the entry takes no negative length. senate_month: a negative edge of an undirected network
+        is a negative cycle, and there is no distance.
     networkx:
       call: "per reachable pair of distinct nodes, 1 when the predecessors of nx.floyd_warshall_tree(G) lead from the target back to the source along arcs summing to its distance: the definition's check applied to NetworkX's tree"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): no value is defined, although the oracle computes
-        numbers from them.
+        As for the definition.
 
 nxs_fw_tree_dist_negative:
   params: {fn: nxs_fw_tree, part: dist, negative: true}

@@ -160,18 +160,19 @@ class Pieces(unittest.TestCase):
             self.assertTrue((share / "karate" / "meta.json").exists())
             script = d / "probe_oracle.py"
             script.write_text("import os\nprint(sorted(os.listdir(os.environ['NETORACLES_FIXTURES_DIR'])))\n")
-            keep = run_oracles.HASHES, run_oracles.input_hash
+            keep = run_oracles.HASHES, run_oracles.input_hash, run_oracles.inputs_of
             run_oracles.HASHES = d / "hashes"
             run_oracles.input_hash = lambda s, c: "digest"
+            run_oracles.inputs_of = lambda s, c: {"parts": {"script": "p"}, "tools": ["t==1"]}
             try:
                 name, status, out = run_oracles.run(script, True, env={"NETORACLES_FIXTURES_DIR": str(share)},
                                                     record_oracles=["b", "a"])
                 rec = json.loads((d / "hashes" / "probe_oracle.py.json").read_text())
             finally:
-                run_oracles.HASHES, run_oracles.input_hash = keep
+                run_oracles.HASHES, run_oracles.input_hash, run_oracles.inputs_of = keep
             self.assertTrue(status.startswith("ran"), out)
             self.assertEqual(out, "['karate', 'kite']")
-            self.assertEqual(rec, {"inputs": "digest", "oracles": ["a", "b"]})
+            self.assertEqual(rec, {"inputs": "digest", "oracles": ["a", "b"], "parts": {"script": "p"}, "tools": ["t==1"]})
             self.assertNotIn("NETORACLES_FIXTURES_DIR", os.environ)
 
     def test_times_from_reports(self):

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Key player single-node scores (KPP) {#concept-top}
 
+**Not established: one source.** [Kpp\_single / fragmentation](#kpp_single-fragmentation): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Key players. Concept id: `key_player_single`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -46,6 +48,8 @@ Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or
 
 ## Kpp\_single / distance\_fragmentation {#kpp_single-distance_fragmentation}
 
+**One source on some networks:** `kpp_distance_fragmentation_single` on 18 of 37, `kpp_distance_fragmentation_single_weighted` on 3 of 9.
+
 Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
@@ -64,11 +68,17 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/resilience.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/resilience.yaml); [harness/golden/keyplayer/](https://github.com/knapply/net-oracles/tree/main/harness/golden/keyplayer/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>kpp_distance_fragmentation_single</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/karate/kpp_distance_fragmentation_single.csv">karate</a></td></tr><tr><td><code>kpp_distance_fragmentation_single_weighted</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/les_miserables/kpp_distance_fragmentation_single_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
+
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## Kpp\_single / distance\_reach {#kpp_single-distance_reach}
+
+**One source on some networks:** `kpp_distance_reach_single` on 2 of 37, `kpp_distance_reach_single_in` on 1 of 16, `kpp_distance_reach_single_weighted` on 1 of 10.
 
 Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
@@ -88,6 +98,10 @@ Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/resilience.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/resilience.yaml); [harness/golden/keyplayer/](https://github.com/knapply/net-oracles/tree/main/harness/golden/keyplayer/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>kpp_distance_reach_single</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/karate/kpp_distance_reach_single.csv">karate</a></td></tr><tr><td><code>kpp_distance_reach_single_in</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/complete5_dir/kpp_distance_reach_single_in.csv">complete5_dir</a></td></tr><tr><td><code>kpp_distance_reach_single_weighted</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/les_miserables/kpp_distance_reach_single_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
+
 **Findings**
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f012">F012</a></td><td>keyplayer</td><td>convention</td><td>Weighted scores are taken on distances divided by the smallest tie value</td></tr></tbody></table></div>
@@ -98,16 +112,19 @@ Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
 ## Kpp\_single / fragmentation {#kpp_single-fragmentation}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_fragmentation_single`, `kpp_fragmentation_single_all`).
+
 Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-kpp_single-fragmentation-ucinet">details</a></td><td><code>Key player / group centrality; exhaustivekp</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_single-fragmentation-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-kpp_single-fragmentation-ucinet">details</a></td><td><code>Key player / group centrality; exhaustivekp</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-kpp_single-fragmentation-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> sna 2.8 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
 - <a id="why-kpp_single-fragmentation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
@@ -129,6 +146,10 @@ Measure id: `kpp_single:m_reach`. Original family: Centrality.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>kpp_m_reach_single</code></td><td>keyplayer</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>keyplayer::mreach.degree(adjacency, v, M = 2, binary = TRUE, cmode = 'outdegree')</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/resilience.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/resilience.yaml); [harness/golden/keyplayer/](https://github.com/knapply/net-oracles/tree/main/harness/golden/keyplayer/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>kpp_m_reach_single</code></td><td>keyplayer</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_resilience.R">r_resilience.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/keyplayer/karate/kpp_m_reach_single.csv">karate</a></td></tr></tbody></table></div>
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 

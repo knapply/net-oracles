@@ -36,6 +36,8 @@ Path counts. Entries grouped here: Paths count.
 
 ## Paths count {#paths_count}
 
+**One source on some networks:** `paths_count_weighted` on 1 of 10.
+
 Measure id: `paths_count`. Original family: Paths and distances.
 
 **Definition.** Paths count.
@@ -53,6 +55,10 @@ Measure id: `paths_count`. Original family: Paths and distances.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>paths_count_unweighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>len(list(nx.all_shortest_paths(G, 0, t))) for every t (0 without a path)</code></td><td></td></tr><tr><td><code>paths_count_weighted</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>len(list(nx.all_shortest_paths(G, 0, t, weight = 'weight'))) for every t</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>paths_count_unweighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/paths_count_unweighted.csv">karate</a></td></tr><tr><td><code>paths_count_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/paths_networkx_oracle.py">paths_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/paths_count_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
 **Findings**
 

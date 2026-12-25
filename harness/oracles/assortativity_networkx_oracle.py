@@ -2,7 +2,7 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 mixing dicts, assortativity coefficients over node subsets, average
 neighbour degree, and average degree connectivity (see
-the candidate's adapter for the derived inputs and encodings).
+the area's definition oracle for the derived inputs and encodings).
 
     python3 oracles/assortativity_networkx_oracle.py
 """

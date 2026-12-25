@@ -44,7 +44,7 @@
      "convention",
      "limitation"
     ],
-    "description": "defect: the value is wrong under the published definition or the tool's own documentation, or the tool fails on an input both cover; convention: the value follows another stated or inferable reading; limitation: the input lies outside what the tool or the definition covers, and the tool refuses it or accepts it without a meaningful value. A defect carries a runnable reproduction (scripts/reproductions.py check)."
+    "description": "The rule is data/findings_rule.md, printed on the findings page. defect: on an input that the definition and the documentation cover, the tool fails or gives a value that is wrong under both; convention: the value follows another reading, documented or in use; limitation: the input or the precision lies outside what the tool's documentation or the definition covers. A defect carries a runnable reproduction and affected_if (scripts/reproductions.py check)."
    },
    "status": {
     "enum": [
@@ -57,6 +57,13 @@
    "title": {
     "type": "string"
    },
+   "affected_if": {
+    "type": "string",
+    "minLength": 10,
+    "maxLength": 260,
+    "pattern": "^you [^\\n]+$",
+    "description": "For a defect, and only for one: who meets it, in one line that completes 'You are affected if ...'."
+   },
    "reproduction": {
     "type": [
      "string",
@@ -66,7 +73,7 @@
    },
    "reproduction_env": {
     "type": "string",
-    "description": "What runs the program: main (harness/tools/locks/main.txt), an environment of harness/oracles/envs, r (harness/tools/locks/r.txt), or gephi (the pinned toolkit on the JVM). Present exactly when reproduction is."
+    "description": "What runs the program: main (harness/tools/locks/main.txt), an environment of harness/oracles/envs, r (harness/tools/locks/r.txt), graph-tool, gephi and jgrapht (the pinned jars on the JVM), boost (the pinned headers), or octave (the pinned toolbox under GNU Octave). Present exactly when reproduction is."
    },
    "reproduction_output": {
     "type": "string",

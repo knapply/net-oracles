@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import sys
 from fractions import Fraction
 from functools import lru_cache
@@ -56,6 +57,32 @@ def top(fx):
     if t is not None:
         return [v for v in range(fx.n) if t[v] == 0]
     return list(range(0, fx.n, 2))
+
+
+def side(fx):
+    """One side of a bipartition of the simple graph, as a set, or None without one: `top` where every edge
+    joins it to the other nodes. A fixture that states no side and whose even nodes are none, but which
+    is bipartite, is split by distance: in each component the nodes at an even distance from its lowest."""
+    edges = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
+    split = set(top(fx))
+    typed = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type") is not None
+    if not typed and any((a in split) == (b in split) for a, b in edges):
+        near = [[] for _ in range(fx.n)]
+        for a, b in edges:
+            near[a].append(b)
+            near[b].append(a)
+        far = {}
+        for start in range(fx.n):
+            if start in far:
+                continue
+            far[start], queue = 0, [start]
+            for v in queue:
+                for w in near[v]:
+                    if w not in far:
+                        far[w] = far[v] + 1
+                        queue.append(w)
+        split = {v for v in far if far[v] % 2 == 0}
+    return None if any((a in split) == (b in split) for a, b in edges) else split
 
 
 def two_colouring(fx):
@@ -146,7 +173,7 @@ def _lat(fx, e):
             denom = {"dot": len(succ[u] | succ[v]), "min": min(len(succ[u]), len(succ[v])),
                      "max": max(len(succ[u]), len(succ[v]))}[e["mode"]]
             total += Fraction(inter, denom)
-        out.append(float(total / len(far)) if far and total else 0.0)
+        out.append(float(total / len(far)) if far else math.nan)      # a mean over no node: 0/0
     return out
 
 
@@ -278,7 +305,7 @@ def _bm(fx, e):
     deg = {v: len(succ[v]) for v in range(fx.n)}
     m = sum(deg[v] for v in red)
     if m == 0:
-        return [0.0]
+        return [math.nan]       # shares of no edges: 0/0
     q = Fraction(0)
     for c in set(label):
         members = {v for v in range(fx.n) if label[v] == c}
@@ -294,9 +321,8 @@ def _vc(fx, e):
     from scipy.optimize import Bounds, LinearConstraint, milp
 
     succ, _ = sets(fx)
-    t = set(top(fx))
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
+    if side(fx) is None:
         raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
@@ -310,11 +336,10 @@ def _vc(fx, e):
 
 def _bip_edges(fx):
     succ, _ = sets(fx)
-    t = set(top(fx))
-    edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
-    if any((a in t) == (b in t) for a, b in edges):
+    t = side(fx)
+    if t is None:
         return None, None
-    return edges, t
+    return sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]}), t
 
 
 def _assignment(fx, edges, cost, need):

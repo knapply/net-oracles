@@ -36,6 +36,8 @@ Burt efficiency. Entries grouped here: Efficiency.
 
 ## Efficiency {#efficiency}
 
+**One source on some networks:** `efficiency` on 4 of 37.
+
 Measure id: `efficiency`. Original family: Roles and positions.
 
 **Definition.** Efficiency.
@@ -55,6 +57,10 @@ Measure id: `efficiency`. Original family: Roles and positions.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>efficiency</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>loops</td><td>self_loops</td><td>abs 1e-12, rel 1e-12</td><td><code>nx.effective_size(G) / number of distinct neighbours other than the node</code></td><td>NetworkX keeps self-loops in the effective size (see effective_size).</td></tr><tr><td><code>efficiency</code></td><td>manynet</td><td>any</td><td>differs</td><td>directed, edge_case, loops, multi_edges</td><td>defaults, direction, multi_edges, normalization, self_loops, ties</td><td>abs 1e-12, rel 1e-12</td><td><code>manynet::node_efficiency(g) (node_by_efficiency in newer versions)</code></td><td>manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/positions.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/positions.yaml); [harness/golden/manynet/](https://github.com/knapply/net-oracles/tree/main/harness/golden/manynet/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>efficiency</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/positions_networkx_oracle.py">positions_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/efficiency.csv">karate</a></td></tr><tr><td><code>efficiency</code></td><td>manynet</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_manynet.R">r_manynet.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/manynet/karate/efficiency.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_manynet](../../references.html#tool_manynet)
 {% endraw %}

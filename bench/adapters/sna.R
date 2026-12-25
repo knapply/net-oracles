@@ -14,8 +14,8 @@ bench_main(
   },
   calls = list(
     components = function(G, ctx) { r <- component.dist(G, connected = "weak"); function() part_digest(r$membership, ctx) },
-    # Freeman closeness, out-arcs on a directed graph (cmode = "directed"); 0 everywhere when a pair is
-    # unreachable, so no unreached keys (measures.yaml gives sna its own closeness class)
+    # Freeman closeness, out-arcs on a directed graph (cmode = "directed"); 0 for a node that does not
+    # reach every other, so no unreached keys (measures.yaml gives sna its own closeness class)
     closeness = function(G, ctx) {
       r <- closeness(G, gmode = if (ctx$directed) "digraph" else "graph", cmode = if (ctx$directed) "directed" else "undirected")
       function() node_digest(r, ctx, form = "freeman")

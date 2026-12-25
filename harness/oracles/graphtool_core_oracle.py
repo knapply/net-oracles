@@ -202,8 +202,8 @@ def neighbour_degrees(fx, e):
     each degree (avg_deg_conn), by avg_neighbor_corr with one bin per node or degree; every edge
     is weighed by its weight where the entry says so. The edges are given as arcs from the node to
     its neighbour: an undirected edge from both ends (a loop is met from both), a directed one from
-    its tail (source out), its head (in) or both. Without edges there is no neighbour to
-    average over, and the entry writes 0."""
+    its tail (source out), its head (in) or both. A bin without
+    edges holds no neighbour to average over: nan."""
     per_node = e["fn"] == "avg_nbr_deg"
     kinds = [e.get(k, "out" if per_node else "in+out") if fx.directed else "in+out" for k in ("source", "target")]
     whole = build(fx)
@@ -227,15 +227,15 @@ def neighbour_degrees(fx, e):
         mean = {k: float(mean[k]) for k in used}
         if not all(math.isfinite(x) for x in mean.values()):
             return None                     # the weights at some degree add up to 0: 0/0
-    return [mean.get(k, 0.0) if per_node else (k, mean.get(k, 0.0)) for k in here]
+    return [mean.get(k, math.nan) if per_node else (k, mean.get(k, math.nan)) for k in here]
 
 
 def centralization(fx, e):
     """The sum of the differences from the largest score, of graph-tool's closeness or eigenvector
-    centrality, over the divisor the entry states (Freeman's maximum on an undirected network;
-    the divisor of the tool the entry is named for on a directed one)."""
+    centrality, over the divisor the entry states, the largest sum a network of n nodes has. The
+    closeness is the entry's: no value, or 0, where a node does not reach every other."""
     n = fx.n
-    if n < (2 if fx.directed and e["fn"] == "centralization" else 3):
+    if n < (2 if fx.directed and e.get("unreachable") == "zero" else 3):
         return math.nan                     # the divisor is 0
     if e["fn"] == "centralization_eigenvector":
         g = build(fx, directed=False)
@@ -251,15 +251,19 @@ def centralization(fx, e):
         if not c.max() > 0:
             return None                     # no edges: graph-tool's iteration has nothing to scale
         return float((1 - c / c.max()).sum() / (n - 2))
-    if e.get("convention") == "sna":
-        g = build(fx, edges=simple_edges(fx))
-        c = vals(gt.closeness(g, norm=True), n)
-        reached = gt.count_reachable(g).a[:n]
-        c = [x if r == n else 0.0 for x, r in zip(c, reached)]
+    g = build(fx, edges=simple_edges(fx))
+    c = vals(gt.closeness(g, norm=True), n)
+    reached = gt.count_reachable(g).a[:n]
+    zero = e.get("unreachable") == "zero"
+    if not zero and min(reached) < n:
+        return math.nan                     # some node does not reach every other
+    c = [x if r == n else 0.0 for x, r in zip(c, reached)]
+    if not fx.directed:
+        top = (n - 1) * (n - 2) / (2 * n - 3)
+    elif zero:
+        top = n - 1
     else:
-        g = build(fx)
-        c = vals(gt.closeness(g, norm=True), n)
-    top = (n - 1) ** 2 / n if fx.directed else (n - 1) * (n - 2) / (2 * n - 3)
+        top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))
     return math.fsum(max(c) - x for x in c) / top
 
 

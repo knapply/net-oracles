@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-power iterations and the Google matrix (see the candidate's adapter).
+power iterations and the Google matrix (see the area's definition oracle).
 Fixtures with parallel edges are read as multigraphs; eigenvector and Katz
 centrality are not implemented for multigraphs (declared undefined). An
 iteration that has not met its stopping rule within max_iter steps raises

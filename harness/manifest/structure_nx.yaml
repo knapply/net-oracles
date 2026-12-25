@@ -54,7 +54,7 @@ st_kl:
     networkx:
       call: "per edge: 1 if kept by nx.kl_connected_subgraph(G_sorted, 2, l), l = 2, 3"
       undefined_on: [gnp_dir_dense]
-      undefined_reason: NetworkX deep-copies the graph once per edge; the 784-arc fixture is skipped for time
+      undefined_reason: "Not computed: NetworkX deep-copies the graph once per edge, and the 784-arc fixture is skipped for time"
       size_limit: {edges: 300}
       size_reason: >-
         NetworkX deep-copies the graph once per edge and searches paths in the whole graph for each
@@ -64,7 +64,7 @@ st_kl:
         has always stopped above 300 edges, which this limit now declares; NetworkX's reading
         differs from the definition on most inputs anyway (the reason below), so the three large
         networks would add only more differing rows.
-      expect: [{ge: true}]
+      expect: [{same_as: definition/st_kl_as_networkx}]
       differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
                    real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
@@ -76,10 +76,7 @@ st_kl:
         reading (has the edge's ends another path in the graph, and a third after removing a shortest
         one) reproduces NetworkX on all 27 fixtures, and on the five real networks listed (activsg200,
         borders_africa, borders_europe, go_slim, osm_village: equal on every edge, measured); the
-        fixtures listed are those where it differs from the definition. Every path of length 2 the
-        definition needs is also found by NetworkX's search in the whole graph (such paths share no
-        edge), so NetworkX keeps every edge the definition keeps: 1 where the definition has 0, never
-        the reverse.
+        fixtures listed are those where it differs from the definition.
 st_tournament:
   non_numbers: [NA]
   params: {fn: st_tournament}
@@ -215,7 +212,9 @@ st_embedding:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar"
-      expect: [{property: planar_embedding_valid}]
+      expect: [{property: planar_embedding_valid}, {same_as: definition/st_embedding_euler}]  # the second: NA, not planar
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-
@@ -275,6 +274,8 @@ st_mwm_pairs:
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
     networkx:
       call: "sorted oriented pairs of max_weight_matching(G), then of (G, True), then of min_weight_matching(G), each list with its length first"
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
@@ -335,6 +336,8 @@ st_kfactor_edges:
         is an exhaustive search (its cost grows exponentially or with a high power of the
         size), and it did not finish within 90 s in a measured run on these networks, so it
         is not computed here.
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, kite,
         multi_loops_dir, uniform_weights, weighted_dir, weighted_und]
       reason: >-
@@ -378,6 +381,8 @@ st_coloring:
     networkx:
       call: "colours per node from greedy_color(G, 'largest_first'), (G, 'largest_first', interchange=True), (G, 'DSATUR'), equitable_color(G, D + 1), equitable_color(G, D + 3) on the simple undirected graph"
       expect: [{property: st_coloring_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -406,7 +411,7 @@ st_coloring_valid:
     lines: "the five colourings of st_coloring one after another, n values each"
   oracles:
     definition:
-      call: "the runner's checks of the answer's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
+      call: "the runner's checks of the answer's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the first three within the bound of their order, as color_largest_first_valid, the first by falling degree and the third by saturation (color_saturation_largest_first_valid), whatever the ties; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with at most k colours, whatever their numbers, and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
     networkx:
       call: "the same checks on NetworkX's colourings"
 
@@ -421,15 +426,21 @@ st_triads:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
-      reason: >-
-        with a node subset, NetworkX's boundary correction counts a self-loop at a node
-        outside the subset as half of a mutual dyad (the node is in its own pred-and-succ
-        set), so its 102 and 003 counts for the subset are off by one, which the
-        definition's are not
-      differs_when: [loops]
+      call: >-
+        the census of the simple digraph (loops left out, parallel arcs once): every triple that
+        meets the subset classified by its mutual, asymmetric and null dyads and their orientation;
+        subsets: all nodes, even nodes, node 0
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
+      expect: [{same_as: definition/st_triads_as_networkx}]
+      differs_when: [loops]
+      reason: >-
+        For each node v of the set NetworkX (F262) counts a loop at a node outside the set as half of a
+        mutual dyad, less those among v's neighbours, so 102 is too high and 003 too low by the same
+        number: 24 for the even nodes and 4 for node 0 on bea_use71 (209 and 349 where 185 and 373 are
+        right). On state_migration, where every node has a loop and all are adjacent, the two parts
+        cancel (the reading named). The definition's census is that of the simple digraph, in which a
+        loop is no dyad.
 
 # Chromatic (Birkhoff 1912, `birkhoff1912determinant`) and Tutte (Tutte
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph
@@ -483,7 +494,9 @@ st_tsp:
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)).
-      expect: [{property: tour_walks_valid}]
+      expect: [{property: tour_walks_valid}, {same_as: definition/st_tsp_valid}]  # the second: NA, no walk
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -533,6 +546,8 @@ st_asteroidal:
     networkx:
       call: "nx.find_asteroidal_triple(G): the triple, or NA"
       expect: [{property: asteroidal_triple_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -569,6 +584,8 @@ st_hampath:
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed]
       differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
         multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
@@ -598,6 +615,8 @@ st_chordal_order:
     networkx:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
       expect: [{property: chordal_cliques_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
@@ -626,6 +645,8 @@ st_junction:
     networkx:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
       expect: [{property: junction_tree_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,

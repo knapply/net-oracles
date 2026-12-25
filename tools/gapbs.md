@@ -16,5 +16,5 @@ Compiled reference kernels run with the thread counts listed in the benchmark da
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f088">F088</a></td><td>convention</td><td>Rank held by dangling vertices is not passed on</td></tr><tr><td><a href="../findings.html#f089">F089</a></td><td>convention</td><td>The BC verifier uses a float-epsilon tolerance against its own float accumulation</td></tr><tr><td><a href="../findings.html#f320">F320</a></td><td>limitation</td><td>Nodes without an edge at the end of the id range are lost when a graph is built from edges</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f088">F088</a></td><td>convention</td><td>Rank held by dangling vertices is not passed on</td></tr><tr><td><a href="../findings.html#f089">F089</a></td><td>limitation</td><td>The BC verifier uses a float-epsilon tolerance against its own float accumulation</td></tr><tr><td><a href="../findings.html#f320">F320</a></td><td>limitation</td><td>Nodes without an edge at the end of the id range are lost when a graph is built from edges</td></tr></tbody></table></div>
 {% endraw %}

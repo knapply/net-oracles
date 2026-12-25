@@ -153,9 +153,8 @@ def fiedler(fx, weighted, normalized, output):
 
 
 # Entries at most this fraction of the largest |entry| count as zero when
-# the Fiedler vector's sign is chosen. The vector is defined up to sign; the sign
-# rule and this threshold are a convention of the entry (agreement/lineage.toml,
-# restated), not of the literature.
+# the Fiedler vector's sign is chosen. The vector is defined up to its sign: every
+# side is brought to this one sign, so that the comparison is up to sign.
 SIGN_TIE = 1e-9
 
 

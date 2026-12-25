@@ -15,7 +15,8 @@ dropped before it, so its wall time, `first`, is what a first call costs, a conv
 round (A B C, B C A, C A B, ...), so that drift on the machine falls on every subject alike. Each
 call's own time (inner), the runner's wall time of the request (outer), the CPU time of the subject's
 process group and the CPU time everything else on the machine used meanwhile (foreign) are recorded
-per sample. Calls shorter than BATCH_S are batched (repeats per request until about BATCH_S) and
+per sample. Every timed request is the same request as the warm-up, and the digest of each answer is fetched
+after the clock has stopped and before the next subject's turn: a subject cannot tell which call is checked. Calls shorter than BATCH_S are batched (repeats per request until about BATCH_S) and
 marked, so that every timed request is long enough for the clock, thread and load checks.
 
 Thread modes. `--threads 1` is mode `one`: every subject is offered one thread and its process is
@@ -105,7 +106,7 @@ class Subject:
         self.failure = None  # why this subject cannot take part on the current graph
 
     def prime(self, path, threads, ids, budget):
-        """Load the small graph at `path` and make every call PRIME_CALLS times, the first with its digest: False when the session does not survive it.
+        """Load the small graph at `path` and make every call PRIME_CALLS times: False when the session does not survive it.
         A call that fails here is left to fail, or not, on the real graph."""
         n, directed, m = common.read_header(path) + (os.path.getsize(path) // 8 - 3,)
         self.start_s, self.image_mb = {}, {}
@@ -114,19 +115,19 @@ class Subject:
         for mid in ids if ld and ld.get("ok") else []:
             if mid == "load" or mid not in self.hello.get("entries", []):
                 continue
-            req = {"op": "call", "cell": f"prime/{mid}", "entry": mid, "params": {}, "threads": threads, "repeats": 1, "keep": False}
+            req = {"op": "call", "cell": f"prime/{mid}", "entry": mid, "params": {}, "threads": threads, "repeats": 1, "keep": True}
             if self.entries.get(mid):
                 req["spec"] = self.entries[mid]
             for k in range(PRIME_CALLS):
-                ans, outer, _ = self.s.request(req | {"keep": k == 0}, budget)
+                ans, outer, _ = self.s.request(req, budget)
                 if ans is None:
                     return False
                 if ans.get("status") != "ok":
                     break
                 if k == 0:
                     self.start_s[mid] = round(outer, 6)
-                    if ans.get("handle") is not None:
-                        self.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * budget)
+                if ans.get("handle") is not None:
+                    self.answer(ans["handle"], budget)
             secs = seconds_of(ans) if self.s.kernel == "child" and ans.get("status") == "ok" else []
             if secs:  # the program itself, which a tool inside the subject's process has in its baseline
                 base = self.s.memory_mark()
@@ -173,6 +174,7 @@ class Subject:
                 k if k.startswith("directed") else f"{k} ({ld.get(k)} vs {proof[k]})" for k in bad))
             return False
         self.loaded = ld | {"outer": outer}
+        self.forget()  # what the loader freed goes back to the system first: the figure is what stays with the graph
         self.loaded_mb = self.s.rss_mb()
         return True
 
@@ -181,10 +183,22 @@ class Subject:
         if self.hello.get("forget"):
             self.s.request({"op": "forget"}, 300)
 
+    def collect(self):
+        """Have a runtime that frees memory in pauses of its own choosing (R) do so now, outside the clock, so that no timed
+        call pays for the garbage of the calls before it (PROTOCOL.md `collect`). Returns the seconds it took, or None."""
+        if not self.hello.get("collect"):
+            return None
+        return self.s.request({"op": "collect"}, 300)[1]
+
     def memory(self, mid, base, peak, method):
         """The memory part of the record of the watched call just made."""
         return cell_memory(self.preload_mb, base, peak, self.s.watch_procs, method, self.primed, self.s.kernel_seen,
                            self.s.kernel == "child", self.image_mb.get(mid))
+
+    def answer(self, handle, budget):
+        """The digest of a kept answer, computed by the subject after its clock has stopped."""
+        f, _, _ = self.s.request({"op": "fetch", "handle": handle}, 8 * budget)
+        return (f or {}).get("digest") or {}
 
     def leftovers_mb(self):
         """What earlier calls left resident beside the graph, MB (a kernel process leaves nothing)."""
@@ -239,7 +253,29 @@ def batch_repeats(inner):
     return 1 if inner >= BATCH_S else min(BATCH_MAX, max(1, math.ceil(BATCH_S / max(inner, 1e-6))))
 
 
+def size_batch(subj, req, inner, reps, budget):
+    """Repeats per request, sized on untimed batches: a first call (`inner` seconds, `reps` from it) is often slower than the
+    calls after it. After a first call of a second and more another is made only where the first converted the graph: the
+    call after that may take 5 ms, and one of those alone is too short for the CPU clock."""
+    for _ in range(3):
+        if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0 and not subj.hello.get("conversion")):
+            break
+        subj.collect()
+        trial, _, _ = subj.s.request(req | {"repeats": reps}, budget * reps)
+        if trial and trial.get("handle") is not None:
+            subj.answer(trial["handle"], budget)
+        secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
+        if not secs:
+            break  # the rounds record the failure
+        need = batch_repeats(sum(secs) / len(secs))
+        if need <= reps:
+            break
+        reps = need
+    return reps
+
+
 PRIME_N = 40
+AFTER = 5  # requests of each kind after the rounds (after_rounds)
 LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
 PRIME_CALLS = 3  # R compiles a function on its second or third call, which takes memory of its own
 
@@ -266,6 +302,49 @@ def commit_of():
         return git("rev-parse", "HEAD") + ("+changes" if git("status", "--porcelain", "--", ".") else "")
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+def check_answer(w, digest):
+    """Count the digest of a timed request; one that is not the warm-up's to the last digit is kept, and
+    bench/verdict.py holds it to the graph too (sums of a parallel run may differ in the last digits)."""
+    w["answers"] += 1
+    if digest != w["digest"] and digest not in w["others"]:
+        w["others"].append(digest)
+
+
+def after_rounds(subj, w, cell, mid, a):
+    """Untimed requests after the rounds, for the record:
+    - `single`: where the timed requests were batches, the shortest wall time of a request of one call, less that of an
+      empty request. Only the last answer of a batch can be checked; a subject that does its work for that one
+      alone takes far longer for a call alone than for one of a batch (verdict.py `batch-short`). Not asked of a
+      kernel that is a process of its own: there it is the program that repeats the call, not the subject;
+    - `rebuilt`: for a tool that keeps more than the converted graph between calls (`keeps`), its own times of
+      single calls in turn, one that finds it (`with`) and one before which the tool was made to drop it (`without`)."""
+    out = {}
+    req = {"op": "call", "cell": cell, "entry": mid, "params": {}, "threads": a.threads, "keep": True}
+    if subj.entries.get(mid):
+        req["spec"] = subj.entries[mid]
+
+    def one(reps):  # no collection before it: after one a call in R takes half a millisecond more, which is not skipped work
+        ans, outer, _ = subj.s.request(req | {"repeats": reps}, a.budget * reps)
+        secs = seconds_of(ans) if ans and ans.get("status") == "ok" else []
+        if secs and ans.get("handle") is not None:
+            check_answer(w, subj.answer(ans["handle"], a.budget))
+        return (outer, sum(secs) / len(secs)) if secs else None
+    if w["reps"] > 1 and subj.s.kernel == "own":
+        empty = [subj.s.request({"op": "calib"}, 60)[1] for _ in range(AFTER)]
+        got = [one(1) for _ in range(AFTER)]
+        if all(got):
+            out["single"] = round(max(min(x[0] for x in got) - min(empty), 0.0), 9)
+    if subj.hello.get("keeps") and not subj.s.dead:
+        got = {"with": [], "without": []}
+        for _ in range(AFTER):
+            got["with"].append(one(1))
+            subj.s.request({"op": "forget", "only": "derived"}, 60)
+            got["without"].append(one(1))
+        if all(got["with"] + got["without"]):
+            out["rebuilt"] = {k: [round(x[1], 9) for x in xs] for k, xs in got.items()}
+    return out
 
 
 def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, child=False, image=None):
@@ -349,6 +428,7 @@ def main():
     ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
     ap.add_argument("--out", required=True, help="cell records, JSON lines (appended)")
     ap.add_argument("--env-out", help="write the environment record to this JSON file")
+    ap.add_argument("--planned", default="", help="comma-separated labels of every replicate job of this group (e.g. g12/r1,g12/r2)")
     ap.add_argument("--job", default="", help="job label written to every record (e.g. g12/r1)")
     ap.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
     a = ap.parse_args()
@@ -381,7 +461,7 @@ def main():
     pinned = pin_cpus(a)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     out = open(a.out, "a")
-    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "commit": commit_of(), "environment": env, "rounds": a.rounds,
+    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "planned": [x for x in a.planned.split(",") if x], "commit": commit_of(), "environment": env, "rounds": a.rounds,
                       "aa": aa, "budget": a.budget, "threads_offered": a.threads or len(os.sched_getaffinity(0)),
                       "pinned_cpus": sorted(pinned) if pinned else None, "load_limit": a.load_limit, "batch_s": BATCH_S,
                       "subjects": [s.name for s in subjects]}), file=out, flush=True)
@@ -459,6 +539,7 @@ def main():
                                           "version": (subj.hello or {}).get("version", ""),
                                           "outside_clock": (subj.hello or {}).get("outside_clock", ""),
                                           "conversion": (subj.hello or {}).get("conversion", ""),
+                                          "keeps": (subj.hello or {}).get("keeps", ""),
                                           "clock_resolution": (subj.hello or {}).get("clock_resolution")},
                               "status": status, "work": subj.work.get(mid, "")} | kw
                 print(json.dumps(rec), file=out, flush=True)
@@ -526,8 +607,7 @@ def main():
                 mem = subj.memory(mid, mem_base, peak, method)
                 dg = {}
                 if ans.get("handle") is not None:
-                    f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
-                    dg = (f or {}).get("digest") or {}
+                    dg = subj.answer(ans["handle"], a.budget)
                 inner = sum(secs) / len(secs)
                 reps = batch_repeats(inner)
                 if inner * a.rounds > a.cell_budget:
@@ -536,28 +616,17 @@ def main():
                     parts.remove(subj)
                     continue
                 subj.s.settle()
-                # a first call is often slower than the calls after it: size the batch on batches (not timed)
-                for _ in range(3):
-                    if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
-                        break
-                    trial, _, _ = subj.s.request(req | {"repeats": reps, "keep": False}, a.budget * reps)
-                    secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
-                    if not secs:
-                        break  # the rounds below record the failure
-                    need = batch_repeats(sum(secs) / len(secs))
-                    if need <= reps:
-                        break
-                    reps = need
+                reps = size_batch(subj, req, inner, reps, a.budget)
                 if subj.s.kernel == "child" and not subj.s.dead and (reps > 1 or not mem.get("kernel_seen", True)):
                     # the kernel's process came and went between two samples, or was seen only while it started:
                     # a request of a whole batch lasts long enough
                     mem_base = subj.s.memory_mark()
-                    again, _, _ = subj.s.request(req | {"repeats": max(reps, batch_repeats(inner)), "keep": False}, a.budget * reps, watch=True)
+                    again, _, _ = subj.s.request(req | {"repeats": max(reps, batch_repeats(inner))}, a.budget * reps, watch=True)
                     if again and again.get("status") == "ok":
                         peak, method = subj.s.memory_peak()
                         mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
-                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem}
+                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "collect": []}
             # rounds, rotated order
             for r in range(a.rounds):
                 k = len(parts)
@@ -566,11 +635,18 @@ def main():
                     w = warm.get(subj.name)
                     if w is None or not subj.alive():
                         continue
+                    # the same request as the warm-up's, answer kept: nothing tells the subject which call is checked
                     req = {"op": "call", "cell": f"{gname}/{mid}", "entry": mid, "params": {}, "threads": a.threads,
-                           "repeats": w["reps"], "keep": False}
+                           "repeats": w["reps"], "keep": True}
                     if subj.entries.get(mid):
                         req["spec"] = subj.entries[mid]
+                    took = subj.collect()
+                    if took is not None:
+                        w["collect"].append(took)
                     ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
+                    foreign = subj.s.foreign
+                    if ans and ans.get("status") == "ok" and ans.get("handle") is not None:
+                        check_answer(w, subj.answer(ans["handle"], a.budget))
                     rest = subj.s.settle()  # its threads are at rest before the next subject is timed
                     w["settle"] = max(w.get("settle", 0.0), SETTLE_FAILED if rest is None else rest)
                     if ans is None or ans.get("status") != "ok":
@@ -586,12 +662,13 @@ def main():
                     w["inner"].append(sum(secs) / len(secs))
                     w["outer"].append(outer / w["reps"])
                     w["cpu"].append(cpu / w["reps"])
-                    w["foreign"].append(None if subj.s.foreign is None else subj.s.foreign / w["reps"])
+                    w["foreign"].append(None if foreign is None else foreign / w["reps"])
                     w["order"].append(pos)
             for subj in parts:
                 w = warm.get(subj.name)
                 if w is None:
                     continue
+                extra = after_rounds(subj, w, f"{gname}/{mid}", mid, a) if subj.s and not subj.s.dead and "fail" not in w and len(w["inner"]) == a.rounds else {}
                 allowed = subj.s.allowed_cpus() if subj.s and not subj.s.dead else None
                 mem = w["memory"]
                 status, note = ("ok", "") if "fail" not in w else w["fail"]
@@ -603,7 +680,9 @@ def main():
                        batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], first={"seconds": round(w["warm"][1], 9),
                        "fresh": bool(subj.hello.get("forget")) or subj.s.kernel == "child", "start": subj.start_s.get(mid)}, digest=w["digest"],
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),
-                       memory_mb=mem.get("above_preload_mb") if mem else None, note=note[-300:] if note else "")
+                       memory_mb=mem.get("above_preload_mb") if mem else None, note=note[-300:] if note else "",
+                       answers_checked=w["answers"], other_digests=w["others"],
+                       **({"collect": round(statistics.median(w["collect"]), 6)} if w["collect"] else {}), **extra)
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])
             if line:

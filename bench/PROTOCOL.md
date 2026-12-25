@@ -24,7 +24,8 @@ subject's processes over the request (from `/proc`, reaped children included), t
 of the machine spent over the same request (`foreign`: the machine's busy time from `/proc/stat` less
 the subject's and the runner's own) and the memory of the warm-up call (below); it applies the time
 limit per call and kills the process group when it is exceeded. No reference value is ever computed
-in the subject's process.
+in the subject's process. After every timed request the runner fetches the digest of its answer, outside
+the clock, and holds each to the graph.
 
 Memory is the runner's measurement, on the warm-up call of each measure: the resident memory of every
 process of the subject's group, summed, read before the graph is loaded (`preload_mb`), before the
@@ -34,7 +35,7 @@ larger (`method` says which were available). `call_mb` is the peak above the mem
 `above_preload_mb` the peak above the memory before the graph was read.
 
 The memory before the graph is read after the subject was primed: it loads a graph of 40 nodes (directed as
-the real one is) and makes each of its calls three times, the first with its digest, then drops the graph's
+the real one is) and makes each of its calls three times, then drops the graph's
 leftovers (`forget`). What a subject imports, compiles or starts on first use is thus in no memory figure, for
 every subject alike (`primed`). A subject whose kernel is a process of its own (`kernel: child` in its
 `hello`) is sampled every 2 ms, over a request of a whole batch where a call is short (a sample taken while the process starts is not its peak), and
@@ -62,10 +63,11 @@ the next subject's time.
 
 | Request | Fields | Answer |
 |---|---|---|
-| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared), `conversion` (optional: `cached` when the graph is converted for the engine on the first call and kept), `forget` (optional: true when the subject answers `forget`), `kernel` (optional: `child` when each call runs in a process of another program) |
-| `forget` | | `ok`: the subject has dropped what earlier calls kept with the graph and freed their memory; the next call is a first call on this graph. Asked only of subjects that say `forget`; the first call of the others is not published |
+| `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared), `conversion` (optional: `cached` when the graph is converted for the engine on the first call and kept), `keeps` (optional: what calls keep beyond the converted graph and use again, in words), `forget` (optional: true when the subject answers `forget`), `collect` (optional: true when the subject answers `collect`), `kernel` (optional: `child` when each call runs in a process of another program) |
+| `forget` | `only` (optional: `derived`, sent only to subjects that name something in `keeps`: drop that and nothing else) | `ok`: the subject has dropped what earlier calls kept with the graph and freed their memory; the next call is a first call on this graph. Asked only of subjects that say `forget`; the first call of the others is not published |
+| `collect` | none | `ok`: the runtime has collected its garbage. Sent before every timed request, outside the clock, to subjects that say `collect`: a runtime that collects when its heap is full (R) otherwise makes some calls pay for the garbage of earlier ones. What a call collects while it runs stays in its time. The record holds how long it took (`collect`), and the page says so |
 | `load` (may come again with another graph: the first is dropped) | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
-| `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (the subject's own clock around the call only: one per repeat, or one number, the mean of a batch timed with one pair of clock readings, which is what the adapters here send), `threads` used, `handle` when `keep` is true, `note` |
+| `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (the subject's own clock around the call only: one per repeat, or one number, the mean of a batch timed with one pair of clock readings, which is what the adapters here send), `threads` used, `handle` when `keep` is true (the runner asks it of every call, timed or not: a subject cannot tell which one is checked), `note` |
 | `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock, that prove the work: the `keys` of one of the answers under `work: reference` of the measure (`measures.yaml`, and below); a cell without them is flagged `work-unproven` |
 | `calib` | none | `seconds` of an empty call (the adapter's own overhead) |
 | `quit` | none | `ok`, then the process exits |
@@ -130,9 +132,12 @@ class, `samples` (the subject's seconds per call in each timed round, in round o
 and `foreign` (the runner's measurements of the same requests, per call), `order` (position in each
 round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read back), repeats
 (`batched` when a call under 50 ms was repeated within one request to at least 50 ms, so that the
-clock, thread and load checks have something to measure), the warm-up, the digest, `reference` (what the graph says the digest must be), `first`, `memory` and a
-note. A job line (`kind: job`) carries the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
+clock, thread and load checks have something to measure), the warm-up, the digest, `answers_checked` (how many answers of timed requests had their digest taken) and
+`other_digests` (those that are not the first call's to the last digit), `single` (after the rounds, the time of a
+call alone where the timed ones were batched), `rebuilt` (single calls in turn `with` what the subject names in `keeps` and `without` it), `reference` (what the graph says the digest must be), `first`, `memory` and a
+note. A job line (`kind: job`) carries the labels of every replicate job planned for its group (`planned`), the commit of the code that ran (`+changes` when it differed), the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the
 committed records and refuses records that lack a thread mode, load or memory, or give a verdict
-between a tool that used one core and one that used several.
+between a tool that used one core and one that used several. A tool is clean on a graph and measure only when
+every planned replicate is (`verdict.py join_replicates`).

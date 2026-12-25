@@ -47,6 +47,8 @@ def cell(subject="a", inner=0.1, outer=None, cpu=None, n=7, reps=1, threads=1, m
          "status": "ok", "work": "", "samples": [inner] * n, "outer": [outer] * n, "cpu": [cpu] * n,
          "foreign": None if foreign is None else [foreign] * n, "order": list(range(n)), "threads": threads, "repeats": reps,
          "batched": reps > 1, "digest": dict(DEPTHS), "reference": {"depths": DEPTHS | {"rtol": 0}}, "note": ""}
+    if mode == "one":
+        c["cpus_allowed"] = 1
     c.update(kw)
     return c
 
@@ -134,14 +136,14 @@ class GapbsProof(unittest.TestCase):
             real = self.g.common.read_header, self.g.common.pick_sources
             self.g.common.read_header, self.g.common.pick_sources = lambda p: (5, False), lambda *a, **k: [3]
             try:
-                times, err = self.g.kernel(graph, entry, 2, 1)
+                times, _, err = self.g.kernel(graph, entry, 2, 1)
                 self.assertEqual((times, err), ([1e-05], ""))
                 self.assertEqual(self.g.proof(graph, entry, 2), want)
             finally:
                 self.g.common.read_header, self.g.common.pick_sources = real
             with open(log) as f:
                 timed, proof = f.read().splitlines()[-2:]
-            self.assertEqual(proof, timed.replace(" threads=", " -a -v threads="))
+            self.assertEqual(proof, timed.replace(" -a threads=", " -a -v threads="))
 
 
 class MachineLoad(unittest.TestCase):
@@ -270,7 +272,9 @@ class Threads(unittest.TestCase):
     def test_four_threads_declared_as_one(self):
         self.assertIn("threads-exceed", flags(cell(cpu=0.4)))
         self.assertNotIn("threads-exceed", flags(cell(cpu=0.4, threads=4)))
-        self.assertNotIn("threads-exceed", flags(cell(cpu=0.14)))  # under the margin of half a core
+        self.assertNotIn("threads-exceed", flags(cell(cpu=0.109)))  # within what the CPU clock can tell from one
+        self.assertIn("threads-exceed", flags(cell(cpu=0.145)))     # passed as one core under the former margin of half a core
+        self.assertNotIn("threads-exceed", flags(cell(cpu=0.42, threads=4, cpus_allowed=4)))  # four CPUs hold no more than four
 
     def test_short_calls_are_checked_once_batched(self):
         c = cell(inner=0.005, cpu=0.02, reps=10)  # 5 ms calls on four threads, 50 ms requests
@@ -292,7 +296,7 @@ class Threads(unittest.TestCase):
         self.assertIn("not-pinned", flags(cell(mode="one", cpus_allowed=4), job))
         self.assertIn("not-pinned", flags(cell(mode="one", cpus_allowed=None), job))  # not read back: not proven
         self.assertNotIn("not-pinned", flags(cell(mode="one", cpus_allowed=1), job))
-        self.assertNotIn("not-pinned", flags(cell(mode="one", cpus_allowed=4), {"pinned_cpus": None}))  # the job did not pin
+        self.assertIn("not-pinned", flags(cell(mode="one", cpus_allowed=4), {"pinned_cpus": None}))  # not held: no one-thread result
         self.assertNotIn("not-pinned", flags(cell(mode="all", cpus_allowed=4), job))
 
     def test_thread_modes(self):
@@ -312,12 +316,12 @@ class Threads(unittest.TestCase):
         self.assertEqual(set(band), {("j/r1", "one"), ("j/r1", "all")})
         got = {(r["mode"], r["subject"]): r for r in rows}
         self.assertAlmostEqual(got[("one", "b")]["ratio"], 2.0)   # against the reference of its own mode
-        self.assertAlmostEqual(got[("all", "b")]["ratio"], 1.0)
+        self.assertEqual((got[("all", "b")]["ratio"], got[("all", "b")]["verdict"]), (None, "one core used"))
         page = V.page({}, [], rows, band, [])
         self.assertIn("### j, one thread: bfs", page)
         self.assertIn("### j, all cores: bfs", page)
         self.assertIn("| Cores used |", page)
-        self.assertIn("| b 1 | 1.0 (one core used) |", page)
+        self.assertIn("| b 1 | 1.00 | 0.1 |", page)
 
     @unittest.skipUnless(LINUX and hasattr(os, "sched_setaffinity") and len(os.sched_getaffinity(0)) > 1, "needs two CPUs and /proc")
     def test_a_pinned_subject_is_held_and_one_that_lifts_the_pin_is_seen(self):
@@ -459,11 +463,11 @@ class Band(unittest.TestCase):
 
     def test_a_noisy_control_withholds_the_verdict(self):
         def job(twin):
-            return [cell("pyigraph", inner=0.1), cell("pyigraph~aa", inner=twin, role="control"), cell("b", inner=0.12)]
+            return [cell("pyigraph", mode="one", inner=0.1), cell("pyigraph~aa", mode="one", inner=twin, role="control"), cell("b", mode="one", inner=0.12)]
         _, rows, band = V.analyse({}, job(0.1), MEAS)
         self.assertEqual(next(r for r in rows if r["subject"] == "b")["verdict"], "slower")
         aa, rows, band = V.analyse({}, job(0.13), MEAS)  # the same tool started twice differs by 30%
-        self.assertAlmostEqual(band[("j/r1", "all")], 0.30)
+        self.assertAlmostEqual(band[("j/r1", "one")], 0.30)
         self.assertEqual(next(r for r in rows if r["subject"] == "b")["verdict"], "within band")
         self.assertFalse(aa[0]["verdict"].startswith(("faster", "slower")))  # the band does not call the control pair itself
 
@@ -597,7 +601,7 @@ class Published(unittest.TestCase):
         self.write(recs)
         out = published.derive(self.records)
         ch = json.loads(out["bench/results/hosted-changes.json"])
-        self.assertEqual([(c["flag"], c["cells"]) for c in ch if c.get("cells")], [("work-unproven", {"pyigraph": {"bfs": 3}})])
+        self.assertEqual([(c["flag"], c["cells"]) for c in ch if c.get("cells") and c["flag"] != "one-core-used"], [("work-unproven", {"pyigraph": {"bfs": 3}})])
         self.assertIn("pyigraph: 3 timed cells, bfs: its digest lacks reached, sum, id_sum, at_sources", out["bench/results/hosted.md"])
         self.assertIn(",0.2,", out["data/benchmarks/hosted.csv"])
 
@@ -695,13 +699,13 @@ class ProtocolEvidence(unittest.TestCase):
             rows = V.outputs([path])["_"][4]
         got = {(r["mode"], r["subject"]): (r["reference"], r["verdict"]) for r in rows}
         self.assertEqual(got[("one", "networkit")], ("pyigraph", "faster"))
-        self.assertEqual(got[("all", "networkx")], ("pyigraph", "slower"))
+        self.assertEqual(got[("all", "networkx")], ("", "one core used"))  # its ratio is in mode one
         self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four cores: not against pyigraph's one
         self.assertEqual(got[("all", "graphtool")], ("networkit", "slower"))
         # planted: a row that sets four cores against one
         bad = [dict(r, reference="pyigraph", reference_ran_on="one") if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
         why = published.protocol_problems(self.recs(), bad)
-        self.assertTrue(any("between one core and several" in w and "graphtool on several against pyigraph on one" in w for w in why), why)
+        self.assertTrue(any("not between equal kinds of cores" in w and "graphtool on several against pyigraph on one" in w for w in why), why)
 
     def test_check_and_write_refuse_records_without_the_evidence(self):
         import contextlib

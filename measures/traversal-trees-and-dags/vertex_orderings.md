@@ -38,6 +38,8 @@ Vertex orderings (max cardinality, degeneracy). Entries grouped here: Vertex ord
 
 ## Vertex orderings (max cardinality, degeneracy) {#vertex_orderings}
 
+**One source on some networks:** `ord_degeneracy_order` on 26 of 37, `ord_mcs_order` on 26 of 37, `ord_mcs_width` on 26 of 37.
+
 Measure id: `vertex_orderings`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Vertex orderings (max cardinality, degeneracy).

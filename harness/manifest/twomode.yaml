@@ -268,18 +268,23 @@ twomode_degree_raw:
       undefined_reason: *onemode_reason
 
 twomode_closeness:
+  non_numbers: [nan]
   params: {fn: twomode, measure: closeness, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "(n_i + 2(n_o - 1)) / S times r / (n - 1), distances by exact Floyd-Warshall"
+      call: "(n_other + 2(n_own - 1)) / S times r / (n - 1), n_own the nodes of the node's own mode, distances by exact Floyd-Warshall; no value for a node without a tie"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = True)"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
+      expect: [{values: [0]}]
+      differs_when: [isolates]
+      reason: >-
+        A node without a tie has no distance to average: 0 / 0, no value. NetworkX writes 0.
 
 twomode_closeness_ignore:
   params: {fn: twomode, measure: closeness, normalized: true, unreachable: ignore}

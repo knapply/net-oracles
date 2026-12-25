@@ -34,7 +34,7 @@
 # sequence is computed independently by the definition oracle; these
 # departures are listed as documented differences.
 # The same happens on the seeded mid-size random networks (finding
-# F-SIZES-1, replayed with sizes/walktrap_replay.R).
+# F010, replayed with sizes/walktrap_replay.R).
 
 walktrap:
   non_numbers: [nan]
@@ -46,13 +46,16 @@ walktrap:
       call: "Pons and Latapy (2006) in exact arithmetic; exact modularity of the best level"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 4)))"
+      witness: [cx_cbc--centiserve--f3e6da1b, betweenness_networkx_weighted--networkx--2e57bd00]
       differs_when: &walktrap_ties [symmetric_nodes, loops, multi_edges]
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_tie_reason >-
-        exact ties between pairs of groups occur during the merges, which the definition oracle
-        breaks by group names and igraph by an undocumented rule; on the seeded mid-size random
-        networks listed by name igraph merges pairs that do not have the smallest delta sigma
-        (finding F010), which leads to a different best level; with self-loops or parallel edges
+        On the networks listed by name igraph merges pairs that do not have the smallest delta sigma
+        (finding F010), which leads to a different best level: on karate it joins {5, 6} with
+        {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every
+        way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact
+        ties between pairs of groups occur during the merges, which the definition oracle
+        breaks by group names and igraph by an undocumented rule; with self-loops or parallel edges
         igraph's treatment of them in the walk is not documented and its result is its own, which
         on multi_loops_und is the definition's partition (best level of modularity 0.35388, the
         same two groups at the cut)
@@ -76,7 +79,7 @@ walktrap_membership:
     igraph:
       call: "membership(cluster_walktrap(g, weights = NULL, steps = 4))"
       differs_when: *walktrap_ties
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
       undefined_on: [large_gnm_und_300k, large_plc_und_300k]
       undefined_reason: >-
@@ -93,14 +96,12 @@ walktrap_merges:
       call: "cluster_walktrap(g, weights = NULL, steps = 4)$merges - 1"
       expect: [{permutation: true}]
       differs_when: [symmetric_nodes]
-      differs_on: [weighted_und, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [weighted_und, karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_order_reason >-
         exact ties between pairs of groups (symmetric positions) occur
         during the merges, which the definition oracle breaks by group names and igraph
-        by an undocumented rule; on weighted_und igraph merges a pair that
-        does not have the smallest delta sigma (see the note above the
-        Walktrap entries), an igraph exception listed by name; the same on
-        the mid-size random networks listed by name (finding F010). On the
+        by an undocumented rule; on the networks listed by name igraph merges
+        pairs that do not have the smallest delta sigma (finding F010). On the
         connected networks compared every group but the last is merged exactly
         once, so however ties are broken the merge lists hold the same group
         numbers in another order.
@@ -135,12 +136,13 @@ walktrap_steps2:
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 2)))"
       differs_when: [symmetric_nodes, loops, multi_edges]
-      differs_on: [twomode_weighted, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [twomode_weighted, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
-        as for walktrap_merges: ties broken differently, and on
-        twomode_weighted igraph merges pairs that do not have the smallest
-        delta sigma, which leads to a different best level; the same on the
-        mid-size random networks listed by name (finding F010); with
+        On the networks listed by name igraph merges pairs that do not have
+        the smallest delta sigma (finding F010), which leads to a different
+        best level however exact ties are broken: on davis_twomode and
+        southern_women 8 with 24 at merge 3, on twomode_weighted 14 with
+        {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with
         self-loops or parallel edges igraph's treatment of them in the walk is
         not documented and its result is its own (on multi_loops_und a best
         level of modularity 0.33169, where the definition's is 0.35619)
@@ -161,7 +163,7 @@ walktrap_weighted:
         are built on is not defined; igraph refuses it likewise.
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = E(g)$weight, steps = 4)))"
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000, real_small_activsg200]
+      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
       undefined_when: [loops, multi_edges, negative_weights]
       undefined_reason: >-
@@ -181,7 +183,7 @@ walktrap_cut2:
     igraph:
       call: "cut_at(cluster_walktrap(g, weights = NULL, steps = 4), no = 2)"
       differs_when: [symmetric_nodes, loops, multi_edges, disconnected]
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
         ties and igraph's own treatment of self-loops and parallel edges as for
         walktrap (on multi_loops_und the same two groups as the definition); on
@@ -247,9 +249,10 @@ label_prop_fixed_point:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "fraction of nodes whose label is dominant among their neighbors in the answered partition (seed 1)"
+      call: "fraction of nodes whose label is dominant among their neighbors in the answered partition (seed 1). A fixed point inside the components of the network; one label for each component is one on every graph and takes no propagation, so such an answer is valid only (runner/standing.py) unless it is the network's one fixed point"
       undefined_when: [null_graph]
       undefined_reason: >-
         The share of nodes is 0 / 0 on the null graph and the definition writes no
@@ -269,9 +272,10 @@ label_prop_fixed_point_retention:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the answered retention partition (seed 1)"
+      call: "fraction of nodes with a dominant label in the answered retention partition (seed 1), as label_prop_fixed_point"
       undefined_when: [null_graph]
       undefined_reason: >-
         The share of nodes is 0 / 0 on the null graph and the definition writes no
@@ -291,9 +295,10 @@ label_prop_fixed_point_fast:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the answered fast partition (seed 1)"
+      call: "fraction of nodes with a dominant label in the answered fast partition (seed 1), as label_prop_fixed_point"
       undefined_when: [null_graph]
       undefined_reason: >-
         The share of nodes is 0 / 0 on the null graph and the definition writes no
@@ -313,9 +318,10 @@ label_prop_fixed_point_semisync:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the answered semi-synchronous partition"
+      call: "fraction of nodes with a dominant label in the answered semi-synchronous partition, as label_prop_fixed_point"
       undefined_when: [null_graph]
       undefined_reason: >-
         The share of nodes is 0 / 0 on the null graph and the definition writes no
@@ -336,9 +342,10 @@ label_prop_fixed_point_weighted:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label by total weight in the answered partition"
+      call: "fraction of nodes with a dominant label by total weight in the answered partition, as label_prop_fixed_point"
       undefined_when: [null_graph]
       undefined_reason: >-
         The share of nodes is 0 / 0 on the null graph and the definition writes no
@@ -454,9 +461,10 @@ infomap_codelength_of_partition:
   object:
     check: codelength_of_partition
     lines: "the codelength in bits, then the module of each node, one per line"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). Any partition may be answered; infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
+      call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). A partition whose codelength is not below that of every node alone, of one module and of one module per component, and is not shown to be the shortest, is valid only (runner/standing.py); infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
       undefined_on: [single_node]
       undefined_reason: &no_walk "an undirected network without an edge has no random walk, and no codelength"
     infomap:
@@ -618,17 +626,15 @@ leiden_modularity:
         exactly, as if it were the definition's value.
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach"
-      differs_on: [davis_twomode, southern_women, multi_loops_und]
-      reason: >-
-        Not unique: Leiden's result depends on the random order in which nodes are visited,
-        and the value is that of one seed's run (the definition scores one given seed-1
-        partition exactly). On these fixtures the 200 igraph runs end at many values and the
-        scored partition's is not the most frequent one (igraph's most frequent outcome,
-        reached in N of 200 seeds, against the scored partition's value, reached in M:
-        davis_twomode and southern_women 0.33601 in 74 against 0.33184 in 10;
-        multi_loops_und 0.35735 in 185 against 0.35330 in 0, the same with the self-loops
-        left out or the parallel edges merged, so the difference lies in the search, not in
-        how modularity counts them).
+      differs_on: [davis_twomode, florentine, multi_loops_und, real_weights_und, southern_women,
+                   twomode_random, twomode_weighted]
+      reason: &leiden_many >-
+        Not unique: Leiden's result depends on the random order in which nodes are visited, and the
+        value is that of one seed's run. Listed is every fixture where igraph's own 200 runs end at
+        more than one value, whichever tool is judged: davis_twomode and southern_women at 12
+        values (0.33601 in 74 runs), florentine at 2 (0.3975 in 172, 0.39875 in 28),
+        multi_loops_und at 2 (0.35735 in 185, 0.35561 in 15), real_weights_und at 60,
+        twomode_random at 8, twomode_weighted at 11. On the other fixtures all 200 runs end at one.
       undefined_on: [gnp_und_dense, gnp_und_sparse, real_small_activsg200, uniform_weights, weighted_und]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -676,10 +682,16 @@ leiden_modularity:
         to hold it against (python-igraph 49 against 40 and leidenalg 30 against 23 reach the same
         value, 0.79612, neither settled), so it is left out. Where both are held, every library's
         outcome is python-igraph's.
+      expect: [{same_as: pyigraph}]
+      differs_on: [florentine, real_weights_und, twomode_random, twomode_weighted]
+      reason: *leiden_many
     networkit:
       call: "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the outcome most seeds reach (communities_networkit_oracle.py)"
       only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, star8, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: *leiden_mode_reason
+      expect: [{same_as: pyigraph}]
+      differs_on: [florentine, twomode_random, twomode_weighted]
+      reason: *leiden_many
 
 leiden_modularity_weighted:
   randomized: {returns: value}
@@ -708,10 +720,11 @@ leiden_modularity_weighted:
         real_weights_und 42 against 26 (0.034), les_miserables 189 against 11. No reference output
         is kept on uniform_weights or with negative weights: the oracle does not run them.
       expect: [{same_as: leidenalg}]
-      differs_on: [weighted_und]
+      differs_on: [les_miserables, real_small_activsg200, real_weights_und, weighted_und]
       reason: >-
-        As for leiden_modularity: weighted_und 0.42504 in 80 of 200 seeds against the scored
-        partition's 0.42562 in 15.
+        As for leiden_modularity, every fixture where igraph's own 200 runs end at more than one
+        value: les_miserables at 2 (0.56669 in 189 runs), real_small_activsg200 at 20,
+        real_weights_und at 39, weighted_und at 12 (0.42504 in 80).
       size_limit: {nodes: 500}
       size_reason: >-
         not unique on the sized tier, so the outcome most of 200 seeds reach is chance:
@@ -721,11 +734,11 @@ leiden_modularity_weighted:
       call: "as for leiden_modularity, with weights = the edge weights"
       only_on: [les_miserables, twomode_weighted, weighted_und]
       expect: [{same_as: pyigraph}]
-      differs_on: [weighted_und]
+      differs_on: [les_miserables, weighted_und]
       reason: &leiden_mode_w_differs >-
-        As for python-igraph's side: the library's most frequent outcome on weighted_und is
-        python-igraph's, 0.42504 (leidenalg in 49 of 200 seeds, NetworKit in 66), and 0.42562
-        is another outcome of the method.
+        As for python-igraph's side: the method ends at several values there. The library's most
+        frequent outcome is python-igraph's (weighted_und: 0.42504, leidenalg in 49 of 200 seeds,
+        NetworKit in 66).
       undefined_reason: &leiden_mode_w_reason >-
         As for leiden_modularity (held where the library's most frequent outcome is settled, on
         simple graphs with positive weights; harness/tools/leiden_modes.py). leidenalg, not
@@ -740,7 +753,7 @@ leiden_modularity_weighted:
       only_on: [les_miserables, real_small_activsg200, real_weights_und, twomode_weighted,
         weighted_und]
       expect: [{same_as: pyigraph}]
-      differs_on: [weighted_und]
+      differs_on: [les_miserables, real_small_activsg200, real_weights_und, weighted_und]
       reason: *leiden_mode_w_differs
       undefined_reason: *leiden_mode_w_reason
 
@@ -760,14 +773,15 @@ leiden_cpm:
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach"
-      differs_on: [davis_twomode, southern_women, florentine, path10, real_weights_und]
+      differs_on: [davis_twomode, florentine, karate, les_miserables, path10, real_weights_und,
+                   southern_women, twomode_random, twomode_weighted, uniform_weights]
       reason: >-
-        Not unique, as for leiden_modularity: the value of the partition the definition
-        scores is one of the outcomes igraph's runs reach, but not the most frequent
-        (igraph's most frequent in N of 200 seeds against the scored partition's in M:
-        davis_twomode and southern_women 0.54719 in 130 against 0.53371 in 62; florentine
-        0.5475 in 140 against 0.5675 in 45; path10 0.61111 in 168 against 0.58889 in 32;
-        real_weights_und 0.40721 in 57 against 0.37452 in 2).
+        Not unique, as for leiden_modularity: every fixture where igraph's own 200 runs end at more
+        than one value. davis_twomode and southern_women at 3 (0.54719 in 130 runs, 0.53371 in 62),
+        florentine at 4 (0.5475 in 140, 0.5675 in 45), karate at 3 (0.53077 in 174), les_miserables
+        at 9 (0.61122 in 162), path10 at 2 (0.61111 in 168, 0.58889 in 32), real_weights_und at 38,
+        twomode_random at 4 (0.50897 in 141), twomode_weighted at 2 (0.60556 in 199),
+        uniform_weights at 22.
       undefined_on: [gnp_und_sparse, real_small_activsg200, weighted_und]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -790,12 +804,12 @@ leiden_cpm:
       call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables, path10, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights]
       expect: [{same_as: pyigraph}]
-      differs_on: [davis_twomode, southern_women, florentine, path10]
+      differs_on: [davis_twomode, florentine, karate, les_miserables, path10, southern_women,
+                   twomode_random, twomode_weighted, uniform_weights]
       reason: >-
-        As for python-igraph's side: leidenalg's most frequent outcome is python-igraph's
-        (davis_twomode and southern_women 0.54719 in 121 of 200 seeds, florentine 0.5475 in 136,
-        path10 0.61111 in 159), and other outcomes are reached by both
-        libraries.
+        As for python-igraph's side: the method ends at several values there. leidenalg's most
+        frequent outcome is python-igraph's (davis_twomode and southern_women 0.54719 in 121 of 200
+        seeds, florentine 0.5475 in 136, path10 0.61111 in 159).
       undefined_reason: >-
         As for leiden_modularity (held where leidenalg's most frequent outcome is settled, on
         simple graphs; harness/tools/leiden_modes.py). Not settled, most frequent against next of
@@ -813,9 +827,16 @@ leiden_connected:
   object:
     check: groups_connected
     lines: "one line per node, its group (the partition the tool's Leiden returns, seed 1)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "share of the groups of the answered partition whose induced subgraph is connected: every group of a Leiden partition is connected (Traag, Waltman and van Eck 2019), so 1; the runner computes the share from the labels (runner/objects.py groups_connected)"
+      call: "share of the groups of the answered partition whose induced subgraph is connected: every group of a Leiden partition is connected (Traag, Waltman and van Eck 2019), so 1; and no two of its groups can be merged for a larger quality, or the share is 0. The runner computes both from the labels (runner/objects.py groups_connected); a partition no better than every node alone, one group or one group per component is valid only (runner/standing.py)"
+      note: >-
+        What a self-loop counts is not stated, and any of three readings is taken: the simple graph,
+        every edge as written, and every edge but the loops. The last is igraph's: its Leiden
+        leaves loops out where its modularity() counts them, so that by its own modularity two of
+        its groups can be worth merging. The smallest case found: 5 nodes, edges 0-4, 2-0, 0-3, 3-4,
+        1-1; Leiden's groups {0, 2}, {1}, {3, 4} have modularity 0.24, and {0, 2, 3, 4}, {1} has 0.32.
 
 leiden_connected_cpm:
   randomized: {returns: value}
@@ -825,9 +846,10 @@ leiden_connected_cpm:
   object:
     check: groups_connected
     lines: "one line per node, its group (the partition the tool's Leiden returns with the CPM objective at resolution 0.05, seed 1)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "share of connected groups of the answered CPM partition (resolution 0.05), as leiden_connected: 1"
+      call: "share of connected groups of the answered CPM partition (resolution 0.05), as leiden_connected, no merge raising the constant Potts quality: 1"
 leiden_quality:
   non_numbers: [nan]
   params: {fn: leiden, objective: modularity, output: mean_quality, seeds: 20}
@@ -845,11 +867,10 @@ leiden_quality:
       # open side: modularity is below 1 and at least -1/2 (Brandes et al. 2008), so 1 -
       # reference <= 1 + |reference|
       other_side: {abs: 1, rel: 1}
-      differs_when: [edge_case, loops, multi_edges]
+      differs_when: [loops, multi_edges]
       reason: >-
-        NetworkX runs on the simple graph here, while igraph and leidenalg
-        count parallel edges with their multiplicity; without edges modularity
-        is undefined (0 / 0; NetworkX writes 0)
+        NetworkX runs on the simple graph here, while igraph and leidenalg count parallel edges with
+        their multiplicity and loops.
     igraph:
       seed_sample: leiden_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
@@ -899,24 +920,28 @@ spinglass_energy:
   oracles:
     definition:
       compare: ge
-      call: "the minimum of the Hamiltonian -sum_{i<j} (A_ij - k_i k_j / 2m) delta (Reichardt and Bornholdt 2006) over every partition, each listed (connected simple graphs up to 10 nodes); no partition's energy is below it"
+      call: "the minimum of the Hamiltonian -sum_{i<j} (A_ij - k_i k_j / 2m) delta (Reichardt and Bornholdt 2006) over every partition, each listed (simple graphs up to 10 nodes); no partition's energy is below it"
       # open side: the Hamiltonian lies between -m and m (the null model's terms sum to less
       # than m over all pairs), and m is at most 45 on 10 nodes
       other_side: {abs: 90, rel: 0}
-      only_on: [complete6, kite, path10, star8]
+      only_on: [complete6, kite, path10, star8, two_triangles_isolate]
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity"
-      expect: [{le: true}]
-      differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
+      expect: [{le: true}, {within: {rel: 0.05, abs: 0.75}}]
+      differs_on: [
+        complete6, davis_twomode, florentine, gnp_und_dense, karate, les_miserables, path10,
+        real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
-        Not unique: spinglass is simulated annealing, and the value is that
-        of one run. On these fixtures igraph's 50 runs end at many energies,
-        all lower than one given outcome of the method, which
-        none reaches (igraph's most frequent against that outcome: gnp_und_dense
-        -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5
-        against -43.043; uniform_weights -37.341 in 17 against -36.995;
-        weighted_und -50.289 in 10 against -48.647).
+        Not unique: spinglass is simulated annealing, and its energy is that of one run. On the
+        listed fixtures igraph's own 50 runs end at more than one energy (complete6 -2.5 in 49 runs
+        and -1.667 in one; gnp_und_dense 9 energies from -32.506 to -30.875, activsg200 48 from
+        -196.17 to -192.89), so its commonest one is no single answer. A run may end lower, or
+        higher by no more than igraph's own runs do: the band holds every one of the 50 on every
+        fixture.
+        No closer form: where a random search stops has no rule, and the lowest energy of all is not
+        known.
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
@@ -929,9 +954,10 @@ spinglass_energy_of_partition:
   object:
     check: energy_of_partition
     lines: "the energy, then the group of each node, one per line"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). Any partition may be answered; spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"
+      call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). A partition whose energy is not below that of every node alone, of one group and of one group per component, and is not shown to be the least, is valid only (runner/standing.py); spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"
       undefined_on: [single_node]
       undefined_reason: &no_null_model "without an edge the null model k_i k_j / 2m does not exist"
     pyigraph:
@@ -948,20 +974,26 @@ spinglass_energy_simple:
   oracles:
     definition:
       compare: ge
-      call: "the minimum of the Hamiltonian with the simple null model, -sum_{i<j} (A_ij - 0.5 p) delta, p = 2m / (n (n - 1)), over every partition, each listed (connected simple graphs up to 10 nodes)"
+      call: "the minimum of the Hamiltonian with the simple null model, -sum_{i<j} (A_ij - 0.5 p) delta, p = 2m / (n (n - 1)), over every partition, each listed (simple graphs up to 10 nodes)"
       # open side: as for spinglass_energy (the Hamiltonian lies between -m and m / 2)
       other_side: {abs: 90, rel: 0}
-      only_on: [complete6, kite, path10, star8]
+      only_on: [complete6, kite, path10, star8, two_triangles_isolate]
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach"
-      expect: [{le: true}]
-      differs_on: [les_miserables, real_weights_und, weighted_und]
+      expect: [{le: true}, {within: {rel: 0.06, abs: 2.1}}]
+      differs_on: [
+        complete6, florentine, gnp_und_dense, karate, les_miserables, path10,
+        real_small_activsg200, real_weights_und, star8, twomode_random, twomode_weighted,
+        uniform_weights, weighted_und]
       reason: >-
-        Not unique, as for spinglass_energy: igraph's runs end lower than the scored partition's
-        value, which none of the 50 reaches (les_miserables -188.831 in 24 against -181.039;
-        real_weights_und -57.790 in 34 against -56.776; weighted_und -75.031 in 17 against
-        -74.814).
+        Not unique: spinglass is simulated annealing, and its energy is that of one run. On the
+        listed fixtures igraph's own 50 runs end at more than one energy (complete6 -7.5 in 49 runs
+        and -5 in one; gnp_und_dense 3 energies from -134 to -127.933, activsg200 50 from -209.20 to
+        -205.45), so its commonest one is no single answer. A run may end lower, or higher by no
+        more than igraph's own runs do: the band holds every one of the 50 on every fixture.
+        No closer form: where a random search stops has no rule, and the lowest energy of all is not
+        known.
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
@@ -1803,28 +1835,21 @@ compare_adjusted_rand:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Hubert and Arabie (1985) in exact arithmetic"
+      call: "Hubert and Arabie (1985) in exact arithmetic; nan (undefined, 0 / 0) for fewer than two nodes and where the largest value the margins allow equals the expected one, as for two partitions into single nodes"
     igraph:
       call: "compare(a, b, method = 'adjusted.rand')"
       undefined_reason: >-
         igraph raises an error for fewer than two nodes, where the measure is 0 / 0.
-      reason: >-
-        on two and on three nodes (and on no larger number) both fixed partitions are all singletons, so the two are identical and Hubert
-        and Arabie's formula is 0/0; the definition oracle reports 1, the value for every other
-        pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph
-        NaN
-      expect: [{values: [nan]}]
-      differs_when: [two_nodes, three_nodes]
       undefined_when: [one_node, null_graph]
     cdlib:
       call: "cdlib.evaluation.adjusted_rand_index(blocks, stripes)"
       expect: [{values: [1]}]
-      differs_when: [one_node]
+      differs_when: [one_node, two_nodes, three_nodes]
       reason: >-
-        For partitions of one element cdlib (through scikit-learn) returns 1.0; the adjusted
-        Rand index is 0/0 there, which igraph reports as undefined. Declared by the tag
-        one_node, so that every graph of one node is covered (single_node and the fuzz
-        lane's one-node graphs).
+        On one, two and three nodes (and on no larger number) both fixed partitions are all single
+        nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1,
+        its value for identical partitions; the paper gives none, and igraph writes NaN. Declared by
+        the tags, so that every graph of that size is covered (single_node and the fuzz lane's).
 
 compare_ami:
   params: {fn: compare_partitions, method: ami}

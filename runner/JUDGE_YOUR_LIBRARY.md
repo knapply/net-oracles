@@ -138,6 +138,16 @@ The first lines are your library by measure:
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
 
+A row that agrees on an object (a partition, a tour, a colouring) says that yours is a valid answer with the property
+the measure states. Where that does not show that the method in the measure's name made it, the row's `detail` says so.
+
+- `VALID ONLY` counts answers that are objects (a set, a tour, a partition) with the property asked for that a program
+  doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
+  the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
+- `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
+- `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
+  library: the run fails with exit code 2, and the line of the row is what to report.
+
 A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 
@@ -159,7 +169,8 @@ reason = "ordered pairs are counted: twice the value on an undirected graph"
 reading = [{same_as = "bct"}]            # another source's value; or a factor, [{scale = 2.0}]
 ```
 
-The runner then holds your value to the reading: anything else on that row is wrong again. Record the values that no
+The runner then holds your value to the reading: anything else on that row is wrong again. A factor holds for the whole
+answer (some values equal and others doubled is wrong), and a reading that every answer would fit is refused. Record the values that no
 reference holds, look at them, and run once more:
 
 ```sh
@@ -187,12 +198,15 @@ The exit code says the same to a script:
 |---|---|
 | 0 | the run passes |
 | 1 | a row or a check failed |
-| 2 | the run could not be made (usage, references, your files) |
-| 3 | with `--gate` only: no row failed, but rows rest on their author's word alone |
+| 2 | the run could not be made (usage, references, your files), or the runner's own check broke on an answer |
+| 3 | with `--gate` only: no row failed, but rows rest on their author's word alone, or your own declarations or refusals carry too much of the run |
 
 Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed
 lines say it. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
-that gives no reading rests on your word. It also needs `[verify]` in `expect/budget.toml`: the most rows of each kind
+that gives no reading rests on your word. So does a reading that the manifest does not know for the measure: it must be
+a form that one of the measure's sources documents, or the output of one of them. Even readings that hold
+may explain at most a tenth of the rows held to a value, at least one row must agree with an established answer, and at
+most half of the rows may be declined. No file of yours moves these limits: past them, change the library. It also needs `[verify]` in `expect/budget.toml`: the most rows of each kind
 that is not checked against a value, `declined` among them.
 
 ## 5. Small graphs with exact answers

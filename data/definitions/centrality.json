@@ -64,7 +64,7 @@
     "betweenness": "The formulas above, for every node, with unit edge lengths unless weights are given as lengths.",
     "betweenness_approx": "Same quantity, with the sum over sources \\(s\\) restricted to a random sample of size \\(k\\) and rescaled by \\(n/k\\); the value is an estimate, equal to the exact value when every node is a source.",
     "betweenness_simple": "Same formula, tool-specific entry point (a call that returns the raw or simple version of the computation).",
-    "cx_betweenness_subset": "Sums over \\(s\\) in a source set \\(S\\) and \\(t\\) in a target set \\(T\\) only (Brandes 2008): \\(\\sum_{s\\in S,t\\in T}\\sigma_{st}(v)/\\sigma_{st}\\); with \\(S=T=V\\) it is the formula above up to the pair-counting factor.",
+    "cx_betweenness_subset": "Sums over \\(s\\) in a source set \\(S\\) and \\(t\\) in a target set \\(T\\) only (Brandes 2008): \\(\\sum_{s\\in S,t\\in T}\\sigma_{st}(v)/\\sigma_{st}\\); with \\(S=T=V\\) it is the sum over ordered pairs, twice the formula above on an undirected graph. From \\(k\\) sampled sources the estimate is \\(n/k\\) times the sum over them (Brandes and Pich 2007).",
     "twomode:betweenness": "Betweenness on a two-mode graph (Borgatti and Everett 1997): the same sum, normalized by the largest value possible for a node of its mode given the sizes of the two modes, instead of by \\((n-1)(n-2)/2\\)."
    },
    "edge_cases": [
@@ -82,8 +82,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -114,8 +114,8 @@
        "finding": "F046"
       },
       "gephi": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -130,8 +130,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -162,8 +162,8 @@
        "finding": "F046"
       },
       "gephi": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -204,8 +204,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "boost": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: betweenness_normalized; single_node: betweenness_normalized).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: betweenness_normalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -273,7 +273,7 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
@@ -298,12 +298,12 @@
       },
       "boost": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (single_node: betweenness_normalized).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -357,7 +357,7 @@
        "behaviour": "a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the driver keeps one arc per ordered pair and drops loops, while the reference counts every edge (multi_loops_dir).",
        "source": "conventions.json betweenness / betweenness",
        "measure": "betweenness",
-       "finding": "F055"
+       "finding": "F059"
       },
       "gephi": {
        "status": "agrees",
@@ -374,8 +374,7 @@
        "status": "differs",
        "behaviour": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths.",
        "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness",
-       "finding": "F079"
+       "measure": "betweenness"
       }
      }
     },
@@ -426,7 +425,7 @@
        "behaviour": "a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the driver keeps one arc per ordered pair and drops loops, while the reference counts every edge (multi_loops_dir).",
        "source": "conventions.json betweenness / betweenness",
        "measure": "betweenness",
-       "finding": "F055"
+       "finding": "F059"
       },
       "bctpy": {
        "status": "differs",
@@ -454,8 +453,7 @@
        "status": "differs",
        "behaviour": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths.",
        "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness",
-       "finding": "F079"
+       "measure": "betweenness"
       }
      }
     },
@@ -606,10 +604,9 @@
       },
       "netrankr": {
        "status": "no_value",
-       "behaviour": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+       "behaviour": "netrankr reads the network as undirected, so a directed one is not compared.",
        "source": "conventions.json betweenness / betweenness",
-       "measure": "betweenness",
-       "finding": "F079"
+       "measure": "betweenness"
       }
      }
     },
@@ -661,7 +658,7 @@
     },
     {
      "case": "zero_weights",
-     "definition_gives": "Outside the domain stated by Brandes (2001), which requires positive lengths: with zero-length edges many paths tie and the path count is not covered by the proof."
+     "definition_gives": "Outside the domain stated by Brandes (2001), whose recurrence requires positive lengths. The definition itself still holds: a path visits no node twice, so with lengths of 0 and above the shortest paths between two nodes are finite in number and can be listed (0-1 of length 1, 1-2 of length 0: \\(C_B=0,1,0\\)). Counting walks instead gives infinitely many round a cycle of length 0."
     },
     {
      "case": "negative_weights",
@@ -676,7 +673,7 @@
        "behaviour": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths;",
        "source": "conventions.json betweenness / betweenness_weighted_strength",
        "measure": "betweenness",
-       "finding": "F033"
+       "finding": "F137"
       },
       "igraph": {
        "status": "agrees",
@@ -1013,7 +1010,7 @@
       "connected",
       "normalized"
      ],
-     "where": "Mean throughput over pairs of other nodes. The edge version replaces \\(\\tau_{st}(v)\\) by the absolute current \\(|V^{(st)}_u-V^{(st)}_w|\\) on edge \\((u,w)\\) with a normalizer \\(n(n-1)/2\\)."
+     "where": "Mean throughput over pairs of other nodes. The edge version replaces \\(\\tau_{st}(v)\\) by the absolute current \\(|V^{(st)}_u-V^{(st)}_w|\\) on edge \\((u,w)\\); the entries sum it over the unordered pairs and divide by \\((n-1)(n-2)\\), NetworkX's documented constant on its raw value."
     },
     {
      "name": "Approximation by sampled pairs",
@@ -1358,7 +1355,7 @@
     }
    ],
    "variants": {
-    "cx_edge_load": "The edge load above for every edge, optionally with the paths limited to a cutoff length."
+    "cx_edge_load": "The edge load above for every edge, optionally with the paths limited to a cutoff length: \\(\\ell(u,w)\\) and \\(\\ell(w,u)\\) of a digraph, their sum for an undirected edge. NetworkX's edge load is another quantity and is held as its reading."
    },
    "edge_cases": [
     {
@@ -1590,8 +1587,7 @@
        "status": "differs",
        "behaviour": "NetworkX counts parallel edges as one path;",
        "source": "conventions.json group:betweenness / group_betweenness",
-       "measure": "group:betweenness",
-       "finding": "F001"
+       "measure": "group:betweenness"
       }
      }
     },
@@ -2044,7 +2040,7 @@
       "any",
       "normalized"
      ],
-     "where": "Variation of the node scores around the largest, as a share of the largest variation possible; 0 for a graph in which all scores are equal, 1 for a star."
+     "where": "Variation of the node scores around the largest, as a share of the largest variation possible; 0 for a graph in which all scores are equal, 1 for a star when the scores are degree, betweenness or closeness and the maximum is that of simple graphs."
     },
     {
      "name": "Theoretical maximum, degree (undirected)",
@@ -2073,12 +2069,21 @@
      "where": "Star with normalized closeness: centre 1, leaves \\((n-1)/(2n-3)\\)."
     },
     {
+     "name": "Theoretical maximum, closeness (directed, normalized scores)",
+     "latex": "T_{\\max}^{C}=\\sum_{i=1}^{n-1}\\Bigl(1-\\frac{2(n-1)}{(i+1)(2n-2-i)}\\Bigr)",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "A centre with arcs to all other nodes and one path back, every node reaching every other: the node \\(i\\) steps from the centre has the sum of distances \\((i+1)(2n-2-i)/2\\). It is 2/3 for \\(n=3\\) and 1.4 for \\(n=4\\). Where a node that does not reach every other scores 0 the maximum is \\(n-1\\), the out-star. igraph and sna divide by \\((n-1)^2/n\\), which is no maximum."
+    },
+    {
      "name": "Theoretical maximum, eigenvector",
      "latex": "T_{\\max}^{E}=n-2",
      "applies_to": [
       "undirected"
      ],
-     "where": "The value recorded for the convention that scales scores to maximum 1; it is 0 for \\(n=2\\)."
+     "where": "The largest sum of any network without loops, for scores scaled to maximum 1: the entries other than the largest add up to at least 1, and one edge beside isolated nodes attains it. Freeman prints none for this centrality, and no star reaches it: the index is 0.691 for the star on six nodes. It is 0 for \\(n=2\\)."
     }
    ],
    "variants": {
@@ -2086,7 +2091,7 @@
     "centralization_tmax": "The theoretical maximum \\(T_{\\max}\\) alone, for a given measure and \\(n\\).",
     "centralization:betweenness": "Centralization of betweenness: the formula with the betweenness maximum above.",
     "centralization:closeness": "Centralization of (normalized) closeness with the closeness maximum above.",
-    "centralization:degree": "Centralization of degree (in, out or total) with the degree maximum above.",
+    "centralization:degree": "Centralization of degree (in, out or total) with the degree maximum above. Where loops are counted as possible ties the divisor is \\(n(n-1)\\) for undirected graphs, and a star no longer gives 1 (0.667 on six nodes): another index, stated wherever it is meant.",
     "centralization_eigenvector": "Centralization of eigenvector centrality with the eigenvector maximum above; the leading eigenvector must be unique."
    },
    "edge_cases": [
@@ -2141,7 +2146,7 @@
     },
     {
      "case": "edgeless",
-     "definition_gives": "All scores equal (degree, betweenness), numerator 0: centralization 0 for \\(n\\ge 3\\). Closeness and eigenvector scores are undefined without edges.",
+     "definition_gives": "All scores equal (degree, betweenness), numerator 0: centralization 0 for \\(n\\ge 3\\). Closeness and eigenvector scores are undefined without edges, and so is their centralization.",
      "tools": {
       "igraph": {
        "status": "agrees",
@@ -2207,7 +2212,7 @@
     },
     {
      "case": "star",
-     "definition_gives": "Centralization 1 by construction.",
+     "definition_gives": "1 by construction for degree (loops not possible), betweenness and closeness, whose maxima are the sums of the star. Not for the eigenvector form, nor for a degree maximum that allows loops.",
      "tools": {
       "igraph": {
        "status": "agrees",
@@ -3318,7 +3323,7 @@
       "normalized",
       "directed"
      ],
-     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\)."
+     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; undefined (0/0) when \\(r_v=0\\), as the form above (a tool that writes 0 there is declared)."
     },
     {
      "name": "Residual closeness (Dangalchev 2006)",
@@ -3417,7 +3422,7 @@
     },
     {
      "case": "isolates",
-     "definition_gives": "\\(R(v)=\\emptyset\\): the raw and reachable-nodes forms are undefined (division by zero); the improved form is 0; residual closeness is 0.",
+     "definition_gives": "\\(R(v)=\\emptyset\\): the raw, reachable-nodes and improved forms are 0/0 or a division by zero and have no value (the improved form is a share times the reciprocal of a mean over no distance; tools write 0); residual closeness is 0.",
      "tools": {
       "networkx": {
        "status": "differs",
@@ -3610,8 +3615,7 @@
        "status": "no_value",
        "behaviour": "netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
        "source": "conventions.json closeness / closeness",
-       "measure": "closeness",
-       "finding": "F081"
+       "measure": "closeness"
       }
      }
     },
@@ -4119,10 +4123,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
-       "source": "conventions.json harmonic / harmonic_normalized",
-       "measure": "harmonic"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "agrees",
@@ -6917,8 +6920,7 @@
        "status": "differs",
        "behaviour": "sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge.",
        "source": "conventions.json information_centrality / information_centrality",
-       "measure": "information_centrality",
-       "finding": "F041"
+       "measure": "information_centrality"
       },
       "netrankr": {
        "status": "differs",
@@ -6935,8 +6937,7 @@
        "status": "differs",
        "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
        "source": "conventions.json information_centrality / information_centrality",
-       "measure": "information_centrality",
-       "finding": "F041"
+       "measure": "information_centrality"
       },
       "netrankr": {
        "status": "differs",
@@ -6953,8 +6954,7 @@
        "status": "differs",
        "behaviour": "For valued directed networks sna symmetrizes the tie values differently from the reference value, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the direct evaluation of the definition agrees with the reference value throughout.",
        "source": "conventions.json information_centrality / information_centrality_weighted",
-       "measure": "information_centrality",
-       "finding": "F041"
+       "measure": "information_centrality"
       },
       "netrankr": {
        "status": "no_value",
@@ -7026,7 +7026,7 @@
     },
     {
      "case": "self_loops",
-     "definition_gives": "The diagonal of \\(A\\) enters the series."
+     "definition_gives": "The relation \\(R\\) of the paper has a zero diagonal, a node having no tie to itself; loops are left out before the formula is applied."
     },
     {
      "case": "multi_edges",
@@ -7034,7 +7034,7 @@
     },
     {
      "case": "direction",
-     "definition_gives": "Directed graphs use the transpose of the adjacency matrix by convention of the paper (scores flow from in-neighbours)."
+     "definition_gives": "\\(A_{ij}\\) is the tie from \\(i\\) to \\(j\\) and \\(A\\mathbf 1\\) its row sums, so a node's score comes from the nodes it points to: on the arcs \\(0\\to1\\to2\\) node 2, which points to nobody, scores 0. Scoring by incoming ties takes \\(A^{\\mathsf T}\\)."
     },
     {
      "case": "weights",
@@ -7042,7 +7042,7 @@
     },
     {
      "case": "parameter_domain",
-     "definition_gives": "\\(\\beta=1/\\lambda_i\\) makes \\(I-\\beta A\\) singular and the scores undefined; \\(|\\beta|>1/|\\lambda_1|\\) makes the series diverge although the linear solution may exist."
+     "definition_gives": "\\(\\beta=1/\\lambda_i\\) makes \\(I-\\beta A\\) singular and the scores undefined; \\(|\\beta|>1/|\\lambda_1|\\) makes the series diverge although the linear solution may exist. Without a cycle \\(\\lambda_1=0\\) and every \\(\\beta\\) is allowed: a \\(\\beta\\) stated as a fraction of \\(1/\\lambda_1\\) then has no value, and the values given here take the fraction itself."
     }
    ],
    "references": [
@@ -7336,8 +7336,7 @@
        "status": "differs",
        "behaviour": "On a network without edges Gephi returns 0 where the reference returns the all-ones vector (any vector is an eigenvector of the zero matrix).",
        "source": "conventions.json eigenvector / eigenvector",
-       "measure": "eigenvector",
-       "finding": "F014"
+       "measure": "eigenvector"
       }
      }
     },
@@ -7353,8 +7352,7 @@
        "status": "differs",
        "behaviour": "Gephi counts an undirected self-loop once in the adjacency matrix; the reference value's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und).",
        "source": "conventions.json eigenvector / eigenvector",
-       "measure": "eigenvector",
-       "finding": "F014"
+       "measure": "eigenvector"
       }
      }
     },
@@ -7377,8 +7375,7 @@
        "status": "differs",
        "behaviour": "the reference value's default counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und).",
        "source": "conventions.json eigenvector / eigenvector",
-       "measure": "eigenvector",
-       "finding": "F014"
+       "measure": "eigenvector"
       }
      }
     },
@@ -7444,8 +7441,7 @@
        "status": "differs",
        "behaviour": "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights.",
        "source": "conventions.json eigenvector / eigenvector_weighted",
-       "measure": "eigenvector",
-       "finding": "F014"
+       "measure": "eigenvector"
       }
      }
     },
@@ -7560,10 +7556,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "Differs from the reference value by a documented convention (dimensions: defaults, ties).",
+       "behaviour": "Where the largest singular value of the adjacency matrix is repeated (the two sides of an undirected bipartite network, two equal components) every nonnegative vector of its singular subspace is an answer, and which one igraph returns follows its start vector.",
        "source": "conventions.json hits / hits_authorities",
-       "measure": "hits",
-       "finding": "F040"
+       "measure": "hits"
       },
       "pyigraph": {
        "status": "differs",
@@ -7585,10 +7580,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "Differs from the reference value by a documented convention (dimensions: defaults, ties).",
+       "behaviour": "Where the largest singular value of the adjacency matrix is repeated (the two sides of an undirected bipartite network, two equal components) every nonnegative vector of its singular subspace is an answer, and which one igraph returns follows its start vector.",
        "source": "conventions.json hits / hits_authorities",
-       "measure": "hits",
-       "finding": "F040"
+       "measure": "hits"
       },
       "pyigraph": {
        "status": "differs",
@@ -7612,8 +7606,7 @@
        "status": "differs",
        "behaviour": "Gephi scales the hub and authority vectors to unit Euclidean length; the reference scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops. With no edges Gephi returns 0 where the reference value's value is undefined. A convention check holds on every fixture with edges.",
        "source": "conventions.json hits / hits_authorities",
-       "measure": "hits",
-       "finding": "F019"
+       "measure": "hits"
       }
      }
     },
@@ -7623,10 +7616,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "Differs from the reference value by a documented convention (dimensions: defaults, ties).",
+       "behaviour": "Where the largest singular value of the adjacency matrix is repeated (the two sides of an undirected bipartite network, two equal components) every nonnegative vector of its singular subspace is an answer, and which one igraph returns follows its start vector.",
        "source": "conventions.json hits / hits_authorities",
-       "measure": "hits",
-       "finding": "F040"
+       "measure": "hits"
       },
       "pyigraph": {
        "status": "differs",
@@ -7843,8 +7835,7 @@
        "status": "differs",
        "behaviour": "Parallel edges also collapse (Graph/DiGraph only).",
        "source": "conventions.json katz / katz",
-       "measure": "katz",
-       "finding": "F086"
+       "measure": "katz"
       }
      }
     },
@@ -7893,7 +7884,7 @@
     },
     {
      "case": "parameter_domain",
-     "definition_gives": "\\(\\alpha\\ge 1/\\lambda_1\\): the series diverges; the tool must choose \\(\\alpha\\) below the reciprocal of the largest eigenvalue."
+     "definition_gives": "The series needs \\(\\alpha<1/\\lambda_1\\). Without a cycle \\(\\lambda_1=0\\) and every \\(\\alpha\\) is allowed: an \\(\\alpha\\) stated as a fraction of \\(1/\\lambda_1\\) then has no value, and the values given here take the fraction itself (0.5 for one half)."
     }
    ],
    "references": [
@@ -8119,8 +8110,7 @@
        "status": "no_value",
        "behaviour": "Elsewhere the two agree. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
        "source": "conventions.json pagerank / pagerank",
-       "measure": "pagerank",
-       "finding": "F087"
+       "measure": "pagerank"
       },
       "jgrapht": {
        "status": "agrees",
@@ -8188,8 +8178,7 @@
        "status": "differs",
        "behaviour": "an undirected fixture enters as two arcs per edge and one arc per self-loop, so a loop counts once (NetworkX's convention, pagerank_networkx), not twice (igraph's, this variant).",
        "source": "conventions.json pagerank / pagerank",
-       "measure": "pagerank",
-       "finding": "F006"
+       "measure": "pagerank"
       },
       "jgrapht": {
        "status": "agrees",
@@ -8343,11 +8332,9 @@
      "definition_gives": "Outside the domain: negative transition probabilities.",
      "tools": {
       "networkx": {
-       "status": "no_value",
-       "behaviour": "The tool stops when the L1 change of the iterate falls below n * tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is off by 3.4e-11 absolute (4.2e-9 relative), the reference by 1.8e-12 (2.1e-10).",
-       "source": "conventions.json pagerank / pagerank_networkx",
-       "measure": "pagerank",
-       "finding": "F005"
+       "status": "not_recorded",
+       "behaviour": "What the tool returns with negative weights is not recorded: the entries decline such inputs, which are outside the definition.",
+       "source": "conventions.json pagerank / pagerank_networkx"
       },
       "igraph": {
        "status": "no_value",
@@ -8365,11 +8352,10 @@
        "source": "conventions.json pagerank / pagerank_weighted"
       },
       "rustworkx": {
-       "status": "no_value",
-       "behaviour": "The tool stops when the L1 change of the iterate falls below n * tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is off by 3.4e-11 absolute (4.2e-9 relative), the reference by 1.8e-12 (2.1e-10).",
+       "status": "not_recorded",
+       "behaviour": "What the tool returns with negative weights is not recorded: the entries decline such inputs, which are outside the definition.",
        "source": "conventions.json pagerank / pagerank_networkx",
-       "measure": "pagerank",
-       "finding": "F006"
+       "measure": "pagerank"
       }
      }
     },

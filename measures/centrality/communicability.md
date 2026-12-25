@@ -40,6 +40,8 @@ Communicability of every pair of nodes: the matrix exponential of the adjacency 
 
 ## Communicability {#cx_communicability}
 
+**One source on some networks:** `cx_communicability` on 1 of 21.
+
 Measure id: `cx_communicability`. Original family: Centrality.
 
 **Definition.** Communicability of every pair of nodes: the matrix exponential of the adjacency matrix, per component (Estrada and Hatano 2008).
@@ -59,6 +61,10 @@ Measure id: `cx_communicability`. Original family: Centrality.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_communicability</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 1e-10, rel 1e-09</td><td><code>nx.communicability(G)</code></td><td>NetworkX's communicability is not implemented for multigraphs.</td></tr><tr><td><code>cx_communicability</code></td><td>netrankr</td><td>undirected</td><td>differs</td><td>loops, multi_edges</td><td>defaults, multi_edges, self_loops</td><td>abs 1e-10, rel 1e-09</td><td><code>indirect_relations(g, 'walks', FUN = walks_exp)</code></td><td>netrankr reads the simple graph (parallel edges collapsed, loops dropped); the reference value's adjacency matrix counts them. netrankr has no value for a single node.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/netrankr/](https://github.com/knapply/net-oracles/tree/main/harness/golden/netrankr/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>cx_communicability</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/centrality_extra_networkx_oracle.py">centrality_extra_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/cx_communicability.csv">karate</a></td></tr><tr><td><code>cx_communicability</code></td><td>netrankr</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_netrankr.R">r_netrankr.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/netrankr/karate/cx_communicability.csv">karate</a></td></tr></tbody></table></div>
 
 **Findings**
 

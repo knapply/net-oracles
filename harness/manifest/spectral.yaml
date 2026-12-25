@@ -32,7 +32,7 @@ pagerank:
       expect: [{same_as: definition/pagerank_as_gephi}]
       differs_when: [loops, multi_edges]
       reason: >-
-        Gephi defects F017 and F105: rank goes to each distinct neighbour but the node itself in shares
+        Gephi defect F017: rank goes to each distinct neighbour but the node itself in shares
         of 1 / its degree, which counts loops and every parallel edge, so with them the shares of the
         rest are lost and the scores do not sum to 1; the iteration ends at the first step in which no
         score grows, after one step where all fall. The reading gives the tool's scores on every fixture
@@ -56,7 +56,7 @@ pagerank:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068). The entry counts an
         undirected self-loop twice (loops: twice); NetworKit counts it once, as pagerank_networkx
         does.
     rustworkx:
@@ -123,7 +123,7 @@ pagerank_networkx:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect).
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068).
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)"
@@ -230,7 +230,7 @@ pagerank_weighted:
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
         a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
-        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068). The entry counts an
         undirected self-loop twice (loops: twice); NetworKit counts it once.
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
@@ -434,7 +434,7 @@ pagerank_undirected:
       reason: >-
         Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge,
         where the entry's undirected reading counts each arc; and with loops or parallel arcs rank is
-        lost, as for pagerank (F017, F105). The reading gives the tool's scores on every fixture and on
+        lost, as for pagerank (F017). The reading gives the tool's scores on every fixture and on
         all graphs of a fuzz run it was tried on.
     definition:
       call: "as pagerank on the network with directions ignored"
@@ -536,6 +536,8 @@ katz_weighted:
         katz). It takes Graph and DiGraph only, so of parallel edges the last weight is kept, where
         the definition adds them; alpha is half the reciprocal of the spectral radius of the network
         as given, with the parallel edges added.
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition; on senate_month it returns numbers.
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
@@ -1419,12 +1421,13 @@ assortativity_degree:
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
-      differs_when: [loops, multi_edges]
+      expect: [{same_as: definition/assortativity_degree_as_homophily}]
+      differs_when: [loops]
       reason: >-
-        homophily takes degrees from the row and column sums of the adjacency matrix, which
-        count self-loops and parallel edges differently from the degrees the definition and
-        igraph use (an undirected loop adds 2 to degree here). The networks agree when there
-        are no loops or parallel edges.
+        homophily takes degrees from the row and column sums of the adjacency matrix, where the loop
+        of an undirected network is 1, while the definition adds 2 to the degree (igraph too); the
+        loop still stands twice among the pairs it correlates. Without loops, and on every directed
+        network, the two agree (the reading named).
     pyigraph:
       call: "python-igraph: [g.assortativity_degree(directed=True)]"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
@@ -1448,7 +1451,7 @@ assortativity_degree:
         same holds (state_migration is a complete digraph, every degree equal: NaN). The directed
         values equal Newman's undirected formula applied to the arcs with the source's out-degree
         and the target's in-degree pooled into one mean and variance, exactly, on every directed
-        fixture (F058).
+        fixture, which is not the correlation its help names (F058, a defect).
     graphtool:
       call: "gt.scalar_assortativity(g, 'total')[0] (undirected graphs)
         (graphtool_core_oracle.py)"
@@ -1934,7 +1937,7 @@ group_shares:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
-      expect: [{ge: true}]
+      expect: [{same_as: definition/group_shares_as_homophily}]
       differs_when: [loops]
       reason: >-
         homophily's mixing matrix counts a self-loop as an internal tie (both ends in a graph, once in a

@@ -273,7 +273,8 @@ def run_adapter(adapter, only=None):
             continue
         if gid not in handles:
             g = graphs[gid]
-            handles[gid] = adapter.prepare({"id": gid, "n": g["n"], "source": g["source"], "params": g["params"]})
+            handles[gid] = adapter.prepare({"id": gid, "n": g["n"], "source": g["source"], "params": g["params"],
+                                           "directed": g["directed"]})
         h = handles[gid]
         r = {"graph": gid, "family": family_of[gid], "measure": row["measure"], "detail": ""}
         try:

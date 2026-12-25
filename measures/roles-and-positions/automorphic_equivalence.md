@@ -40,6 +40,8 @@ Orbits of the automorphism group of the binary ties: nodes that map to each othe
 
 ## Automorphic equivalence {#automorphic_equivalence}
 
+**One source on some networks:** `automorphic_equivalence` on 4 of 37.
+
 Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 
 **Definition.** Orbits of the automorphism group of the binary ties: nodes that map to each other under some automorphism share a label.
@@ -57,6 +59,10 @@ Measure id: `automorphic_equivalence`. Original family: Roles and positions.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>automorphic_equivalence</code></td><td>nauty</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges</td><td>abs 0, rel 0</td><td><code>pynauty.autgrp(Graph).orbits (nauty 2.8.8): orbit of the automorphism group</code></td><td>nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/roles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/roles.yaml); [harness/golden/nauty/](https://github.com/knapply/net-oracles/tree/main/harness/golden/nauty/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>automorphic_equivalence</code></td><td>nauty</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nauty_oracle.py">nauty_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/nauty/karate/automorphic_equivalence.csv">karate</a></td></tr></tbody></table></div>
 
 **References:** [mckay2014practical](../../references.html#mckay2014practical)
 

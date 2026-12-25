@@ -36,6 +36,10 @@ Node contraction. Entries grouped here: Contracted nodes.
 
 ## Contracted nodes {#nxs_contracted_nodes}
 
+**Not established for every form.** `nxs_contracted_loops_order`, `nxs_contracted_noloops_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `nxs_contracted_loops_input` on 28 of 36, `nxs_contracted_noloops_input` on 28 of 36.
+
 Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinatorics.
 
 **Definition.** Contracted nodes.
@@ -56,6 +60,10 @@ Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinator
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxs_contracted_loops_order</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>list(nx.contracted_nodes(G, 0, n - 1, self_loops = True).edges()), in its order</code></td><td></td></tr><tr><td><code>nxs_contracted_loops_set</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = True)</code></td><td></td></tr><tr><td><code>nxs_contracted_noloops_order</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>list(nx.contracted_nodes(G, 0, n - 1, self_loops = False).edges()), in its order</code></td><td></td></tr><tr><td><code>nxs_contracted_noloops_set</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = False)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/nx_shims.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/nx_shims.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>nxs_contracted_loops_order</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nx_shims_networkx_oracle.py">nx_shims_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nxs_contracted_loops_order.csv">karate</a></td></tr><tr><td><code>nxs_contracted_loops_set</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nx_shims_networkx_oracle.py">nx_shims_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nxs_contracted_loops_set.csv">karate</a></td></tr><tr><td><code>nxs_contracted_noloops_order</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nx_shims_networkx_oracle.py">nx_shims_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nxs_contracted_noloops_order.csv">karate</a></td></tr><tr><td><code>nxs_contracted_noloops_set</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/nx_shims_networkx_oracle.py">nx_shims_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/nxs_contracted_noloops_set.csv">karate</a></td></tr></tbody></table></div>
 
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_rustworkx](../../references.html#tool_rustworkx)
 {% endraw %}

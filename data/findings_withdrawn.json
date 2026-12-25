@@ -1,7 +1,23 @@
 [
  {
+  "id": "F005",
+  "why": "Part of [F138](#f138), which has the same stopping rule for four functions of NetworkX."
+ },
+ {
+  "id": "F008",
+  "why": "Not a property of rustworkx: its pagerank takes directed graphs only, and the reading of an undirected self-loop as one arc was that of the conversion to a directed graph made here."
+ },
+ {
+  "id": "F020",
+  "why": "No disagreement: Gephi counts a self-loop twice in a degree, as the reference value does. The entry of Gephi for the degree says so."
+ },
+ {
   "id": "F027",
   "why": "It said that NetworkX's maximum_spanning_arborescence returns a lighter arborescence than the maximum. Over 18,540 random digraphs of 4 to 6 nodes no returned arborescence, minimum or maximum, was lighter or heavier than the optimum by enumeration (23 December 2026). What the function does get wrong is [F114](#f114)."
+ },
+ {
+  "id": "F062",
+  "why": "No disagreement: NetworKit numbers edges in its own order (G.edgeId), its documentation promises no other, and the scores agree edge by edge."
  },
  {
   "id": "F066",
@@ -12,11 +28,27 @@
   "why": "The same defect as [F140](#f140), found twice."
  },
  {
+  "id": "F075",
+  "why": "Not a finding: python-igraph has no function for alpha and power centrality, which the R package has. The matrix has no entry for it."
+ },
+ {
   "id": "F090",
   "why": "A report on a public forum about graph-tool 3.9 that was never measured here and has no primary source."
  },
  {
+  "id": "F105",
+  "why": "The same defect as [F017](#f017): one rule loses the rank at self-loops and at parallel edges."
+ },
+ {
   "id": "F111",
   "why": "The same defect as [F119](#f119), found first on a larger graph."
+ },
+ {
+  "id": "F204",
+  "why": "The same defect as [F235](#f235): the clustering coefficient with self-loops."
+ },
+ {
+  "id": "F250",
+  "why": "Held back until a program shows it. It said that remstimate stops short of the maximum of its own likelihood on two event streams, from stored outputs alone and without the convergence state of the runs."
  }
 ]

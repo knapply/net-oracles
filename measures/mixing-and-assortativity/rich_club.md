@@ -44,6 +44,8 @@ Rich-club coefficient of an undirected network for every degree, optionally norm
 
 ## Rich club {#rich_club}
 
+**One source on some networks:** `rich_club_normalized` on 2 of 8.
+
 Measure id: `rich_club`. Original family: Generators and rewiring.
 
 **Definition.** Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.
@@ -61,6 +63,10 @@ Measure id: `rich_club`. Original family: Generators and rewiring.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>rich_club</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.rich_club_coefficient(G, normalized = False)</code></td><td></td></tr><tr><td><code>rich_club_normalized</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td>normalization</td><td>abs 0.02, rel 0.1</td><td><code>nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7)</code></td><td>as for small_world_sigma (the normalization averages 200 rewired graphs)</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/rewiring.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/rewiring.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>rich_club</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/rich_club.csv">karate</a></td></tr><tr><td><code>rich_club_normalized</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/rewiring_networkx_oracle.py">rewiring_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/rich_club_normalized.csv">karate</a></td></tr></tbody></table></div>
 
 **References:** [colizza2006detecting](../../references.html#colizza2006detecting), [erdos2010simple](../../references.html#erdos2010simple), [hagberg2008exploring](../../references.html#hagberg2008exploring), [humphries2008network](../../references.html#humphries2008network), [maslov2002specificity](../../references.html#maslov2002specificity), [sporns2004small](../../references.html#sporns2004small), [telesford2011ubiquity](../../references.html#telesford2011ubiquity), [zhou2004rich](../../references.html#zhou2004rich)
 

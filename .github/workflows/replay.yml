@@ -13,6 +13,8 @@ name: replay
 #   equivalent answer it fails (FALSE) fails the job: a judge finding (runner/JUDGE_FINDINGS.md);
 # - ceiling: the count of rows no single answer can satisfy (runner.replay ceiling) may not rise
 #   above runner/unanswerable_pin.toml, and a planted pin one below the count must fail;
+# - garbage: the cells without a failing row when every answer is wrong, pinned and declared
+#   (runner/garbage.py): none held, and no more than runner/garbage_pin.toml;
 # - example: examples/candidate-networkx through the verify path a real candidate uses (its
 #   pin.toml, entries.toml, overlay.yaml and expect/) on the small tier of the pack it pins, with
 #   the candidate-agnosticism test (runner/tests/test_candidate_agnostic.py).
@@ -112,6 +114,12 @@ jobs:
           fi
           grep -q '^FAIL ceiling: unanswerable rows rose to' planted.txt
           echo "count above the ceiling caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+      # A candidate that knows nothing, pins it and declares every form there is: no cell may be held on
+      # it, and the cells that no source holds to a value may only fall (runner/garbage_pin.toml).
+      - name: What garbage can hold
+        run: |
+          set -o pipefail
+          python -m runner.garbage | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coverage of the whole small tier
         run: |
           set -o pipefail

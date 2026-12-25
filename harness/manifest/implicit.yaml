@@ -185,6 +185,6 @@ implicit_invalid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "each parameter set is outside the documented domain"
+      call: "each parameter set is outside the family's definition (derived/implicit.py INVALID gives the reason): 1 per set that is refused"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"

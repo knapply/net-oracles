@@ -61,7 +61,7 @@ nx_girvan_newman_lawful:
   tolerance: {rel: 0, abs: 0}
   object:
     check: girvan_newman
-    lines: "one line per node, its group at each of the first levels (the candidate's division)"
+    lines: "one line per node, its group at each of the first levels (the answered division)"
   oracles:
     definition:
       call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"
@@ -139,7 +139,7 @@ nx_edge_betweenness_partition_lawful:
   tolerance: {rel: 0, abs: 0}
   object:
     check: girvan_newman
-    lines: "one line per node, its group (the candidate's division)"
+    lines: "one line per node, its group (the answered division)"
   oracles:
     definition:
       call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"
@@ -202,6 +202,8 @@ nx_kernighan_lin:
         same bisection, are known answers (answers/families/nx_communities_seeded_forced.toml).
     networkx:
       call: "nx.community.kernighan_lin_bisection(G_sorted, (first half, rest), max_iter = 10, weight = 'weight' if weighted)"
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [florentine, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
@@ -243,6 +245,8 @@ nx_label_propagation:
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
       expect: [{property: label_prop_fixed_point}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
         karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
@@ -283,6 +287,8 @@ nx_greedy_modularity:
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
         kite, multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_osm_village,
@@ -323,6 +329,8 @@ nx_greedy_modularity_res:
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
@@ -339,6 +347,7 @@ nx_greedy_modularity_res:
         definition), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_modularity_nx:
+  non_numbers: [nan]
   params: {fn: cnx_modularity_nx}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -347,8 +356,14 @@ nx_modularity_nx:
       call: "sum over blocks of L_c / m - k_out,c k_in,c / m^2 (undirected: d_c^2 / (2m)^2), exact rationals over the edge list"
     networkx:
       call: "nx.community.modularity(G_natural, blocks, weight = 'weight' if weighted)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless, zero_weights, negative_weights]
+      reason: >-
+        Without edges, or with weights that add up to 0, every share is 0/0 and the modularity
+        undefined; NetworkX gives 0.
 
 nx_overlapping_modularity:
+  non_numbers: [nan]
   params: {fn: cnx_overlapping}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -357,6 +372,11 @@ nx_overlapping_modularity:
       call: "sum over the cover of 2 L~_c / D - (k~_c / D)^2, exact rationals"
     networkx:
       call: "nx.community.overlapping_modularity(G_simple_undirected, cover)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless, loops]
+      reason: >-
+        Without an edge between two nodes every share is 0/0 and the modularity undefined; NetworkX
+        gives 0.
 
 nx_partition_counts:
   params: {fn: cnx_partition_counts}
@@ -494,6 +514,8 @@ nx_seeded_labels:
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)"
       expect: [{property: seeded_labels_fixed}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
@@ -527,7 +549,9 @@ nx_seeded_labels_valid:
         seeded_labels_valid): [every node holds a most frequent label of the
         nodes it points to, the same counting both ends of every arc, the
         min(3, n) fluid communities are not empty and no node has a
-        neighbouring community of larger density; NA if not connected]; the
+        neighbouring community of larger density; NA if not connected], no
+        label in two components; one label for each component is valid only
+        (runner/standing.py) unless it is the one fixed point; the
         oracle checks no answer and writes [1, 1, 1], the last NA if not
         connected
     networkx:
@@ -546,6 +570,8 @@ nx_louvain_seeded:
     networkx:
       call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -571,12 +597,17 @@ nx_louvain_seeded_valid:
   object:
     check: louvain_partition
     lines: "one line per group: its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         louvain_partition): [every node is in exactly one group, the
-        modularity of the groups is at least that of the singletons];
+        modularity of the groups is at least that of the singletons and no
+        two groups can be merged for a larger one, as where the method
+        stops, up to its threshold of 1e-7]; a partition no better than every
+        node alone, one group or one group per component is valid only
+        (runner/standing.py);
         without edges [the groups are the singletons, NA] (modularity is 0 /
         0); the oracle checks no answer and writes [1, 1], or [1, NA]
         without edges
@@ -596,6 +627,8 @@ nx_leiden_seeded:
     networkx:
       call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -620,15 +653,22 @@ nx_leiden_seeded_valid:
   object:
     check: two_connected_partitions
     lines: "one line per group: 0 for the constant Potts model or 1 for modularity, then its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         two_connected_partitions): per quality function [every node is in
-        exactly one group, every group induces a connected subgraph]; the
+        exactly one group, every group induces a connected subgraph and no
+        two can be merged for a larger quality]; a partition whose modularity
+        is no better than that of every node alone, one group or one group
+        per component is valid only (runner/standing.py); the
         oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"
+      note: >-
+        NetworkX's Leiden can leave two communities that a merge improves (F251), on none of these
+        networks at these seeds.
 
 nx_naive_greedy_exact:
   params: {fn: cnx_naive_greedy_nx}
@@ -653,6 +693,8 @@ nx_naive_greedy_exact:
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.
       expect: [{property: no_better_merge}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
         gnp_und_sparse, kite, multi_loops_und, path10, real_small_borders_africa,
         real_small_borders_europe, real_weights_dir, real_weights_und, southern_women,

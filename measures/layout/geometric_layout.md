@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Grid, random, circle and sphere layouts {#concept-top}
 
+**Not established: the comparison checks nothing.** [Random layout](#layout_random): see the first lines there.
+
 Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `geometric_layout`. 4 measures.
 
 ## Definition {#concept-definition}
@@ -59,6 +61,8 @@ Measure id: `layout_grid`. Original family: Layout.
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## Random layout {#layout_random}
+
+**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`layout_random_distribution`, `layout_random_properties`).
 
 Measure id: `layout_random`. Original family: Layout.
 

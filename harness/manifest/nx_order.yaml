@@ -31,13 +31,13 @@ nxo_triangles_sorted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
-      expect: [{within: {abs: 2}}]
+      expect: [{same_as: definition/nxo_triangles_sorted_as_gephi}]
       differs_when: [loops]
       reason: >-
-        At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
-        for some of its neighbours and not for others (F204); 2 is the largest difference seen
-        (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
-        simple-graph definition.
+        Gephi counts, for a node with a self-loop, the triangle of the node itself twice and a
+        neighbour, for some neighbours and not for others (F235; clustering_zero states the rule,
+        fitted to its output). With the loops removed (parallel edges kept) its triangle counts
+        equal the simple-graph definition.
     definition:
       call: "triples of mutually adjacent nodes of the simple graph, sorted"
     networkx:
@@ -235,76 +235,116 @@ nxo_local_global_weighted:
         weight), so D^-1/2 is not real and the measure is not defined.
 
 nxo_directed_clustering:
+  non_numbers: [nan]
   params: {fn: nxo_directed_clustering}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Fagiolo's count of directed triangles over 2 (d (d - 1) - 2 b), parallel arcs once"
+      call: >-
+        Fagiolo's count of directed triangles over 2 (d (d - 1) - 2 b), parallel arcs once; no value
+        where that is 0 (fewer than two partners)
     networkx:
       call: "nx.clustering(nx.DiGraph(G))"
+      expect: [{values: [0]}]
+      differs_when: [directed]
+      everywhere: no tag marks a node with fewer than two partners
+      reason: >-
+        A node with fewer than two partners has no pair of them that could close: 0 / 0, no value.
+        NetworkX writes 0 there.
     graphblas:
       call: "nx.clustering(DiGraph, backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_as_graphblas}]
-      differs_when: [multi_edges, loops]
+      differs_when: [multi_edges, loops, directed]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. With self-loops two of
-        its three triangle products keep the diagonal, so a loop counts as a triangle side
-        and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
-        1e-17).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge. With self-loops two of its three
+        triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
+        (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
+        than two partners has no pair of them that could close: 0 / 0, no value.
+        graphblas-algorithms writes 0 there.
+      everywhere: no tag marks a node with fewer than two partners
     bctpy:
       call: "bct.clustering_coef_bd(A binary, no diagonal)"
+      expect: [{same_as: definition/nxo_directed_clustering_as_bctpy}]
+      differs_when: [directed]
+      everywhere: no tag marks a node with fewer than two partners
+      reason: >-
+        A node with fewer than two partners has no pair of them that could close: 0 / 0, no value.
+        bctpy writes 0 there.
 
 nxo_directed_clustering_weighted:
+  non_numbers: [nan]
   params: {fn: nxo_directed_clustering, weighted: true}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as nxo_directed_clustering with cube roots of weight products over the largest weight"
+      call: "as nxo_directed_clustering with the cube roots of the products of the three weights, each the total weight of the parallel arcs of an ordered pair over the largest such total; loops are out of the triangles and of the scale, as in clustering_onnela"
       undefined_when: [negative_weights]
       undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, loops, directed]
       reason: >-
-        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the
-        definition keeps the first.
+        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the definition adds
+        them up. NetworkX divides by the largest weight of the network, a self-loop's included (its
+        documentation: "normalized by the maximum weight in the network", F403), as in clustering_onnela:
+        on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives
+        0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
+        the largest weight is a loop (3,356,273 against 93,970 between two states), so its values
+        are 35.7 times smaller. A node with fewer than two partners has no pair of them that could
+        close: 0 / 0, no value. NetworkX writes 0 there.
+      everywhere: no tag marks a node with fewer than two partners
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition; NetworkX returns numbers.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
-      differs_when: [multi_edges, loops]
+      differs_when: [multi_edges, loops, directed]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
-        one (the last weight wins); the definition counts each edge. With self-loops two of
-        its three triangle products keep the diagonal, so a loop counts as a triangle side
-        and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
-        1e-17).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition adds their weights. With self-loops two of its three
+        triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
+        (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
+        than two partners has no pair of them that could close: 0 / 0, no value.
+        graphblas-algorithms writes 0 there.
+      everywhere: no tag marks a node with fewer than two partners
     bctpy:
       call: >-
-        bct.clustering_coef_wd(W / max(weights)), W the first of parallel arcs, loops left out
+        bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_bctpy}]
-      differs_when: [zero_weights]
+      differs_when: [zero_weights, directed]
       reason: >-
         BCT reads a matrix of weights in which 0 means no arc, so the arcs of weight 0 (254 on
-        state_migration) leave the degrees and the triangles.
+        state_migration) leave the degrees and the triangles. A node with fewer than two partners
+        has no pair of them that could close: 0 / 0, no value. bctpy writes 0 there.
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: the cube root of a negative weight (bea_use71's -156) is not
         part of Fagiolo's coefficient; BCT takes the real root and returns numbers.
+      everywhere: no tag marks a node with fewer than two partners
 
 nxo_successor_transitivity:
+  non_numbers: [nan]
   params: {fn: nxo_successor_transitivity}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over v and successors w of |S(v) and S(w)| over sum |S(v)| (|S(v)| - 1)"
+      call: >-
+        sum over v and successors w of |S(v) and S(w)| over sum |S(v)| (|S(v)| - 1); no value where
+        no node has two successors
     networkx:
       call: "nx.transitivity(nx.DiGraph(G)) (triangles over successors)"
+      expect: [{values: [0]}]
+      differs_when: [directed]
+      everywhere: no tag marks a digraph without a node of two successors
+      reason: >-
+        Where no node has two successors there is no pair that could close: 0 / 0, no value.
+        NetworkX writes 0.
 
 nxo_node_reciprocity:
   non_numbers: [nan]
@@ -361,10 +401,12 @@ nxo_prominent_value:
       differs_when: [disconnected]
       reason: >-
         NetworkX's exact search maximizes the group betweenness with endpoints and subtracts the
-        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so NetworkX
-        can return a group that is not the best (finding F002), and which of several equally good groups it stops
-        at follows its pruning. The definition oracle searches the value without endpoints over every group. What it returns is the value of a group, never above the best
-        one's.
+        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so
+        NetworkX can return a group that is not the best (finding F002), and which of several
+        equally good groups it stops at follows its pruning. The definition oracle searches the
+        value without endpoints over every group. What it returns is the value of a group, never
+        above the best one's. No closer form: which group its pruning keeps depends on the order of
+        the nodes.
 nxo_prominent_group:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2}

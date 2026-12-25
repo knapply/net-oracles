@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Panther {#concept-top}
 
+**Not established: one source.** [Panther](#panther): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and link prediction. Concept id: `panther`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -39,6 +41,8 @@ The k nodes most similar to a source by Panther: how often random paths contain 
 [hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
 
 ## Panther {#panther}
+
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`panther`).
 
 Measure id: `panther`. Original family: Graph theory and combinatorics.
 

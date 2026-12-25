@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "findings_withdrawn.json",
- "description": "Findings that were published and taken back, with the reason. Their ids are not used again and their links lead to this list.",
+ "description": "Findings that were published and are no longer in findings.json, with the reason: false, merged into another, no disagreement, or held back. Their ids are not used again and their links lead to this list.",
  "type": "array",
  "items": {
   "type": "object",

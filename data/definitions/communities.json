@@ -411,8 +411,7 @@
        "status": "no_value",
        "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; kite and two_triangles_isolate have a degenerate leading eigenvalue (see the direct evaluation of the definition), so the division is not unique;",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -446,8 +445,7 @@
        "status": "no_value",
        "behaviour": "igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -481,8 +479,7 @@
        "status": "differs",
        "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there;",
        "source": "conventions.json leading_eigen / leading_eigen",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     },
@@ -518,8 +515,7 @@
        "status": "differs",
        "behaviour": "igraph puts each isolated node in a group of its own; the reference leaves isolated nodes, whose eigenvector components are zero, on the non-positive side of each division. Isolated nodes add nothing to modularity, so the modularity of the two partitions is the same (checked by leading_eigen). With symmetric positions the leading eigenvector of a division can be repeated or have zero components, which the two place differently. as for leading_eigen (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
        "source": "conventions.json leading_eigen / leading_eigen_membership",
-       "measure": "leading_eigen",
-       "finding": "F011"
+       "measure": "leading_eigen"
       }
      }
     }
@@ -1428,8 +1424,7 @@
        "status": "differs",
        "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
        "source": "conventions.json label_propagation / label_prop_semisync",
-       "measure": "label_propagation",
-       "finding": "F029"
+       "measure": "label_propagation"
       }
      }
     },
@@ -1441,8 +1436,7 @@
        "status": "differs",
        "behaviour": "NetworkX runs on the simple graph here (parallel edges once, no loops); the reference counts parallel edges with their multiplicity",
        "source": "conventions.json label_propagation / label_prop_semisync",
-       "measure": "label_propagation",
-       "finding": "F029"
+       "measure": "label_propagation"
       }
      }
     },
@@ -1788,10 +1782,9 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
        "source": "conventions.json walktrap / walktrap_cut2",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1800,11 +1793,10 @@
      "definition_gives": "A loop is a step staying in place and enters \\(P\\) and \\(d(k)\\); how it is counted is a convention.",
      "tools": {
       "igraph": {
-       "status": "no_value",
-       "behaviour": "on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+       "status": "differs",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges is not documented. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1813,11 +1805,10 @@
      "definition_gives": "Weights add to \\(P\\).",
      "tools": {
       "igraph": {
-       "status": "no_value",
-       "behaviour": "on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+       "status": "differs",
+       "behaviour": "How igraph's walks treat self-loops and parallel edges is not documented. On the compared network that has both, its partition is the reference's for walks of 4 steps and another for walks of 2.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -1831,10 +1822,9 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule;",
+       "behaviour": "Exact ties between pairs of groups occur during the merges; the reference breaks them by group names and igraph by an undocumented rule, so the partitions can differ.",
        "source": "conventions.json walktrap / walktrap",
-       "measure": "walktrap",
-       "finding": "F010"
+       "measure": "walktrap"
       }
      }
     },
@@ -2405,10 +2395,9 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "on two nodes both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0; the reference reports 1, the value for every other pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph NaN igraph raises an error for fewer than two nodes; the reference reports NaN.",
+       "behaviour": "igraph raises an error for fewer than two nodes; the reference reports NaN.",
        "source": "conventions.json compare_partitions / compare_adjusted_rand",
-       "measure": "compare_partitions",
-       "finding": "F036"
+       "measure": "compare_partitions"
       }
      }
     },
@@ -2418,10 +2407,9 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "on two nodes both fixed partitions are all singletons, so the two are identical and Hubert and Arabie's formula is 0/0;",
+       "behaviour": "igraph raises an error for fewer than two nodes; the reference reports NaN.",
        "source": "conventions.json compare_partitions / compare_adjusted_rand",
-       "measure": "compare_partitions",
-       "finding": "F036"
+       "measure": "compare_partitions"
       }
      }
     },

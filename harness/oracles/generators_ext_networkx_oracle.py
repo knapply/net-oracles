@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/generators_ext.yaml (encodings in the candidate's adapter, case
+manifest/generators_ext.yaml (encodings in the area's definition oracle, case
 tables and node numbering in derived/generators_ext.py): the named graph
 generators, Pruefer coding, graphicality tests, complement and the four graph
 products. The lattices label nodes by pairs; the integer is the rank of the

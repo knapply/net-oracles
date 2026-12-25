@@ -40,20 +40,11 @@ cx_bc_all_distinct_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
-      differs_when: [zero_weights]
-      reason: >-
-        O7: shortest paths through an edge of length 0: the definition oracle's
-        distance test puts a node on shortest paths it is not on (a node joined to the
-        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
-        not a simple path), so even a tree gets wrong values (fuzz.md).
+        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
+        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
+        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
+        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
+        negative length leaves no shortest path.
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -90,31 +81,55 @@ cx_ebc_all_distinct:
         its own value (igraph).
 
 cx_bc_subset_nx:
-  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact}
+  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: sets, parallel: collapse, tie: exact}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "pairs s in even, t in thirds; node-sequence path counts; NetworkX's subset rescaling"
+      call: >-
+        the sum over s in even, t in thirds, s != t, of sigma_sv sigma_vt / sigma_st, node-sequence
+        path counts, as it stands: Brandes (2008) sums over the pairs of the two sets, and nothing
+        is halved on an undirected network
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = False)"
+      expect: [{scale: 0.5}]
+      differs_when: [undirected]
+      reason: >-
+        NetworkX halves the sum of an undirected network, as for the pairs of all nodes, where each
+        pair is met from both ends; a pair of a source and a target is met once.
     pyigraph:
-      call: "g.betweenness(directed, sources = even, targets = thirds) on the simple network: igraph's sum, halved when undirected"
+      call: >-
+        g.betweenness(directed, sources = even, targets = thirds) on the simple network
+      expect: [{scale: 0.5}]
+      differs_when: [undirected]
+      reason: >-
+        igraph halves the sum of an undirected network, as for the pairs of all nodes, where each
+        pair is met from both ends; a pair of a source and a target is met once.
 
 cx_bc_subset_nx_normalized:
-  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, normalized: true}
+  non_numbers: [nan]
+  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: sets, parallel: collapse, tie: exact, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_bc_subset_nx, normalized"
+      call: >-
+        as cx_bc_subset_nx, over the (n - 1)(n - 2) ordered pairs of other nodes (Freeman's constant
+        for betweenness over all pairs); no value below three nodes, 0 / 0
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = True)"
+      expect: [{values: [0]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        Below three nodes there is no pair of other nodes and the divisor (n - 1)(n - 2) is 0: 0 /
+        0, no value. NetworkX writes 0.
     pyigraph:
-      call: "as cx_bc_subset_nx, the sum over ordered pairs divided by (n - 1)(n - 2)"
+      call: >-
+        g.betweenness(directed, sources = even, targets = thirds) on the simple network, the sum
+        over ordered pairs divided by (n - 1)(n - 2)
 
 cx_bc_subset_nx_weighted:
-  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, weighted: true}
+  params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: sets, parallel: collapse, tie: exact, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
@@ -124,22 +139,21 @@ cx_bc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
-      differs_when: [zero_weights]
-      reason: >-
-        O7: shortest paths through an edge of length 0: the definition oracle's
-        distance test puts a node on shortest paths it is not on (a node joined to the
-        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
-        not a simple path), so even a tree gets wrong values (fuzz.md).
+        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
+        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
+        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
+        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
+        negative length leaves no shortest path.
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
+      differs_when: [zero_weights, undirected]
+      reason: >-
+        With an edge of length 0 both its ends are each other's predecessors, and NetworkX counts
+        shortest paths over predecessors at tied distances (F103); the definition lists the shortest
+        paths, which visit no node twice: on the 3-node tree 0-1 (2), 0-2 (0) only node 0 lies
+        between two others. NetworkX halves the sum of an undirected network, as for the pairs of
+        all nodes, where each pair is met from both ends; a pair of a source and a target is met
+        once.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -151,38 +165,64 @@ cx_bc_subset_nx_weighted:
         edges). The tag negative_weights declares the same on every input with a negative weight
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
+      expect: [{same_as: definition/cx_bc_subset_nx_weighted_as_networkx}]
     pyigraph:
       call: "g.betweenness(directed, weights, sources = even, targets = thirds) on the simple network with the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
         igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
         is not defined, and a negative one has no shortest path on an undirected network.
+      expect: [{scale: 0.5}]
+      differs_when: [undirected]
+      reason: >-
+        igraph halves the sum of an undirected network, as for the pairs of all nodes, where each
+        pair is met from both ends; a pair of a source and a target is met once.
 
 cx_ebc_subset_nx:
-  params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact}
+  params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: sets, parallel: collapse, tie: exact}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, normalized = False)"
+      expect: [{same_as: definition/cx_ebc_subset_nx_as_networkx}]
+      differs_when: [directed, undirected]
+      everywhere: the split and the halving follow from the shortest paths, which no tag describes
+      reason: >-
+        NetworkX passes what a node that is no target carries to its predecessors in equal parts,
+        not in proportion to their numbers of paths (finding F024), and halves the sum of an
+        undirected network.
     definition:
-      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
+      call: >-
+        edge shares sigma_su sigma_vt / sigma_st summed over s in even, t in thirds, s != t (Brandes
+        2008; the formula NetworkX documents), nothing halved; a pair's value in equal parts to its
+        parallel edges, a loop 0 (centrality_extra_definition_oracle.py)
+    pyigraph:
+      call: "g.edge_betweenness(directed, sources = even, targets = thirds) on the network with parallel edges collapsed and loops dropped; a pair's value split equally among its parallel edges, a loop 0 (pyigraph_oracle.py)"
+      expect: [{scale: 0.5}]
+      differs_when: [undirected]
+      reason: >-
+        igraph halves the sum of an undirected network, as for the pairs of all nodes, where each
+        pair is met from both ends; a pair of a source and a target is met once.
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no edge values.
 
 cx_ebc_subset_nx_weighted:
-  params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact, weighted: true}
+  params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: sets, parallel: collapse, tie: exact, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     networkx:
       call: "nx.edge_betweenness_centrality_subset(G, even, thirds, weight = 'weight')"
-      differs_when: [zero_weights]
+      differs_when: [zero_weights, directed, undirected]
       reason: >-
-        F103: with an edge of weight 0 NetworkX counts shortest paths at tied
-        distances, so both ends of the edge are each other's predecessors and
-        the edge is credited with paths that do not cross it (two nodes joined
-        by an edge of weight 0, sources and targets {0}: 0.25 where 0 is
-        right; 0 with weight 1). The fuzz lane keys it as O7 (fuzz.md).
+        F103: with an edge of weight 0 NetworkX counts shortest paths at tied distances, so both
+        ends of the edge are each other's predecessors and the edge is credited with paths that do
+        not cross it (two nodes joined by an edge of weight 0, sources and targets {0}: 0.25 where 0
+        is right; 0 with weight 1). The fuzz lane keys it as O7 (fuzz.md). NetworkX passes what a
+        node that is no target carries to its predecessors in equal parts, not in proportion to
+        their numbers of paths (finding F024), and halves the sum of an undirected network.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -194,78 +234,103 @@ cx_ebc_subset_nx_weighted:
         edges). The tag negative_weights declares the same on every input with a negative weight
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
+      everywhere: the split and the halving follow from the shortest paths, which no tag describes
+      expect: [{same_as: definition/cx_ebc_subset_nx_weighted_as_networkx}]
     definition:
-      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
+      call: "as cx_ebc_subset_nx with weighted lengths; each parallel edge of the shortest length gets an equal part"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. A
-        zero-length arc between two nodes at the same distance makes each a shortest-path
-        predecessor of the other, so the shortest-path DAG this accumulation walks does not
-        exist and sigma_sv / sigma_sw comes out as 0/0 (the definition oracle raises
-        ZeroDivisionError on bea_use71 and state_migration); bea_use71 has 118, senate_month
-        has 70, state_migration has 254 zero-weight edges.
+        As cx_bc_subset_nx_weighted: on state_migration the shortest paths over arcs of length 0 are
+        too many to list, and a cycle of negative length leaves no shortest path.
 
 cx_bc_sampled:
-  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
+  non_numbers: [nan]
+  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: pivots, parallel: collapse, tie: exact, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sources: the 7 nodes random.Random(3).sample(range(n), 7) picks; NetworkX's rescaling for samples"
+      call: >-
+        n / k times the sum over the k = 7 sources random.Random(3).sample(range(n), 7) picks
+        (Brandes and Pich 2007), over the (n - 1)(n - 2) pairs of other nodes; no value below three
+        nodes, 0 / 0
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, seed = 3)"
+      expect: [{same_as: definition/cx_bc_sampled_as_networkx}]
+      differs_when: [directed, undirected]
+      everywhere: every network with a path between two other nodes has it, and no tag marks one
+      reason: >-
+        NetworkX scales by the sources a node can have: a node that is itself a source is divided by
+        k - 1 of them, any other by k, where the paper has k / n of the sum over all sources for
+        every node. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.
     pyigraph:
-      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, over k (n - 2) with k = 7, or 6 at a sampled node"
+      call: >-
+        g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, the sum over
+        ordered pairs times n / k over (n - 1)(n - 2)
 
 cx_bc_sampled_raw:
-  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact}
+  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: pivots, parallel: collapse, tie: exact}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_bc_sampled, unnormalized"
+      call: >-
+        n / k times the sum over the k = 7 sources random.Random(3).sample(range(n), 7) picks
+        (Brandes and Pich 2007), halved on an undirected network
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, normalized = False, seed = 3)"
+      expect: [{same_as: definition/cx_bc_sampled_raw_as_networkx}]
+      differs_when: [directed, undirected]
+      everywhere: every network with a path between two other nodes has it, and no tag marks one
+      reason: >-
+        NetworkX scales by the sources a node can have: a node that is itself a source is divided by
+        k - 1 of them, any other by k, where the paper has k / n of the sum over all sources for
+        every node.
     pyigraph:
-      call: "as cx_bc_sampled, times (n - 1)(n - 2), halved when undirected"
+      call: >-
+        g.betweenness(directed, sources = the 7 sampled nodes) on the simple network (halved by
+        igraph when undirected), times n / k
 
 cx_bc_sampled_endpoints:
-  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, endpoints: true}
+  non_numbers: [nan]
+  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: pivots, parallel: collapse, tie: exact, normalized: true, endpoints: true}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_bc_sampled, with endpoints"
+      call: >-
+        as cx_bc_sampled, a path counting at both its ends too, over the n (n - 1) ordered pairs; no
+        value on one node, 0 / 0
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, endpoints = True, seed = 3)"
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no pair, and the divisor n (n - 1) is 0: 0 / 0, no value. NetworkX writes 0.
     pyigraph:
-      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, plus 1 at both ends of every pair with a finite g.distances, over 7 (n - 1)"
+      call: >-
+        g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, plus 1 at both
+        ends of every pair with a finite g.distances, times n / k over n (n - 1)
 
 cx_bc_sampled_weighted:
-  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, weighted: true}
+  non_numbers: [nan]
+  params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: pivots, parallel: collapse, tie: exact, normalized: true, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_bc_sampled with weighted lengths"
+      call: >-
+        as cx_bc_sampled with weighted lengths
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
-      differs_when: [zero_weights]
-      reason: >-
-        O7: shortest paths through an edge of length 0: the definition oracle's
-        distance test puts a node on shortest paths it is not on (a node joined to the
-        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
-        not a simple path), so even a tree gets wrong values (fuzz.md).
+        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
+        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
+        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
+        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
+        negative length leaves no shortest path.
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -279,11 +344,15 @@ cx_bc_sampled_weighted:
         edges). The tag negative_weights declares the same on every input with a negative weight
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
-      differs_when: [zero_weights]
+      differs_when: [zero_weights, directed, undirected]
       reason: >-
-        O7: shortest paths through an edge of length 0: the tool counts paths at tied
-        distances, so the two ends of the edge are each other's predecessors and a
-        node is credited with paths it is not on (fuzz.md).
+        O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so
+        the two ends of the edge are each other's predecessors and a node is credited with paths it
+        is not on (fuzz.md). NetworkX scales by the sources a node can have: a node that is itself a
+        source is divided by k - 1 of them, any other by k, where the paper has k / n of the sum
+        over all sources for every node.
+      everywhere: every network with a path between two other nodes has it, and no tag marks one
+      expect: [{same_as: definition/cx_bc_sampled_weighted_as_networkx}]
     pyigraph:
       call: "as cx_bc_sampled with weights, the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
       undefined_when: [zero_weights, negative_weights]
@@ -292,14 +361,21 @@ cx_bc_sampled_weighted:
         is not defined, and a negative one has no shortest path on an undirected network.
 
 cx_ebc_sampled:
-  params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
+  non_numbers: [nan]
+  params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: pivots, parallel: collapse, tie: exact, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "edge shares for the sampled sources; NetworkX's rescaling"
+      call: >-
+        edge shares for the sampled sources, n / k times their sum over the n (n - 1) ordered pairs
+        (Brandes and Pich 2007), which is the sum over k (n - 1), NetworkX's divisor too
     networkx:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no pair, and a loop's share of no pair is 0/0. NetworkX writes 0.
     pyigraph:
       call: "g.edge_betweenness(directed, sources = the 7 sampled nodes) on the simple network, over 7 (n - 1); a pair's value split equally among its parallel edges, a loop 0"
       undefined_when: [edgeless]
@@ -332,20 +408,11 @@ cx_percolation_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
-      differs_when: [zero_weights]
-      reason: >-
-        O7: shortest paths through an edge of length 0: the definition oracle's
-        distance test puts a node on shortest paths it is not on (a node joined to the
-        source by an edge of weight 0 lies at distance d(s, t) along a detour that is
-        not a simple path), so even a tree gets wrong values (fuzz.md).
+        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
+        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
+        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
+        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
+        negative length leaves no shortest path.
     networkx:
       call: "nx.percolation_centrality(G, states = ..., weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -372,19 +439,38 @@ cx_load:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "for every pair, a unit of flow pushed back from t to s and split equally among predecessors (exact arithmetic)"
+      call: >-
+        for every ordered pair, one unit sent from s to t along the shortest paths, split at every
+        node in equal parts among the next nodes (Goh, Kahng and Kim 2001), exact arithmetic
     networkx:
       call: "nx.load_centrality(G, normalized = False)"
+      expect: [{same_as: definition/cx_load_as_networkx}]
+      differs_when: [directed]
+      reason: >-
+        NetworkX sends the unit back from t to s, split among the nodes just before, which on a
+        digraph is another split: on the arcs 0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5
+        node 1 carries 1/2 of the unit from 0 to 5, and 3/4 in NetworkX. On an undirected network
+        the two ends of a pair change places and the sums agree.
 
 cx_load_normalized:
+  non_numbers: [nan]
   params: {fn: cx_load, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_load, divided by (n - 1)(n - 2)"
+      call: >-
+        as cx_load, divided by (n - 1)(n - 2); no value below three nodes, 0 / 0
     networkx:
       call: "nx.load_centrality(G)"
+      expect: [{same_as: definition/cx_load_normalized_as_networkx}]
+      differs_when: [directed, one_node, two_nodes]
+      reason: >-
+        NetworkX sends the unit back from t to s, split among the nodes just before, which on a
+        digraph is another split: on the arcs 0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5
+        node 1 carries 1/2 of the unit from 0 to 5, and 3/4 in NetworkX. On an undirected network
+        the two ends of a pair change places and the sums agree. Below three nodes the normalized
+        value is 0 / 0, and NetworkX writes 0.
 
 cx_load_cutoff:
   params: {fn: cx_load, cutoff: 2}
@@ -443,8 +529,19 @@ cx_edge_load:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge"
+      expect: [{same_as: definition/cx_edge_load_as_networkx}]
+      differs_when: [directed, undirected]
+      everywhere: the credit of 1 per source is given on every network with an edge
+      reason: >-
+        NetworkX's procedure is not the load carried to the edges: every source credits both orders
+        of every edge with 1, whether or not a path of its own uses the edge, and what a node passes
+        on is divided by the number of its own predecessors one step later. On six nodes all joined
+        each edge carries the two units of its own pair, and NetworkX writes 6, one for each source.
     definition:
-      call: "NetworkX's edge-load procedure in rational arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each source, values passed inward from the farthest node, divided by the predecessor's number of predecessors; summed over sources"
+      call: >-
+        the units of cx_load on the edges: for every edge (u, v) what goes over the arc from u to v
+        and over the arc from v to u (0 where there is none), summed over the ordered pairs; an
+        undirected edge has one load, both ways together, on both
 
 cx_edge_load_cutoff:
   params: {fn: cx_edge_load, cutoff: 2}
@@ -453,8 +550,17 @@ cx_edge_load_cutoff:
   oracles:
     networkx:
       call: "nx.edge_load_centrality(G, cutoff = 2)"
+      expect: [{same_as: definition/cx_edge_load_cutoff_as_networkx}]
+      differs_when: [directed, undirected]
+      everywhere: the credit of 1 per source is given on every network with an edge
+      reason: >-
+        NetworkX's procedure is not the load carried to the edges: every source credits both orders
+        of every edge with 1, whether or not a path of its own uses the edge, and what a node passes
+        on is divided by the number of its own predecessors one step later. On six nodes all joined
+        each edge carries the two units of its own pair, and NetworkX writes 6, one for each source.
     definition:
-      call: "as cx_edge_load, the breadth-first search from each source stopped at distance 2"
+      call: >-
+        as cx_edge_load over the pairs within distance 2
 
 cx_cfb:
   non_numbers: [nan]
@@ -463,13 +569,7 @@ cx_cfb:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "throughput summed over pairs, currents from the Laplacian pseudo-inverse (numpy)"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
+      call: "throughput summed over pairs, currents from the Laplacian pseudo-inverse (numpy), over (n - 1)(n - 2) / 2; no value below three nodes, 0 / 0"
     networkx:
       call: "nx.current_flow_betweenness_centrality(G)"
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
@@ -488,12 +588,6 @@ cx_cfb_raw:
   oracles:
     definition:
       call: "as cx_cfb, unnormalized"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, normalized = False)"
       undefined_when: [disconnected, multi_edges]
@@ -533,6 +627,7 @@ cx_cfb_raw:
         connected graphs and raises an error otherwise.
 
 cx_cfb_weighted:
+  non_numbers: [nan]
   params: {fn: cx_current_flow, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -543,12 +638,6 @@ cx_cfb_weighted:
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Current flow needs conductances that are not negative, as for cx_cfc_weighted: with a
@@ -620,7 +709,8 @@ cx_ecfb_raw:
         solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
         number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfb_subset_nx:
-  params: {fn: cx_current_flow_subset, networkx: true}
+  non_numbers: [nan]
+  params: {fn: cx_current_flow_subset}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
@@ -633,53 +723,20 @@ cx_cfb_subset_nx:
         (on a disconnected network no current flows between the components, so the sum over all
         pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0 or forms a
         random walk without steps.
-      expect: [{within: {rel: 1.7e-11, abs: 1.3e-13}}]
-      differs_on: [real_small_senate_month]
+      expect: [{same_as: definition/cx_cfb_subset_nx_as_networkx}]
+      differs_when: [undirected]
+      everywhere: the constant is subtracted on every network
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
-        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
-        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
-        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
-        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
-        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
-        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
-        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
-        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
-        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
-        the throughput the solve gives, not to the value: the entry subtracts 1 / (n - 2) = 1/128 =
-        0.0078 from every node, so node 111 (throughput 0.0076861) is left with -0.00012637083809288444
-        (exact, 200-bit integers), where NetworkX has -0.00012637083808113639, off by 1.2e-14: 9.3e-11 of
-        the small rest and 1.5e-12 of the throughput. The absolute part is that term's share, 1.7e-11 / 128. The
-        entry reads the network unweighted; its negative weights play no part.
+        NetworkX credits each end of a pair with half the unit current it sends or takes in, and
+        then subtracts 1 / (n - 2) from every node, the credit of all pairs, whatever the two sets
+        (finding F095): values fall below 0. cx_cfb_subset holds the same flows with both undone.
+        The tolerance is the rounding bound of NetworkX's dense solve on senate_month, as in
+        cx_cfb_subset: largest difference from the reading 3.0e-14.
+      tolerance: {rel: 1.7e-11, abs: 1.3e-13}
     definition:
-      call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
-      undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
-      undefined_reason: >-
-        Compared where NetworkX defines the measure (connected simple
-        graphs), the scope of this NetworkX-convention entry.
-
-cx_ecfb_subset_nx:
-  params: {fn: cx_current_flow_subset, networkx: true, output: edges}
-  applies_to: undirected
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    networkx:
-      call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
-      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and raises an error
-        otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
-        2) = 0 or forms a random walk without steps.
-    definition:
-      call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
-      undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
-      undefined_reason: >-
-        Compared where NetworkX defines the measure (connected simple
-        graphs), the scope of this NetworkX-convention entry.
+      call: >-
+        as cx_cfb_subset: throughput over ordered pairs s in even, t in thirds, s != t, endpoints
+        excluded, / (n - 1)(n - 2)
 
 cx_cfb_approx:
   non_numbers: [nan]
@@ -688,19 +745,19 @@ cx_cfb_approx:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "mean throughput over the same pairs times n(n - 1)/((n - 1)(n - 2))"
+      call: "mean throughput over the same pairs times n(n - 1)/((n - 1)(n - 2)); no value below three nodes, where the factor is 0 / 0"
     networkx:
       call: "nx.approximate_current_flow_betweenness_centrality(G, epsilon = 0.5, seed = 1), the runner passing the same pairs"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error otherwise
         (on a disconnected network no current flows between the components, so the sum over all
-        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
-        random walk without steps.
-      expect: [{within: {rel: 1.7e-11}}]
+        pairs is not defined).
+      expect: [{within: {rel: 1.7e-11}}, {instead: [0]}, {instead: [0, 0]}]
+      differs_when: [one_node, two_nodes]
       differs_on: [real_small_senate_month]
       reason: >-
+        One node or two have no pair of others, 0/0 in the scale; NetworkX writes 0 for each. Beyond that,
         NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
         nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
         gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
@@ -727,12 +784,14 @@ cx_cfc:
     networkx:
       call: "nx.current_flow_closeness_centrality(G)"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
-        2) = 0 or forms a random walk without steps.
+        sum over all pairs is not defined).
+      expect: [{instead: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance to add up, and 1 over the empty sum has no value. NetworkX writes 1.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]
@@ -742,7 +801,7 @@ cx_cfc:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{le: true}]
+      expect: [{same_as: definition/cx_cfc_as_netrankr}]
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
@@ -774,13 +833,16 @@ cx_cfc_weighted:
     networkx:
       call: "nx.current_flow_closeness_centrality(G, weight = 'weight')"
       undefined_when: [disconnected, multi_edges, negative_weights]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
-        2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
+        sum over all pairs is not defined). Negative weights: no current-flow value
         is defined (the definition's reason above).
+      expect: [{instead: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance to add up, and 1 over the empty sum has no value. NetworkX writes 1.
+
 cx_second_order:
   non_numbers: [nan]
   params: {fn: cx_second_order}
@@ -956,7 +1018,7 @@ cx_resistance:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
-      expect: [{ge: true}]
+      expect: [{same_as: definition/cx_resistance_as_netrankr}]
       differs_when: [multi_edges, loops]
       reason: >-
         netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
@@ -1123,7 +1185,7 @@ cx_communicability:
       call: "indirect_relations(g, 'walks', FUN = walks_exp)"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
-      expect: [{le: true}]
+      expect: [{same_as: definition/cx_communicability_as_netrankr}]
       differs_when: [loops, multi_edges]
       reason: >-
         netrankr reads the simple graph (parallel edges collapsed, loops dropped); the
@@ -1503,18 +1565,6 @@ cx_reaching_global_weighted:
         The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
       differs_when: [multi_edges, integer_weights]
 
-cx_ebc_subset_proportional:
-  params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: proportional, tie: exact}
-  applies_to: any
-  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: "edge shares sigma_su sigma_vt / sigma_st for s in even, t in thirds (the formula NetworkX documents), NetworkX's subset rescaling"
-    pyigraph:
-      call: "g.edge_betweenness(directed, sources = even, targets = thirds) on the network with parallel edges collapsed and loops dropped; a pair's value split equally among its parallel edges, a loop 0 (pyigraph_oracle.py)"
-      undefined_when: [edgeless]
-      undefined_reason: A network without edges has no edge values.
-
 cx_load_weighted_definition:
   params: {fn: cx_load, weighted: true}
   applies_to: any
@@ -1522,18 +1572,13 @@ cx_load_weighted_definition:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_load with weighted lengths; every predecessor receives its share"
+      call: "as cx_load with weighted lengths; split among all the next nodes; no value where arcs of length 0 close a cycle of shortest-path arcs, round which the unit would go without end"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        bea_use71, senate_month, state_migration: arcs of length 0 or below close cycles of
+        shortest-path arcs, round which a unit sent on from node to node would go
+        without end. The tag negative_weights declares every input with a negative weight.
     networkx/cx_load_weighted:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight'): the golden files of cx_load_weighted (NetworkX)"
       only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
@@ -1545,7 +1590,7 @@ cx_load_weighted_definition:
         predecessor, so NetworkX computes the definition; on les_miserables,
         twomode_weighted, weighted_dir and weighted_und the rule fires.
     sna:
-      call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit, on the transpose of a digraph (r_centrality_extra.R)"
+      call: "sna::loadcent(W, ignore.eval = FALSE) less the endpoint credit (r_centrality_extra.R)"
       differs_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und]
       reason: >-
         sna's shortest-path counts on valued networks are wrong (finding

@@ -137,7 +137,8 @@ class Tools(unittest.TestCase):
 
 class PublishedSums(unittest.TestCase):
     """What the records of 2026 hold, six digits of each tool's own sum, is what the reference gives once
-    normalized as that tool does: for graph-tool the evidence for the normalization its adapter undoes."""
+    normalized as that tool does: for graph-tool the evidence for the normalization its adapter undoes. Later
+    records hold the sum with that undone, not rounded: it is the reference's own."""
 
     def test_sums(self):
         import graphs as G
@@ -148,7 +149,7 @@ class PublishedSums(unittest.TestCase):
             for ln in f:
                 r = json.loads(ln)
                 if r.get("kind") == "cell" and r["entry"] == "betweenness" and "sum" in (r.get("digest") or {}):
-                    sums.setdefault(r["graph"]["name"], {})[r["subject"]["name"]] = r["digest"]["sum"]
+                    sums.setdefault(r["graph"]["name"], {})[r["subject"]["name"]] = r["digest"]
             for g in ("dgnm8", "dkron8", "dgnm10", "kron12", "road12"):
                 path = G.materialize(g, spec["graphs"][g], spec["seed"], cache)
                 n, directed, edges = common.read_edges(path)
@@ -160,7 +161,11 @@ class PublishedSums(unittest.TestCase):
                 want["pyigraph"] = want["networkx"]
                 for tool, x in want.items():
                     if tool in sums.get(g, {}):
-                        self.assertEqual(sums[g][tool], common.sig(x), (g, tool))
+                        got = sums[g][tool]
+                        if "id_sum" in got:
+                            self.assertLessEqual(abs(got["sum"] - ref["sum"]), ref["rtol"] * ref["sum"], (g, tool))
+                        else:
+                            self.assertEqual(got["sum"], common.sig(x), (g, tool))
                         seen += 1
         self.assertGreaterEqual(seen, 12)
 
@@ -245,13 +250,15 @@ class Session(unittest.TestCase):
 
 
 class PublishedCells(unittest.TestCase):
-    def test_no_published_betweenness_has_a_ratio_and_the_times_stand(self):
+    def test_no_published_betweenness_has_a_ratio_without_proof_and_the_times_stand(self):
         rows = [r for r in csv.DictReader(open(os.path.join(BENCH, "results", "hosted-ratios.csv"))) if r["entry"] == "betweenness"]
         ok = [r for r in rows if r["status"] == "ok"]
         self.assertTrue(ok)
         for r in ok:
-            self.assertEqual((r["ratio"], r["verdict"]), ("", "flagged"))
-            self.assertIn("work-unproven", r["flags"])
+            if r["subject"] in ("networkit", "gapbs"):  # sources of their own: never held to anything
+                self.assertIn("work-unproven", r["flags"])
+            if r["flags"]:
+                self.assertEqual((r["ratio"], r["verdict"]), ("", "flagged"))
             self.assertTrue(float(r["median_seconds"]) > 0)
 
 

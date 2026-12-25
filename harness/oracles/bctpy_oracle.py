@@ -36,7 +36,7 @@ def binary(fx):
 
 
 def symmetric(fx):
-    """The undirected binary reading (the candidate's reading of a directed
+    """The undirected binary reading (the entry's reading of a directed
     network for clustering and transitivity)."""
     a = binary(fx)
     return np.maximum(a, a.T)
@@ -86,18 +86,15 @@ def compute(variant: str, spec: dict, fx):
         return None
     if fn == "nxo_directed_clustering" and fx.directed:
         if wt:
-            # as the definition: the first of parallel arcs, over the largest weight of any arc
-            w = np.zeros((n, n))
-            for a, b, x in simple_edges(fx, keep="first"):
-                w[a, b] = x
-            top = max(fx.weights, default=0.0)
+            w = summed(fx)
+            top = w.max()
             return vec(bct.clustering_coef_wd(w / top if top else w))
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":
         return [float(bct.transitivity_bu(symmetric(fx)))]
     if fn == "dm_index" and e["index"] == "global_efficiency":
         if wt:
-            # BCT reads weights as strengths (length 1 / w); the candidate's
+            # BCT reads weights as strengths (length 1 / w); the entry's
             # weights are lengths, so BCT gets their reciprocals.
             ln = lengths(fx)
             inv = np.divide(1.0, ln, out=np.zeros_like(ln), where=ln > 0)

@@ -60,6 +60,10 @@ another lineage (agreement/lineage.toml) has a value on the same fixture: the ro
 answer, and the tool's value either is it (no declaration is needed), differs from it by a
 convention (`differs_on`/`differs_when`, the reason naming the value) or is a defect (a finding);
 a tool with no answer writes none (undefined_valued, below).
+The instrument knows no particular candidate, so no text beside a reference (the manifests, the
+oracle scripts, their derived cases, agreement/*.toml) may explain a value, a tie rule or an option
+by what "the candidate" does: every sentence that names the candidate says what is asked of any
+candidate or judged of its answer (CANDIDATE_REQUIREMENT, candidate_problems, below).
 A tool that answers and answers otherwise is not undefined: the script runs it there and the block
 says so (`differs_when`/`differs_on`, `reason`). An `undefined_reason` that gives the difference
 itself as the ground ("returns a different value", "no value is compared", "by the convention of
@@ -139,7 +143,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
-OBJECT_KEYS = {"check", "lines"}
+OBJECT_KEYS = {"check", "lines"}           # and, where the check cannot show the method: `proves`, what it does show
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
@@ -275,6 +279,51 @@ def open_sides(every: dict) -> set[tuple[str, str]]:
     return out
 
 
+# What a text beside a reference may say of the candidate: a duty or a permission, that it is judged,
+# or its own answer (the object that is judged). Anything else describes one candidate's behaviour.
+CANDIDATE_REQUIREMENT = re.compile(
+    r"the candidate (?:must|may|answers with|evaluates|is (?:judged|held|asked|given|checked))\b"
+    r"|(?:asked of|checks? of|checked of|bound on|checks|judges|holds|limits) the candidate\b"
+    r"|the candidate's (?:output|answer|arcs|edge flows"
+    r"|own (?:[\w-]+ )?(?:output|partitions?|sample|generators|merging)"
+    r"|(?:[\w-]+ ){0,3}(?:sets?|partitions?|colourings?|decomposition|tours?|junction tree|clique))\b"
+    r"|the candidate's [\w ]{0,40}must\b", re.I)
+CANDIDATE_TEXTS = ("harness/manifest/*.yaml", "harness/oracles/*.py", "harness/oracles/*.R",
+                   "harness/derived/*.py", "agreement/*.toml")
+
+
+def candidate_mentions(text: str) -> list[tuple[int, str, bool]]:
+    """(line, the words around it, allowed) for each mention of `the candidate` or `this candidate`
+    in `text`, line breaks and comment signs read as spaces."""
+    flat, lines, line, i = [], [], 1, 0
+    for m in re.finditer(r"\n[ \t]*(?:#+[ \t]*)?|[ \t]+|.", text):
+        s = m.group(0)
+        flat.append(" " if s[0] in "\n \t" else s)
+        lines.append(line)
+        line += s.count("\n")
+    flat = "".join(flat)
+    allowed = [m.span() for m in CANDIDATE_REQUIREMENT.finditer(flat)]
+    out = []
+    for m in re.finditer(r"\bth(?:e|is) candidate\b", flat, re.I):
+        ok = any(a <= m.start() and m.end() <= b for a, b in allowed)
+        out.append((lines[m.start()], flat[max(0, m.start() - 40):m.end() + 60].strip(), ok))
+    return out
+
+
+def candidate_problems(root: Path | None = None) -> list[str]:
+    """Every sentence beside a reference that explains it by one candidate's behaviour."""
+    root = root or Path(__file__).resolve().parent.parent
+    out = []
+    for pattern in CANDIDATE_TEXTS:
+        for p in sorted(root.glob(pattern)):
+            for line, words, ok in candidate_mentions(p.read_text(encoding="utf-8")):
+                if not ok:
+                    out.append(f"{p.relative_to(root)}:{line}: a reference is not explained by what a "
+                               f"candidate does (say what is asked of any candidate, or give the "
+                               f"definition's or the tool's reason): ... {words} ...")
+    return out
+
+
 def sized_names() -> set[str]:
     """Names of the sized tier's fixtures (sizes/gen.py, sizes/sources.yaml):
     an entry may declare a difference on one of them."""
@@ -347,13 +396,15 @@ def object_problems(p: str, spec: dict) -> list[str]:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from runner import objects
     o = spec["object"]
-    if not isinstance(o, dict) or set(o) != OBJECT_KEYS:
-        return [f"{p}: object takes {sorted(OBJECT_KEYS)}"]
+    if not isinstance(o, dict) or set(o) - {"proves"} != OBJECT_KEYS:
+        return [f"{p}: object takes {sorted(OBJECT_KEYS)} and may take 'proves'"]
     out = []
     if o["check"] not in objects.CHECKS:
         out.append(f"{p}: object check {o['check']!r} is not one of runner/objects.py CHECKS")
     if not isinstance(o["lines"], str) or len(o["lines"].split()) < 3:
         out.append(f"{p}: object lines must describe the candidate's lines")
+    if "proves" in o and (not isinstance(o["proves"], str) or len(o["proves"].split()) < 3):
+        out.append(f"{p}: object proves must say what the check shows of an answer")
     modes = {spec.get("compare", "values")} | {(s or {}).get("compare", spec.get("compare", "values"))
                                                 for s in (spec.get("oracles") or {}).values()}
     if modes != {"values"}:
@@ -991,6 +1042,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         if root not in sys.path:
             sys.path.insert(0, root)
         try:
+            import numpy  # noqa: F401  (hits_spectrum imports it where it computes)
             from runner import hits_spectrum
         except ImportError as e:      # the workflow's plan job installs PyYAML alone
             print(f"note: {UNIQUENESS_TABLE.name} not recomputed here ({e}); runner/tests/test_hits_spectrum.py "
@@ -1015,6 +1067,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems += left_out_problems(every)
     problems += check_sizes(every)
     problems += catalog_problems(every)
+    problems += candidate_problems()
     return problems
 
 

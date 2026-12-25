@@ -9,7 +9,8 @@ How each is computed:
   the recurrence over predecessors, and for every pair (s, t) the share
   sigma_sv sigma_vt / sigma_st of each node (sigma_su sigma_vt / sigma_st
   of each arc) on a shortest path, summed pair by pair (not Brandes'
-  accumulation per source);
+  accumulation per source); with an arc of length 0 or below, where that
+  product counts walks, the paths are listed one by one (listed_paths);
 - load centrality: for every pair (s, t) separately, a unit of flow
   pushed back from t to s and split equally among predecessors, in
   rational arithmetic (no accumulation over all targets of a source at
@@ -28,9 +29,8 @@ How each is computed:
 - Laplacian centrality: the Laplacian energy before and after deleting each
   node, from explicit matrices (no closed form);
 - trophic levels: Gaussian elimination in rational arithmetic;
-- edge load: NetworkX's published procedure as answers/families/
-  edge_load_traces.toml describes it (predecessor lists from a breadth-first
-  search per source, values passed inward), in rational arithmetic;
+- load and edge load: the units of Goh, Kahng and Kim (2001), split at every
+  node among the next nodes on shortest paths, in rational arithmetic;
 - reaching centrality (unweighted): reachability and exact distances;
 - dispersion (undirected simple networks): the definition over pairs of
   common neighbors;
@@ -49,6 +49,7 @@ infinity as inf (reference format 2).
 
 from __future__ import annotations
 
+import copy
 import decimal
 import heapq
 import itertools
@@ -64,6 +65,7 @@ import scipy.linalg
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
 import laplacian  # noqa: E402
+import listed_paths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -143,7 +145,9 @@ class Paths:
     negative; an undirected edge of negative length is such a cycle, walked along
     and back): a walk round it can be repeated without end, so no shortest path
     exists, and Floyd-Warshall's numbers then depend on its order of updates.
-    The measures built on these paths give no value (nan) there."""
+    The measures built on these paths give no value (nan) there. With an arc of length 0
+    or below the shares come from the shortest paths listed one by one (listed_paths), `listed`;
+    `too_many` is True when there are more than it lists, and no value is written."""
 
     def __init__(self, fx, weighted, distinct):
         n = fx.n
@@ -187,8 +191,19 @@ class Paths:
         self.negative_cycle = negative_loop or any(d[v][v] < 0 for v in range(n))
         self.sigma = []
         self.order = []
+        self.listed = None
+        self.too_many = False
+        self.cyclic = False             # shortest-path arcs of some source close a cycle (of length 0)
         if self.negative_cycle:
             return
+        if any(L <= 0 for L, _ in arcs.values()):
+            out, budget = [[] for _ in range(n)], [listed_paths.MAX_STEPS]
+            for (a, b), (L, m) in arcs.items():
+                out[a].append((b, L, m))
+            try:
+                self.listed = [listed_paths.from_source(n, out, d[s], s, budget) for s in range(n)]
+            except listed_paths.TooMany:
+                self.too_many = True
         for s in range(n):
             order = self.dag_order(s)
             self.order.append(order)
@@ -227,6 +242,7 @@ class Paths:
                 if indeg[w] == 0:
                     heapq.heappush(heap, (d[w], w))
         if len(order) < len(reach):
+            self.cyclic = True
             return sorted(reach, key=lambda v: (d[v], v))
         return order
 
@@ -235,13 +251,21 @@ class Paths:
         return (d[s][v] is not None and d[v][t] is not None and d[s][t] is not None
                 and d[s][v] + d[v][t] == d[s][t])
 
+    def listed_share(self, s, x, t):
+        count, through = self.listed[s]
+        return Fraction(through[t].get(x, 0), count[t]) if count[t] else Fraction(0)
+
     def node_share(self, s, v, t):
+        if self.listed is not None:
+            return self.listed_share(s, v, t)
         if v in (s, t) or not self.on_path(s, v, t):
             return Fraction(0)
         return Fraction(self.sigma[s][v] * self.sigma[v][t], self.sigma[s][t])
 
     def arc_share(self, s, u, v, t):
         """Share of one shortest arc u -> v in the shortest s-t paths."""
+        if self.listed is not None:
+            return self.listed_share(s, (u, v), t) / self.arcs[(u, v)][1]
         d = self.d
         L = self.arcs[(u, v)][0]
         if d[s][u] is None or d[v][t] is None or d[s][t] is None or d[s][u] + L + d[v][t] != d[s][t]:
@@ -250,16 +274,34 @@ class Paths:
 
 
 def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
-    """The scaling conventions the manifest's `rescale` names: NetworkX's
-    rescaling for subsets and samples (agreement/lineage.toml, restated)."""
-    if rescale == "unordered":
-        half = Fraction(1) if directed else Fraction(1, 2)
-        if normalized:
-            pairs = n * (n - 1) if endpoints else (n - 1) * (n - 2)
-            f = half / pairs if pairs > 0 else half
-        else:
-            f = half
-        return [x * f for x in values]
+    """What the sum over the pairs (s, t) is multiplied by, as the manifest's `rescale` names it:
+
+    unordered   every ordered pair: halved on an undirected network (each pair once), or normalized,
+                over the (n - 1)(n - 2) pairs of other nodes (n (n - 1) with the endpoints)
+    sets        a source and a target set: the sum over s in S and t in T itself (Brandes 2008), or
+                normalized, over the same number of pairs
+    pivots      k sampled sources: n / k times the sum over them (Brandes and Pich 2007), then as
+                unordered
+
+    No value where that number of pairs is 0. NetworkX's own factors (networkx, networkx_subset) are
+    for its readings (manifest/readings.yaml)."""
+    if rescale.startswith("networkx"):
+        return networkx_scaled(values, n, directed, normalized, endpoints, rescale, sampled)
+    f = Fraction(n, len(sampled)) if rescale == "pivots" and n else Fraction(1)
+    if normalized:
+        pairs = n * (n - 1) if endpoints else (n - 1) * (n - 2)
+        if pairs <= 0:
+            return [None] * n
+        f /= pairs
+    elif rescale != "sets" and not directed:
+        f /= 2
+    return [x * f for x in values]
+
+
+def networkx_scaled(values, n, directed, normalized, endpoints, rescale, sampled):
+    """NetworkX's scaling (_rescale of networkx/algorithms/centrality/betweenness.py, BSD): the subset
+    sums of an undirected network halved; with sampled sources, a node that is a source has k - 1 of
+    them and every other node k. Values of fewer than two other nodes stay as they are."""
     big = n if endpoints else n - 1
     if big < 2:
         return values
@@ -272,28 +314,23 @@ def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
     src = set(sampled)
     out = []
     for v, x in enumerate(values):
-        if v in src:
-            if k <= 1:
-                out.append(None)
-                continue
-            f = Fraction(1, (k - 1) * (big - 1)) if normalized else Fraction(big, (k - 1) * corr)
+        here = k - 1 if v in src else k
+        if here < 1:
+            out.append(None)
         else:
-            f = Fraction(1, k * (big - 1)) if normalized else Fraction(big, k * corr)
-        out.append(x * f)
+            out.append(x * (Fraction(1, here * (big - 1)) if normalized else Fraction(big, here * corr)))
     return out
 
 
 def rescale_edges(values, n, directed, normalized, rescale, sampled):
-    if rescale == "unordered":
-        half = Fraction(1) if directed else Fraction(1, 2)
-        f = half / (n * (n - 1)) if normalized and n > 1 else half
-        return [x * f for x in values]
-    big = n
-    if big < 2:
-        return values
-    corr = 1 if directed else 2
-    k = len(sampled) if (rescale == "networkx" and sampled is not None) else big
-    f = Fraction(1, k * (big - 1)) if normalized else Fraction(big, k * corr)
+    """As rescale_nodes, an edge being on the paths of any of the n (n - 1) ordered pairs."""
+    f = Fraction(n, len(sampled)) if rescale == "pivots" and n else Fraction(1)
+    if normalized:
+        if n < 2:
+            return [None] * len(values)
+        f /= n * (n - 1)
+    elif rescale != "sets" and not directed:
+        f /= 2
     return [x * f for x in values]
 
 
@@ -333,6 +370,8 @@ def betweenness(fx, e):
     p = Paths(fx, weighted, distinct)
     if p.negative_cycle:
         return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
+    if p.too_many or (p.cyclic and e.get("edge_split") == "networkx"):    # the split walks predecessors
+        return None
     sampled = None
     if "sample" in e:
         k = min(int(e["sample"]), n)
@@ -398,6 +437,8 @@ def percolation(fx, e):
     p = Paths(fx, bool(e.get("weighted")), e.get("parallel", "collapse") == "distinct")
     if p.negative_cycle:
         return [UNDEFINED] * n
+    if p.too_many:
+        return None
     x = [Fraction(v).limit_denominator(1000) for v in states(n)]
     total = sum(x)
     out = []
@@ -419,10 +460,18 @@ def percolation(fx, e):
 
 
 def load(fx, e):
+    """The load of Goh, Kahng and Kim (2001): every node sends one unit to every other node it reaches
+    (within the cutoff) along the shortest paths, split in equal parts at every node among the next
+    nodes, and a node's load is what passes through it. Computed on the network with its arcs turned
+    round, where the unit from the target goes back over the nodes just before."""
     n = fx.n
-    p = Paths(fx, bool(e.get("weighted")), False)
+    back = copy.copy(fx)
+    back.src, back.tgt = fx.tgt, fx.src
+    p = Paths(back, bool(e.get("weighted")), False)
     if p.negative_cycle:
         return [UNDEFINED] * n
+    if p.cyclic:
+        return None         # the unit passed to every predecessor would go round a cycle of length 0
     cutoff = e.get("cutoff")
     lim = None if cutoff is None else Fraction(cutoff)
     vals = [Fraction(0)] * n
@@ -443,62 +492,51 @@ def load(fx, e):
             for v, f in flow.items():
                 if v not in (s, t):
                     vals[v] += f
-    if e.get("normalized") and n > 2:
+    if e.get("normalized"):
+        if n < 3:
+            # 0 / 0: no pair of other nodes; `below: zero` is a tool's reading
+            return [0.0 if e.get("below") == "zero" else UNDEFINED] * n
         vals = [x / ((n - 1) * (n - 2)) for x in vals]
     return [float(x) for x in vals]
 
 
 def edge_load(fx, e):
-    """NetworkX's edge load (edge_load_centrality) by its published procedure, in rational
-    arithmetic: every source gives 1 to both ordered keys (u, v) and (v, u) of every edge; from
-    each source s, the shortest-path predecessors of every node within the cutoff (edge
-    directions followed, weights, parallel edges and loops ignored: a predecessor is a distinct
-    neighbour one step nearer s); then, nodes taken from the farthest inward, for each
-    predecessor w of v that is not s and each predecessor x of w, the key (w, x) gains the value
-    of (v, w) and the key (x, w) the value of (w, v), each divided by w's number of
-    predecessors. Values for (u, v) and (v, u) of every edge, in edge-list order."""
+    """The load of Goh, Kahng and Kim (2001) on the edges: every node sends one unit to every other
+    node it reaches (within the cutoff), the unit going along the shortest paths and splitting in
+    equal parts at every node among the next nodes; an edge's load is what goes through it. Parallel
+    edges are one way. For every edge (u, v) the load of the arc from u to v and that of the arc from
+    v to u (0 where there is none); an undirected edge has one load, both ways together. In rational
+    arithmetic, all units for one target t taken together, from the farthest node inward."""
     n = fx.n
     cutoff = e.get("cutoff")
-    out_nbrs = [set() for _ in range(n)]
+    into = [set() for _ in range(n)]
+    out = [set() for _ in range(n)]
     for a, b in zip(fx.src, fx.tgt):
-        if a == b:
-            continue
-        out_nbrs[a].add(b)
-        if not fx.directed:
-            out_nbrs[b].add(a)
-    keys = set()
+        for u, v in [(a, b)] if fx.directed else [(a, b), (b, a)]:
+            if u != v:
+                into[v].add(u)
+                out[u].add(v)
+    total = {}
+    for t in range(n):
+        dist, order = {t: 0}, [t]
+        for v in order:
+            if cutoff is None or dist[v] < cutoff:
+                for u in into[v]:
+                    if u not in dist:
+                        dist[u] = dist[v] + 1
+                        order.append(u)
+        carried = {v: Fraction(1) for v in order}
+        for u in reversed(order[1:]):
+            nexts = [v for v in out[u] if v in dist and dist[v] == dist[u] - 1]
+            for v in nexts:
+                share = carried[u] / len(nexts)
+                carried[v] += share
+                total[(u, v)] = total.get((u, v), 0) + share
+    rows = []
     for a, b in zip(fx.src, fx.tgt):
-        keys.add((a, b))
-        keys.add((b, a))
-    total = {k: Fraction(0) for k in keys}
-    for s in range(n):
-        dist = {s: 0}
-        frontier = [s]
-        while frontier and (cutoff is None or dist[frontier[0]] < cutoff):
-            nxt = []
-            for u in frontier:
-                for w in out_nbrs[u]:
-                    if w not in dist:
-                        dist[w] = dist[u] + 1
-                        nxt.append(w)
-            frontier = nxt
-        preds = {v: sorted(u for u in dist if dist[u] == dist[v] - 1 and v in out_nbrs[u])
-                 for v in dist}
-        val = {k: Fraction(1) for k in keys}
-        for v in sorted(dist, key=lambda x: -dist[x]):
-            for w in preds[v]:
-                if w == s:
-                    continue
-                share = len(preds[w])
-                for x in preds[w]:
-                    val[(w, x)] += val[(v, w)] / share
-                    val[(x, w)] += val[(w, v)] / share
-        for k in keys:
-            total[k] += val[k]
-    return [(float(total[(a, b)]), float(total[(b, a)])) for a, b in zip(fx.src, fx.tgt)]
-
-
-# ---- Electrical measures --------------------------------------------------------
+        there, back = (0, 0) if a == b else (total.get((a, b), 0), total.get((b, a), 0))
+        rows.append((float(there), float(back)) if fx.directed else (float(there + back),) * 2)
+    return rows
 
 
 def conductances(fx, weighted, as_resistance):
@@ -571,8 +609,8 @@ def current_flow(fx, e):
     node = np.zeros(n)
     pair_cur = np.zeros((n, n))
     if fn == "cx_current_flow":
-        if n < 3 and (normalized or not edges):
-            return [0.0] * (m if edges else n)
+        if n < 3 and normalized:
+            return [UNDEFINED] * (m if edges else n)    # the mean over the pairs of other nodes, of which there are none
         for s, t in itertools.combinations(range(n), 2):
             tau, cur = throughputs(n, pairs, x, s, t)
             tau[s] = tau[t] = 0.0
@@ -582,6 +620,8 @@ def current_flow(fx, e):
         node *= scale
         pair_cur *= 0.5 * scale
     elif fn == "cx_current_flow_subset":
+        if n < 3 and normalized:
+            return [UNDEFINED] * (m if edges else n)
         src = node_subset(n, e.get("sources", "even"))
         tgt = node_subset(n, e.get("targets", "thirds"))
         for s in src:
@@ -589,22 +629,22 @@ def current_flow(fx, e):
                 if s == t:
                     continue
                 tau, cur = throughputs(n, pairs, x, s, t)
-                # NetworkX's convention credits each endpoint with half the
-                # unit current it sends or receives.
+                # The definition leaves the endpoints out. NetworkX (its reading) credits each
+                # with half the unit current it sends or receives ...
                 tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
                 node += tau
                 pair_cur += 0.5 * cur
-        scale = 1.0 / ((n - 1) * (n - 2)) if normalized and n > 2 else 1.0
+        scale = 1.0 / ((n - 1) * (n - 2)) if normalized else 1.0
         node *= scale
         pair_cur *= scale
-        if e.get("networkx") and normalized and n > 2:
+        if e.get("networkx") and normalized:
             # ... and subtracts the endpoint share of the all-pairs measure,
             # 1 / (n - 2), from every node whatever the subsets.
             node -= 1.0 / (n - 2)
     elif fn == "cx_current_flow_approx":
         drawn = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
-        if n < 3 or not drawn:
-            return [0.0] * n
+        if not drawn or (n < 3 and normalized):
+            return [UNDEFINED] * n                      # the mean of no pair, or 0/0 in the scale (n - 1)(n - 2)
         cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
         for s, t in drawn:
             tau, _ = throughputs(n, pairs, x, s, t)
@@ -1000,7 +1040,7 @@ def compute(spec, fx):
         return current_flow(fx, e)
     if fn == "cx_current_flow_closeness":
         if n <= 1:
-            return [1.0] * n
+            return [UNDEFINED] * n                      # 1 over the sum of no distance
         r = resistance_matrix(fx, bool(e.get("weighted")), e.get("weights_as", "strength") == "distance")
         return [mark(1.0 / r[v].sum()) if np.isfinite(r[v].sum()) else UNDEFINED for v in range(n)]
     if fn == "cx_resistance":

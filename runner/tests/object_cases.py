@@ -1,11 +1,12 @@
 """Objects of other lineages for the object checks (runner/objects.py), one per (entry, fixture) of
-the corpus where the entry has a reference: NetworkX's maximal independent sets, greedy and
+the corpus where the entry has a reference: NetworkX's spanning forests (Prim), maximal independent sets, greedy and
 equitable colourings, clique_removal sets and label propagation partitions, and igraph's
 feedback arc and vertex sets, Leiden partitions, spin glass partitions with their energy and classical scaling,
 and Infomap's partitions with their codelength, each built exactly as the entry's own oracle
 builds the object it checks (harness/oracles/*_networkx_oracle.py,
 graph_theory_pyigraph_oracle.py; the Leiden call is communities_pyigraph_oracle.py's). NetworkX's
-maximum flows, threshold creation orders, tours, seeded Louvain, Leiden, label propagation and fluid communities are
+maximum flows, threshold creation orders, annealing, nearest-neighbour and Christofides tours (its two missing
+heuristics, greedy edge and 2-opt, are written here), seeded Louvain, Leiden, label propagation and fluid communities are
 built as graph_theory_networkx_oracle.py, community_nx_networkx_oracle.py and
 communities_networkx_oracle.py build them. JGraphT's matchings and Held-Karp tours are the ones its
 own driver checks, written by it when it is given a third argument:
@@ -29,7 +30,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HARNESS = os.path.join(REPO, "harness")
 
-ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
+ENTRIES = ("tree_mst_forest", "mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
            "color_saturation_largest_first_valid", "st_coloring_valid",
            "ap_clique_removal_valid", "label_prop_fixed_point", "label_prop_fixed_point_fast",
            "label_prop_fixed_point_retention", "label_prop_fixed_point_semisync",
@@ -38,7 +39,7 @@ ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_vali
            "cyc_basis", "nxs_cycle_basis", "nxs_euler_circuit", "nxs_euler_valid", "nxo_biconnected",
            "nx_girvan_newman_lawful", "nx_edge_betweenness_partition_lawful", "classical_mds_points",
            "infomap_codelength_of_partition", "spinglass_energy_of_partition")
-NX_ENTRIES = ENTRIES[:12] + ENTRIES[18:27]
+NX_ENTRIES = ENTRIES[:13] + ENTRIES[19:28]
 # an eigenvalue among the first three repeats, where igraph's points can be wrong (finding F212):
 # LAPACK's basis of its space, through numpy
 TIED_SCALING = ("complete5_dir", "complete6", "cycle7_dir", "empty", "real_small_state_migration", "star8")
@@ -80,6 +81,41 @@ def _oracle(name):
     return importlib.import_module(name)
 
 
+def _greedy_edge_tour(gg):
+    """The greedy-edge tour, which NetworkX does not have: the pairs by length (ties by the larger node first), each kept
+    that leaves no node with three and closes no cycle, then the pair that closes the path."""
+    n = len(gg)
+    near, end = {v: [] for v in gg}, {v: v for v in gg}         # end: the other end of the path a node ends
+    for _w, a, c in sorted((w, -max(a, c), -min(a, c)) for a, c, w in gg.edges(data="weight") if a != c):
+        a, c = -a, -c
+        if len(near[a]) < 2 and len(near[c]) < 2 and end[a] != c:
+            near[a].append(c)
+            near[c].append(a)
+            x, y = end[a], end[c]
+            end[x], end[y] = y, x
+    start = next(v for v in gg if len(near[v]) < 2)
+    tour, last = [start], None
+    while len(tour) < n:
+        tour.append(next(w for w in near[tour[-1]] if w != last))
+        last = tour[-2]
+    return tour + [start]
+
+
+def _two_opt_tour(gg, tour):
+    """2-opt from `tour` (NetworkX has none): two edges exchanged for two shorter ones until none are."""
+    t, n, better = list(tour[:-1]), len(tour) - 1, True
+    w = lambda a, c: gg[a][c]["weight"]  # noqa: E731
+    while better:
+        better = False
+        for i in range(n - 1):
+            for j in range(i + 2, n if i else n - 1):
+                a, b, c, d = t[i], t[i + 1], t[j], t[(j + 1) % n]
+                if w(a, c) + w(b, d) < w(a, b) + w(c, d) - 1e-12:
+                    t[i + 1:j + 1] = reversed(t[i + 1:j + 1])
+                    better = True
+    return t + t[:1]
+
+
 def nx_answer(entry, fx):
     """NetworkX's answer for an entry of NX_ANSWERS as the entry's `object` describes it, None where
     NetworkX has none (NA in its reference)."""
@@ -99,10 +135,10 @@ def nx_answer(entry, fx):
         gg = m.closure(fx)
         apx = nx.approximation
         try:
-            tours = [apx.christofides(gg, weight="weight"), apx.greedy_tsp(gg, weight="weight", source=0),
-                     apx.greedy_tsp(gg, weight="weight", source=fx.n - 1),
+            nearest = apx.greedy_tsp(gg, weight="weight", source=fx.n - 1)
+            tours = [_greedy_edge_tour(gg), _two_opt_tour(gg, nearest),
                      apx.simulated_annealing_tsp(gg, "greedy", weight="weight", source=0, seed=7),
-                     apx.threshold_accepting_tsp(gg, "greedy", weight="weight", source=0, seed=7)]
+                     nearest, apx.christofides(gg, weight="weight")]
         except nx.NetworkXError:
             return None
         return [x for t in map(m.rotate, tours) for x in [m.length(gg, t)] + t]
@@ -170,6 +206,13 @@ def nx_object(entry, fx):
     sorted_graph = nx.Graph()
     sorted_graph.add_nodes_from(range(fx.n))
     sorted_graph.add_edges_from(sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
+    if entry == "tree_mst_forest":
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(fx.n))
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+        return [(u, v, d["weight"]) for u, v, _k, d in
+                nx.minimum_spanning_edges(g, algorithm="prim", keys=True, data=True)]
     if entry == "mis_check":
         g = nx.Graph()
         g.add_nodes_from(range(fx.n))

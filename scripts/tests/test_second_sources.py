@@ -57,6 +57,8 @@ class ToolsColumn(unittest.TestCase):
         for f in ("wiener_index", "schultz_index", "gutman_index", "harmonic_diameter"):
             setattr(gt, f, lambda g, weights=None: 1.0)
         gt.hyper_wiener_index = lambda g, weights=None: 7.0
+        for visitor in ("BFSVisitor", "DFSVisitor", "DijkstraVisitor"):
+            setattr(gt, visitor, type(visitor, (), {}))
         pkg = types.ModuleType("graph_tool")
         pkg.all = gt
         with mock.patch.dict(sys.modules, {"graph_tool": pkg, "graph_tool.all": gt}):
@@ -170,13 +172,13 @@ class OnePathEntry(unittest.TestCase):
 
 
 class Steps(unittest.TestCase):
-    def test_the_hits_call_states_the_turned_sign(self):
+    def test_the_hits_call_states_the_scale_and_the_sign(self):
         n = 0
         for k, v in MANIFEST.items():
             call = ((v.get("oracles") or {}).get("sknetwork") or {}).get("call", "")
             if "HITS(" in call:
                 n += 1
-                self.assertIn("turns a negated vector", call, k)
+                self.assertIn("ours: scaled to sum 1, which also turns a negated vector", call, k)
         self.assertEqual(n, 2)
 
     @unittest.skipIf(nx is None, "networkx not installed")

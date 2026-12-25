@@ -35,12 +35,10 @@ TYPES = {"structural": ("nul", "com"), "regular": ("nul", "reg"),
 def matrix(fx):
     n = fx.n
     m = [[0] * n for _ in range(n)]
-    weights = fx.weights or [1.0] * len(fx.src)
-    for u, v, w in zip(fx.src, fx.tgt, weights):
-        if w > 0:
-            m[u][v] = 1
-            if not fx.directed:
-                m[v][u] = 1
+    for u, v in zip(fx.src, fx.tgt):        # every arc is a tie, whatever its weight
+        m[u][v] = 1
+        if not fx.directed:
+            m[v][u] = 1
     return m
 
 

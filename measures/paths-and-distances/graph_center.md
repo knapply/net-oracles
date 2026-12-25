@@ -40,6 +40,8 @@ Nodes of smallest eccentricity; empty unless the network is (strongly) connected
 
 ## Center {#dm_center}
 
+**One source on some networks:** `dm_center` on 13 of 37, `dm_center_weighted` on 2 of 11.
+
 Measure id: `dm_center`. Original family: Paths and distances.
 
 **Definition.** Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.
@@ -57,6 +59,10 @@ Measure id: `dm_center`. Original family: Paths and distances.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>dm_center</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) not_strongly_connected, (no value) null_graph</td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.center(G)</code></td><td></td></tr><tr><td><code>dm_center_weighted</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) disconnected, (no value) not_strongly_connected, (no value) null_graph, (no value) negative_weights</td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.center(G, weight = 'weight')</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/distance_measures.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/distance_measures.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>dm_center</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/distance_measures_networkx_oracle.py">distance_measures_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/karate/dm_center.csv">karate</a></td></tr><tr><td><code>dm_center_weighted</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/distance_measures_networkx_oracle.py">distance_measures_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/les_miserables/dm_center_weighted.csv">les_miserables</a></td></tr></tbody></table></div>
 
 **References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
 

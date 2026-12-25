@@ -171,7 +171,7 @@ ap_clique_removal_valid:
     lines: "the answer's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
-      call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
+      call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph, none empty; the set and the largest clique are as large as the Ramsey procedure ensures (n < C(s + t, t), s and t their sizes); the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
 
 ap_large_clique_size:
   params: {fn: ap_large_clique_size}
@@ -219,6 +219,8 @@ ap_nx_ramsey:
     networkx:
       call: "ramsey_R2, clique_removal, max_clique, maximum_independent_set, large_clique_size on G_sorted: each set sorted with its size first"
       expect: [{property: nx_ramsey_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
@@ -247,7 +249,7 @@ ap_nx_ramsey_valid:
     lines: "ap_nx_ramsey's answer (the answer's sets in its own order)"
   oracles:
     definition:
-      call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
+      call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent, large_clique_size the size of a clique (2 where there is an edge, at most the clique number); each pair of sets as large as the Ramsey procedure ensures (n < C(s + t, t), s and t the sizes of the clique and the independent set); the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 
@@ -270,6 +272,8 @@ ap_nx_random:
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
       call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
         kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
         real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
@@ -317,6 +321,8 @@ ap_nx_anneal:
         Disconnected or under three nodes there is no closed tour of the nodes over finite
         distances: the script does not call the annealers, and nothing is written.
       expect: [{property: anneal_tours_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
         southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -339,9 +345,10 @@ ap_nx_anneal_valid:
   object:
     check: anneal_tours_valid
     lines: "ap_nx_anneal's answer: each of the four tours as its number of nodes, then the nodes in order; NA where there is no tour"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once; the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
+      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once and is no longer than (ceil(log2 n) + 1) / 2 times the shortest, the ratio of the nearest-neighbour tour that annealing starts from; the nodes in index order, unless that is a shortest tour, are valid only (runner/standing.py); the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
     networkx:
       call: "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)"
       undefined_when: [disconnected, null_graph, one_node, two_nodes]
@@ -362,6 +369,8 @@ ap_tw_min_degree:
     networkx:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
       expect: [{property: tree_decomposition_valid}]
+      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      differs_when: [directed, undirected]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,

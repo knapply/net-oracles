@@ -3,9 +3,12 @@ prints, and the version of the lock that ran it. On 22 December 2026, 23 of 55 d
 program, one was prose and two lacked an import; each of those is planted here."""
 import copy
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -15,7 +18,7 @@ import reproductions as rp  # noqa: E402
 FINDINGS = json.loads(rp.FINDINGS.read_text())
 GOOD = {"id": "F900", "tool": "networkx", "version": rp.lock_version("networkx", "main"), "measure": None,
         "kind": "defect", "status": "reproduced", "title": "t", "observed": None, "expected": None, "evidence": None,
-        "references": [], "reproduction": "import networkx as nx\nprint(nx.path_graph(2).size())",
+        "references": [], "affected_if": "you count the edges of a path", "reproduction": "import networkx as nx\nprint(nx.path_graph(2).size())",
         "reproduction_env": "main", "reproduction_output": "1"}
 
 
@@ -44,7 +47,13 @@ class Reproductions(unittest.TestCase):
                 ("unknown reproduction_env", dict(reproduction_env="elsewhere")),
                 ("the lock installs", dict(version="0.1")),
                 ("the lock installs", dict(version=GOOD["version"] + ".1")),
-                ("status reproduced", dict(status="observed"))):
+                ("status reproduced", dict(status="observed")),
+                ("says who meets it", dict(drop=("affected_if",))),
+                ("says who meets it", dict(affected_if="")),
+                ("is one line", dict(affected_if="Everybody is affected")),
+                ("is one line", dict(affected_if="you use it\nor not")),
+                ("is one line", dict(affected_if="you " + "use " * 100)),
+                ("belongs to a defect", dict(kind="convention"))):
             self.assertIn(want, problems(**kw), kw)
 
     def test_every_environment_reads_its_tools_lock(self):
@@ -56,12 +65,52 @@ class Reproductions(unittest.TestCase):
         for names in rp.JARS.values():
             for n in names:
                 self.assertTrue(rp.jar_file(n).startswith(n + "-"))
+        with tempfile.TemporaryDirectory() as d:        # Octave finds its own functions through its prefix
+            (Path(d) / "bin").mkdir()
+            exe = Path(d) / "bin" / "octave"
+            exe.write_text("#!/bin/sh\n")
+            exe.chmod(0o755)
+            with mock.patch.dict(os.environ, PATH=str(exe.parent)):
+                self.assertEqual(rp.octave_home(), Path(d))
+            with mock.patch.dict(os.environ, PATH=d):
+                self.assertIsNone(rp.octave_home())
+        self.assertEqual(rp.lock_version("bct", "octave"), "2019-03-03")
+        self.assertIn("an Octave reproduction", problems(tool="bct", version="2019-03-03", reproduction_env="octave"))
         self.assertIn("a class Repro", problems(tool="jgrapht", version="1.5.2", reproduction_env="jgrapht"))
         self.assertIn("a C++ reproduction", problems(tool="boost", version=rp.lock_version("boost", "boost"),
                                                      reproduction_env="boost"))
 
     def test_a_limitation_may_go_without(self):
-        self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=KEYS), "")
+        self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=(*KEYS, "affected_if")), "")
+
+    def test_the_texts_of_a_defect_are_for_its_reader(self):
+        for field, text in (("evidence", "Fuzz run 50191205342 met it."), ("evidence", "seen with seed 20261218000"),
+                            ("observed", "wrong on main 855fdea8c"), ("evidence", "found by harness/oracles/x_oracle.py"),
+                            ("evidence", "Recorded as a convention before."), ("expected", "the manifest declares it"),
+                            ("evidence", "Until 24 December 2026 this stood inside F063.")):
+            self.assertIn(f"{field} speaks of this repository's own work", problems(**{field: text}), text)
+        self.assertEqual(problems(evidence="33 of 200 seeds; 6,000 runs; the source (networkx/algorithms/cuts.py) was read"), "")
+
+    def test_a_program_that_fills_in_the_wrong_value_itself(self):
+        """The Katz centrality of the graphblas backend was published as 0 at both nodes of an arc: the backend
+        returns an empty mapping, and the program wrote the zeros."""
+        katz = ("import networkx as nx\nG = nx.DiGraph([(0, 1)])\nx = {}\n"
+                "print([round(float(x[v]), 6) if v in x else 0.0 for v in G])")
+        self.assertIn("itself writes 0.0", problems(reproduction=katz, reproduction_output="[0.0, 0.0]"))
+        self.assertEqual(problems(reproduction=katz, reproduction_output="[1.0, 1.1]"), "")      # not what is complained of
+        for code, output in (("x = {}\nprint(x.get(1, 0))", "0"), ("x = None\nprint(x or 0.0)", "0.0"),
+                             ("import math\nx = {}\nprint(x.get(1, math.nan))", "nan"),
+                             ("try:\n    y = 1 / 0\nexcept ZeroDivisionError:\n    y = -1\nprint(y)", "-1"),
+                             ("try:\n    print(1 / 0)\nexcept ZeroDivisionError:\n    print('inf')", "inf"),
+                             ("import numpy as np\nprint(np.nan_to_num(np.nan))", "0.0")):
+            self.assertIn("itself writes", problems(reproduction=code, reproduction_output=output), code)
+        self.assertEqual(problems(reproduction="try:\n    print(1 / 0)\nexcept ZeroDivisionError as e:\n    print(e)",
+                                  reproduction_output="division by zero"), "")
+        for env, code, output in (("r", "tryCatch(f(), error = function(e) 0)", "0"), ("r", "ifelse(is.na(x), 0, x)", "0 1"),
+                                  ("gephi", "m.getOrDefault(v, 0.0)", "0.0"), ("gephi", "x == null ? 0.0 : x", "0.0"),
+                                  ("gephi", "x != null ? x : 0.0", "0.0"), ("boost", "x.value_or(0)", "0")):
+            self.assertTrue(rp.own_fallbacks(code, env, output), code)
+        self.assertEqual(rp.own_fallbacks("tryCatch(f(), error = conditionMessage)", "r", "0"), [])
 
     def test_the_build_refuses_a_defect_without_one(self):
         d = build.load_all()

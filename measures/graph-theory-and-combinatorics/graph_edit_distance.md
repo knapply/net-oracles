@@ -54,6 +54,8 @@ Measure id: `cat_ged_walk`. Original family: Paths and distances.
 
 ## Graph edit distance {#ged}
 
+**One source on some networks:** `ged` on 3 of 10, `ged_labels` on 3 of 10, `ged_node_labels` on 3 of 10.
+
 Measure id: `ged`. Original family: Graph theory and combinatorics.
 
 **Definition.** Graph edit distance.
@@ -72,6 +74,10 @@ Measure id: `ged`. Original family: Graph theory and combinatorics.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ged</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>loops</td><td>self_loops</td><td>abs 0, rel 0</td><td><code>nx.graph_edit_distance(G1, G2) with G2 = ged_pair(fixture)</code></td><td>NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the reference and the definition count deleting the loop and inserting the edge (2). exact edit distance is exponential; networks of at most 10 nodes</td></tr><tr><td><code>ged_labels</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.graph_edit_distance(G1, G2, node_match = equal labels, edge_match = equal labels) with G2 = ged_pair(fixture)</code></td><td>exact edit distance is exponential; networks of at most 10 nodes</td></tr><tr><td><code>ged_node_labels</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>loops</td><td>self_loops</td><td>abs 0, rel 0</td><td><code>nx.graph_edit_distance(G1, G2, node_match = equal labels) with G2 = ged_pair(fixture)</code></td><td>NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the reference and the definition count deleting the loop and inserting the edge (2). exact edit distance is exponential; networks of at most 10 nodes</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/similarity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/similarity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>ged</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/ged.csv">complete5_dir</a></td></tr><tr><td><code>ged_labels</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/ged_labels.csv">complete5_dir</a></td></tr><tr><td><code>ged_node_labels</code></td><td>NetworkX</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/similarity_networkx_oracle.py">similarity_networkx_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/networkx/complete5_dir/ged_node_labels.csv">complete5_dir</a></td></tr></tbody></table></div>
 
 **Findings**
 

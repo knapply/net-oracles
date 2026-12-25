@@ -7,11 +7,11 @@
 #
 # Requires the igraph, sna, concorR and yaml packages. Run from the repository root.
 #
-# Golden-file conventions (see the candidate's adapter): an
+# Golden-file conventions (see the area's definition oracle): an
 # undefined value (NaN) is nan, brokerage writes six counts per
 # node, and structural equivalence writes one matrix row per line. The
 # fixtures have no group attribute, so brokerage uses node index modulo 3
-# (`groups: mod3` in the manifest), 0-based as in the candidate.
+# (`groups: mod3` in the manifest), 0-based as in the entry.
 
 suppressPackageStartupMessages({
   library(igraph)
@@ -93,7 +93,7 @@ sna_values <- function(spec, binary, valued, meta) {
 
 # R's own correlation of the profiles. The own cells are missing (NA), so that the pairs of values cor()
 # keeps for nodes i and j are those of the rows and columns k != i, j. A profile that does not vary has
-# no correlation: NaN under `undefined: missing`, and no value at all for the entry that puts 0 there.
+# no correlation: NaN.
 stats_values <- function(spec, binary, meta) {
   e <- spec$params
   if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation") || meta$n < 1) {
@@ -102,7 +102,6 @@ stats_values <- function(spec, binary, meta) {
   m <- binary
   diag(m) <- NA
   r <- unname(suppressWarnings(stats::cor(rbind(t(m), m), use = "pairwise.complete.obs")))
-  if (!identical(e$undefined, "missing") && anyNA(r)) return(NULL)
   r[is.na(r)] <- NaN
   r
 }
@@ -110,7 +109,7 @@ stats_values <- function(spec, binary, meta) {
 # CONCOR blocks from concorR: one block label per node. The 0/1 matrix goes in
 # without loops (the entries ignore them) under concorR's documented defaults
 # (self_ties = FALSE, cutoff = 0.9999999, max_iter = 50); `nsplit` is the
-# entry's depth. The same call serves concor and concor_depth2 (the candidate's
+# entry's depth. The same call serves concor and concor_depth2 (the entry's
 # rule, where concorR is one side on the fixtures) and concor_missing and
 # concor_missing_depth2 (concorR's own rule written as a definition). concorR
 # warns when a later split repeats an earlier one (no block can be split

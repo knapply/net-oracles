@@ -64,12 +64,6 @@ why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-dig
 
 [[cell]]
 fixture = "real_small_senate_month"
-entry = "cx_cfb_subset_nx"
-oracle = "networkx"
-why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
-
-[[cell]]
-fixture = "real_small_senate_month"
 entry = "cx_ecfb_raw"
 oracle = "networkx"
 why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""

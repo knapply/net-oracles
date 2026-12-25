@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-bipartite package (inputs and encodings: the candidate's adapter). Every
+bipartite package (inputs and encodings: the area's definition oracle). Every
 measure reads the simple Graph or DiGraph a fixture denotes (nodes 0..n - 1,
 the edges in file order, self-loops dropped).
 
@@ -44,6 +44,32 @@ def top(fx):
     if t is not None:
         return [v for v in range(fx.n) if t[v] == 0]
     return list(range(0, fx.n, 2))
+
+
+def side(fx):
+    """One side of a bipartition of the simple graph, as a set, or None without one: `top` where every edge
+    joins it to the other nodes. A fixture that states no side and whose even nodes are none, but which
+    is bipartite, is split by distance: in each component the nodes at an even distance from its lowest."""
+    edges = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
+    split = set(top(fx))
+    typed = json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type") is not None
+    if not typed and any((a in split) == (b in split) for a, b in edges):
+        near = [[] for _ in range(fx.n)]
+        for a, b in edges:
+            near[a].append(b)
+            near[b].append(a)
+        far = {}
+        for start in range(fx.n):
+            if start in far:
+                continue
+            far[start], queue = 0, [start]
+            for v in queue:
+                for w in near[v]:
+                    if w not in far:
+                        far[w] = far[v] + 1
+                        queue.append(w)
+        split = {v for v in far if far[v] % 2 == 0}
+    return None if any((a in split) == (b in split) for a, b in edges) else split
 
 
 NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition"
@@ -142,8 +168,8 @@ def _bm(fx, e):
 @measure("vertex_cover")
 def _vc(fx, e):
     g = simple(fx)
-    t = set(top(fx))
-    if any((a in t) == (b in t) for a, b in g.edges()):
+    t = side(fx)
+    if t is None:
         raise unit.Refused(NOT_SPLIT)
     m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=t)
     c = nx.bipartite.to_vertex_cover(g, m, top_nodes=t)
@@ -163,15 +189,10 @@ def _me(fx, e):
         raise unit.Refused(f"NetworkXError: {exc}") from None
 
 
-def _bipartition(fx, g):
-    t = set(top(fx))
-    return None if any((a in t) == (b in t) for a, b in g.edges()) else t
-
-
 @measure("hopcroft_karp")
 def _hk(fx, e):
     g = simple(fx)
-    t = _bipartition(fx, g)
+    t = side(fx)
     if t is None:
         raise unit.Refused(NOT_SPLIT)
     m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=t)
@@ -182,7 +203,7 @@ def _hk(fx, e):
 @measure("min_weight_full_matching")
 def _mwfm(fx, e):
     g = simple(fx)
-    t = _bipartition(fx, g)
+    t = side(fx)
     if t is None:
         raise unit.Refused(NOT_SPLIT)
     for a, b in g.edges():
@@ -200,20 +221,20 @@ def _mwfm(fx, e):
 @measure("nx_hk_mates")
 def _hk_mates(fx, e):
     g = simple(fx)
-    t = set(top(fx))
-    if any((a in t) == (b in t) for a, b in g.edges()):
+    t = side(fx)
+    if t is None:
         raise unit.Refused(NOT_SPLIT)
-    m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=top(fx))
+    m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=sorted(t))
     return [m.get(v, NA) for v in range(fx.n)]
 
 
 
 def _eppstein(fx):
     g = simple(fx)
-    t = set(top(fx))
-    if any((a in t) == (b in t) for a, b in g.edges()):
+    t = side(fx)
+    if t is None:
         return None
-    return list(nx.bipartite.eppstein_matching(g, top_nodes=top(fx)).items())
+    return list(nx.bipartite.eppstein_matching(g, top_nodes=sorted(t)).items())
 
 
 @measure("nx_eppstein")

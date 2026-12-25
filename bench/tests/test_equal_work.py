@@ -5,6 +5,7 @@ a conversion in every call is said; the withdrawn table is used nowhere.
     python3 -m unittest discover -s bench/tests -v
 """
 import copy
+import csv
 import importlib.util
 import os
 import random
@@ -94,7 +95,7 @@ class EveryMeasureEveryTool(unittest.TestCase):
                             good = {k: of[k] for k in x["keys"]} | {"form": form}
                             if any(np.any(good[k]) for k in x["keys"]):
                                 self.assertEqual(flag(m, t, good, ref), "")
-                            else:  # sna's closeness on a graph with unreachable pairs: 0 for every node
+                            else:  # sna's closeness on a graph where no node reaches every other: 0 throughout
                                 self.assertIn("work-unproven", flag(m, t, good, ref))
                             for k in x["keys"]:
                                 v = good[k]
@@ -124,6 +125,12 @@ class EveryMeasureEveryTool(unittest.TestCase):
         self.assertIn("unequal-work", flag("closeness", "networkx", same | {"form": "wasserman-faust"}, close))
         self.assertIn("work-unproven", flag("closeness", "networkx", {"unreached": 4, "unreached_id_sum": 5, "sum": 123.0}, close))
 
+    def test_freemans_zero_is_a_nodes_own(self):
+        """Arcs 0 -> 1 -> 2: only node 0 reaches both others, 2 / (1 + 2). sna said so of the one such node of dgnm10
+        (run 51677195660), and the reference had 0 for every node because some pair is unreachable."""
+        ref = R.reference("closeness", R.Graph(3, True, np.array([[0, 1], [1, 2]], dtype=np.uint32), [0, 1, 2]))["freeman"]
+        self.assertEqual(ref["at_sources"], [2 / 3, 0.0, 0.0])
+
     def test_a_tool_is_held_to_its_own_convention(self):
         g = GRAPHS[True]
         ref = R.reference("closeness", g)
@@ -141,7 +148,7 @@ class EveryMeasureEveryTool(unittest.TestCase):
     def test_the_convention_is_on_the_page(self):
         page = V.page({}, [], [{"entry": "closeness", "group": "g", "mode": "one", "graph": "g", "class": "c", "subject": "x", "label": "closeness",
                                 "job": "g/r1", "status": "unsupported", "flags": "", "verdict": "unsupported", "threads": None, "ratio": None,
-                                "median_seconds": None, "peak_mb": None, "batched": False, "note": "", "role": "tool", "samples": 0}],
+                                "median_seconds": None, "peak_mb": None, "batched": False, "note": "", "role": "tool", "samples": 0, "replicate_flag": "", "planned": 1, "finished": 0, "joint_verdict": "", "joint_ratio": None}],
                       {("g/r1", "one"): 0.1}, [], meas=MEAS)
         self.assertIn("nodes that cannot be reached differently", page)
 
@@ -255,6 +262,9 @@ def timed(subject, cores, threads, inner=0.2, **kw):
     return c
 
 
+HELD_TO_ONE = {"mode": "one", "cpus_allowed": 1}
+
+
 class CoresUsed(unittest.TestCase):
     """The thread count that counts is measured: CPU time over wall time."""
 
@@ -264,12 +274,12 @@ class CoresUsed(unittest.TestCase):
 
     def test_a_tool_that_declares_four_and_uses_one_is_not_compared_with_one_that_uses_four(self):
         got, rows, band = self.rows(timed("pyigraph", 1, 1), timed("networkit", 1.02, 4, inner=0.4), timed("graphtool", 3.6, 4), timed("igraph", 3.1, 4, inner=0.3))
-        self.assertEqual((got["networkit"]["reference"], got["networkit"]["ran_on"]), ("pyigraph", "one"))
+        self.assertEqual((got["networkit"]["verdict"], got["networkit"]["ratio"], got["networkit"]["ran_on"]), ("one core used", None, "one"))
         self.assertEqual((got["igraph"]["reference"], got["graphtool"]["reference"]), ("igraph", "igraph"))
         self.assertAlmostEqual(got["graphtool"]["reference_cores"], 3.1, places=1)
         page = V.page({}, [], rows, band, [])
-        self.assertIn("| networkit 1 | 1.0 (one core used) |", page)
-        self.assertIn("| graphtool 1 | 3.6 |", page)
+        self.assertIn("| networkit 1 | 1.02 |", page)
+        self.assertIn("| graphtool 1 | 3.60 |", page)
 
     def test_too_little_cpu_time_to_tell(self):
         c = timed("networkit", 1, 4, inner=0.002)
@@ -280,14 +290,14 @@ class CoresUsed(unittest.TestCase):
     def test_a_published_verdict_across_kinds_is_refused(self):
         _, rows, _ = self.rows(timed("pyigraph", 1, 1), timed("graphtool", 3.6, 4))
         bad = [dict(r, reference="pyigraph", reference_ran_on="one", verdict="faster") if r["subject"] == "graphtool" else r for r in rows]
-        self.assertTrue(any("between one core and several" in w for w in published.protocol_problems([], bad)))
+        self.assertTrue(any("not between equal kinds of cores" in w for w in published.protocol_problems([], bad)))
 
 
 class Conversion(unittest.TestCase):
     def test_a_conversion_in_every_call_is_said_and_has_no_ratio(self):
         self.assertEqual(MEAS["conversion"], ["graphblas"])
         for how, want in (("", True), ("cached", False)):
-            _, rows, _ = V.analyse({}, [timed("pyigraph", 1, 1), timed("graphblas", 1, 1, conversion=how)], MEAS)
+            _, rows, _ = V.analyse({}, [timed("pyigraph", 1, 1) | HELD_TO_ONE, timed("graphblas", 1, 1, conversion=how) | HELD_TO_ONE], MEAS)
             r = next(r for r in rows if r["subject"] == "graphblas")
             self.assertEqual("conversion-in-call" in r["flags"], want)
             self.assertEqual(r["ratio"] is None, want)
@@ -494,9 +504,9 @@ class Page(unittest.TestCase):
     def cells(self):
         jobs, out = {}, []
         for i, (cpu, sec) in enumerate((("A", 0.2), ("B", 0.3), ("C", 0.8))):
-            jobs[(f"j/r{i}", "all")] = {"job": f"j/r{i}", "mode": "all", "environment": {"cpu": cpu}, "commit": "c" * 40}
+            jobs[(f"j/r{i}", "one")] = {"job": f"j/r{i}", "mode": "one", "environment": {"cpu": cpu}, "commit": "c" * 40}
             for t, x in (("pyigraph", 0.1), ("igraph", sec)):
-                c = timed(t, 1, 1, inner=x) | {"job": f"j/r{i}"}
+                c = timed(t, 1, 1, inner=x) | {"job": f"j/r{i}"} | HELD_TO_ONE
                 c["subject"]["version"] = {"pyigraph": "1.0.0", "igraph": "1.6.0"}[t]
                 out.append(c)
         return jobs, out
@@ -506,11 +516,12 @@ class Page(unittest.TestCase):
         aa, rows, band = V.analyse(jobs, cells, MEAS)
         page = V.page(jobs, aa, rows, band, [], cells)
         self.assertIn("| igraph 1.6.0 |", page)
-        self.assertIn("| 3 (2 to 8, by processor) |", page)
+        self.assertIn("| 2 on A; 3 on B; 8 on C |", page)
+        self.assertIn("| slower (wide interval) (processors differ) |", page)
         self.assertIn("`" + "c" * 40 + "`", page)
         for j in jobs.values():
             j["environment"]["cpu"] = "A"
-        self.assertNotIn("by processor) |", V.page(jobs, *V.analyse(jobs, cells, MEAS)[:2], band, [], cells))
+        self.assertNotIn("processors differ", V.page(jobs, *V.analyse(jobs, cells, MEAS)[:2], band, [], cells))
 
     def test_the_interval_says_what_it_held(self):
         aa = [{"lo": 0.9, "hi": 1.1}] * 3 + [{"lo": 1.1, "hi": 1.2}]
@@ -518,7 +529,9 @@ class Page(unittest.TestCase):
         with open(os.path.join(BENCH, "results", "hosted.md")) as f:
             text = f.read()
         self.assertNotIn("95% interval |", text)
-        self.assertIn("held 1 in 78% of the A/A pairs", text)
+        with open(os.path.join(BENCH, "results", "hosted-aa.csv"), newline="") as f:
+            pairs = [(float(r["lo"]), float(r["hi"])) for r in csv.DictReader(f)]
+        self.assertIn(f"held 1 in {100 * sum(lo <= 1 <= hi for lo, hi in pairs) / len(pairs):.0f}% of the A/A pairs", text)
 
     def test_r_packages_are_the_current_ones(self):
         with open(os.path.join(BENCH, "install.sh")) as f:
@@ -546,14 +559,16 @@ def site():
 class Medians(unittest.TestCase):
     def test_only_over_graphs_that_every_tool_finished(self):
         def row(tool, graph, sec, **kw):
-            return {"entry": "bfs", "label": "bfs", "mode": "one", "class": "c", "ran_on": "one", "subject": tool, "version": "1", "graph": graph, "ratio": "1",
+            return {"entry": "bfs", "label": "bfs", "mode": "one", "class": "c", "ran_on": "one", "subject": tool, "version": "1", "graph": graph, "ratio": "1", "replicate_flag": "", "call_overhead": "False", "baseline_mb": "",
                     "median_seconds": str(sec), "first_seconds": "", "peak_mb": ""} | kw
         # slow is slower on both graphs it finished, and never tried the large ones
         rows = [row("slow", "g1", 3), row("slow", "g2", 5)] + [row("fast", f"g{i}", s) for i, s in ((1, 1), (2, 2), (3, 50), (4, 60))]
         rows += [row("other", "g9", 9, **{"class": "other work"}), row("flagged", "g1", 7, ratio="")]
+        rows += [row("slow", "g5", 9, no_claim="a check of the instrument"), row("fast", "g5", 1)]
+        rows += [row("slow", "g3", 9, replicate_flag="busy-machine in 1 of 3"), row("slow", "g4", 9, call_overhead="True")]
         got = []
         text = site().hosted_medians(rows, lambda head, body: got.append(body) or "", {})
-        self.assertEqual(got, [[["fast", "1", 4, "1.5", "", ""], ["slow", "1", 2, "4", "", ""]]])
+        self.assertEqual(got, [[["fast", "1", 5, "1.5", "", "", ""], ["slow", "1", 2, "4", "", "", ""]]])
         self.assertIn("2 graphs", text)
 
 

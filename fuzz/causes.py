@@ -193,6 +193,24 @@ def fewer_than_three_nodes(c) -> bool:
 
 
 @cause
+def modularity_over_zero(c) -> bool:
+    """The weights add to 0 (total_weight_zero), and each cell of the tool's matrix is a - k_i k_j / 0 in floating point:
+    infinite, against the sign of the product of the two strengths, or NaN where the product is 0. Where a product is
+    within the rounding of the sums its sign is not known, and any of the three passes."""
+    import numpy as np
+    t = c.flat(c.t)
+    if not total_weight_zero(c) or len(t) != c.n ** 2 or any(map(math.isfinite, t)):
+        return False
+    a = _matrix(c, True)
+    out, into, size = a.sum(axis=1), a.sum(axis=0), 1e-12 * np.abs(a).sum()
+    for x, (i, j) in zip(t, itertools.product(range(c.n), repeat=2)):
+        if min(abs(out[i]), abs(into[j])) > size and x != -math.copysign(math.inf, out[i] * into[j]) \
+                or 0 in (out[i], into[j]) and not math.isnan(x):
+            return False
+    return True
+
+
+@cause
 def hits_stopped_between(c) -> bool:
     """NetworkX's hits, raw, with weights: its rule (a step below 1e-8 in the 1-norm) stops within sigma_1^2 1e-8 of an
     eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it returns is
@@ -229,18 +247,26 @@ def hits_stopped_between(c) -> bool:
 def few_scores_above_zero(c) -> bool:
     """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
     the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
-    others to sum 1. The nodes with a score are read from the graph, the ones with an arc out (hubs) or in
-    (authorities) in the one block of the hub-authority graph that holds the other side's scores: a side that
-    iterates leaves a residue on the others, which is no score."""
+    others to sum 1. The other side is held to the hub or authority vector itself: it lies in the leading singular
+    subspace of the matrix to 1e-6. The scores are those of one block of the hub-authority graph that holds the
+    leading singular value; the residue is a product of the matrix and so lies only on nodes with an arc out (hubs)
+    or in (authorities), those of the other blocks."""
     from runner import hits_spectrum
     o, t = c.flat(c.o), c.flat(c.t)
     if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
-            or not any(o):
+            or not any(o) or abs(math.fsum(t) - 1) > 1e-6:
         return False
-    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once")
-    held = [set(s) for b in hits_spectrum.blocks_of(a) for s in (b.rows, b.cols)
-            if math.fsum(o[i] for i in s) >= (1 - 1e-9) * math.fsum(o)]
-    return abs(math.fsum(t) - 1) <= 1e-6 and any(len(s) <= c.n / 2 and all(t[i] <= 1e-12 for i in s) for s in held)
+    sp = hits_spectrum.classify(hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once"))
+    for which in ("hubs", "authorities"):
+        if not hits_spectrum.subspace_check(sp, o, which, "sum", 0.0, 1e-6)[0] \
+                or hits_spectrum.subspace_check(sp, t, which, "sum", 0.0, 1e-6)[0]:
+            continue                # with several leading blocks the tool's vector may be another right answer
+        sides = [set(b.rows if which == "hubs" else b.cols) for b in sp.blocks]
+        for k in {i for i, _k in sp.cluster}:
+            rest = set().union(*(x for i, x in enumerate(sides) if i != k))
+            if len(sides[k]) <= c.n / 2 and all(x <= 1e-12 for i, x in enumerate(t) if i not in rest):
+                return True
+    return False
 
 
 @cause
@@ -320,6 +346,39 @@ def zero_tie_reach_rows(c) -> bool:
 def zero_tie_joins(c) -> bool:
     """Ties of weight 0 alone join nodes that have no path without them."""
     return bool(c.zero) and c.reach(c.ties) != c.reach([e for e in c.ties if e[2] != 0])
+
+
+@cause
+def zero_tie_no_conductance(c) -> bool:
+    """zero_tie_joins, and the tool's closenesses are what solving with the singular Laplacian leaves: a pivot between two
+    parts is a rounding of 0, at most 4 n u times the weights' sum, and every closeness, one over resistances, no more."""
+    size = 4 * c.n * 2.0 ** -52 * math.fsum(w for *_e, w in c.edges)
+    return zero_tie_joins(c) and all(abs(x) <= size for x in c.flat(c.t))
+
+
+@cause
+def zero_tie_no_return(c) -> bool:
+    """zero_tie_joins, and the tool's values are what solving for the return times across two parts leaves, which are
+    infinite: a pivot is a rounding of 0, at most 4 n u, and a value at least the square root of 2 over it."""
+    return zero_tie_joins(c) and all(x >= math.sqrt(2 / (4 * c.n * 2.0 ** -52)) for x in c.flat(c.t))
+
+
+@cause
+def zero_tie_kemeny(c) -> bool:
+    """zero_tie_joins, and the tool's value is the sum of 1 / (1 - e) over all but the largest eigenvalue e of
+    D^-1/2 A D^-1/2 with 0 for the rows of nodes without a weight: finite where one part alone has a weight, 1 over a
+    rounding of 0 (at most 16 n u) where two or more have."""
+    import numpy as np
+    t = c.flat(c.t)
+    if len(t) != 1 or not zero_tie_joins(c):
+        return False
+    a, down = _matrix(c, True), c.reach([e for e in c.edges if e[2] != 0], False)
+    d = a.sum(axis=1)
+    if len({min(down[v]) for v in range(c.n) if d[v]}) > 1:
+        return abs(t[0]) >= 1 / (16 * c.n * 2.0 ** -52)
+    r = np.array([1 / math.sqrt(x) if x else 0.0 for x in d])
+    want = float((1 / (1 - np.sort(np.linalg.eigvalsh(r[:, None] * a * r))[:-1])).sum())
+    return abs(t[0] - want) <= 1e-6 * abs(want)
 
 
 def zero_length_cycle(c) -> bool:
@@ -435,11 +494,96 @@ def every_arc_a_tie(c) -> bool:
         for k in (("nul", "com"), ("nul", "reg"), ("nul", "com", "reg", "rre", "cre")))
 
 
+def _voronoi_possible(n, arcs, rows, apart):
+    """Whether a partition is one that the Voronoi method (Deritei et al. 2014) can end with at radius 1 on a simple digraph,
+    over every order of the generators of equal density and every choice between equally near generators. `apart`: an arc
+    and its reverse count as two ties, in the degrees and densities and in the common neighbours; otherwise as one."""
+    import networkx as nx
+    ties = Counter()
+    for u, v in set(arcs):
+        ties[u, v] += 1
+        ties[v, u] += 1
+    near = [defaultdict(int) for _ in range(n)]
+    for (u, v), k in ties.items():
+        near[u][v] = k if apart else 1
+    degree = [sum(x.values()) for x in near]
+    density = []
+    for v in range(n):
+        closed = {v, *near[v]}
+        inside = sum(k for a in closed for b, k in near[a].items() if b in closed) // 2
+        out = sum(k for a in closed for b, k in near[a].items() if b not in closed)
+        density.append(Fraction(sum(ties[v, u] for u in near[v]) * inside, inside + out) if inside + out else Fraction(0))
+    length = {(u, v): (max(min(degree[u], degree[v]) - 1, 0),
+                       sum(min(k, near[v][w]) for w, k in near[u].items() if w in near[v]) + 1) for u, v in set(arcs)}
+    one = math.lcm(*(b for _a, b in length.values()))        # distances as whole numbers: the radius is `one`
+    out_of = [[] for _ in range(n)]
+    for (u, v), (a, b) in length.items():
+        out_of[u].append((v, a * (one // b)))
+    far = []
+    for s in range(n):
+        best, heap = [None] * n, [(0, s)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if best[u] is None:
+                best[u] = d
+                for v, x in out_of[u]:
+                    if best[v] is None:
+                        heapq.heappush(heap, (d + x, v))
+        far.append(best)
+    groups = defaultdict(set)
+    for v in range(n):
+        groups[density[v]].add(v)
+    cells = defaultdict(set)
+    for v, x in enumerate(rows):
+        cells[x].add(v)
+
+    def fits(chosen) -> bool:
+        if len(chosen) < len(cells):       # a generator at distance 0 from another one may keep no node
+            return False
+        g = nx.Graph()
+        least = [min((far[s][v] for s in chosen if far[s][v] is not None), default=None) for v in range(n)]
+        for x, members in cells.items():
+            g.add_node(("cell", x))
+            g.add_edges_from((("cell", x), s) for s in chosen
+                             if all(far[s][v] is not None and far[s][v] == least[v] for v in members))
+        return len(nx.bipartite.maximum_matching(g, [("cell", x) for x in cells])) == 2 * len(cells) if cells else True
+
+    left = [groups[x] for x in sorted(groups, reverse=True)]
+    seen, stack = set(), [(0, frozenset(), frozenset())]
+    while stack:
+        state = stack.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        if len(seen) > 20000:
+            return False
+        i, out, chosen = state
+        if i == len(left):
+            if fits(chosen):
+                return True
+            continue
+        free = left[i] - out
+        if not free:
+            stack.append((i + 1, out, chosen))
+            continue
+        reach = {u: {v for v in range(n) if far[u][v] is not None and far[u][v] < one} | {u} for u in free}
+        if all(reach[u] & free == {u} for u in free):
+            stack.append((i + 1, out.union(*reach.values()), chosen | free))
+            continue
+        stack.extend((i, out | reach[u], chosen | {u}) for u in free)
+    return False
+
+
 @cause
 def arcs_both_ways(c) -> bool:
-    """Some pair of nodes is tied by an arc each way, which one tool counts as two ties and another as one."""
+    """Some pair of nodes is tied by an arc each way, which one tool counts as two ties and another as one: the tool's
+    partition is one the Voronoi method gives at radius 1 with the two arcs counted apart, and the other side's one it
+    gives with the pair as one tie."""
     arcs = {(u, v) for u, v, _w in c.ties}
-    return c.directed and any((v, u) in arcs for u, v in arcs)
+    if not c.directed or len(arcs) != len(c.edges) or not any((v, u) in arcs for u, v in arcs):
+        return False
+    t, o = c.flat(c.t), c.flat(c.o)
+    return len(t) == len(o) == c.n and _voronoi_possible(c.n, arcs, t, True) and _voronoi_possible(c.n, arcs, o, False)
 
 
 # ------------------------------------------------------------ negative weights
@@ -539,6 +683,19 @@ def loops_carry_current_weighted(c) -> bool:
 def loops_carry_current_subset(c) -> bool:
     """_current_of_loops, every edge of conductance 1, pairs of the two node sets."""
     return _current_of_loops(c, False, True)
+
+
+@cause
+def loops_carry_current_subset_credited(c) -> bool:
+    """loops_carry_current_subset for NetworkX's own scaling of the node values: each end of a pair is credited with
+    half its unit of current, and the end share of all pairs, 1 / (n - 2), taken off every node."""
+    if len(c.o) != c.n or c.n < 3:
+        return False
+    even, third = set(range(0, c.n, 2)), set(range(0, c.n, 3))
+    ends = [(v in even) * len(third - {v}) + (v in third) * len(even - {v}) for v in range(c.n)]
+    scale = (c.n - 1) * (c.n - 2)
+    o = [x + e / 2 / scale - 1 / (c.n - 2) for x, e in zip(c.flat(c.o), ends)]
+    return _current_of_loops(Case(c.n, c.edges, c.directed, c.flat(c.t), o, 1e-9, 1e-9), False, True)
 
 
 def _current_of_loops(c, weighted, subset) -> bool:
@@ -2807,6 +2964,56 @@ def _pattern(c) -> list[float]:
     return [((7 * i + 3) % 11) - 3 for i in range(len(c.edges))]
 
 
+def _least_mean(n, arcs) -> Fraction | None:
+    """The least mean cost of a cycle, exactly (Karp 1978): D_k(v), the least cost of a walk of k arcs that ends at v,
+    in whole multiples of the smallest unit of the costs."""
+    unit = max((Fraction(x).denominator for *_e, x in arcs), default=1)
+    into = defaultdict(dict)
+    for u, v, x in arcs:
+        x = int(Fraction(x) * unit)
+        into[v][u] = min(x, into[v].get(u, x))
+    d = [[0] * n]
+    for _k in range(n):
+        last = d[-1]
+        d.append([min((last[u] + x for u, x in into[v].items() if last[u] is not None), default=None) for v in range(n)])
+    best = [max(Fraction(d[n][v] - d[k][v], n - k) for k in range(n) if d[k][v] is not None)
+            for v in range(n) if d[n][v] is not None]
+    return min(best) / unit if best else None
+
+
+def _mean_within_slack(c, sign) -> bool:
+    t, o = c.flat(c.t), c.flat(c.o)
+    least = _least_mean(c.n, [(u, v, sign * w) for u, v, w in c.edges])
+    if len(t) != 1 or len(o) != 1 or not math.isfinite(o[0]) or least is None:
+        return False
+    least, near = float(least), 1e-9 + 1e-9 * abs(float(least))
+    if math.isfinite(t[0]):
+        far = sign * t[0] - least
+    elif {u for u, _v, _w in c.edges} != set(range(c.n)):
+        # a node without an arc out has the bound itself, the sum of |cost|, for its mean; ending there Boost says "no cycle"
+        far = math.fsum(abs(w) for *_e, w in c.edges) - least
+    else:
+        return False
+    # the tool's value is the mean of a cycle, so it lies on one side of the right one, and no further than the other extreme
+    most = _least_mean(c.n, [(u, v, -sign * w) for u, v, w in c.edges])
+    if math.isfinite(t[0]) and sign * t[0] > near - float(most):
+        return False
+    return abs(sign * o[0] - least) <= 10 * near and -near <= far <= howard_slack(c.n, c.directed, c.edges) + near
+
+
+@cause
+def least_mean_within_slack(c) -> bool:
+    """Boost's cycle mean, within the slack of its policy iteration above the least mean weight (howard_slack), or none
+    where the bound that stands for "no cycle" lies within that slack and some node has no arc out; the other side is the least mean weight itself, by Karp's algorithm in whole numbers."""
+    return _mean_within_slack(c, 1)
+
+
+@cause
+def largest_mean_within_slack(c) -> bool:
+    """As least_mean_within_slack, below the largest mean weight."""
+    return _mean_within_slack(c, -1)
+
+
 @cause
 def other_is_least_mean(c) -> bool:
     """The other side is the right least mean cost under one_loop_all_cost."""
@@ -2997,8 +3204,8 @@ def cycles_left_out_four(c) -> bool:
 def blocks_not_maximal(c) -> bool:
     """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
     the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
-    components (k = 1) are right; deeper down the tool may miss a set altogether (86 of the 402 differences on 1500 random
-    graphs of 5 to 70 nodes)."""
+    components (k = 1) are right; deeper down the tool may miss a set altogether, but none that holds k + 1 nodes all tied to
+    one another, which no cut parts (3000 random graphs of 4 to 60 nodes)."""
     import networkx as nx
     g = nx.Graph()
     g.add_nodes_from(range(c.n))
@@ -3013,30 +3220,61 @@ def blocks_not_maximal(c) -> bool:
         return False
     return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
         any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k
-        for k, a in set(t) - right)
+        for k, a in set(t) - right) and all(
+        any(k == j and b <= a for j, b in t) or all(len(q) <= k for q in nx.find_cliques(g.subgraph(a))) for k, a in right)
+
+
+def _power_law_distances(values, low) -> tuple[float, float]:
+    """The largest gap between the empirical distribution of the values from `low` on and the discrete power law fitted to
+    them by maximum likelihood: just below the values alone, and at them as well (the Kolmogorov-Smirnov distance)."""
+    import numpy as np
+    from scipy.optimize import minimize_scalar
+    steps = np.arange(4000.0)
+
+    def zeta(a, q) -> float:
+        """q^a times the Hurwitz zeta function (which itself falls below the smallest double on a narrow tail of large
+        degrees), by Euler-Maclaurin after 4000 terms."""
+        end = q + 4000
+        return math.fsum(np.exp(-a * np.log1p(steps / q))) + (end / q) ** -a * (end / (a - 1) + 0.5 + a / (12 * end))
+
+    tail = [x for x in values if x >= low]
+    logs, n = math.fsum(math.log(x / low) for x in tail), len(tail)
+    # over log(a - 1): the exponent of degrees 242 to 251 is 110, and nothing bounds it from above
+    a = 1 + math.exp(minimize_scalar(lambda b: (1 + math.exp(b)) * logs + n * math.log(zeta(1 + math.exp(b), low)),
+                                     bounds=(-9, 14), method="bounded", options={"xatol": 1e-11}).x)
+    share = lambda x: (x / low) ** -a * zeta(a, x) / zeta(a, low)  # noqa: E731
+    below = at = 0.0
+    seen = 0
+    for x, k in sorted(Counter(tail).items()):
+        below = max(below, abs(seen / n - 1 + share(x)))
+        seen += k
+        at = max(at, abs(seen / n - 1 + share(x + 1)))
+    return below, max(below, at)
+
+
+def _degrees(c) -> list[int]:
+    return sorted(Counter(x for u, v, _w in c.edges for x in (u, v)).values())
 
 
 @cause
 def other_is_best_cutoff(c) -> bool:
     """The other side is the cut-off whose discrete power law, fitted to the degrees from it on by maximum likelihood, has
     the least Kolmogorov-Smirnov distance; cut-offs whose distances are equal to nine digits all pass."""
-    from scipy.optimize import minimize_scalar
-    from scipy.special import zeta
-    degree = Counter(x for u, v, _w in c.edges for x in (u, v))
-    values = sorted(degree.values())
-    found = {}
-    for low in sorted(set(values))[:-1]:
-        tail = [x for x in values if x >= low]
-        logs, n = math.fsum(map(math.log, tail)), len(tail)
-        a = minimize_scalar(lambda a: a * logs + n * math.log(zeta(a, low)), bounds=(1.0001, 50), method="bounded",  # noqa: B023
-                            options={"xatol": 1e-11}).x
-        norm, far, seen = zeta(a, low), 0.0, 0
-        for x, k in sorted(Counter(tail).items()):
-            far = max(far, abs(seen / n - 1 + zeta(a, x) / norm), abs((seen + k) / n - 1 + zeta(a, x + 1) / norm))
-            seen += k
-        found[float(low)] = far
+    values = _degrees(c)
+    found = {float(low): _power_law_distances(values, low)[1] for low in sorted(set(values))[:-1]}
     o = c.flat(c.o)
     return len(o) == 1 and o[0] in found and found[o[0]] <= min(found.values()) + 1e-7
+
+
+@cause
+def gap_below_the_degrees(c) -> bool:
+    """The tool's distance of the power law fitted to the degrees from 2 on is the largest gap just below an observed
+    degree, and the other side's the largest one below or at them (F108), each to 1e-5."""
+    values, t, o = _degrees(c), c.flat(c.t), c.flat(c.o)
+    if len(t) != 1 or len(o) != 1 or not values or values[-1] <= 2:
+        return False
+    below, both = _power_law_distances(values, 2)
+    return abs(t[0] - below) <= 1e-5 and abs(o[0] - both) <= 1e-5
 
 
 # ------------------------------------------------------------ bounds computed from the graph
@@ -3102,6 +3340,15 @@ def paths_listed_again(n: int, directed: bool, edges) -> float:
     """Half the most entries NetworkX's all_shortest_paths repeats for a node (`within` allows twice the bound)."""
     listed = _paths_listed(n, directed, tuple((int(u), int(v), float(w)) for u, v, w in edges))
     return max((entries - paths for paths, entries in listed or []), default=0) / 2
+
+
+def howard_slack(n: int, directed: bool, edges) -> float:
+    """How far Boost's cycle mean by Howard's policy iteration may lie from the right one. Its search
+    (boost/graph/howard_cycle_ratio.hpp, try_improve_policy) changes the arc of a node only where that improves the
+    node's distance d by more than mcr_float::epsilon(), 0.005. When it ends with the mean r, every arc has
+    d(u) - 0.005 <= w(u, v) - r + d(v). Summed over the L arcs of the best cycle the distances cancel and leave
+    L r - 0.005 L <= the cycle's weight: r is at most 0.005 above its mean, whatever the scale of the weights."""
+    return 0.005
 
 
 def chained_root(n: int, directed: bool, edges) -> float:
@@ -3172,7 +3419,7 @@ def zero_length_paths(n: int, directed: bool, edges) -> float:
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
-           "chained_root": chained_root,
+           "chained_root": chained_root, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,
            "shifted_weight_digits": shifted_weight_digits,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),

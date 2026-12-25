@@ -127,7 +127,7 @@ matching_maximal:
   tolerance: {rel: 0, abs: 0}
   object:
     check: maximal_matching
-    lines: "one line (u, v) per edge of the candidate's maximal matching"
+    lines: "one line (u, v) per edge of the answered matching"
   oracles:
     definition:
       call: "the runner's checks of the answered matching (runner/objects.py maximal_matching): its lines are edges of the simple graph and no two share a node; no edge has both ends free. Every graph has such a matching, so 1, 1; which one a tool returns is its own choice"
@@ -142,7 +142,7 @@ matching_check_candidate:
     definition:
       call: "is a matching, maximal, perfect, by definition (matching_definition_oracle.py)"
     networkx:
-      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the candidate pairs"
+      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the listed pairs"
 
 matching_check_maximal:
   params: {fn: check_matching, pairs: maximal}
@@ -196,7 +196,7 @@ color_largest_first:
       call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
       undefined_when: [directed]
       undefined_reason: >-
-        Our script asks graph-tool on undirected graphs only (graphtool_search_oracle.py).
+        Our script asks graph-tool on undirected graphs only (graphtool_more_oracle.py).
 
 color_largest_first_successors:
   params: {fn: greedy_color, strategy: largest_first, avoid: successors}
@@ -325,7 +325,8 @@ color_connected_sequential_bfs:
       reason: >-
         Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
         node and take a node's neighbours in any order, and another choice gives other colours there
-        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring. NetworkX
+        makes the same choice on all of them.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
       expect: [{property: greedy_color_valid}]
@@ -355,7 +356,8 @@ color_connected_sequential_dfs:
       reason: >-
         Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
         node and take a node's neighbours in any order, and another choice gives other colours there
-        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring. NetworkX
+        makes the same choice on all of them.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
       expect: [{property: greedy_color_valid}]
@@ -379,7 +381,7 @@ color_largest_first_valid:
     lines: "one line per node, its colour (the answer's largest-first greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), every node of colour c next to a node of each smaller colour whose degree is at least its own, which is exact: true of every first fit by falling degree, ties in any order, and of nothing else (the degree counts neighbours or, as NetworkX's of a digraph or multigraph, edges), and at most max_i min(i, d_i + 1) colours, d the degrees in falling order (Welsh and Powell 1967); the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
 
@@ -392,7 +394,7 @@ color_saturation_largest_first_valid:
     lines: "one line per node, its colour (the answer's saturation-largest-first greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), given by first fit in some order that takes a node of most colours among its neighbours each time, ties in any order (searched for; valid only where the search is cut short), and at most the largest degree + 1 colours, two on a bipartite graph, where the order is exact (Brélaz 1979); the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'saturation_largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
 
@@ -403,9 +405,10 @@ color_smallest_last_valid:
   object:
     check: greedy_color_valid
     lines: "one line per node, its colour (the answer's smallest-last greedy colouring)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, every node of colour c next to one of each smaller colour, as first fit leaves it, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
@@ -416,6 +419,7 @@ color_independent_set_valid:
   object:
     check: greedy_color_valid
     lines: "one line per node, its colour (the answer's independent-set greedy colouring)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
@@ -436,38 +440,45 @@ mis_check:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
 
 square_clustering:
+  non_numbers: [nan]
   params: {fn: square_clustering}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the published pairwise formula sum q / sum (a + q) over neighbour pairs (matching_definition_oracle.py)"
+      call: >-
+        the published pairwise formula sum q / sum (a + q) over neighbour pairs
+        (matching_definition_oracle.py); no value where the denominator is 0
       undefined_when: [directed]
       undefined_reason: the pairwise formula is stated for undirected graphs, and no published directed form exists (NetworkX's directed values are wrong, F118)
     networkx:
       call: "nx.square_clustering(G)"
       expect: [{same_as: definition/square_clustering_as_networkx}]
-      differs_when: [directed]
+      differs_when: [directed, undirected]
       reason: >-
-        F118: on a DiGraph NetworkX's closed form mixes successor and predecessor
-        sets (a successor is taken to link back to the node, the common corners are
-        counted through their own successors) and can count fewer possible squares
-        than squares: DiGraph 0->1, 0->2, 1->3, 2->3, 3->1, 3->2 gives node 0 one
-        square over -1 possible, written 0. The published formula is stated for
-        undirected graphs and no other tool computes a directed form, so its
-        directed values are not a reference.
+        F118: on a DiGraph NetworkX's closed form mixes successor and predecessor sets (a successor
+        is taken to link back to the node, the common corners are counted through their own
+        successors) and can count fewer possible squares than squares: DiGraph 0->1, 0->2, 1->3,
+        2->3, 3->1, 3->2 gives node 0 one square over -1 possible, written 0. The published formula
+        is stated for undirected graphs and no other tool computes a directed form, so its directed
+        values are not a reference. Where no two neighbours of a node have another neighbour, no
+        square is possible: 0 / 0, no value. NetworkX writes 0.
+      everywhere: no tag marks a node around which no square is possible
     graphblas:
       call: "nx.square_clustering(G simple, backend = 'graphblas')"
       expect: [{same_as: definition/square_clustering_as_graphblas}]
-      differs_when: [loops, multi_edges]
+      differs_when: [loops, multi_edges, undirected]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
         (the last weight wins); the definition counts each edge. It leaves a loop in the matrix,
-        where it adds to the degrees and the triangles; the definition ignores loops.
+        where it adds to the degrees and the triangles; the definition ignores loops. Where no two
+        neighbours of a node have another neighbour, no square is possible: 0 / 0, no value.
+        graphblas-algorithms writes 0.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError
         'degrees+').
+      everywhere: no tag marks a node around which no square is possible
 
 generalized_degree:
   params: {fn: generalized_degree}

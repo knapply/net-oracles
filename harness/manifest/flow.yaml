@@ -40,7 +40,8 @@ flow_max_value:
       undefined_reason: >-
         enumerating every node subset is limited to fixtures of at most 20
         nodes; the flow in whole numbers that answers larger networks is a method of the tools' own kind,
-        so no reference output is kept of it
+        so no reference output is kept of it. On bea_use71 and senate_month a capacity is negative and no
+        flow exists, as said for NetworkX.
         With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
         would be a sink: no flow problem, and no value.
     networkx:
@@ -115,6 +116,7 @@ flow_max_flow_valid:
         flows it answers with respect the capacities, conserve flow at every
         node but the terminals and carry that value (derived/flow_check.py),
         0 otherwise]
+      note: on some directed networks with fractional capacities NetworkX's default method ends in an error (F351); on none of these
       undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:

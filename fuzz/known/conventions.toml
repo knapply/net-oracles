@@ -519,10 +519,10 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.751, nodes = 0.083334}
-cause = "loops_carry_current_subset"
+within = {abs = 1.001, nodes = 0.083334}
+cause = "loops_carry_current_subset_credited"
 outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures"
+what = "A self-loop carries current in NetworkX's current-flow measures; its declared scaling of the entry comes on top"
 
 [[key]]
 entry = "cx_cfb_subset"
@@ -537,17 +537,6 @@ what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
 entry = "cx_ecfb_subset"
-tool = "networkx"
-class = "convention"
-group = "C6"
-when = ["loops"]
-within = {abs = 0.3751, nodes = 0.041667}
-cause = "loops_carry_current_subset"
-outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
-entry = "cx_ecfb_subset_nx"
 tool = "networkx"
 class = "convention"
 group = "C6"
@@ -792,7 +781,7 @@ when = ["negative_weights"]
 within = {nonfinite = "any"}
 gives = [nan, inf, -inf]
 other = [nan]
-cause = "total_weight_zero"
+cause = "modularity_over_zero"
 what = "NetworkX's modularity_matrix and directed_modularity_matrix divide the products of strengths by the total weight without testing it (X = np.outer(k, k) / (2 m)): on a total of 0 the cell of two nodes is -inf or inf where the product of their strengths is not 0 and nan where it is, and the definition gives nan throughout, the matrix being undefined; weights that are not all 0 cancel only with a negative one, so the key is scoped to negative_weights"
 
 # Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
@@ -807,7 +796,7 @@ when = ["negative_weights"]
 within = {nonfinite = "any"}
 gives = [nan, inf, -inf]
 other = [nan]
-cause = "total_weight_zero"
+cause = "modularity_over_zero"
 what = "As for gm_modularity_weighted, the same functions of NetworkX: a total weight of 0 gives -inf, inf and nan where the modularity matrix is 0/0"
 
 # Triaged from the push fuzz of batch-1 (run 51487411147; fuzz.md C33).
@@ -915,7 +904,7 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 other = [nan]
-cause = "zero_tie_joins"
+cause = "zero_tie_kemeny"
 within = {abs = 0.0, nonfinite = "any"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
@@ -926,7 +915,7 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 other = [nan]
-cause = "zero_tie_joins"
+cause = "zero_tie_no_conductance"
 within = {abs = 0.0, nonfinite = "other"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
@@ -937,7 +926,7 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 other = [nan]
-cause = "zero_tie_joins"
+cause = "zero_tie_no_return"
 within = {abs = 0.0, nonfinite = "other"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 

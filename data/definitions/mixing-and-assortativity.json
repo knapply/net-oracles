@@ -51,12 +51,20 @@
      "where": "Same formula over the arcs, with the source value taken from one degree type (in or out) and the target value from another, giving the four in/out choices."
     },
     {
-     "name": "Weighted version",
+     "name": "Weighted version, edges weighted",
      "latex": "e_{jk}=\\frac{\\sum_{(u,v)}w_{uv}\\,[x_u=j][y_v=k]}{\\sum_{(u,v)}w_{uv}}",
      "applies_to": [
       "weighted"
      ],
-     "where": "Each edge counts with its weight in the mixing fractions (and the degree values are strengths when strength assortativity is scored); weights non-negative and not all 0."
+     "where": "Each edge counts with its weight in the mixing fractions (Leung and Chau 2007 for degrees); weights non-negative and not all 0. Another coefficient than the next one."
+    },
+    {
+     "name": "Weighted version, strength as the property",
+     "latex": "r=\\frac{\\sum_{xy}xy\\,(e_{xy}-a_xb_y)}{\\sigma_a\\sigma_b}\\quad(x=s_u,\\;y=s_v)",
+     "applies_to": [
+      "weighted"
+     ],
+     "where": "The scalar formula with the strengths \\(s\\) at the two ends as the property and every edge counted once whatever its weight. This is what the weighted degree entries hold. On the path 0-1-2-3 with weights 1, 1, 8 it gives 0.3185; weighing the edges as well gives 0.5360, and weighing them with degrees as the property gives -0.8182."
     }
    ],
    "variants": {
@@ -68,7 +76,7 @@
    "edge_cases": [
     {
      "case": "edgeless",
-     "definition_gives": "No edges: the fractions \\(e_{ij}\\) divide by 0 (an empty mixing matrix): not defined.",
+     "definition_gives": "No edges: the fractions \\(e_{ij}\\) divide by 0 (an empty mixing matrix): not defined, not 0.",
      "tools": {
       "networkx": {
        "status": "differs",
@@ -153,7 +161,7 @@
     },
     {
      "case": "self_loops",
-     "definition_gives": "A loop is an edge whose two ends belong to the same node: it contributes to the diagonal \\(e_{ii}\\) and enters both marginals; the definition counts it as an edge.",
+     "definition_gives": "A loop is an edge whose two ends belong to the same node: it contributes to the diagonal \\(e_{ii}\\) and enters both marginals. In an undirected graph it has two ends at its node and adds 2 to its degree. The symmetric \\(e\\) holds the pair of ends in both orders; the entries that count a loop once hold it as one arc (path 2-0-1 with a loop at 1: 0.286).",
      "tools": {
       "networkx": {
        "status": "differs",
@@ -228,7 +236,7 @@
     },
     {
      "case": "weights",
-     "definition_gives": "Edge weights replace the unit edge count in \\(e_{ij}\\); zero-weight edges contribute nothing.",
+     "definition_gives": "Two readings, two coefficients: weights in the mixing fractions, where an edge of weight 0 contributes nothing, or strengths as the property over edges that each count once.",
      "tools": {
       "networkx": {
        "status": "differs",
@@ -291,7 +299,7 @@
     },
     {
      "case": "bipartite",
-     "definition_gives": "Degree assortativity on a bipartite graph is defined as for any graph; nominal assortativity with the sides as classes is \\(-1\\) (no edge inside a class).",
+     "definition_gives": "Degree assortativity on a bipartite graph is defined as for any graph. Nominal assortativity with the sides as classes is \\(-1\\) when undirected (no edge inside a class, \\(\\sum_i a_ib_i=\\tfrac12\\)); with every arc from one side to the other \\(\\sum_i a_ib_i=0\\) and it is 0.",
      "tools": {
       "networkx": {
        "status": "differs",
@@ -355,7 +363,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "Average of the nearest-neighbour degree over all nodes of degree \\(k\\); an increasing function signals assortative mixing."
+     "where": "Average of the nearest-neighbour degree over all nodes of degree \\(k\\), each node counting once; weighted, the mean of \\(k^w_{nn,i}\\) (Barrat et al. 2004). Adding up the sums and the strengths of those nodes before dividing is a mean over edges, another quantity as soon as strengths differ: 1.25 against 1.5 at degree 1 for the edges 0-1 (1), 1-2 (1), 3-4 (3). Not defined for \\(k=0\\); an increasing function signals assortative mixing."
     },
     {
      "name": "Weighted average nearest-neighbour degree (Barrat et al. 2004)",
@@ -647,8 +655,7 @@
        "status": "differs",
        "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1). Undirected fixtures without parallel edges or loops agree.",
        "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "measure": "ei_index"
       }
      }
     },
@@ -664,8 +671,7 @@
        "status": "differs",
        "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
        "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "measure": "ei_index"
       }
      }
     },
@@ -675,7 +681,7 @@
      "tools": {
       "egor": {
        "status": "differs",
-       "behaviour": "Undirected fixtures without parallel edges or loops agree.",
+       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
        "source": "conventions.json ei_index / ei_index_node",
        "measure": "ei_index",
        "finding": "F073"

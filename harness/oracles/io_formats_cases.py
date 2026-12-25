@@ -1,14 +1,14 @@
 """Cases of the file formats added after the line formats of
 derived/io_formats.py (METIS, SNAP, KONECT, graph-tool binary, NCOL, LGL,
-adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the candidate
-runner (the candidate's adapter) and the oracles of manifest/io_formats.yaml.
+adjacency matrices, CSV, TSPLIB, partitions and covers), shared by the entry
+runner (the area's definition oracle) and the oracles of manifest/io_formats.yaml.
 Each case is the text (or bytes) of a file, and the result of reading it is
 packed as in derived/io_formats.py (`pack`), or by `pack_partition` and
 `pack_cover` below.
 
 The cases live here (oracles/), not in derived/, because every file of derived/ is part of
 every oracle script's input hash: adding a case there would rerun all oracles.
-A changed case makes the candidate entry disagree with its stale golden, which
+A changed case makes the entry disagree with its stale golden, which
 `compare.py` reports as a failure, so a stale golden cannot pass.
 """
 
@@ -254,7 +254,7 @@ def pack_cover(memberships):
     return [(0, len(rows), 0)] + rows
 
 
-# ---- malformed input of the formats above: (format, text, words) ------------
+# ---- malformed input of the formats above: (format, text, why; see derived/io_formats.py) ----
 INVALID = [
     ("metis", "", "no header"),
     ("metis", "2 1\n2\n", "ends after 1"),
@@ -279,7 +279,6 @@ INVALID = [
     ("csv-adjlist", "a,,b\n", "empty"),
     ("csv-matrix", ",a,a\na,0,0\na,0,0\n", "repeated"),
     ("tsplib", "TYPE: TSP\n", "no DIMENSION"),
-    ("tsplib", "TYPE: HCP\nDIMENSION: 2\nEDGE_WEIGHT_TYPE: EUC_2D\n", "not read"),
     ("partition", "1 2\n", "one community"),
     ("partition-edgelist", "a 1\na 2\n", "twice"),
     ("cover", "a a\n", "twice"),

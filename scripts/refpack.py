@@ -15,7 +15,7 @@ A pack is cut from the tree of harness/ at one commit, read from git objects
         PACK.json         schema, version, harness commit, tree digest, tool
                           versions, counts
         FILES.sha256      sha256 of every other file of the archive
-        fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/
+        fixtures/ fixtures-extra/ manifest/ golden/ golden-sized/ provenance/
                           byte for byte the files of harness/ at the commit,
                           at the same relative paths
         rows.tsv          one line per (fixture, entry, oracle) of the small
@@ -60,7 +60,8 @@ whose entry it implements.
 Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
 has sizes/gen.py: the fixtures of the tier that gen.py generates (seeded), built
 by that commit's own generator in a scratch directory, with the commit's
-golden-sized/ packs of those fixtures, manifest/ and sizes/limits.yaml, at their
+golden-sized/ packs of those fixtures and their lines of provenance/ (the sha256, run and
+machine of each: scripts/provenance.py), manifest/ and sizes/limits.yaml, at their
 harness/ paths, plus SIZED.json (schema, kind "sized", tier, version, harness
 commit, fixture names, generator sha256) and FILES.sha256; written like the other
 archives, so two builds give the same bytes. With `--sources DIR` (verified copies
@@ -101,7 +102,7 @@ ZSTD_LEVEL = 19
 RUNNER_FROM = (2026, 12, 2)
 COMPLETE_FROM = (2026, 12, 6)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
-PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
+PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized", "provenance")
 CLASSES = ("value", "bound", "documented", "undefined")
 
 
@@ -397,7 +398,8 @@ def build(tag: str, commit: str, out: Path) -> dict:
     rs = rows(files, is_complete(tag))
     if is_complete(tag) and (why := unreferenced_problem(rs)):
         sys.exit(f"{tag} refused: at {commit} {why}")
-    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS},
+    counts = {"files": {d: sum(1 for k in pack if k.split("/")[0] == d) for d in PACK_DIRS
+                        if d != "provenance" or any(k.startswith("provenance/") for k in pack)},    # older commits: none
               "fixtures": len({r["fixture"] for r in rs}), "entries": len({r["entry"] for r in rs}),
               "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
               "rows_with_golden": sum(1 for r in rs if r["golden"] != "-")}
@@ -475,6 +477,21 @@ def real_pack_problem(tree: dict, name: str, want: str) -> str | None:
     return None
 
 
+def sized_provenance(tree: dict[str, bytes], names: list[str]) -> dict[str, bytes]:
+    """The lines of harness/provenance for the sized packs of these networks, and the runs they name
+    (a commit before the listing has none)."""
+    out, runs = {}, set()
+    for rel, data in tree.items():
+        if rel.startswith("provenance/golden-sized/"):
+            head, *lines = data.decode().splitlines()
+            lines = [ln for ln in lines if ln.split("\t")[0].removesuffix(".json.gz") in names]
+            runs |= {k.split("/")[0] for ln in lines for k in ln.split("\t")[2:]}
+            if lines:
+                out[rel] = "\n".join([head, *lines, ""]).encode()
+    out.update({rel: tree[rel] for rel in (f"provenance/runs/{r}.json" for r in sorted(runs)) if rel in tree})
+    return out
+
+
 def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | None = None) -> dict:
     import os
     import tempfile
@@ -540,6 +557,7 @@ def sized_build(tag: str, commit: str, tier: str, out: Path, sources: Path | Non
             files[rel] = data
         elif p[0] == "golden-sized" and len(p) == 3 and p[2].removesuffix(".json.gz") in allnames:
             files[rel] = data
+    files.update(sized_provenance({k: v[0] for k, v in tree.items()}, allnames))
     meta = {"schema": 1, "kind": "sized", "tier": tier, "version": tag, "harness_commit": commit,
             "fixtures": allnames, "generator_sha256": sha(tree["sizes/gen.py"][0]),
             "counts": {"fixtures": len(allnames),

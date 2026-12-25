@@ -380,7 +380,7 @@ def compute(spec, fx):
             return [x for row in m for x in row]
         pairs = [(u, v) for u in range(n) for v in range(n)
                  if u != v and (fx.directed or u < v)]
-        return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else 0.0]
+        return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else math.nan]
     if fn == "k_edge_components":
         k = e["k"]
         if n == 0:

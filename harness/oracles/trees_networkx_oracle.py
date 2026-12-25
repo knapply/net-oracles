@@ -7,7 +7,7 @@ common ancestors.
 Graphs are built from the fixture file in order (nodes 0..n - 1, then the
 edges), as a multigraph where NetworkX accepts one (spanning trees,
 branchings, longest paths) and as a simple graph elsewhere. The derived
-networks and encodings are those of the candidate's adapter.
+networks and encodings are those of the area's definition oracle.
 
     python3 oracles/trees_networkx_oracle.py
 """
@@ -15,6 +15,7 @@ networks and encodings are those of the candidate's adapter.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from pathlib import Path
@@ -87,6 +88,17 @@ def edge_tuple(fx, u, v, w):
     return (u, v, w)
 
 
+def forest_checks(g, edges):
+    """[1 when `edges` ((u, v, weight)) are a spanning forest of the multigraph g, their weight]."""
+    f = nx.MultiGraph()
+    f.add_nodes_from(g)
+    f.add_edges_from((u, v) for u, v, _w in edges)
+    trees = nx.number_connected_components(g)
+    ok = (all(g.has_edge(u, v) and any(d["weight"] == w for d in g[u][v].values()) for u, v, w in edges)
+          and len(edges) == len(g) - trees and nx.number_connected_components(f) == trees)
+    return [1.0 if ok else 0.0, math.fsum(w for _u, _v, w in edges)]
+
+
 def all_pairs(nodes):
     return [(u, v) for i, u in enumerate(nodes) for v in nodes[i:]]
 
@@ -112,21 +124,23 @@ def compute(spec, fx):
     weighted = e.get("weighted", False)
     if fn == "spanning_tree":
         g = multigraph(fx, weighted)
-        if e.get("algorithm"):
-            # The entry's rule for equal weights, given to the algorithm as weights without ties: the
-            # place of each edge in M.edges() sorted stably by weight. Boruvka's takes simple graphs, so
-            # only the first of parallel edges goes in (the others close a cycle with it).
-            place, h = {}, nx.Graph()
-            h.add_nodes_from(g)
-            for i, (u, v, d) in enumerate(sorted(g.edges(data=True), key=lambda x: x[2]["weight"])):
-                if u != v and not h.has_edge(u, v):
-                    h.add_edge(u, v, place=i)
-                    place[i] = (u, v, d["weight"])
-            kept = nx.minimum_spanning_edges(h, algorithm=e["algorithm"], weight="place", data=True)
-            return [edge_tuple(fx, *place[i]) for i in sorted(d["place"] for _, _, d in kept)]
         f = nx.maximum_spanning_edges if e.get("maximum") else nx.minimum_spanning_edges
         return [edge_tuple(fx, u, v, d["weight"])
                 for u, v, k, d in f(g, algorithm="kruskal", keys=True, data=True)]
+    if fn == "spanning_forest":
+        g = multigraph(fx, weighted)
+        h = nx.Graph()  # Boruvka's takes no multigraph: the lightest of parallel edges, no loop
+        h.add_nodes_from(g)
+        for u, v, d in g.edges(data=True):
+            if u != v and (not h.has_edge(u, v) or d["weight"] < h[u][v]["weight"]):
+                h.add_edge(u, v, weight=d["weight"])
+        prim = forest_checks(g, [(u, v, d["weight"]) for u, v, _k, d in
+                                 nx.minimum_spanning_edges(g, algorithm="prim", keys=True, data=True)])
+        boruvka = forest_checks(g, [(u, v, d["weight"]) for u, v, d in
+                                    nx.minimum_spanning_edges(h, algorithm="boruvka", data=True)])
+        if prim[0] != boruvka[0] or not math.isclose(prim[1], boruvka[1], rel_tol=1e-12, abs_tol=1e-12):
+            raise ValueError(f"Prim's forest gives {prim} and Boruvka's {boruvka}")
+        return prim
     if fn == "spanning_weight":
         g = multigraph(fx, weighted)
         f = nx.maximum_spanning_tree if e.get("maximum") else nx.minimum_spanning_tree
