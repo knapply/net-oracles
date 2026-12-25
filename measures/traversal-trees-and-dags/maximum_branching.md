@@ -60,7 +60,7 @@ Measure id: `branching`. Original family: Traversal, trees and DAGs.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f114">F114</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f114">F114</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence and maximum_spanning_arborescence raise on graphs that have a spanning arborescence</td></tr><tr><td><a href="../../findings.html#f270">F270</a></td><td>NetworkX</td><td>defect</td><td>minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph</td></tr></tbody></table></div>
 
 **References:** [boruvka1926jistem](../../references.html#boruvka1926jistem), [camerini1979note](../../references.html#camerini1979note), [chu1965shortest](../../references.html#chu1965shortest), [edmonds1967optimum](../../references.html#edmonds1967optimum), [gabow1986efficient](../../references.html#gabow1986efficient), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kruskal1956shortest](../../references.html#kruskal1956shortest), [prim1957shortest](../../references.html#prim1957shortest)
 

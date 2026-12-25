@@ -833,7 +833,7 @@ infomap_native_weighted,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,
 infomap_partition,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,bound
 infomap_partition_weighted,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,bound
 infomap_quality,communities,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,bound
-information_centrality,roles,N11d,partial,37,32,30,0,0,2,0,0,5,0,answers:no_ties_trivial;definition;netrankr;networkx;sna,answers:no_ties_trivial;definition;netrankr;networkx;sna,no_ties_trivial,-
+information_centrality,roles,N11d,partial,37,32,30,0,0,2,0,2,3,0,answers:no_ties_trivial;definition;netrankr;networkx;sna,answers:no_ties_trivial;definition;netrankr;networkx;sna,no_ties_trivial,-
 information_centrality_weighted,roles,N11d,corroborated,10,10,6,4,0,0,0,0,0,0,definition;networkx;sna,definition;networkx;sna,-,-
 information_centrality_weighted_as_sna,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,sna,-,-,-
 io_adjacency,io_formats,N11d,corroborated,1,1,0,1,0,0,0,0,0,0,definition;igraph,definition;igraph,-,-

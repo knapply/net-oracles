@@ -39,8 +39,8 @@
   "constant": 1592,
   "corroborated": 29370,
   "reading": 3430,
-  "single": 5634,
-  "split": 483,
+  "single": 5636,
+  "split": 481,
   "unchecked": 7651
  },
  "corroborated_by": {
@@ -36166,7 +36166,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "fe072cbb4322b81fb8cd7c77328e770fe6d3b4ce193187701e4f7628596d20a2",
+   "sha256": "36a759483694268ddaca90fc9734c5878f379989b9df4d79a0aa3205190fca94",
    "lines": 48160
   }
  }
