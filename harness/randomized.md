@@ -342,8 +342,10 @@ the method as Blondel et al. 2008 state it, random node order from random.Random
 aggregation until a level moves nothing; it imports no network library). A seed's modularity is a
 reference only where the method's outcome has one modularity: 100 seeds each of NetworkX and
 python-igraph and 30 of the definition reach a single value on complete6, kite, star8,
-two_triangles_isolate (and single_node, no edge: NaN) at resolution 1, and on those and
-gnp_und_dense, real_small_senate_month and twomode_random at resolution 0.5. Both sides are read
+two_cliques, twomode_split and two_triangles_isolate (and single_node, no edge: NaN) at resolution 1,
+and on those and cut_node_multi, gnp_und_dense, real_small_senate_month and twomode_random at
+resolution 0.5 (on cut_node_multi at resolution 1, 5 of 200 seeds of the definition and 10 of 300
+of NetworkX end at 0.2107 and the others at 0.2314). Both sides are read
 only there (only_on); everywhere else, every other fixture and every graph the fuzz draws, the
 value is declared undefined (not unique), so no tool is compared with another's draw. A first
 version declared the other fixtures as differing (differs_on), and the push fuzz on c6529f225

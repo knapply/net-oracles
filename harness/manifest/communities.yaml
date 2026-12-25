@@ -605,7 +605,7 @@ leiden_modularity:
       # open side: modularity is at least -1/2 (Brandes et al. 2008), so maximum - value <= maximum + 1/2
       other_side: {abs: 0.5, rel: 1}
       only_on: [complete6, davis_twomode, florentine, karate, kite, path10, southern_women, star8,
-                two_triangles_isolate, twomode_random, twomode_weighted]
+                two_cliques, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: &optimum_reason >-
         The value of this entry is that of the partition where one seeded heuristic run stops:
         it belongs to the run, and no definition gives it. What the definition gives is the
@@ -757,7 +757,7 @@ leiden_cpm:
       # open side: the quality is at least -0.1 n^2 / 2m (every pair in one group and no edge
       # there), at least -5 on 10 nodes with an edge, and the maximum is below 1
       other_side: {abs: 6, rel: 0}
-      only_on: [complete6, kite, path10, star8, two_triangles_isolate]
+      only_on: [complete6, kite, path10, star8, two_cliques, two_triangles_isolate]
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach"

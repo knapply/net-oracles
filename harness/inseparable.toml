@@ -11,7 +11,7 @@
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
 
-open_pairs = 117
+open_pairs = 114
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -533,8 +533,12 @@ with = ["components_strong", "girvan_newman_membership", "label_prop_semisync", 
 reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
+entries = ["group_closeness_weighted", "louvain_modularity_resolution"]
+reason = "Two unrelated numbers that are both one half on the one network both cover: a further weighted undirected network on which every Louvain run ends at one modularity and the group reaches every node."
+
+[[open]]
 entries = ["voronoi_modularity"]
-with = ["leiden_modularity", "leiden_quality", "louvain_quality", "small_world_omega"]
+with = ["leiden_quality", "louvain_quality", "small_world_omega"]
 reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
@@ -677,8 +681,7 @@ with = ["components_weak", "nx_greedy_modularity", "nx_greedy_modularity_res", "
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
-entries = ["voronoi_modularity"]
-with = ["louvain_modularity", "spinglass_quality"]
+entries = ["voronoi_modularity", "spinglass_quality"]
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
@@ -716,11 +719,6 @@ reason = "A search for the partition of highest quality has a reference only whe
 [[open]]
 entries = ["louvain_modularity"]
 with = ["fast_greedy", "louvain_quality"]
-reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
-
-[[open]]
-entries = ["louvain_modularity_resolution"]
-with = ["fast_greedy_resolution", "optimal_modularity_resolution"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
