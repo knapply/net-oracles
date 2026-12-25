@@ -32,10 +32,10 @@ def measure(name):
     return wrap
 
 
-def simple(fx):
+def simple(fx, loops=False):
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
-    g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+    g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if loops or a != b)
     return g
 
 
@@ -52,7 +52,7 @@ NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition
 @measure("bipartite_color")
 def _bc(fx, e):
     try:
-        c = nx.bipartite.color(simple(fx))
+        c = nx.bipartite.color(simple(fx, loops=True))
     except nx.NetworkXError as exc:
         raise unit.Refused(f"NetworkXError: {exc}") from None
     return [c[v] for v in range(fx.n)]

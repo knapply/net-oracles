@@ -1106,6 +1106,44 @@ class ModularityMatrix(unittest.TestCase):
         self.assertIsNone(compare.conditioned_bound("modularity_matrix", 5, self.EDGES, True, {}))
 
 
+@unittest.skipIf(np is None, "numpy not installed")
+class ClassicalScaling(unittest.TestCase):
+    """classical_mds_points on a path: the hop distances lie on a line, so B has one eigenvalue that is not 0, the sum of
+    the squared distances to the middle. Deep fuzz of seed 20261230828, a path of 170 nodes: python-igraph's second axis has
+    the squared length 2.33e-10 beside 409402.5."""
+
+    def bound(self, n, edges):
+        return compare.conditioned_bound("classical_scaling", n, edges, False, {"fn": "classical_mds", "k": 2, "output": "points"})
+
+    def test_the_path(self):
+        n = 170
+        exact = sum(Fraction(2 * i - n + 1, 2) ** 2 for i in range(n))
+        self.assertEqual(float(exact), 409402.5)
+        b = self.bound(n, [(i, i + 1, 1.0) for i in range(n - 1)])
+        self.assertEqual(b[1], (0.0, 0.0))
+        self.assertTrue(b[0][0] == b[0][1] <= 3e-14 * float(exact), b)
+        right, room = [(float(exact), 0.0), (1.0, 0.0)], [tuple(2 * x for x in r) for r in b]
+        igraph = [(409402.50000000035, 2.3283064365386963e-10), (1.0, 0.0)]
+        self.assertFalse(compare.agree(igraph, right, 1e-10, 1e-10))
+        self.assertTrue(compare.agree(igraph, right, 1e-10, 1e-10, cond=room))
+        off = 1.01 * room[0][1] + 1e-10
+        self.assertFalse(compare.agree([(409402.5, off), (1.0, 0.0)], right, 1e-10, 1e-10, cond=room))
+        self.assertFalse(compare.agree([(409402.5, 0.0), (0.0, 0.0)], right, 1e-10, 1e-10, cond=room))    # no eigenvectors
+
+    def test_random_graphs_stay_within_it(self):
+        import random
+        from runner import objects
+        r = random.Random(4)
+        for _ in range(60):
+            n = r.randint(3, 40)
+            edges = [(r.randrange(n), r.randrange(n), 1.0) for _ in range(r.randint(1, 2 * n))]
+            sq = [[x * x for x in row] for row in objects.scaling_distances(objects.Graph(n, False, edges).simple_adj())]
+            d = np.array(sq, float)
+            j = np.eye(n) - 1 / n
+            one, two = np.linalg.eigvalsh(-j @ d @ j / 2), np.linalg.eigvalsh(-(d - d.mean(0) - d.mean(1)[:, None] + d.mean()) / 2)
+            self.assertLessEqual(np.abs(one - two)[-2:].max(), 2 * self.bound(n, edges)[0][0])
+
+
 class ReciprocalMean(unittest.TestCase):
     """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed
     20261228412: 198 nodes, 382 edges, undirected; its weights, some negative, play no part),

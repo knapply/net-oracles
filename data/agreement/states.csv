@@ -20,7 +20,7 @@ assort,networkx,checked-agrees,297,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0
 assortativity_degree,bct,checked-convention,25,12,0,8,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,igraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,12,0,0,0,0,0
-assortativity_degree,pyigraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+assortativity_degree,pyigraph,checked-defect,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,igraph,checked-agrees,111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,networkx,checked-convention,35,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,pyigraph,checked-defect,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -321,7 +321,7 @@ eigenvector,gephi,checked-defect,33,31,0,1,0,0,0,1,0,0,0,0,0,0,0,0
 eigenvector,graphblas,checked-convention,42,3,0,0,0,0,0,0,0,0,1,0,3,0,0,0
 eigenvector,igraph,checked-defect,63,2,0,17,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-eigenvector,networkx,checked-agrees,33,0,0,0,0,0,0,0,0,0,0,0,16,0,0,1
+eigenvector,networkx,checked-defect,33,0,0,0,0,0,0,0,0,0,0,0,16,0,0,1
 eigenvector,pyigraph,checked-defect,48,1,0,14,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,rustworkx,checked-convention,42,1,0,0,0,0,0,0,0,0,1,0,5,0,0,0
 eigenvector,sna,checked-convention,65,2,0,7,0,0,0,1,0,0,0,0,4,2,0,0

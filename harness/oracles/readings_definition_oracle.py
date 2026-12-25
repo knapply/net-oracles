@@ -661,6 +661,41 @@ def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
     return [float(t) for t in z / z.max()]
 
 
+@rule("igraph_strength_assortativity", "output")
+def igraph_strength_assortativity(fx, e):
+    """igraph's assortativity coefficient of the strengths, fitted to its output, which it gives to the last bit on 20,000
+    random lists of end values (finding F361): five running sums over the arcs in double precision, x y, x, y, x^2, y^2,
+    then (S_xy - S_x S_y / m) / (sqrt(S_xx - S_x^2 / m) sqrt(S_yy - S_y^2 / m)). Where all arcs start, or end, at one strength
+    that is no whole number the differences are rounding, and so is their quotient. An undirected edge counts once each way,
+    a loop once; a strength is summed over the edges in order, those of the node as larger end first."""
+    n, ends = fx.n, list(zip(fx.src, fx.tgt, fx.weights))
+    out, into = [0.0] * n, [0.0] * n
+    if fx.directed:
+        for a, b, w in ends:
+            out[a] += w
+            into[b] += w
+    else:
+        for first in (max, min):
+            for a, b, w in ends:
+                out[first(a, b)] += w
+        into = out
+        ends += [(b, a, w) for a, b, w in ends if a != b]
+    m, xy, x, y, xx, yy = len(ends), 0.0, 0.0, 0.0, 0.0, 0.0
+    if not m:
+        return [math.nan]
+    for a, b, _w in ends:
+        xy += out[a] * into[b]
+        x += out[a]
+        y += into[b]
+        xx += out[a] * out[a]
+        yy += into[b] * into[b]
+    vx, vy, top = xx - x * x / m, yy - y * y / m, xy - x * y / m
+    if vx < 0 or vy < 0 or vx * vy == 0 and top == 0 or top != top:
+        return [math.nan]
+    below = math.sqrt(vx) * math.sqrt(vy)
+    return [top / below if below else math.copysign(math.inf, top)]
+
+
 @rule("igraph_powerlaw_cutoff", "output")
 def igraph_powerlaw_cutoff(fx, e):
     """igraph's power-law cut-off, fitted to its output (finding F108; on 2,500 random degree lists igraph's own

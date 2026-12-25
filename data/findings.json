@@ -3758,6 +3758,50 @@
   }
  },
  {
+  "id": "F361",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "assortativity_degree",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number",
+  "reproduction": "import igraph as ig\n# three arcs that all start at node 0, whose value is no whole number\ng = ig.Graph([(0, 1), (0, 2), (0, 3)], directed=True)\nfor start, ends in ((0.1, (0, 0, 1)), (0.3, (0, 0, 1)), (0.3, (1, 4, 4)), (0.9, (0, 0, 3)), (3, (1, 4, 4))):\n    print(g.assortativity([start, 0, 0, 0], [0, *ends], directed=True))",
+  "observed": "The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: NaN on 1,241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
+  "expected": "NaN on all of them, as with whole values. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the covariance and one of the variances are 0: 0 / 0, whatever the other ends hold.",
+  "evidence": "igraph was run as a black box. Its output is given to the last bit, on 20,000 random lists of end values, by five running sums over the m arcs in double precision and (S_xy - S_x S_y / m) / (sqrt(S_xx - S_x^2 / m) sqrt(S_yy - S_y^2 / m)). With whole values the sums are exact and the quotient is 0 / 0; with others each difference is a rounding error, and so is their quotient. It shows on strengths, which are seldom whole numbers: on 417 of 3,000 random weighted graphs made so that the arcs often start or end at one strength. No correlation is infinite, and a 0 passes for the absence of any.",
+  "references": [
+   "newman2003mixing"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "nan\n0.0\n2.433349433325905e-08\n-inf\nnan",
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F362",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigenvector_centrality_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs",
+  "reproduction": "import networkx as nx\n# a directed cycle of 80 nodes with a loop at node 0: strongly connected, its cycle lengths 1 and 80,\n# so the leading eigenvalue is simple, larger in modulus than the rest, and its eigenvector is positive\nG = nx.cycle_graph(80, create_using=nx.DiGraph)\nG.add_edge(0, 0)\nlow = [min(nx.eigenvector_centrality_numpy(G, max_iter=5000).values()) for _ in range(12)]\nprint(any(x < -0.01 for x in low))",
+  "observed": "Of 12 calls on one graph 7 gave centralities of both signs, the smallest below -0.01, and 5 the right vector. On a cycle of 180 nodes with two loops and two doubled arcs every one of eight calls gave the vector of the eigenvalue 1.02997 + 0.09470i, the fourth pair, where the leading one is 1.04386.",
+  "expected": "False: every centrality is positive on every call. The graph is strongly connected, so by the theorem of Perron and Frobenius its largest eigenvalue is real and simple and has a positive eigenvector, the only one (Bonacich 1972 takes it as the centrality).",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/centrality/eigenvector.py eigenvector_centrality_numpy calls scipy.sparse.linalg.eigs(M.T, k=1, which='LR') and returns the real part of the vector, with its sign turned so that the sum is positive; it does not look at the eigenvalue or at the signs. The eigenvalues next to the leading one differ little from it in real part on a long cycle, and the iteration settles on one of them. Each wrong vector x satisfies A'A'x - 2 Re(z) A'x + |z|^2 x = 0 for an eigenvalue z of the dense decomposition other than the largest, to 1e-9.",
+  "references": [
+   "bonacich1972factoring"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "True",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F370",
   "tool": "boost",
   "version": "1.92.0",

@@ -1,4 +1,3 @@
-file	line	kind	entries	words
 approximation_networkx_oracle.py	closed = round(ap.average_clustering(g, trials=200, seed=7) * 200)	formula	-	closed pairs: the estimate times its 200 trials, a whole number
 approximation_networkx_oracle.py	g.nodes[v]["w"] = v % 4 + 1	input	-	attribute or weight given to the tool
 approximation_networkx_oracle.py	ok_d = (NA if math.isnan(d) else 0) if not connected else int(d <= nx.diameter(g))	formula	-	a check of the bounds from the procedure's estimate
@@ -99,6 +98,7 @@ epidemics_eon_oracle.py	out += [float(sums[k, 0] / RUNS), float(sums[k, 1] / RUN
 epidemics_eon_oracle.py	return out + [float(final / RUNS)]	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 0] += i_count[last] / fx.n	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 1] += r_count[last] / fx.n	formula	-	share of nodes, mean over runs
+file	line	kind	entries	words
 flow_networkx_oracle.py	arcs = [(a, b, c, flow[a][b] - (flow[b][a] if both else 0), not both) for a, b, c in between]	input	-	input, numbering or bound: no answer is changed
 flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	input	-	attribute or weight given to the tool
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed

@@ -238,11 +238,13 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
         for q in have[i + 1:]:
             if (p, q) != (a, b) and {p, q} & {a, b}:
                 oc[p, q] = outcome(spec, g, sides, p, q)
-    oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
-    fits = triage.within_fn((a, b), sides[a], sides[b], spec.get("compare", "values"), bool(oa.get("partial")),
-                            bool(ob.get("partial")), None, triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
-                            g.edges, triage.pair_tolerance(spec, oa, ob), triage.equals_fn(g.named.get, spec))
-    return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits)
+
+    def fits(p, q):
+        op, oq = spec["oracles"][p] or {}, spec["oracles"][q] or {}
+        return triage.within_fn((p, q), sides[p], sides[q], spec.get("compare", "values"), bool(op.get("partial")),
+                                bool(oq.get("partial")), None, triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
+                                g.edges, triage.pair_tolerance(spec, op, oq), triage.equals_fn(g.named.get, spec))
+    return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits(a, b), fits)
 
 
 def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[int, list[str]]:
@@ -294,7 +296,7 @@ def bites_defect(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> 
 def pairs_of(r: dict, sides: dict) -> list[tuple[str, str]]:
     """The pairs (blamed side, other side) a key can explain among the sides with values."""
     if r["tool"] == triage.ANY:
-        s = sorted(sides)
+        s = sorted(o for o in sides if o in r.get("against", [o]))
         return [(a, b) for i, a in enumerate(s) for b in s[i + 1:]][:PAIRS]
     return [(r["tool"], o) for o in sorted(sides) if o != r["tool"] and o in r.get("against", [o])] if r["tool"] in sides else []
 

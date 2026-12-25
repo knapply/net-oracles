@@ -157,6 +157,9 @@ class Within(unittest.TestCase):
             self.assertTrue(triage.cmod.holds(name, n, edges, directed, tool, right), name)
             self.assertFalse(triage.cmod.holds(name, n, edges, directed, tool, wrong), name)
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [], [parts, square]))
+        chord = [*path, (0, 2, 1.0)]                         # three nodes all tied are never missed
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts], [parts, square]))
+        self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts, square[:3]], [parts, square]))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
 
     def test_the_least_mean_within_the_slack_of_boost(self):
@@ -364,6 +367,69 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
 
+class AnotherEigenvalue(unittest.TestCase):
+    """NetworkX's eigenvector of an eigenvalue that is not the leading one (O20, F362), here on a cycle of 80 nodes with a loop:
+    the leading root is simple and no other eigenvalue has its modulus."""
+    LOOPED = [(i, (i + 1) % 80, 1.0) for i in range(80)] + [(0, 0, 1.0)]
+
+    def test_known_only_as_an_eigenvector(self):
+        a = np.zeros((80, 80))
+        for u, v, _w in self.LOOPED:
+            a[u, v] += 1
+        w, x = np.linalg.eig(a.T)
+        rank = np.argsort(-w.real)
+        self.assertLess(abs(w[rank[1]]), w[rank[0]].real - 1e-4)
+        vectors = []
+        for i in (rank[0], rank[1], rank[3]):
+            y = (x[:, i] * np.exp(0.7j)).real if abs(w[i].imag) > 1e-9 else x[:, i].real
+            y = y / np.linalg.norm(y)
+            vectors.append([float(t) for t in (y if y.sum() >= 0 else -y)])
+        right, second, third = vectors
+        mixed = [(p + q) / 2 for p, q in zip(second, third)]
+        for tool, want in ((second, "known"), (third, "known"), (mixed, "unknown"), (right[::-1], "unknown")):
+            got = committed("eigenvector_networkx", {"definition": right, "networkx": tool}, self.LOOPED, 80, directed=True)
+            self.assertEqual(got, {("definition", "networkx"): want})
+
+
+class SidesOfAKeyThatNamesNone(unittest.TestCase):
+    """leiden_seeds_cpm: leidenalg and python-igraph each have a law of their own (C34), NetworkX one iteration (O42)."""
+    CYCLE = [(i, (i + 1) % 60, 1.0) for i in range(60)]
+
+    def judged(self, leidenalg, igraph, networkx):
+        return committed("leiden_seeds_cpm", {"leidenalg": leidenalg, "pyigraph": igraph, "networkx": networkx}, self.CYCLE, 60, tags=("x",))
+
+    @staticmethod
+    def sample(*parts):
+        """(quality, groups) of the cycle cut into paths of `size` nodes, `times` over, for each (size, times)."""
+        return [((2 * (60 - 60 // k) - 0.1 * 60 * k) / 120, 60.0 // k) for k, times in parts for _ in range(times)]
+
+    def test_two_laws_apart_bear_out_the_third_sides_fault(self):
+        a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
+        got = self.judged(a, b, self.sample((3, 200)))
+        self.assertEqual(got, {("leidenalg", "networkx"): "known", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "known"})
+
+    def test_the_key_covers_its_two_sides_alone(self):
+        a, b = self.sample((4, 150), (3, 50)), self.sample((4, 110), (3, 90))
+        # as near as the two laws, but NetworkX, here the better one, is no side of that key
+        self.assertEqual(self.judged(b, b, a), {("leidenalg", "networkx"): "unknown", ("networkx", "pyigraph"): "unknown"})
+        # leidenalg far from both, whose difference no key explains
+        got = self.judged(self.sample((12, 200)), b, self.sample((2, 200)))
+        self.assertEqual(got[("leidenalg", "pyigraph")], "unknown")
+        self.assertEqual(got[("networkx", "pyigraph")], "unknown")
+
+
+class SubsetAgainstTwoSides(unittest.TestCase):
+    """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
+
+    def test_the_pair_of_the_two_tools_is_known_by_the_right_value_alone(self):
+        # 1 - 0 - 2, values 0, 2, 4: the pairs (0, 2), (0, 4), (4, 0) have the coefficient -sqrt(3) / 2
+        right = -math.sqrt(3) / 2
+        for ig, want in ((right, "known"), (right + 1e-3, "unknown"), (NAN, "unknown")):
+            got = committed("assort_numeric_subset", {"definition": [right], "networkx": [-1.0], "pyigraph": [ig]},
+                            [(0, 1, 1.0), (0, 2, 1.0)], 3, named={"assort_numeric_subset_set_values": {"definition": [-1.0]}})
+            self.assertEqual(got[("networkx", "pyigraph")], want, ig)
+
+
 class NamedWithinRounding(unittest.TestCase):
     """A tool held to a named output of a `conditioned` entry equals it within the rounding the graph's conditioning
     leaves, and no further: second-order centrality with a loop and a weak tie between two triangles."""
@@ -448,6 +514,10 @@ class Cause(unittest.TestCase):
         self.assertEqual(self.subset((-0.24144557176631037, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
         self.assertEqual(self.subset((-0.24144557176631037, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
         self.assertEqual(self.subset((-0.241, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        right = -0.24144557176631037
+        self.assertEqual(self.subset((right, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "known"})
+        for d, x in ((right, -0.95), (right, NAN), (right + 1e-4, -0.32), (NAN, -0.32)):
+            self.assertEqual(self.subset((d, x), self.SMALL, 6, -0.32), {self.PAIR: "unknown"}, (d, x))
 
     def test_an_infinity_for_a_variance_of_zero(self):
         star = [(0, 6, 1.0), (2, 6, 1.0), (4, 6, 1.0)]         # NetworkX's formula divides by a variance of exactly 0

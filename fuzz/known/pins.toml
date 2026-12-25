@@ -12,7 +12,8 @@ alone_keys = 18
 # 309 to 306 (corroborate-9): the weighted closeness of the definition is without a value where all distances are 0
 # 306 to 302 (wrap-fix4): four weighted path entries that asked what paths_sssp_weighted asks left the manifest
 # 302 to 297 (corroborate-9): classical scaling (two) and the Euler circuits (three) are traced
-open_silences = 297
+# 297 to 296: the definition gives the k-components of large graphs too
+open_silences = 296
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work

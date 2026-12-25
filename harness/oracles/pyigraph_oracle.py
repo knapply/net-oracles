@@ -395,8 +395,6 @@ def values_assortativity(fx, e):
     for a, b in zip(fx.src, fx.tgt):
         arcs += [(a, b)] if fx.directed or a == b else [(a, b), (b, a)]
     arcs = [(a, b) for a, b in arcs if a % 2 == 0 and y[b] in held and (b % 2 == 0 or e.get("keep") != "both_ends")]
-    if len({x[a] for a, _ in arcs}) < 2 or len({y[b] for _, b in arcs}) < 2:
-        return [math.nan]                   # one value at an end: 0/0 whatever the rounding
     h = ig.Graph(n=fx.n, edges=arcs, directed=True)
     return [float(h.assortativity(x, y, directed=True))]
 
@@ -556,10 +554,6 @@ def strength_assortativity(fx):
     else:
         out = into = g.strength(weights="weight")
         arcs = symmetric_digraph(fx)
-    ends = [[out[a] for a, _ in arcs.get_edgelist()], [into[b] for _, b in arcs.get_edgelist()]]
-    if any(not x or max(x) - min(x) <= 1e-12 * max(map(abs, x)) for x in ends):
-        # no variance at one end: 0/0. Equal up to rounding only: igraph divides the rounding errors
-        return [math.nan] if any(not x or max(x) == min(x) for x in ends) else None
     return [float(arcs.assortativity(out, into, directed=True))]
 
 

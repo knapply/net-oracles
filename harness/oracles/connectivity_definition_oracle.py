@@ -2,14 +2,16 @@
 """Definition oracle for connectivity.
 
 Everything is evaluated from the definitions on the simple graph, by brute
-force, without flows: a local node connectivity is the size of the
+force (one exception below): a local node connectivity is the size of the
 smallest node set (other than s and t) whose removal leaves no path from s
 to t, plus one if s -> t is an arc (Menger's theorem); a local or global
 edge connectivity is the least capacity of a cut over every node subset;
 the global node connectivity is the size of the smallest node set whose
 removal leaves a network that is not strongly connected (n - 1 for a
 complete graph); k-components are the maximal node sets whose induced
-subgraph has node connectivity at least k, found among all subsets;
+subgraph has node connectivity at least k, found among all subsets up to
+10 nodes and beyond that by splitting at small node cuts (small_cut: the
+one place where paths are counted, as Menger's theorem allows);
 k-edge-components group nodes with pairwise edge connectivity at least k
 (both ways); local bridges and semiconnectedness come from breadth-first
 search. Encodings: manifest/connectivity.yaml.
@@ -26,7 +28,10 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import cell_limit  # noqa: E402
+import common  # noqa: E402
 from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
@@ -34,7 +39,9 @@ ORACLE = "definition"
 AREA = "connectivity"
 MAX_NODES = 20
 PAIRS_MAX_NODES = 12
-KCOMP_MAX_NODES = 10
+KCOMP_MAX_NODES = 10     # every subset of the nodes up to here, splitting at cuts beyond
+KCOMP_MAX_EDGES = 5000
+GENERATED_LIMIT = 20       # seconds for the k-components of a graph of a fuzz run
 MISSING = NA             # a result that does not exist: no value (written NA)
 
 
@@ -132,6 +139,91 @@ def k_components(adj, n):
         maximal = [s for s in sets if not any(s < o for o in sets)]
         for s in maximal:
             out.append(tuple(float(k * 1000 + v) for v in sorted(s)))
+    return out
+
+
+def small_cut(adj, nodes, k):
+    """A set of fewer than k nodes whose removal disconnects the subgraph induced on `nodes`, or None: Menger's
+    theorem, a cut of fewer than k nodes between s and t exists where s and t have no k paths that share no inner
+    node. A cut of fewer than k nodes misses one of any k nodes, and separates it from some node, so the paths
+    from k nodes to every other are enough."""
+    order = sorted(nodes, key=lambda v: len(adj[v] & nodes))
+    for s in order[:k]:
+        for t in order:
+            if t != s and t not in adj[s]:
+                cut = cut_between(adj, nodes, s, t, k)
+                if cut is not None:
+                    return cut
+    return None
+
+
+def cut_between(adj, nodes, s, t, k):
+    """Fewer than k nodes whose removal leaves no path from s to t (not adjacent), or None. `after` and `before` hold
+    the paths found, which share no inner node; each search lengthens them by one path, walking an old one
+    backwards where that frees a node."""
+    after, before = {}, {}
+    firsts = set()                         # the first inner node of each path
+    while len(firsts) < k:
+        # states: (v, 0) arrived at v from outside, (v, 1) free to leave v
+        seen, stack, found = {(s, 1): None}, [(s, 1)], None
+        while stack and found is None:
+            v, leaving = here = stack.pop()
+            if v != s and v in before and not leaving:
+                steps = [(before[v], 1)] if before[v] != s else []      # v is taken: only back along its path
+            else:
+                steps = [(w, 0) for w in adj[v] & nodes if w != s]
+                if v != s and v in before and before[v] != s:
+                    steps.append((before[v], 1))
+            for step in steps:
+                if step not in seen:
+                    seen[step] = here
+                    if step[0] == t:
+                        found = step
+                        break
+                    stack.append(step)
+        if found is None:
+            # the nodes reached but not left: each lies on a path of its own
+            return {v for v, leaving in seen if not leaving and (v, 1) not in seen and v in before}
+        walk = [found]
+        while seen[walk[-1]] is not None:
+            walk.append(seen[walk[-1]])
+        walk.reverse()
+        gone = {(b[0], a[0]) for a, b in itertools.pairwise(walk) if b[1] == 1 and a[0] != b[0]}
+        new = {(a[0], b[0]) for a, b in itertools.pairwise(walk) if b[1] == 0}
+        arcs = ({(a, b) for a, b in after.items()} | {(s, f) for f in firsts}) - gone | new
+        firsts = {b for a, b in arcs if a == s}
+        after = {a: b for a, b in arcs if a != s}
+        before = {b: a for a, b in arcs if b != t}
+    return None
+
+
+def k_components_by_cuts(adj, n):
+    """The k-components for every k. A set that is k-connected and has more than k nodes is not split by a cut of fewer than k
+    nodes, so it lies in one part and the cut together: split until no such cut is left, and keep the largest sets. Those
+    for k + 1 lie in those for k."""
+    out, whole, k = [], [set(range(n))], 1
+    while whole:
+        found, todo = [], [set(s) for s in whole]
+        while todo:
+            nodes = todo.pop()
+            while low := {v for v in nodes if len(adj[v] & nodes) < k}:
+                nodes -= low
+            if len(nodes) <= k:
+                continue
+            start = next(iter(nodes))
+            part = reach(adj, start, set(range(n)) - nodes)
+            cut = set() if part != nodes else small_cut(adj, nodes, k)
+            if cut is None:
+                found.append(nodes)
+                continue
+            rest = nodes - cut
+            while rest:
+                part = reach(adj, next(iter(rest)), set(range(n)) - rest)
+                todo.append(part | cut)
+                rest = rest - part
+        whole = [s for i, s in enumerate(found) if not any(s < o for o in found) and s not in found[:i]]
+        out += [tuple(float(k * 1000 + v) for v in sorted(s)) for s in sorted(whole, key=sorted)]
+        k += 1
     return out
 
 
@@ -236,6 +328,18 @@ def compute(spec, fx):
             key = frozenset(w for w in r[v] if v in r[w])
             out.append(label.setdefault(key, len(label)))
         return out
+    if fn == "k_components":
+        if n <= KCOMP_MAX_NODES:
+            return k_components(adj, n)
+        if sum(map(len, adj)) > 2 * KCOMP_MAX_EDGES:
+            return None
+        if common.FIXTURES == common.HERE / "fixtures":
+            return k_components_by_cuts(adj, n)
+        try:
+            with cell_limit.limit(GENERATED_LIMIT):
+                return k_components_by_cuts(adj, n)
+        except cell_limit.TimeLimit:
+            return None
     if n > MAX_NODES:
         return None
     if fn in ("local_connectivity", "disjoint_paths_check"):
@@ -277,10 +381,6 @@ def compute(spec, fx):
         pairs = [(u, v) for u in range(n) for v in range(n)
                  if u != v and (fx.directed or u < v)]
         return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else 0.0]
-    if fn == "k_components":
-        if n > KCOMP_MAX_NODES:
-            return None
-        return k_components(adj, n)
     if fn == "k_edge_components":
         k = e["k"]
         if n == 0:

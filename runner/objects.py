@@ -2061,15 +2061,20 @@ def _biconnected(g, params, lines):
     """Per edge (u, v), u < v, of the simple graph in increasing order, the number of the group of edges
     it is in, the groups numbered as they are met: the candidate's biconnected components as sets, its
     order of the groups and of the ends of an edge left out. An edge in no group or in two, or a code
-    that is no edge, is -1.
+    that is no edge, is -1. A loop is no edge of the simple graph and no cycle through two nodes: the code
+    of a loop the network has is passed over (NetworkX lists it with the edges of the group its search
+    reached the node in, and leaves it out at the node the search starts from; igraph is given none).
     Object: one line per component, its edges as codes u n + v."""
     adj, where = g.simple_adj(), {}
+    own = {a for a, c, _w in g.edges if a == c}
     bad = False
     for i, ln in enumerate(lines):
         bad = bad or not group(ln)
         for x in group(ln):
             code = index(x, g.n * g.n)
             u, v = divmod(code, g.n) if code is not None else (0, 0)
+            if code is not None and u == v and u in own:
+                continue
             if v not in adj.get(u, ()):
                 bad = True
                 continue

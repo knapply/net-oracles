@@ -38,7 +38,7 @@ UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 def arcs(fx):
     out = []
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        w = Fraction(fx.weights[i]) if fx.weighted else Fraction(1)
+        w = Fraction(repr(fx.weights[i])) if fx.weighted else Fraction(1)
         out.append((a, b, w))
         if not fx.directed and a != b:
             out.append((b, a, w))
@@ -48,7 +48,7 @@ def arcs(fx):
 def degrees(fx, kind, weighted):
     d = [Fraction(0)] * fx.n
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        w = Fraction(fx.weights[i]) if (weighted and fx.weighted) else Fraction(1)
+        w = Fraction(repr(fx.weights[i])) if (weighted and fx.weighted) else Fraction(1)
         if not fx.directed or kind == "in+out":
             d[a] += w
             d[b] += w

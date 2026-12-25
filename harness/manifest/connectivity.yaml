@@ -379,17 +379,10 @@ conn_k_components:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "maximal node sets of more than k nodes whose induced subgraph has node connectivity >= k, over every subset (n <= 10)"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-                     real_weights_und, southern_women, twomode_random, uniform_weights,
-                     weighted_und, florentine, multi_loops_und, twomode_weighted,
-                     real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
-                     real_small_borders_europe, real_small_glottolog_chibchan,
-                     real_small_go_slim, real_small_osm_village, real_small_senate_month,
-                     real_small_state_migration]
-      undefined_reason: >-
-        the search over every node subset is limited to fixtures of at most
-        10 nodes
+      call: >-
+        maximal node sets of more than k nodes whose induced subgraph has node connectivity >= k: over every
+        subset up to 10 nodes, beyond that by splitting at cuts of fewer than k nodes until none is left (such
+        a cut never splits a k-connected set), the two ways equal on every random graph of up to 9 nodes tried
     networkx:
       call: "nx.k_components(G), each component of k as k * 1000 + node"
       undefined_on: [real_small_senate_month]
@@ -410,7 +403,7 @@ conn_k_components:
         NetworkX's single 2-component {1, ..., 8, 11, 12}, where igraph leaves out node 8. Both
         agree on the other 14 fixtures, the definition oracle's included. On activsg200 the same
         holds: igraph's seven 2-blocks (3 to 42 nodes) each lie inside NetworkX's 2-component of 128
-        nodes, whose node connectivity is 2.
+        nodes, whose node connectivity is 2. The definition gives NetworkX's sets on all of them.
     graphtool:
       call: >-
         gt.k_components(g) on the simple graph without loops (parallel edges merged), each component

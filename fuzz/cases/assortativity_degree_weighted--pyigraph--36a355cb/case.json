@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "assortativity_degree_weighted",
+ "tool": "pyigraph"
+}

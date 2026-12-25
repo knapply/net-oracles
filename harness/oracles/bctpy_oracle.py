@@ -111,9 +111,7 @@ def compute(variant: str, spec: dict, fx):
         return vec(b) if fx.directed else vec(np.asarray(b) / 2)
     if fn == "distances" and e["mode"] == "out" and not e.get("weights_as"):
         d = bct.distance_wei(lengths(fx))[0] if wt else bct.distance_bin(binary(fx))
-        d = np.asarray(d, dtype=float)
-        np.fill_diagonal(d, 0.0)
-        return [tuple(float(x) for x in row) for row in d]
+        return [tuple(float(x) for x in row) for row in np.asarray(d, dtype=float)]
     if fn in ("mean_distance", "diameter", "radius", "eccentricity") \
             and e.get("mode") in ("out", "all") and not (fx.directed and e["mode"] == "all"):
         d = bct.distance_wei(lengths(fx))[0] if wt else bct.distance_bin(binary(fx))

@@ -244,7 +244,6 @@ definition	conn_average_node	zero_weights	0	the script or the tool gives no valu
 definition	conn_edge		11	the script answers small graphs only: a cap on its size
 definition	conn_edge_cut		11	the script answers small graphs only: a cap on its size
 definition	conn_edge_disjoint_paths		11	the script answers small graphs only: a cap on its size
-definition	conn_k_components	undirected	0	open: not traced to a property of the graph
 definition	conn_k_edge_components_2		11	the script answers small graphs only: a cap on its size
 definition	conn_k_edge_components_3		11	the script answers small graphs only: a cap on its size
 definition	conn_local_edge		11	the script answers small graphs only: a cap on its size

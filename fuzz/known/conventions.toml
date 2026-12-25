@@ -661,7 +661,8 @@ tool = "networkx"
 class = "convention"
 group = "C27"
 when = ["zero_weights"]
-within = {peak = 6.3}
+# as far as the two counts lie apart on the graph, both computed
+within = {derived = "zero_length_paths"}
 cause = "zero_length_edges_both_ways"
 outside = true
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2; on 10 nodes with 22 arcs of length 0 it reaches 212, above the 100 ordered pairs there are"
@@ -851,6 +852,20 @@ within = {abs = [0.164, 6.0]}
 cause = "seed_laws_near"
 what = "The two laws differ and no side is the established one. As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
 
+# Triaged from the deep fuzz of seed 20261230626 repeated with python-igraph (case information_centrality--sna--44b25893).
+[[key]]
+entry = "leiden_seeds_cpm"
+# neither of the two: each library's law is its own, and none is the right one
+tool = "*"
+against = ["leidenalg", "pyigraph"]
+class = "convention"
+group = "C34"
+# (quality, number of groups) row by row, each sample sorted by both: twice the largest seen on the graphs and
+# fixtures where the laws differ (0.026 and 8); the cause holds the means
+within = {abs = [0.052, 16.0]}
+cause = "stable_cpm_laws"
+what = "The two laws differ and no side is the established one, as for leiden_seeds: on a path of 427 nodes leidenalg's partitions have 98.2 groups in the mean and python-igraph's 96.7 (p 2.7e-8 on seeds 0..199, 1.3e-9 and 6.2e-10 on the next two blocks of 200) at one mean CPM quality to 0.00014, and all are connected, node optimal, gamma-separated and dense"
+
 # Triaged from a local fuzz run (seed 424201, s145_gnm; fuzz.md C35).
 [[key]]
 entry = "eigenvector_sna"
@@ -994,7 +1009,7 @@ entry = "assort_numeric_subset"
 tool = "networkx"
 class = "convention"
 group = "O29"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # only on a graph where such an edge exists, and only as the coefficient of the edges NetworkX keeps, which
 # the named entry computes; `within` (two coefficients in [-1, 1]) bounds nothing beside them
 cause = "subset_value_missing"

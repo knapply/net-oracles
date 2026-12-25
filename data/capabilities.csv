@@ -24,7 +24,7 @@ assort,networkx,checked-agrees,degree_pearson_correlation_coefficient,297,0,
 assortativity_degree,bct,checked-convention,,25,12,
 assortativity_degree,igraph,checked-agrees,,53,0,
 assortativity_degree,networkx,checked-agrees,,37,0,
-assortativity_degree,pyigraph,checked-agrees,,53,0,
+assortativity_degree,pyigraph,checked-defect,,53,0,
 assortativity_nominal,igraph,checked-agrees,,111,0,
 assortativity_nominal,networkx,checked-convention,,35,2,
 assortativity_nominal,pyigraph,checked-defect,,74,0,
@@ -1526,7 +1526,7 @@ eigenvector,graphtool,reported-in-docs,eigenvector,0,0,API listing
 eigenvector,igraph,checked-defect,eigen_centrality; evcent,63,2,
 eigenvector,jgrapht,reported-in-docs,EigenvectorCentrality,0,0,API listing
 eigenvector,networkit,checked-defect,EigenvectorCentrality,0,0,API listing
-eigenvector,networkx,checked-agrees,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
+eigenvector,networkx,checked-defect,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
 eigenvector,pyigraph,checked-defect,eigenvector_centrality,48,1,
 eigenvector,rustworkx,checked-convention,digraph_eigenvector_centrality; eigenvector_centrality; graph_eigenvector_centrality,42,1,
 eigenvector,sna,checked-convention,evcent,65,2,

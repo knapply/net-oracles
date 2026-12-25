@@ -203,7 +203,7 @@ def degrees(fx, weighted):
     n = fx.n
     out, inc = [Fraction(0)] * n, [Fraction(0)] * n
     for i, (s, t) in enumerate(zip(fx.src, fx.tgt)):
-        w = Fraction(fx.weights[i]) if weighted else Fraction(1)
+        w = Fraction(repr(fx.weights[i])) if weighted else Fraction(1)
         out[s] += w
         inc[t] += w
         if not fx.directed:

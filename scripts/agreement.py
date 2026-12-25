@@ -463,7 +463,7 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
                 own = values[i] if values is not None and i < 2 else None
                 if not own or not all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in own):
                     continue
-            if r.get("against") is None or other in r["against"]:
+            if r.get("against") is None or ({a, b} <= set(r["against"]) if side == ANY else other in r["against"]):
                 recs.append(r)
     return recs
 
