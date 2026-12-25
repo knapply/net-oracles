@@ -810,6 +810,7 @@ cx_cfc:
         a resistance distance (Rayleigh's monotonicity law; a loop carries no current), so the closeness
         never rises.
 cx_cfc_weighted:
+  non_numbers: [nan]
   params: {fn: cx_current_flow_closeness, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -892,6 +893,7 @@ cx_second_order:
         or forms a random walk without steps.
 
 cx_second_order_weighted:
+  non_numbers: [nan]
   params: {fn: cx_second_order, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -1026,6 +1028,7 @@ cx_resistance:
         and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
         a resistance distance (Rayleigh's monotonicity law; a loop carries no current).
 cx_resistance_weighted:
+  non_numbers: [inf]
   params: {fn: cx_resistance, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -1069,6 +1072,7 @@ cx_effective_resistance:
       call: "nx.effective_graph_resistance(G)"
 
 cx_effective_resistance_weighted:
+  non_numbers: [inf]
   params: {fn: cx_effective_resistance, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -1125,6 +1129,7 @@ cx_kemeny:
         not defined.
 
 cx_kemeny_weighted:
+  non_numbers: [nan]
   params: {fn: cx_kemeny, weighted: true}
   applies_to: undirected
   requires_weights: true

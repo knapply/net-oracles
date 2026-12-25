@@ -65,10 +65,12 @@ st_kl:
         differs from the definition on most inputs anyway (the reason below), so the three large
         networks would add only more differing rows.
       expect: [{same_as: definition/st_kl_as_networkx}]
-      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
-                   real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
-                   real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
-                   southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_weights_dir, real_weights_und, southern_women, twomode_random,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und, cut_node_multi,
+        repeated_arc_dir, twomode_split]
       reason: >-
         F097: kl_connected_subgraph documents paths of length at most k but counts paths of any length,
         found one after another in the whole input graph rather than in the subgraph being built, so it
@@ -77,6 +79,7 @@ st_kl:
         one) reproduces NetworkX on all 27 fixtures, and on the five real networks listed (activsg200,
         borders_africa, borders_europe, go_slim, osm_village: equal on every edge, measured); the
         fixtures listed are those where it differs from the definition.
+
 st_tournament:
   non_numbers: [NA]
   params: {fn: st_tournament}
@@ -216,7 +219,7 @@ st_embedding:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, star8]
+        real_small_osm_village, star8, cut_node_multi, repeated_arc_dir, twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -283,7 +286,8 @@ st_mwm_pairs:
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
         southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
-        uniform_weights, weighted_dir, weighted_und]
+        uniform_weights, weighted_dir, weighted_und, two_cliques, cut_node_multi, repeated_arc_dir,
+        twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
         matching is returned and the orientation of each pair, set by the order in which
@@ -339,7 +343,7 @@ st_kfactor_edges:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, kite,
-        multi_loops_dir, uniform_weights, weighted_dir, weighted_und]
+        multi_loops_dir, uniform_weights, weighted_dir, weighted_und, two_cliques]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -388,8 +392,9 @@ st_coloring:
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
-        real_weights_und, southern_women, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+        real_weights_und, southern_women, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und, two_cliques, cut_node_multi, repeated_arc_dir,
+        twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -463,7 +468,10 @@ st_polynomials:
         twomode_weighted). Not a refusal of a tool and not a property of these networks.
     networkx:
       call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+        multi_loops_und, real_small_activsg200, real_small_senate_month,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
+        weighted_und]
       undefined_reason: >-
         A limit of our script: NetworkX is not asked above 20 edges, because its recursion too
         grows exponentially with the edges and nothing would check the answer (the definition
@@ -499,7 +507,7 @@ st_tsp:
       differs_when: [undirected]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        twomode_random, twomode_weighted, uniform_weights, weighted_und, two_cliques]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -589,7 +597,8 @@ st_hampath:
       differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
         multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+        real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir,
+        repeated_arc_dir]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which the nodes are inserted, set by the order in which Python iterates the nodes,
@@ -620,7 +629,8 @@ st_chordal_order:
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        twomode_weighted, uniform_weights, weighted_und, two_cliques, cut_node_multi,
+        twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         completion the maximum cardinality search makes and the order of the cliques, set by
@@ -650,7 +660,8 @@ st_junction:
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        twomode_weighted, uniform_weights, weighted_und, two_cliques, cut_node_multi,
+        twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which
         maximum-weight clique tree is returned and the order of its nodes, set by the order

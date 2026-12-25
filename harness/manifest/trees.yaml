@@ -346,11 +346,11 @@ dag_longest_path:
       call: "rx.dag_weighted_longest_path(D, 1 per arc), where one longest path exists"
       undefined_on:
         [davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite,
-        multi_loops_dir, real_small_activsg200, real_small_bea_use71,
-        real_small_borders_africa, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_senate_month, real_weights_dir, southern_women, star8,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
-        weighted_dir, weighted_und]
+        multi_loops_dir, two_cliques, cut_node_multi, twomode_split, real_small_activsg200,
+        real_small_bea_use71, real_small_borders_africa, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_senate_month, real_weights_dir, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
       undefined_reason: >-
         Several longest paths have the same length there, and which one a tool reports is its
         own choice; the script writes rustworkx's path only where one longest path exists. The
@@ -369,7 +369,7 @@ dag_longest_path_weighted:
     rustworkx:
       call: "rx.dag_weighted_longest_path(D, weight), where one longest path exists"
       undefined_on:
-        [real_small_senate_month, uniform_weights]
+        [twomode_split, real_small_senate_month, uniform_weights]
       undefined_reason: >-
         Several longest paths have the same length there, and which one a tool reports is its
         own choice; the script writes rustworkx's path only where one longest path exists. The
@@ -453,11 +453,16 @@ dag_lca:
   oracles:
     definition:
       call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; NA if none"
-      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, twomode_split,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_osm_village, real_small_senate_month,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         on these fixtures some pair has two or more lowest common ancestors
         (the definition finds them all), so no single answer is defined; on
-        the other ten every pair has at most one
+        the others every pair has at most one
     networkx:
       call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, NA if absent"
       expect: [{property: dag_lca_valid}]
@@ -467,7 +472,12 @@ dag_lca:
         dag_lca_check checks an answer by the property, whichever ancestor it names. The
         fixtures listed are those where some pair has several lowest common ancestors (found
         by the definition).
-      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, twomode_split,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_osm_village, real_small_senate_month,
+        real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
 
 dag_lca_check:
   params: {fn: dag_lca_check}

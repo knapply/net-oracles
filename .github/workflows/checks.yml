@@ -45,6 +45,7 @@ on:
       - "harness/declared_pin.toml"
       - "fuzz/cases/**"
       - "harness/constant_references.tsv"
+      - "harness/inseparable.toml"
       - "harness/inband_markers.tsv"
       - "harness/golden/**"
       - "harness/golden-sized/**"
@@ -133,6 +134,8 @@ jobs:
         run: python scripts/file_facts.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
+      - name: Every two measures that no network tells apart are listed with a reason (the open ones may only shrink)
+        run: python scripts/separation.py check
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
         run: python scripts/golden_audit.py nonnumbers
       - name: Every reference value lies in the range of its measure (harness/value_ranges.tsv)

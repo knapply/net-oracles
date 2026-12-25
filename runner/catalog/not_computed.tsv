@@ -38,6 +38,7 @@ automorphic_equivalence	definition	real_weights_dir
 automorphic_equivalence	definition	real_weights_und
 automorphic_equivalence	definition	southern_women
 automorphic_equivalence	definition	twomode_random
+automorphic_equivalence	definition	twomode_split
 automorphic_equivalence	definition	twomode_weighted
 automorphic_equivalence	definition	uniform_weights
 automorphic_equivalence	definition	weighted_dir
@@ -1565,7 +1566,9 @@ ged	definition	real_weights_dir
 ged	definition	real_weights_und
 ged	definition	southern_women
 ged	definition	star8
+ged	definition	two_cliques
 ged	definition	twomode_random
+ged	definition	twomode_split
 ged	definition	twomode_weighted
 ged	definition	uniform_weights
 ged	definition	weighted_dir
@@ -1622,7 +1625,9 @@ ged_labels	definition	real_weights_dir
 ged_labels	definition	real_weights_und
 ged_labels	definition	southern_women
 ged_labels	definition	star8
+ged_labels	definition	two_cliques
 ged_labels	definition	twomode_random
+ged_labels	definition	twomode_split
 ged_labels	definition	twomode_weighted
 ged_labels	definition	uniform_weights
 ged_labels	definition	weighted_dir
@@ -1679,7 +1684,9 @@ ged_node_labels	definition	real_weights_dir
 ged_node_labels	definition	real_weights_und
 ged_node_labels	definition	southern_women
 ged_node_labels	definition	star8
+ged_node_labels	definition	two_cliques
 ged_node_labels	definition	twomode_random
+ged_node_labels	definition	twomode_split
 ged_node_labels	definition	twomode_weighted
 ged_node_labels	definition	uniform_weights
 ged_node_labels	definition	weighted_dir
@@ -2349,6 +2356,7 @@ nxs_topological_sorts_set	definition	real_weights_und
 nxs_topological_sorts_set	definition	southern_women
 nxs_topological_sorts_set	definition	star8
 nxs_topological_sorts_set	definition	twomode_random
+nxs_topological_sorts_set	definition	twomode_split
 nxs_topological_sorts_set	definition	twomode_weighted
 nxs_topological_sorts_set	definition	uniform_weights
 nxs_topological_sorts_set	definition	weighted_dir
@@ -2377,6 +2385,7 @@ nxs_topological_sorts_set	networkx	real_weights_und
 nxs_topological_sorts_set	networkx	southern_women
 nxs_topological_sorts_set	networkx	star8
 nxs_topological_sorts_set	networkx	twomode_random
+nxs_topological_sorts_set	networkx	twomode_split
 nxs_topological_sorts_set	networkx	twomode_weighted
 nxs_topological_sorts_set	networkx	uniform_weights
 nxs_topological_sorts_set	networkx	weighted_dir
@@ -2496,6 +2505,7 @@ optimal_modularity_weighted	igraph	uniform_weights
 optimal_modularity_weighted	igraph	weighted_dir
 optimal_modularity_weighted	igraph	weighted_und
 pagerank	gephi	real_small_senate_month
+pagerank_weighted	networkx	cut_node_multi
 panther	definition	complete5_dir
 panther	definition	cycle7_dir
 panther	definition	davis_twomode
@@ -2776,6 +2786,7 @@ vf2pp_iso	definition	real_weights_dir
 vf2pp_iso	definition	real_weights_und
 vf2pp_iso	definition	southern_women
 vf2pp_iso	definition	twomode_random
+vf2pp_iso	definition	twomode_split
 vf2pp_iso	definition	twomode_weighted
 vf2pp_iso	definition	uniform_weights
 vf2pp_iso	definition	weighted_dir
@@ -2809,6 +2820,7 @@ vf2pp_iso_labels	definition	real_weights_dir
 vf2pp_iso_labels	definition	real_weights_und
 vf2pp_iso_labels	definition	southern_women
 vf2pp_iso_labels	definition	twomode_random
+vf2pp_iso_labels	definition	twomode_split
 vf2pp_iso_labels	definition	twomode_weighted
 vf2pp_iso_labels	definition	uniform_weights
 vf2pp_iso_labels	definition	weighted_dir

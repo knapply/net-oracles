@@ -450,6 +450,7 @@ dm_schultz:
         NetworkXPointlessConcept.
 
 dm_schultz_weighted:
+  non_numbers: [inf]
   params: {fn: dm_index, index: schultz, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -517,6 +518,7 @@ dm_gutman:
         NetworkXPointlessConcept.
 
 dm_gutman_weighted:
+  non_numbers: [inf]
   params: {fn: dm_index, index: gutman, weighted: true}
   applies_to: undirected
   requires_weights: true

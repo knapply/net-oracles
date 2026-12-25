@@ -228,8 +228,9 @@ label_prop_semisync:
       expect: [{property: label_prop_fixed_point}]
       differs_when: [loops, multi_edges]
       differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
-        multi_loops_und, path10, real_small_activsg200, real_weights_und, southern_women,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        multi_loops_und, path10, cut_node_multi, twomode_split, real_small_activsg200,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
+        weighted_und]
       reason: >-
         The script gives NetworkX the simple graph (parallel edges once, no loops); the rule
         itself counts a label once per edge, so parallel edges count with their multiplicity. Not
@@ -612,7 +613,7 @@ leiden_modularity:
       # open side: modularity is at least -1/2 (Brandes et al. 2008), so maximum - value <= maximum + 1/2
       other_side: {abs: 0.5, rel: 1}
       only_on: [complete6, davis_twomode, florentine, karate, kite, path10, southern_women, star8,
-                two_triangles_isolate, twomode_random, twomode_weighted]
+                two_cliques, two_triangles_isolate, twomode_random, twomode_weighted]
       undefined_reason: &optimum_reason >-
         The value of this entry is that of the partition where one seeded heuristic run stops:
         it belongs to the run, and no definition gives it. What the definition gives is the
@@ -769,7 +770,7 @@ leiden_cpm:
       # open side: the quality is at least -0.1 n^2 / 2m (every pair in one group and no edge
       # there), at least -5 on 10 nodes with an edge, and the maximum is below 1
       other_side: {abs: 6, rel: 0}
-      only_on: [complete6, kite, path10, star8, two_triangles_isolate]
+      only_on: [complete6, kite, path10, star8, two_cliques, two_triangles_isolate]
       undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach"
@@ -1159,14 +1160,14 @@ voronoi_membership:
   oracles:
     definition:
       call: "Voronoi communities of Deritei et al. (2014): exact distances (Floyd-Warshall on lengths 1 / ECC), generators by decreasing local relative density, each node to its nearest generator, the radius of highest exact modularity over every distinct distance between two nodes and infinity (partitions_exact.py)"
-      undefined_on: &voronoi_search_ties [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
-                     gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-                     multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration, real_weights_dir,
-                     real_weights_und, southern_women, star8, twomode_random, twomode_weighted,
-                     uniform_weights, weighted_dir, weighted_und]
+      undefined_on: &voronoi_search_ties [cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, pair, path10, cut_node_multi, twomode_split,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, star8, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       undefined_reason: &voronoi_not_unique >-
         Not unique: on these fixtures a tie the method leaves open is met (see the note above
         the Voronoi entries), at the entry's radius or, where the radius is searched, at some
@@ -1260,8 +1261,9 @@ voronoi_weighted:
   oracles:
     definition:
       call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
-      undefined_on: &voronoi_weighted_ties [les_miserables, real_small_activsg200, real_small_osm_village,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: &voronoi_weighted_ties [les_miserables, repeated_arc_dir, twomode_split,
+        real_small_activsg200, real_small_osm_village, twomode_weighted, uniform_weights,
+        weighted_dir, weighted_und]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
         Not unique on the fixtures listed: a tie the method leaves open is met at some radius

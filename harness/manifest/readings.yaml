@@ -24,7 +24,9 @@ hits_hubs_as_gephi:
       call: >-
         the definition of hits_hubs on the network as gephi reads it: loops ignored; scale unit;
         0 for every node of a network without edges
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_hubs, whose undefined_reason says why.
 
 hits_authorities_as_gephi:
@@ -37,7 +39,9 @@ hits_authorities_as_gephi:
       call: >-
         the definition of hits_authorities on the network as gephi reads it: loops ignored;
         scale unit; 0 for every node of a network without edges
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_authorities, whose undefined_reason says why.
 
 nxs_cd_index_delta0_as_networkx:
@@ -792,7 +796,9 @@ hits_hubs_networkx_as_graphblas:
       call: >-
         the definition of hits_hubs_networkx on the network as graphblas reads it: parallel
         edges as one, with the weight of the last; 0 for every node of a network without edges
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_hubs_networkx, whose undefined_reason says why.
 
 hits_authorities_networkx_as_graphblas:
@@ -806,7 +812,9 @@ hits_authorities_networkx_as_graphblas:
         the definition of hits_authorities_networkx on the network as graphblas reads it:
         parallel edges as one, with the weight of the last; 0 for every node of a network
         without edges
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
+        real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_authorities_networkx, whose undefined_reason says why.
 
 eigenvector_weighted_networkx_as_graphblas:
@@ -866,6 +874,7 @@ square_clustering_as_graphblas:
       undefined_reason: As for the definition of square_clustering, whose undefined_reason says why.
 
 information_centrality_weighted_as_sna:
+  non_numbers: [nan]
   params: {fn: reading, of: information_centrality_weighted, tool: sna, graph: [no_zero_weights, unit_weights, union]}
   applies_to: any
   requires_weights: true
@@ -1768,6 +1777,7 @@ clustering_zero_as_jgrapht:
         (entry clustering_zero)
 
 bb_disparity_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_disparity, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true
@@ -1782,6 +1792,7 @@ bb_disparity_as_backbone:
       undefined_reason: As for the definition of bb_disparity, whose undefined_reason says why.
 
 bb_lans_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_lans, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true
@@ -1796,6 +1807,7 @@ bb_lans_as_backbone:
       undefined_reason: As for the definition of bb_lans, whose undefined_reason says why.
 
 bb_mlf_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_mlf, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true
@@ -2978,6 +2990,8 @@ ergm_terms_change_sums_undirected_as_ergm:
         the change sums of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit
         float before the factor 100, and 0 where the nodes of the term have no two-path (entry
         ergm_terms_change_sums_undirected)
+      only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
+      undefined_reason: the entry it reads counts its terms on these small undirected networks only
 
 network_autocorrelation_correlation_sna_as_sna:
   params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}

@@ -46,7 +46,7 @@ pl_embedding:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, star8]
+        real_small_osm_village, star8, cut_node_multi, repeated_arc_dir, twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -75,7 +75,7 @@ pl_embedding_smallest:
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, star8]
+        real_small_osm_village, star8, cut_node_multi, repeated_arc_dir, twomode_split]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
