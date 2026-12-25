@@ -10,7 +10,10 @@ nodes (set and dict order), which NetworkX does not document, and not by the gra
 answers fit the documented procedure, so the value is not uniquely defined there and may not
 stand as a reference. Such a fixture belongs in the entry's `differs_on`; the entry's property
 check (named in its reason) judges a candidate's answer instead. A fixture where no renaming
-changes the answer keeps NetworkX's value as a reference. The renamings are the reversal and 39
+changes the answer is no evidence that the definition singles it out: where the definition gives
+no answer, NetworkX's is no reference on any fixture (scripts/excuses.py), and such an entry also
+declares its difference `everywhere`; its `differs_on` stays the list of the witnesses. The
+renamings are the reversal and 39
 shuffles of random.Random(20261220), in that order; the first one that changes the answer is the
 witness.
 
@@ -45,7 +48,7 @@ within each half; nx_hk_mates and nx_eppstein read each node's side from the fix
 are renamed within their side (CLASSES). An
 entry whose single run is slow gets the reversal and two shuffles above 40 nodes instead of 40
 renamings (tries): a renaming that changes the answer is a witness however few were tried, and a
-fixture without one keeps NetworkX's value. A fixture the manifest declares undefined for NetworkX
+fixture without one is left out of the list. A fixture the manifest declares undefined for NetworkX
 has no value and is not run.
 
     python3 scripts/order_dependence.py list [ENTRY ...]    # entry, fixture, witness renaming (or none)
@@ -63,6 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
+import unit  # noqa: E402
 
 SEED = 20261220
 TRIES = 40
@@ -197,7 +201,7 @@ def mates(out, m):
     """Each node's mate (-1 unmatched), as the set of matched pairs; [-1] is no answer."""
     if list(out) == [-1]:
         return "none"
-    return frozenset(frozenset((m[v], m[w])) for v, w in enumerate(out) if w != -1)
+    return frozenset(frozenset((m[v], m[w])) for v, w in enumerate(out) if isinstance(w, int) and w >= 0)
 
 
 def matched_pairs(out, m):
@@ -284,7 +288,7 @@ def _side(fx):
     """The side of each node (the fixture's `type`, else even and odd names), as the bipartite
     oracle script reads it."""
     import bipartite_nx_networkx_oracle
-    top = set(bipartite_nx_networkx_oracle.top(fx))
+    top = bipartite_nx_networkx_oracle.side(fx) or set()
     return [int(v not in top) for v in range(fx.n)]
 
 
@@ -318,6 +322,13 @@ def renamings(n, classes=None):
         yield t, perm
 
 
+def plain(out):
+    """An answer with -1 where the script writes NA (no value): the forms above are written for it."""
+    if isinstance(out, (list, tuple)):
+        return type(out)(plain(x) for x in out)
+    return -1 if isinstance(out, float) and out != out else out
+
+
 def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
     """{fixture: index of the first renaming that changes the answer, or None}."""
     modname, canon = ENTRIES[entry]
@@ -333,7 +344,10 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
         fx = common.load_fixture(name)
         if not common.applies(spec, fx) or name in no_value:
             continue
-        first = f(fx, spec["params"])
+        try:
+            first = plain(f(fx, spec["params"]))
+        except unit.Refused:
+            continue
         if first is None:
             continue
         base = canon(first, list(range(fx.n)))
@@ -346,7 +360,7 @@ def witnesses(entry: str, manifest: dict) -> dict[str, int | None]:
             for i, p in enumerate(perm):
                 back[p] = i
             g = dataclasses.replace(fx, src=[perm[x] for x in fx.src], tgt=[perm[x] for x in fx.tgt])
-            if canon(f(g, spec["params"]), back) != base:
+            if canon(plain(f(g, spec["params"])), back) != base:
                 out[name] = t
                 break
     return out

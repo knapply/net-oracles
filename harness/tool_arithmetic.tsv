@@ -7,11 +7,11 @@ automorphisms_nauty_oracle.py	order *= sizes[orbits[node]]	formula	-	group order
 automorphisms_nauty_oracle.py	sizes[rep] = sizes.get(rep, 0) + 1	input	-	input, numbering or bound: no answer is changed
 automorphisms_networkx_oracle.py	order *= orbit	formula	-	group order: product of orbit sizes
 bctpy_oracle.py	return vec(b) if fx.directed else vec(np.asarray(b) / 2)	scale	betweenness,betweenness_weighted	halved when undirected
+bipartite_nx_networkx_oracle.py	far[w] = far[v] + 1	input	-	steps of the walk that gives each node its side
 bipartite_nx_networkx_oracle.py	g[a][b]["weight"] = float((min(a, b) + 2 * max(a, b)) % 7 + 1)	input	-	attribute or weight given to the tool
 bipartite_nx_networkx_oracle.py	h.add_edges_from([(2 * a, 2 * b + 1), (2 * b, 2 * a + 1)])	input	-	numbering of nodes, edges or pairs
-bipartite_nx_networkx_oracle.py	return None if any((a in t) == (b in t) for a, b in g.edges()) else t	input	-	input, numbering or bound: no answer is changed
+bipartite_nx_networkx_oracle.py	return None if any((a in split) == (b in split) for a, b in edges) else split	input	-	input, numbering or bound: no answer is changed
 bipartite_nx_networkx_oracle.py	return [(len(m) // 2, int(ok))]	scale	nx_eppstein_size	/ 2
-bipartite_nx_networkx_oracle.py	small = min(len(t), fx.n - len(t))	input	-	size, count or bound
 bmatching_networkx_oracle.py	return [len(nx.max_weight_matching(g, maxcardinality=True)) - len(edges)]	scale	bmatching_cardinality	less |E|
 bmatching_networkx_oracle.py	return [sum(g[a][b]["weight"] for a, b in matching) - sum(w for _, _, w in edges)]	scale	bmatching_weight	less the total weight
 cdlib_oracle.py	return [float(getattr(r, "score", r)) * math.log(2)]	scale	compare_vi	times ln 2

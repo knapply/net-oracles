@@ -221,12 +221,11 @@ bb_mlf_directed:
       undefined_when: [fractional_weights]
       undefined_on: [real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
-        bea_use71 (3,881 arcs) and state_migration (2,704 arcs): the definition recomputes
-        the exact probabilities of the multiscale-backbone null model arc by arc in exact
-        arithmetic; it did not finish within 900 s in a measured run, so it is not computed
-        here.
         The null model places T unit weights one at a time, so a weight is a count of them: a
-        fractional weight has no binomial probability.
+        fractional weight and the weight -156 of an arc of bea_use71 have no binomial probability.
+        state_migration (2,704 arcs): the definition recomputes the exact probabilities of the
+        multiscale-backbone null model arc by arc in exact arithmetic; it did not finish within 900
+        s in a measured run, so it is not computed here.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
       expect: [{same_as: definition/bb_mlf_directed_as_backbone}]

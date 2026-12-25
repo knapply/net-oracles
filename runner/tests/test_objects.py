@@ -715,6 +715,9 @@ class ToolAnswers(unittest.TestCase):
         self.assertEqual(run("bipartite_matching_maximum", g, pairs + [pairs[0]]), [0.0, 0.0])
         triangle = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)])
         self.assertEqual(run("bipartite_matching_maximum", triangle, [1.0, 0.0, cells.NA]), [1.0, 0.0])
+        alone, edge = objects.Graph(1, False, []), objects.Graph(2, False, [(0, 1, 1.0)])
+        self.assertEqual(run("bipartite_matching_maximum", alone, [(-2.0, -2.0)]), [1.0, 1.0])   # the empty matching
+        self.assertEqual(run("bipartite_matching_maximum", edge, [(-2.0, -2.0)]), [1.0, 0.0])    # and not a maximum here
         # -1 and NaN are no way to write "no mate" (reference format 2)
         for x in (-1.0, float("nan")):
             self.assertEqual(run("bipartite_matching_maximum", triangle, [1.0, 0.0, x]), [0.0, 0.0])
@@ -778,6 +781,12 @@ class ToolAnswers(unittest.TestCase):
         self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0]), [1.0, 1.0])
         self.assertEqual(run("steiner_mehlhorn_valid", ring, [0.0, 1.0, 2.0]), [1.0, 0.0])
         self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0, 0.0]), [0.0, 0.0])      # a leaf that is none
+        # of the terminals 0, 3, 6, 9 of a path of ten the first three: the tree that goes on to 9 is none for them
+        path = objects.Graph(10, False, [(v, v + 1, 1.0) for v in range(9)])
+        whole, three = [float(v) for v in range(9)], [float(v) for v in range(6)]
+        for terminals, tree, other in (("third", whole, three), ("few", whole, three), ("three", three, whole)):
+            self.assertEqual(run("steiner_mehlhorn_valid", path, tree, {"terminals": terminals}), [1.0, 1.0], terminals)
+            self.assertEqual(run("steiner_mehlhorn_valid", path, other, {"terminals": terminals})[0], 0.0, terminals)
 
 
     def test_merge_optimum(self):

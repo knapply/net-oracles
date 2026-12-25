@@ -246,7 +246,7 @@ Last tested: 2.3.4, 2026-12-24.
 
 **Entry:** [Walktrap](measures/communities/walktrap.html#walktrap) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Walktrap passes over the pair of smallest delta sigma when it holds the group just made (F010). [Full reason](measures/communities/walktrap.html#why-walktrap-igraph).
 
-**Observed:** On the 6-node graph of the program it merges {1, 3} and then {4, 6}, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126.
+**Observed:** On the 6-node graph of the program it merges {1, 3} and then {4, 6}, with delta sigma 0.000362, although joining 6 to {1, 3} costs 0.000126. On Zachary's karate club the best level has modularity 0.353222, where the published rule gives 0.419790.
 
 **Expected:** merge the pair with the minimum delta sigma = \|C1\|\|C2\|/(\|C1\|+\|C2\|) r^2 / n (Pons and Latapy 2006)
 
@@ -265,6 +265,22 @@ delta <- function(a, b) length(a) * length(b) / (length(a) + length(b)) *
 cat("merges", m[1, ], "then", m[2, ], "\n")
 cat(sprintf("delta sigma of the second merge %.8f, of 6 with the first group %.8f\n",
             delta(m[2, 1], m[2, 2]), delta(6, m[1, ])))
+# the same on Zachary's karate club: the best level of igraph's merges, and of the merges the definition makes
+g <- make_graph("Zachary"); n <- vcount(g)
+A <- as_adjacency_matrix(g, sparse = FALSE) + diag(n); d <- rowSums(A)
+P <- A / d; P <- P %*% P; P <- P %*% P
+delta <- function(a, b) length(a) * length(b) / (length(a) + length(b)) *
+  sum((colMeans(P[a, , drop = FALSE]) - colMeans(P[b, , drop = FALSE]))^2 / d) / n
+groups <- as.list(1:n); best <- -1
+while (length(groups) > 1) {
+  k <- combn(length(groups), 2)
+  k <- k[, apply(k, 2, function(z) any(A[groups[[z[1]]], groups[[z[2]]]] > 0)), drop = FALSE]
+  z <- k[, which.min(apply(k, 2, function(z) delta(groups[[z[1]]], groups[[z[2]]])))]
+  groups <- c(groups[-z], list(unlist(groups[z])))
+  best <- max(best, modularity(g, rep(seq_along(groups), lengths(groups))[order(unlist(groups))], weights = NULL))
+}
+cat(sprintf("karate: modularity %.6f by igraph, %.6f by the definition\n",
+            max(modularity(cluster_walktrap(g, weights = NA, steps = 4))), best))
 ```
 
 Prints (environment `r`):
@@ -272,9 +288,10 @@ Prints (environment `r`):
 ```
 merges 1 3 then 4 6 
 delta sigma of the second merge 0.00036197, of 6 with the first group 0.00012630
+karate: modularity 0.353222 by igraph, 0.419790 by the definition
 ```
 
-**Notes:** Found by replaying the merge sequence and evaluating the definition at each step. The pair passed over joins a node to the group made by the merge just before. It happened on 2,559 of 13,802 random graphs of 6 to 30 nodes, and on larger graphs in 1 to 60 percent of the merges. The modularity of the best level can come out higher or lower than with the published rule: 0.21138759 against 0.21065583 on a random graph of 2,000 nodes. The cause is not known: the tool was run as a black box.
+**Notes:** Found by replaying the merge sequence and evaluating the definition at each step. The pair passed over joins a node to the group made by the merge just before. It happened on 2,559 of 13,802 random graphs of 6 to 30 nodes, and on larger graphs in 1 to 60 percent of the merges. It decides the answer on small known networks as well: on the karate club (four steps) every one of 40 random ways of breaking exact ties by the published rule gives 0.419790, and on the Southern Women network the best level has 0.315301 against 0.320098. The modularity of the best level can come out higher or lower than with the published rule: 0.21138759 against 0.21065583 on a random graph of 2,000 nodes. The cause is not known: the tool was run as a black box.
 
 References: [pons2006computing](references.html#pons2006computing)
 
@@ -2579,7 +2596,7 @@ Last tested: 4.1.0, 2026-12-24.
 
 **Entry:** [Rem statistic](measures/temporal-and-events/rem_statistic.html#rem_statistic) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: recencyContinue leaves the first time point out of the history when events are simultaneous (F092). [Full reason](measures/temporal-and-events/rem_statistic.html#why-rem_statistic-remstats).
 
-**Observed:** A past event counts towards the binary statistic only while exp(-(t - 1 - t\_e) ln 2 / 5) is positive in double precision, so events more than about 5,370 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.
+**Observed:** A past event counts towards the binary statistic only while exp(-(t - 1 - t\_e) ln 2 / 5) is positive in double precision, so events more than 5,376 time units (about 1,075 half-lives) old drop out: that rule reproduces every value on both networks exactly; counting every past event, as the statistic is defined, leaves 6,665 and 406 values apart.
 
 **Expected:** a shared partner with any past event counts, whatever its age: the decay weights are positive
 

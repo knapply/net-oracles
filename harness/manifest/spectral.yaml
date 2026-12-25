@@ -536,6 +536,8 @@ katz_weighted:
         katz). It takes Graph and DiGraph only, so of parallel edges the last weight is kept, where
         the definition adds them; alpha is half the reciprocal of the spectral radius of the network
         as given, with the parallel edges added.
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition; on senate_month it returns numbers.
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
@@ -1419,12 +1421,13 @@ assortativity_degree:
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
-      differs_when: [loops, multi_edges]
+      expect: [{same_as: definition/assortativity_degree_as_homophily}]
+      differs_when: [loops]
       reason: >-
-        homophily takes degrees from the row and column sums of the adjacency matrix, which
-        count self-loops and parallel edges differently from the degrees the definition and
-        igraph use (an undirected loop adds 2 to degree here). The networks agree when there
-        are no loops or parallel edges.
+        homophily takes degrees from the row and column sums of the adjacency matrix, where the loop
+        of an undirected network is 1, while the definition adds 2 to the degree (igraph too); the
+        loop still stands twice among the pairs it correlates. Without loops, and on every directed
+        network, the two agree (the reading named).
     pyigraph:
       call: "python-igraph: [g.assortativity_degree(directed=True)]"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
@@ -1934,7 +1937,7 @@ group_shares:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
-      expect: [{ge: true}]
+      expect: [{same_as: definition/group_shares_as_homophily}]
       differs_when: [loops]
       reason: >-
         homophily's mixing matrix counts a self-loop as an internal tie (both ends in a graph, once in a

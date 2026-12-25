@@ -249,14 +249,16 @@ clustering_zero:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering' (oracles/system/gephi/Oracle.java)"
-      expect: [{within: {abs: 1}}]
+      expect: [{same_as: definition/clustering_zero_as_gephi}]
       differs_when: [loops]
       reason: >-
-        Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
-        (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
-        with one more for the node and a single neighbour (F235). The coefficient stays between 0 and 1,
-        and the largest difference, 1, is met at a node of one neighbour. With the loops removed
-        (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition.
+        Gephi counts a node with a self-loop as its own neighbour (F235): the pairs of its
+        neighbourhood are k (k + 1) / 2 for its k other neighbours, and its triangles are those of
+        the simple graph with one more, the node itself twice and a neighbour, for each neighbour
+        outside the floor(sqrt n) nodes of most neighbours; a node that is one of those gets none.
+        This rule, fitted to its output, gives every coefficient and every triangle count of the
+        four networks with loops (multi_loops_dir, multi_loops_und, bea_use71, state_migration), and
+        with the loops removed they equal the simple-graph definition.
     definition:
       call: "as clustering, 0 below two neighbors"
     networkx:
@@ -321,15 +323,14 @@ average_clustering:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
-      expect: [{within: {abs: 1}}, {values: [0]}]
+      expect: [{same_as: definition/average_clustering_as_gephi}]
       differs_when: [loops]
       reason: >-
-        Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
-        (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
-        with one more for the node and a single neighbour (F235). The coefficient stays between 0 and 1,
-        and the largest difference, 1, is met at a node of one neighbour; where no node has two
-        neighbours, so that the definition has no value, Gephi gives 0. With the loops removed (parallel
-        edges kept) its coefficients and triangle counts equal the simple-graph definition.
+        The mean of Gephi's coefficients (clustering_zero, whose reason states how it counts a node
+        with a self-loop, F235) over the nodes with two neighbours or more, a node with a loop among
+        its own neighbours: so a node with a loop and one other neighbour counts, where the
+        definition leaves it out. With the loops removed (parallel edges kept) it equals the
+        simple-graph definition.
     definition:
       call: "mean local coefficient over nodes with at least two neighbors (NaN if none)"
     igraph:

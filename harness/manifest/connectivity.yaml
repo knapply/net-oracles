@@ -404,6 +404,7 @@ conn_k_components:
         agree on the other 14 fixtures, the definition oracle's included. On activsg200 the same
         holds: igraph's seven 2-blocks (3 to 42 nodes) each lie inside NetworkX's 2-component of 128
         nodes, whose node connectivity is 2. The definition gives NetworkX's sets on all of them.
+        No closer form: which nodes igraph leaves out is not documented and no rule was found.
     graphtool:
       call: >-
         gt.k_components(g) on the simple graph without loops (parallel edges merged), each component

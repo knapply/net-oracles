@@ -794,7 +794,7 @@ harmonic_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
-      expect: [{ge: true}, {values: [0]}]
+      expect: [{same_as: definition/harmonic_normalized_as_gephi}]
       differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
         Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the
@@ -995,12 +995,14 @@ eigenvector:
         rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = NA)$vector"
-      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        The largest eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2,
-        the next 0; the two triangles are identical components, gap 0), so the principal
-        eigenvector is not unique and the split between the components depends on the starting
-        vector and the library version.
+        Without a tie, or without a cycle (pair, glottolog_chibchan, go_slim), there is no principal
+        eigenvector, and what igraph writes is a rule of the tool (see the definition). The largest
+        eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2, the next 0; the
+        two triangles are identical components, gap 0), so the principal eigenvector is not unique
+        and the split between the components depends on the starting vector and the library version.
       witness: [eigenvector--igraph--11156c9e]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
@@ -1010,12 +1012,14 @@ eigenvector:
         the leading eigenvalue is simple must match.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=None)"
-      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        The largest eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2,
-        the next 0; the two triangles are identical components, gap 0), so the principal
-        eigenvector is not unique and the split between the components depends on the starting
-        vector and the library version.
+        Without a tie, or without a cycle (pair, glottolog_chibchan, go_slim), there is no principal
+        eigenvector, and what igraph writes is a rule of the tool (see the definition). The largest
+        eigenvalue of the adjacency matrix is repeated (measured, numpy: 2 and 2, the next 0; the
+        two triangles are identical components, gap 0), so the principal eigenvector is not unique
+        and the split between the components depends on the starting vector and the library version.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared: When
@@ -1026,23 +1030,21 @@ eigenvector:
     graphtool:
       call: "gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)"
-      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique leading eigenvector (as
-        the definition declares).
-      differs_when: [edgeless, not_strongly_connected]
+        As for the definition: two components share the largest eigenvalue, or there is no tie or no
+        cycle (pair, glottolog_chibchan, go_slim) and the largest eigenvalue is 0. graph-tool writes
+        the zero vector without a tie, as its documentation says, and without a cycle a vector
+        concentrated on a few nodes: rules of the tool.
+      witness: [eigenvector--pyigraph--8710e63c]
+      differs_when: [not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
-        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
-        ones (as igraph). On a directed network that is not strongly connected the leading
-        eigenvector need not be singled out or well conditioned: when every eigenvalue is 0 (an
-        acyclic network, such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie
-        in the mode's direction, while graph-tool's shifted power iteration ends concentrated on a
-        few of them; and when two strong components linked by arcs share the leading eigenvalue (a
-        Jordan block) the eigenvector is unique but the power iteration approaches it only as 1 /
-        k in k steps (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a
-        dense solver is 6e-9 from it). The tag not_strongly_connected holds wherever either
-        applies; on the other such fixtures graph-tool agrees.
+        When two strong components of which one reaches the other share the leading eigenvalue (a
+        Jordan block) the eigenvector is unique, but the power iteration approaches it only as 1 / k
+        in k steps: 5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a
+        dense solver is 6e-9 from it. The case graph is another: two loops at the ends of a path of
+        18 arcs. On every network of the corpus with the tag graph-tool agrees.
     networkit:
       call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), signed to a positive sum, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_as_networkit}]
@@ -1092,16 +1094,19 @@ eigenvector_networkx:
     rustworkx:
       call: "rx.eigenvector_centrality(G, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_glottolog_full, real_mid_copenhagen, real_mid_house_session]
+      undefined_when: [edgeless]
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_glottolog_full, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        rustworkx raises FailedToConverge. Without a directed cycle (pair, one arc;
-        glottolog_chibchan, go_slim, glottolog_full) A is nilpotent and the shifted power iteration
-        x <- x + A^T x (rustworkx-core centrality.rs) converges only like 1/k. On copenhagen
-        (parallel contacts, eigenvalues 1440.419 and -1440.307) and house_session (bipartite, 553.09
-        and -553.09) the step stops shrinking at the rounding of sums of that size, above the
-        threshold n 1e-14: a numpy copy of the iteration stays at a step of 1.1e-10 on house_session
-        from 9,000 to 60,000 steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen
-        at tol 1e-13 but not at 3e-14.
+        On empty, single_node and two_triangles_isolate the vector is not unique (see the
+        definition), and the tool's is where its iteration from the uniform start ends. rustworkx
+        raises FailedToConverge. Without a directed cycle (pair, one arc; glottolog_chibchan,
+        go_slim, glottolog_full) A is nilpotent and the shifted power iteration x <- x + A^T x
+        (rustworkx-core centrality.rs) converges only like 1/k. On copenhagen (parallel contacts,
+        eigenvalues 1440.419 and -1440.307) and house_session (bipartite, 553.09 and -553.09) the
+        step stops shrinking at the rounding of sums of that size, above the threshold n 1e-14: a
+        numpy copy of the iteration stays at a step of 1.1e-10 on house_session from 9,000 to 60,000
+        steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen at tol 1e-13 but not
+        at 3e-14.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/eigenvector_networkx_as_graphblas}]
@@ -1110,9 +1115,12 @@ eigenvector_networkx:
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
         one (the last weight wins); the definition counts each edge.
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [edgeless]
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        On the single arc A is nilpotent and the power iteration converges only like 1/k;
+        On empty, single_node and two_triangles_isolate the vector is not unique (see the
+        definition), and the tool's is where its iteration from the uniform start ends. On the
+        single arc A is nilpotent and the power iteration converges only like 1/k;
         PowerIterationFailedConvergence at tol 1e-14. On glottolog_chibchan and go_slim
         graphblas-algorithms' power iteration does not converge within 100000 iterations
         (PowerIterationFailedConvergence).
@@ -1142,6 +1150,8 @@ eigenvector_networkx:
         unique and the definition declares no value; a power iteration from the uniform vector ends
         at its projection on the eigenspace, equal weight on the six nodes of the triangles, and
         graph-tool, graphblas-algorithms and rustworkx, which all start there, agree on it.
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: The vector is not unique (see the definition and the note).
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1209,8 +1219,9 @@ eigenvector_weighted:
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
-        Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
-        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the
+        With negative weights the Perron-Frobenius theorem no longer singles out a leading
+        eigenvector with entries of one sign, and a power iteration goes to the eigenvalue largest
+        in size, which need not be the largest one that the entry takes (fuzz group C21 declares the
         same for every side).
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [edgeless, zero_weights, not_strongly_connected]
@@ -1319,8 +1330,9 @@ eigenvector_weighted_networkx:
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
-        Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
-        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the
+        With negative weights the Perron-Frobenius theorem no longer singles out a leading
+        eigenvector with entries of one sign, and a power iteration goes to the eigenvalue largest
+        in size, which need not be the largest one that the entry takes (fuzz group C21 declares the
         same for every side).
       witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, zero_weights, loops, not_strongly_connected]
@@ -1384,6 +1396,8 @@ eigenvector_undirected:
         on another run of the same graph within it (fuzz runs 50104389370 and 50045902738).
         The absolute tolerance of 1e-12 for this tool covers gaps down to about 0.1% of the
         leading eigenvalue; a closer pair is still reported.
+      undefined_when: [edgeless]
+      undefined_reason: Without a tie there is no principal eigenvector (see the definition); igraph gives every node 1.
     graphtool:
       call: >-
         gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1

@@ -70,6 +70,11 @@ reading (section 5).
 
 ## 2. Where each lane applies it
 
+- **Forms that excuse too much (scripts/excuses.py check, in the same workflow).** `within` as wide as the
+  measure's range takes every value and is refused. `ge`, `le` and a `within` of 1e-3 or more take many wrong
+  values: the reason must say, after the words "No closer form:", why no rule gives the tool's value. The same
+  script refuses a value called undefined that a limit of size or time kept us from computing
+  (runner/catalog/not_computed.tsv), and a tool that stands as the reference where the definition has no answer.
 - **Reference outputs (scripts/declared.py check, in the `checks` workflow).** For every
   declaration and every fixture it covers, the block's committed output is compared with the
   established value there (the definition's when it has one, else every other value side of

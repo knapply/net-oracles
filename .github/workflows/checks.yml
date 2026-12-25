@@ -118,6 +118,8 @@ jobs:
         run: python scripts/key_teeth.py check
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
         run: python scripts/declared.py check
+      - name: No form takes every value, a limit is not "undefined", no tool is the reference where the definition gives none, and the table of excused cells is current (plants in scripts/tests/test_excuses.py)
+        run: python scripts/excuses.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
         run: python scripts/tool_arithmetic.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show

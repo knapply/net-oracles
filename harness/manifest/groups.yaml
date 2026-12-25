@@ -294,10 +294,11 @@ girvan_newman:
       expect: [{within: {rel: 0, abs: 0.02}}]
       differs_on: [path10, twomode_weighted]
       reason: >-
-        Not uniquely defined on the listed fixtures: at some step several edges have the same largest
-        betweenness, Girvan and Newman (cond-mat/0210146) remove one of them at random, and another draw ends at
-        another modularity there (scripts/tests/test_tie_choices.py
-        tries them): at most 0.0123 away in 13 other runs a fixture, inside the distance stated.
+        Not uniquely defined on the listed fixtures: at some step several edges have the same
+        largest betweenness, Girvan and Newman (cond-mat/0210146) remove one of them at random, and
+        another draw ends at another modularity there (scripts/tests/test_tie_choices.py tries
+        them): at most 0.0123 away in 13 other runs a fixture, inside the distance stated. No closer
+        form: each order of the ties ends at its own value, and their number is too large to list.
       undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
@@ -313,9 +314,9 @@ girvan_newman:
       differs_on: [path10, twomode_weighted, real_small_activsg200]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX removes the first tied edge in its own
-        order, one of the choices the definition's reason describes, within the same distance.
-        On activsg200, which the definition does not reach, igraph's division ends at modularity
-        0.7817 or 0.7821 as its nodes are numbered.
+        order, one of the choices the definition's reason describes, within the same distance. On
+        activsg200, which the definition does not reach, igraph's division ends at modularity 0.7817
+        or 0.7821 as its nodes are numbered. No closer form: see the definition's reason.
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
@@ -527,13 +528,15 @@ fast_greedy:
         largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0351 away in 13 other runs a fixture, inside the
-        distance stated.
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(multigraph)"
       expect: [{within: {rel: 0, abs: 0.04}}]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
-        order, one of the choices the definition's reason describes, within the same distance.
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
       differs_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200, real_weights_und,
                    southern_women, twomode_weighted, uniform_weights, weighted_und]
 
@@ -580,8 +583,11 @@ fast_greedy_membership:
       witness: [centralization_eigenvector--definition--75f6dd2d]
       differs_when: [directed, undirected]
       reason: >-
-        Exactly tied mergers: NetworkX's greedy_modularity_communities breaks
-        ties by its heap and dict order, the definition by group number.
+        For generated networks only: exactly tied mergers can end at another partition (on the
+        witness, 60 nodes, 300 random choices among the ties give 300), and NetworkX breaks them by
+        its heap and dict order, the definition by group number. On our networks where that happens
+        the measure is declared undefined below, and on the nine left that can be compared NetworkX
+        agrees.
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, kite, path10,
                      real_small_activsg200, real_small_senate_month, real_weights_und, southern_women,
                      twomode_weighted, uniform_weights, weighted_und]
@@ -607,7 +613,8 @@ fast_greedy_weighted:
         largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0266 away in 13 other runs a fixture, inside the
-        distance stated.
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Newman's modularity is not defined by this formula on a signed network (igraph refuses
@@ -625,7 +632,8 @@ fast_greedy_weighted:
       differs_on: [uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
-        order, one of the choices the definition's reason describes, within the same distance.
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Newman's modularity is not defined by this formula on a signed network (igraph refuses
@@ -674,13 +682,15 @@ fast_greedy_resolution:
         largest gain in exact arithmetic, Clauset, Newman and Moore (2004) do not say which is made,
         and another choice ends at another modularity there (scripts/tests/test_tie_choices.py tries
         them on the small fixtures): at most 0.0212 away in 13 other runs a fixture, inside the
-        distance stated.
+        distance stated. No closer form: each order of the ties ends at its own value, and their
+        number is too large to list.
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, resolution = 0.5)"
       expect: [{within: {rel: 0, abs: 0.04}}]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
-        order, one of the choices the definition's reason describes, within the same distance.
+        order, one of the choices the definition's reason describes, within the same distance. No
+        closer form: see the definition's reason.
       differs_on: [gnp_und_sparse, path10, real_small_activsg200, real_weights_und, uniform_weights, weighted_und]
 
 
@@ -875,11 +885,12 @@ core_periphery_minres:
       reason: >-
         psych stops above the minimum. path10: 6.784424 at every scaling against the definition's
         6.783637, whose minimizer is not symmetric under reversing the path (see
-        core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly stars
-        around a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other scalings)
-        against the definition's 43.49469. In both cases the definition's coreness vector has the
-        smaller residual, which anyone can recompute from the vector, so psych's value is an upper
-        bound there, not the minimum.
+        core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly stars around
+        a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other scalings) against the
+        definition's 43.49469. In both cases the definition's coreness vector has the smaller
+        residual, which anyone can recompute from the vector, so psych's value is an upper bound
+        there, not the minimum. No closer form: where its optimizer stops depends on the scaling and
+        the processor.
 
 core_periphery_minres_coreness:
   non_numbers: [nan]

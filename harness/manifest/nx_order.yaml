@@ -31,13 +31,13 @@ nxo_triangles_sorted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
-      expect: [{within: {abs: 2}}]
+      expect: [{same_as: definition/nxo_triangles_sorted_as_gephi}]
       differs_when: [loops]
       reason: >-
-        At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
-        for some of its neighbours and not for others (F235); 2 is the largest difference seen
-        (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
-        simple-graph definition.
+        Gephi counts, for a node with a self-loop, the triangle of the node itself twice and a
+        neighbour, for some neighbours and not for others (F235; clustering_zero states the rule,
+        fitted to its output). With the loops removed (parallel edges kept) its triangle counts
+        equal the simple-graph definition.
     definition:
       call: "triples of mutually adjacent nodes of the simple graph, sorted"
     networkx:
@@ -278,6 +278,8 @@ nxo_directed_clustering_weighted:
         0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
         the largest weight is a loop (3,356,273 against 93,970 between two states), so its values
         are 35.7 times smaller.
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition; NetworkX returns numbers.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
@@ -366,10 +368,12 @@ nxo_prominent_value:
       differs_when: [disconnected]
       reason: >-
         NetworkX's exact search maximizes the group betweenness with endpoints and subtracts the
-        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so NetworkX
-        can return a group that is not the best (finding F002), and which of several equally good groups it stops
-        at follows its pruning. The definition oracle searches the value without endpoints over every group. What it returns is the value of a group, never above the best
-        one's.
+        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so
+        NetworkX can return a group that is not the best (finding F002), and which of several
+        equally good groups it stops at follows its pruning. The definition oracle searches the
+        value without endpoints over every group. What it returns is the value of a group, never
+        above the best one's. No closer form: which group its pruning keeps depends on the order of
+        the nodes.
 nxo_prominent_group:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2}

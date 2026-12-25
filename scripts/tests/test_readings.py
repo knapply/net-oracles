@@ -1,8 +1,10 @@
 """harness/oracles/readings_definition_oracle.py: each reading is one a declaration uses, computed on
 the network as the tool reads it, and the steps do what their names say."""
+import math
 import sys
 import unittest
 import unittest.mock
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -129,9 +131,14 @@ class Basis(unittest.TestCase):
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
     FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness",
-              "bctpy_charpath", "gephi_eigenvector", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
-              "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_strength_assortativity", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
-              "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]
+              "bct_directed_clustering", "bctpy_charpath", "blockmodeling_sedist", "cdlib_modularity",
+              "gephi_clustering", "gephi_eigenvector", "gephi_harmonic", "gephi_pagerank",
+              "graphtool_float_ties", "graspologic_modularity", "homophily_assortativity",
+              "homophily_shares", "igraph_constraint", "igraph_pairs_whole", "igraph_powerlaw_cutoff",
+              "igraph_strength_assortativity", "igraph_symmetrize", "infomap_fixed_partition",
+              "jgrapht_clustering", "jgrapht_transitivity", "manynet_effective_size", "manynet_efficiency",
+              "networkit_diameter", "no_single_nodes", "remstats_recency_ties", "sna_lubness",
+              "tnet_strength"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
         self.assertEqual(set(r.BASIS), set(r.RULES))
@@ -262,6 +269,91 @@ class JgraphtTransitivity(unittest.TestCase):
         edges = [(0, 1, 1), (0, 2, 1), (0, 2, 1), (1, 2, 1), (1, 3, 1), (2, 3, 1)]
         self.assertIsNone(r.jgrapht_transitivity(net(edges, n=36), None))
         self.assertIsNotNone(r.jgrapht_transitivity(net(edges, n=4), None))
+
+
+class InPlaceOfABound(unittest.TestCase):
+    """Rules that stand where a declaration said only "at most", "at least" or "within 1" of the reference."""
+    NETWORKS = ("multi_loops_dir", "multi_loops_und", "real_small_bea_use71", "davis_twomode", "gnp_dir_sparse",
+                "karate", "path10", "weighted_dir")
+    READINGS = {
+        "avg_nbr_deg_as_networkx": "networkx", "avg_nbr_deg_total_as_networkx": "networkx",
+        "avg_deg_conn_in_in_as_networkx": "networkx", "strength_all_as_tnet": "tnet",
+        "cyc_basis_check_as_networkx": "networkx", "cyc_girth_as_networkx": "networkx",
+        "constraint_weighted_as_igraph": "igraph", "coreness_all_as_networkx": "networkx",
+        "gb_maxflow_as_networkx": "networkx", "gb_edge_disjoint_as_networkx": "networkx",
+        "gb_stoer_wagner_as_networkx": "networkx", "modularity_as_graspologic": "graspologic",
+        "modularity_as_cdlib": "cdlib", "modularity_as_graphtool": "graphtool",
+        "effective_size_as_manynet": "manynet", "efficiency_as_manynet": "manynet",
+        "assortativity_degree_as_homophily": "homophily", "krackhardt_lubness_as_sna": "sna",
+        "structural_equivalence_euclidean_as_blockmodeling": "blockmodeling",
+        "group_shares_as_homophily": "homophily", "harmonic_normalized_as_gephi": "gephi",
+        "clustering_zero_as_gephi": "gephi", "average_clustering_as_gephi": "gephi",
+        "nxo_triangles_sorted_as_gephi": "gephi", "st_kl_as_networkx": "networkx",
+        "st_triads_as_networkx": "networkx", "rem_recency_dyad_ties_as_remstats": "remstats",
+        "nxp_hits_as_networkx": "networkx",
+    }
+
+    @staticmethod
+    def apart(x, y, tol, ordered):
+        x, y = ([math.nan if v == "NA" else float(Fraction(v) if isinstance(v, str) and "/" in v else v)
+                 for row in z for v in (row if isinstance(row, (tuple, list)) else (row,))] for z in (x, y))
+        if not ordered:
+            x, y = sorted(x), sorted(y)
+        return len(x) != len(y) or any(
+            not (a == b or math.isnan(a) and math.isnan(b)
+                 or abs(a - b) <= max(tol.get("abs", 0), 1e-12) + tol.get("rel", 0) * max(abs(a), abs(b)))
+            for a, b in zip(x, y))
+
+    def test_the_rule_is_the_tools_value_and_the_definition_is_not(self):
+        entries, still = common.load_manifest(), set()
+        for name, tool in self.READINGS.items():
+            spec, seen, moved = entries[name], 0, 0
+            of = spec["params"]["of"]
+            tol, ordered = entries[of]["tolerance"], entries[of].get("compare") != "sorted"
+            tol = entries[of]["oracles"][tool].get("tolerance", tol)
+            # of the weighted networks the migration between states has loops and ties of weight 0
+            for network in (*self.NETWORKS, *(["real_small_state_migration"] if spec.get("requires_weights") else [])):
+                fx = common.load_fixture(network)
+                if not common.applies(spec, fx) or not (common.GOLDEN / tool / network / f"{of}.csv").exists():
+                    continue
+                got = r.cell(name, spec, fx)
+                if got is None:
+                    continue
+                want = common.read_values(tool, network, of)
+                self.assertFalse(self.apart(got, want, tol, ordered), (name, network))
+                broken = [v for row in want for v in (row if isinstance(row, (tuple, list)) else (row,))]
+                broken[-1] = float(broken[-1]) + 1 if math.isfinite(float(str(broken[-1]).replace("NA", "nan"))) else 1.0
+                self.assertTrue(self.apart(got, broken, tol, ordered), (name, network, "one value moved by 1"))
+                seen += 1
+                plain = "definition" if "definition" in entries[of]["oracles"] else "igraph"
+                if (common.GOLDEN / plain / network / f"{of}.csv").exists():
+                    moved += self.apart(common.read_values(plain, network, of), want, tol, ordered)
+            self.assertGreater(seen, 0, name)
+            if not moved:
+                still.add((of, tool))
+        shown_nowhere = {tuple(ln.split("\t")[:2]) for ln in (ROOT / "harness" / "declared_unshown.tsv").read_text()
+                         .splitlines()}
+        self.assertEqual(still - shown_nowhere, set(), "readings that no network here needs")
+
+    def test_the_census_of_a_set_counts_half_a_loop(self):
+        """Loops at 1 and 3, S = {0} with node 1 next to it: floor(2 / 2) - floor(1 / 2) = 1; without the
+        arc from 0 to 1 both loops are away from it, 1 - 0; with 0 joined to both, 1 - 1 = 0."""
+        for arcs, more in (([(0, 1, 1)], 1), ([(2, 1, 1)], 1), ([(0, 1, 1), (3, 0, 1)], 0)):
+            fx = net([(1, 1, 1), (3, 3, 1), *arcs], directed=True)
+            e = {"of": "st_triads"}
+            got, plain = r.networkx_triads(fx, e), r.networkx_triads(net(arcs, directed=True), e)
+            self.assertEqual([a - b for a, b in zip(got, plain)][32:35], [-more, 0, more])
+
+    def test_gephis_loop_triangles_stop_at_the_nodes_of_most_neighbours(self):
+        """karate with a loop at every node: the five nodes of most neighbours gain nothing, each other
+        node one triangle for each neighbour that is not of the five."""
+        karate = common.load_fixture("karate")
+        looped = common.Fixture(name="t", n=34, directed=False, weighted=False, src=karate.src + list(range(34)),
+                                tgt=karate.tgt + list(range(34)), weights=[1.0] * (len(karate.src) + 34), tags=[])
+        e = {"of": "nxo_triangles_sorted"}
+        more = [a - b for a, b in zip(r.gephi_clustering(looped, e), r.gephi_clustering(karate, e))]
+        self.assertEqual(sum(x == 0 for x in more[:4]) + (more[33] == 0) + (more[32] == 0), 5)
+        self.assertEqual(more[16], 2)      # node 16: neighbours 5 and 6
 
 
 class FloatTies(unittest.TestCase):
