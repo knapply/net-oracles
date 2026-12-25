@@ -491,18 +491,33 @@ closeness_all:
       call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
 closeness_wf:
+  non_numbers: [nan]
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "(reached / sum)(reached / (n - 1)), Wasserman and Faust (1994, p. 201)"
+      call: >-
+        (reached / sum)(reached / (n - 1)), Wasserman and Faust (1994, p. 201); no value, 0 / 0, for
+        a node that no other reaches
     networkx:
       call: "nx.closeness_centrality(G) (wf_improved = True, the default)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. rustworkx writes 0.
 
 closeness_sna:
   non_numbers: [nan]
@@ -654,6 +669,7 @@ closeness_weighted:
         covered too.
 
 closeness_wf_weighted:
+  non_numbers: [nan]
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   requires_weights: true
@@ -687,6 +703,10 @@ closeness_wf_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -701,6 +721,10 @@ closeness_wf_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
+      expect: [{values: [0]}]
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
 closeness_weighted_strength:
   non_numbers: [nan]
@@ -1490,7 +1514,7 @@ centralization_degree:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Freeman's sum of differences from the maximum degree, over igraph's maximum (centralization_definition_oracle.py)"
+      call: "Freeman's sum of differences from the largest degree over the largest such sum of a network of n nodes with one loop at a node allowed: n(n-1) undirected, 2(n-1)^2 directed (topography_definition_oracle.py)"
     igraph:
       call: "igraph::centr_degree(g, mode = 'all', loops = TRUE, normalized = TRUE)$centralization"
 
@@ -1513,7 +1537,7 @@ centralization_degree_sna:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Freeman centralization of adjacency-matrix degree over sna's maximum"
+      call: "Freeman centralization of adjacency-matrix degree over the largest sum of a simple network: (n-1)(n-2) undirected, 2(n-1)(n-2) directed (total degree)"
     sna:
       call: "sna::centralization(m, sna::degree, mode = gmode, cmode = 'freeman' | 'indegree')"
     published:
@@ -1556,77 +1580,44 @@ centralization_betweenness:
 
 centralization_closeness:
   non_numbers: [nan]
-  params: {fn: centralization, measure: closeness, mode: out, convention: igraph}
+  params: {fn: centralization, measure: closeness, mode: out, convention: freeman}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum of differences from the largest normalized reachable-only closeness, over igraph's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, igraph's own, not a maximum of this index (at most 0.622 over the digraphs on 4 nodes); undefined if a node reaches no other"
+      call: "Freeman's (1979) general form: the sum of differences from the largest closeness (n-1) / (sum of distances) over the largest such sum of any network of n nodes; undirected (n-1)(n-2)/(2n-3), the star's; directed the sum over i = 1 .. n-1 of 1 - 2(n-1) / ((i+1)(2n-2-i)), that of a centre with arcs to all nodes and one path back (proof in freeman_max, topography_definition_oracle.py); no value unless every node reaches every other, nor below three nodes"
     igraph:
       call: "igraph::centr_clo(g, mode = 'out', normalized = TRUE)$centralization"
+      expect: [{same_as: definition/centralization_closeness_as_igraph}]
+      differs_when: [directed, disconnected]
+      reason: >-
+        igraph's divisor on a digraph is (n-1)^2/n, which is no maximum of the index (at most 0.622 over
+        the digraphs on 4 nodes), and its closeness is the mean distance to the nodes reached, so a
+        network in which a node does not reach every other has a value there.
     published:
       call: 'Freeman (1979): star 1, complete graph 0'
       only_on: [star8, complete6]
       tolerance: {rel: 0, abs: 1.0e-12}
       undefined_reason: Freeman's extreme cases are the star and the complete graph
     graphtool:
-      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True)"
+      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True) on the simple graph; no value where a node does not reach every other (count_reachable)"
 
 centralization_closeness_sna:
   non_numbers: [nan]
-  params: {fn: centralization, measure: closeness, mode: out, convention: sna}
+  params: {fn: centralization, measure: closeness, mode: out, convention: freeman, unreachable: zero}
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum of differences from the largest sna closeness (0 when any node is unreachable), over sna's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, sna's own, not a maximum (the out-star on 4 nodes gives 4/3)"
+      call: "centralization_closeness with the closeness of a node that does not reach every other read as 0 (its sum of distances is infinite), over the largest sum of differences of any network of n nodes: undirected (n-1)(n-2)/(2n-3), the star's; directed n - 1, the out-star's"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
+      expect: [{same_as: definition/centralization_closeness_sna_as_sna}]
+      differs_when: [directed]
+      reason: >-
+        sna's divisor on a digraph is (n-1)^2/n, which is no maximum: the out-star on 4 nodes gives 4/3.
     graphtool:
       call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True) on the simple graph, 0 at a node that does not reach every other (count_reachable)"
-
-centralization_closeness_ucinet:
-  non_numbers: [nan, inf]
-  params: {fn: centralization, measure: closeness, mode: out, convention: ucinet}
-  applies_to: any
-  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
-    sna:
-      call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
-      undefined_when: [two_nodes, one_node]
-      expect: [{same_as: definition/centralization_closeness_ucinet_zero}]
-      differs_when: [not_strongly_connected, disconnected]
-      reason: >-
-        Closeness centralization in UCINET's convention needs every node to reach every other, and
-        the definition oracle writes NA (no value) where one does not. sna::closeness gives 0 to
-        every node of a network that is not (strongly) connected, since its sum of distances is
-        infinite, so sna's centralization is 0 there (empty, gnp_dir_sparse, gnp_und_sparse,
-        multi_loops_dir, multi_loops_und, two_triangles_isolate), or the sum over its own closeness
-        values where only some distances are infinite (0.1955 on weighted_dir).
-      undefined_reason: >-
-        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
-        node there is no closeness.
-
-centralization_closeness_ucinet_zero:
-  non_numbers: [nan, inf]
-  params: {fn: centralization, measure: closeness, mode: out, convention: ucinet, unreachable: zero}
-  applies_to: any
-  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
-  note: >-
-    centralization_closeness_ucinet with the closeness of a node that does not reach every other
-    read as 0 (its sum of distances is infinite), sna's reading; the two agree wherever every node
-    reaches every other.
-  oracles:
-    definition:
-      call: "Freeman centralization of the closeness (n-1) / (sum of distances), 0 when any node is unreachable, over UCINET's maximum (n-1)(n-2)/(2n-3)"
-    sna:
-      call: "as centralization_closeness_ucinet (r_topography.R)"
-      undefined_when: [two_nodes, one_node]
-      undefined_reason: >-
-        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
-        node there is no closeness.
 
 # ---- parameter values other than the defaults (second audit) -----------------
 

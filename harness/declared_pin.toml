@@ -58,6 +58,7 @@
 # classical scaling by what every right configuration has, so neither declares a difference any more.
 # 117 to 116 (single-fix in batch-5): the triad census of a subset and two weighted node sets are declared on the side of
 # the tool that differs, NetworkX, not on the definition.
-# 117 to 112 (excuse-fix): homophily's degree assortativity, manynet's effective size and efficiency and sna's lubness
+# 116 to 107 (excuse-fix): homophily's degree assortativity, manynet's effective size and efficiency and sna's lubness
 # are held to their exact rules, and st_triads' difference is NetworkX's, held to its rule on loops, not the definition's.
-unchecked = 112
+# 107 to 103 (def-lock): sampled and subset betweenness with weights, and ergm's undirected terms, are held to a reading.
+unchecked = 103

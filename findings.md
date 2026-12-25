@@ -1139,7 +1139,7 @@ Last tested: 2.8, 2026-12-24.
 
 **Expected:** 1.2 = (n - 1)(n - 2) / (2 n - 3) in both cases by the constant UCINET documents
 
-**Notes:** On undirected networks the two agree. The entry centralization\_closeness\_ucinet divides by the undirected maximum.
+**Notes:** On undirected networks the two agree. The entry centralization\_closeness\_sna divides by the largest value a digraph has, n - 1 (the out-star), which is neither.
 
 References: [freeman1978centrality](references.html#freeman1978centrality)
 

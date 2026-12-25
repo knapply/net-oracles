@@ -14,7 +14,7 @@ Stephenson and Zelen (1989), Rethinking centrality (`stephenson1989rethinking`);
 Theory, 1.3 (girth). The values follow from the definitions and the conventions written in
 harness/manifest/descriptive.yaml, topography.yaml, roles.yaml and cycles.yaml."""
 method = """A ratio whose denominator counts ties or pairs that do not exist is 0/0 and undefined (nan). A
-graph without a cycle has infinite girth, written -2. UCINET's closeness centralization needs every
+graph without a cycle has infinite girth, written -2. Closeness centralization needs every
 node to reach every other and n >= 3. Information centrality gives an isolate 0."""
 verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
@@ -82,8 +82,8 @@ value = [2]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "centralization_closeness_ucinet"
-derivation = """harness/fixtures/single_node: one node, no edge (undirected). Closeness centralization in UCINET's convention needs n >= 3 (the maximum (n - 1)(n - 2)/(2n - 3) is 0 below that): undefined."""
+entry = "centralization_closeness"
+derivation = """harness/fixtures/single_node: one node, no edge (undirected). Closeness centralization needs n >= 3 (the largest value, (n - 1)(n - 2)/(2n - 3), is 0 below that): undefined."""
 value = ["nan"]
 [[case.plant]]
 why = "0 for one node"
@@ -92,8 +92,8 @@ value = [0]
 [[case]]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "centralization_closeness_ucinet"
-derivation = """harness/fixtures/empty: five nodes, no edge (directed). No node reaches another: UCINET's closeness centralization needs every node to reach every other, so it is undefined."""
+entry = "centralization_closeness"
+derivation = """harness/fixtures/empty: five nodes, no edge (directed). No node reaches another: Closeness centralization needs every node to reach every other, so it is undefined."""
 value = ["nan"]
 [[case.plant]]
 why = "0 for no centralization"
@@ -102,7 +102,7 @@ value = [0]
 [[case]]
 graph = "pair"
 graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
-entry = "centralization_closeness_ucinet"
+entry = "centralization_closeness"
 derivation = """harness/fixtures/pair: one arc 0 -> 1 (directed). Node 1 reaches nobody and n = 2 < 3: undefined."""
 value = ["nan"]
 [[case.plant]]

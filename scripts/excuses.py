@@ -56,7 +56,7 @@ UNSHOWN_HEAD = """\
 CLOSER = "No closer form:"
 WIDE = 1e-3
 DOMAIN = "Negative weights are outside the measure's domain"
-LIMIT = re.compile(r"did not finish|cut short|time limit|too (?:large|slow|many)|out of memory|skipped for time|"
+LIMIT = re.compile(r"did not finish|cut short|time limit|too (?:large|slow|many)|than can be listed|out of memory|skipped for time|"
                    r"limits? of (?:our|this|the) script|not run above|not enumerated|exponential|"
                    r"at most \d[\d,]* (?:nodes|edges|ties)|above \d[\d,]* (?:nodes|edges|ties)", re.I)
 AS_FOR = re.compile(r"\b[Aa]s for (?:the definition of )?([a-z][a-z0-9_]+)\b")

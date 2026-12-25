@@ -264,36 +264,31 @@ betweenness_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)"
-      expect: [{values: [nan]}]
-      differs_when: [one_node, two_nodes]
-      reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); NetworkX and the definition give 0, since no node can lie between two others."
     definition:
-      call: "direct evaluation of the definition (core_definition_oracle.py)"
+      call: >-
+        direct evaluation of the definition (core_definition_oracle.py); no value below three nodes,
+        where the constant (n - 1)(n - 2) is 0
     networkx:
       call: "nx.betweenness_centrality(G, normalized = True)"
-      expect: [{same_as: definition/betweenness_normalized_as_networkx}]
-      differs_when: [multi_edges]
-      reason: NetworkX counts parallel edges as a single shortest path.
+      expect: [{same_as: definition/betweenness_normalized_as_networkx}, {values: [0]}]
+      differs_when: [multi_edges, one_node, two_nodes]
+      reason: >-
+        NetworkX counts parallel edges as a single shortest path. Below three nodes there is no pair
+        of other nodes and the constant (n - 1)(n - 2) is 0: 0 / 0, no value. NetworkX writes 0.
     igraph:
       call: "igraph::betweenness(g, weights = NA, normalized = TRUE)"
-      expect: [{values: [nan]}]
-      differs_when: [edge_case]
-      reason: >-
-        With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph
-        returns NaN; NetworkX and the definition give 0, since no node can lie between two
-        others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      expect: [{values: [nan]}]
-      differs_when: [one_node, two_nodes]
-      reason: >-
-        With fewer than three nodes the normalizing constant (n - 1)(n - 2) is zero. NetworKit gives
-        NaN (0 / 0); NetworkX and the definition give 0, since no node can lie between two others.
       undefined_when: [null_graph]
       undefined_reason: >-
         On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
+      expect: [{values: [0]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        Below three nodes there is no pair of other nodes and the constant (n - 1)(n - 2) is 0: 0 /
+        0, no value. rustworkx writes 0.
     published:
       call: normalized betweenness as printed (Krackhardt 1990 Table; Zachary karate as tabulated
         by Brandes 2001 and Newman 2010; Florentine as in Jackson 2008)
@@ -305,24 +300,31 @@ betweenness_normalized:
       undefined_reason: the literature tables cover only the classic networks
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{scale: 0.5}]
+      expect: [{scale: 0.5}, {values: [0]}]
       differs_when:
       - undirected
+      - one_node
+      - two_nodes
       reason: >-
-        JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than
-        (n-1)(n-2)/2: every nonzero value on all 16 undirected networks with at least three
-        nodes is exactly half the definition's (raw betweenness agrees).
+        JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2: every
+        nonzero value on all 16 undirected networks with at least three nodes is exactly half the
+        definition's (raw betweenness agrees). Below three nodes there is no pair of other nodes and
+        the constant (n - 1)(n - 2) is 0: 0 / 0, no value. JGraphT writes 0.
     boost:
       call: Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality
         (oracles/system/boost/oracle.cpp)
-      expect: [{scale: 2}, {values: [nan]}]
-      differs_when: [directed, one_node, two_nodes]
+      expect: [{scale: 2}]
+      differs_when: [directed]
       reason: >-
         relative_betweenness_centrality divides the scores by (n - 1)(n - 2) / 2 whether or not the
-        network is directed, so a directed network's value is exactly twice the definition's; with fewer
-        than three nodes it divides 0 by 0 and gives NaN, where the definition gives 0.
+        network is directed, so a directed network's value is exactly twice the definition's.
     graphtool:
       call: "gt.betweenness(g, norm = True)[0] (graphtool_core_oracle.py)"
+      expect: [{values: [0]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        Below three nodes there is no pair of other nodes and the constant (n - 1)(n - 2) is 0: 0 /
+        0, no value. graph-tool writes 0.
 
 betweenness_weighted:
   params: {fn: betweenness, weighted: true, normalized: false}

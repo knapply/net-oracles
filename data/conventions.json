@@ -1412,12 +1412,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.average_node_connectivity(G)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "One node has no pair and no mean; NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -2032,7 +2034,7 @@
    "direction",
    "normalization"
   ],
-  "note": "relative_betweenness_centrality gives exactly twice the reference value's normalized value on every directed network (checked on all six directed networks with at least three nodes), and 0/0 = NaN where n < 3 (pair, single_node); undirected networks agree.",
+  "note": "relative_betweenness_centrality gives exactly twice the reference value's normalized value on every directed network (checked on all six directed networks with at least three nodes), undirected networks agree; below three nodes it gives NaN, as the reference.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2042,9 +2044,7 @@
    "gnp_dir_dense",
    "gnp_dir_sparse",
    "multi_loops_dir",
-   "pair",
    "real_weights_dir",
-   "single_node",
    "weighted_dir"
   ]
  },
@@ -2056,17 +2056,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)",
-  "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); the reference value, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "Below three nodes the constant is 0 and there is no value; the tool returns NaN, as the reference.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2080,17 +2078,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "igraph::betweenness(g, weights = NA, normalized = TRUE)",
-  "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph returns NaN; the reference value, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "Below three nodes the constant is 0 and there is no value; the tool returns NaN, as the reference.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2106,6 +2102,8 @@
   "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
+   "one_node",
+   "two_nodes",
    "undirected"
   ],
   "undefined_when": [],
@@ -2114,7 +2112,7 @@
    "direction",
    "normalization"
   ],
-  "note": "JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2: every nonzero value on all 16 undirected networks with at least three nodes is exactly half the reference value's (raw betweenness agrees).",
+  "note": "JGraphT normalizes the undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2: every nonzero value on all 16 undirected networks with at least three nodes is exactly half the reference value's (raw betweenness agrees). Below three nodes the constant (n - 1)(n - 2) is 0 and there is no value (0 / 0); JGraphT writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2155,14 +2153,16 @@
   "call": "nx.betweenness_centrality(G, normalized = True)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "one_node",
+   "two_nodes"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "multi_edges"
   ],
-  "note": "NetworkX counts parallel edges as a single shortest path.",
+  "note": "NetworkX counts parallel edges as a single shortest path. Below three nodes the constant (n - 1)(n - 2) is 0 and there is no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2176,12 +2176,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "rx.betweenness_centrality(G, normalized = True) on a multigraph",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node",
+   "two_nodes"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Below three nodes the constant (n - 1)(n - 2) is 0 and there is no value (0 / 0); rustworkx writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -3178,12 +3181,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "igraph::centr_clo(g, mode = 'out', normalized = TRUE)$centralization",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "disconnected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "igraph divides by (n-1)^2/n on a digraph, no maximum of the index, and takes the mean distance to the nodes reached.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -3197,12 +3203,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "sna::centralization(m, sna::closeness, mode = gmode)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "sna divides by (n-1)^2/n on a digraph, no maximum of the index (F043).",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -4145,12 +4153,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4167,12 +4178,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.closeness_centrality(G) (wf_improved = True, the default)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4186,12 +4200,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "rx.closeness_centrality(G, wf_improved = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); rustworkx writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4205,12 +4222,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4224,12 +4244,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_centrality(G, distance = 'weight')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4243,12 +4266,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4265,12 +4291,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.closeness_centrality(G) (paths to the node, wf_improved = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4284,12 +4313,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "rx.closeness_centrality(G, wf_improved = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); rustworkx writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4303,12 +4335,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4322,12 +4357,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_centrality(G, distance = 'weight')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates",
+   "not_strongly_connected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -6988,12 +7026,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.betweenness_centrality(G, k = 7, seed = 3)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7007,12 +7048,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.betweenness_centrality(G, k = 7, endpoints = True, seed = 3)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "On one node the value is 0 / 0; NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7026,12 +7069,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.betweenness_centrality(G, k = 7, normalized = False, seed = 3)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7045,12 +7091,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.betweenness_centrality(G, k = 7, weight = 'weight', seed = 3)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7064,12 +7113,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.betweenness_centrality_subset(G, even, thirds, normalized = False)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX halves the sum of an undirected network, as for the pairs of all nodes; the pairs of a source and a target are met once.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7083,12 +7134,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.betweenness_centrality_subset(G, even, thirds, normalized = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node",
+   "two_nodes"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Below three nodes the value is 0 / 0; NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7102,12 +7156,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.betweenness_centrality_subset(G, even, thirds, weight = 'weight')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX halves the sum of an undirected network, as for the pairs of all nodes; the pairs of a source and a target are met once.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7163,12 +7219,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.edge_betweenness_centrality_subset(G, even, thirds, normalized = False)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX passes the share of a node that is no target to its predecessors in equal parts, not by their numbers of paths (F024), and halves the sum of an undirected network.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7182,12 +7241,15 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.edge_betweenness_centrality_subset(G, even, thirds, weight = 'weight')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX passes the share of a node that is no target to its predecessors in equal parts, not by their numbers of paths (F024), and halves the sum of an undirected network.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7617,7 +7679,9 @@
   "weights_required": false,
   "call": "nx.current_flow_betweenness_centrality_subset(G, even, thirds)",
   "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "disconnected",
    "multi_edges"
@@ -7629,37 +7693,7 @@
    "normalization",
    "ties"
   ],
-  "note": "NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.",
-  "tolerance": {
-   "rel": 1e-12,
-   "abs": 1e-14
-  },
-  "no_value_on_inputs": [
-   "single_node"
-  ]
- },
- {
-  "measure": "cx_current_flow_subset",
-  "variant": "cx_ecfb_subset_nx",
-  "manifest": "manifest.d/centrality_extra.yaml",
-  "tool": "networkx",
-  "scope": "undirected",
-  "weights_required": false,
-  "call": "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
-  "undefined_when": [
-   "disconnected",
-   "multi_edges"
-  ],
-  "only_on": [],
-  "dimensions": [
-   "defaults",
-   "multi_edges",
-   "normalization",
-   "ties"
-  ],
-  "note": "NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.",
+  "note": "NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps. NetworkX credits half the current to each end of a pair and subtracts 1 / (n - 2) from every node (F095).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -7754,12 +7788,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX credits both orders of every edge with 1 for every source and divides what a node passes on one step later; the load of the paper is what passes over the edge.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7773,12 +7810,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.edge_load_centrality(G, cutoff = 2)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX credits both orders of every edge with 1 for every source and divides what a node passes on one step later; the load of the paper is what passes over the edge.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8005,12 +8045,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.load_centrality(G, normalized = False)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX sends each unit back from target to source, split among the nodes before, which on a digraph is not the split of the paper.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8043,12 +8085,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.load_centrality(G)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "one_node",
+   "two_nodes"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX sends each unit back from target to source, split among the nodes before, which on a digraph is not the split of the paper. Below three nodes the value is 0 / 0; NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -21122,12 +21168,14 @@
   "scope": "directed",
   "weights_required": false,
   "call": "bct.clustering_coef_bd(A binary, no diagonal)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node with fewer than two partners has no value (0 / 0); bctpy writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -21143,6 +21191,7 @@
   "call": "nx.clustering(DiGraph, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
+   "directed",
    "multi_edges"
   ],
   "undefined_when": [],
@@ -21152,7 +21201,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -21166,12 +21215,14 @@
   "scope": "directed",
   "weights_required": false,
   "call": "nx.clustering(nx.DiGraph(G))",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -21185,12 +21236,14 @@
   "scope": "directed",
   "weights_required": true,
   "call": "bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node with fewer than two partners has no value (0 / 0); bctpy writes 0.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -21206,6 +21259,7 @@
   "call": "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
+   "directed",
    "multi_edges"
   ],
   "undefined_when": [],
@@ -21215,7 +21269,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference value adds up their weights.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference value adds up their weights. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -21231,8 +21285,9 @@
   "call": "nx.clustering(nx.DiGraph(G), weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges",
-   "loops"
+   "directed",
+   "loops",
+   "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -21241,7 +21296,7 @@
    "self_loops",
    "weights"
   ],
-  "note": "nx.DiGraph(G) keeps the last of a pair's parallel arcs; the reference value adds up their weights. NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes.",
+  "note": "nx.DiGraph(G) keeps the last of a pair's parallel arcs; the reference value adds up their weights. NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes. A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -21545,12 +21600,14 @@
   "scope": "directed",
   "weights_required": false,
   "call": "nx.transitivity(nx.DiGraph(G)) (triangles over successors)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Where no node has two successors there is no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -28077,7 +28134,8 @@
   "call": "nx.square_clustering(G simple, backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "undirected"
   ],
   "undefined_when": [
    "directed"
@@ -28088,7 +28146,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+').",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+'). Where no square is possible at a node there is no value (0 / 0); graphblas-algorithms writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -28102,12 +28160,15 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.square_clustering(G)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Where no square is possible at a node there is no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -28750,8 +28811,10 @@
   "scope": "directed",
   "weights_required": false,
   "call": "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
@@ -30115,12 +30178,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = True)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "isolates"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "one-mode fixture (no node types)",
+  "note": "one-mode fixture (no node types) A node without a tie has no value (0 / 0); NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 0.0

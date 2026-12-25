@@ -265,8 +265,8 @@ network_autocorrelation_moran:
     (the mean product of deviations over the S0 pairs at that distance) over the autocovariance at
     lag 0 (the sum of squared deviations over n), which is (n / S0) (sum of products) / (sum of
     squares), Moran's I term by term. It was an entry of its own until it was seen to be this
-    one; as a second entry it counted one agreement twice, so it is a name of this entry now and
-    adds no row. What nacf(type = 'correlation') itself returns is another number, recorded in
+    one; as a second entry it counted one agreement twice, so it is a name of this entry now. What
+    nacf(type = 'correlation') itself returns is another number, held as sna's reading in
     network_autocorrelation_correlation_sna: 1 at lag 0 and, at
     every other lag, the autocovariance (divisor: the pairs) over var(num7) (divisor: n - 1),
     which is (n - 1) / n times Moran's I (path of 7 nodes, lag 1: -0.41879 against -0.48858).
@@ -304,21 +304,25 @@ network_autocorrelation_geary:
         The oracle script does not call sna on a network of one node.
 
 network_autocorrelation_correlation_sna:
+  non_numbers: [nan]
   params: {fn: network_autocorrelation, kind: correlation, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   note: >-
-    The number sna's function reports under the name correlation, as it reports it. Its help page
-    defines the autocorrelation as the autocovariance at the lag over the one at lag 0
-    (network_autocorrelation_moran holds that); the function divides by the variance of num7 with
-    divisor n - 1, writes 1 at lag 0 all the same, and writes 0 at a lag without pairs.
+    The network autocorrelation as the help page of sna's nacf defines it, the autocovariance at the
+    lag over the one at lag 0, which is Moran's I (network_autocorrelation_moran): the entry is here
+    for what the function returns under type = 'correlation', which is another number.
   oracles:
     definition:
-      call: "sna's rule written out from its output: 1 at lag 0, 0 at a lag without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of squares, exact rationals (inference_definition_oracle.py)"
-      undefined_when: [one_node]
-      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
+      call: "rho_k = sigma_k / sigma_0 of num7 at lags 0 to 3, exact rationals, NaN at a lag without pairs (inference_definition_oracle.py); the source is sna's help page"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode), as returned"
+      expect: [{same_as: definition/network_autocorrelation_correlation_sna_as_sna}]
+      differs_when: [directed, undirected]
+      everywhere: the divisor n - 1 differs on every network
+      reason: >-
+        nacf divides the autocovariance by the variance of num7 with divisor n - 1, not by the one at
+        lag 0, whose divisor is n, writes 1 at lag 0 all the same, and writes 0 at a lag without pairs.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.

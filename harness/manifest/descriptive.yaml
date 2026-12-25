@@ -302,7 +302,7 @@ clustering_zero:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: definition/nxo_directed_clustering}]
+      expect: [{same_as: definition/nxo_directed_clustering_as_bctpy}]
       differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed

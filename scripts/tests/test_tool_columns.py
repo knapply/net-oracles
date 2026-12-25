@@ -164,8 +164,9 @@ class SnaColumns(unittest.TestCase):
 
     def test_nacf_s_correlation_is_one_at_lag_0_and_short_of_moran_s_i_after(self):
         for g in ("path10", "karate", "cycle7_dir"):
-            n = common.load_fixture(g).n
-            own = golden("definition", g, "network_autocorrelation_correlation_sna")
+            fx = common.load_fixture(g)
+            n, e = fx.n, "network_autocorrelation_correlation_sna_as_sna"
+            own = importlib.import_module("readings_definition_oracle").cell(e, MANIFEST[e], fx)
             moran = golden("definition", g, "network_autocorrelation_moran")
             self.assertEqual(own[0], 1)
             for a, b in zip(own[1:], moran[1:]):

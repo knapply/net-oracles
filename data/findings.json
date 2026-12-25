@@ -788,7 +788,7 @@
   "reproduction": null,
   "observed": "sna::closeness(m, gmode = \"digraph\", tmaxdev = TRUE) is 2.25 for 4 nodes, and 1.2 with gmode = \"graph\"",
   "expected": "1.2 = (n - 1)(n - 2) / (2 n - 3) in both cases by the constant UCINET documents",
-  "evidence": "On undirected networks the two agree. The entry centralization_closeness_ucinet divides by the undirected maximum.",
+  "evidence": "On undirected networks the two agree. The entry centralization_closeness_sna divides by the largest value a digraph has, n - 1 (the out-star), which is neither.",
   "references": [
    "freeman1978centrality"
   ],

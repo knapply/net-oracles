@@ -2,8 +2,7 @@
  "also": [
   "cx_cfb_subset",
   "cx_cfb_subset_nx",
-  "cx_ecfb_subset",
-  "cx_ecfb_subset_nx"
+  "cx_ecfb_subset"
  ],
  "class": "convention",
  "entry": "cx_cfb",

@@ -9,6 +9,7 @@ published pairwise formula), and generalized degree.
 
 from __future__ import annotations
 
+import math
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -196,7 +197,7 @@ def square(fx):
                 a = (len(adj[u]) - (1 + q + theta)) + (len(adj[w]) - (1 + q + theta))
                 num += q
                 den += a + q
-        out.append(num / den if den > 0 else 0.0)
+        out.append(num / den if den > 0 else math.nan)
     return out
 
 

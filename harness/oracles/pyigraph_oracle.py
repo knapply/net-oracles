@@ -328,12 +328,11 @@ def betweenness_lightest(fx):
 def betweenness_of_pairs(fx, e):
     """Shortest-path betweenness over the pairs of a source set and a target set, or of the sampled
     sources and every node, with igraph's own sources and targets on the simple network (the
-    lightest of parallel edges). igraph halves an undirected sum; the entry's divisor is applied
-    to the whole sum, over ordered pairs: (n - 1)(n - 2) for a subset, and for k sampled sources
-    k (n - 2), k - 1 in place of k at a node that is itself a source (it is never an end of its
-    own paths), times (n - 1) (n - 2) when not normalized. endpoints: a path also counts at both its
-    ends, added from igraph's distances, and the divisor is k (n - 1). Edges: k (n - 1), a pair's
-    value in equal parts to its parallel edges."""
+    lightest of parallel edges). igraph halves the sum over the ordered pairs of an undirected
+    network, and a raw value is igraph's own, times n / k for k sampled sources. Normalized, the
+    whole sum is divided by the pairs, (n - 1)(n - 2). endpoints: a path also counts at both its
+    ends, added from igraph's distances, and the pairs are n (n - 1). Edges: n (n - 1) pairs, a
+    pair's value in equal parts to its parallel edges."""
     n, weighted = fx.n, bool(e.get("weighted"))
     if n == 0:
         return []
@@ -350,34 +349,27 @@ def betweenness_of_pairs(fx, e):
         k = min(int(e["sample"]), n)
         src, tgt = random.Random(int(e["seed"])).sample(list(range(n)), k), list(range(n))
     else:
-        k, src = n - 1, [v for v in range(n) if v % 2 == 0]
+        k, src = n, [v for v in range(n) if v % 2 == 0]
         tgt = [v for v in range(n) if v % 3 == 0]
     if e.get("output") == "edges":
         total = g.edge_betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)
         at = {}
         for edge, x in zip(g.get_edgelist(), total):
-            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else x
+            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan
         ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
-        return [at.get(p, 0.0) / ends.count(p) for p in ends]       # split among parallel edges
+        loop = 0.0 if n > 1 else math.nan                           # one node has no pair: 0/0
+        return [at.get(p, loop) / ends.count(p) for p in ends]      # split among parallel edges
     total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]
-    big = n
+    pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)
     if e.get("endpoints"):
         for i, row in zip(src, g.distances(source=src, target=tgt, weights=w, mode="out")):
             for j, d in zip(tgt, row):
                 if i != j and d != math.inf:
                     total[i] += 1
                     total[j] += 1
-    else:
-        big = n - 1
-    if big < 2:
-        return total
-    out = []
-    for v, x in enumerate(total):
-        here = k - 1 if "sample" in e and not e.get("endpoints") and v in src else k
-        if here < 1:
-            return None
-        out.append(x / (here * (big - 1)) if e.get("normalized") else x * big / (here * twice))
-    return out
+    if e.get("normalized"):
+        return [x * n / k / pairs if pairs > 0 else math.nan for x in total]
+    return [x / twice * n / k for x in total]
 
 
 def values_assortativity(fx, e):
@@ -705,7 +697,7 @@ def compute(variant: str, spec: dict, fx):
         **{name: (lambda: values_assortativity(fx, e)) for name in (
             "assort_degree_subset", "assort_degree_subset_both_ends", "assort_numeric_subset",
             "assort_numeric_subset_set_values")},
-        "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
+        "cx_ebc_subset_nx": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (
             "kpp_distance_fragmentation_single", "kpp_distance_fragmentation_single_weighted",

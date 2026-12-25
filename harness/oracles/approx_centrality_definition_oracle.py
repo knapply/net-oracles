@@ -296,7 +296,7 @@ def closeness(fx):
     for v in range(fx.n):
         dist = bfs(out, v)
         total = sum(dist.values())
-        result.append((len(dist) - 1) / total if total else 0.0)
+        result.append((len(dist) - 1) / total if total else math.nan)      # reaches nobody: 0/0
     return result
 
 

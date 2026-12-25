@@ -148,14 +148,9 @@ sna_values <- function(variant, m, meta) {
                                                      cmode = path_mode),
     centralization_closeness_sna = sna::centralization(m, sna::closeness, mode = gmode,
                                                        cmode = path_mode),
-    # UCINET's conventions through sna's own functions: out-degree in a digraph,
-    # and closeness centralized over the undirected maximum (n-1)(n-2)/(2n-3),
-    # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
+    # UCINET's convention through sna's own function: the out-degree in a digraph.
     centralization_degree_ucinet = sna::centralization(
       m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
-    centralization_closeness_ucinet = , centralization_closeness_ucinet_zero = sna::centralization(
-      m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
-      sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
     # UCINET's closeness: an unreachable distance counts as the longest
     # finite distance of sna's geodist plus 1.
     closeness_ucinet = ucinet_closeness(m, meta, out = TRUE),

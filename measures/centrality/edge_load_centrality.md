@@ -26,7 +26,7 @@ Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjac
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_edge_load">Edge load</a></td><td><code>cx_edge_load</code></td><td>1</td><td>The edge load above for every edge, optionally with the paths limited to a cutoff length.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_edge_load">Edge load</a></td><td><code>cx_edge_load</code></td><td>1</td><td>The edge load above for every edge, optionally with the paths limited to a cutoff length: \(\ell(u,w)\) and \(\ell(w,u)\) of a digraph, their sum for an undirected edge. NetworkX's edge load is another quantity and is held as its reading.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -58,7 +58,7 @@ Measure id: `cx_edge_load`. Original family: Centrality.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_edge_load</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge</code></td><td></td></tr><tr><td><code>cx_edge_load_cutoff</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.edge_load_centrality(G, cutoff = 2)</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_edge_load</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, undirected</td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.edge_load_centrality(G), values for (u, v) and (v, u) of every edge</code></td><td>NetworkX credits both orders of every edge with 1 for every source and divides what a node passes on one step later; the load of the paper is what passes over the edge.</td></tr><tr><td><code>cx_edge_load_cutoff</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>directed, undirected</td><td></td><td>abs 1e-12, rel 1e-09</td><td><code>nx.edge_load_centrality(G, cutoff = 2)</code></td><td>NetworkX credits both orders of every edge with 1 for every source and divides what a node passes on one step later; the load of the paper is what passes over the edge.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

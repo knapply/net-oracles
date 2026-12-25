@@ -426,7 +426,10 @@ st_triads:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
+      call: >-
+        the census of the simple digraph (loops left out, parallel arcs once): every triple that
+        meets the subset classified by its mutual, asymmetric and null dyads and their orientation;
+        subsets: all nodes, even nodes, node 0
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
       expect: [{same_as: definition/st_triads_as_networkx}]
@@ -436,7 +439,8 @@ st_triads:
         mutual dyad, less those among v's neighbours, so 102 is too high and 003 too low by the same
         number: 24 for the even nodes and 4 for node 0 on bea_use71 (209 and 349 where 185 and 373 are
         right). On state_migration, where every node has a loop and all are adjacent, the two parts
-        cancel (the reading named).
+        cancel (the reading named). The definition's census is that of the simple digraph, in which a
+        loop is no dyad.
 
 # Chromatic (Birkhoff 1912, `birkhoff1912determinant`) and Tutte (Tutte
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph
