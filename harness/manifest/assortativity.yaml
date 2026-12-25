@@ -322,7 +322,7 @@ assort_numeric_subset:
       call: "nx.numeric_assortativity_coefficient(G, 'value', nodes = even nodes)"
       expect: [{same_as: definition/assort_numeric_subset_set_values}]
       differs_on: [complete5_dir, complete6, cycle7_dir, star8, two_triangles_isolate, two_cliques,
-        cut_node_multi]
+        cut_node_multi, repeated_arc_dir]
       reason: >-
         NetworkX builds its table of values from the nodes of the set alone,
         and an edge that leaves one of them for a node whose value no node of

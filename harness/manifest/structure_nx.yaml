@@ -66,10 +66,11 @@ st_kl:
         networks would add only more differing rows.
       expect: [{ge: true}]
       differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_dir, multi_loops_und, cut_node_multi, real_small_activsg200,
-        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
-        real_small_osm_village, real_weights_dir, real_weights_und, southern_women, twomode_random,
-        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+        les_miserables, multi_loops_dir, multi_loops_und, cut_node_multi, repeated_arc_dir,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
+        southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
       reason: >-
         F097: kl_connected_subgraph documents paths of length at most k but counts paths of any length,
         found one after another in the whole input graph rather than in the subgraph being built, so it
@@ -217,8 +218,8 @@ st_embedding:
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar"
       expect: [{property: planar_embedding_valid}]
-      differs_on: [florentine, kite, cut_node_multi, real_small_glottolog_chibchan,
-        real_small_go_slim, real_small_osm_village, star8]
+      differs_on: [florentine, kite, cut_node_multi, repeated_arc_dir,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, star8]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -279,7 +280,7 @@ st_mwm_pairs:
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
-        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        repeated_arc_dir, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_senate_month, real_small_state_migration,
         real_weights_dir, real_weights_und, southern_women, star8, two_triangles_isolate,
@@ -381,12 +382,12 @@ st_coloring:
       expect: [{property: st_coloring_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
-        weighted_und]
+        multi_loops_und, path10, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+        southern_women, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
+        weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -574,8 +575,8 @@ st_hampath:
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
-      differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
-        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
+      differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
+        repeated_arc_dir, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
       reason: >-

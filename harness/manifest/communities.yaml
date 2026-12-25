@@ -1228,8 +1228,8 @@ voronoi_weighted:
   oracles:
     definition:
       call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
-      undefined_on: &voronoi_weighted_ties [les_miserables, real_small_activsg200, real_small_osm_village,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: &voronoi_weighted_ties [les_miserables, repeated_arc_dir, real_small_activsg200,
+        real_small_osm_village, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
         Not unique on the fixtures listed: a tie the method leaves open is met at some radius

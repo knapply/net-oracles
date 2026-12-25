@@ -721,6 +721,7 @@ block_density_loops:
         is no pair.
 
 block_density_weighted:
+  non_numbers: [nan]
   params: {fn: block_density, partition: mod3, weighted: true, loops: false}
   applies_to: any
   requires_weights: true
@@ -794,10 +795,10 @@ classical_mds_points:
       call: "the same two checks of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
-        real_small_state_migration, star8]
+        repeated_arc_dir, real_small_state_migration, star8]
       undefined_reason: >-
         An eigenvalue among the first three repeats there (cycle7_dir: the first two;
-        cut_node_multi: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
         the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
@@ -853,12 +854,13 @@ classical_mds_stress:
     definition:
       call: "Kruskal's stress-1 of the two-dimensional configuration against D"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi,
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
         real_small_state_migration, star8]
       undefined_reason: &mds_cut >-
         The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (complete5_dir,
         complete6 and empty 0.5 four times; star8 2 four times; two_cliques 5.6547 once, then 0.5
-        five times; cut_node_multi 7.0371 once, then 0.5 twice; state_migration 0.5 fifty-one
+        five times; cut_node_multi 7.0371 and repeated_arc_dir 3.5
+        once, then 0.5 twice; state_migration 0.5 fifty-one
         times), so which part of its space is kept, and with it the stress, is not unique
         (state_migration: 4.4488 and 4.3556 in two runs of R). cycle7_dir keeps the whole space
         of its first eigenvalue (8.3753137451 twice), where the stress is unique.
@@ -867,17 +869,17 @@ classical_mds_stress:
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi,
+      undefined_on: [complete5_dir, complete6, empty, two_cliques, cut_node_multi, repeated_arc_dir,
         real_small_state_migration, star8]
       undefined_reason: *mds_cut
     pyigraph:
       call: "the same ratio for the points of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques, cut_node_multi,
-        real_small_state_migration, star8]
+        repeated_arc_dir, real_small_state_migration, star8]
       undefined_reason: >-
         An eigenvalue among the first three repeats there (cycle7_dir: the first two;
-        cut_node_multi: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        cut_node_multi and repeated_arc_dir: the second and the third; the others: four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
         the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).

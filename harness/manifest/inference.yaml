@@ -143,11 +143,12 @@ lr_qap_p_netlogit:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapspp', reps = 1000): its own pleeq, pgreq, pgreqabs, as returned"
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, cut_node_multi,
-        real_small_activsg200, real_small_state_migration, single_node, two_triangles_isolate]
+        repeated_arc_dir, real_small_activsg200, real_small_state_migration, single_node,
+        two_triangles_isolate]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of freedom (every dyad tied, or
         none).
-        On cut_node_multi, cycle7_dir, two_triangles_isolate some of the 1000 draws reproduce the observed statistic, or its size, up to
+        On cut_node_multi, cycle7_dir, repeated_arc_dir, two_triangles_isolate some of the 1000 draws reproduce the observed statistic, or its size, up to
         rounding (within 1e-9); netlogit compares exactly, so its shares there follow the last bit and
         with it the processor: with nullhyp = 'qapy' on cycle7_dir 51 of the 1000 draws are such ties, and the first
         pleeq came out 0.139 on one runner (run 49143269771) and 0.152 in the values committed before. The script then
@@ -203,13 +204,13 @@ lr_qap_y_p_netlogit:
     sna:
       call: "sna::netlogit(..., nullhyp = 'qapy', reps = 1000): its own pleeq, pgreq, pgreqabs, as returned"
       undefined_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, kite,
-        multi_loops_dir, pair, path10, two_cliques, cut_node_multi, real_small_glottolog_chibchan,
-        real_small_go_slim, real_small_state_migration, single_node, southern_women, star8,
-        two_triangles_isolate, twomode_random]
+        multi_loops_dir, pair, path10, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_state_migration, single_node,
+        southern_women, star8, two_triangles_isolate, twomode_random]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of freedom (every dyad tied, or
         none).
-        On cut_node_multi, cycle7_dir, davis_twomode, kite, multi_loops_dir, path10, real_small_glottolog_chibchan, real_small_go_slim, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random some of the 1000 draws reproduce the observed statistic, or its size, up to
+        On cut_node_multi, cycle7_dir, davis_twomode, kite, multi_loops_dir, path10, real_small_glottolog_chibchan, real_small_go_slim, repeated_arc_dir, southern_women, star8, two_cliques, two_triangles_isolate, twomode_random some of the 1000 draws reproduce the observed statistic, or its size, up to
         rounding (within 1e-9); netlogit compares exactly, so its shares there follow the last bit and
         with it the processor: with nullhyp = 'qapy' on cycle7_dir 51 of the 1000 draws are such ties, and the first
         pleeq came out 0.139 on one runner (run 49143269771) and 0.152 in the values committed before. The script then
@@ -485,7 +486,8 @@ network_error_model:
         runs moved these files by at most 1.3e-10 relative. sna is a black
         box here (its optimizer cannot be changed), and polishing its rho
         would replace sna's answer with the definition oracle's.
-      differs_on: [gnp_dir_dense, two_triangles_isolate, two_cliques, cut_node_multi]
+      differs_on: [gnp_dir_dense, two_triangles_isolate, two_cliques, cut_node_multi,
+        repeated_arc_dir]
       reason: >-
         The likelihood still rises at an end of the parameter space (-1, 1) of a
         row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond

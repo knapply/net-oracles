@@ -43,8 +43,8 @@ pl_embedding:
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; NA if not planar"
       expect: [{property: planar_embedding_valid}]
-      differs_on: [florentine, kite, cut_node_multi, real_small_glottolog_chibchan,
-        real_small_go_slim, real_small_osm_village, star8]
+      differs_on: [florentine, kite, cut_node_multi, repeated_arc_dir,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, star8]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -70,8 +70,8 @@ pl_embedding_smallest:
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; NA if not planar"
       expect: [{property: planar_embedding_valid}]
-      differs_on: [florentine, kite, cut_node_multi, real_small_glottolog_chibchan,
-        real_small_go_slim, real_small_osm_village, star8]
+      differs_on: [florentine, kite, cut_node_multi, repeated_arc_dir,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, star8]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and

@@ -349,9 +349,9 @@ nxo_prominent_value:
         is not computed here.
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
-      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-                     single_node, weighted_dir]
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
+        weighted_dir]
       undefined_reason: >-
         NetworkX raises an error there: KeyError on a directed network with a weakly connected part that
         is not strongly connected (finding F290), ZeroDivisionError on pair, where (n - k)(n - k - 1) is 0
@@ -373,9 +373,9 @@ nxo_prominent_group:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 2), value then group"
-      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-                     single_node, weighted_dir, real_small_activsg200]
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
+        weighted_dir, real_small_activsg200]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
@@ -413,12 +413,13 @@ nxo_prominent_group_members:
         group tried, exact fractions), members in increasing order; NA with
         fewer than 4 nodes (as nxo_prominent_value)
       undefined_on: &prominent_group_ties [complete5_dir, complete6, cycle7_dir, empty, path10,
-        two_cliques, cut_node_multi, real_small_activsg200, real_small_senate_month,
-        real_small_state_migration, star8, two_triangles_isolate]
+        two_cliques, cut_node_multi, repeated_arc_dir, real_small_activsg200,
+        real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate]
       undefined_reason: &prominent_group_ties_reason >-
         Not uniquely defined: several groups reach the largest group betweenness in exact
         arithmetic (complete5_dir 10 groups, complete6 15, cycle7_dir 7, empty 10, path10 3, star8 7,
-        two_triangles_isolate 21, two_cliques 4, cut_node_multi 3, real_small_state_migration
+        two_triangles_isolate 21, two_cliques 4, cut_node_multi 3,
+        repeated_arc_dir 4, real_small_state_migration
         all 1326), so no group is the
         answer; the value they share is checked in nxo_prominent_value. NetworkX returns the
         one its search meets first, which follows the order of its nodes: on complete5_dir,
@@ -432,10 +433,10 @@ nxo_prominent_group_members:
     networkx:
       call: "nx.prominent_group(G, 2), value then sorted(group)"
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, path10, two_cliques,
-        cut_node_multi, real_small_activsg200, real_small_senate_month, real_small_state_migration,
-        star8, two_triangles_isolate, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        weighted_dir]
+        cut_node_multi, repeated_arc_dir, real_small_activsg200, real_small_senate_month,
+        real_small_state_migration, star8, two_triangles_isolate, gnp_dir_sparse, multi_loops_dir,
+        pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, single_node, weighted_dir]
       undefined_reason: >-
         Not uniquely defined on complete5_dir, complete6, cycle7_dir, empty, path10, star8,
         two_triangles_isolate, two_cliques, cut_node_multi and real_small_state_migration
@@ -554,7 +555,7 @@ nxo_prominent_greedy:
         greedy search NetworkX documents); NA with fewer than 5 nodes, where
         (n - 3)(n - 4) is 0 or there is no group
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, two_cliques,
-        cut_node_multi, real_small_glottolog_chibchan, real_small_senate_month,
+        cut_node_multi, repeated_arc_dir, real_small_glottolog_chibchan, real_small_senate_month,
         real_small_state_migration, star8, two_triangles_isolate]
       undefined_reason: >-
         Not uniquely defined: at some step two nodes give the same largest group betweenness
@@ -563,9 +564,9 @@ nxo_prominent_greedy:
         pick one by a tie rule.
     networkx:
       call: "nx.prominent_group(G, 3, greedy = True)"
-      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-                     single_node, weighted_dir]
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, repeated_arc_dir, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, single_node,
+        weighted_dir]
       undefined_reason: >-
         NetworkX raises an error there: KeyError on a directed network with a weakly connected part that
         is not strongly connected (finding F290), IndexError on pair and single_node, which have fewer

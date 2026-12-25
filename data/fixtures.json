@@ -321,6 +321,25 @@
   "references": []
  },
  {
+  "name": "repeated_arc_dir",
+  "tier": "small",
+  "nodes": 5,
+  "edges": 8,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "multi_edges",
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "Five nodes whose only cycle joins two of them: a repeated arc with two weights, whole-number weights",
+  "references": []
+ },
+ {
   "name": "single_node",
   "tier": "small",
   "nodes": 1,

@@ -673,7 +673,7 @@ bonacich_unit:
   oracles:
     definition:
       call: "the closed form alpha (I - beta A)^-1 A 1 at beta = 1, the default of igraph and sna: a tool default, outside the range |beta| < 1 / lambda_max for which Bonacich (1987) defines the measure on every network whose largest eigenvalue is 1 or more, where the closed form is not the sum of the series (path on 4 nodes: -0.78, -1.18, -1.18, -0.78)"
-      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
+      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables, repeated_arc_dir,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the
@@ -684,7 +684,7 @@ bonacich_unit:
     igraph:
       call: "igraph::power_centrality(g, exponent = 1)"
       undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
-        real_small_borders_europe, real_small_osm_village]
+        repeated_arc_dir, real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.
@@ -694,7 +694,7 @@ bonacich_unit:
     sna:
       call: "sna::bonpow(a, gmode, exponent = 1), a the number of ties between each two nodes, no diagonal"
       undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
-        real_small_borders_europe, real_small_osm_village]
+        repeated_arc_dir, real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.
@@ -720,7 +720,7 @@ bonacich_sna:
   oracles:
     definition:
       call: "as bonacich_unit (beta = 1, a tool default outside Bonacich's range) on the binary adjacency matrix without its diagonal"
-      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
+      undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables, repeated_arc_dir,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the
@@ -731,7 +731,7 @@ bonacich_sna:
     sna:
       call: "sna::bonpow(m, gmode, exponent = 1)"
       undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
-        real_small_borders_europe, real_small_osm_village]
+        repeated_arc_dir, real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.
@@ -747,7 +747,7 @@ bonacich_sna:
     igraph:
       call: "igraph::power_centrality(igraph::simplify(g), exponent = 1)"
       undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
-        real_small_borders_europe, real_small_osm_village]
+        repeated_arc_dir, real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
         1 is an eigenvalue of A, so I - A is singular and the scores are
         undefined; without ties the scaling constant is 0 / 0.

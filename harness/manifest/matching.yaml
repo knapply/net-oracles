@@ -221,11 +221,11 @@ color_saturation_largest_first:
       call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; a directed network is coloured as its underlying undirected graph, neighbours being the nodes joined by an arc of either direction (the paper is on undirected graphs, and a colouring gives the two ends of every edge different colours) (matching_definition_oracle.py)"
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, pair, path10, two_cliques, cut_node_multi, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration, real_weights_dir, real_weights_und, two_triangles_isolate,
-        uniform_weights, weighted_dir, weighted_und]
+        multi_loops_und, pair, path10, two_cliques, cut_node_multi, repeated_arc_dir,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: among nodes equal in saturation and in degree in
         the uncoloured subgraph Brelaz's rule takes any one, and another choice gives other colours there

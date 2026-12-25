@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "drawn by hand: the arc 4 to 1 is there twice, with two weights, and the only cycle joins the nodes 0 and 1"
+}
