@@ -40,6 +40,8 @@ Deterministic degree-sequence realization. Entries grouped here: Bipartite degre
 
 ## Bipartite degree-sequence realization {#gen_realize_bipartite}
 
+**Not established for every form.** `gen_gale_ryser`: the answer follows igraph (R)'s own order or tie rule, which the reference restates.
+
 Measure id: `gen_realize_bipartite`. Original family: Generators and rewiring.
 
 **Definition.** Bipartite degree-sequence realization.

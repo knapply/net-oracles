@@ -40,13 +40,21 @@ Second-order centrality of every node: the standard deviation of its return time
 
 ## Second order {#cx_second_order}
 
+**Not established for every form.** `cx_second_order_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_second_order` on 17 of 20.
+
 Measure id: `cx_second_order`. Original family: Centrality.
 
 **Definition.** Second-order centrality of every node: the standard deviation of its return times in a random walk (Kermarrec et al. 2011).
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>second_order_centrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-cx_second_order-networkx">details</a></td><td><code>second_order_centrality</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cx_second_order-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/cx\_second\_order, davis\_twomode/cx\_second\_order, florentine/cx\_second\_order, gnp\_und\_dense/cx\_second\_order, karate/cx\_second\_order, kite/cx\_second\_order and 17 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

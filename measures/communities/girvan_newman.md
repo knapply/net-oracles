@@ -42,6 +42,8 @@ Girvan-Newman clustering by removing the edge of highest betweenness one at a ti
 
 ## Girvan newman {#girvan_newman}
 
+**One source on some networks:** `girvan_newman_membership` on 1 of 16.
+
 Measure id: `girvan_newman`. Original family: Communities.
 
 **Definition.** Girvan-Newman clustering by removing the edge of highest betweenness one at a time; returns the best level, its modularity, the removal order and the modularity path.
@@ -69,6 +71,8 @@ Measure id: `girvan_newman`. Original family: Communities.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
 ## Cnx current flow {#cnx_current_flow}
+
+**One source on some networks:** `nx_edge_current_flow_partition` on 1 of 28.
 
 Measure id: `cnx_current_flow`. Original family: Communities.
 

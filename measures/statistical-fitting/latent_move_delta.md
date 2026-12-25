@@ -38,6 +38,8 @@ Latent space move delta. Entries grouped here: Latent move delta.
 
 ## Latent move delta {#latent_move_delta}
 
+**One source on some networks:** `latent_move_delta_d2` on 5 of 37.
+
 Measure id: `latent_move_delta`. Original family: Statistical fitting.
 
 **Definition.** Latent move delta.

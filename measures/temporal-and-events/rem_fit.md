@@ -38,6 +38,8 @@ Relational event model fit. Entries grouped here: Rem fit.
 
 ## Rem fit {#rem_fit}
 
+**One source on some networks:** `rem_fit_activity` on 4 of 35, `rem_fit_basic` on 4 of 35, `rem_fit_closure` on 4 of 35, `rem_fit_decay` on 2 of 35, `rem_fit_ties` on 4 of 35, `rem_fit_window` on 3 of 35.
+
 Measure id: `rem_fit`. Original family: Temporal and events.
 
 **Definition.** Rem fit.

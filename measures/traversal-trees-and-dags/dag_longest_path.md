@@ -124,13 +124,19 @@ Measure id: `longest_length`. Original family: Traversal, trees and DAGs.
 
 ## Longest path {#longest_path}
 
+**One source on some networks:** `dag_longest_path` on 23 of 37, `dag_longest_path_weighted` on 2 of 12.
+
 Measure id: `longest_path`. Original family: Traversal, trees and DAGs.
 
 **Definition.** A longest path of a DAG and its length, by dynamic programming in topological order.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>dag_longest_path</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-longest_path-networkx">details</a></td><td><code>dag_longest_path</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-longest_path-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/dag\_longest\_path, complete6/dag\_longest\_path, cycle7\_dir/dag\_longest\_path, davis\_twomode/dag\_longest\_path, empty/dag\_longest\_path, florentine/dag\_longest\_path and 43 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

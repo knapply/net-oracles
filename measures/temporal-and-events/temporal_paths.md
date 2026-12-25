@@ -36,6 +36,8 @@ Temporal paths. Entries grouped here: Temporal paths.
 
 ## Temporal paths {#temporal_paths}
 
+**One source on some networks:** `temporal_earliest_arrival_duration` on 2 of 37, `temporal_earliest_arrival_max_wait` on 2 of 37, `temporal_fastest` on 36 of 37, `temporal_fastest_duration_strict` on 30 of 37, `temporal_fastest_in` on 36 of 37, `temporal_fastest_max_wait` on 30 of 37, `temporal_latest_departure` on 36 of 37, `temporal_latest_departure_duration_strict` on 30 of 37, `temporal_latest_departure_max_wait` on 30 of 37, `temporal_latest_departure_out` on 36 of 37, `temporal_shortest` on 2 of 37, `temporal_shortest_in` on 2 of 37, `temporal_shortest_max_wait` on 2 of 37, `temporal_shortest_window` on 2 of 37.
+
 Measure id: `temporal_paths`. Original family: Temporal and events.
 
 **Definition.** Temporal paths.

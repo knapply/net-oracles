@@ -42,6 +42,8 @@ Global reaching centrality of a network (Mones et al.): the mean gap between the
 
 ## Reaching {#cx_reaching}
 
+**One source on some networks:** `cx_reaching_global_weighted` on 3 of 4, `cx_reaching_local_weighted` on 3 of 4.
+
 Measure id: `cx_reaching`. Original family: Centrality.
 
 **Definition.** Global reaching centrality of a network (Mones et al.): the mean gap between the largest local reaching centrality and every node's, divided by n - 1.

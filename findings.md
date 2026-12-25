@@ -83,7 +83,7 @@ nx.graph_edit_distance(G1, G2)  # 0
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: observed.
 
-**Entry:** [Bellman ford](measures/paths-and-distances/shortest_paths.html#ord_bellman_ford) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Bellman ford](measures/paths-and-distances/shortest_paths.html#ord_bellman_ford) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. [Full reason](measures/paths-and-distances/shortest_paths.html#why-ord_bellman_ford-networkx).
 
 **Observed:** NetworkXUnbounded, even when the loop is unreachable from the source
 
@@ -456,7 +456,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: observed.
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-**Entry:** [Node connectivity](measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [Node connectivity](measures/components-and-connectivity/node_connectivity.html#ap_node_connectivity) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. [Full reason](measures/components-and-connectivity/node_connectivity.html#why-ap_node_connectivity-networkx).
 
 **Observed:** 2 for one node with a self-loop (6 for the complete digraph on 4 nodes)
 

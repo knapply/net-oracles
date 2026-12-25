@@ -84,6 +84,8 @@ Measure id: `betweenness`. Original family: Centrality.
 
 ## Approximate betweenness (sampling) {#betweenness_approx}
 
+**Not established for every form.** `bcapprox_mean`: only a limit is compared, not a value. `bcapprox_threads`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `betweenness_approx`. Original family: Centrality.
 
 **Definition.** Approximate betweenness (sampling).
@@ -120,6 +122,10 @@ Measure id: `betweenness_simple`. Original family: Centrality.
 **Tools cited:** [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Betweenness subset {#cx_betweenness_subset}
+
+**Not established for every form.** `cx_bc_sampled_endpoints`, `cx_ebc_subset_nx`, `cx_ebc_subset_nx_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_bc_all_distinct` on 2 of 37, `cx_ebc_all_distinct` on 2 of 37, `cx_ebc_sampled` on 2 of 37.
 
 Measure id: `cx_betweenness_subset`. Original family: Centrality.
 

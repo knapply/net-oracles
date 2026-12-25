@@ -52,6 +52,10 @@ Closeness of every node: the inverse of its mean distance to the nodes it reache
 
 ## Closeness {#closeness}
 
+**Not established for every form.** `closeness_ucinet_in`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `closeness_ucinet` on 36 of 37.
+
 Measure id: `closeness`. Original family: Centrality.
 
 **Definition.** Closeness of every node: the inverse of its mean distance to the nodes it reaches, with the unreachable-node rule of the chosen tool.
@@ -87,6 +91,8 @@ Measure id: `closeness`. Original family: Centrality.
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [opsahl2010node](../../references.html#opsahl2010node), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [schoch2018centrality](../../references.html#schoch2018centrality), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Approximate, top-k and group closeness {#closeness_approx}
+
+**Not established for every form.** `clapprox_mean`: only a limit is compared, not a value.
 
 Measure id: `closeness_approx`. Original family: Centrality.
 

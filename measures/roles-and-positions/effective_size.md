@@ -38,6 +38,8 @@ Effective size. Entries grouped here: Effective size.
 
 ## Effective size {#effective_size}
 
+**One source on some networks:** `effective_size` on 3 of 37, `effective_size_weighted` on 1 of 10.
+
 Measure id: `effective_size`. Original family: Roles and positions.
 
 **Definition.** Effective size.

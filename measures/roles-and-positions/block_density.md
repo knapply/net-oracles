@@ -38,6 +38,8 @@ Block density. Entries grouped here: Block density.
 
 ## Block density {#block_density}
 
+**One source on some networks:** `block_density` on 1 of 37, `block_density_loops` on 1 of 37, `block_density_mod2` on 1 of 37.
+
 Measure id: `block_density`. Original family: Roles and positions.
 
 **Definition.** Block density.

@@ -40,6 +40,8 @@ Multidimensional scaling. Entries grouped here: Classical mds; Non-metric MDS wi
 
 ## Classical mds {#classical_mds}
 
+**Not established for every form.** `classical_mds_stress`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
 Measure id: `classical_mds`. Original family: Roles and positions.
 
 **Definition.** Classical mds.

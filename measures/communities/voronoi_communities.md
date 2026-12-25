@@ -54,6 +54,8 @@ Measure id: `cat_community_voronoi`. Original family: Communities.
 
 ## Voronoi {#voronoi}
 
+**One source on some networks:** `voronoi_all_radius1` on 9 of 13, `voronoi_membership_all` on 1 of 2, `voronoi_radius1` on 5 of 24, `voronoi_weighted` on 1 of 2.
+
 Measure id: `voronoi`. Original family: Communities.
 
 **Definition.** Voronoi.

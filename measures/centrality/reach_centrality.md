@@ -74,6 +74,8 @@ Measure id: `cat_degree_mreach`. Original family: Paths and distances.
 
 ## Reach {#reach}
 
+**One source on some networks:** `reach_weighted` on 1 of 11, `reach_weighted_strength` on 1 of 11.
+
 Measure id: `reach`. Original family: Centrality.
 
 **Definition.** Number (or share) of other nodes within distance k of every node.

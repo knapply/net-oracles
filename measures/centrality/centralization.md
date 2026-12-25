@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Centralization {#concept-top}
 
+**Not established: one source.** [Centralization eigenvector](#centralization_eigenvector): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Centralization and tables. Concept id: `centralization`. 6 measures.
 
 ## Notation {#concept-notation}
@@ -89,6 +91,10 @@ Measure id: `centralization:betweenness`. Original family: Descriptive statistic
 
 ## Centralization / closeness {#centralization-closeness}
 
+**Not established for every form.** `centralization_closeness_sna`: the reading or the scale is sna's own, which the reference restates.
+
+**One source on some networks:** `centralization_closeness` on 35 of 37, `centralization_closeness_ucinet_zero` on 2 of 37.
+
 Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 **Definition.** Freeman centralization of degree, betweenness, closeness or eigenvector centrality.
@@ -99,7 +105,7 @@ Measure id: `centralization:closeness`. Original family: Descriptive statistics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-centralization-closeness-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on empty/centralization\_closeness\_ucinet, gnp\_dir\_sparse/centralization\_closeness\_ucinet, gnp\_und\_sparse/centralization\_closeness\_ucinet, multi\_loops\_dir/centralization\_closeness\_ucinet, multi\_loops\_und/centralization\_closeness\_ucinet, two\_triangles\_isolate/centralization\_closeness\_ucinet and 1 more, and no other side judges it there; it agrees on 60 units.
+- <a id="why-centralization-closeness-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on empty/centralization\_closeness\_ucinet, gnp\_dir\_sparse/centralization\_closeness\_ucinet, gnp\_und\_sparse/centralization\_closeness\_ucinet, multi\_loops\_dir/centralization\_closeness\_ucinet, multi\_loops\_und/centralization\_closeness\_ucinet, two\_triangles\_isolate/centralization\_closeness\_ucinet and 1 more, and no other side judges it there; its value equals the reference on complete5\_dir/centralization\_closeness\_sna, complete6/centralization\_closeness\_sna, cycle7\_dir/centralization\_closeness\_sna, davis\_twomode/centralization\_closeness\_sna, empty/centralization\_closeness\_sna, florentine/centralization\_closeness\_sna and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; it agrees on 23 units.
 - <a id="why-centralization-closeness-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
@@ -120,10 +126,11 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>centr_degree</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-centralization-degree-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/igraph.html">igraph (R)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-centralization-degree-igraph">details</a></td><td><code>centr_degree</code></td><td></td></tr><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-centralization-degree-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-centralization-degree-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/centralization\_degree, complete5\_dir/centralization\_degree\_in, complete6/centralization\_degree, cycle7\_dir/centralization\_degree, cycle7\_dir/centralization\_degree\_in, davis\_twomode/centralization\_degree and 47 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 - <a id="why-centralization-degree-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
@@ -137,6 +144,8 @@ Measure id: `centralization:degree`. Original family: Descriptive statistics.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## Centralization eigenvector {#centralization_eigenvector}
+
+**Not established: one source.** The reading or the scale is igraph (R)'s own, which the reference restates (`centralization_eigenvector`).
 
 Measure id: `centralization_eigenvector`. Original family: Descriptive statistics.
 

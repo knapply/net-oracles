@@ -42,6 +42,8 @@ Traveling salesman. Entries grouped here: St tsp; Traveling salesman (exact and 
 
 ## St tsp {#st_tsp}
 
+**Not established for every form.** `st_tsp_valid`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `st_tsp`. Original family: Graph theory and combinatorics.
 
 **Definition.** St tsp.

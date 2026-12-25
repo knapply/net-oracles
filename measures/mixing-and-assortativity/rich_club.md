@@ -44,6 +44,8 @@ Rich-club coefficient of an undirected network for every degree, optionally norm
 
 ## Rich club {#rich_club}
 
+**One source on some networks:** `rich_club_normalized` on 3 of 9.
+
 Measure id: `rich_club`. Original family: Generators and rewiring.
 
 **Definition.** Rich-club coefficient of an undirected network for every degree, optionally normalized by degree-preserving randomizations.

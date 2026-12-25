@@ -2,6 +2,7 @@
 lineage rule, the row statuses, known-answer cases and their plants, the import review and the
 pin gate."""
 import hashlib
+import json
 import math
 import shutil
 import sys
@@ -285,7 +286,7 @@ class Basis(unittest.TestCase):
     def test_the_tool_areas_are_manifest_areas_of_one_tool(self):
         lin = co.load_lineage()
         self.assertEqual(sorted(lin["tool_area"]), ["approximation", "bipartite_nx", "community_nx", "nx_order",
-                                                    "nx_power", "nx_shims", "structure_nx"])
+                                                    "nx_shims", "structure_nx"])
         for a in lin["tool_area"]:
             self.assertTrue((co.HARNESS / "manifest" / f"{a}.yaml").exists(), a)
 
@@ -577,12 +578,68 @@ class NamedReasons(unittest.TestCase):
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
 
 
+class Standing(unittest.TestCase):
+    """What a measure's page says first: measures.json, and a reading nobody has confirmed."""
+
+    def test_the_states(self):
+        ent = {e: {"status": s, "rows": 3, "corroborated_rows": c} for e, s, c in (
+            ("good", "corroborated", 3), ("part", "partial", 1), ("copy", "uncorroborated", 0), ("run", "uncorroborated", 0),
+            ("flat", "constant", 0), ("object", "constant", 0), ("limit", "no-reference", 0))}
+        lin = {"restated": [dict(restated(["copy"]), what="format")],
+               "unsettled": [{"area": "area", "entries": ["good"], "on": "directed", "why": "w", "settled_by": "s"}]}
+        reasons = {"copy": {"kind": "restated"}, "run": {"kind": "seeded"}, "limit": {"kind": "bound"}}
+        links = {(e, m): m for m, es in (("A", ["good", "copy"]), ("B", ["copy", "run"]), ("C", ["flat"]),
+                                                  ("D", ["object"]), ("E", ["limit"]), ("F", ["part"])) for e in es}
+        got = {x["measure"]: x for x in co.measure_states(ent, reasons, lin, links, {"flat": "c", "object": "b"})}
+        self.assertEqual({m: x["state"] for m, x in got.items()},
+                         {"A": "established", "B": "one_source", "C": "nothing_checked", "D": "established",
+                          "E": "no_reference", "F": "established"})
+        self.assertEqual([o["entries"] for o in got["A"]["open"]], [["copy"]])
+        self.assertIn("NetworkX's own format", got["A"]["open"][0]["why"])
+        self.assertIn(co.PLAIN["seeded"], [o["why"] for o in got["B"]["open"]])
+        self.assertEqual(got["F"]["partial"], [{"entry": "part", "one_source": 2, "of": 3}])
+        self.assertEqual([bool(x["unsettled"]) for x in got.values()], [True] + [False] * 5)
+
+    def test_the_open_entries(self):
+        ent = {e: {"status": s} for e, s in (("good", "corroborated"), ("run", "uncorroborated"), ("flat", "constant"),
+                                             ("fixed", "constant"), ("object", "constant"))}
+        constants = {"flat": ("c", "why it is flat"), "fixed": ("input_independent", ""), "object": ("b", "")}
+        got = co.open_entries(ent, {"run": {"kind": "seeded", "reason": "r"}}, {"restated": []}, {("run", "t"): "M"}, constants)
+        self.assertEqual([(o["entry"], o["state"], o["measures"], o["detail"]) for o in got],
+                         [("flat", "nothing_checked", [], "why it is flat"), ("run", "one_source", ["M"], "r")])
+
+    def test_every_kind_has_its_words(self):
+        self.assertEqual(set(co.REASON_KINDS) - {"restated", "contract", "proprietary"}, set(co.PLAIN))
+
+    def test_an_answer_from_the_same_reading_is_no_source(self):
+        """The hand-solved case of an unsettled entry repeats the definition's reading: on a directed network
+        it is no second source; without the table, or on an undirected one, it is."""
+        table = {"area": "area", "entries": ["m_lone"], "on": "directed", "why": WHY, "settled_by": BY}
+        real = co.load_lineage
+        for directed, tables, want in ((True, [], "corroborated"), (True, [table], "single"), (False, [table], "corroborated")):
+            h = Harness()
+            try:
+                (h.harness / "fixtures" / "g" / "meta.json").write_text(json.dumps({"directed": directed}))
+                h.family(family())
+                lin = dict(real(), unsettled=tables)
+                with unittest.mock.patch.object(co, "load_lineage", lambda *a, **k: lin):
+                    self.assertEqual(status(h.build(), "m_lone"), want, (directed, tables))
+            finally:
+                h.close()
+
+    def test_review_of_the_unsettled_tables(self):
+        good = {"area": "area", "entries": ["m"], "on": "directed", "why": WHY, "settled_by": BY}
+        f = lambda r: co.unsettled_review({"unsettled": [r]}, {"m": {}}, {"m": "area"})
+        self.assertEqual(f(good), [])
+        self.assertTrue(f(dict(good, on="all")) and f(dict(good, entries=["gone"])) and f(dict(good, why="no")))
+
+
 WHY = "the definition is the tool's procedure written out again step by step, in its own order of output"
 BY = "the same result compared as a set, which a second tool can give, or an exact known answer on a forced case"
 
 
 def restated(entries=("m_two",), lineage="networkx", area="area", **extra):
-    return dict({"area": area, "lineage": lineage, "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
+    return dict({"area": area, "lineage": lineage, "what": "order", "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
 
 
 class Restated(unittest.TestCase):
@@ -660,6 +717,7 @@ class Restated(unittest.TestCase):
     def test_review_of_the_tables(self):
         self.assertEqual(self.review(restated()), [])
         self.assertTrue(any("takes exactly" in p for p in self.review(restated(note="x"))))
+        self.assertTrue(any("what is 'habit'" in p for p in self.review(dict(restated(), what="habit"))))
         self.assertTrue(any("why must say it" in p for p in self.review(dict(restated(), why="it copies"))))
         self.assertTrue(any("corroborated_by must say it" in p
                             for p in self.review(dict(restated(), corroborated_by="a second tool"))))
@@ -675,7 +733,7 @@ class Restated(unittest.TestCase):
         lin = self.real()
         self.assertGreater(len(lin["restated"]), 0)
         for r in lin["restated"]:
-            self.assertEqual(set(r), {"area", "lineage", "entries", "why", "corroborated_by"})
+            self.assertEqual(set(r), {"area", "lineage", "what", "entries", "why", "corroborated_by"})
             self.assertGreaterEqual(len(r["corroborated_by"].split()), co.MIN_RESTATED_WORDS)
 
 

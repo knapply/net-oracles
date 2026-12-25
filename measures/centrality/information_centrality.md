@@ -42,6 +42,8 @@ Stephenson and Zelen's information centrality of every node.
 
 ## Information centrality {#information_centrality}
 
+**One source on some networks:** `information_centrality` on 5 of 37.
+
 Measure id: `information_centrality`. Original family: Centrality.
 
 **Definition.** Stephenson and Zelen's information centrality of every node.
@@ -70,6 +72,8 @@ Measure id: `information_centrality`. Original family: Centrality.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [hagberg2008exploring](../../references.html#hagberg2008exploring), [schoch2018centrality](../../references.html#schoch2018centrality)
 
 ## Current flow closeness {#cx_current_flow_closeness}
+
+**One source on some networks:** `cx_cfc` on 1 of 21.
 
 Measure id: `cx_current_flow_closeness`. Original family: Centrality.
 

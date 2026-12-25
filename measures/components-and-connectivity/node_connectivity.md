@@ -42,13 +42,19 @@ Approximate node connectivity of the whole network by greedy node-disjoint short
 
 ## Node connectivity {#ap_node_connectivity}
 
+**One source on some networks:** `ap_node_connectivity` on 29 of 37.
+
 Measure id: `ap_node_connectivity`. Original family: Graph theory and combinatorics.
 
 **Definition.** Approximate node connectivity of the whole network by greedy node-disjoint shortest paths.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-ap_node_connectivity-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-ap_node_connectivity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/ap\_node\_connectivity, complete6/ap\_node\_connectivity, cycle7\_dir/ap\_node\_connectivity, davis\_twomode/ap\_node\_connectivity, empty/ap\_node\_connectivity, florentine/ap\_node\_connectivity and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

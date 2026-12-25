@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Approximate clique and independent set (Ramsey, clique removal) {#concept-top}
 
+**Not established: no reference value.** [Large clique size](#ap_large_clique_size): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Independent sets and approximation. Concept id: `approx_clique_independent_set`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -44,6 +46,8 @@ Ramsey-based clique removal: a large independent set and the disjoint cliques re
 
 ## Clique removal {#ap_clique_removal}
 
+**Not established for every form.** `ap_clique_removal`: the answer is one tool's own choice among many, and only its properties can be checked.
+
 Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics.
 
 **Definition.** Ramsey-based clique removal: a large independent set and the disjoint cliques removed.
@@ -67,6 +71,8 @@ Measure id: `ap_clique_removal`. Original family: Graph theory and combinatorics
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Large clique size {#ap_large_clique_size}
+
+**Not established: no reference value.** The answer is one tool's own choice among many, and only its properties can be checked (`ap_large_clique_size`).
 
 Measure id: `ap_large_clique_size`. Original family: Graph theory and combinatorics.
 

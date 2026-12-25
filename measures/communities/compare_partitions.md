@@ -46,6 +46,8 @@ Compare partitions. Entries grouped here: Compare partitions; Mutual information
 
 ## Compare partitions {#compare_partitions}
 
+**One source on some networks:** `compare_adjusted_rand` on 1 of 37.
+
 Measure id: `compare_partitions`. Original family: Communities.
 
 **Definition.** Compare partitions.

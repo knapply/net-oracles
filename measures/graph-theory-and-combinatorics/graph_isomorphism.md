@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Graph isomorphism {#concept-top}
 
+**Not established: one source.** [Could be iso](#could_be_iso): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Isomorphism and subgraph matching. Concept id: `graph_isomorphism`. 7 measures.
 
 ## Notation {#concept-notation}
@@ -40,13 +42,19 @@ Graph isomorphism. Entries grouped here: Could be iso; Di Graph Matcher; Graph M
 
 ## Could be iso {#could_be_iso}
 
+**Not established: one source.** The reading or the scale is NetworkX's own, which the reference restates (`could_be_iso_d_perturbed`, `could_be_iso_dt_perturbed`, `could_be_iso_dtc_perturbed`). The reference is the same on every network, so a match says nothing about the tool (`could_be_iso_d_rev`, `could_be_iso_dt_rev`, `could_be_iso_dtc_rev`).
+
 Measure id: `could_be_iso`. Original family: Graph theory and combinatorics.
 
 **Definition.** Could be iso.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-could_be_iso-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-could_be_iso-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/could\_be\_iso\_d\_perturbed, complete6/could\_be\_iso\_d\_perturbed, complete6/could\_be\_iso\_dt\_perturbed, complete6/could\_be\_iso\_dtc\_perturbed, cycle7\_dir/could\_be\_iso\_d\_perturbed, davis\_twomode/could\_be\_iso\_d\_perturbed and 73 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; its value equals the others' on complete5\_dir/could\_be\_iso\_d\_rev, complete6/could\_be\_iso\_d\_rev, complete6/could\_be\_iso\_dt\_rev, complete6/could\_be\_iso\_dtc\_rev, cycle7\_dir/could\_be\_iso\_d\_rev, davis\_twomode/could\_be\_iso\_d\_rev and 73 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -137,6 +145,8 @@ Measure id: `cat_matcher_multi`. Original family: Graph theory and combinatorics
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Vf2pp {#vf2pp}
+
+**One source on some networks:** `vf2pp_iso` on 1 of 37, `vf2pp_iso_labels` on 1 of 37.
 
 Measure id: `vf2pp`. Original family: Graph theory and combinatorics.
 

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Maximum branching {#concept-top}
 
+**Not established: one source.** [Greedy branching](#nxs_greedy_branching): see the first lines there.
+
 Family: [Traversal, trees and DAGs](index.html). Subfamily: Spanning trees and branchings. Concept id: `maximum_branching`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -102,13 +104,19 @@ Measure id: `cat_branching_dag_to`. Original family: Traversal, trees and DAGs.
 
 ## Greedy branching {#nxs_greedy_branching}
 
+**Not established: one source.** The answer follows NetworkX's own order or tie rule, which the reference restates (`nxs_greedy_branching_max`, `nxs_greedy_branching_min`).
+
 Measure id: `nxs_greedy_branching`. Original family: Graph theory and combinatorics.
 
 **Definition.** Greedy branching.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>greedy_branching</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxs_greedy_branching-networkx">details</a></td><td><code>greedy_branching</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-nxs_greedy_branching-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/nxs\_greedy\_branching\_max, complete5\_dir/nxs\_greedy\_branching\_min, complete6/nxs\_greedy\_branching\_max, complete6/nxs\_greedy\_branching\_min, cycle7\_dir/nxs\_greedy\_branching\_max, cycle7\_dir/nxs\_greedy\_branching\_min and 64 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

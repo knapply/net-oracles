@@ -10,6 +10,8 @@ nav_exclude: true
 
 # VoteRank {#concept-top}
 
+**Not established: one source.** [Voterank](#cx_voterank): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `voterank`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -39,6 +41,8 @@ VoteRank: up to a given number of influential spreaders, chosen one at a time by
 [qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
 
 ## Voterank {#cx_voterank}
+
+**Not established: one source.** The reading or the scale is NetworkX's own, which the reference restates (`cx_voterank`).
 
 Measure id: `cx_voterank`. Original family: Centrality.
 

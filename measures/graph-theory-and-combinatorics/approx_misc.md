@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Approximation heuristics (annealing, random) {#concept-top}
 
+**Not established: one source.** [Nx random](#ap_nx_random): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Independent sets and approximation. Concept id: `approx_misc`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -40,6 +42,8 @@ Approximation heuristics (annealing, random). Entries grouped here: Nx anneal; N
 
 ## Nx anneal {#ap_nx_anneal}
 
+**Not established for every form.** `ap_nx_anneal_valid`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 
 **Definition.** Nx anneal.
@@ -57,6 +61,8 @@ Measure id: `ap_nx_anneal`. Original family: Graph theory and combinatorics.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Nx random {#ap_nx_random}
+
+**Not established: one source.** The reference is the same on every network, so a match says nothing about the tool (`ap_nx_random_valid`). The value is one random run of a single tool, which no other run repeats (`ap_nx_random`).
 
 Measure id: `ap_nx_random`. Original family: Graph theory and combinatorics.
 

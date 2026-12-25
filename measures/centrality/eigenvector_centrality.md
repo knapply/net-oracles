@@ -44,6 +44,8 @@ Eigenvector centrality of every node, with the principal eigenvalue and a connec
 
 ## Eigenvector {#eigenvector}
 
+**One source on some networks:** `eigenvector_sna` on 1 of 31.
+
 Measure id: `eigenvector`. Original family: Centrality.
 
 **Definition.** Eigenvector centrality of every node, with the principal eigenvalue and a connectedness flag.
@@ -82,6 +84,8 @@ Measure id: `eigenvector`. Original family: Centrality.
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx)
 
 ## Nxp eigenvector {#nxp_eigenvector}
+
+**One source on some networks:** `nxp_eigenvector` on 8 of 34, `nxp_eigenvector_weighted_capped` on 7 of 10.
 
 Measure id: `nxp_eigenvector`. Original family: Centrality.
 

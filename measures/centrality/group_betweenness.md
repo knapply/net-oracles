@@ -42,6 +42,8 @@ Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).
 
 ## Group / betweenness {#group-betweenness}
 
+**One source on some networks:** `group_betweenness` on 3 of 37, `group_betweenness_raw` on 3 of 37, `group_betweenness_weighted` on 3 of 9.
+
 Measure id: `group:betweenness`. Original family: Centrality.
 
 **Definition.** Group degree, closeness or betweenness of a set of nodes (Everett and Borgatti).

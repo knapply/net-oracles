@@ -44,6 +44,8 @@ Small-world coefficient omega of a connected undirected network against random a
 
 ## Small world {#small_world}
 
+**One source on some networks:** `small_world_omega` on 7 of 8, `small_world_sigma` on 2 of 9.
+
 Measure id: `small_world`. Original family: Generators and rewiring.
 
 **Definition.** Small-world coefficient omega of a connected undirected network against random and lattice references (Telesford et al.).

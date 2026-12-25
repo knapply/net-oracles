@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 192,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7615,
+  "uncorroborated_rows": 7620,
   "unexplained_entries": 0,
   "constant_entries": 72
  },
  "pin": {
   "uncorroborated_entries": 192,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7615,
+  "uncorroborated_rows": 7620,
   "unexplained_entries": 0,
   "constant_entries": 72
  },
@@ -37,20 +37,20 @@
  "constant_entries_checked_on_the_object": 25,
  "rows": {
   "constant": 2060,
-  "corroborated": 27485,
+  "corroborated": 27480,
   "no_value": 466,
   "single": 7233,
-  "split": 382,
+  "split": 387,
   "unchecked": 7227
  },
  "corroborated_by": {
   "value_checked_rows": 35100,
-  "corroborated_rows": 27485,
+  "corroborated_rows": 27480,
   "two_tools": 11244,
   "definition_tool": 15545,
   "tool_answer": 291,
-  "definition_answer": 405,
-  "definition_tool_in_tool_area": 2145,
+  "definition_answer": 400,
+  "definition_tool_in_tool_area": 1965,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
@@ -67,10 +67,6 @@
    "nx_order": {
     "lineage": "networkx",
     "rows": 87
-   },
-   "nx_power": {
-    "lineage": "networkx",
-    "rows": 180
    },
    "nx_shims": {
     "lineage": "networkx",
@@ -1484,9 +1480,9 @@
  ],
  "vectors": {
   "value": 89792,
-  "uncorroborated": 14693,
+  "uncorroborated": 14698,
   "uncorroborated_by_oracle": {
-   "definition": 7129,
+   "definition": 7134,
    "networkx": 3555,
    "scipy": 999,
    "pyigraph": 635,
@@ -40926,7 +40922,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "5ad16c70eca828f40c7a83526106491e1e9f08e4ffaba496355697a1de139a36",
+   "sha256": "9d6889c212ed2ea89b63c04da150b089e93af5aff2692ac376b6da9cb6874a6c",
    "lines": 44853
   }
  }

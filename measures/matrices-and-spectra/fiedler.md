@@ -38,6 +38,8 @@ Fiedler value and vector. Entries grouped here: Fiedler.
 
 ## Fiedler {#gm_fiedler}
 
+**One source on some networks:** `gm_fiedler_vector` on 1 of 25, `gm_fiedler_vector_normalized` on 1 of 25.
+
 Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 
 **Definition.** Fiedler.

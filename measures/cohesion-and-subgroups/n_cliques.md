@@ -10,6 +10,8 @@ nav_exclude: true
 
 # N-cliques {#concept-top}
 
+**Not established: one source.** [N cliques](#n_cliques): see the first lines there.
+
 Family: [Cohesion and subgroups](index.html). Subfamily: Relaxed cliques and subgroups. Concept id: `n_cliques`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,16 +42,20 @@ n-cliques: maximal sets whose members are all within distance n of each other in
 
 ## N cliques {#n_cliques}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`n_cliques_2`, `n_cliques_3_min4`).
+
 Measure id: `n_cliques`. Original family: Cohesion and subgroups.
 
 **Definition.** n-cliques: maximal sets whose members are all within distance n of each other in the whole network.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-n_cliques-ucinet">details</a></td><td><code>ncliques</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-n_cliques-networkx">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-n_cliques-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-n_cliques-ucinet">details</a></td><td><code>ncliques</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-n_cliques-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/n\_cliques\_2, complete5\_dir/n\_cliques\_3\_min4, complete6/n\_cliques\_2, complete6/n\_cliques\_3\_min4, cycle7\_dir/n\_cliques\_2, cycle7\_dir/n\_cliques\_3\_min4 and 64 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
+- <a id="why-n_cliques-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/n\_cliques\_2, complete5\_dir/n\_cliques\_3\_min4, complete6/n\_cliques\_2, complete6/n\_cliques\_3\_min4, cycle7\_dir/n\_cliques\_2, cycle7\_dir/n\_cliques\_3\_min4 and 64 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 - <a id="why-n_cliques-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).

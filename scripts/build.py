@@ -71,6 +71,8 @@ def load_all():
         "capabilities": load_csv("capabilities.csv"), "results": load_csv("benchmarks/results.csv"),
         "hosted": load_csv("benchmarks/hosted.csv") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted.csv")) else [],
         "hosted_env": load_json("benchmarks/hosted-environments.json") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted-environments.json")) else [],
+        "standing": {x["measure"]: x for x in load_json("corroboration/measures.json")},
+        "open": load_json("corroboration/open.json"), "corroboration": load_csv("corroboration/entries.csv"),
         "reasons": load_json("reasons.json"), "fixtures": load_json("fixtures.json"),
         "imported": load_json("imported.json") if os.path.exists(os.path.join(DATA, "imported.json")) else None,
         "harness_export": json.load(open(os.path.join(HARNESS, "EXPORT.json"), encoding="utf-8")) if os.path.exists(os.path.join(HARNESS, "EXPORT.json")) else None,
@@ -153,6 +155,7 @@ def check_data(d):
         for k in fx["references"]:
             if k not in bib: errs.append("fixtures: missing bib key " + k)
     if len({fx["name"] for fx in d["fixtures"]}) != len(d["fixtures"]): errs.append("duplicate fixture names")
+    errs += check_standing(d)
     errs += check_reasons(d)
     errs += check_definitions(d)
     errs += check_imports(d)
@@ -304,6 +307,85 @@ def check_definitions(d):
 
 
 NEEDS_REASON = ("reported-in-docs", "checked-convention", "checked-defect", "checked-no-value", "not-judged")
+
+
+NOT_ESTABLISHED = {
+    "one_source": "Not established: one source.",
+    "no_reference": "Not established: no reference value.",
+    "nothing_checked": "Not established: the comparison checks nothing.",
+}
+
+
+def standing(x):
+    """The first lines of a measure's section (data/corroboration/measures.json, written by
+    scripts/corroboration.py): that its value is not established, and why; "" where nothing is open."""
+    names = lambda es: ", ".join(code(e) for e in es)
+    up = lambda s: s[0].upper() + s[1:]
+    out = []
+    for u in x["unsettled"]:
+        out.append("**Not established for %s networks.** %s. What would settle it: %s." % (u["on"], esc(up(u["why"])), esc(u["settled_by"])))
+    if x["state"] in NOT_ESTABLISHED:
+        out.append("**%s** " % NOT_ESTABLISHED[x["state"]] + " ".join("%s (%s)." % (esc(up(o["why"])), names(o["entries"])) for o in x["open"]))
+    elif x["open"]:
+        out.append("**Not established for every form.** " + " ".join("%s: %s." % (names(o["entries"]), esc(o["why"])) for o in x["open"]))
+    if x["partial"]:
+        out.append("**One source on some networks:** " + ", ".join("%s on %d of %d" % (code(p["entry"]), p["one_source"], p["of"]) for p in x["partial"]) + ".")
+    return "\n\n".join(out)
+
+
+def first_line(ms_, standings):
+    """The first line of a concept page: its measures whose value is not established, by what is missing."""
+    by = collections.OrderedDict()
+    for m in ms_:
+        x = standings.get(m["id"])
+        if x and x["state"] in NOT_ESTABLISHED: by.setdefault(NOT_ESTABLISHED[x["state"]], []).append(m)
+        elif x and x["unsettled"]: by.setdefault("Not established for %s networks." % x["unsettled"][0]["on"], []).append(m)
+    link = lambda m: "[%s](#%s)" % (esc(m["variant"]), slug(m["id"]))
+    return "".join("\n**%s** %s: see the first lines there.\n" % (k, ", ".join(link(m) for m in v)) for k, v in by.items())
+
+
+OPEN_TEXT = {
+    "one_source": "One source, or several that are not independent of each other. An equality between them is not counted as agreement.",
+    "no_reference": "No value to hold a tool to: only a limit, a property or the absence of a value is recorded.",
+    "nothing_checked": "These entries check nothing. The reference is the same on every network, so a match says nothing about the tool that gives it, and no match on them is counted as evidence.",
+}
+
+
+def open_page(d, mpath):
+    """not-established.md: the entries of the harness whose value is not established (data/corroboration/open.json)."""
+    body = "# Not established {#not-established}\n\nThe entries of the harness whose value no second independent source confirms, whether or not a measure page shows them. An entry is one form of a measure, with its parameters, as `harness/manifest/` names it. Entries that only some networks lack a second source for are marked on their measure's page.\n"
+    for k, title in NOT_ESTABLISHED.items():
+        rows = [o for o in d["open"] if o["state"] == k]
+        body += "\n## %s {#%s}\n\n%s Entries: **%d**.\n\n" % (title[len("Not established: "):-1].capitalize(), k.replace("_", "-"), OPEN_TEXT[k], len(rows))
+        body += table(["Entry", "Measure", "Why", "Detail"], [[
+            code(o["entry"]), "; ".join("[%s](%s#%s)" % (esc(m), mpath(m)[0], mpath(m)[1]) for m in o["measures"]) or "none",
+            esc(o["why"]), esc(o["detail"])] for o in rows]) + "\n"
+    return body
+
+
+def check_open(d, files):
+    """Every entry the corroboration count does not call corroborated is on not-established.md, unless its
+    constant is a real check (harness/constant_references.tsv, outcomes b and input_independent)."""
+    with open(os.path.join(HARNESS, "constant_references.tsv"), encoding="utf-8") as f:
+        real = {x[0] for x in (ln.split("\t") for ln in f if not ln.startswith("#")) if len(x) > 2 and x[2] in ("b", "input_independent")}
+    want = {r["entry"] for r in d["corroboration"] if r["status"] not in ("corroborated", "partial") and r["entry"] not in real}
+    got = {o["entry"] for o in d["open"] if md_inline(code(o["entry"])) in files["not-established.md"]}
+    return ["page not-established.md: %s is not established and not listed" % e for e in sorted(want - got)] + \
+           ["page not-established.md: %s is listed and is established" % e for e in sorted(got - want)]
+
+
+def check_standing(d):
+    """Every measure of measures.json there is a public one, and no tool is said to agree on a measure whose
+    value has one source or whose comparison checks nothing."""
+    meas = {m["id"] for m in d["measures"]}
+    errs = ["corroboration/measures.json: unknown measure " + m for m in d["standing"] if m not in meas]
+    errs += ["corroboration/measures.json: %s has the unknown state %r" % (m, x["state"]) for m, x in d["standing"].items()
+             if x["state"] not in NOT_ESTABLISHED and x["state"] != "established"]
+    for r in d["capabilities"]:
+        x = d["standing"].get(r["measure"])
+        if r["state"] == "checked-agrees" and x and x["state"] in NOT_ESTABLISHED:
+            errs.append("capabilities: %s/%s is checked-agrees, but the measure is not established (%s)" % (r["measure"], r["tool"], x["state"]))
+    return errs
 
 
 def check_reasons(d):
@@ -468,7 +550,7 @@ STATE_DEF = {
     "checked-convention": "The tool was run and on some fixtures its value differs from the reference value because it follows a different, documented convention. The entry states the convention, what each side does, the relation between the two values and the tolerances.",
     "checked-defect": "The tool was run and on some inputs its value is wrong under the published definition. The entry states what is wrong, on which inputs, observed against expected, the tool version and the finding.",
     "checked-no-value": "The tool was run but gave no value on the compared inputs, so no comparison could be made. The entry states on which inputs and why.",
-    "not-judged": "The tool's value for the measure is in the reference outputs, but no row of the cross-tool agreement lane supports a checked state: no other side computes it, a documented difference cannot be judged, or an undocumented difference was found. The entry states which.",
+    "not-judged": "The tool's value for the measure is in the reference outputs, but no row of the cross-tool agreement lane supports a checked state: no other independent side computes it (one source), a documented difference cannot be judged, or an undocumented difference was found. The entry states which.",
     "reported-in-docs": "The tool lists the capability in its documentation or public API, but it was not run for this measure. The entry states why and the documentation source.",
 }
 
@@ -661,6 +743,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("aliases.csv", "Old measure id to concept page and anchor (generated). Join key: `measure`."),
         ("capabilities.csv", "Measure by tool: state, API names, comparison counts. Join keys: `measure`, `tool`."),
         ("agreement/states.csv, summary.json, followups.csv, platforms.csv", "The cross-tool agreement lane (`scripts/agreement.py`): per measure and tool, the state and the number of its judged units of each outcome (`states.csv`; every checked state of `capabilities.csv` is generated from it); the pinned pack, counts, canaries and the sha256 of the full tables, one judged pair and one unit per line, which the `agreement` workflow publishes as an artifact (`summary.json`); the `differs_when` tags under which a tool agrees (`followups.csv`); and, per platform, tool and manifest entry, the values a platform does not compute because the tool's script cannot run there, with the reason recorded in `harness/platforms/` (`platforms.csv`)."),
+        ("corroboration/entries.csv, measures.json, open.json", "The second sources (`scripts/corroboration.py`): per entry of the harness how many independent sources agree (`entries.csv`), per measure whether its value is established and what is open (`measures.json`, the first lines of its page), and every entry that is not established (`open.json`, the page [Not established](not-established.html))."),
         ("reasons.json", "Per measure and tool, for every entry whose state is not `checked-agrees`: plain-words reason, short form, structured fields (convention, relation, inputs, tolerance, finding, source) and `reason_incomplete`."),
         ("fixtures.json", "The input graphs used for the comparisons: id, tier, kind, size, direction, weights, source and citation key."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
@@ -749,8 +832,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         ms_ = mem[c["id"]]
         dent = defs_of.get(c["id"])
         dr = render_definition(c, dent, ms_, tid, tool_order, caps_by_m, d["vocabulary"])
-        body = "# %s {#concept-top}\n\nFamily: [%s](index.html). Subfamily: %s. Concept id: %s. %d measure%s.\n" % (
-            esc(c["name"]), esc(c["family"]), esc(c["subfamily"]), code(c["id"]), len(ms_), "" if len(ms_) == 1 else "s")
+        body = "# %s {#concept-top}\n" % esc(c["name"]) + first_line(ms_, d["standing"])
+        body += "\nFamily: [%s](index.html). Subfamily: %s. Concept id: %s. %d measure%s.\n" % (
+            esc(c["family"]), esc(c["subfamily"]), code(c["id"]), len(ms_), "" if len(ms_) == 1 else "s")
         if dr["notation"]: body += "\n## Notation {#concept-notation}\n" + dr["notation"]
         body += "\n## Definition {#concept-definition}\n\n%s\n" % esc(c["definition"]) + dr["formulas"]
         if dr["variants"]: body += "\n## Variants {#concept-variants}\n" + dr["variants"]
@@ -762,7 +846,10 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             body += "\n## References {#concept-references}\n\n" + ", ".join(cite(k, "../../") for k in c["references"]) + "\n"
         for m in ms_:
             cs_ = sorted(caps_by_m[m["id"]], key=lambda r: tool_order.index(r["tool"]))
-            body += "\n## %s {#%s}\n\nMeasure id: %s. Original family: %s.\n" % (esc(m["variant"]), slug(m["id"]), code(m["id"]), esc(m["family"]))
+            body += "\n## %s {#%s}\n" % (esc(m["variant"]), slug(m["id"]))
+            said = standing(d["standing"][m["id"]]) if m["id"] in d["standing"] else ""
+            if said: body += "\n%s\n" % said
+            body += "\nMeasure id: %s. Original family: %s.\n" % (code(m["id"]), esc(m["family"]))
             if m["name"] != m["variant"]: body += "\nName: %s.\n" % esc(m["name"])
             body += "\n**Definition.** %s\n" % esc(m["definition"])
             body += "\n**Implementations**\n\n" + table(["Tool", "State", "Why, if not agrees", "API names", "Source"], [
@@ -834,7 +921,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     state_sec("checked-convention", "The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (normalization, direction, weights, self-loops, multi-edges, ties, defaults, scaling, ordering, or the way an undefined value is encoded). Conventions are mapped before comparing **only for this state**: the reference value is recomputed with the tool's convention, and where such a mapping is recorded it is compared with the tool's values on exactly the inputs where the difference occurs, with its own tolerance; a mismatch there would show that the difference is not the named convention alone. The reason states which convention differs, what each side does, the exact relation between the tool's value and the reference value where the sources give it (for example a constant factor), the inputs, and the tolerance before and after mapping. `comparisons_differing` counts the differing comparisons.")
     state_sec("checked-defect", "The tool was run and on some input its value is wrong under the published definition: it contradicts the definition, as the direct evaluation shows, rather than reading it differently. The reason states what is wrong, on which inputs, the value observed against the value expected, and the tool version, and links the finding that records the observation and, where available, a minimal reproduction. Findings of kind *defect* are listed on the [findings page](findings.html); a finding recorded for an entry of another state is linked from that entry.")
     state_sec("checked-no-value", "The tool was run for the measure but gave no value on the compared inputs, so no comparison could be made: it raised an error, returned an undefined marker, does not support the type of input, did not finish within the time limit, or its run was declined. The reason states on which inputs and why, with the error text where the sources record it. A tool that gives no value on *some* inputs but values on others is not in this state: its entry is `checked-agrees` or `checked-convention` according to the comparisons made, and the inputs without value are listed in the reason of a `checked-convention` entry (as \"No value\") and in `data/conventions.json` (`no_value_on_inputs`).")
-    state_sec("not-judged", "The tool's value for the measure is among the reference outputs, but the cross-tool agreement lane (`scripts/agreement.py`, rows in `data/agreement/`) has no judged row that supports a checked state. Every checked state is generated from that lane: a tool's value is compared on the reference pack's fixtures with the definition oracle where there is one, else with the other tools of other libraries, and nothing else makes an entry checked. An entry is `not-judged` when no other side has a value to compare it with, when the manifest documents a difference that no other side can judge (on a fixture outside the pack's small corpus, for example), or when its value differs from the others with no documented convention. The reason states which, with the fixtures. `comparisons_agreeing` still counts the agreeing comparisons.")
+    state_sec("not-judged", "The tool's value for the measure is among the reference outputs, but the cross-tool agreement lane (`scripts/agreement.py`, rows in `data/agreement/`) has no judged row that supports a checked state. Every checked state is generated from that lane: a tool's value is compared on the reference pack's fixtures with the definition oracle where there is one, else with the other tools of other libraries, and nothing else makes an entry checked. An entry is `not-judged` when no other side has a value to compare it with, when the only equal value is not an independent one (a reference that restates the tool's own procedure, or our own formula on the tool's output: one source, `one_source` in `states.csv`), when the reference is the same on every fixture, when the manifest documents a difference that no other side can judge (on a fixture outside the pack's small corpus, for example), or when its value differs from the others with no documented convention. The reason states which, with the fixtures. `comparisons_agreeing` still counts the agreeing comparisons.")
     state_sec("reported-in-docs", "The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not yet wired up* (%d entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (%d entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (%d entries: UCINET is proprietary Windows software that was never run here; it is never described as checked)." % (nwhy["not-yet-wired"], nwhy["documented-only-tool"], nwhy["commercial-closed-source"]))
     sec.append("### Blank\n\nA blank cell in the matrix, or an absent row in `data/capabilities.csv`, means the tool is not known to implement the measure. It says nothing about whether it does.\n")
     mtxt = mtxt.replace("{{STATE_SECTIONS}}", "\n".join(sec).strip())
@@ -927,6 +1014,10 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         body += '- <a id="%s"></a>`%s` %s\n' % (k, k, esc(cite_text(d["bib"][k])))
     files["references.md"] = page({"title": "References", "layout": "default", "nav_order": 9}, body)
 
+    # every entry whose value is not established
+    body = open_page(d, mpath)
+    files["not-established.md"] = page({"title": "Not established", "layout": "default", "nav_order": 3.5}, body)
+
     # aliases: old measure id -> concept page and anchor
     arows = [[m["id"], m["concept"], cid_[m["concept"]]["family"], cid_[m["concept"]]["subfamily"], mpath(m["id"])[0], mpath(m["id"])[1]] for m in sorted(d["measures"], key=lambda m: m["id"])]
     buf = io.StringIO(); w = csv.writer(buf, lineterminator="\n"); w.writerow(["measure", "concept", "family", "subfamily", "page", "anchor"]); w.writerows(arows)
@@ -985,7 +1076,7 @@ python3 scripts/build.py --check  # validate data against schemas, check that ev
 
 # ---------------------------------------------------------------- main
 GENERATED_DIRS = ["tools", "measures"]
-GENERATED_TOP = ["index.md", "method.md", "data.md", "matrix.md", "findings.md", "benchmarks.md", "references.md", "llms.txt", "data/aliases.csv"]
+GENERATED_TOP = ["index.md", "method.md", "data.md", "matrix.md", "findings.md", "benchmarks.md", "references.md", "not-established.md", "llms.txt", "data/aliases.csv"]
 
 
 def existing_generated():
@@ -1023,6 +1114,12 @@ def check_pages(d, files):
         body = files[p]
         found = {a for a in re.findall(r"^## .*\{#([^}]+)\}\s*$", body, re.M) if not a.startswith("concept-")}
         want = {slug(i) for c in d["concepts"] if p.endswith("/%s.md" % c["id"]) for i in cmem[c["id"]]}
+        for a in found:
+            x = next((s for m, s in d["standing"].items() if slug(m) == a), None)
+            first = body.split("{#%s}\n" % a, 1)[1].strip().split("\n", 1)[0]
+            need = bool(x and (x["state"] in NOT_ESTABLISHED or x["unsettled"]))
+            if need != bool(re.match(r"\*\*Not established(:| for directed)", first)): errs.append("page %s: the first line of %s does not say whether its value is established" % (p, a))
+            if need and not body.split("{#concept-top}\n", 1)[1].strip().startswith("**Not established"): errs.append("page %s: its first line does not say that %s is not established" % (p, a))
         if found != want: errs.append("page %s: sections do not match its measures" % p)
     return errs
 
@@ -1051,7 +1148,7 @@ def main(argv):
         if len(errs) > 50: print("  ... %d more" % (len(errs) - 50))
         return 1
     files = build(d)
-    perrs = check_pages(d, files)
+    perrs = check_pages(d, files) + check_open(d, files)
     if perrs:
         print("page validation failed:")
         for e in perrs[:50]: print("  " + e)

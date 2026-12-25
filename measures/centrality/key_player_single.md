@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Key player single-node scores (KPP) {#concept-top}
 
+**Not established: one source.** [Kpp\_single / fragmentation](#kpp_single-fragmentation): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Key players. Concept id: `key_player_single`. 4 measures.
 
 ## Notation {#concept-notation}
@@ -46,6 +48,8 @@ Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or
 
 ## Kpp\_single / distance\_fragmentation {#kpp_single-distance_fragmentation}
 
+**One source on some networks:** `kpp_distance_fragmentation_single` on 18 of 37, `kpp_distance_fragmentation_single_weighted` on 6 of 9.
+
 Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
@@ -69,6 +73,8 @@ Measure id: `kpp_single:distance_fragmentation`. Original family: Centrality.
 **Tools cited:** [an2016keyplayer](../../references.html#an2016keyplayer), [csardi2006igraph](../../references.html#csardi2006igraph)
 
 ## Kpp\_single / distance\_reach {#kpp_single-distance_reach}
+
+**One source on some networks:** `kpp_distance_reach_single` on 2 of 37, `kpp_distance_reach_single_in` on 1 of 16, `kpp_distance_reach_single_weighted` on 5 of 10.
 
 Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
@@ -98,16 +104,19 @@ Measure id: `kpp_single:distance_reach`. Original family: Centrality.
 
 ## Kpp\_single / fragmentation {#kpp_single-fragmentation}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_fragmentation_single`, `kpp_fragmentation_single_all`).
+
 Measure id: `kpp_single:fragmentation`. Original family: Centrality.
 
 **Definition.** Key player criterion (fragmentation, distance-weighted fragmentation, m-reach or distance-weighted reach) of a given set of nodes.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-kpp_single-fragmentation-ucinet">details</a></td><td><code>Key player / group centrality; exhaustivekp</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_single-fragmentation-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-kpp_single-fragmentation-ucinet">details</a></td><td><code>Key player / group centrality; exhaustivekp</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-kpp_single-fragmentation-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/kpp\_fragmentation\_single, complete5\_dir/kpp\_fragmentation\_single\_all, complete6/kpp\_fragmentation\_single, cycle7\_dir/kpp\_fragmentation\_single, cycle7\_dir/kpp\_fragmentation\_single\_all, davis\_twomode/kpp\_fragmentation\_single and 47 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 - <a id="why-kpp_single-fragmentation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Spanners {#concept-top}
 
+**Not established: the comparison checks nothing.** [Spanner ok](#gb_spanner_ok): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contraction and reduction. Concept id: `spanners`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -52,13 +54,19 @@ Measure id: `cat_greedy_multiplicative_spanner`. Original family: Graph theory a
 
 ## Spanner ok {#gb_spanner_ok}
 
+**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`gb_spanner_ok`).
+
 Measure id: `gb_spanner_ok`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Spanner ok.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>spanner</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence. <a href="#why-gb_spanner_ok-networkx">details</a></td><td><code>spanner</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-gb_spanner_ok-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the others' on complete6/gb\_spanner\_ok, davis\_twomode/gb\_spanner\_ok, florentine/gb\_spanner\_ok, gnp\_und\_dense/gb\_spanner\_ok, gnp\_und\_sparse/gb\_spanner\_ok, karate/gb\_spanner\_ok and 13 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

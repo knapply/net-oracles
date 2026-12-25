@@ -36,6 +36,10 @@ Node contraction. Entries grouped here: Contracted nodes.
 
 ## Contracted nodes {#nxs_contracted_nodes}
 
+**Not established for every form.** `nxs_contracted_loops_order`, `nxs_contracted_noloops_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `nxs_contracted_loops_input` on 28 of 37, `nxs_contracted_noloops_input` on 28 of 37.
+
 Measure id: `nxs_contracted_nodes`. Original family: Graph theory and combinatorics.
 
 **Definition.** Contracted nodes.

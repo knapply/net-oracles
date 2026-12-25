@@ -38,6 +38,8 @@ Regular equivalence (REGE, CATREGE). Entries grouped here: Regular equivalence; 
 
 ## Regular equivalence {#regular_equivalence}
 
+**One source on some networks:** `regular_equivalence_weighted` on 11 of 12.
+
 Measure id: `regular_equivalence`. Original family: Roles and positions.
 
 **Definition.** Regular equivalence.

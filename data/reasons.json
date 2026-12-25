@@ -1,5 +1,18 @@
 [
  {
+  "measure": "all_topological",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/dag_all_topological, complete6/dag_all_topological, cycle7_dir/dag_all_topological, davis_twomode/dag_all_topological, empty/dag_all_topological, florentine/dag_all_topological and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "anova_density",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -23,11 +36,63 @@
   }
  },
  {
+  "measure": "ap_densest",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_densest, complete6/ap_densest, cycle7_dir/ap_densest, davis_twomode/ap_densest, empty/ap_densest, florentine/ap_densest and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ap_dominating_set",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_dominating_set, complete6/ap_dominating_set, cycle7_dir/ap_dominating_set, davis_twomode/ap_dominating_set, empty/ap_dominating_set, florentine/ap_dominating_set and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "ap_large_clique_size",
   "tool": "networkx",
   "state": "not-judged",
   "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on complete5_dir/ap_large_clique_size, complete6/ap_large_clique_size, cycle7_dir/ap_large_clique_size, davis_twomode/ap_large_clique_size, empty/ap_large_clique_size, florentine/ap_large_clique_size and 31 more, and no other side judges it there; no other tool or definition oracle has a value on real_small_bea_use71/ap_large_clique_size and real_small_state_migration/ap_large_clique_size.",
   "short": "Not judged: a documented difference that no other side can judge.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ap_local_connectivity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_local_connectivity, complete6/ap_local_connectivity, cycle7_dir/ap_local_connectivity, davis_twomode/ap_local_connectivity, empty/ap_local_connectivity, florentine/ap_local_connectivity and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ap_node_connectivity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_node_connectivity, complete6/ap_node_connectivity, cycle7_dir/ap_node_connectivity, davis_twomode/ap_node_connectivity, empty/ap_node_connectivity, florentine/ap_node_connectivity and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
@@ -72,6 +137,19 @@
   }
  },
  {
+  "measure": "ap_treewidth",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_treewidth, complete6/ap_treewidth, cycle7_dir/ap_treewidth, davis_twomode/ap_treewidth, empty/ap_treewidth, florentine/ap_treewidth and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "ap_tw_min_degree",
   "tool": "networkx",
   "state": "not-judged",
@@ -93,6 +171,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "ap_vertex_cover",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ap_vertex_cover, complete6/ap_vertex_cover, cycle7_dir/ap_vertex_cover, davis_twomode/ap_vertex_cover, florentine/ap_vertex_cover, gnp_dir_dense/ap_vertex_cover and 29 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "assort",
@@ -400,6 +491,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "attracting",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/conn_attracting, cycle7_dir/conn_attracting, empty/conn_attracting, gnp_dir_dense/conn_attracting, gnp_dir_sparse/conn_attracting, multi_loops_dir/conn_attracting and 10 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "attribute_matrix",
@@ -2232,7 +2336,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 135,
+   "agreeing": 105,
    "differing": 30
   },
   "variants": [
@@ -2366,7 +2470,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 35,
+   "agreeing": 0,
    "differing": 2
   }
  },
@@ -2379,6 +2483,19 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "bridging_coefficient",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/bridging_coefficient, complete6/bridging_coefficient, cycle7_dir/bridging_coefficient, davis_twomode/bridging_coefficient, empty/bridging_coefficient, florentine/bridging_coefficient and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "bridging_coefficient",
@@ -10172,6 +10289,19 @@
  },
  {
   "measure": "cat_lattice_triangular",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on pair/gen_triangular_lattice, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_lattice_triangular",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Triangular_Lattice.",
@@ -12936,12 +13066,12 @@
   "measure": "centralization:closeness",
   "tool": "sna",
   "state": "not-judged",
-  "reason": "No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on empty/centralization_closeness_ucinet, gnp_dir_sparse/centralization_closeness_ucinet, gnp_und_sparse/centralization_closeness_ucinet, multi_loops_dir/centralization_closeness_ucinet, multi_loops_und/centralization_closeness_ucinet, two_triangles_isolate/centralization_closeness_ucinet and 1 more, and no other side judges it there; it agrees on 60 units.",
+  "reason": "No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on empty/centralization_closeness_ucinet, gnp_dir_sparse/centralization_closeness_ucinet, gnp_und_sparse/centralization_closeness_ucinet, multi_loops_dir/centralization_closeness_ucinet, multi_loops_und/centralization_closeness_ucinet, two_triangles_isolate/centralization_closeness_ucinet and 1 more, and no other side judges it there; its value equals the reference on complete5_dir/centralization_closeness_sna, complete6/centralization_closeness_sna, cycle7_dir/centralization_closeness_sna, davis_twomode/centralization_closeness_sna, empty/centralization_closeness_sna, florentine/centralization_closeness_sna and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; it agrees on 23 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "2.8",
   "comparisons": {
-   "agreeing": 60,
+   "agreeing": 23,
    "differing": 0
   }
  },
@@ -12954,6 +13084,19 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "centralization:degree",
+  "tool": "igraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/centralization_degree, complete5_dir/centralization_degree_in, complete6/centralization_degree, cycle7_dir/centralization_degree, cycle7_dir/centralization_degree_in, davis_twomode/centralization_degree and 47 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "centralization:degree",
@@ -13004,7 +13147,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 36,
+   "agreeing": 0,
    "differing": 1
   }
  },
@@ -14267,6 +14410,19 @@
   }
  },
  {
+  "measure": "cnx_seeded_labels",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/nx_seeded_labels, complete6/nx_seeded_labels, cycle7_dir/nx_seeded_labels, davis_twomode/nx_seeded_labels, empty/nx_seeded_labels, florentine/nx_seeded_labels and 31 more; its value equals the others' on complete5_dir/nx_seeded_labels_valid, complete6/nx_seeded_labels_valid, cycle7_dir/nx_seeded_labels_valid, davis_twomode/nx_seeded_labels_valid, empty/nx_seeded_labels_valid, florentine/nx_seeded_labels_valid and 31 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "cocitation",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -14285,6 +14441,32 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "compactness",
+  "tool": "igraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/compactness, complete6/compactness, cycle7_dir/compactness, davis_twomode/compactness, empty/compactness, florentine/compactness and 40 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "compactness",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/compactness, complete6/compactness, cycle7_dir/compactness, davis_twomode/compactness, empty/compactness, florentine/compactness and 40 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "compactness",
@@ -14584,6 +14766,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
+ },
+ {
+  "measure": "condensation",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/conn_condensation_input, complete5_dir/conn_condensation_sorted, cycle7_dir/conn_condensation_input, cycle7_dir/conn_condensation_sorted, empty/conn_condensation_input, empty/conn_condensation_sorted and 26 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "condensation",
@@ -15525,6 +15720,19 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
+  "measure": "could_be_iso",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/could_be_iso_d_perturbed, complete6/could_be_iso_d_perturbed, complete6/could_be_iso_dt_perturbed, complete6/could_be_iso_dtc_perturbed, cycle7_dir/could_be_iso_d_perturbed, davis_twomode/could_be_iso_d_perturbed and 73 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; its value equals the others' on complete5_dir/could_be_iso_d_rev, complete6/could_be_iso_d_rev, complete6/could_be_iso_dt_rev, complete6/could_be_iso_dtc_rev, cycle7_dir/could_be_iso_d_rev, davis_twomode/could_be_iso_d_rev and 73 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "css_accuracy",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -15630,7 +15838,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 359,
+   "agreeing": 77,
    "differing": 4
   },
   "findings": [
@@ -15918,7 +16126,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 73,
+   "agreeing": 39,
    "differing": 1
   }
  },
@@ -15926,12 +16134,12 @@
   "measure": "cx_current_flow_approx",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real_small_senate_month/cx_cfb_approx, and no other side judges it there; it agrees on 17 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real_small_senate_month/cx_cfb_approx, and no other side judges it there; its value equals the reference on complete6/cx_cfb_approx, davis_twomode/cx_cfb_approx, florentine/cx_cfb_approx, gnp_und_dense/cx_cfb_approx, karate/cx_cfb_approx, kite/cx_cfb_approx and 11 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 17,
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -15949,12 +16157,12 @@
   "measure": "cx_current_flow_subset",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real_small_senate_month/cx_cfb_subset and real_small_senate_month/cx_cfb_subset_nx, and no other side judges it there; it agrees on 68 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real_small_senate_month/cx_cfb_subset and real_small_senate_month/cx_cfb_subset_nx, and no other side judges it there; its value equals the reference on complete6/cx_cfb_subset_nx, complete6/cx_ecfb_subset_nx, davis_twomode/cx_cfb_subset_nx, davis_twomode/cx_ecfb_subset_nx, florentine/cx_cfb_subset_nx, florentine/cx_ecfb_subset_nx and 28 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; it agrees on 34 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 68,
+   "agreeing": 34,
    "differing": 0
   }
  },
@@ -15968,6 +16176,19 @@
   "tool_version": "3.7",
   "comparisons": {
    "agreeing": 57,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cx_edge_load",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/cx_edge_load, complete5_dir/cx_edge_load_cutoff, complete6/cx_edge_load, complete6/cx_edge_load_cutoff, cycle7_dir/cx_edge_load, cycle7_dir/cx_edge_load_cutoff and 64 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -16026,7 +16247,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 5,
+   "agreeing": 1,
    "differing": 4
   }
  },
@@ -16050,6 +16271,19 @@
   "tool_version": "3.7",
   "comparisons": {
    "agreeing": 74,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cx_second_order",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/cx_second_order, davis_twomode/cx_second_order, florentine/cx_second_order, gnp_und_dense/cx_second_order, karate/cx_second_order, kite/cx_second_order and 17 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -16094,7 +16328,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 33,
+   "agreeing": 0,
    "differing": 2
   }
  },
@@ -16533,6 +16767,19 @@
  },
  {
   "measure": "degree_distribution",
+  "tool": "igraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/degree_distribution, complete5_dir/degree_distribution_in, complete5_dir/degree_distribution_noloops, complete5_dir/degree_distribution_out, complete6/degree_distribution, complete6/degree_distribution_noloops and 100 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "degree_distribution",
   "tool": "networkit",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: clusteringPerDegree; gini.",
@@ -16540,6 +16787,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "degree_distribution",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/degree_distribution, complete5_dir/degree_distribution_in, complete5_dir/degree_distribution_noloops, complete5_dir/degree_distribution_out, complete6/degree_distribution, complete6/degree_distribution_noloops and 100 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "density",
@@ -17331,6 +17591,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package centiserve: exported functions and help titles"
+ },
+ {
+  "measure": "dm_closeness_vitality",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/dm_closeness_vitality, complete6/dm_closeness_vitality, cycle7_dir/dm_closeness_vitality, davis_twomode/dm_closeness_vitality, empty/dm_closeness_vitality, florentine/dm_closeness_vitality and 42 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "dm_index",
@@ -18529,6 +18802,19 @@
  },
  {
   "measure": "ego_composition",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ego_composition, complete5_dir/ego_composition_in, complete5_dir/ego_composition_out, complete6/ego_composition, cycle7_dir/ego_composition, cycle7_dir/ego_composition_in and 63 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ego_composition",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.",
@@ -19487,6 +19773,19 @@
  },
  {
   "measure": "find_cycle",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/cyc_find_cycle, complete5_dir/cyc_find_cycle_ignore, complete5_dir/cyc_find_cycle_reverse, complete6/cyc_find_cycle, cycle7_dir/cyc_find_cycle, cycle7_dir/cyc_find_cycle_ignore and 49 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "find_cycle",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: digraph_find_cycle.",
@@ -19550,7 +19849,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 160,
+   "agreeing": 99,
    "differing": 12
   },
   "variants": [
@@ -19715,6 +20014,19 @@
  },
  {
   "measure": "fragmentation",
+  "tool": "igraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (R): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/fragmentation, complete5_dir/fragmentation_strong, complete6/fragmentation, cycle7_dir/fragmentation, cycle7_dir/fragmentation_strong, davis_twomode/fragmentation and 47 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.3.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.",
@@ -19733,6 +20045,19 @@
   "tool_version": "3.7",
   "comparisons": {
    "agreeing": 20,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "gb_dedensify",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/gb_dedensify, complete6/gb_dedensify, cycle7_dir/gb_dedensify, davis_twomode/gb_dedensify, empty/gb_dedensify, florentine/gb_dedensify and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -19765,6 +20090,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package sna: exported functions and help titles"
+ },
+ {
+  "measure": "gb_spanner_ok",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the others' on complete6/gb_spanner_ok, davis_twomode/gb_spanner_ok, florentine/gb_spanner_ok, gnp_und_dense/gb_spanner_ok, gnp_und_sparse/gb_spanner_ok, karate/gb_spanner_ok and 13 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: its only agreement is on a constant reference (the same value on every fixture), which is no evidence.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "gb_walks",
@@ -21084,6 +21422,19 @@
  },
  {
   "measure": "gm_adjacency",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/gm_adjacency, complete6/gm_adjacency, cycle7_dir/gm_adjacency, davis_twomode/gm_adjacency, empty/gm_adjacency, florentine/gm_adjacency and 43 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "gm_adjacency",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: get_adjacency; get_adjacency_sparse.",
@@ -21101,6 +21452,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
+ },
+ {
+  "measure": "gm_class_matrix",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/gm_class_matrix, complete6/gm_class_matrix, cycle7_dir/gm_class_matrix, davis_twomode/gm_class_matrix, empty/gm_class_matrix, florentine/gm_class_matrix and 43 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "gm_fiedler",
@@ -21133,7 +21497,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 121,
+   "agreeing": 49,
    "differing": 2
   },
   "variants": [
@@ -21381,6 +21745,19 @@
  },
  {
   "measure": "gm_modularity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/gm_modularity, complete6/gm_modularity, cycle7_dir/gm_modularity, davis_twomode/gm_modularity, empty/gm_modularity, florentine/gm_modularity and 40 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "gm_modularity",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: modularity_matrix.",
@@ -21515,7 +21892,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 114,
+   "agreeing": 37,
    "differing": 2
   },
   "variants": [
@@ -21770,6 +22147,32 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
+  "measure": "group_geometry",
+  "tool": "s2",
+  "state": "not-judged",
+  "reason": "No checked state for s2 (sphere geometry): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/group_geometry_lonlat, complete6/group_geometry_lonlat, cycle7_dir/group_geometry_lonlat, davis_twomode/group_geometry_lonlat, empty/group_geometry_lonlat, florentine/group_geometry_lonlat and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.1.13",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "group_geometry",
+  "tool": "sf",
+  "state": "not-judged",
+  "reason": "No checked state for sf (planar geometry): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/group_geometry_planar, complete6/group_geometry_planar, cycle7_dir/group_geometry_planar, davis_twomode/group_geometry_planar, empty/group_geometry_planar, florentine/group_geometry_planar and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.1.3 (GEOS 3.12.1)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "guttman_kmeans",
   "tool": "ucinet",
   "state": "reported-in-docs",
@@ -21975,7 +22378,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 46,
+   "agreeing": 0,
    "differing": 2
   }
  },
@@ -23405,6 +23808,19 @@
   "documentation": "NetworKit public classes and functions"
  },
  {
+  "measure": "io_snap",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on pair/io_snap, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_snapedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23722,6 +24138,32 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "kpp_optimum:distance_fragmentation",
+  "tool": "keyplayer",
+  "state": "not-judged",
+  "reason": "No checked state for keyplayer: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/kpp_distance_fragmentation_optimum_k2, davis_twomode/kpp_distance_fragmentation_optimum_k2, florentine/kpp_distance_fragmentation_optimum_k2, gnp_und_dense/kpp_distance_fragmentation_optimum_k2, gnp_und_sparse/kpp_distance_fragmentation_optimum_k2, karate/kpp_distance_fragmentation_optimum_k2 and 12 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "kpp_optimum:distance_fragmentation",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on gnp_dir_sparse/kpp_distance_fragmentation_optimum_k2, real_small_activsg200/kpp_distance_fragmentation_optimum_k2, real_small_bea_use71/kpp_distance_fragmentation_optimum_k2, real_small_borders_africa/kpp_distance_fragmentation_optimum_k2, real_small_borders_europe/kpp_distance_fragmentation_optimum_k2, real_small_glottolog_chibchan/kpp_distance_fragmentation_optimum_k2 and 6 more; its value equals the reference on complete5_dir/kpp_distance_fragmentation_optimum_k2, complete6/kpp_distance_fragmentation_optimum_k2, cycle7_dir/kpp_distance_fragmentation_optimum_k2, davis_twomode/kpp_distance_fragmentation_optimum_k2, empty/kpp_distance_fragmentation_optimum_k2, florentine/kpp_distance_fragmentation_optimum_k2 and 19 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "kpp_optimum:distance_reach",
   "tool": "keyplayer",
   "state": "checked-defect",
@@ -23747,8 +24189,34 @@
    }
   },
   "comparisons": {
-   "agreeing": 29,
+   "agreeing": 0,
    "differing": 1
+  }
+ },
+ {
+  "measure": "kpp_optimum:distance_reach",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/kpp_distance_reach_optimum_k2, complete6/kpp_distance_reach_optimum_k2, cycle7_dir/kpp_distance_reach_optimum_k2, davis_twomode/kpp_distance_reach_optimum_k2, empty/kpp_distance_reach_optimum_k2, florentine/kpp_distance_reach_optimum_k2 and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "kpp_optimum:fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason": "No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/kpp_fragmentation_optimum_k2, complete6/kpp_fragmentation_optimum_k2, cycle7_dir/kpp_fragmentation_optimum_k2, davis_twomode/kpp_fragmentation_optimum_k2, empty/kpp_fragmentation_optimum_k2, florentine/kpp_fragmentation_optimum_k2 and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
   }
  },
  {
@@ -23760,6 +24228,32 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "kpp_optimum:m_reach",
+  "tool": "keyplayer",
+  "state": "not-judged",
+  "reason": "No checked state for keyplayer: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/kpp_m_reach_optimum_k3, complete6/kpp_m_reach_optimum_k3, cycle7_dir/kpp_m_reach_optimum_k3, davis_twomode/kpp_m_reach_optimum_k3, empty/kpp_m_reach_optimum_k3, florentine/kpp_m_reach_optimum_k3 and 20 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.4",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "kpp_optimum:m_reach",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on real_small_activsg200/kpp_m_reach_optimum_k3 and real_small_senate_month/kpp_m_reach_optimum_k3; its value equals the reference on complete5_dir/kpp_m_reach_optimum_k3, complete6/kpp_m_reach_optimum_k3, cycle7_dir/kpp_m_reach_optimum_k3, davis_twomode/kpp_m_reach_optimum_k3, empty/kpp_m_reach_optimum_k3, florentine/kpp_m_reach_optimum_k3 and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "kpp_single:distance_fragmentation",
@@ -23948,6 +24442,19 @@
     "no_value_reason": "keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined."
    }
   ]
+ },
+ {
+  "measure": "kpp_single:fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason": "No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/kpp_fragmentation_single, complete5_dir/kpp_fragmentation_single_all, complete6/kpp_fragmentation_single, cycle7_dir/kpp_fragmentation_single, cycle7_dir/kpp_fragmentation_single_all, davis_twomode/kpp_fragmentation_single and 47 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "kpp_single:fragmentation",
@@ -24151,6 +24658,19 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "lambda_sets",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/lambda_sets, complete6/lambda_sets, cycle7_dir/lambda_sets, davis_twomode/lambda_sets, florentine/lambda_sets, gnp_dir_dense/lambda_sets and 28 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "lambda_sets",
@@ -24548,6 +25068,19 @@
   }
  },
  {
+  "measure": "layout_stress_value",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/layout_stress_value, complete6/layout_stress_value, cycle7_dir/layout_stress_value, davis_twomode/layout_stress_value, empty/layout_stress_value, florentine/layout_stress_value and 40 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "layout_sugiyama",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -24831,12 +25364,12 @@
   "measure": "leiden",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/leiden_quality, single_node/leiden_quality and two_triangles_isolate/leiden_quality, and no other side judges it there; no other tool or definition oracle has a value on single_node/leiden_quality; it agrees on 21 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/leiden_quality, single_node/leiden_quality and two_triangles_isolate/leiden_quality, and no other side judges it there; no other tool or definition oracle has a value on single_node/leiden_quality; its value equals the reference on complete6/leiden_cpm_quality, davis_twomode/leiden_cpm_quality, florentine/leiden_cpm_quality, gnp_und_dense/leiden_cpm_quality, gnp_und_sparse/leiden_cpm_quality, karate/leiden_cpm_quality and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 21,
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -25125,6 +25658,19 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "longest_path",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/dag_longest_path, complete6/dag_longest_path, cycle7_dir/dag_longest_path, davis_twomode/dag_longest_path, empty/dag_longest_path, florentine/dag_longest_path and 43 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "louvain_modularity",
@@ -26587,6 +27133,19 @@
   "documentation": "graph-tool public classes and functions"
  },
  {
+  "measure": "motif_census",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/motif_census_4_directed, cycle7_dir/motif_census_4_directed, empty/motif_census_4_directed, gnp_dir_dense/motif_census_4_directed, gnp_dir_sparse/motif_census_4_directed, multi_loops_dir/motif_census_4_directed and 10 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "multi_loop_detection",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -26628,6 +27187,32 @@
  },
  {
   "measure": "n_clans",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/n_clans_2, complete6/n_clans_2, cycle7_dir/n_clans_2, davis_twomode/n_clans_2, empty/n_clans_2, florentine/n_clans_2 and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "n_clans",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/n_clans_2, complete6/n_clans_2, cycle7_dir/n_clans_2, davis_twomode/n_clans_2, empty/n_clans_2, florentine/n_clans_2 and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "n_clans",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.",
@@ -26635,6 +27220,32 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "n_cliques",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/n_cliques_2, complete5_dir/n_cliques_3_min4, complete6/n_cliques_2, complete6/n_cliques_3_min4, cycle7_dir/n_cliques_2, cycle7_dir/n_cliques_3_min4 and 64 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "n_cliques",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/n_cliques_2, complete5_dir/n_cliques_3_min4, complete6/n_cliques_2, complete6/n_cliques_3_min4, cycle7_dir/n_cliques_2, cycle7_dir/n_cliques_3_min4 and 64 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "n_cliques",
@@ -26914,8 +27525,21 @@
    }
   },
   "comparisons": {
-   "agreeing": 68,
+   "agreeing": 40,
    "differing": 2
+  }
+ },
+ {
+  "measure": "nxo_successor_transitivity",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/nxo_successor_transitivity, cycle7_dir/nxo_successor_transitivity, empty/nxo_successor_transitivity, gnp_dir_dense/nxo_successor_transitivity, gnp_dir_sparse/nxo_successor_transitivity, multi_loops_dir/nxo_successor_transitivity and 10 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
   }
  },
  {
@@ -27281,6 +27905,32 @@
   "documentation": "python-igraph Graph methods and module functions"
  },
  {
+  "measure": "nxs_greedy_branching",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/nxs_greedy_branching_max, complete5_dir/nxs_greedy_branching_min, complete6/nxs_greedy_branching_max, complete6/nxs_greedy_branching_min, cycle7_dir/nxs_greedy_branching_max, cycle7_dir/nxs_greedy_branching_min and 64 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "nxs_johnson_lengths",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/nxs_johnson_lengths, complete6/nxs_johnson_lengths, cycle7_dir/nxs_johnson_lengths, davis_twomode/nxs_johnson_lengths, florentine/nxs_johnson_lengths, gnp_dir_dense/nxs_johnson_lengths and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "nxs_prufer",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -27471,6 +28121,19 @@
   "documentation": "R package tnet: exported functions and help titles"
  },
  {
+  "measure": "ord_astar",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ord_astar, complete6/ord_astar, cycle7_dir/ord_astar, davis_twomode/ord_astar, florentine/ord_astar, gnp_dir_dense/ord_astar and 25 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "ord_bellman_ford",
   "tool": "boost",
   "state": "reported-in-docs",
@@ -27502,6 +28165,19 @@
  },
  {
   "measure": "ord_bellman_ford",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ord_bellman_ford, complete6/ord_bellman_ford, cycle7_dir/ord_bellman_ford, davis_twomode/ord_bellman_ford, empty/ord_bellman_ford, florentine/ord_bellman_ford and 29 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ord_bellman_ford",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: bellman_ford_shortest_path_lengths; bellman_ford_shortest_paths; digraph_bellman_ford_shortest_path_lengths; digraph_bellman_ford_shortest_paths; graph_bellman_ford_shortest_path_lengths; graph_bellman_ford_shortest_paths.",
@@ -27509,6 +28185,45 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
+ },
+ {
+  "measure": "ord_bidir_bfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ord_bidir_bfs, complete6/ord_bidir_bfs, cycle7_dir/ord_bidir_bfs, davis_twomode/ord_bidir_bfs, florentine/ord_bidir_bfs, gnp_dir_dense/ord_bidir_bfs and 27 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ord_bidir_dijkstra",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ord_bidir_dijkstra, complete6/ord_bidir_dijkstra, cycle7_dir/ord_bidir_dijkstra, davis_twomode/ord_bidir_dijkstra, florentine/ord_bidir_dijkstra, gnp_dir_dense/ord_bidir_dijkstra and 25 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "ord_dijkstra",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/ord_bfs_preds, complete5_dir/ord_dijkstra_preds, complete5_dir/ord_dijkstra_unit, complete5_dir/ord_dijkstra_weighted, complete6/ord_bfs_preds, complete6/ord_dijkstra_preds and 138 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "pagerank",
@@ -29364,6 +30079,19 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "random_spanning_tree",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/rst_edge_freq, complete6/rst_pair_freq, davis_twomode/rst_edge_freq, davis_twomode/rst_pair_freq, florentine/rst_edge_freq, florentine/rst_pair_freq and 40 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement; its value equals the others' on complete6/rst_valid, davis_twomode/rst_valid, florentine/rst_valid, gnp_und_dense/rst_valid, karate/rst_valid, kite/rst_valid and 16 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "random_walk",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -29407,12 +30135,12 @@
   "measure": "random_walk_sampling",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/rws_visits, multi_loops_und/rws_visits and real_small_go_slim/rws_visits, and no other side judges it there; its value equals the others' on les_miserables/rws_nodes_weighted, real_small_activsg200/rws_nodes_weighted, real_small_osm_village/rws_nodes_weighted, real_small_state_migration/rws_nodes_weighted, real_weights_dir/rws_nodes_weighted, real_weights_und/rws_nodes_weighted and 3 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input; it agrees on 70 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/rws_visits, multi_loops_und/rws_visits and real_small_go_slim/rws_visits, and no other side judges it there; its value equals the reference on complete5_dir/rws_nodes, complete6/rws_nodes, cycle7_dir/rws_nodes, davis_twomode/rws_nodes, florentine/rws_nodes, gnp_dir_dense/rws_nodes and 17 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement; its value equals the others' on les_miserables/rws_nodes_weighted, real_small_activsg200/rws_nodes_weighted, real_small_osm_village/rws_nodes_weighted, real_small_state_migration/rws_nodes_weighted, real_weights_dir/rws_nodes_weighted, real_weights_und/rws_nodes_weighted and 3 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input; it agrees on 47 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 70,
+   "agreeing": 47,
    "differing": 0
   }
  },
@@ -30431,7 +31159,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 31,
+   "agreeing": 15,
    "differing": 7
   }
  },
@@ -30513,12 +31241,25 @@
   "measure": "st_asteroidal",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on davis_twomode/st_asteroidal, florentine/st_asteroidal, gnp_und_dense/st_asteroidal, gnp_und_sparse/st_asteroidal, karate/st_asteroidal, kite/st_asteroidal and 9 more, and no other side judges it there; no other tool or definition oracle has a value on complete6/st_asteroidal, davis_twomode/st_asteroidal, florentine/st_asteroidal, gnp_und_dense/st_asteroidal, gnp_und_sparse/st_asteroidal, karate/st_asteroidal and 15 more; it agrees on 21 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on davis_twomode/st_asteroidal, florentine/st_asteroidal, gnp_und_dense/st_asteroidal, gnp_und_sparse/st_asteroidal, karate/st_asteroidal, kite/st_asteroidal and 9 more, and no other side judges it there; no other tool or definition oracle has a value on complete6/st_asteroidal, davis_twomode/st_asteroidal, florentine/st_asteroidal, gnp_und_dense/st_asteroidal, gnp_und_sparse/st_asteroidal, karate/st_asteroidal and 15 more; its value equals the others' on davis_twomode/st_asteroidal_valid, florentine/st_asteroidal_valid, gnp_und_dense/st_asteroidal_valid, gnp_und_sparse/st_asteroidal_valid, karate/st_asteroidal_valid, kite/st_asteroidal_valid and 9 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input; it agrees on 6 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
-   "agreeing": 21,
+   "agreeing": 6,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "st_cds",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/st_cds, davis_twomode/st_cds, florentine/st_cds, gnp_und_dense/st_cds, gnp_und_sparse/st_cds, karate/st_cds and 15 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
    "differing": 0
   }
  },
@@ -30569,11 +31310,37 @@
   }
  },
  {
+  "measure": "st_counterexample",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/st_counterexample, complete6/st_counterexample, cycle7_dir/st_counterexample, davis_twomode/st_counterexample, empty/st_counterexample, florentine/st_counterexample and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "st_embedding",
   "tool": "networkx",
   "state": "not-judged",
   "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on complete5_dir/st_embedding, complete6/st_embedding, cycle7_dir/st_embedding, davis_twomode/st_embedding, empty/st_embedding, florentine/st_embedding and 31 more.",
   "short": "Not judged: no independent value to agree with on the pack's fixtures.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "st_fill",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/st_fill, davis_twomode/st_fill, florentine/st_fill, gnp_und_dense/st_fill, gnp_und_sparse/st_fill, karate/st_fill and 15 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "comparisons": {
@@ -31072,7 +31839,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 96,
+   "agreeing": 35,
    "differing": 2
   }
  },
@@ -31175,6 +31942,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "topological_sort",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/dag_topological_sort, complete6/dag_topological_sort, cycle7_dir/dag_topological_sort, davis_twomode/dag_topological_sort, empty/dag_topological_sort, florentine/dag_topological_sort and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "topological_sort",
@@ -31351,6 +32131,19 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "trav_beam",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_beam, complete6/trav_beam, cycle7_dir/trav_beam, davis_twomode/trav_beam, florentine/trav_beam, gnp_dir_dense/trav_beam and 28 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "trav_bfs_edges",
   "tool": "boost",
   "state": "reported-in-docs",
@@ -31402,6 +32195,19 @@
  },
  {
   "measure": "trav_bfs_edges",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_bfs_edges, complete6/trav_bfs_edges, cycle7_dir/trav_bfs_edges, davis_twomode/trav_bfs_edges, florentine/trav_bfs_edges, gnp_dir_dense/trav_bfs_edges and 28 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "trav_bfs_edges",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: bfs; bfsiter.",
@@ -31431,6 +32237,32 @@
   "documentation": "scikit-network public classes and functions"
  },
  {
+  "measure": "trav_bfs_labeled",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_bfs_labeled, complete6/trav_bfs_labeled, cycle7_dir/trav_bfs_labeled, davis_twomode/trav_bfs_labeled, florentine/trav_bfs_labeled, gnp_dir_dense/trav_bfs_labeled and 28 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "trav_bfs_layers",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_bfs_layers, complete6/trav_bfs_layers, cycle7_dir/trav_bfs_layers, davis_twomode/trav_bfs_layers, empty/trav_bfs_layers, florentine/trav_bfs_layers and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
   "measure": "trav_bfs_layers",
   "tool": "rustworkx",
   "state": "reported-in-docs",
@@ -31449,6 +32281,32 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "trav_dfs_events",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_dfs_events, complete6/trav_dfs_events, cycle7_dir/trav_dfs_events, davis_twomode/trav_dfs_events, empty/trav_dfs_events, florentine/trav_dfs_events and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "trav_edge_bfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_edge_bfs, complete5_dir/trav_edge_bfs_ignore, complete5_dir/trav_edge_bfs_reverse, complete6/trav_edge_bfs, cycle7_dir/trav_edge_bfs, cycle7_dir/trav_edge_bfs_ignore and 59 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "trav_edge_dfs",
@@ -31482,6 +32340,19 @@
  },
  {
   "measure": "trav_edge_dfs",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/trav_edge_dfs, complete5_dir/trav_edge_dfs_ignore, complete5_dir/trav_edge_dfs_reverse, complete6/trav_edge_dfs, cycle7_dir/trav_edge_dfs, cycle7_dir/trav_edge_dfs_ignore and 59 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "trav_edge_dfs",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: dfs; dfsiter.",
@@ -31509,6 +32380,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "tree_lca",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/dag_tree_lca, complete6/dag_tree_lca, cycle7_dir/dag_tree_lca, davis_twomode/dag_tree_lca, empty/dag_tree_lca, florentine/dag_tree_lca and 31 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  },
  {
   "measure": "triad_census",
@@ -32533,6 +33417,19 @@
  },
  {
   "measure": "wl_hash",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/wl_hash, complete5_dir/wl_hash_both_labels, complete5_dir/wl_hash_edge_labels, complete5_dir/wl_hash_iter5_digest8, complete5_dir/wl_hash_node_labels, complete6/wl_hash and 173 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; its value equals the others' on complete5_dir/wl_hash_iter1, complete6/wl_hash_iter1, cycle7_dir/wl_hash_iter1, davis_twomode/wl_hash_iter1, empty/wl_hash_iter1, florentine/wl_hash_iter1 and 31 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "wl_hash",
   "tool": "sknetwork",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. scikit-network 0.33.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (scikit-network public classes and functions); API names: color_weisfeiler_lehman; weisfeiler_lehman_coloring.",
@@ -32540,5 +33437,18 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "scikit-network public classes and functions"
+ },
+ {
+  "measure": "wl_subgraph",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5_dir/wl_subgraph, complete5_dir/wl_subgraph_edge_labels, complete5_dir/wl_subgraph_initial, complete5_dir/wl_subgraph_node_labels, complete6/wl_subgraph, complete6/wl_subgraph_edge_labels and 139 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.",
+  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  }
  }
 ]

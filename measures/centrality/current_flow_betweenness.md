@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Current-flow betweenness {#concept-top}
 
+**Not established: one source.** [Current flow approx](#cx_current_flow_approx): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept id: `current_flow_betweenness`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -44,6 +46,8 @@ Current-flow betweenness approximated from sampled pairs of nodes (random pairs 
 
 ## Current flow approx {#cx_current_flow_approx}
 
+**Not established: one source.** The value is one random run of a single tool, which no other run repeats (`cx_cfb_approx`).
+
 Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).
@@ -54,7 +58,7 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_current_flow_approx-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real\_small\_senate\_month/cx\_cfb\_approx, and no other side judges it there; it agrees on 17 units.
+- <a id="why-cx_current_flow_approx-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real\_small\_senate\_month/cx\_cfb\_approx, and no other side judges it there; its value equals the reference on complete6/cx\_cfb\_approx, davis\_twomode/cx\_cfb\_approx, florentine/cx\_cfb\_approx, gnp\_und\_dense/cx\_cfb\_approx, karate/cx\_cfb\_approx, kite/cx\_cfb\_approx and 11 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -68,6 +72,10 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 ## Current flow subset {#cx_current_flow_subset}
 
+**Not established for every form.** `cx_cfb_subset_nx`, `cx_ecfb_subset_nx`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_cfb_subset` on 1 of 21.
+
 Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness of every node and edge for flow between given source and target nodes.
@@ -78,7 +86,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_current_flow_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real\_small\_senate\_month/cx\_cfb\_subset and real\_small\_senate\_month/cx\_cfb\_subset\_nx, and no other side judges it there; it agrees on 68 units.
+- <a id="why-cx_current_flow_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real\_small\_senate\_month/cx\_cfb\_subset and real\_small\_senate\_month/cx\_cfb\_subset\_nx, and no other side judges it there; its value equals the reference on complete6/cx\_cfb\_subset\_nx, complete6/cx\_ecfb\_subset\_nx, davis\_twomode/cx\_cfb\_subset\_nx, davis\_twomode/cx\_ecfb\_subset\_nx, florentine/cx\_cfb\_subset\_nx, florentine/cx\_ecfb\_subset\_nx and 28 more, but the definition it is held to there restates this tool's own procedure, so the two are one source and their equality is no agreement; it agrees on 34 units.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -95,6 +103,8 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Cx current flow {#cx_current_flow}
+
+**One source on some networks:** `cx_cfb` on 1 of 21, `cx_cfb_raw` on 1 of 21, `cx_ecfb` on 17 of 21, `cx_ecfb_raw` on 17 of 21.
 
 Measure id: `cx_current_flow`. Original family: Centrality.
 

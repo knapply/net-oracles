@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Modularity maximization (Louvain, Leiden, greedy, spectral, exact) {#concept-top}
 
+**Not established: no reference value.** [Naive greedy](#cnx_naive_greedy): see the first lines there.
+
 Family: [Communities](index.html). Subfamily: Modularity-based detection. Concept id: `modularity_maximization`. 13 measures.
 
 ## Notation {#concept-notation}
@@ -75,6 +77,8 @@ Measure id: `fast_greedy`. Original family: Communities.
 
 ## Greedy modularity {#cnx_greedy_modularity}
 
+**One source on some networks:** `nx_greedy_modularity` on 11 of 16, `nx_greedy_modularity_res` on 20 of 25.
+
 Measure id: `cnx_greedy_modularity`. Original family: Communities.
 
 **Definition.** Greedy modularity.
@@ -97,6 +101,8 @@ Measure id: `cnx_greedy_modularity`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
 ## Leading eigen {#leading_eigen}
+
+**One source on some networks:** `leading_eigen` on 2 of 19, `leading_eigen_weighted` on 3 of 7.
 
 Measure id: `leading_eigen`. Original family: Communities.
 
@@ -128,6 +134,10 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 ## Leiden {#leiden}
 
+**Not established for every form.** `leiden_cpm_quality`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `leiden_cpm` on 1 of 7.
+
 Measure id: `leiden`. Original family: Communities.
 
 **Definition.** Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.
@@ -138,7 +148,7 @@ Measure id: `leiden`. Original family: Communities.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-leiden-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_und/leiden\_quality, single\_node/leiden\_quality and two\_triangles\_isolate/leiden\_quality, and no other side judges it there; no other tool or definition oracle has a value on single\_node/leiden\_quality; it agrees on 21 units.
+- <a id="why-leiden-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_und/leiden\_quality, single\_node/leiden\_quality and two\_triangles\_isolate/leiden\_quality, and no other side judges it there; no other tool or definition oracle has a value on single\_node/leiden\_quality; its value equals the reference on complete6/leiden\_cpm\_quality, davis\_twomode/leiden\_cpm\_quality, florentine/leiden\_cpm\_quality, gnp\_und\_dense/leiden\_cpm\_quality, gnp\_und\_sparse/leiden\_cpm\_quality, karate/leiden\_cpm\_quality and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 - <a id="why-leiden-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph (Python) 1.0.0 was run and its value differs from the reference value on davis\_twomode, florentine, multi\_loops\_und, path10, real\_small\_activsg200, real\_weights\_und and 3 more, where the manifest documents the difference (reference pack 2026.12.6). Not unique, as for leiden\_modularity: the candidate's seed-1 value is one of the outcomes igraph's runs reach, but not the most frequent (igraph's most frequent in N of 200 seeds against the candidate's in M: davis\_twomode and southern\_women 0.54719 in 130 against 0.53371 in 62; florentine 0.5475 in 140 against 0.5675 in 45; path10 0.61111 in 168 against 0.58889 in 32; real\_weights\_und 0.40721 in 57 against 0.37452 in 2). Not unique: Leiden's result depends on the random order in which nodes are visited, and the value is that of one seed's run (the definition scores the candidate's partition exactly). On these fixtures the 200 igraph runs end at many values and the candidate's seed-1 value is not the most frequent one (igraph's most frequent outcome, reached in N of 200 seeds, against the candidate's value, reached in M: davis\_twomode and southern\_women 0.33601 in 74 against 0.33184 in 10; multi\_loops\_und 0.35735 in 185 against 0.35330 in 0, the same with the self-loops left out or the parallel edges merged, so the difference lies in the search, not in how modularity counts them). As for leiden\_modularity: weighted\_und 0.42504 in 80 of 200 seeds against the candidate's 0.42562 in 15. Not unique: past what a stable iteration guarantees, which both libraries' answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, which the two libraries document differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the "parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge\_nodes\_constrained, refine\_consider\_comms ALL\_NEIGH\_COMMS) and documents no such draw. Here python-igraph 1.0.0 and leidenalg 0.12.0 reach the same outcomes with frequencies that differ beyond chance (chi-square on the modularity of 200 seeds each, Holm over the pair's four tests): real\_small\_activsg200 p 1.6e-4 (Kolmogorov-Smirnov p 9.7e-5; means 0.79512 and 0.79459), real\_weights\_und p 1.2e-5 (means 0.38960 and 0.38767), twomode\_weighted p 3.3e-5 (means 0.21794 and 0.21711), the best of 200 seeds the same on all three (0.79612, 0.39677, 0.22359); python3 -m runner randomized --references lists every pair. Not unique, as for leiden\_seeds (the refinement's choice of merge, documented differently by the two libraries; every answer of both meets the guarantees): on real\_small\_activsg200 python-igraph 1.0.0 and leidenalg 0.12.0 reach partitions with numbers of groups whose frequencies differ beyond chance (Kolmogorov-Smirnov p 3.6e-7; means 38.67 and 39.30 groups), while their CPM qualities are indistinguishable (means 0.48486 and 0.48443). Not unique, as for leiden\_seeds (the refinement's choice of merge, documented differently by the two libraries; every answer of both meets the guarantees): python-igraph 1.0.0 and leidenalg 0.12.0 reach the outcomes with frequencies that differ beyond chance on real\_small\_activsg200 (chi-square p 2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real\_weights\_und (p 8.7e-12; means 0.42416 and 0.42409) and weighted\_und (p 3e-8; means 0.42516 and 0.42440), with the same best of 200 seeds on all three (0.86630, 0.43069, 0.42606). 16 comparisons differ and 62 agree. **Reason incomplete:** the sources do not name the convention class of the difference.
 - <a id="why-leiden-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. NetworKit 11.2.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (NetworKit public classes and functions); API names: ParallelLeiden.
 - <a id="why-leiden-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. scikit-network 0.33.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (scikit-network public classes and functions); API names: Leiden.
@@ -156,6 +166,10 @@ Measure id: `leiden`. Original family: Communities.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork), [traag2019louvain](../../references.html#traag2019louvain)
 
 ## Leiden seeded {#cnx_leiden_seeded}
+
+**Not established for every form.** `nx_leiden_seeded_valid`: the reference is the same on every network, so a match says nothing about the tool.
+
+**One source on some networks:** `nx_leiden_seeded` on 5 of 7.
 
 Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
@@ -206,6 +220,8 @@ Measure id: `cat_iteration_louvain`. Original family: Communities.
 **Tools cited:** [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Louvain modularity {#louvain_modularity}
+
+**One source on some networks:** `louvain_modularity` on 1 of 5, `louvain_modularity_resolution` on 1 of 8.
 
 Measure id: `louvain_modularity`. Original family: Communities.
 
@@ -267,6 +283,10 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 ## Louvain seeded {#cnx_louvain_seeded}
 
+**Not established for every form.** `nx_louvain_seeded_valid`: the reference is the same on every network, so a match says nothing about the tool.
+
+**One source on some networks:** `nx_louvain_seeded` on 4 of 6.
+
 Measure id: `cnx_louvain_seeded`. Original family: Communities.
 
 **Definition.** Louvain seeded.
@@ -284,6 +304,8 @@ Measure id: `cnx_louvain_seeded`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Naive greedy {#cnx_naive_greedy}
+
+**Not established: no reference value.** The answer is one tool's own choice among many, and only its properties can be checked (`nx_naive_greedy_modularity`).
 
 Measure id: `cnx_naive_greedy`. Original family: Communities.
 
@@ -306,6 +328,8 @@ Measure id: `cnx_naive_greedy`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Naive greedy nx {#cnx_naive_greedy_nx}
+
+**One source on some networks:** `nx_naive_greedy_exact` on 9 of 13.
 
 Measure id: `cnx_naive_greedy_nx`. Original family: Communities.
 

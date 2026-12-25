@@ -40,6 +40,8 @@ Communicability betweenness of every node: the loss of communicability when the 
 
 ## Communicability betweenness {#cx_communicability_betweenness}
 
+**One source on some networks:** `cx_cbc` on 4 of 21.
+
 Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 
 **Definition.** Communicability betweenness of every node: the loss of communicability when the node's edges are removed (Estrada, Higham and Hatano 2009).

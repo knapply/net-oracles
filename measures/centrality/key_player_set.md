@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Key player set (KPP) {#concept-top}
 
+**Not established: one source.** [Kpp\_optimum / distance\_fragmentation](#kpp_optimum-distance_fragmentation), [Kpp\_optimum / distance\_reach](#kpp_optimum-distance_reach), [Kpp\_optimum / fragmentation](#kpp_optimum-fragmentation), [Kpp\_optimum / m\_reach](#kpp_optimum-m_reach): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Key players. Concept id: `key_player_set`. 5 measures.
 
 ## Notation {#concept-notation}
@@ -40,13 +42,20 @@ The set of k key players that best satisfies a key player criterion (Borgatti's 
 
 ## Kpp\_optimum / distance\_fragmentation {#kpp_optimum-distance_fragmentation}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_distance_fragmentation_optimum_k2`).
+
 Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_fragmentation-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_fragmentation-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-kpp_optimum-distance_fragmentation-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on gnp\_dir\_sparse/kpp\_distance\_fragmentation\_optimum\_k2, real\_small\_activsg200/kpp\_distance\_fragmentation\_optimum\_k2, real\_small\_bea\_use71/kpp\_distance\_fragmentation\_optimum\_k2, real\_small\_borders\_africa/kpp\_distance\_fragmentation\_optimum\_k2, real\_small\_borders\_europe/kpp\_distance\_fragmentation\_optimum\_k2, real\_small\_glottolog\_chibchan/kpp\_distance\_fragmentation\_optimum\_k2 and 6 more; its value equals the reference on complete5\_dir/kpp\_distance\_fragmentation\_optimum\_k2, complete6/kpp\_distance\_fragmentation\_optimum\_k2, cycle7\_dir/kpp\_distance\_fragmentation\_optimum\_k2, davis\_twomode/kpp\_distance\_fragmentation\_optimum\_k2, empty/kpp\_distance\_fragmentation\_optimum\_k2, florentine/kpp\_distance\_fragmentation\_optimum\_k2 and 19 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
+- <a id="why-kpp_optimum-distance_fragmentation-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for keyplayer: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete6/kpp\_distance\_fragmentation\_optimum\_k2, davis\_twomode/kpp\_distance\_fragmentation\_optimum\_k2, florentine/kpp\_distance\_fragmentation\_optimum\_k2, gnp\_und\_dense/kpp\_distance\_fragmentation\_optimum\_k2, gnp\_und\_sparse/kpp\_distance\_fragmentation\_optimum\_k2, karate/kpp\_distance\_fragmentation\_optimum\_k2 and 12 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -60,16 +69,19 @@ Measure id: `kpp_optimum:distance_fragmentation`. Original family: Centrality.
 
 ## Kpp\_optimum / distance\_reach {#kpp_optimum-distance_reach}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_distance_reach_optimum_k2`).
+
 Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Distance-weighted reach has no value on a network without edges; the definition gives 0.4. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-distance_reach-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Distance-weighted reach has no value on a network without edges; the definition gives 0.4. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-kpp_optimum-distance_reach-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/kpp\_distance\_reach\_optimum\_k2, complete6/kpp\_distance\_reach\_optimum\_k2, cycle7\_dir/kpp\_distance\_reach\_optimum\_k2, davis\_twomode/kpp\_distance\_reach\_optimum\_k2, empty/kpp\_distance\_reach\_optimum\_k2, florentine/kpp\_distance\_reach\_optimum\_k2 and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 - <a id="why-kpp_optimum-distance_reach-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> keyplayer 1.0.4 was run (kpcent with 'mreach.closeness', M = Inf, binary = TRUE) and on the edgeless five-node fixture empty it gives no number for any set of two nodes, where the published definition gives (\|S\| + the sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5 = 0.4, as the definition oracle computes: an unreachable node contributes 0. (The -Inf first recorded was the start value of the oracle script's search over the sets, returned when no set scored a number; corrected 14 December 2026, when fuzz seed 20261214000 showed the same on 3-node edgeless graphs.) On every other fixture it agrees with the definition oracle. Finding F091. Findings: [F091](../../findings.html#f091).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
@@ -88,16 +100,19 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 ## Kpp\_optimum / fragmentation {#kpp_optimum-fragmentation}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_fragmentation_optimum_k2`).
+
 Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-kpp_optimum-fragmentation-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-fragmentation-sna">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-kpp_optimum-fragmentation-ucinet">details</a></td><td></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
+- <a id="why-kpp_optimum-fragmentation-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for sna: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/kpp\_fragmentation\_optimum\_k2, complete6/kpp\_fragmentation\_optimum\_k2, cycle7\_dir/kpp\_fragmentation\_optimum\_k2, davis\_twomode/kpp\_fragmentation\_optimum\_k2, empty/kpp\_fragmentation\_optimum\_k2, florentine/kpp\_fragmentation\_optimum\_k2 and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 - <a id="why-kpp_optimum-fragmentation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
@@ -106,13 +121,20 @@ Measure id: `kpp_optimum:fragmentation`. Original family: Centrality.
 
 ## Kpp\_optimum / m\_reach {#kpp_optimum-m_reach}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`kpp_m_reach_optimum_k3`).
+
 Measure id: `kpp_optimum:m_reach`. Original family: Centrality.
 
 **Definition.** The set of k key players that best satisfies a key player criterion (Borgatti's greedy swap search or exact enumeration), with its score.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>kpcent</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-m_reach-pyigraph">details</a></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-kpp_optimum-m_reach-keyplayer">details</a></td><td><code>kpcent</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-kpp_optimum-m_reach-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. No other tool or definition oracle has a value on real\_small\_activsg200/kpp\_m\_reach\_optimum\_k3 and real\_small\_senate\_month/kpp\_m\_reach\_optimum\_k3; its value equals the reference on complete5\_dir/kpp\_m\_reach\_optimum\_k3, complete6/kpp\_m\_reach\_optimum\_k3, cycle7\_dir/kpp\_m\_reach\_optimum\_k3, davis\_twomode/kpp\_m\_reach\_optimum\_k3, empty/kpp\_m\_reach\_optimum\_k3, florentine/kpp\_m\_reach\_optimum\_k3 and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
+- <a id="why-kpp_optimum-m_reach-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for keyplayer: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/kpp\_m\_reach\_optimum\_k3, complete6/kpp\_m\_reach\_optimum\_k3, cycle7\_dir/kpp\_m\_reach\_optimum\_k3, davis\_twomode/kpp\_m\_reach\_optimum\_k3, empty/kpp\_m\_reach\_optimum\_k3, florentine/kpp\_m\_reach\_optimum\_k3 and 20 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

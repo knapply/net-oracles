@@ -46,6 +46,8 @@ A greedy colouring: the colour of every node, from 0, by one of seven node-order
 
 ## Coloring {#st_coloring}
 
+**One source on some networks:** `st_coloring` on 4 of 6.
+
 Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 
 **Definition.** Coloring.
@@ -67,6 +69,10 @@ Measure id: `st_coloring`. Original family: Graph theory and combinatorics.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Greedy color {#greedy_color}
+
+**Not established for every form.** `color_largest_first`, `color_saturation_whole_degree`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `color_independent_set` on 3 of 5.
 
 Measure id: `greedy_color`. Original family: Graph theory and combinatorics.
 

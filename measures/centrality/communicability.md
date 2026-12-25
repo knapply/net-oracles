@@ -40,6 +40,8 @@ Communicability of every pair of nodes: the matrix exponential of the adjacency 
 
 ## Communicability {#cx_communicability}
 
+**One source on some networks:** `cx_communicability` on 1 of 21.
+
 Measure id: `cx_communicability`. Original family: Centrality.
 
 **Definition.** Communicability of every pair of nodes: the matrix exponential of the adjacency matrix, per component (Estrada and Hatano 2008).

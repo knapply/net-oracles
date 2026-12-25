@@ -20,6 +20,8 @@ Krackhardt graph-theoretic dimensions. Entries grouped here: Krackhardt graph-th
 
 ## Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness) {#krackhardt_dimensions}
 
+**One source on some networks:** `krackhardt_dimensions` on 1 of 37, `krackhardt_lubness` on 5 of 37.
+
 Measure id: `krackhardt_dimensions`. Original family: Descriptive statistics.
 
 **Definition.** Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness).

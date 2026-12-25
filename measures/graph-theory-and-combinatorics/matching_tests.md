@@ -36,6 +36,8 @@ Matching and perfect-matching tests. Entries grouped here: Check matching.
 
 ## Check matching {#check_matching}
 
+**Not established for every form.** `matching_check_maximal`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
 Measure id: `check_matching`. Original family: Graph theory and combinatorics.
 
 **Definition.** Check matching.

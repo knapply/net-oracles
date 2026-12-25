@@ -58,6 +58,8 @@ Measure id: `gb_mcb_weight`. Original family: Traversal, trees and DAGs.
 
 ## Min basis {#min_basis}
 
+**One source on some networks:** `cyc_min_basis_check` on 2 of 21.
+
 Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 
 **Definition.** A minimum cycle basis of an undirected network and the weight of each cycle (de Pina).
@@ -81,6 +83,8 @@ Measure id: `min_basis`. Original family: Graph theory and combinatorics.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Min basis weights {#min_basis_weights}
+
+**One source on some networks:** `cyc_min_basis_weights` on 1 of 20.
 
 Measure id: `min_basis_weights`. Original family: Graph theory and combinatorics.
 

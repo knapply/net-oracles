@@ -40,6 +40,8 @@ Fluid communities of a connected undirected network: k groups found by density-p
 
 ## Fluid communities {#fluid_communities}
 
+**Not established for every form.** `fluid_groups`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `fluid_communities`. Original family: Communities.
 
 **Definition.** Fluid communities of a connected undirected network: k groups found by density-propagating sweeps.

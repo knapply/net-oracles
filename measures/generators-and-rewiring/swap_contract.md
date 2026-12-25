@@ -44,6 +44,10 @@ Connectivity-preserving double edge swaps of a connected undirected network, as 
 
 ## Swap contract {#swap_contract}
 
+**Not established for every form.** `reference_lattice`, `reference_random`, `swap_connected`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `swap_directed` on 2 of 16.
+
 Measure id: `swap_contract`. Original family: Generators and rewiring.
 
 **Definition.** Connectivity-preserving double edge swaps of a connected undirected network, as the rewired edge list and the number of swaps kept.

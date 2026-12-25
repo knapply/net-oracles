@@ -10,6 +10,10 @@ nav_exclude: true
 
 # Stress-based layouts {#concept-top}
 
+**Not established: no reference value.** [Layout stress quality](#layout_stress_quality): see the first lines there.
+
+**Not established: one source.** [Layout stress value](#layout_stress_value): see the first lines there.
+
 Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `stress_layout`. 8 measures.
 
 ## Notation {#concept-notation}
@@ -78,6 +82,8 @@ Measure id: `cat_constrained_d_layout_stress3`. Original family: Layout.
 
 ## Layout stress quality {#layout_stress_quality}
 
+**Not established: no reference value.** Only a limit is compared, not a value (`layout_stress_vs_kamada_kawai`, `layout_stress_vs_kamada_kawai_weighted`).
+
 Measure id: `layout_stress_quality`. Original family: Layout.
 
 **Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
@@ -102,13 +108,19 @@ Measure id: `layout_stress_quality`. Original family: Layout.
 
 ## Layout stress value {#layout_stress_value}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`layout_stress_value`, `layout_stress_value_weighted`).
+
 Measure id: `layout_stress_value`. Original family: Layout.
 
 **Definition.** Stress-majorization layout: two coordinates per node whose distances approximate the graph distances, on all pairs or on pivots.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-layout_stress_value-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-layout_stress_value-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. Its value equals the reference on complete5\_dir/layout\_stress\_value, complete6/layout\_stress\_value, cycle7\_dir/layout\_stress\_value, davis\_twomode/layout\_stress\_value, empty/layout\_stress\_value, florentine/layout\_stress\_value and 40 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

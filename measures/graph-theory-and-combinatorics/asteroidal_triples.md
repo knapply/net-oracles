@@ -38,6 +38,8 @@ Asteroidal triples and AT-free graphs. Entries grouped here: Asteroidal; At free
 
 ## Asteroidal {#st_asteroidal}
 
+**One source on some networks:** `st_asteroidal` on 1 of 6.
+
 Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Definition.** Asteroidal.
@@ -48,7 +50,7 @@ Measure id: `st_asteroidal`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_asteroidal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on davis\_twomode/st\_asteroidal, florentine/st\_asteroidal, gnp\_und\_dense/st\_asteroidal, gnp\_und\_sparse/st\_asteroidal, karate/st\_asteroidal, kite/st\_asteroidal and 9 more, and no other side judges it there; no other tool or definition oracle has a value on complete6/st\_asteroidal, davis\_twomode/st\_asteroidal, florentine/st\_asteroidal, gnp\_und\_dense/st\_asteroidal, gnp\_und\_sparse/st\_asteroidal, karate/st\_asteroidal and 15 more; it agrees on 21 units.
+- <a id="why-st_asteroidal-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on davis\_twomode/st\_asteroidal, florentine/st\_asteroidal, gnp\_und\_dense/st\_asteroidal, gnp\_und\_sparse/st\_asteroidal, karate/st\_asteroidal, kite/st\_asteroidal and 9 more, and no other side judges it there; no other tool or definition oracle has a value on complete6/st\_asteroidal, davis\_twomode/st\_asteroidal, florentine/st\_asteroidal, gnp\_und\_dense/st\_asteroidal, gnp\_und\_sparse/st\_asteroidal, karate/st\_asteroidal and 15 more; its value equals the others' on davis\_twomode/st\_asteroidal\_valid, florentine/st\_asteroidal\_valid, gnp\_und\_dense/st\_asteroidal\_valid, gnp\_und\_sparse/st\_asteroidal\_valid, karate/st\_asteroidal\_valid, kite/st\_asteroidal\_valid and 9 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input; it agrees on 6 units.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -36,6 +36,10 @@ Prominent group. Entries grouped here: Prominent group.
 
 ## Prominent group {#nxo_prominent}
 
+**Not established for every form.** `nxo_prominent_greedy`: the answer follows NetworkX's own order or tie rule, which the reference restates. `nxo_prominent_group`, `nxo_prominent_group_options`: the answer follows one tool's own search order.
+
+**One source on some networks:** `nxo_prominent_value` on 2 of 26, `nxo_prominent_value_options` on 4 of 8.
+
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
 **Definition.** Prominent group.

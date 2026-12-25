@@ -42,6 +42,10 @@ Flow betweenness of every node: the share of maximum flow between other pairs th
 
 ## Flow betweenness {#flow_betweenness}
 
+**Not established for every form.** `flow_betweenness_all_pairs`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `flow_betweenness_max`: the reading or the scale is sna's own, which the reference restates.
+
+**One source on some networks:** `flow_betweenness` on 6 of 37, `flow_betweenness_capacity` on 3 of 12, `flow_betweenness_fractional` on 6 of 37, `flow_betweenness_normalized` on 9 of 37.
+
 Measure id: `flow_betweenness`. Original family: Centrality.
 
 **Definition.** Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.

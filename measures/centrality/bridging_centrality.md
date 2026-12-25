@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Bridging centrality {#concept-top}
 
+**Not established: one source.** [Bridging centrality](#bridging_centrality): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `bridging_centrality`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -35,6 +37,8 @@ Bridging centrality. Entries grouped here: Bridging centrality.
 <div class="edge-details"><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Isolated nodes</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Disconnected graph</summary><ul><li>No tool entries.</li></ul></details></div>
 
 ## Bridging centrality {#bridging_centrality}
+
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`bridging_centrality`).
 
 Measure id: `bridging_centrality`. Original family: Roles and positions.
 

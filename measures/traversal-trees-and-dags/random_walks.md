@@ -40,6 +40,10 @@ Random walks. Entries grouped here: Random walk generation and sampling; Random 
 
 ## Random walk generation and sampling {#random_walk_sampling}
 
+**Not established for every form.** `rws_nodes_weighted`: the reference is the same on every network, so a match says nothing about the tool.
+
+**One source on some networks:** `rws_nodes` on 23 of 37, `rws_visits_weighted` on 2 of 12.
+
 Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
 **Definition.** Random walk generation and sampling.
@@ -50,13 +54,17 @@ Measure id: `random_walk_sampling`. Original family: Traversal, trees and DAGs.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-random_walk_sampling-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_dir/rws\_visits, multi\_loops\_und/rws\_visits and real\_small\_go\_slim/rws\_visits, and no other side judges it there; its value equals the others' on les\_miserables/rws\_nodes\_weighted, real\_small\_activsg200/rws\_nodes\_weighted, real\_small\_osm\_village/rws\_nodes\_weighted, real\_small\_state\_migration/rws\_nodes\_weighted, real\_weights\_dir/rws\_nodes\_weighted, real\_weights\_und/rws\_nodes\_weighted and 3 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input; it agrees on 70 units.
+- <a id="why-random_walk_sampling-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_dir/rws\_visits, multi\_loops\_und/rws\_visits and real\_small\_go\_slim/rws\_visits, and no other side judges it there; its value equals the reference on complete5\_dir/rws\_nodes, complete6/rws\_nodes, cycle7\_dir/rws\_nodes, davis\_twomode/rws\_nodes, florentine/rws\_nodes, gnp\_dir\_dense/rws\_nodes and 17 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula, so the two are one source and their equality is no agreement; its value equals the others' on les\_miserables/rws\_nodes\_weighted, real\_small\_activsg200/rws\_nodes\_weighted, real\_small\_osm\_village/rws\_nodes\_weighted, real\_small\_state\_migration/rws\_nodes\_weighted, real\_weights\_dir/rws\_nodes\_weighted, real\_weights\_und/rws\_nodes\_weighted and 3 more, but there the reference is one constant on every fixture (harness/constant\_references.tsv), so agreeing on it says nothing about the input; it agrees on 47 units.
 - <a id="why-random_walk_sampling-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. JGraphT 1.5.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*)); API names: RandomWalkVertexIterator.
 - <a id="why-random_walk_sampling-boost"></a>**[Boost Graph Library](../../tools/boost.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. Boost Graph Library 1.90 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (Boost Graph Library 1.90 documentation: table of contents (algorithms and random-graph tools) plus algorithm headers it omits); API names: loop\_erased\_random\_walk.
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [siek2002boost](../../references.html#siek2002boost)
 
 ## Random walks {#random_walk}
+
+**Not established for every form.** `rw_valid`, `rw_valid_weighted`: the reference is the same on every network, so a match says nothing about the tool.
+
+**One source on some networks:** `rw_end_weighted` on 2 of 12.
 
 Measure id: `random_walk`. Original family: Traversal, trees and DAGs.
 

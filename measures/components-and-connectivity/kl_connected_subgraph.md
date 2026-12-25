@@ -20,6 +20,8 @@ KL-connected subgraph. Entries grouped here: Kl.
 
 ## Kl {#st_kl}
 
+**One source on some networks:** `st_kl` on 26 of 37.
+
 Measure id: `st_kl`. Original family: Graph theory and combinatorics.
 
 **Definition.** Kl.

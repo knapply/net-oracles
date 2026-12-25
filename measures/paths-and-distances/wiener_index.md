@@ -48,6 +48,10 @@ Sum of the distances over unordered pairs (ordered pairs in a directed network);
 
 ## Index {#dm_index}
 
+**Not established for every form.** `dm_hyper_wiener_networkx`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `dm_wiener_strength` on 1 of 11.
+
 Measure id: `dm_index`. Original family: Paths and distances.
 
 **Definition.** Sum of the distances over unordered pairs (ordered pairs in a directed network); infinite unless connected.

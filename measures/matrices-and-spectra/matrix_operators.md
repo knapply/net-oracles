@@ -30,6 +30,10 @@ Graph matrix operators. Entries grouped here: Graph matrix operators (adjacency,
 
 ## Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence) {#matrix_operators}
 
+**Not established for every form.** `gmx_ihara_bass`, `gmx_non_backtracking`, `gmx_non_backtracking_ones`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `gmx_incidence` on 4 of 37, `gmx_signless` on 4 of 37, `gmx_signless_weighted` on 2 of 12.
+
 Measure id: `matrix_operators`. Original family: Matrices and spectra.
 
 **Definition.** Graph matrix operators (adjacency, Laplacian, Hashimoto, incidence).

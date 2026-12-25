@@ -42,6 +42,10 @@ Continuous core-periphery fit: a coreness score per node by MINRES or by correla
 
 ## Core periphery continuous {#core_periphery_continuous}
 
+**Not established for every form.** `core_periphery_minres_vs_cpnet`: only a limit is compared, not a value.
+
+**One source on some networks:** `core_periphery_correlation` on 31 of 34, `core_periphery_minres` on 2 of 34.
+
 Measure id: `core_periphery_continuous`. Original family: Roles and positions.
 
 **Definition.** Continuous core-periphery fit: a coreness score per node by MINRES or by correlation with the pattern c\_i c\_j.

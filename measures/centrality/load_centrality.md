@@ -42,6 +42,8 @@ Load centrality of every node: flow split equally among predecessors (Goh, Kahng
 
 ## Load {#cx_load}
 
+**One source on some networks:** `cx_load_weighted` on 4 of 9, `cx_load_weighted_definition` on 4 of 9.
+
 Measure id: `cx_load`. Original family: Centrality.
 
 **Definition.** Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).

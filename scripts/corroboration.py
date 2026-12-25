@@ -254,7 +254,7 @@ def load_lineage(path: Path = LINEAGE) -> dict:
             "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
             "delivers": load_delivers(),
             "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "restated": d.get("restated", []), "same": d.get("same", [])}
+            "restated": d.get("restated", []), "same": d.get("same", []), "unsettled": d.get("unsettled", [])}
 
 
 def _covers(entries, e: str) -> bool:
@@ -406,6 +406,29 @@ def restated_of(lin: dict) -> dict:
     return {e: r for r in lin.get("restated", []) for e in r.get("entries", [])}
 
 
+# What of one tool a restated definition holds to (`what` of a [[restated]] table), in the words of the page.
+ONE_TOOL = {
+    "order": "the answer follows {tool}'s own order or tie rule, which the reference restates",
+    "format": "the answer is written in {tool}'s own format, which the reference restates",
+    "convention": "the reading or the scale is {tool}'s own, which the reference restates",
+}
+
+
+def unsettled_review(lin: dict, manifest: dict, area: dict) -> list[str]:
+    """Problems of the [[unsettled]] tables: a reading of ours, on the directed networks, nobody has confirmed."""
+    problems = []
+    for i, r in enumerate(lin.get("unsettled", [])):
+        where = f"agreement/lineage.toml: [[unsettled]] {i + 1}"
+        if set(r) != {"area", "entries", "on", "why", "settled_by"} or r["on"] != "directed":
+            problems.append(f"{where}: takes area, entries, on = \"directed\", why and settled_by")
+            continue
+        problems += [f"{where}: {e} is not a manifest entry of area {r['area']}" for e in r["entries"]
+                     if e not in manifest or area.get(e) != r["area"]]
+        problems += [f"{where}: {k} must say it in at least {MIN_RESTATED_WORDS} words" for k in ("why", "settled_by")
+                     if len(r[k].split()) < MIN_RESTATED_WORDS]
+    return problems
+
+
 def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = True) -> list[str]:
     """Problems of the [[restated]] tables: each names an area, the lineage of the tool whose
     procedure the definition restates (a tool that is an oracle of every listed entry), why, and
@@ -420,13 +443,15 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
         where = f"agreement/lineage.toml: [[restated]] {i + 1} ({r.get('area', 'no area')})"
         if not every_area and r.get("area") not in known:
             continue
-        keys = {"area", "lineage", "entries", "why", "corroborated_by"}
+        keys = {"area", "lineage", "what", "entries", "why", "corroborated_by"}
         if set(r) != keys:
             problems.append(f"{where}: takes exactly {sorted(keys)}")
             continue
         if not isinstance(r["entries"], list) or not r["entries"]:
             problems.append(f"{where}: entries must be a list of manifest entries (no '*': each is reviewed)")
             continue
+        if r["what"] not in ONE_TOOL:
+            problems.append(f"{where}: what is {r['what']!r}, one of {', '.join(ONE_TOOL)}: what of the tool is restated")
         for k in ("why", "corroborated_by"):
             if len(str(r[k]).split()) < MIN_RESTATED_WORDS:
                 problems.append(f"{where}: {k} must say it in at least {MIN_RESTATED_WORDS} words")
@@ -499,11 +524,20 @@ def told_apart(ent: dict, groups: list) -> dict:
     return {"corroborated_entries": len(good), "counted_once": len(good) - again}
 
 
+def constant_lines() -> dict:
+    """{entry: (outcome, why)} of harness/constant_references.tsv."""
+    with open(refs.CONSTANT_LIST) as fh:
+        rows = [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
+    return {x[0]: (x[2], x[3] if len(x) > 3 else "") for x in rows if len(x) > 2}
+
+
+def constant_outcomes() -> dict:
+    return {e: o for e, (o, _w) in constant_lines().items()}
+
+
 def object_checked(names) -> int:
     """How many of the constant entries the runner computes from the answered object (outcome b)."""
-    with open(refs.CONSTANT_LIST) as fh:
-        rows = [ln.split("\t") for ln in fh if not ln.startswith("#")]
-    return len({x[0] for x in rows if len(x) > 2 and x[2] == "b"} & set(names))
+    return sum(constant_outcomes().get(e) == "b" for e in names)
 
 
 def repeats(harness: Path, entries, skip=(), same=()) -> list[list[str]]:
@@ -766,7 +800,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     if harness == HARNESS:
         problems += delivers_review(lin, manifest)
     problems += restated_review(lin, manifest, area, every_area=harness == HARNESS)
+    unsettled = {e for r in lin.get("unsettled", []) for e in r["entries"]}
     if harness == HARNESS:
+        problems += unsettled_review(lin, manifest, area)
         problems += [f"agreement/lineage.toml: [[same]] names {e}, no entry of the manifest"
                      for s in lin.get("same", []) for e in s["entries"] if e not in manifest]
 
@@ -876,6 +912,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                                             "expect": want, "outcome": got, "ok": got == want})
                         planted_areas.add(area[e])
         case_ids = []
+        open_reading = e in unsettled and json.loads((harness / "fixtures" / g / "meta.json").read_text())["directed"]
         for f, c in cases.get((g, e), []):
             cid = f"answers:{f['id']}"
             hit = None
@@ -885,7 +922,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                 part = side_part(c, s)
                 if part is not None and exact_compare(vc, part, s["row"]):
                     whole = positions_of(c) is None or len(part) == side_size(c, s)
-                    if whole:
+                    if whole and not open_reading:
                         agrees[o].add(cid)
                     hit = hit or o
                     checks.append({"family": f["id"], "fixture": g, "entry": e, "against": o,
@@ -1019,6 +1056,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             "steps": steps_reasons(ent, manifest, lin),
             "delivers": dict(sorted(collections.Counter(k for k, _g in lin["delivers"].values()).items())),
             "object_rows": object_rows, "marker_rows": dict(sorted(marker_rows.items())),
+            "lin": lin, "links": entry_links(manifest)["links"],
             "repeats": repeats(harness, manifest, constant, [s["entries"] for s in lin.get("same", []) if set(s["entries"]) <= set(manifest)])}
 
 
@@ -1029,10 +1067,14 @@ def lane_of(a: str) -> str:
     return LANE_REST
 
 
-def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
+def entry_links(manifest: dict) -> dict:
+    """The measures and {(entry, tool): measure}, as the agreement lane links them."""
     measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
-    link_map, skip = agr.load_map()
-    links = agr.measure_links(manifest, measures, link_map, skip)
+    return {"measures": measures, "links": agr.measure_links(manifest, measures, *agr.load_map())}
+
+
+def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
+    links = entry_links(manifest)["links"]
     entry_measure = {}
     for (e, _t), m in sorted(links.items()):
         entry_measure.setdefault(e, m)
@@ -1393,8 +1435,92 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     files = {OUT / "summary.json": json.dumps(summary, indent=1) + "\n",
              LANES_MD: lanes_md(res["lanes"], summary, reasons),
              OUT / "entries.csv": csv_text(ecols, erows),
+             OUT / "measures.json": json.dumps(measure_states(
+                 ent, reasons, res["lin"], res["links"], constant_outcomes()),
+                 indent=1) + "\n",
+             OUT / "open.json": json.dumps(open_entries(ent, reasons, res["lin"], res["links"], constant_lines()),
+                                           indent=1) + "\n",
              OUT / "lanes.csv": csv_text(lcols, res["lanes"])}
     return files, tables, summary, problems
+
+
+# Why an entry without a second source has none, in the words of its measure's page. `restated` takes them
+# from ONE_TOOL.
+PLAIN = {
+    "steps": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "in_house": "no tool returns this value: both sides are scripts written here",
+    "seeded": "the value is one random run of a single tool, which no other run repeats",
+    "tool_domain": "nobody else computes this value: every tool refuses the networks where it is known exactly",
+    "tool_order": "the answer follows one tool's own search order",
+    "refusal": "the entry holds no value: it tests which inputs a tool refuses",
+    "bound": "only a limit is compared, not a value",
+    "heuristic": "the answer is one tool's own choice among many, and only its properties can be checked",
+    "undefined": "no network compared has a value",
+}
+REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a known answer the oracles compute
+NOTHING = "the reference is the same on every network, so a match says nothing about the tool"
+STATES = ("established", "one_source", "no_reference", "nothing_checked")
+
+
+def plain_reason(e: str, d: dict, reasons: dict, restated: dict, names: dict) -> str:
+    """In plain words, why the value of an entry that is not corroborated is not established."""
+    if d["status"] == "constant":
+        return NOTHING
+    kind = reasons.get(e, {}).get("kind", "")
+    if kind == "restated":
+        r = restated[e]
+        return ONE_TOOL[r["what"]].format(tool=names.get(r["lineage"], r["lineage"]))
+    return PLAIN.get(kind, "no second source is named")
+
+
+def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: dict) -> list[dict]:
+    """data/corroboration/open.json: every entry whose value is not established, with what is missing and
+    its measure where it has one; for the page not-established.md."""
+    _library, names = agr.tools_info()
+    of, restated, out = collections.defaultdict(set), restated_of(lin), []
+    for (e, _t), m in links.items():
+        of[e].add(m)
+    for e, d in sorted(ent.items()):
+        if d["status"] in ("corroborated", "partial") or constants.get(e, ("",))[0] in REAL_CONSTANT:
+            continue
+        state = {"uncorroborated": "one_source", "no-reference": "no_reference", "constant": "nothing_checked"}[d["status"]]
+        detail = constants[e][1] if state == "nothing_checked" else reasons.get(e, {}).get("reason", "")
+        out.append({"entry": e, "measures": sorted(of[e]), "state": state,
+                    "why": plain_reason(e, d, reasons, restated, names), "detail": detail})
+    return out
+
+
+def measure_states(ent: dict, reasons: dict, lin: dict, links: dict, outcomes: dict) -> list[dict]:
+    """data/corroboration/measures.json: per measure with an entry, whether its value is established and
+    what is not (`open`: the entries by reason), for the first lines of its page (scripts/build.py)."""
+    _library, names = agr.tools_info()
+    of = collections.defaultdict(set)
+    for (e, _t), m in links.items():
+        of[m].add(e)
+    restated, out = restated_of(lin), []
+    for m in sorted(of):
+        why, partial, good, seen = collections.defaultdict(list), [], 0, set()
+        for e in sorted(of[m]):
+            d = ent[e]
+            if d["status"] in ("corroborated", "partial"):
+                good += 1
+                if d["status"] == "partial":
+                    partial.append({"entry": e, "one_source": d["rows"] - d["corroborated_rows"], "of": d["rows"]})
+            elif d["status"] == "constant":
+                if outcomes.get(e) in REAL_CONSTANT:
+                    good += 1
+                else:
+                    why[plain_reason(e, d, reasons, restated, names)].append(e)
+                    seen.add("nothing_checked")
+            else:
+                why[plain_reason(e, d, reasons, restated, names)].append(e)
+                seen.add("one_source" if d["status"] == "uncorroborated" else "no_reference")
+        state = "established" if good else next(s for s in STATES if s in seen)
+        out.append({"measure": m, "state": state, "established_entries": good,
+                    "open": [{"why": w, "entries": es} for w, es in sorted(why.items())], "partial": partial,
+                    "unsettled": [{k: r[k] for k in ("on", "why", "settled_by")} for r in lin.get("unsettled", [])
+                                  if set(r["entries"]) & of[m]]})
+    return out
 
 
 def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> str:

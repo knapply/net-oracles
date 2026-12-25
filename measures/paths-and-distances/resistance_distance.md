@@ -64,6 +64,8 @@ Measure id: `cx_effective_resistance`. Original family: Descriptive statistics.
 
 ## Resistance {#cx_resistance}
 
+**One source on some networks:** `cx_resistance` on 3 of 21.
+
 Measure id: `cx_resistance`. Original family: Centrality.
 
 **Definition.** Resistance distance between every pair of nodes, infinite across components (Klein and Randic 1993).

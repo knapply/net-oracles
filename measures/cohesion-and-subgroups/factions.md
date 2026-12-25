@@ -58,6 +58,8 @@ Measure id: `cat_factions`. Original family: Cohesion and subgroups.
 
 ## Factions errors {#factions_errors}
 
+**One source on some networks:** `factions_errors_k2` on 9 of 11, `factions_errors_k3` on 6 of 8.
+
 Measure id: `factions_errors`. Original family: Cohesion and subgroups.
 
 **Definition.** Factions: a partition into k groups that best fits the ideal pattern of ties inside groups only, by tabu search from random starts.

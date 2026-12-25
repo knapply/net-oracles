@@ -40,6 +40,8 @@ Nodes of largest eccentricity; empty unless the network is (strongly) connected,
 
 ## Periphery {#dm_periphery}
 
+**One source on some networks:** `dm_periphery_weighted` on 1 of 11.
+
 Measure id: `dm_periphery`. Original family: Paths and distances.
 
 **Definition.** Nodes of largest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.

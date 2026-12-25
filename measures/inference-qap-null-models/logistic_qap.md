@@ -38,6 +38,10 @@ Logistic MR-QAP. Entries grouped here: Logistic MR-QAP.
 
 ## Logistic MR-QAP {#lr_qap}
 
+**Not established for every form.** `lr_qap_exact`, `lr_qap_y_exact`: no tool returns this value: both sides are scripts written here.
+
+**One source on some networks:** `lr_qap` on 1 of 31, `lr_qap_p` on 1 of 31.
+
 Measure id: `lr_qap`. Original family: Inference (QAP, null models).
 
 **Definition.** Logistic MR-QAP.

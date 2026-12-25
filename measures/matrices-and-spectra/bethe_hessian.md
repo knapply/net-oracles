@@ -36,6 +36,10 @@ Bethe Hessian. Entries grouped here: Bethe hessian.
 
 ## Bethe hessian {#gm_bethe_hessian}
 
+**Not established for every form.** `gm_bethe_hessian_weighted`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `gm_bethe_hessian` on 1 of 20.
+
 Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
 **Definition.** Bethe hessian.

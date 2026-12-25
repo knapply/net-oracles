@@ -42,6 +42,8 @@ Longest shortest-path distance.
 
 ## Diameter {#diameter}
 
+**One source on some networks:** `diameter_weighted` on 1 of 11, `diameter_weighted_strength` on 1 of 11.
+
 Measure id: `diameter`. Original family: Paths and distances.
 
 **Definition.** Longest shortest-path distance.

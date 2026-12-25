@@ -379,7 +379,9 @@ no_reference_entries = 37
 # had carried the name of a tool that gave no value there.
 # 7637 to 7896 (single-fix): the 259 rows of those seven.
 # 7896 to 7615 (the same merge).
-uncorroborated_rows = 7615
+# 7615 to 7620 (single-fix), a raise: PN centrality on the directed pair and ring (5 rows). The hand-solved cases take
+# the definition's own reading of a directed network, which nobody has confirmed ([[unsettled]] in lineage.toml).
+uncorroborated_rows = 7620
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

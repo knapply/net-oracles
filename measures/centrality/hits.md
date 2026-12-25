@@ -40,6 +40,8 @@ Hub and authority scores of every node (Kleinberg 1999), with the leading singul
 
 ## Hits {#hits}
 
+**One source on some networks:** `hits_authorities` on 2 of 27, `hits_authorities_networkx` on 2 of 27, `hits_hubs` on 2 of 27, `hits_hubs_networkx` on 2 of 27.
+
 Measure id: `hits`. Original family: Centrality.
 
 **Definition.** Hub and authority scores of every node (Kleinberg 1999), with the leading singular value.
@@ -75,6 +77,8 @@ Measure id: `hits`. Original family: Centrality.
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Nxp hits {#nxp_hits}
+
+**One source on some networks:** `nxp_hits` on 12 of 35, `nxp_hits_raw_weighted` on 3 of 9.
 
 Measure id: `nxp_hits`. Original family: Centrality.
 

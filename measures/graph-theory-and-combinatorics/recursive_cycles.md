@@ -36,6 +36,8 @@ Recursive cycles. Entries grouped here: Recursive cycles.
 
 ## Recursive cycles {#nxs_recursive_cycles}
 
+**Not established for every form.** `nxs_recursive_cycles`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
 Measure id: `nxs_recursive_cycles`. Original family: Graph theory and combinatorics.
 
 **Definition.** Recursive cycles.

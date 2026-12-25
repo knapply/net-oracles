@@ -36,6 +36,8 @@ Planar embedding. Entries grouped here: Embedding; Embedding euler.
 
 ## Embedding {#st_embedding}
 
+**One source on some networks:** `st_embedding` on 3 of 31.
+
 Measure id: `st_embedding`. Original family: Graph theory and combinatorics.
 
 **Definition.** Embedding.

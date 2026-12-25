@@ -36,6 +36,8 @@ CD index. Entries grouped here: CD index.
 
 ## CD index {#nxs_cd_index}
 
+**One source on some networks:** `nxs_cd_index_delta3_weighted` on 15 of 16.
+
 Measure id: `nxs_cd_index`. Original family: Graph theory and combinatorics.
 
 **Definition.** CD index.

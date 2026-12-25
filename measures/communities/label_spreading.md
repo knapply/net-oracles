@@ -38,6 +38,10 @@ NetworkX's label spreading (harmonic function or local and global consistency): 
 
 ## Label spreading {#nxo_label_spreading}
 
+**Not established for every form.** `nxo_harmonic_function_30_steps`, `nxo_local_global_weighted_12_steps`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `nxo_harmonic_function` on 3 of 21, `nxo_local_global_weighted` on 4 of 6.
+
 Measure id: `nxo_label_spreading`. Original family: Communities.
 
 **Definition.** NetworkX's label spreading (harmonic function or local and global consistency): best class of every node and whether it ties.

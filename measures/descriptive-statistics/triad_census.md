@@ -72,6 +72,8 @@ Measure id: `triad_census`. Original family: Descriptive statistics.
 
 ## Triads {#st_triads}
 
+**One source on some networks:** `st_triads` on 2 of 16.
+
 Measure id: `st_triads`. Original family: Graph theory and combinatorics.
 
 **Definition.** Triads.

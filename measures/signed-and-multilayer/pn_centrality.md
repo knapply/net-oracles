@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Positive-negative centrality {#concept-top}
 
+**Not established for directed networks.** [Positive-negative centrality (signed ties)](#pn_centrality): see the first lines there.
+
 Family: [Signed and multilayer](index.html). Subfamily: Signed networks. Concept id: `pn_centrality`. 1 measure.
 
 ## Definition {#concept-definition}
@@ -19,6 +21,10 @@ Positive-negative centrality. Entries grouped here: Positive-negative centrality
 *Definition not yet written.* The sources name the procedure (positive-negative centrality of signed ties) and list it in the documentation of a documented-only tool, but record no formula and no checkable primary source for it.
 
 ## Positive-negative centrality (signed ties) {#pn_centrality}
+
+**Not established for directed networks.** Two readings of the index exist for directed networks: ours solves one system for the ties sent or the ties received, signnet solves a system that couples the two (F162), and neither has been checked against Everett and Borgatti (2014). What would settle it: the definition for directed networks in the paper itself: Everett and Borgatti (2014), Networks containing negative ties, Social Networks 38, 111-120.
+
+**One source on some networks:** `pn_centrality` on 13 of 36, `pn_centrality_signed` on 13 of 36, `pn_centrality_signed_in` on 13 of 16.
 
 Measure id: `pn_centrality`. Original family: Signed and multilayer.
 

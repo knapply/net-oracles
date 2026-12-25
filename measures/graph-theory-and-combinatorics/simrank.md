@@ -40,6 +40,8 @@ SimRank similarity of every pair of nodes: two nodes are similar when their in-n
 
 ## Simrank {#simrank}
 
+**One source on some networks:** `simrank_weighted` on 1 of 11.
+
 Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 **Definition.** SimRank similarity of every pair of nodes: two nodes are similar when their in-neighbors are (Jeh and Widom 2002).

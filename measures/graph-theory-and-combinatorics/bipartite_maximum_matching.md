@@ -67,6 +67,8 @@ Measure id: `hopcroft_karp`. Original family: Two-mode and bipartite.
 
 ## Nx eppstein {#nx_eppstein}
 
+**One source on some networks:** `nx_eppstein` on 1 of 2.
+
 Measure id: `nx_eppstein`. Original family: Two-mode and bipartite.
 
 **Definition.** Nx eppstein.
