@@ -82,7 +82,7 @@ Measure id: `ap_local_connectivity`. Original family: Graph theory and combinato
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_local_connectivity</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>ap_local_connectivity</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td>(no value) null_graph, (no value) one_node, (no value) two_nodes</td><td></td><td>abs 0, rel 0</td><td><code>[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]</code></td><td>Below three nodes nodes 0, 1 and n - 1 are not all distinct: one of the two pairs is a node and itself, which no path joins.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/approximation.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/approximation.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
@@ -108,7 +108,7 @@ Measure id: `average_node`. Original family: Components and connectivity.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_average_node</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>one_node</td><td></td><td>abs 0, rel 1e-14</td><td><code>nx.average_node_connectivity(G)</code></td><td>One node has no pair and no mean; NetworkX writes 0.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>conn_average_node</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>one_node, null_graph</td><td></td><td>abs 0, rel 1e-14</td><td><code>nx.average_node_connectivity(G)</code></td><td>One node has no pair and no mean; NetworkX writes 0.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/connectivity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/connectivity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

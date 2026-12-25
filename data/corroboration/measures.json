@@ -935,22 +935,6 @@
   "unsettled": []
  },
  {
-  "measure": "cnx_naive_greedy",
-  "state": "no_reference",
-  "established_entries": 0,
-  "waits": false,
-  "open": [
-   {
-    "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-    "entries": [
-     "nx_naive_greedy_modularity"
-    ]
-   }
-  ],
-  "partial": [],
-  "unsettled": []
- },
- {
   "measure": "cnx_naive_greedy_nx",
   "state": "established",
   "established_entries": 1,

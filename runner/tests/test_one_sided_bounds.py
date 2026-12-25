@@ -7,9 +7,10 @@ below half the optimum, a criterion below the exhaustive minimum) fails."""
 import math
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
-from runner import verify
+from runner import readings, verify
 from runner.schema import Outcome
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -148,6 +149,24 @@ class WhatTheMathematicsRulesOut(unittest.TestCase):
                          Outcome.mismatch_value)  # a negative defect count
         self.assertEqual(self.judge("steiner_bounds_mehlhorn", "definition", [0.0, 2.9, -5.0], ref),
                          Outcome.mismatch_value)  # index 1 below 0.4 of its reference (OPT is 5)
+
+
+class SaidWhereTheVerdictIs(unittest.TestCase):
+    def test_every_row_and_the_first_screen_say_that_it_is_a_limit(self):
+        """A row that passes on one side says which side is not judged, and the screen counts such rows apart."""
+        m, items = load_manifest(), []
+        for entry, oracle in ROWS:
+            how = m[entry]["oracles"][oracle].get("compare", m[entry].get("compare"))
+            meta = dict(special=how, other_side=None, other_proven=False, values=None)
+            _out, detail, cls = verify.settle(dict(meta, decl=None, rel=None), [1.0], [1.0], {"abs": 0.0, "rel": 0.0}, None, None)
+            self.assertEqual((cls, detail.split(" (")[0]), (verify.ONE_SIDED, "within its bound; not judged " + {"ge": "above", "le": "below"}[how] + " it"))
+            items.append(dict(entry=entry, oracle=oracle, fixture="karate", outcome="match", klass="pass", detail=detail, canary=False, **{"class": cls}))
+        with unittest.mock.patch.object(readings, "explain", lambda *a: ({}, m)):
+            lines, _declare = readings.screen(items, None, None)
+        said = [ln for ln in lines if ln.startswith("BOUND ONLY")]
+        self.assertEqual(len(said), 1, lines)
+        self.assertIn(f"{len(ROWS)} rows", said[0])
+        self.assertIn("not counted as agreed", said[0])
 
 
 class TheTourBoundsPremise(unittest.TestCase):

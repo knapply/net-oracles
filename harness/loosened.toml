@@ -1157,6 +1157,13 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The entry asked NetworkX for the same call as nx_naive_greedy_exact (naive_greedy_modularity_communities on the simple undirected graph) and its 33 reference files were the same byte for byte where both have one; it had no reference of its own, so no answer was judged by it. nx_naive_greedy_exact stays, with the same check of the merges and a reference on the 17 networks where the method leaves no choice."
+items = [
+  "the manifest: entries: - nx_naive_greedy_modularity",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",

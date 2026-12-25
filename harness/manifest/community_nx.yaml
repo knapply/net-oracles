@@ -438,42 +438,6 @@ nx_partition_counts:
     networkx:
       call: "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural (inter_community_non_edges, which refuses a multigraph, on its simple graph: parallel edges join the same pair)"
 
-nx_naive_greedy_modularity:
-  params: {fn: cnx_naive_greedy}
-  applies_to: any
-  compare: partition
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: "no value: as nx_greedy_modularity (the same greedy merging, every pair scored by the whole partition's modularity)"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: >-
-        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
-        modularity most and do not say which of two merges of equal gain goes first, or whether a
-        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
-        end degrees have the same product): on every one of the 34 fixtures with two or more
-        edges two different merges tie exactly within the first seven steps of the exact
-        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
-        the same). The partition is then the trace of an implementation's order of pairs,
-        NetworkX's here, and no definition gives it.
-        NetworkX's naive version breaks an exact tie by the smaller community index and, comparing
-        whole-partition modularities summed in floating point, lets rounding decide some of them;
-        nx_naive_greedy_exact holds that trace.
-    networkx:
-      call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Size skip: NetworkX recomputes the whole partition's modularity for every pair of
-        communities at every merge; measured 361 s on senate_month and more than 600 s on activsg200
-        (the protocol's cell limit; the runner workflow's emit stopped there), against 152 s on
-        go_slim, the next largest.
-      reason: >-
-        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides which pair merges; comparing the gains exactly and taking the first pair gives another partition, and neither is the only answer.
-      everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
-      expect: [{property: no_better_merge}]
-      differs_when: [directed, undirected]
-
 nx_lukes_partitioning:
   non_numbers: [NA]
   params: {fn: cnx_lukes, max_size: 3}
@@ -755,8 +719,7 @@ nx_naive_greedy_exact:
         and does not say which of two equal rises goes first. On these networks two such orders end
         in different partitions, or the search over them did not end within its limit (10,000
         states: real_small_glottolog_chibchan, real_small_senate_month), and then nothing is
-        claimed. nx_naive_greedy_modularity checks the greedy merging by its exact gains. The
-        networks of only_on are those that harness/forced.py finds, not a choice.
+        claimed. The networks of only_on are those that harness/forced.py finds, not a choice.
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; without edges NetworkX returns the singletons"
       undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
@@ -784,5 +747,5 @@ nx_naive_greedy_exact:
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
         so several answers fit the procedure and none may stand as the reference. On the
-        fixtures not listed no renaming changed it. nx_naive_greedy_modularity checks an
-        answer's own greedy merging.
+        fixtures not listed no renaming changed it. Rounding adds to it: a merge of gain 0 can
+        look like a gain and is then made (F391).

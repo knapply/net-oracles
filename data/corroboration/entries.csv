@@ -1095,7 +1095,6 @@ nx_louvain_seeded_valid,community_nx,N11b,constant,0,0,0,0,0,0,0,0,0,37,0,-,-,-,
 nx_lukes_partitioning,community_nx,N11b,corroborated,5,5,0,4,0,1,4,0,0,0,32,answers:lukes_single_node;definition;networkx,answers:lukes_single_node;definition;networkx,lukes_single_node,-
 nx_modularity_nx,community_nx,N11b,corroborated,37,37,0,37,0,0,37,0,0,0,0,definition;networkx,definition;networkx,-,-
 nx_naive_greedy_exact,community_nx,N11b,partial,15,6,0,0,6,0,0,9,0,0,0,answers:edgeless_and_pair_forced;answers:no_edge_forced;answers:nx_communities_forced;networkx,answers:edgeless_and_pair_forced;answers:no_edge_forced;answers:nx_communities_forced;networkx,edgeless_and_pair_forced;no_edge_forced;nx_communities_forced,-
-nx_naive_greedy_modularity,community_nx,N11b,no-reference,0,0,0,0,0,0,0,0,0,0,0,-,-,-,heuristic
 nx_overlapping_modularity,community_nx,N11b,corroborated,37,37,0,37,0,0,37,0,0,0,0,definition;networkx,definition;networkx,-,-
 nx_partition_counts,community_nx,N11b,corroborated,37,37,0,37,0,0,37,0,0,0,0,definition;networkx,definition;networkx,-,-
 nx_seeded_labels,community_nx,N11b,partial,4,3,0,0,3,0,0,1,0,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-

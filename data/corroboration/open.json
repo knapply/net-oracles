@@ -1335,15 +1335,6 @@
   "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
  },
  {
-  "entry": "nx_naive_greedy_modularity",
-  "measures": [
-   "cnx_naive_greedy"
-  ],
-  "state": "no_reference",
-  "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-  "detail": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
- },
- {
   "entry": "nxo_biconnected_order",
   "measures": [],
   "state": "one_source",

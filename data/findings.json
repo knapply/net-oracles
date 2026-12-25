@@ -3878,6 +3878,29 @@
   }
  },
  {
+  "id": "F391",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cnx_naive_greedy_nx",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "naive_greedy_modularity_communities makes a merge that gains nothing, because rounding makes it look like a gain",
+  "affected_if": "you use naive_greedy_modularity_communities: now and then two communities are one although joining them does not raise the modularity",
+  "reproduction": "from fractions import Fraction\nimport networkx as nx\nG = nx.Graph([(4, 5), (2, 3), (3, 6), (2, 4), (0, 2), (1, 5)])\ngot = nx.community.naive_greedy_modularity_communities(G)\nprint([sorted(c) for c in got])\ndef modularity(parts):                                   # in whole fractions\n    m = G.number_of_edges()\n    return sum(Fraction(G.subgraph(c).number_of_edges(), m)\n               - Fraction(sum(d for _, d in G.degree(c)), 2 * m) ** 2 for c in parts)\nbefore = [{0, 2}, {3, 6}, {1, 4, 5}]                     # one merge earlier\nprint(modularity(before), modularity(got))\nprint(nx.community.modularity(G, before), nx.community.modularity(G, got))",
+  "reproduction_env": "main",
+  "reproduction_output": "[[0, 2, 3, 6], [1, 4, 5]]\n23/72 23/72\n0.3194444444444444 0.3194444444444445",
+  "observed": "{0, 2} and {3, 6} are joined. The modularity is 23/72 before and after; in floating point the sums are 0.3194444444444444 and 0.3194444444444445, and the difference of one unit in the last place counts as a gain.",
+  "expected": "{0, 2}, {3, 6} and {1, 4, 5}. The documentation says that the procedure \"joins the pair of communities that most increases modularity until no such pair exists\", and at this point none exists.",
+  "evidence": "The whole partition's modularity is added up anew for every pair and compared with > and no margin, so the order of the terms decides whether an equal value is larger. Followed merge by merge in whole fractions on 4,000 random networks of 5 to 9 nodes, the function made a merge of gain 0 on 93, and never one that lowers the modularity. The gain of a merge needs no such sum: it is a difference of two products of whole numbers.",
+  "references": [
+   "clauset2004finding"
+  ],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F400",
   "tool": "igraph",
   "version": "2.3.4",

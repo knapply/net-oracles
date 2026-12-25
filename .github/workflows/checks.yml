@@ -136,6 +136,9 @@ jobs:
       - name: Every scale a script puts on a tool's answer is printed with the call
         if: ${{ !cancelled() }}
         run: python scripts/tool_arithmetic.py check
+      - name: What data/conventions.json says of a tool's side follows from its block in the manifest (plants in scripts/tests/test_conventions.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/conventions.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show
         if: ${{ !cancelled() }}
         run: python scripts/edge_agreements.py check
