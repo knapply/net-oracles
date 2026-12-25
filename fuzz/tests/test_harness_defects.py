@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 sys.path.insert(0, str(ROOT))
+import run_oracles  # noqa: E402
+
+os.environ.update(run_oracles.ONE_THREAD)       # as the scripts run; NumPy reads it when it is first imported, in the tests below
 from runner.cells import is_na  # noqa: E402
 
 
@@ -812,9 +815,18 @@ class CorePeripheryStarLimit(unittest.TestCase):
             self.assertAlmostEqual(r, limit, delta=10 * eps)
 
     def test_value_is_the_supremum(self):
-        import groups_definition_oracle as gd
-        got = gd.continuous_cp(self.fixture(), False)[0]
-        self.assertAlmostEqual(got, 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
+        """In a process of its own on one thread, as the script runs (run_oracles.ONE_THREAD): the search multiplies
+        106 x 106 matrices 20,777 times, 4 s on a hosted machine and 14 s on one thread of a busy one, but a
+        multithreaded OpenBLAS there waits for its threads at every product and took 101 s for the first of 83 searches.
+        The search does end: each is limited to 5,000 steps, and another follows only where the correlation, at most 1, rose
+        by more than 1e-13 (at most 15 in a row on 192 random networks, stars among them)."""
+        code = ("import sys; sys.path[:0] = sys.argv[1:]\n"
+                "import groups_definition_oracle as gd, test_harness_defects as t\n"
+                "print(repr(gd.continuous_cp(t.CorePeripheryStarLimit().fixture(), False)[0]))")
+        done = subprocess.run([sys.executable, "-c", code, *map(str, (ROOT / "harness" / "oracles", ROOT / "harness", Path(__file__).parent))],
+                              env={**os.environ, **run_oracles.ONE_THREAD}, capture_output=True, text=True, timeout=600)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertAlmostEqual(float(done.stdout), 0.16321907506989, delta=1e-12)   # R stats: 0.16321907506984
 
 
 class EigenvectorNearATiedPair(unittest.TestCase):
