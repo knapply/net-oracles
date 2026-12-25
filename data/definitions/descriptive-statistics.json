@@ -388,8 +388,8 @@
      "definition_gives": "Every node has \\(k_i=0\\): \\(C_i\\) is 0/0, not defined; the average over defined nodes is an empty mean.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -408,13 +408,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -430,7 +430,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -450,12 +450,12 @@
       },
       "graphblas": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -523,7 +523,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -543,12 +543,12 @@
       },
       "graphblas": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -564,7 +564,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -589,7 +589,7 @@
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -637,7 +637,7 @@
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {

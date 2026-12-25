@@ -226,13 +226,6 @@ from = "item"
 why = "Closeness is the reciprocal of a mean distance, and a node that no other reaches has no distance to average: 0/0. The definition writes nan for such a node, where the tools' 0, the closeness of an infinite distance, had passed for a value. For the weighted and the two-mode form no network of the corpus has such a node today; generated graphs do."
 items = [
   "clapprox_all: non_numbers: + nan",
-  "closeness_wf: non_numbers: + nan",
-  "closeness_wf_weighted: non_numbers: + nan",
-  "proximity_prestige: non_numbers: + nan",
-  "proximity_prestige_weighted: non_numbers: + nan",
-  "twomode_closeness: non_numbers: + nan",
-  "worlds_closeness: non_numbers: + nan",
-  "worlds_closeness_summary: non_numbers: + nan",
 ]
 
 [[loosened]]
@@ -316,18 +309,9 @@ items = [
   "cx_bc_sampled_endpoints: non_numbers: + nan",
   "cx_bc_sampled_weighted: non_numbers: + nan",
   "cx_bc_subset_nx_normalized: non_numbers: + nan",
-  "cx_cfb_subset_nx: non_numbers: + nan",
   "cx_cfb_weighted: non_numbers: + nan",
   "cx_ebc_sampled: non_numbers: + nan",
   "cx_load_normalized: non_numbers: + nan",
-]
-
-[[loosened]]
-from = "item"
-why = "The rounding bound of NetworkX's dense solve on senate_month, whose Laplacian is the worst conditioned of the fixtures, as derived for cx_cfb_subset. The entry's own tolerance stays at 1e-12 for a candidate; NetworkX is 3.0e-14 from its reading at most."
-items = [
-  "cx_cfb_subset_nx/networkx: tolerance abs: none -> 1.3e-13",
-  "cx_cfb_subset_nx/networkx: tolerance rel: none -> 1.7e-11",
 ]
 
 [[loosened]]
@@ -596,8 +580,6 @@ items = [
 from = "item"
 why = "The share of closed pairs around a node divides by the pairs (or by the possible squares) there: a node with fewer than two partners, or a network in which no node has two successors, has none, 0/0. The definition writes nan where the tools' 0, which reads as open pairs, had passed."
 items = [
-  "nxo_directed_clustering: non_numbers: + nan",
-  "nxo_directed_clustering_weighted: non_numbers: + nan",
   "nxo_successor_transitivity: non_numbers: + nan",
   "square_clustering: non_numbers: + nan",
 ]
@@ -1166,10 +1148,27 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The value of the best group is no longer rounded to two decimals: it is a fraction written as a double, compared within 1e-12 of its size where the two rounded numbers had to be equal."
+items = [
+  "nxo_prominent_greedy: tolerance rel: 0 -> 1e-12",
+  "nxo_prominent_value: tolerance rel: 0 -> 1e-12",
+  "nxo_prominent_value_options: tolerance rel: 0 -> 1e-12",
+]
+
+[[loosened]]
+from = "item"
+why = "The formula is 0 / 0 on some network, where neither the source nor a convention that independent tools share fixes a value, so the entry has none there (method.html, Where a formula divides by zero)."
+items = [
+  "compare_ami: non_numbers: + nan",
+  "robins_alexander: non_numbers: + nan",
+]
+
+[[loosened]]
 from = "beside"
 items = [
-  "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
-  "agreement/lineage.toml: [[same]]: + cyc_basis, network_autocorrelation_correlation_sna, network_autocorrelation_moran, nxs_cycle_basis, nxs_euler_circuit, nxs_euler_valid",
+  "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 158 more (c08da9bbd2)",
+  "agreement/lineage.toml: [[same]]: + cyc_basis, nxs_cycle_basis, nxs_euler_circuit, nxs_euler_valid",
   "agreement/lineage.toml: [[unsettled]]: + area=signed on=directed pn_centrality, area=signed on=directed pn_centrality_signed, area=signed on=directed pn_centrality_signed_in",
   "ap_local_connectivity/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ap_local_connectivity/networkx: undefined_when: + null_graph, one_node, two_nodes",
@@ -1264,11 +1263,7 @@ items = [
   "closeness_weighted/jgrapht: differs_when: + disconnected, not_strongly_connected, one_node",
   "closeness_weighted/networkit: differs_when: + one_node",
   "closeness_weighted/networkit: undefined_when: + disconnected, not_strongly_connected",
-  "closeness_wf/networkit: differs_when: + isolates, not_strongly_connected",
-  "closeness_wf/networkx: differs_when: + isolates, not_strongly_connected",
-  "closeness_wf/rustworkx: differs_when: + isolates, not_strongly_connected",
-  "closeness_wf_weighted/networkit: differs_when: + isolates, not_strongly_connected",
-  "closeness_wf_weighted/networkx: differs_when: + isolates, not_strongly_connected",
+  "clustering/networkit: differs_when: + directed, undirected",
   "clustering_barrat/igraph: undefined_when: + multi_edges",
   "clustering_barrat/pyigraph: undefined_when: + multi_edges",
   "clustering_onnela/bctpy: differs_when: + zero_weights",
@@ -1285,6 +1280,7 @@ items = [
   "color_saturation_largest_first/networkx: differs_when: + directed, undirected",
   "color_smallest_last/definition: undefined_on: + complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more (293cbdf2ad)",
   "compare_adjusted_rand/cdlib: differs_when: + three_nodes, two_nodes",
+  "compare_ami/cdlib: differs_when: + one_node, three_nodes, two_nodes",
   "concor/definition: undefined_on: + cycle7_dir",
   "conn_average_node/networkx: differs_when: + null_graph, one_node",
   "conn_node/definition: undefined_when: + null_graph",
@@ -1329,7 +1325,7 @@ items = [
   "cx_cfb_approx/networkx: differs_when: + one_node, two_nodes",
   "cx_cfb_raw/netrankr: differs_when: + multi_edges",
   "cx_cfb_subset/networkx: undefined_when: + one_node, two_nodes",
-  "cx_cfb_subset_nx/networkx: differs_when: + undirected",
+  "cx_cfb_subset_nx/definition: undefined_when: + one_node, two_nodes",
   "cx_cfb_subset_nx/networkx: undefined_when: + one_node, two_nodes",
   "cx_cfb_weighted/networkx: undefined_when: + one_node, two_nodes",
   "cx_cfc/networkx: differs_when: + one_node",
@@ -1576,7 +1572,9 @@ items = [
   "grpcl_value/networkx: undefined_when: + disconnected, one_node",
   "gsp_modularity/definition: undefined_when: + edgeless",
   "gsp_modularity/networkx: undefined_when: + edgeless",
+  "gt_diversity/pyigraph: differs_when: + undirected",
   "gt_diversity_weighted/definition: undefined_when: + negative_weights",
+  "gt_diversity_weighted/pyigraph: differs_when: + undirected",
   "gt_plfit_alpha/definition: undefined_on: + cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate",
   "gt_plfit_alpha/powerlaw: undefined_on: + cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate",
   "gt_plfit_alpha_continuous/definition: undefined_on: + cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate",
@@ -1858,6 +1856,11 @@ items = [
   "modularity_weighted/networkit: differs_when: + directed, loops",
   "modularity_weighted/networkit: undefined_when: + edgeless",
   "modularity_weighted/sknetwork: undefined_when: + edgeless",
+  "network_autocorrelation_covariance/sna: differs_when: + directed, undirected",
+  "network_autocorrelation_geary/sna: differs_when: + directed, undirected",
+  "network_autocorrelation_geary_total/sna: differs_when: + directed",
+  "network_autocorrelation_moran/sna: differs_when: + directed, undirected",
+  "network_autocorrelation_moran_in/sna: differs_when: + directed",
   "network_error_model/sna: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques",
   "network_lag_model_weighted/definition: undefined_when: + edgeless, null_graph, one_node, two_nodes",
   "nx_edge_betweenness_partition/definition: undefined_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_bea_use71 and 9 more (d6c76da5f1)",
@@ -1901,22 +1904,24 @@ items = [
   "nx_overlapping_modularity/networkx: differs_when: + edgeless, loops",
   "nx_seeded_labels/networkx: differs_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, davis_twomode, florentine and 31 more (459c65faa6)",
   "nx_seeded_labels/networkx: differs_when: + directed, undirected",
-  "nxo_directed_clustering/bctpy: differs_when: + directed",
-  "nxo_directed_clustering/graphblas: differs_when: + directed",
-  "nxo_directed_clustering/networkx: differs_when: + directed",
-  "nxo_directed_clustering_weighted/bctpy: differs_when: + directed, zero_weights",
-  "nxo_directed_clustering_weighted/graphblas: differs_when: + directed",
-  "nxo_directed_clustering_weighted/networkx: differs_when: + directed, loops",
+  "nxo_directed_clustering_weighted/bctpy: differs_when: + zero_weights",
+  "nxo_directed_clustering_weighted/networkx: differs_when: + loops",
   "nxo_directed_clustering_weighted/networkx: undefined_when: + negative_weights",
   "nxo_harmonic_function/networkx: differs_when: + undirected",
   "nxo_local_global_weighted/networkx: differs_when: + undirected",
   "nxo_prominent_greedy/networkx: differs_on: + cut_node_multi, two_cliques, twomode_split",
   "nxo_prominent_greedy/networkx: differs_when: + edgeless",
+  "nxo_prominent_greedy/networkx: tolerance abs: none -> 0.005",
+  "nxo_prominent_greedy/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_greedy/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
   "nxo_prominent_group/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
   "nxo_prominent_group_options/networkx: undefined_on: + weighted_dir",
+  "nxo_prominent_value/networkx: tolerance abs: none -> 0.005",
+  "nxo_prominent_value/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_value/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
   "nxo_prominent_value_options/networkx: differs_when: + three_nodes",
+  "nxo_prominent_value_options/networkx: tolerance abs: none -> 0.005",
+  "nxo_prominent_value_options/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_value_options/networkx: undefined_on: + weighted_dir",
   "nxo_successor_transitivity/networkx: differs_when: + directed",
   "nxo_triangles_sorted/gephi: differs_when: + loops",
@@ -2023,11 +2028,6 @@ items = [
   "project_second_newman/networkx: undefined_when: + onemode",
   "project_second_product/definition: undefined_when: + onemode",
   "project_second_product/networkx: undefined_when: + onemode",
-  "proximity_prestige/networkit: differs_when: + isolates, not_strongly_connected",
-  "proximity_prestige/networkx: differs_when: + isolates, not_strongly_connected",
-  "proximity_prestige/rustworkx: differs_when: + isolates, not_strongly_connected",
-  "proximity_prestige_weighted/networkit: differs_when: + isolates, not_strongly_connected",
-  "proximity_prestige_weighted/networkx: differs_when: + isolates, not_strongly_connected",
   "radius/bct: differs_when: + directed, isolates",
   "radius/bctpy: differs_when: + isolates",
   "radius/boost: differs_when: + directed, disconnected",
@@ -2092,6 +2092,7 @@ items = [
   "rich_club/networkx: undefined_when: + loops",
   "rich_club_normalized/networkx: undefined_on: + complete6, single_node",
   "rich_club_normalized/networkx: undefined_when: + loops",
+  "robins_alexander/networkx: differs_when: + undirected",
   "rst_chi_square/definition: undefined_on: + davis_twomode, gnp_und_dense, karate, les_miserables, path10, real_small_activsg200 and 8 more (2c8924e1a4)",
   "rst_chi_square/definition: undefined_when: + disconnected, one_node",
   "rst_edge_freq/definition: undefined_when: + disconnected",
@@ -2158,7 +2159,6 @@ items = [
   "twomode_betweenness_raw/igraph: undefined_when: + onemode",
   "twomode_betweenness_raw/networkx: undefined_when: + onemode",
   "twomode_closeness/definition: undefined_when: + onemode",
-  "twomode_closeness/networkx: differs_when: + isolates",
   "twomode_closeness/networkx: undefined_when: + onemode",
   "twomode_closeness_ignore/definition: undefined_when: + onemode",
   "twomode_closeness_raw/definition: undefined_when: + onemode",
@@ -2206,5 +2206,4 @@ items = [
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
-  "worlds_closeness/networkx: differs_when: + directed, undirected",
 ]

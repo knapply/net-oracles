@@ -70,6 +70,7 @@ checks.yml	checks	push,workflow_dispatch	python scripts/separation.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/workflow_shape.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/zero_division.py check
 checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	loosening	push,workflow_dispatch	python scripts/loosening.py check
 checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py check --branch "$BRANCH"
