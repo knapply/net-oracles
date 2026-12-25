@@ -104,7 +104,7 @@ constraint_weighted:
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{same_as: definition/constraint_weighted_as_igraph}]
-      differs_when: [loops, zero_weights]
+      differs_when: [loops]
       reason: >-
         igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
         definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term
@@ -127,7 +127,7 @@ constraint_weighted:
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{same_as: definition/constraint_weighted_as_igraph}]
-      differs_when: [loops, zero_weights]
+      differs_when: [loops]
       reason: >-
         python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
         definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term

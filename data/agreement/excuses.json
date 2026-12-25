@@ -39,10 +39,10 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 2326,
+   "missing": 2325,
    "not_computed": 58,
    "outside": 47,
-   "undefined": 228,
+   "undefined": 229,
    "elsewhere": 16
   },
   "sides": {
@@ -50,10 +50,10 @@
    "bound": 0,
    "tested": 0,
    "untested": 0,
-   "missing": 2326,
+   "missing": 2325,
    "not_computed": 58,
    "outside": 47,
-   "undefined": 228,
+   "undefined": 229,
    "elsewhere": 16
   }
  }

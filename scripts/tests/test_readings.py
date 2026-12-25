@@ -468,6 +468,25 @@ class FoundOnRandomGraphs(unittest.TestCase):
             for x, y in zip(got, (want, 0, 0, want, 0)):
                 self.assertAlmostEqual(x, y, 14, (arcs, directed))
 
+    def test_ergm_writes_a_zero_without_an_edge_and_no_cycle_longer_than_the_network(self):
+        """ergm 4.12.0: degcrossprod is 0 on a network without edges, where the sum over the edges by 2m is 0/0, and 1/2
+        on one edge. cycle(3:4) has a statistic for 4 on four nodes and none on three. Below three nodes, no value."""
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        for n, edges, cross, cycles in ((3, [], 0, [0]), (3, [(0, 1)], 0.5, [0]), (3, [(0, 1), (1, 2), (0, 2)], 2, [1]),
+                                        (4, [(0, 1), (1, 2), (2, 3), (0, 3)], 2, [0, 1])):
+            a = np.zeros((n, n), dtype=int)
+            for u, v in edges:
+                a[u, v] = a[v, u] = 1
+            cov = ergm.undirected_cov(n)
+            self.assertEqual(ergm.undirected_term("degcrossprod", a, cov, "ergm"), [cross])
+            self.assertEqual(ergm.undirected_term("cycle(3:4)", a, cov, "ergm"), cycles)
+            self.assertEqual(len(ergm.undirected_term("cycle(3:4)", a, cov)), 2)
+            self.assertEqual(str(ergm.undirected_term("degcrossprod", a, cov)[0]), str(float(cross) if edges else math.nan))
+        for n in (1, 2):
+            self.assertIsNone(ergm.cell("ergm_terms_stats_undirected", self.man["ergm_terms_stats_undirected"],
+                                        net([(0, 0, 1)], n=n)))
+
     def test_a_loop_carries_current_to_the_grounded_node(self):
         """The path 0-1-2, sources 0 and 2, target 0, node 0 grounded: C_11 = C_12 = 1, C_22 = 2. A loop at 1 or 2
         adds |C_v2 - C_v0| / 2 at its node, one at 0 nothing."""

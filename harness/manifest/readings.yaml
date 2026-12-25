@@ -3008,7 +3008,7 @@ nxo_directed_clustering_as_bctpy:
         Toolbox and bctpy write it (entry nxo_directed_clustering)
 
 ergm_terms_stats_undirected_as_ergm:
-  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {tripercent: ergm}}
+  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
@@ -3016,11 +3016,14 @@ ergm_terms_stats_undirected_as_ergm:
     definition:
       call: >-
         the terms of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit float
-        before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        before the factor 100, and 0 where the nodes of the term have no two-path; degcrossprod 0
+        without an edge; no statistic for cycle(4) on three nodes (entry
         ergm_terms_stats_undirected)
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: As for the definition of ergm_terms_stats_undirected, whose undefined_reason says why.
 
 ergm_terms_change_sums_undirected_as_ergm:
-  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {tripercent: ergm}}
+  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
