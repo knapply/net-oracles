@@ -1,5 +1,5 @@
 """Mistakes that a check must see: each is made in the tree, the checks of a push run, and the tree is restored.
-    python3 scripts/mistakes.py [run] [--only REGEX]     # exit 1 when a mistake passes that is not listed as open
+    python3 scripts/mistakes.py [run] [--only REGEX] [--all]     # exit 1 when a mistake passes that is not listed as open
     python3 scripts/mistakes.py list
 A mistake is caught when a check that is quiet about the committed tree has something new to say, or fails where it
 passed. The checks here read text and need no tool installed: harness/loosened.toml's ledger (against HEAD), the
@@ -11,20 +11,23 @@ import argparse
 import gzip
 import json
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKS = {
+CHECKS = {                   # the quick ones first: the first that sees a mistake is enough
     "loosening": ["scripts/loosening.py", "check", "--base", "HEAD"],
     "shape": ["scripts/workflow_shape.py", "check"],
-    "provenance": ["scripts/provenance.py", "check"],
-    "pages": ["scripts/build.py", "--check"],
     "arithmetic": ["scripts/tool_arithmetic.py", "check"],
     "known": ["-m", "runner.known", "check"],
     "locks": ["harness/tools/pip_lock.py", "check"],
     "opened": ["-m", "unittest", "scripts.tests.test_opened", "scripts.tests.test_workflow_paths"],
+    "pages": ["scripts/build.py", "--check"],
+    # scripts/provenance.py check without the minute in which it makes every generated network again
+    "provenance": ["-c", "import sys; sys.path.insert(0, 'scripts'); import provenance as p; "
+                         "bad = p.check(build=False)[0]; print(*('PROBLEM ' + b for b in bad), sep='\\n'); sys.exit(bool(bad))"],
 }
 WF = ".github/workflows/"
 KEEP = {}            # path: bytes before the mistake (None: no such file)
@@ -255,6 +258,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", nargs="?", choices=("run", "list"), default="run")
     ap.add_argument("--only", default="")
+    ap.add_argument("--all", action="store_true", help="name every check that sees a mistake, not the first alone")
     a = ap.parse_args(argv)
     todo = {k: v for k, v in M.items() if re.fullmatch(a.only or ".*", k)}
     if a.cmd == "list":
@@ -263,6 +267,7 @@ def main(argv=None) -> int:
         return 0
     if subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip():
         sys.exit("the tree has uncommitted changes: a mistake is compared with HEAD")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))       # a stopped run restores the tree too
     before = {c: run(c) for c in CHECKS}
     print("the committed tree: " + ", ".join(f"{c} {'red' if r else 'green'}" for c, (r, _) in before.items()), flush=True)
     bad = 0
@@ -274,6 +279,8 @@ def main(argv=None) -> int:
                 rc, says = run(c)
                 if rc and (not before[c][0] or says - before[c][1]):
                     seen.append(c)
+                    if not a.all:
+                        break
             ok = bool(seen) != (k in OPEN)
             print(f"{'ok ' if ok else 'BAD'} {k}\t{what}\t{', '.join(seen) or 'passes'}"
                   + (f"\t(open: {OPEN[k]})" if k in OPEN else ""), flush=True)
