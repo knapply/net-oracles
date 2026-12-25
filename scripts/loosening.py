@@ -87,7 +87,7 @@ COMMAND = re.compile(r"(?:^|[\s(&|;])(?:python3?|Rscript|bash|test|grep -[a-zA-Z
 
 
 class Fact(NamedTuple):
-    rule: str           # most, cap, least, grows, shrinks, loses, only, expect, lock, change, held (see `loosenings`)
+    rule: str           # most, cap, least, grows, gains, shrinks, loses, only, expect, lock, change, held (see `loosenings`)
     value: object
     parent: str = ""    # what must exist on the other side for a missing fact to mean something
     why: str = ""       # the reason written beside it, a draft for the ledger
@@ -349,7 +349,7 @@ def tests(path: str, text: str) -> dict[str, Fact]:
                     marks += [ast.unparse(x) for x in ast.walk(f) if isinstance(x, ast.Call) and "skip" in ast.unparse(x.func).lower()]
                     if marks:
                         skipped.add(name)
-    return {f"tests of {suite}": Fact("loses", have), f"tests of {suite} that may be skipped": Fact("grows", skipped)}
+    return {f"tests of {suite}": Fact("loses", have), f"tests of {suite} that may be skipped": Fact("gains", skipped)}
 
 
 def lock(path: str, text: str) -> dict[str, Fact]:
@@ -464,7 +464,7 @@ def loosenings(old: dict[str, Fact], new: dict[str, Fact]) -> dict[str, tuple[st
         f = b or a
         if (a is None or b is None) and f.parent and f.parent not in (old if a is None else new):
             continue            # the thing it is about is new, or gone, which its parent says
-        if (a is None or b is None) and not f.parent and f.rule != "grows" and a is None:
+        if (a is None or b is None) and not f.parent and f.rule not in ("grows", "gains") and a is None:
             continue
         x, y = a.value if a else None, b.value if b else None
         why = b.why if b and b.why and not (a and a.why == b.why) else ""
@@ -475,6 +475,8 @@ def loosenings(old: dict[str, Fact], new: dict[str, Fact]) -> dict[str, tuple[st
         elif f.rule == "shrinks":
             if lost := (x or set()) - (y or set()):
                 item = f"{k}: - {names(lost)}"
+        elif f.rule == "gains":         # each one is its own item, as below
+            out |= {f"{k}: + {text_of(i)}": (f"{k}: {i}", why) for i in (y or set()) - (x or set())}
         elif f.rule == "loses":         # each one is its own item
             out |= {f"{k}: - {text_of(i)}": (f"{k}: {i}", why) for i in (x or set()) - (y or set())}
         elif f.rule == "only":          # None: everywhere
