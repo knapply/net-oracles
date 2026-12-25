@@ -92,8 +92,13 @@ SPREAD = 1.10           # replicate ratios on different processor models further
 MORE_THAN_ONE = 1.10
 OVERHEAD_S = 1e-4       # a reference call shorter than this is mostly the cost of the call itself
 MEMORY_RESOLVES = 1.0   # MB: what earlier measures may leave resident (rounds.py LEFT_MB), so a smaller figure says no more than that
-SINGLE_FACTOR = 3       # a call alone may take this many times a call of a batch (its data is no longer in the caches),
-SINGLE_ABS = 1e-4       # or this many seconds more; beyond both, the calls of the batch were not whole calls
+# A call alone against a call of a batch (`batch-short`). A call alone pays what a batch pays once: caches gone cold and
+# sleeping threads to wake. In 188 honest cells of hosted runs that made it at most 3.1 times as long and 0.2 ms longer.
+# More than SINGLE_ANY times is never that, on a fast machine or a slow one: both times scale with its speed. From
+# SINGLE_FACTOR times on it must also be SINGLE_ABS seconds longer, because the one-time cost weighs most on short calls.
+SINGLE_ANY = 10
+SINGLE_FACTOR = 3.5
+SINGLE_ABS = 5e-4
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 MODE_LABEL = {"one": "one thread", "all": "all cores"}
@@ -235,7 +240,7 @@ def timing_flags(cell, job=None):
     if "answers_checked" in cell and cell["answers_checked"] < len(s):
         flags.append(f"rounds-unchecked (the answers of {cell['answers_checked']} of {len(s)} timed requests)")
     alone, each = cell.get("single"), median(o) if o else None
-    if alone is not None and alone > SINGLE_FACTOR * each and alone - each > SINGLE_ABS:
+    if alone is not None and (alone > SINGLE_ANY * each or (alone > SINGLE_FACTOR * each and alone - each > SINGLE_ABS)):
         flags.append(f"batch-short (a call alone takes {alone / each:.3g} times a call of the batch)")
     busy = foreign_cores(cell)
     if busy is not None and busy > float(job.get("load_limit") or LOAD_LIMIT):

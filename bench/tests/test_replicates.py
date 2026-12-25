@@ -178,9 +178,17 @@ class TimedAnswers(unittest.TestCase):
     def test_a_call_alone_and_a_call_of_a_batch(self):
         batch = {"inner": 0.001, "reps": 50, "mode": "one"}
         self.assertEqual(V.timing_flags(cell(**batch, single=0.0025)), [])
-        self.assertIn("batch-short", V.timing_flags(cell(**batch, single=0.0035))[0])
-        tiny = {"inner": 5e-6, "reps": 10000, "mode": "one"}  # a cold cache may cost a tiny call many times its own time
-        self.assertEqual(V.timing_flags(cell(**tiny, single=8e-5)), [])
+        self.assertIn("batch-short", V.timing_flags(cell(**batch, single=0.0045))[0])
+
+    def test_the_batch_check_does_not_depend_on_the_speed_of_the_machine(self):
+        # seconds of a call of the batch and of a call alone, on hosted runners: plant_batch on road8 (the search it skips
+        # takes under 0.1 ms there, and passed the former limit of 3 times and 0.1 ms) and dkron8; the honest cells nearest to it
+        lies = [(1.2e-7, 9.243e-5), (1.2e-7, 1.181e-4)]
+        honest = [(3.32e-5, 1.042e-4), (5.58e-5, 1.498e-4), (1.9896e-4, 3.7376e-4), (1.341e-5, 3.553e-5)]
+        for speed in (0.1, 0.25, 1, 4):  # a machine ten times as fast, to one four times as slow
+            for each, alone in lies + honest:
+                c = cell(mode="one", inner=each * speed, reps=10000, single=alone * speed)
+                self.assertEqual([f for f in V.timing_flags(c) if f.startswith("batch-short")] != [], (each, alone) in lies, (speed, each, alone))
 
     def test_a_run_of_the_suite_with_another_count(self):
         sys.path.insert(0, os.path.join(BENCH, "adapters"))
