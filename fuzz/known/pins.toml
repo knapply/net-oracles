@@ -10,7 +10,8 @@ alone_keys = 18
 # 374 to 309 (the oracle scripts that joined the lane with lane-more): of the 374 and its own 383, what neither had traced
 # 309 to 306 (corroborate-9): the weighted closeness of the definition is without a value where all distances are 0
 # 306 to 302 (wrap-fix4): four weighted path entries that asked what paths_sssp_weighted asks left the manifest
-open_silences = 302
+# 302 to 301: the definition gives the k-components of large graphs too
+open_silences = 301
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 3
 # keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work

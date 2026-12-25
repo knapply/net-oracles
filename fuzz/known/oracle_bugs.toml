@@ -19,7 +19,7 @@ entry = "assort_numeric_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # the definition has nan, NetworkX a number or an infinity
 within = {nonfinite = "any"}
 other = [nan]
@@ -31,7 +31,7 @@ entry = "assort_numeric_subset_set_values"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # the definition has nan, NetworkX a number or an infinity
 within = {nonfinite = "any"}
 other = [nan]
@@ -153,7 +153,7 @@ entry = "assort_degree_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # the definition counts more arcs than NetworkX (F133), so its coefficient can exist: any value of [-1, 1]
 within = {abs = 1.000001, nonfinite = "any"}
 cause = "even_ends_variance_zero_kept"
@@ -164,7 +164,7 @@ entry = "assort_degree_subset_both_ends"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # the definition has nan, NetworkX a number or an infinity
 within = {nonfinite = "any"}
 other = [nan]
@@ -311,7 +311,7 @@ when = ["negative_weights"]
 within = {nonfinite = "any"}
 cause = "negative_cycle"
 outside = true
-what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (with a negative diagonal the script overwrites with 0); igraph refuses ('Negative cycle detected'), the definition gives no value"
+what = "rustworkx's floyd_warshall_numpy returns finite distances on a network with a cycle of negative length, where no shortest distance exists, and raises nothing: -3, -5 and -6 on the path 0-1 (weight -1), 1-2 (weight 2), a value set by its order of updates (its diagonal falls below 0, the mark of the cycle, except where the cycle is a loop, which it does not read); igraph refuses ('Negative cycle detected'), the definition gives no value to the pairs with a walk that can go round the cycle"
 
 [[key]]
 entry = "eigenvector_networkx"

@@ -130,7 +130,7 @@ class Basis(unittest.TestCase):
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
     FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bct_directed_clustering",
               "bctpy_charpath", "gephi_eigenvector", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
-              "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
+              "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_strength_assortativity", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
               "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):

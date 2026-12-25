@@ -845,7 +845,8 @@ class DistancesOnANegativeCycle(unittest.TestCase):
 
     def test_negative_loop(self):
         got = self.run_on("distances", 2, [(0, 1), (1, 1)], [1, -1], True)
-        self.assertTrue(all(math.isnan(x) for r in got for x in r), got)
+        self.assertTrue(math.isnan(got[0][1]) and math.isnan(got[1][1]), got)       # each walk to node 1 can turn there
+        self.assertEqual((got[0][0], got[1][0]), (0.0, math.inf))                  # nobody meets the loop on the way to 0
 
     def test_negative_arc_without_negative_cycle(self):
         got = self.run_on("distances", 3, [(0, 1), (1, 2), (0, 2)], [1, -2, 5], True)

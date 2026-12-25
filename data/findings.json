@@ -3676,5 +3676,27 @@
    "version": "3.7",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F361",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "assortativity_degree",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number",
+  "reproduction": "import igraph as ig\n# three arcs that all start at node 0, whose value is no whole number\ng = ig.Graph([(0, 1), (0, 2), (0, 3)], directed=True)\nfor start, ends in ((0.1, (0, 0, 1)), (0.3, (0, 0, 1)), (0.3, (1, 4, 4)), (0.9, (0, 0, 3)), (3, (1, 4, 4))):\n    print(g.assortativity([start, 0, 0, 0], [0, *ends], directed=True))",
+  "observed": "The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: NaN on 1,241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
+  "expected": "NaN on all of them, as with whole values. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the covariance and one of the variances are 0: 0 / 0, whatever the other ends hold.",
+  "evidence": "igraph was run as a black box. Its output is given to the last bit, on 20,000 random lists of end values, by five running sums over the m arcs in double precision and (S_xy - S_x S_y / m) / (sqrt(S_xx - S_x^2 / m) sqrt(S_yy - S_y^2 / m)). With whole values the sums are exact and the quotient is 0 / 0; with others each difference is a rounding error, and so is their quotient. It shows on strengths, which are seldom whole numbers: on 417 of 3,000 random weighted graphs made so that the arcs often start or end at one strength. No correlation is infinite, and a 0 passes for the absence of any.",
+  "references": [
+   "newman2003mixing"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "nan\n0.0\n2.433349433325905e-08\n-inf\nnan",
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-25"
+  }
  }
 ]

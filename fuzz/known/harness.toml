@@ -40,6 +40,28 @@ cause = "degree_cancellation_out_out"
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
+entry = "assort_degree_subset"
+tool = "pyigraph"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives igraph's value to 1e-15
+within = {abs = 1.0e-9}
+cause = "igraph_cancellation_even"
+what = "igraph sums in floating point: on a coefficient near 0 over many arcs the cancellation shows (127 nodes, 16,004 arcs: -0.00017465987538 for -0.00017465988630)"
+
+[[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "pyigraph"
+against = ["definition", "networkx"]
+class = "harness"
+group = "H1"
+# the bound of the other keys of the group; the cause gives igraph's value to 1e-15
+within = {abs = 1.0e-9}
+cause = "igraph_cancellation_both_ends"
+what = "igraph sums in floating point: on a coefficient near 0 over many arcs the cancellation shows (127 nodes, 16,004 arcs: -0.00049603177284 for -0.00049603174603)"
+
+[[key]]
 entry = "average_clustering_zero"
 tool = "pyigraph"
 class = "harness"

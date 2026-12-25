@@ -446,24 +446,34 @@ def arcs_both_ways(c) -> bool:
 
 @cause
 def negative_cycle(c) -> bool:
-    """A cycle of negative length (an undirected tie of negative weight is one: back and forth), so that no
-    shortest distance exists: one side has no number, the other what one pass of Floyd and Warshall's updates,
-    made in place, leaves (the diagonal 0)."""
+    """A cycle of negative length (an undirected tie of negative weight is one: back and forth). Where a walk can go round it
+    no shortest distance exists: one side has no number for exactly those pairs and the distance for the others, the other
+    side what one pass of Floyd and Warshall's updates, made in place, leaves (from a diagonal of 0; a loop is read or
+    not)."""
     if not _negative_cycle(c):
         return False
-    d = [[0.0 if i == j else math.inf for j in range(c.n)] for i in range(c.n)]
-    for u, v, w in c.edges:
-        d[u][v] = min(d[u][v], w)
-        if not c.directed:
-            d[v][u] = min(d[v][u], w)
-    for k in range(c.n):
-        for i in range(c.n):
-            for j in range(c.n):
-                if d[i][k] + d[k][j] < d[i][j]:
-                    d[i][j] = d[i][k] + d[k][j]
-    want = [0.0 if i == j else d[i][j] for i in range(c.n) for j in range(c.n)]
-    none = lambda rows: len(c.flat(rows)) == c.n * c.n and all(x != x for x in c.flat(rows))  # noqa: E731
-    return none(c.o) and _is(c, want) or none(c.t) and _is(c, want, c.o)
+
+    def one_pass(loops: bool) -> list:
+        d = [[0.0 if i == j else math.inf for j in range(c.n)] for i in range(c.n)]
+        for u, v, w in c.edges:
+            if u != v or loops:
+                d[u][v] = min(d[u][v], w)
+                if not c.directed:
+                    d[v][u] = min(d[v][u], w)
+        for k in range(c.n):
+            for i in range(c.n):
+                for j in range(c.n):
+                    if d[i][k] + d[k][j] < d[i][j]:
+                        d[i][j] = d[i][k] + d[k][j]
+        return d
+    d = one_pass(True)
+    round_ = [v for v in range(c.n) if d[v][v] < 0]
+    right = [math.nan if any(d[i][v] < math.inf and d[v][j] < math.inf for v in round_) else x
+             for i, row in enumerate(d) for j, x in enumerate(row)]
+    for tool, other in ((c, c.o), (Case(c.n, c.edges, c.directed, c.o, c.t), c.t)):
+        if _is(tool, right, other) and any(_is(tool, [x for row in one_pass(loops) for x in row]) for loops in (True, False)):
+            return True
+    return False
 
 
 def _negative_cycle(c) -> bool:
@@ -641,10 +651,13 @@ def _even_pairs(c) -> list:
         into[v] += 1
     if not c.directed:
         out = into = [x + y for x, y in zip(out, into)]
+    return [(out[u], into[v]) for u, v in _both_ways(c) if u % 2 == 0]
+
+
+def _both_ways(c) -> list:
+    """The arcs; an undirected edge one each way, a loop one."""
     ends = [(u, v) for u, v, _w in c.edges]
-    if not c.directed:
-        ends += [(v, u) for u, v in ends if u != v]
-    return [(out[u], into[v]) for u, v in ends if u % 2 == 0]
+    return ends if c.directed else ends + [(v, u) for u, v in ends if u != v]
 
 
 def _correlation(pairs) -> float:
@@ -723,6 +736,32 @@ def _cancellation(c, arcs, values) -> bool:
         return False
     t, o, right = c.t[0][0], c.o[0][0], _correlation(arcs)
     return math.isfinite(right) and abs(o - right) <= 1e-14 and abs(t - _networkx_mixing(arcs, values)) <= 0.01 * abs(t - o)
+
+
+def _igraph_cancellation(c, arcs) -> bool:
+    """The tool's value is igraph's quotient of five running sums over the arcs in double precision (finding F361: its output,
+    to the last bit), the other side's the coefficient from integer sums, or NetworkX's within its tolerance."""
+    if len(c.t) != 1 or len(c.o) != 1 or not arcs:
+        return False
+    xy, x, y, xx, yy = (sum(float(p) for p in s) for s in zip(*((a * b, a, b, a * a, b * b) for a, b in arcs)))
+    m, right = len(arcs), _correlation(arcs)
+    vx, vy = xx - x * x / m, yy - y * y / m
+    if not (math.isfinite(right) and vx > 0 and vy > 0):
+        return False
+    return abs(c.o[0][0] - right) <= 2e-8 * abs(right) + 2e-12 \
+        and abs(c.t[0][0] - (xy - x * y / m) / (math.sqrt(vx) * math.sqrt(vy))) <= 1e-15
+
+
+@cause
+def igraph_cancellation_even(c) -> bool:
+    """igraph's cancellation, for the degrees along the arcs that leave an even node."""
+    return _igraph_cancellation(c, _even_pairs(c))
+
+
+@cause
+def igraph_cancellation_both_ends(c) -> bool:
+    """igraph's cancellation, for the degrees along the arcs between even nodes."""
+    return _igraph_cancellation(c, _degree_arcs(c, step=2)[0])
 
 
 @cause
@@ -2474,6 +2513,19 @@ def one_iteration_of_leiden(c) -> bool:
         and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
 
 
+@cause
+def stable_cpm_laws(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups) of two libraries that both iterate the Leiden method until
+    nothing changes. Every row of both is what some division of this graph into that many connected groups can give; the
+    mean qualities are at most 0.0081 and the mean numbers of groups at most 3.1 apart, twice the largest of leidenalg and
+    python-igraph on 69 graphs (0.0041 and 1.52; the corpus and the cases of the fuzz)."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
+            or not c.edges or c.directed:
+        return False
+    return all(abs(sum(r[k] for r in c.o) - sum(r[k] for r in c.t)) <= most * len(c.t) for k, most in ((0, 0.0081), (1, 3.1))) \
+        and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+
+
 def _cpm_of_connected(c, q, k) -> bool:
     """Whether q = (2 e - S / 10) / 2m, with e the edges inside k connected groups of the n nodes and S the sum of the
     squares of their sizes, for some whole e and S such groups can have: e at least n - k and at most one per pair inside,
@@ -2550,10 +2602,10 @@ def lost_ties(c) -> bool:
 def subset_value_missing(c) -> bool:
     """An arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set and the
     values of the assort_*_subset entries): the arc NetworkX drops, as it documents. From 9 nodes on the even nodes have
-    all five values."""
+    all five values. The other side is the correlation over every arc that leaves an even node."""
     held = {(7 * v) % 5 for v in range(0, c.n, 2)}
-    arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges])
-    return any(u % 2 == 0 and (7 * v) % 5 not in held for u, v in arcs)
+    ends = [((7 * u) % 5, (7 * v) % 5) for u, v in _both_ways(c) if u % 2 == 0]
+    return any(y not in held for _x, y in ends) and _is(c, [_correlation(ends)], c.o)
 
 
 @cause

@@ -247,6 +247,23 @@ def distance_matrix(fx, e):
     return d
 
 
+def distances(fx, e):
+    """All-pairs shortest distances, the pair i, j without a value where a walk from i to j can go round a cycle of
+    negative length: each round makes it shorter, so none is the shortest. Every other pair keeps its distance, since
+    no walk between the two meets such a cycle (0 from a node to itself, infinite where there is no walk)."""
+    arcs = path_arcs(fx, e.get("mode", "out"), e.get("weighted", False),
+                     e.get("weights_as") == "strength")
+    d = floyd_warshall(fx.n, arcs)
+    # A node of each negative cycle's strong component has a negative d[v][v] or a negative loop
+    round_ = {a for a, b, length in arcs if a == b and length < 0} | {v for v in range(fx.n) if d[v][v] < 0}
+    out = [[mark(x) for x in row] for row in d]
+    for i in range(fx.n):
+        for v in round_:
+            if d[i][v] is not INF:
+                out[i] = [x if d[v][j] is INF else UNDEFINED for j, x in enumerate(out[i])]
+    return [tuple(row) for row in out]
+
+
 def finite_pairs(d):
     return [d[i][j] for i in range(len(d)) for j in range(len(d)) if i != j and d[i][j] is not INF]
 
@@ -366,14 +383,12 @@ def compute(fx, e):
         return clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))
     if fn == "average_clustering":
         return [average_clustering(fx, e.get("weighting", "none"), e.get("undefined", "nan"))]
-    if fn in ("distances", "mean_distance", "diameter", "eccentricity", "radius"):
-        d = distance_matrix(fx, e)
-        if d is None:  # a negative cycle: no shortest distance exists
-            if fn == "distances":
-                return [tuple(UNDEFINED for _ in range(fx.n)) for _ in range(fx.n)]
-            return [UNDEFINED] * (fx.n if fn == "eccentricity" else 1)
     if fn == "distances":
-        return [tuple(mark(x) for x in row) for row in d]
+        return distances(fx, e)
+    if fn in ("mean_distance", "diameter", "eccentricity", "radius"):
+        d = distance_matrix(fx, e)
+        if d is None:  # a negative cycle: some shortest distance does not exist
+            return [UNDEFINED] * (fx.n if fn == "eccentricity" else 1)
     if fn == "mean_distance":
         return [mean_distance(d, e.get("unconnected", True))]
     if fn == "diameter":

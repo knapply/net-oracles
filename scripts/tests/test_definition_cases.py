@@ -50,6 +50,64 @@ class Disparity(unittest.TestCase):
         self.assertEqual(cell("backbone_definition_oracle", "bb_disparity_kept", fx), [0.0, 0.0])
 
 
+class PairwiseDistances(unittest.TestCase):
+    def test_only_the_pairs_that_can_go_round_a_negative_cycle_have_no_distance(self):
+        # A loop of -2 at node 2 and the arcs 0 -> 1 (3), 1 -> 2 (-1), 3 -> 1 (1): each walk that ends at 2 can turn
+        # there as often as it likes; 0 and 3 still reach 1 in 3 and 1, and 2 reaches nobody else.
+        nan, inf = math.nan, math.inf
+        fx = graph(4, [(2, 2), (0, 1), (1, 2), (3, 1)], directed=True, weights=[-2.0, 3.0, -1.0, 1.0])
+        rows = cell("descriptive_definition_oracle", "distances_weighted", fx)
+        want = [(0.0, 3.0, nan, inf), (inf, 0.0, nan, inf), (inf, inf, nan, inf), (inf, 1.0, nan, 0.0)]
+        close(self, [x if x != inf else 1e300 for r in rows for x in r], [x if x != inf else 1e300 for r in want for x in r])
+
+    def test_the_column_holds_the_diagonal_the_tool_returned(self):
+        # 0 -> 1 (-2), 1 -> 0 (1): a cycle of -1, which Floyd and Warshall's updates leave on the diagonal
+        rows = cell("rustworkx_oracle", "distances_weighted", graph(2, [(0, 1), (1, 0)], directed=True, weights=[-2.0, 1.0]))
+        self.assertLess(rows[0][0], 0)
+
+
+class StrengthAssortativity(unittest.TestCase):
+    ARCS = dict(n=8, edges=[(0, 3), (3, 7), (3, 3)], directed=True, weights=[1.0, 0.3, 0.7])
+
+    def test_equal_strengths_are_equal_in_decimals(self):
+        # both nodes that send have strength 1 (0.3 + 0.7), but the doubles nearest 0.3 and 0.7 do not add to 1: no
+        # variance at the start of the arcs, so 0/0 (0.5 before)
+        for script, entry in (("assortativity_definition_oracle", "assort_degree_weighted"),
+                              ("spectral_definition_oracle", "assortativity_degree_weighted")):
+            close(self, cell(script, entry, graph(**self.ARCS)), [math.nan])
+
+    def test_igraphs_quotient_of_roundings_is_written_and_read(self):
+        # an arc and a loop out of one node: 0/0; python-igraph divides two roundings (F361)
+        fx = graph(2, [(0, 1), (0, 0)], directed=True, weights=[0.3, 0.5])
+        got = cell("pyigraph_oracle", "assort_degree_weighted", fx)
+        self.assertEqual(got, [-math.inf])
+        self.assertEqual(cell("readings_definition_oracle", "assort_degree_weighted_as_pyigraph", fx), got)
+
+
+class KComponents(unittest.TestCase):
+    def test_splitting_at_cuts_gives_what_every_subset_gives(self):
+        import random
+
+        import connectivity_definition_oracle as cd
+        rng = random.Random(3)
+        for _ in range(60):
+            n = rng.randint(2, 8)
+            adj = [set() for _ in range(n)]
+            for _ in range(rng.randint(1, 4 * n)):
+                a, b = rng.sample(range(n), 2)
+                adj[a].add(b)
+                adj[b].add(a)
+            self.assertEqual(sorted(cd.k_components_by_cuts(adj, n)), sorted(cd.k_components(adj, n)), adj)
+
+    def test_a_pocket_joined_by_two_paths(self):
+        # 15 nodes (the case louvain_seeds_resolution--any--cba6d2ce), counted over all 2^15 subsets: node 8 hangs on 1
+        # and 12, so it is in the 2-component, which python-igraph leaves it out of (F096)
+        fx = graph(15, [(0, 1), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (2, 3), (2, 4), (2, 5), (3, 4), (3, 11), (4, 6), (4, 11),
+                        (6, 7), (7, 12), (8, 12), (8, 13), (9, 10), (11, 12), (12, 14)])
+        got = cell("connectivity_definition_oracle", "conn_k_components", fx)
+        self.assertEqual(got, [tuple(1000.0 + v for v in range(15)), tuple(2000.0 + v for v in (1, 2, 3, 4, 5, 6, 7, 8, 11, 12))])
+
+
 class SecondOrder(unittest.TestCase):
     def test_a_loop_is_an_edge_of_the_walk(self):
         # star of hub 0 and leaves 1..4 with a loop at leaf 1: degrees 4, 2, 1, 1, 1, so the

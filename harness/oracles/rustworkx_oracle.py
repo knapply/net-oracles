@@ -224,9 +224,7 @@ def compute(variant: str, spec: dict, fx):
             d = rx.digraph_distance_matrix(g, null_value=math.inf)
         else:
             d = rx.graph_distance_matrix(g, null_value=math.inf)
-        d = np.array(d, dtype=float)
-        np.fill_diagonal(d, 0.0)
-        return [tuple(float(x) for x in row) for row in d]
+        return [tuple(float(x) for x in row) for row in np.array(d, dtype=float)]
     if fn == "coreness" and e["mode"] == "all":
         # The fixture as given, parallel edges kept and loops dropped.
         g = build(fx, edges=[(a, b, w) for a, b, w in zip(fx.src, fx.tgt, weights(fx))

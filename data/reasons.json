@@ -325,6 +325,24 @@
   "why": "BCT puts out-degree and in-degree into Newman's formula for undirected networks, which pools both ends of every arc; the reference value is the correlation of the out-degree at the source with the in-degree at the target (F058). BCT works on a binary matrix, so parallel edges and self-loops are not counted. In a regular network all degrees are equal and the coefficient is 0 / 0: BCT returns NaN, and there is no reference value."
  },
  {
+  "measure": "assortativity_degree",
+  "tool": "pyigraph",
+  "state": "checked-defect",
+  "reason": "igraph (Python) gives a wrong result on some inputs. assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number (F361). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 53 comparisons with the reference value 53 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: assortativity returns an infinity, 0 or a small number where every arc starts, or ends, at one value that is no whole number (F361).",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "observed": "F361: The coefficient of three arcs out of one node depends on the value of that node and on those at the ends: NaN, 0, 2.4e-8 or -inf. Over every star of 2 to 5 arcs out of one node of value 0.1 to 0.9, with whole values 0 to 4 at the ends, not all equal: NaN on 1,241, 0 on 481, another number up to 9.4e-8 on 214, inf on 38 and -inf on 60. With the whole value 3 at the node: NaN on all 226.",
+  "expected": "F361: NaN on all of them, as with whole values. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the covariance and one of the variances are 0: 0 / 0, whatever the other ends hold.",
+  "findings": [
+   "F361"
+  ],
+  "comparisons": {
+   "agreeing": 53,
+   "differing": 0
+  }
+ },
+ {
   "measure": "assortativity_nominal",
   "tool": "networkx",
   "state": "checked-convention",

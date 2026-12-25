@@ -20,7 +20,7 @@ assort,networkx,checked-agrees,303,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,bct,checked-convention,25,12,0,8,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,igraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-assortativity_degree,pyigraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+assortativity_degree,pyigraph,checked-defect,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,igraph,checked-agrees,111,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,networkx,checked-convention,35,2,0,2,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,pyigraph,checked-defect,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -93,6 +93,10 @@ alone where it answered, else every side that is not of the library of x or y (S
     none decides                          the key explains the pair only where its `alone` names y,
                                           the sides it was triaged against with nobody else to ask
 
+Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
+here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
+that a third library's sample is short of them.
+
 (y itself the definition oracle: nobody is asked.) The status is `changed` when keys apply and every one of them is
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
 
@@ -693,13 +697,14 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     row["documented_by"] = [o for o in (a, b)
                                             if documented(spec["oracles"][o] or {}, g, tags)]
                 if oc == "differs":
-                    oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
-                    size = within_fn((a, b), st[a], st[b], spec.get("compare", "values"),
-                                     bool(oa.get("partial")), bool(ob.get("partial")), between,
-                                     top_weight(gdir / g, meta, blocks), meta["n"],
-                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, oa, ob),
-                                     equals_fn(named_fn(vdir, g, entry, st), spec))
-                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
+                    def size(x, y):
+                        ox, oy = spec["oracles"][x] or {}, spec["oracles"][y] or {}
+                        return within_fn((x, y), st[x], st[y], spec.get("compare", "values"),  # noqa: B023
+                                         bool(ox.get("partial")), bool(oy.get("partial")), between,  # noqa: B023
+                                         top_weight(gdir / g, meta, blocks), meta["n"],  # noqa: B023
+                                         lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
+                                         equals_fn(named_fn(vdir, g, entry, st), spec))  # noqa: B023
+                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -898,9 +903,10 @@ def one_library(a: str, b: str) -> bool:
     return any({a, b} <= lib for lib in SAME_LIBRARY)
 
 
-def blame(r: dict, other: str, outcomes: dict, witnesses: list[str]) -> str:
+def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambda x, y: False) -> str:
     """Whether a third side bears out that the key's tool is at fault on this pair and not `other`:
-    `borne out`, `contradicted` or `open` (the module docstring)."""
+    `borne out`, `contradicted` or `open` (the module docstring). `alike(x, y)`: whether a key that names no
+    side, but these two, explains their difference."""
     t = r["tool"]
     if t == ANY or other == DEFINITION:
         return "borne out"
@@ -910,7 +916,8 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str]) -> str:
         asked = [w for w in witnesses if w not in (t, other) and not one_library(w, t) and not one_library(w, other)]
 
     def agrees(x, y):
-        return outcomes.get(tuple(sorted((x, y))), ("",))[0] == "agree"
+        found = outcomes.get(tuple(sorted((x, y))), ("",))[0]
+        return found == "agree" or found == "differs" and alike(*sorted((x, y)))
     votes = {(agrees(w, t), agrees(w, other)) for w in asked}
     if (True, False) in votes:
         return "contradicted"
@@ -919,9 +926,13 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str]) -> str:
     return "borne out" if other in r.get("alone", ()) else "open"
 
 
-def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tuple[str, list[dict]]:
+def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_of=None) -> tuple[str, list[dict]]:
     """(status, the known keys that explain the pair) for a disagreement. `fits(key)` says
-    whether the pair's values lie within the key's `within`."""
+    whether the pair's values lie within the key's `within`; `fits_of(x, y)` is that function for another pair."""
+    def alike(x, y):
+        return fits_of is not None and any(
+            {x, y} <= set(r.get("against", ())) and not ("when" in r and not set(r["when"]) & set(tags)) and fits_of(x, y)(r)
+            for r in known.get((entry, ANY), []))
     recs = []
     for side, other in ((a, b), (b, a), (ANY, None)):
         for r in known.get((entry, side), []):
@@ -932,10 +943,10 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
                 continue
             if not gives(r, st.get(side)):
                 continue
-            if against is None or other in against:
+            if against is None or ({a, b} <= set(against) if side == ANY else other in against):
                 recs.append(r)
     witnesses = [o for o, s in st.items() if isinstance(s, list)]
-    said = [(r, blame(r, b if r["tool"] == a else a, outcomes, witnesses)) for r in recs]
+    said = [(r, blame(r, b if r["tool"] == a else a, outcomes, witnesses, alike)) for r in recs]
     standing = [r for r, how in said if how == "borne out"]
     if standing:
         return "known", standing

@@ -170,13 +170,13 @@ class OnePathEntry(unittest.TestCase):
 
 
 class Steps(unittest.TestCase):
-    def test_the_hits_call_states_the_absolute_values(self):
+    def test_the_hits_call_states_the_turned_sign(self):
         n = 0
         for k, v in MANIFEST.items():
             call = ((v.get("oracles") or {}).get("sknetwork") or {}).get("call", "")
             if "HITS(" in call:
                 n += 1
-                self.assertIn("absolute values", call, k)
+                self.assertIn("turns a negated vector", call, k)
         self.assertEqual(n, 2)
 
     @unittest.skipIf(nx is None, "networkx not installed")
