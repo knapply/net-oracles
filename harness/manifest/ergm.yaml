@@ -1565,6 +1565,13 @@ ergm_terms_stats_bipartite:
         array have them.
     ergm:
       call: "summary(nw ~ <term>) for each term of the list (bipartite)"
+      expect: [{same_as: definition/ergm_terms_stats_bipartite_as_ergm}]
+      differs_when: [twomode]
+      everywhere: no tag marks a second mode of one node
+      reason: >-
+        The term coincidence counts the shared partners of each pair of second-mode nodes. Where the
+        second mode has one node there is no pair, and ergm writes one statistic of 0 where the
+        definition writes none; every other value agrees.
       only_on: [davis_twomode, twomode_random, twomode_weighted]
       random_graphs: [small, twomode]
       undefined_reason: >-
@@ -1594,6 +1601,13 @@ ergm_terms_change_sums_bipartite:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
         colSums(mple$predictor * mple$weights), for each term of the list (bipartite)
+      expect: [{same_as: definition/ergm_terms_change_sums_bipartite_as_ergm}]
+      differs_when: [twomode]
+      everywhere: no tag marks a second mode of one node
+      reason: >-
+        The term coincidence counts the shared partners of each pair of second-mode nodes. Where the
+        second mode has one node there is no pair, and ergm writes one statistic of 0 where the
+        definition writes none; every other value agrees.
       only_on: [davis_twomode, twomode_random, twomode_weighted]
       random_graphs: [small, twomode]
       undefined_reason: >-

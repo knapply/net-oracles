@@ -1606,5 +1606,29 @@ class WeakSymmetrizationInErgm(unittest.TestCase):
         self.assertEqual([ergm.weak_triangle_changes_without_mutual(a)], [float(x) for x in (want if isinstance(want, (list, tuple)) else [want])])
 
 
+class WhatErgmWritesWhereATermHasNothingToCount(unittest.TestCase):
+    """ergm 4.12.0 on small networks (seed 20261231777): coincidence with a second mode of one node, and the number
+    of cycles of a network with a loop and a doubled edge."""
+
+    def test_coincidence_without_a_pair(self):
+        import ergm_definition_oracle as ergm
+        import numpy as np
+        one, two = np.array([[1], [1]]), np.array([[1, 1], [1, 0]])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2]), [])
+        self.assertEqual(ergm.bipartite_term("coincidence", one, [0, 1], [2], "ergm"), [0])
+        for written in (None, "ergm"):          # one shared partner of the only pair
+            self.assertEqual(ergm.bipartite_term("coincidence", two, [0, 1], [2, 3], written), [1])
+
+    def test_cycles_of_a_network_object(self):
+        import common
+        import readings_definition_oracle as readings
+        import traversal_b_definition_oracle as definition
+        man = common.load_manifest()
+        # a triangle with one edge doubled and a loop: the loop, the doubled edge and the triangle are 3 cycles
+        fx = common.Fixture("t", 3, False, False, ["loops", "multi_edges"], [0, 0, 1, 2, 2], [1, 1, 2, 0, 2], None)
+        self.assertEqual(list(definition.cell("gb_cycle_count", man["gb_cycle_count"], fx)), [3])
+        self.assertEqual(list(readings.cell("gb_cycle_count_as_ergm", man["gb_cycle_count_as_ergm"], fx)), [1])
+
+
 if __name__ == "__main__":
     unittest.main()

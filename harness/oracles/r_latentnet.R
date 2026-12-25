@@ -185,11 +185,14 @@ evaluate <- function(model, theta) {
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (fx$n < 3) stop("latentnet needs at least three nodes")
   d <- as.integer(if (is.null(e$dim)) 2L else e$dim)
+  if (fx$n < 3 || fx$n <= d) return(decline("latentnet needs three nodes, and more nodes than dimensions"))
   alpha <- as.numeric(e$alpha)
   nw <- as_network(fx)
-  fit <- ergmm(nw ~ euclidean(d = d), tofit = "mle",
+  # Without a start the fit fails on many small networks (no tie, every tie, a 5-node path), though the
+  # model object it leaves is all that is used.
+  start <- list(Z = matrix(sin(seq_len(fx$n * d)^2), fx$n, d), beta = 0)
+  fit <- ergmm(nw ~ euclidean(d = d), tofit = "mle", user.start = start,
                control = ergmm.control(burnin = 10, interval = 1, sample.size = 2, threads = 1))
   model <- fit$model
   theta <- fit$mle

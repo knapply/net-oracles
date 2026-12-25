@@ -58,7 +58,9 @@
 #               ignore end times (every contact is instantaneous).
 #   width, step windows [a, a + width) for a = first start, first start +
 #               step, ... up to the last end (temporal_windows).
-#   window      [a, b) for temporal_aggregate (durations clipped).
+#   window      [a, b) for temporal_aggregate (durations clipped). An
+#               undirected pair is written as its first contact in the
+#               window gives it.
 #   scope, mode node (mode out | in | all) or pair.
 
 temporal_earliest_arrival:

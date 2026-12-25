@@ -241,6 +241,11 @@ gb_cycle_count:
       call: "len(list(nx.simple_cycles(M)))"
     ergm:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
+      expect: [{same_as: definition/gb_cycle_count_as_ergm}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        A network object holds each tie once and no loops (F070), so a loop is no cycle and parallel
+        edges are none; every longer cycle is counted alike.
 
 gb_mcb_weight:
   non_numbers: [NA]

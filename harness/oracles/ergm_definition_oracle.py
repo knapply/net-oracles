@@ -1329,7 +1329,7 @@ def undirected_term(term, a, cov, written=None):
     raise ValueError(term)
 
 
-def bipartite_term(term, b, o1, o2):
+def bipartite_term(term, b, o1, o2, written=None):
     """The statistics of one bipartite ergm term on the biadjacency matrix
     `b` (first-mode nodes by second-mode nodes, each mode in fixture order,
     as r_ergm.R numbers them); o1, o2 are the fixture ids of each mode's
@@ -1361,7 +1361,8 @@ def bipartite_term(term, b, o1, o2):
         return [int(((d1[r] == 1) & (d2[c] == 1)).sum())]
     if name == "coincidence":                 # shared partners of each pair of second-mode nodes
         s = b.T @ b
-        return [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        pairs = [int(s[x, y]) for x, y in combinations(range(n2), 2)]
+        return pairs or ([0] if written == "ergm" else [])       # ergm writes one 0 where no pair exists
     if name == "nodemix":                     # (first-mode level, second-mode level), first cell dropped
         a1, a2 = attr(names[0], o1), attr(names[0], o2)
         r, c = np.nonzero(b)
@@ -1455,16 +1456,16 @@ def bipartite_value(e, fx):
             s, t = t, s
         b[p1[s], p2[t]] = 1
     if e.get("kind") != "change_sums":
-        return [bipartite_term(t, b, o1, o2) for t in e["terms"]]
+        return [bipartite_term(t, b, o1, o2, e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = np.zeros(len(bipartite_term(t, b, o1, o2)))        # what a sum over no pair leaves
+        total = np.zeros(len(bipartite_term(t, b, o1, o2, e.get("written"))))        # what a sum over no pair leaves
         for i in range(len(o1)):
             for j in range(len(o2)):
                 hi, lo = b.copy(), b.copy()
                 hi[i, j], lo[i, j] = 1, 0
-                d = (np.array(bipartite_term(t, hi, o1, o2), float)
-                     - np.array(bipartite_term(t, lo, o1, o2), float))
+                d = (np.array(bipartite_term(t, hi, o1, o2, e.get("written")), float)
+                     - np.array(bipartite_term(t, lo, o1, o2, e.get("written")), float))
                 total = total + d
         out.append(list(total))
     return out
