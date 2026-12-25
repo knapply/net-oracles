@@ -78,7 +78,6 @@ nx_hk_mates	undefined	complete6, cut_node_multi, florentine, gnp_und_dense, kara
 nx_kernighan_lin	undefined	single_node
 nx_kernighan_lin_valid	undefined	single_node
 nx_louvain_seeded	property	pair
-nx_naive_greedy_modularity	property	empty
 nxo_prominent_greedy	pinned	complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10, real_small_state_migration, star8, two_cliques, two_triangles_isolate, twomode_split
 nxo_prominent_greedy	undefined	real_small_glottolog_chibchan, repeated_arc_dir
 nxo_prominent_group	not_computed	gnp_dir_sparse, multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan, weighted_dir

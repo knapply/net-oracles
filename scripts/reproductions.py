@@ -220,6 +220,10 @@ def problems_of(f: dict) -> list[str]:
             ast.parse(code)
         except SyntaxError as e:
             return out + [f"the program does not parse: {e}"]
+        lock = PACKAGES.get(f["tool"], (None,))[0]
+        here = LOCKS / "main.txt" if env == "main" else ENVS / f"{env}.txt"
+        if lock and env != "graph-tool" and lock != here:
+            out.append(f"the environment {env} does not install {f['tool']}: {lock.name} does")
         missing = undefined_names(code)
         if missing:
             out.append(f"the program never defines {', '.join(missing)}")
@@ -299,8 +303,8 @@ def command(env: str, path: Path, python: str | None) -> list[str]:
     return [python or sys.executable, str(path)]
 
 
-def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[bool, str, str]:
-    """(it prints what is recorded, stdout, stderr) of one finding's program."""
+def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[bool | None, str, str]:
+    """(it prints what is recorded, stdout, stderr) of one finding's program; None in place of the first where it could not run."""
     env = f["reproduction_env"]
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / ("Repro.java" if env in JARS else {"r": "repro.R", "boost": "repro.cpp", "octave": "repro.m"}.get(env, "repro.py"))
@@ -313,6 +317,10 @@ def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[b
             p = subprocess.run(command(env, path, python), cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return False, "", f"no answer within {timeout:g} s"
+        except (OSError, subprocess.CalledProcessError) as x:       # no interpreter, or a program that does not compile
+            return None, "", str(x)
+        if p.returncode and not p.stdout.strip():                   # it ended before it printed anything
+            return None, "", p.stderr or f"exit status {p.returncode}"
         return p.returncode == 0 and same(p.stdout, expected_output(f)), p.stdout, p.stderr
 
 
@@ -338,17 +346,18 @@ def main(argv: list[str] | None = None) -> int:
               f"reproduction; {len(bad)} problem(s)")
         return 1 if bad else 0
     todo = [f for f in findings if f.get("reproduction_env") == a.env and (not a.only or f["id"] in a.only)]
-    failed = []
+    failed, idle = [], []
     for f in todo:
         ok, out, err = run_one(f, a.python)
         word = f"no longer shown, fixed in {f['fixed_in']['version']}" if outgrown(f) else "reproduced"
-        print(f"== {f['id']} {f['tool']} {f['version']}: {word if ok else 'NOT AS RECORDED'}")
+        print(f"== {f['id']} {f['tool']} {f['version']}: {word if ok else 'COULD NOT RUN' if ok is None else 'NOT AS RECORDED'}")
         print(out.rstrip())
         if not ok:
-            failed.append(f["id"])
+            (idle if ok is None else failed).append(f["id"])
             print(f"-- recorded:\n{expected_output(f)}\n-- stderr:\n{err[-3000:]}")
-    print(f"{len(todo)} reproductions in {a.env}, {len(failed)} not as recorded {' '.join(failed)}")
-    return 1 if failed or not todo else 0
+    print(f"{len(todo)} reproductions in {a.env}, {len(failed)} not as recorded {' '.join(failed)}, "
+          f"{len(idle)} could not run {' '.join(idle)}")
+    return 1 if failed or idle or not todo else 0
 
 
 if __name__ == "__main__":

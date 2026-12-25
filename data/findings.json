@@ -3741,7 +3741,7 @@
   "references": [
    "newman2003mixing"
   ],
-  "reproduction_env": "main",
+  "reproduction_env": "pyigraph",
   "reproduction_output": "nan\n0.0\n2.433349433325905e-08\n-inf\nnan",
   "last_tested": {
    "version": "1.0.0",

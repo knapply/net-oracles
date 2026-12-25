@@ -5802,7 +5802,7 @@ for start, ends in ((0.1, (0, 0, 1)), (0.3, (0, 0, 1)), (0.3, (1, 4, 4)), (0.9, 
     print(g.assortativity([start, 0, 0, 0], [0, *ends], directed=True))
 ```
 
-Prints (environment `main`):
+Prints (environment `pyigraph`):
 
 ```
 nan
