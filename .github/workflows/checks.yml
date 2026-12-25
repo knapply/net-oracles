@@ -8,7 +8,8 @@ name: checks
 # its reference output or declaration, the fuzz lane's known oracle bugs against the manifest and the scope of
 # every known key, and every documented difference against what its block declares (harness/declared.md). A planted fault proves
 # an alarm only where it runs: scripts/tests/test_ci_coverage.py fails when a test file exists that
-# no workflow runs.
+# no workflow runs, scripts/workflow_shape.py when a step is gone, never runs or cannot fail the run, and
+# scripts/loosening.py when a rule is held less strictly than before without a reason.
 #
 # nightly: the last scheduled fuzz run on main ended green, or its red has a recorded reason
 # (scripts/nightly.py, fuzz/nightly.tsv). On main it fails the job, on every push checked here and
@@ -20,49 +21,20 @@ on:
     workflows: [fuzz]
     types: [completed]
     branches: [main]
-  push:
-    paths:
-      - "scripts/**"
-      - "data/**"
-      - "packs/requirements.txt"
-      - "harness/*.py"
-      - "harness/*.R"
-      - "harness/manifest/**"
-      - "harness/sizes/**"
-      - "harness/fixtures/**"
-      - "examples/**"
-      - "data/fixtures.json"
-      - "harness/derived/**"
-      - "harness/oracles/**"
-      - "harness/provenance/**"
-      - "_config.yml"
-      - "harness/tolerance_unbounded.tsv"
-      - "harness/golden_orphans.tsv"
-      - "harness/golden_missing.tsv"
-      - "harness/value_ranges.tsv"
-      - "harness/one_sided_open.tsv"
-      - "harness/declared_unchecked.tsv"
-      - "harness/declared_pin.toml"
-      - "fuzz/cases/**"
-      - "harness/constant_references.tsv"
-      - "harness/inband_markers.tsv"
-      - "harness/golden/**"
-      - "harness/golden-sized/**"
-      - "harness/version_stale.tsv"
-      - "harness/tools/**"
-      - "fuzz/**"
-      - "runner/**"
-      - "agreement/**"
-      - "answers/**"
-      - ".github/workflows/**"
+  push:             # every push: these checks read nearly every directory, the pages included
 
 permissions:
   contents: read
 
 concurrency:
-  # a fuzz run that ends must not cancel the checks of a push to main
-  group: checks-${{ github.ref }}${{ github.event_name == 'workflow_run' && '-nightly' || '' }}
+  # a fuzz run that ends must not cancel the checks of a push to main, and no push to main those of the push
+  # before it: each is compared with the state before it (loosening), so a run that is cut off checks nothing
+  group: checks-${{ github.ref }}${{ github.event_name == 'workflow_run' && '-nightly' || github.ref == 'refs/heads/main' && github.sha || '' }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
 
 jobs:
   nightly:
@@ -103,51 +75,95 @@ jobs:
       - name: Tests and planted faults of scripts/
         run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
         shell: bash -eo pipefail {0}
+      - name: Every page is what scripts/build.py writes from the data (a page edited by hand is refused)
+        if: ${{ !cancelled() }}
+        run: python scripts/build.py --check
+      - name: Every check of every workflow is there, runs, and can fail the run (.github/required.tsv)
+        if: ${{ !cancelled() }}
+        run: python scripts/workflow_shape.py check
       - name: The explicit conda locks (native tools, graph-tool) are well formed, every package pinned by sha256
+        if: ${{ !cancelled() }}
         run: python harness/tools/conda_lock.py check
       - name: Every pin names one reference pack, and it holds the networks of the tree
+        if: ${{ !cancelled() }}
         run: python scripts/pins.py check
       - name: No value, input or generated network changed without the run that writes it (a pending update is named)
+        if: ${{ !cancelled() }}
         run: python scripts/provenance.py check
       - name: The Python locks pin every package by sha256
+        if: ${{ !cancelled() }}
         run: python harness/tools/pip_lock.py check
       - name: Every defect of data/findings.json carries a runnable reproduction, recorded for the locked version
+        if: ${{ !cancelled() }}
         run: python scripts/reproductions.py check
       - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/known_bugs.py check
       - name: No known key explains a planted gross error (the listed ones may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/key_teeth.py check
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/declared.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
+        if: ${{ !cancelled() }}
         run: python scripts/tool_arithmetic.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show
+        if: ${{ !cancelled() }}
         run: python scripts/edge_agreements.py check
       - name: Every sentence about our own reference files holds for those files (data/file_facts.toml)
+        if: ${{ !cancelled() }}
         run: python scripts/file_facts.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py nonnumbers
       - name: Every reference value lies in the range of its measure (harness/value_ranges.tsv)
+        if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py ranges
       - name: Every sized pair without a value says why (the values kept without recomputation may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py sized
       - name: Every recorded tool version is the version its lock installs (the listed stale sized packs may only shrink)
+        if: ${{ !cancelled() }}
         run: python scripts/version_lock.py check
       - name: Catalogue tests (readers, schema, tags, graph, boundary)
+        if: ${{ !cancelled() }}
         working-directory: harness
         run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
       - name: Catalogue schema
+        if: ${{ !cancelled() }}
         working-directory: harness
         run: python sizes/catalogue/schema.py
       - name: Generated views follow from the catalogue entries
+        if: ${{ !cancelled() }}
         working-directory: harness
         run: python sizes/catalogue/views.py --check
       - name: Self-test of the sized summaries
+        if: ${{ !cancelled() }}
         working-directory: harness
         run: python sizes/selftest.py
+
+  loosening:
+    # The tree against its base: what was merged from main for a branch, the state before the push for main.
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: Every rule held less strictly than before has its reason (harness/loosened.toml)
+        env:
+          LOOSENING_BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
+        run: python scripts/loosening.py check
 
   answer-bounds:
     runs-on: ubuntu-24.04

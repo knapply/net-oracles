@@ -34,6 +34,14 @@ concurrency:
   group: replay-${{ github.ref }}
   cancel-in-progress: true
 
+env:              # every file of the repository a Python program opens is recorded (scripts/opened.py)
+  PYTHONPATH: ${{ github.workspace }}/scripts/trace_opens
+  OPENED: /tmp/opened
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   replay:
     name: replay (shard ${{ matrix.shard }} of 4)
@@ -74,6 +82,9 @@ jobs:
             verify-${{ matrix.shard }}.txt
             verify-${{ matrix.shard }}.log
           retention-days: 14
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check replay.yml
 
   coverage:
     needs: replay
@@ -100,6 +111,7 @@ jobs:
           set -o pipefail
           python -m runner.replay ceiling --candidate cand | tee -a "$GITHUB_STEP_SUMMARY"
       - name: A count above the ceiling is caught
+        if: ${{ !cancelled() }}
         run: |
           pin=$(mktemp)
           python3 - runner/unanswerable_pin.toml "$pin" <<'PY'
@@ -117,15 +129,20 @@ jobs:
       # A candidate that knows nothing, pins it and declares every form there is: no cell may be held on
       # it, and the cells that no source holds to a value may only fall (runner/garbage_pin.toml).
       - name: What garbage can hold
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           python -m runner.garbage | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coverage of the whole small tier
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           args=""
           for s in 0 1 2 3; do args="$args --verify-out replay-verify-$s/verify-$s"; done
           python -m runner.replay coverage --candidate cand $args | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check replay.yml
 
   mutants:
     name: mutants (shard ${{ matrix.shard }} of 2)
@@ -146,6 +163,7 @@ jobs:
       - name: The replay candidate
         run: python -m runner.replay prepare --out cand
       - name: The matrix output kind x tolerance class x fault
+        if: ${{ !cancelled() }}
         env:
           SHARD: ${{ matrix.shard }}
         run: |
@@ -153,7 +171,7 @@ jobs:
           python -m runner.replay mutants --candidate cand --out "mutants-$SHARD" --shard "$SHARD/2" --jobs 4 \
             2>"mutants-$SHARD.log" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The matrix sees a planted judge hole (a judge with ten times each row's tolerance)
-        if: matrix.shard == 0
+        if: ${{ !cancelled() && matrix.shard == 0 }}
         run: |
           set +e
           python -m runner.replay mutants --candidate cand --out hole --groups '^vector/(rel|abs\+rel)$' \
@@ -170,6 +188,9 @@ jobs:
             mutants-${{ matrix.shard }}/matrix.json
             mutants-${{ matrix.shard }}.log
           retention-days: 14
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check replay.yml
 
   example:
     runs-on: ubuntu-latest
@@ -206,6 +227,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "sha=$REFPACK_SHA256" >> "$GITHUB_OUTPUT"
       - name: The example candidate on the small tier (its own pin.toml, entries.toml, overlay.yaml, expect/)
+        if: ${{ !cancelled() }}
         env:
           TAG: ${{ steps.pin.outputs.tag }}
           SHA: ${{ steps.pin.outputs.sha }}
@@ -214,3 +236,6 @@ jobs:
           python -m runner verify --candidate examples/candidate-networkx --build example-1 --jobs 4 \
             --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --out example-out 2>example.log \
             | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check replay.yml

@@ -32,17 +32,20 @@ on:
       - "scripts/oracle_jobs.py"
       - "runner/cells.py"
       - "runner/declared.py"
+      - "runner/guarded.py"
       - "runner/hits_spectrum.py"
       - "runner/leading_eigen.py"
       - "runner/not_unique.py"
       - "runner/judge.py"
       - "runner/layers.py"
       - "runner/objects.py"
+      - "runner/optima.py"
       - "runner/ranges.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/value_ranges.tsv"
       - "runner/schema.py"
       - "runner/sized.py"
+      - "runner/standing.py"
       - ".github/workflows/fuzz.yml"
       - ".github/actions/r-lock/**"
       - "harness/tools/locks/**"
@@ -78,6 +81,10 @@ concurrency:
 
 env:
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
 
 jobs:
   plan:
@@ -362,8 +369,8 @@ jobs:
           st=0
           python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
           cat triage.txt
-          grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
-          grep -E '^(STOPPED|SILENT) ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged silence::$l"; done
+          awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
+          awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st
 
   # A green run of the schedule or of a push to main (the default plan, every job passed) publishes

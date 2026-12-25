@@ -54,6 +54,10 @@ concurrency:
 env:
   BENCH_CACHE: ${{ github.workspace }}/.bench-cache
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   selftest:
     runs-on: ubuntu-24.04

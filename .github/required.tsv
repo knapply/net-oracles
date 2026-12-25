@@ -1,0 +1,257 @@
+workflow	job	on	command	why it may fail unseen
+agreement.yml	agreement	push,workflow_dispatch	if python3 scripts/agreement.py trace --data "$plant" 2> planted.txt; then
+agreement.yml	agreement	push,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_agreement.py' -v
+agreement.yml	agreement	push,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+agreement.yml	agreement	push,workflow_dispatch	python scripts/opened.py check agreement.yml
+agreement.yml	agreement	push,workflow_dispatch	python3 scripts/agreement.py check --pack "dist/refpack-$TAG.tar.zst" --tables tables | tee -a "$GITHUB_STEP_SUMMARY"
+agreement.yml	agreement	push,workflow_dispatch	python3 scripts/agreement.py trace
+agreement.yml	agreement	push,workflow_dispatch	python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
+agreement.yml	sized	push,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_sized_agreement.py' -v
+agreement.yml	sized	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt && python harness/tools/pip_lock.py install packs/requirements.txt
+agreement.yml	sized	push,workflow_dispatch	python scripts/opened.py check agreement.yml
+agreement.yml	sized	push,workflow_dispatch	python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist --sources sources > /dev/null
+agreement.yml	sized	push,workflow_dispatch	python3 scripts/sized_agreement.py check --assets dist --tables tables | tee -a "$GITHUB_STEP_SUMMARY"
+artifact-rule.yml	check	push	python -m unittest discover -s scripts/tests -p 'test_artifact*.py' -v
+bench.yml	-	schedule	cron 17 4 * * 1
+bench.yml	group	push,schedule,workflow_dispatch	bash bench/install.sh network ergm latentnet tergm rsiena
+bench.yml	group	push,schedule,workflow_dispatch	bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel igraph sna
+bench.yml	group	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
+bench.yml	group	push,schedule,workflow_dispatch	python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph,networkit,graphtool,igraph,sna --candidate bench/example_candidate --require
+bench.yml	group	push,schedule,workflow_dispatch	python bench/rounds.py --group "${{ matrix.group }}" --threads "$threads" --rounds "${{ github.event.inputs.rounds || '7' }}" --candidate bench/example_candidate --cell-budget 300 --job "${{ matrix.group }}/${{ matrix.replicate }}" --planned "$planned" --out "cells/cells-$job.jsonl" --env-out "cells/env-hosted__$job.json" || rc=$?
+bench.yml	group	push,schedule,workflow_dispatch	python bench/verdict.py report "cells/cells-$job.jsonl"
+bench.yml	group	push,schedule,workflow_dispatch	python bench/verdict.py rows "cells/cells-$job.jsonl" -o "cells/rows-hosted__$job.csv"
+bench.yml	publish	push,schedule,workflow_dispatch	python bench/published.py check
+bench.yml	publish	push,schedule,workflow_dispatch	python bench/published.py write --merge run-results/tools.jsonl --event "${{ github.event_name }}"
+bench.yml	publish	push,schedule,workflow_dispatch	python bench/verdict.py export --tools-only artifacts/cells-*.jsonl -o run-results/tools.jsonl
+bench.yml	publish	push,schedule,workflow_dispatch	python bench/verdict.py report run-results/tools.jsonl --runs "${{ github.run_id }}" --page run-results/hosted.md --csv run-results/hosted-ratios.csv --aa-csv run-results/hosted-aa.csv
+bench.yml	publish	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy PyYAML
+bench.yml	publish	push,schedule,workflow_dispatch	python scripts/build.py
+bench.yml	publish	push,schedule,workflow_dispatch	python scripts/build.py --check
+bench.yml	references	push,schedule,workflow_dispatch	bash bench/install.sh networkit
+bench.yml	references	push,schedule,workflow_dispatch	python bench/reference.py --group "${{ matrix.group }}" --cache "$BENCH_CACHE"
+bench.yml	selftest	push,schedule,workflow_dispatch	bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel
+bench.yml	selftest	push,schedule,workflow_dispatch	python -m unittest discover -s bench/tests -v
+bench.yml	selftest	push,schedule,workflow_dispatch	python bench/graphs.py downloads --cache "$BENCH_CACHE"
+bench.yml	selftest	push,schedule,workflow_dispatch	python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph --candidate bench/example_candidate --require
+bench.yml	selftest	push,schedule,workflow_dispatch	python bench/published.py check
+bench.yml	selftest	push,schedule,workflow_dispatch	python bench/run.py --check
+bench.yml	selftest	push,schedule,workflow_dispatch	python bench/selftest.py --keep selftest-out
+bench.yml	smoke	push,schedule,workflow_dispatch	bash bench/install.sh ${{ matrix.tool }}
+bench.yml	smoke	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
+bench.yml	smoke	push,schedule,workflow_dispatch	python bench/smoke.py --tool "${{ matrix.tool }}" --out smoke-out
+catalogue-evidence.yml	fetch	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+catalogue-evidence.yml	fetch	push,workflow_dispatch	python3 harness/sizes/catalogue/evidence.py requests.yaml evidence
+catalogue-evidence.yml	fetch	push,workflow_dispatch	python3 harness/sizes/catalogue/requests.py --raw-tiers "$RAW_TIERS" > requests.yaml
+checks.yml	answer-bounds	push,workflow_dispatch,workflow_run	python harness/tools/pip_lock.py install runner/requirements.txt
+checks.yml	answer-bounds	push,workflow_dispatch,workflow_run	python scripts/answer_bounds.py check
+checks.yml	checks	push,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
+checks.yml	checks	push,workflow_dispatch	python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
+checks.yml	checks	push,workflow_dispatch	python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
+checks.yml	checks	push,workflow_dispatch	python harness/tools/conda_lock.py check
+checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py check
+checks.yml	checks	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+checks.yml	checks	push,workflow_dispatch	python scripts/build.py --check
+checks.yml	checks	push,workflow_dispatch	python scripts/declared.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/edge_agreements.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/file_facts.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py constant
+checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py nonnumbers
+checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py ranges
+checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py sized
+checks.yml	checks	push,workflow_dispatch	python scripts/key_teeth.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/known_bugs.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/pins.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/provenance.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/reproductions.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/workflow_shape.py check
+checks.yml	checks	push,workflow_dispatch	python sizes/catalogue/schema.py
+checks.yml	checks	push,workflow_dispatch	python sizes/catalogue/views.py --check
+checks.yml	checks	push,workflow_dispatch	python sizes/selftest.py
+checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+checks.yml	loosening	push,workflow_dispatch	python scripts/loosening.py check
+checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py check --branch "$BRANCH"
+corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --answers "$plant" > /dev/null 2> planted.txt; then
+corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --pin "$pin" > /dev/null 2> planted.txt; then
+corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --plant real_small_go_slim/hits_authorities_networkx/rustworkx:13:1.0e-9 > /dev/null 2> planted.txt; then
+corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --reasons "$reasons" > /dev/null 2> planted.txt; then
+corroboration.yml	corroboration	push,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_corroboration.py' -v
+corroboration.yml	corroboration	push,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+corroboration.yml	corroboration	push,workflow_dispatch	python scripts/opened.py check corroboration.yml
+corroboration.yml	corroboration	push,workflow_dispatch	python3 scripts/corroboration.py check --tables tables | tee -a "$GITHUB_STEP_SUMMARY"
+fuzz.yml	-	schedule	cron 37 5 * * *
+fuzz.yml	pack	push,schedule,workflow_dispatch	python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups --final
+fuzz.yml	pack	push,schedule,workflow_dispatch	python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r1.log
+fuzz.yml	pack	push,schedule,workflow_dispatch	python fuzz/run.py receive --groups "$GROUPS_JSON" --from values-in --to stage/groups | tee r2.log
+fuzz.yml	pack	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py build stage --out again > /dev/null
+fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py build stage --out dist | tee build.json
+fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
+fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+fuzz.yml	plan	push,schedule,workflow_dispatch	else echo "groups=$(python fuzz/run.py groups)" >> "$GITHUB_OUTPUT"; fi
+fuzz.yml	plan	push,schedule,workflow_dispatch	python -m unittest discover -s fuzz/tests -v
+fuzz.yml	plan	push,schedule,workflow_dispatch	python fuzz/run.py graphs stage --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c
+fuzz.yml	plan	push,schedule,workflow_dispatch	python fuzz/run.py plan --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c | awk -F'\t' 'NF > 1 {t[$3]++} NF == 1 {c++} END {for (k in t) printf "%s %d, ", k, t[k]; printf "cases %d\n", c}' | sed 's/^/Graphs: /' >> "$GITHUB_STEP_SUMMARY"
+fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
+fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+fuzz.yml	publish	push,schedule	echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
+fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
+fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "${name%%.*}"
+fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?
+fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pinned_fetch.py --all
+fuzz.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+fuzz.yml	triage	push,schedule,workflow_dispatch	mkdir -p pack && python scripts/fuzzpack.py extract dist/fuzzpack-*.tar.zst pack
+fuzz.yml	triage	push,schedule,workflow_dispatch	python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
+fuzz.yml	triage	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+oracles.yml	-	schedule	cron 23 9 * * 0
+oracles.yml	audits	push,schedule,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_pinned_fetch.py' -v
+oracles.yml	audits	push,schedule,workflow_dispatch	python check_manifest.py
+oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py missing
+oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py nonnumbers
+oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/golden_audit.py orphans
+oracles.yml	audits	push,schedule,workflow_dispatch	python scripts/version_lock.py check
+oracles.yml	audits	push,schedule,workflow_dispatch	python tools/pip_lock.py install tools/locks/main.txt PyYAML
+oracles.yml	audits	push,schedule,workflow_dispatch	python3 scripts/oracle_jobs.py jobs --check
+oracles.yml	plan	push,schedule,workflow_dispatch	echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
+oracles.yml	plan	push,schedule,workflow_dispatch	else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
+oracles.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+oracles.yml	reproduce	workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+oracles.yml	reproduce	workflow_dispatch	python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --applied "$RUNNER_TEMP/outputs-applied.json"
+oracles.yml	reproduce	workflow_dispatch	python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
+oracles.yml	reproduce	workflow_dispatch	python scripts/refpack.py build here --commit HEAD --out packs-here
+oracles.yml	reproduce	workflow_dispatch	python scripts/refpack.py build regenerated --commit HEAD --out packs-new
+oracles.yml	reproduce	workflow_dispatch	python scripts/reproduce.py --reference "ref/refpack-$REF_TAG.tar.zst" --reference-sha256 "$REF_SHA" --candidate packs-new/refpack-regenerated.tar.zst --written written.txt --label "release $REF_TAG" --report "out/reproduce-$REF_TAG.json" --summary "$GITHUB_STEP_SUMMARY"
+oracles.yml	reproduce	workflow_dispatch	python scripts/reproduce.py --reference packs-here/refpack-here.tar.zst --candidate packs-new/refpack-regenerated.tar.zst --written written.txt --label "this commit" --report out/reproduce-here.json --summary "$GITHUB_STEP_SUMMARY"
+oracles.yml	reproduce	workflow_dispatch	python sizes/gen.py --tier all
+oracles.yml	run	push,schedule,workflow_dispatch	alone=$(python3 scripts/oracle_jobs.py protocol-tools --alone)
+oracles.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
+oracles.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "$ENV_NAME"
+oracles.yml	run	push,schedule,workflow_dispatch	fx=$(python3 scripts/oracle_jobs.py fixtures "$GROUP")
+oracles.yml	run	push,schedule,workflow_dispatch	k=$(python3 scripts/oracle_jobs.py needs "$GROUP")
+oracles.yml	run	push,schedule,workflow_dispatch	python -m runner emit --tool "$t" --out emit-r --report "out/emit-$t.json" ${fx:+--fixtures "$fx"} --mem-mb "$2" --print-peak-mb 1024 2>&1
+oracles.yml	run	push,schedule,workflow_dispatch	python harness/tools/pinned_fetch.py --all
+oracles.yml	run	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+oracles.yml	run	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py compare --report "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
+oracles.yml	run	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py keep-committed "compare-$GROUP.json" --summary "$GITHUB_STEP_SUMMARY"
+oracles.yml	run	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py run "$GROUP" $all --jobs 4 --report "report-$GROUP.json" --written "out/written-$GROUP.txt" --no-skips
+oracles.yml	run	push,schedule,workflow_dispatch	python scripts/oracle_outputs.py collect "$GROUP" --out out --run-outcome "${{ steps.run.outcome }}"
+oracles.yml	run	push,schedule,workflow_dispatch	python scripts/provenance.py machine "$GROUP" --out out
+oracles.yml	run	push,schedule,workflow_dispatch	python3 scripts/oracle_jobs.py protocol-check "$t" emit-r --written "out/written-$GROUP.txt"
+oracles.yml	run	push,schedule,workflow_dispatch	shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
+oracles.yml	unwritten	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+oracles.yml	unwritten	push,schedule,workflow_dispatch	python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
+oracles.yml	update	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt" --applied "$RUNNER_TEMP/outputs-applied.json"
+oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
+oracles.yml	update	workflow_dispatch	python scripts/provenance.py record --artifacts artifacts --groups "$GROUPS_JSON" | tee provenance.log
+oracles.yml	update	workflow_dispatch	python3 scripts/oracle_jobs.py guard-sized $([ "$ALLOW" = true ] && echo --allow-fewer)
+packs.yml	pack	push,workflow_dispatch	c=$(python3 scripts/refpack.py source "$tag" 2>/dev/null) || c=$GITHUB_SHA
+packs.yml	pack	push,workflow_dispatch	echo 'Check: `sha256sum -c refpack-'"$TAG"'.tar.zst.sha256`, then `python3 scripts/refpack.py verify refpack-'"$TAG"'.tar.zst`.'
+packs.yml	pack	push,workflow_dispatch	echo 'extract it into an empty directory and run `python3 -m runner selftest` there.'
+packs.yml	pack	push,workflow_dispatch	else python3 scripts/release_gate.py "$COMMIT" > gate.txt; fi
+packs.yml	pack	push,workflow_dispatch	if [ -n "$UNVERIFIED" ]; then python3 scripts/release_gate.py "$COMMIT" --allow-unverified "$UNVERIFIED" > gate.txt
+packs.yml	pack	push,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_refpack*.py' -v
+packs.yml	pack	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+packs.yml	pack	push,workflow_dispatch	python3 -m runner known --candidate examples/candidate-networkx --base examples/candidate-networkx --out "$RUNNER_TEMP/known-$tag" 2>"$RUNNER_TEMP/known-$tag.log" | tail -n 5 ) | tee -a "$GITHUB_STEP_SUMMARY"
+packs.yml	pack	push,workflow_dispatch	python3 -m runner selftest | tee selftest.txt
+packs.yml	pack	push,workflow_dispatch	python3 scripts/refpack.py build "$tag" --commit "$commit" --out "$dir"
+packs.yml	pack	push,workflow_dispatch	python3 scripts/refpack.py build "$tag" --commit "$commit" --out "$dir-again" > /dev/null
+packs.yml	pack	push,workflow_dispatch	python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out "$d" --if-present $SOURCES_ARGS > /dev/null
+packs.yml	pack	push,workflow_dispatch	python3 scripts/refpack.py verify "$dir/refpack-$tag.tar.zst" --commit "$commit" | tee -a "$GITHUB_STEP_SUMMARY"
+pages.yml	build	push,workflow_dispatch	python3 scripts/build.py --check
+platforms-retry.yml	retry	workflow_run	python3 scripts/platforms.py retry "$RUN_ID" --repo "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	differences	push,workflow_dispatch	python scripts/platforms.py check collected --summary "$GITHUB_STEP_SUMMARY"
+platforms.yml	differences	push,workflow_dispatch	python scripts/platforms.py merge collected --data regenerated || true
+platforms.yml	oracles	push,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
+platforms.yml	oracles	push,workflow_dispatch	groups=$(python scripts/platforms.py groups "$SET" | python -c 'import json, sys; print(" ".join(json.load(sys.stdin)))')
+platforms.yml	oracles	push,workflow_dispatch	if bash harness/tools/oracle_envs.sh "${g#env-}" > "out/install-$g.log" 2>&1; then s=ok; else s=failed; fi
+platforms.yml	oracles	push,workflow_dispatch	if python harness/tools/pip_lock.py install harness/tools/locks/main.txt > out/install-main.log 2>&1; then s=ok; else s=failed; fi
+platforms.yml	oracles	push,workflow_dispatch	python harness/tools/pinned_fetch.py --all
+platforms.yml	oracles	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+platforms.yml	oracles	push,workflow_dispatch	python scripts/oracle_jobs.py run "$g" --all --jobs 4 --report "out/report-$g.json" --written "out/written-$g.txt" > "out/run-$g.log" 2>&1 || true
+platforms.yml	oracles	push,workflow_dispatch	python scripts/platforms.py collect --os "$OS" --set "$SET" --dir out | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	runner	push,workflow_dispatch	n=$(python -m runner selftest --count | tr -d '\r')
+platforms.yml	runner	push,workflow_dispatch	python -m runner known --candidate examples/candidate-networkx --out known-out 2>known.log | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	runner	push,workflow_dispatch	python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	runner	push,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --out verify-out 2>verify.log | tee -a "$GITHUB_STEP_SUMMARY"
+platforms.yml	runner	push,workflow_dispatch	python -m runner.known check
+platforms.yml	runner	push,workflow_dispatch	python -m unittest discover -s runner/tests -t . -v 2>&1 | tee tests.txt | tail -n 60
+platforms.yml	runner	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	coverage	push,workflow_dispatch	if python -m runner.replay ceiling --candidate cand --pin "$pin" > planted.txt; then
+replay.yml	coverage	push,workflow_dispatch	python -m runner.garbage | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	coverage	push,workflow_dispatch	python -m runner.replay ceiling --candidate cand | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	coverage	push,workflow_dispatch	python -m runner.replay coverage --candidate cand $args | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	coverage	push,workflow_dispatch	python -m runner.replay prepare --out cand
+replay.yml	coverage	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	coverage	push,workflow_dispatch	python scripts/opened.py check replay.yml
+replay.yml	example	push,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --build example-1 --jobs 4 --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --out example-out 2>example.log | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	example	push,workflow_dispatch	python -m unittest runner.tests.test_candidate_agnostic -v
+replay.yml	example	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	example	push,workflow_dispatch	python scripts/opened.py check replay.yml
+replay.yml	example	push,workflow_dispatch	python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
+replay.yml	mutants	push,workflow_dispatch	python -m runner.replay mutants --candidate cand --out "mutants-$SHARD" --shard "$SHARD/2" --jobs 4 2>"mutants-$SHARD.log" | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	mutants	push,workflow_dispatch	python -m runner.replay mutants --candidate cand --out hole --groups '^vector/(rel|abs\+rel)$' --plant-judge-hole --jobs 4 2>hole.log > hole.txt
+replay.yml	mutants	push,workflow_dispatch	python -m runner.replay prepare --out cand
+replay.yml	mutants	push,workflow_dispatch	python -m unittest runner.tests.test_replay -v
+replay.yml	mutants	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	mutants	push,workflow_dispatch	python scripts/opened.py check replay.yml
+replay.yml	replay	push,workflow_dispatch	python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$fx" --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt"
+replay.yml	replay	push,workflow_dispatch	python -m runner.replay coverage --candidate cand --verify-out "verify-$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
+replay.yml	replay	push,workflow_dispatch	python -m runner.replay prepare --out cand
+replay.yml	replay	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+replay.yml	replay	push,workflow_dispatch	python scripts/opened.py check replay.yml
+reproductions.yml	plan	push,workflow_dispatch	echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
+reproductions.yml	plan	push,workflow_dispatch	python scripts/opened.py check reproductions.yml
+reproductions.yml	plan	push,workflow_dispatch	python scripts/reproductions.py check
+reproductions.yml	run	push,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
+reproductions.yml	run	push,workflow_dispatch	bash harness/tools/oracle_envs.sh "${{ matrix.env }}"
+reproductions.yml	run	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+reproductions.yml	run	push,workflow_dispatch	python scripts/opened.py check reproductions.yml
+reproductions.yml	run	push,workflow_dispatch	python scripts/reproductions.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
+research-watch.yml	-	schedule	cron 41 9 * * 1
+research-watch.yml	scan	schedule,workflow_dispatch	python3 watch/research_watch.py --days "${{ github.event.inputs.days || '8' }}" --issue /tmp/issue.md
+runner.yml	-	schedule	cron 37 7 * * 0
+runner.yml	campaign	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+runner.yml	campaign	push,schedule,workflow_dispatch	python scripts/mutation_campaign.py --jobs 4 --report campaign.tsv | tee campaign.txt
+runner.yml	campaign	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
+runner.yml	core	push,schedule,workflow_dispatch	bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
+runner.yml	core	push,schedule,workflow_dispatch	n=$(python -m runner selftest --count | tr -d '\r')
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner known --candidate examples/candidate-networkx --base "$BASE" $ACCEPT --out known-out 2>known.log | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner known --candidate examples/candidate-networkx --mutate "$m" --out "known-mutation-$m" 2>"known-mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner randomized --candidate examples/candidate-networkx --base "$BASE" $ACCEPT -q | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner randomized --candidate examples/candidate-networkx --mutate "$m" -q | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner randomized --references -q | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	core	push,schedule,workflow_dispatch	python -m runner.known check
+runner.yml	core	push,schedule,workflow_dispatch	python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
+runner.yml	core	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+runner.yml	core	push,schedule,workflow_dispatch	python scripts/mutation_campaign.py --check
+runner.yml	core	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
+runner.yml	gate	push,schedule,workflow_dispatch	bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
+runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --gate --build example-1 --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED --out gate-out 2>gate.log | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --mutate "$m" --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED --out "mutation-$m" 2>"mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --tree-plan harness --out tree-out | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --tree-plan planted-tree --out tree-planted-out > tree-planted.txt
+runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate planted --gate --build example-1 --base examples/candidate-networkx --pack "dist/refpack-$TAG.tar.zst" --out anchor-out > anchor.txt
+runner.yml	gate	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+runner.yml	gate	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
+runner.yml	gate	push,schedule,workflow_dispatch	python3 scripts/refpack.py build "$TAG" --commit "$COMMIT" --out dist > /dev/null
+runner.yml	gate	push,schedule,workflow_dispatch	python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist --sources sources > /dev/null
+runner.yml	tools	push,schedule,workflow_dispatch	python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --wall-s 1800 --report "emit-$TOOL.json" | tee -a "$GITHUB_STEP_SUMMARY"
+runner.yml	tools	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+runner.yml	tools	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
+runner.yml	tools	push,schedule,workflow_dispatch	python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"
+sized-sources.yml	publish	workflow_dispatch	python harness/sizes/catalogue/mirror.py --licences LICENCES.txt
+sized-sources.yml	publish	workflow_dispatch	python harness/sizes/catalogue/mirror.py --out mirror ${EVIDENCE_ARGS:-}
+sized-sources.yml	publish	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+sized-sources.yml	publish	workflow_dispatch	python sizes/fetch.py --check-small --sources ../mirror
+sized-sources.yml	publish	workflow_dispatch	python3 scripts/artifact.py fetch "$r" "catalogue-evidence-$r" --out "$RUNNER_TEMP/evidence-$r" --require-main
+oracles.yml	run	may fail	( one "$t" "$full" ) > "out/emit-$t.log" 2>&1 && echo "$t 0" >> out/emit-status.txt || echo "$t $?" >> out/emit-status.txt	The status goes to out/emit-status.txt, which the same step reads to its end: a tool without a line or with one that is not 0 fails it.
+platforms.yml	differences	may fail	python scripts/platforms.py merge collected --data regenerated || true	Writes the proposed new data for a reader; the step after next (platforms.py check collected) judges the same files and fails.
+platforms.yml	oracles	may fail	Linux) lscpu | grep -E '^Model name' || true ;;	Prints the processor's name for the log; a machine that does not tell it is recorded by scripts/platforms.py without one.
+platforms.yml	oracles	may fail	continue-on-error: Install (R from the lock)	The next step writes the outcome to out/install.tsv, and the job differences fails on an install that no recorded difference explains.
+platforms.yml	oracles	may fail	continue-on-error: Pinned downloads (fetch what the cache lacks, check every file against its pin)	A script whose download is missing gives no output, which the job differences reports as unavailable unless it is recorded.
+platforms.yml	oracles	may fail	grep -a -A 12 -E '^== .*: (FAILED|skipped)' "out/run-$g.log" | head -n 80 || true	Prints what a script that did not run said; the report, not this print, is what the job differences judges.
+platforms.yml	oracles	may fail	python scripts/oracle_jobs.py run "$g" --all --jobs 4 --report "out/report-$g.json" --written "out/written-$g.txt" > "out/run-$g.log" 2>&1 || true	A script that fails on one platform is a finding of the comparison: its outcome is in out/report-GROUP.json, which the job differences judges.
+research-watch.yml	scan	may fail	gh label create research-watch --color 0e8a16 --description "Weekly research watch" 2>/dev/null || true	The label exists from the second week on, and creating it again fails; the issue opened with it on the next line fails without it.

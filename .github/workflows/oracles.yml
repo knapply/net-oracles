@@ -104,12 +104,59 @@ env:
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
   OPENBLAS_CORETYPE: Haswell      # one BLAS kernel on every runner (KERNEL of harness/run_oracles.py)
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
     outputs:
       groups: ${{ steps.m.outputs.groups }}
       rlock: ${{ steps.m.outputs.rlock }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          sparse-checkout: |
+            scripts
+            harness/oracles
+            harness/sizes
+            harness/manifest
+            harness/fixtures
+            harness/fixtures-extra
+            harness/golden
+            harness/golden_orphans.tsv
+            harness/golden_missing.tsv
+            harness/inband_markers.tsv
+            harness/golden-sized
+            harness/version_stale.tsv
+            harness/tools
+            runner
+            agreement/lineage.toml
+            data/tools.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
+      - id: m
+        env:
+          WANT: ${{ github.event.inputs.groups }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ -n "$WANT" ]; then echo "groups=$WANT" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = push ]; then
+            echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
+          else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
+          open=false      # an update that runs R while the R lock lacks hashes: the r-lock job makes them first
+          if [ "$MODE" = update ] && grep -Eq '"(r"|r-|sized-r-)' "$GITHUB_OUTPUT" && \
+             grep -Eq '^[A-Za-z][A-Za-z0-9.]* [0-9][^ ]* - ' harness/tools/locks/r-packages.txt; then open=true; fi
+          echo "rlock=$open" >> "$GITHUB_OUTPUT"
+
+  # The audits of the tree, beside the runs and not before them: a red audit fails the run and does not hide what
+  # the scripts give. An update commits nothing while one is red.
+  audits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -141,32 +188,22 @@ jobs:
           python tools/pip_lock.py install tools/locks/main.txt PyYAML
           python check_manifest.py
       - name: No reference output without a manifest row (new orphans fail; the recorded ones are listed)
+        if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py orphans
       # verify only: an update run is how migrated reference outputs come to exist
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
-        if: ${{ env.MODE == 'verify' }}
+        if: ${{ !cancelled() && env.MODE == 'verify' }}
         run: python scripts/golden_audit.py nonnumbers
       - name: Every recorded tool version is the version its lock installs
+        if: ${{ !cancelled() }}
         run: python scripts/version_lock.py check
       - name: The hosted jobs run every script on every fixture once
+        if: ${{ !cancelled() }}
         run: python3 scripts/oracle_jobs.py jobs --check
       # verify only: an update run is how a new measure's reference outputs come to exist
       - name: No planned row without a reference output or a declaration (new ones fail; the recorded ones are listed)
-        if: ${{ env.MODE == 'verify' }}
+        if: ${{ !cancelled() && env.MODE == 'verify' }}
         run: python scripts/golden_audit.py missing
-      - id: m
-        env:
-          WANT: ${{ github.event.inputs.groups }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ -n "$WANT" ]; then echo "groups=$WANT" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT" = push ]; then
-            echo "groups=$(python3 scripts/oracle_jobs.py matrix | python3 -c 'import json, sys; print(json.dumps([g for g in json.load(sys.stdin) if not g.startswith("sized-")]))')" >> "$GITHUB_OUTPUT"
-          else echo "groups=$(python3 scripts/oracle_jobs.py matrix)" >> "$GITHUB_OUTPUT"; fi
-          open=false      # an update that runs R while the R lock lacks hashes: the r-lock job makes them first
-          if [ "$MODE" = update ] && grep -Eq '"(r"|r-|sized-r-)' "$GITHUB_OUTPUT" && \
-             grep -Eq '^[A-Za-z][A-Za-z0-9.]* [0-9][^ ]* - ' harness/tools/locks/r-packages.txt; then open=true; fi
-          echo "rlock=$open" >> "$GITHUB_OUTPUT"
 
   # The hashes of the R packages, once for the run: only while harness/tools/locks/r-packages.txt has a package
   # without one, and only in an update that runs R. It installs the lock as the R jobs do and writes the sha256 of
@@ -534,9 +571,10 @@ jobs:
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
           python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
-          git commit -q -m "Regenerated reference outputs (not pushed)" || true
+          git diff --cached --quiet || git commit -q -m "Regenerated reference outputs (not pushed)"
           python scripts/refpack.py build regenerated --commit HEAD --out packs-new
       - name: Sized fixtures (their tags decide documented inputs)
+        id: sized
         continue-on-error: true
         working-directory: harness
         run: python sizes/gen.py --tier all
@@ -574,14 +612,14 @@ jobs:
           if ! echo "$d" | grep -Eqx '[0-9a-f]{64}'; then echo "no artifact uploaded for reproduce"; exit 0; fi
           echo "artifact-sha256 reproduce $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Result
-        if: ${{ steps.release.outcome != 'success' || steps.here.outcome != 'success' }}
+        if: ${{ steps.release.outcome != 'success' || steps.here.outcome != 'success' || steps.sized.outcome != 'success' }}
         run: |
-          echo "::error title=reproduce::release ${{ steps.release.outcome }}, this commit ${{ steps.here.outcome }}"
+          echo "::error title=reproduce::release ${{ steps.release.outcome }}, this commit ${{ steps.here.outcome }}, sized fixtures ${{ steps.sized.outcome }}"
           exit 1
 
   update:
-    needs: [plan, r-lock, run]
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' && needs.run.result != 'skipped' }}
+    needs: [plan, audits, r-lock, run]
+    if: ${{ always() && needs.audits.result == 'success' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'update' && needs.run.result != 'cancelled' && needs.run.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
