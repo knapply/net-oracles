@@ -1,0 +1,15 @@
+{
+  "n": 5,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "deep fuzz of seed 20261230525, case paths_count_weighted--networkx--b1f3a2e2"
+}

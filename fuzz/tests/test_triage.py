@@ -276,6 +276,41 @@ class NamedWithinRounding(unittest.TestCase):
         self.assertGreater(max(abs(x - y) / y for x, y in zip(tool, walk)), 2e-11)
 
 
+    def test_a_reading_is_bounded_on_its_own_graph(self):
+        """graphblas-algorithms' HITS keeps one of two parallel edges and stops at a step of n tol: its value is the entry's on that
+        graph within what the rule leaves there (a gap of 1e-3 between the singular values), far above the flat tolerance."""
+        d = ROOT / "fuzz" / "cases" / "nxp_hits_raw_weighted--networkx--6c4b6710"
+        edges, meta = triage.weighted_edges((d / "edges.csv").read_text()), json.loads((d / "meta.json").read_text())
+        n, e = meta["n"], "hits_hubs_networkx"
+
+        def scores(once, tol=None):
+            a = np.zeros((n, n))
+            for u, v, _w in edges:
+                for i, j in {(u, v), (v, u)}:
+                    a[i, j] = 1 if once else a[i, j] + 1
+            if tol is None:
+                x = np.abs(np.linalg.eigh(a @ a)[1][:, -1])
+            else:
+                x, last = np.full(n, 1 / n), np.zeros(n)
+                while np.abs(x - last).sum() >= n * tol:
+                    last, x = x, a @ (a @ x)
+                    x = x / x.max()
+            return [float(v) for v in x / x.sum()]
+        read, tool = scores(True), scores(True, 1e-13)
+        self.assertGreater(max(abs(x - y) / y for x, y in zip(tool, read)), 1e-10)
+        for side, want in ((tool, set()), ([x * (1 + 1e-6 * (-1) ** i) for i, x in enumerate(tool)], {"unknown"}),
+                           (scores(True, 1e-9), {"unknown"})):
+            got = committed(e, {"definition": scores(False), "graphblas": side}, edges, n,
+                            {e + "_as_graphblas": {"definition": read}}, tags=meta["tags"])
+            self.assertEqual(set(got.values()), want)
+
+    def test_the_last_of_parallel_edges(self):
+        text = "from,to,weight\n1,0,2.0\n0,1,3.0\n2,2,1.0\n"
+        self.assertEqual(triage.last_edges(text, False), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
+        self.assertEqual(triage.last_edges(text, True), text)
+        self.assertEqual(triage.last_edges("from,to\n1,0\n1,0\n", True), "from,to\n1,0\n")
+
+
 class Cause(unittest.TestCase):
     """A key whose bound admits any value of the measure is tied to its cause: a wrong value on a graph
     without the cause is unknown."""
@@ -427,12 +462,103 @@ class Cause(unittest.TestCase):
                                  (right, right + [1.0, 6.0], "unknown")):
             self.assertEqual(self.case(name, {"definition": side, "networkx": tool}), want, tool)
 
+    def test_the_noise_of_a_determinant_of_0_is_known_with_either_sign(self):
+        """H8: on K12 the determinant is 0 at u = 1/10 and not at 1/5."""
+        name, a = "gmx_ihara_bass--any--d615304d", [1.0, -37.76, -1.0, 2.742508666295103]
+        for b, want in (([-1.0, -35.8, -1.0, 2.742508666295104], "known"), ([-1.0, -35.8, 1.0, 2.742508666295104], "unknown"),
+                        ([-1.0, -35.8, -1.0, 2.7426], "unknown"), ([-1.0, -10.0, -1.0, 2.742508666295104], "unknown"),
+                        ([0.5, -35.8, -1.0, 2.742508666295104], "unknown")):
+            self.assertEqual(self.case(name, {"definition": a, "networkx": b}), want, b)
+        ring = [(i, (i + 1) % 6, 1.0) for i in range(6)]       # 2-regular: the zero is at u = 1
+        got = committed("gmx_ihara_bass", {"definition": a, "networkx": [-1.0, *a[1:]]}, ring, 6)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_a_negative_loop_out_of_reach_is_known_and_one_in_reach_is_not(self):
+        """O39: NetworkX's mark of a negative cycle (nan) against the distances from node 0."""
+        name, far = "paths_goldberg_radzik_potential--networkx--3c717642", [0.0] + [math.inf] * 10
+        self.assertEqual(self.case(name, {"definition": far, "networkx": [NAN]}), "known")
+        self.assertEqual(self.case(name, {"definition": far, "networkx": [0.0]}), "unknown")
+        self.assertEqual(self.case(name, {"definition": [0.0, 1.0] + far[2:], "networkx": [NAN]}), "unknown")
+        for edges in ([(0, 1, 5.0), (2, 2, 3.0)], [(0, 1, 5.0), (1, 1, -2.0)], [(0, 1, 5.0), (2, 1, -2.0)]):
+            got = committed("paths_goldberg_radzik_potential", {"definition": [0.0, 4.0, math.inf], "networkx": [NAN]}, edges, 3,
+                            directed=True, tags=["loops"])
+            self.assertEqual(set(got.values()), {"unknown"}, edges)
+        got = committed("paths_goldberg_radzik_potential", {"definition": [0.0, 4.0, math.inf], "networkx": [NAN]},
+                        [(0, 1, 5.0), (2, 2, -3.0)], 3, directed=True, tags=["loops"])
+        self.assertEqual(set(got.values()), {"known"})
+
     def test_a_path_listed_again_is_known_as_the_count_the_graph_gives(self):
         """O16: nodes 0, 2 and 4 joined by edges of length 0."""
         name, right, listed = "paths_count_weighted--networkx--b1f3a2e2", [1.0, 1.0, 2.0, 3.0, 2.0], [3.0, 3.0, 3.0, 6.0, 3.0]
         self.assertEqual(self.case(name, {"definition": right, "networkx": listed}), "known")
         for d, nx in ((right, [3.0, 3.0, 3.0, 5.0, 3.0]), ([1.0, 1.0, 2.0, 2.0, 2.0], listed), (right, [2.0] * 5)):
             self.assertEqual(self.case(name, {"definition": d, "networkx": nx}), "unknown", (d, nx))
+
+    def test_no_arborescence_from_networkx_is_known_where_a_branching_ties(self):
+        """O22: NetworkX raises (NA). On four nodes the arborescence 2 -> 1 -> 3 -> 0 of weight 3 is the only one."""
+        for name, w in (("tree_max_arborescence--networkx--3456f5c3", 3.0), ("tree_min_arborescence--networkx--7efc3879", 15.0)):
+            self.assertEqual(self.case(name, {"definition": [w], "networkx": [NAN]}), "known")
+            for d, nx in ((w, -1.0), (w, w + 1), (NAN, w)):
+                self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}), "unknown", (d, nx))
+        for entry in ("tree_min_arborescence", "tree_max_arborescence"):      # a path: no branching of fewer arcs ties
+            got = committed(entry, {"definition": [3.0], "networkx": [NAN]}, [(0, 1, 1.0), (1, 2, 2.0)], 3, directed=True)
+            self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_the_digits_a_shift_of_the_weights_costs(self):
+        """O41: weights from 1.6e-5 to 8.4e5, so a weight carried through the shift is known to some 1e-10."""
+        name, right = "tree_min_arborescence--networkx--edac07fd", 0.0076926781
+        for tool, want in ((0.007692678365856409, "known"), (right + 1e-7, "unknown"), (right * 1.01, "unknown"), (0.0, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [right], "networkx": [tool]}), want, tool)
+        for entry in ("tree_min_arborescence", "tree_max_arborescence", "tree_minimal_branching"):
+            for top, want in ((1e12, "known"), (1e3, "unknown")):
+                got = committed(entry, {"definition": [top + 0.001], "networkx": [top + 0.0009765625]},
+                                [(0, 1, 0.001), (1, 2, top)], 3, directed=True)
+                self.assertLessEqual(set(got.values()), {want}, (entry, top))      # at 1e12 the sums agree
+            got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True)
+            self.assertEqual(set(got.values()), {"known"}, entry)
+
+    def test_no_number_beside_a_contact_without_strength(self):
+        """C22: node 2 is tied to 0 and 4 with weight 0 alone, so python-igraph has no number at 0 and 4."""
+        name, right = "constraint_weighted--pyigraph--b1f3a2e2", [5 / 9, 0.625, NAN, 29 / 49, 17 / 32]
+        for d, ig, want in ((right, [NAN, 0.625, NAN, 29 / 49, NAN], "known"), (right, [NAN, 0.625, NAN, 29 / 49, 17 / 32], "unknown"),
+                            (right, [NAN, NAN, NAN, 29 / 49, NAN], "unknown"), (right, [NAN, 0.625, 0.0, 29 / 49, NAN], "unknown"),
+                            ([NAN, *right[1:]], [NAN, 0.625, NAN, 29 / 49, NAN], "unknown")):
+            self.assertEqual(self.case(name, {"definition": d, "pyigraph": ig}), want, ig)
+
+    def test_the_root_of_the_rounding_on_a_defective_eigenvalue(self):
+        """H17: the loops at 28 and 26 both have root 1, and a path leads from the first to the second. The vector of the
+        root 1 + d is d / (1 + d)^k on the k-th node of the path and 1 at node 26, and is exact but for d^2 at node 28."""
+        name = "eigenvector--pyigraph--8710e63c"
+        path = [28, 4, 25, 8, 2, 9, 0, 22, 21, 16, 15, 10, 20, 30, 6, 18, 29, 7]
+        right = [1.0 if v in (5, 24, 26) else 0.0 for v in range(31)]
+
+        def moved(d, extra=()):
+            x = [0.0] * 31
+            for k, v in enumerate(path):
+                x[v] = d * (1 + d) ** (len(path) - k - 1)
+            x[26], x[5], x[24] = 1.0, 1 / (1 + d), 1 / (1 + d) ** 2
+            for v, y in extra:
+                x[v] += y
+            return x
+        for tool, want in ((moved(3.7e-8), "known"), (moved(1e-7), "unknown"), (moved(3.7e-8, [(11, 1e-9)]), "unknown"),
+                           (moved(3.7e-8, [(28, 1e-9)]), "unknown"), ([1.0] * 31, "unknown")):
+            self.assertEqual(self.case(name, {"definition": right, "pyigraph": tool}), want, tool)
+        got = committed("eigenvector", {"definition": [0.0, 1.0, 0.0], "pyigraph": [3e-8, 1.0, 0.0]},      # roots 1 and 2
+                        [(0, 0, 1.0), (1, 1, 1.0), (1, 1, 1.0), (0, 1, 1.0), (1, 2, 1.0)], 3, directed=True,
+                        tags=["not_strongly_connected", "loops"])
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_the_residue_of_an_iteration_is_no_score(self):
+        """O31: hubs 1, 5 and 6 of eight nodes; graphblas-algorithms' iteration leaves 3.4e-13 on two others, and scikit-network
+        returns the residue of the clipped vector."""
+        d = ROOT / "fuzz" / "cases" / "classical_mds_points--stats--6f78a6c8"
+        edges, meta = triage.weighted_edges((d / "edges.csv").read_text()), json.loads((d / "meta.json").read_text())
+        hubs = [0.0, 0.1339745962155, 3.4e-13, 0.0, 3.4e-13, 0.3660254037842, 0.5, 0.0]
+        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "known"), ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
+                         ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0], "unknown")):
+            got = committed("hits_hubs_networkx", {"definition": [x if x > 1e-9 else 0.0 for x in hubs], "graphblas": hubs,
+                                                   "sknetwork": sk}, edges, 8, directed=True, tags=meta["tags"])
+            self.assertEqual(set(got.values()), {want}, sk)
 
     def test_a_lost_edge_that_parts_the_network_is_known_as_nan_where_it_does(self):
         """O6: without the edge 0-2 of weight 0, nodes 1 and 2 are apart for node 0, and nodes 0 and 1 are not for node 2."""

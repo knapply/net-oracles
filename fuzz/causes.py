@@ -190,15 +190,20 @@ def hits_stopped_between(c) -> bool:
 
 @cause
 def few_scores_above_zero(c) -> bool:
-    """At most half of the other side's scores are above the rounding: a vector whose sign is taken by counting
-    entries can then be turned the wrong way (F120). The tool then clips every one of those scores to 0 and scales
-    the residue left on the others to sum 1."""
+    """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
+    the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
+    others to sum 1. The nodes with a score are read from the graph, the ones with an arc out (hubs) or in
+    (authorities) in the one block of the hub-authority graph that holds the other side's scores: a side that
+    iterates leaves a residue on the others, which is no score."""
+    from runner import hits_spectrum
     o, t = c.flat(c.o), c.flat(c.t)
-    if not o or len(t) != len(o):
+    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
+            or not any(o):
         return False
-    above = [x > 1e-12 * max(o) for x in o]
-    return (0 < sum(above) <= len(o) / 2 and abs(math.fsum(t) - 1) <= 1e-6 and min(t) >= 0
-            and all(x <= 1e-12 for x, a in zip(t, above) if a))
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once")
+    held = [set(s) for b in hits_spectrum.blocks_of(a) for s in (b.rows, b.cols)
+            if math.fsum(o[i] for i in s) >= (1 - 1e-9) * math.fsum(o)]
+    return abs(math.fsum(t) - 1) <= 1e-6 and any(len(s) <= c.n / 2 and all(t[i] <= 1e-12 for i in s) for s in held)
 
 
 @cause
@@ -219,6 +224,20 @@ def zero_tie_near(c) -> bool:
     ends = {x for e in c.zero for x in e}
     adj = c.nbrs(c.ties, False)
     return bool(ends) and c.rows(ends | {v for x in ends for v in adj[x]})
+
+
+@cause
+def empty_contact_rows(c) -> bool:
+    """Per node: a node tied only by ties of weight 0 has no proportion p = 0/0 to give. The tool has no number at
+    its neighbours, whose sums take that proportion, and at no other node with a value; what else differs lies at a
+    tie of weight 0 (zero_tie_near)."""
+    alone = {x for x in range(c.n) if any(x in e[:2] for e in c.ties) and all(w == 0 for u, v, w in c.ties if x in (u, v))}
+    beside = {b for u, v, _w in c.ties for a, b in ((u, v), (v, u)) if a in alone}
+    ends = {x for e in c.zero for x in e}
+    adj = c.nbrs(c.ties, False)
+    return (bool(beside) and c.rows(ends | {v for x in ends for v in adj[x]})
+            and all((i in beside or i in alone) == (x[0] != x[0]) for i, x in enumerate(c.t))
+            and all((x[0] == x[0]) or i in alone for i, x in enumerate(c.o)))
 
 
 @cause
@@ -597,6 +616,37 @@ def leading_modulus_tied_simple(c) -> bool:
     return _leading_modulus_tied((_matrix(c, False, False) > 0) * 1.0, 1e-5)
 
 
+def _chained_root(m):
+    """How many strongly connected parts of the digraph (m[u, v] > 0 an arc) have the leading eigenvalue for their
+    own root, where they feed one another so that one eigenvector is left (harness/perron.py): that eigenvalue is
+    then defective. 0 otherwise."""
+    import numpy as np
+    from harness import perron
+    n = m.shape[0]
+    down = [set(perron.reached(m, [v])) for v in range(n)]
+    parts = {frozenset(x for x in down[v] if v in down[x]) for v in range(n)}
+    roots = {p: max(abs(np.linalg.eigvals(m[np.ix_(sorted(p), sorted(p))]))) for p in parts}
+    rho = max(roots.values(), default=0.0)
+    tied = [sorted(p) for p, x in roots.items() if x > 0 and rho - x <= 1e-12 * rho]
+    return len(tied) if len(tied) > 1 and len(perron.final_classes(m, tied)) == 1 else 0
+
+
+@cause
+def chained_root_residual(c) -> bool:
+    """The leading eigenvalue is shared by parts of the digraph that feed one another (_chained_root), and the
+    tool's vector is an eigenvector of the matrix to working precision: its residual is the backward error allowed
+    a correct solver, n u ||A||. On a defective eigenvalue that leaves an error of the root of that size."""
+    import numpy as np
+    from fuzz import compare
+    if not c.directed or c.n > 400 or len(c.t) != c.n or not all(map(math.isfinite, c.flat(c.t))):
+        return False
+    m, x = _matrix(c, False), np.array(c.flat(c.t))
+    if not (m >= 0).all() or abs(x.max() - 1) > 1e-12 or x.min() < 0 or not _chained_root(m):
+        return False
+    r = m.T @ x
+    return bool(np.linalg.norm(r - (x @ r) / (x @ x) * x) <= compare.tau(c.n) * np.linalg.norm(m, 2) * np.linalg.norm(x))
+
+
 @cause
 def leading_eigenvalue_near_tie(c) -> bool:
     """The two largest eigenvalues of the undirected network agree within n rounding units."""
@@ -640,9 +690,62 @@ def adjacency_eigenvalue_repeated(c) -> bool:
 
 @cause
 def determinant_zero_row(c) -> bool:
-    """Only the last row differs, the log of a determinant that is 0 in exact arithmetic: on both sides the log
-    of a rounding residue."""
-    return c.rows({len(c.t) - 1}) and c.flat(c.t[-1:])[0] < -25 and c.flat(c.o[-1:])[0] < -25
+    """The Ihara-Bass determinant det(I - uA + u^2 (D - I)) is 0 in exact arithmetic at one of the entry's points
+    u = 1/10 and 1/5: it has no sign there and its log is -inf, and what each side gives is the sign and the log of a
+    rounding residue, no larger than rounding can leave. The rows of a point where it is not 0 agree."""
+    if len(c.t) != 4 or len(c.o) != 4 or not 0 < c.n <= 200:
+        return False
+    zero = [k for k, q in enumerate((10, 5)) if _ihara_zero(c, q)]
+    a, b = c.flat(c.t), c.flat(c.o)
+    return bool(zero) and c.rows({2 * k + i for k in zero for i in (0, 1)}) and all(
+        x[2 * k] in (-1, 0, 1) and x[2 * k + 1] <= _ihara_residue(c, 1 / (10, 5)[k]) for k in zero for x in (a, b))
+
+
+def _ihara_zero(c, q) -> bool:
+    """Whether q^2 I - q A + D - I, whole numbers, is singular (elimination without fractions, Bareiss 1968)."""
+    ties = c.nbrs(_simple(c), False)
+    m = [[q * q + len(ties[i]) - 1 if i == j else -q * (j in ties[i]) for j in range(c.n)] for i in range(c.n)]
+    last = 1
+    for k in range(c.n):
+        p = next((i for i in range(k, c.n) if m[i][k]), None)
+        if p is None:
+            return True
+        m[k], m[p] = m[p], m[k]
+        for i in range(k + 1, c.n):
+            m[i] = [0] * (k + 1) + [(x * m[k][k] - m[i][k] * y) // last for x, y in zip(m[i][k + 1:], m[k][k + 1:])]
+        last = m[k][k]
+    return False
+
+
+def _ihara_residue(c, u) -> float:
+    """The log of the largest residue of a determinant that is 0: with a relative error d in each of N rows the
+    determinant moves by at most (1 + d)^N - 1 times the product of the rows' norms (Hadamard), d = 8 N eps for an
+    elimination; the larger of the two forms, n rows of the formula and one row per arc of I - uB."""
+    deg = [len(s) for s in c.nbrs(_simple(c), False)]
+    m = sum(deg) // 2
+    left = sum(k * math.log1p(u * u * max(k - 1, 0)) for k in deg) / 2
+    right = sum(math.log((1 + u * u * (k - 1)) ** 2 + u * u * k) for k in deg) / 2 + (m - c.n) * math.log1p(-u * u)
+    return max(x + math.log(8 * n * n * 2.0 ** -52) for x, n in ((left, max(2 * m, 1)), (right, c.n)))
+
+
+@cause
+def negative_loop_unreached(c) -> bool:
+    """A loop of negative length at a node that node 0 does not reach, and no negative cycle that it does: the tool
+    writes its mark of a negative cycle, the other side the distances from node 0 (lengths w + u % 5 - v % 5, which
+    leave a loop its weight)."""
+    if not (len(c.t) == 1 and c.t[0][0] != c.t[0][0]) or len(c.o) != c.n or not any(u == v and w < 0 for u, v, w in c.edges):
+        return False
+    d: list = [Fraction(0)] + [None] * (c.n - 1)
+    for step in range(c.n + 1):
+        moved = False
+        for u, v, w in c.edges:
+            for a, b in ((u, v),) if c.directed else ((u, v), (v, u)):
+                far = None if d[a] is None else d[a] + Fraction(w) + a % 5 - b % 5
+                if far is not None and (d[b] is None or far < d[b]):
+                    d[b], moved = far, True
+        if not moved:
+            break
+    return not moved and all(c.same(float(x) if x is not None else math.inf, y) for x, y in zip(d, c.flat(c.o)))
 
 
 # ------------------------------------------------------------ the defect's own arithmetic
@@ -1611,9 +1714,46 @@ def paths_listed_again(n: int, directed: bool, edges) -> float:
     return max((entries - paths for paths, entries in listed or []), default=0) / 2
 
 
+def chained_root(n: int, directed: bool, edges) -> float:
+    """Where the leading eigenvalue is shared by k parts of the digraph in a chain (_chained_root), the most an
+    element (largest 1) moves when every element of the matrix is raised by the backward error e = n u ||A|| of a
+    correct solver: raising them all moves the leading root further than any error of that size (Perron-Frobenius).
+    It is measured at e' = 1e-8, where double precision resolves it, and grows as e^(1/k)."""
+    import numpy as np
+    from fuzz import compare
+    if not directed or not 1 < n <= 400:
+        return 0.0
+    m = _matrix(Case(n, edges, directed, [], []), False)
+    k = _chained_root(m) if (m >= 0).all() else 0
+    if not k:
+        return 0.0
+
+    def lead(a):
+        vals, vecs = np.linalg.eig(a)
+        x = np.abs(vecs[:, int(np.argmax(vals.real))].real)
+        return x / x.max()
+    e, shift = compare.tau(n) * float(np.linalg.norm(m, 2)), 1e-8
+    near, far = lead(m.T + shift / 2 ** k), lead(m.T + shift)
+    # an element grows as (1 + c e^(1/k)): twice the difference of the two is the whole of it
+    return float(2 * np.abs(far - near).max() * (e / shift) ** (1 / k))
+
+
+def shifted_weight_digits(n: int, directed: bool, edges) -> float:
+    """What NetworkX's shift of the weights can cost a branching (F270): it replaces w by s - w, s = 2 max - min + 1,
+    or by w + 1 + max - 2 min, and takes the shift off again in the result. Each of the two roundings is at most u
+    times the largest shifted weight x = 2 (max - min) + 1 + max |w|, on each of at most n - 1 arcs; and the branching
+    taken is the best one for weights moved by the first, so at most 2 (n - 1) u x from the best."""
+    ws = [w for *_e, w in edges]
+    if n < 2 or not ws or not all(map(math.isfinite, ws)):
+        return 0.0
+    return 3 * (n - 1) * 2.0 ** -53 * (2 * (max(ws) - min(ws)) + 1 + max(map(abs, ws)))
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
+           "chained_root": chained_root,
+           "shifted_weight_digits": shifted_weight_digits,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
            "information_digits": _digits_lost("closeness", "information_centrality"),
