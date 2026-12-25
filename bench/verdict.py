@@ -70,6 +70,7 @@ import json
 import math
 import os
 import random
+import re
 import statistics
 import sys
 
@@ -83,7 +84,7 @@ CLOCK_REL = 0.05        # or this share of the request, whichever is larger
 RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's declared clock, or it is not timed by it
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
-SPREAD = 1.10           # replicate ratios on different processor models further apart than this are shown
+INSTRUMENT = {"d8": "a check of the instrument"}  # groups of graphs so small that they test the runner, not the speed of a tool
 # A tool used more than one core when its CPU time per second of wall time is above this. The CPU clock counts
 # user and system time in whole ticks of 10 ms, each rounded down: the difference of two readings is off by
 # 5.8 ms (one standard deviation: two roundings, twice), so the shortest cell (7 requests of 50 ms) by
@@ -620,6 +621,18 @@ def analyse(jobs, cells, meas, refused=()):
                     row.update(ratio=r, lo=lo, hi=hi, verdict=classify(r, lo, hi, band[(job, mode)]))
                 row["call_overhead"] = bool(row["ratio"] is not None and median(ref["samples"]) < OVERHEAD_S)
                 rows.append(row)
+    together = collections.defaultdict(list)
+    for r in rows:
+        together[(r["group"], r["mode"], r["graph"], r["entry"], r["class"], r["subject"])].append(r)
+    for key, rs in together.items():  # short in one replicate is short in all: the cell is in or out as a whole
+        why = INSTRUMENT.get(key[0]) or ("mostly call overhead" if any(r["call_overhead"] for r in rs) else "")
+        for r in rs:
+            r["no_claim"] = why
+        for r in rs:
+            r.update(join_ratios(rs))
+    out = {(r["group"], r["mode"], r["graph"], r["entry"], r["subject"]): r["no_claim"] for r in rows if r["ratio"] is not None}
+    for c in cells:
+        c["no_claim"] = out.get(key_of(c), "")
     return aa, rows, band
 
 
@@ -693,20 +706,52 @@ def named(rows):
     return f"{rows[0]['subject']} {' / '.join(vs)}".strip()
 
 
-def by_processor(rows):
-    """" (lowest to highest, by processor)" when the ratios of the replicates, on different processor models,
-    are more than SPREAD apart; else ""."""
-    got = collections.defaultdict(list)
+def processor(cpu):
+    """A processor model as the page names it: without marks and the count of cores."""
+    return re.sub(r"\s+", " ", re.sub(r"\((R|TM)\)|\d+-Core|Processor|CPU( @.*)?", " ", cpu or "")).strip() or "model not recorded"
+
+
+def join_ratios(rs):
+    """What the replicates of one cell say together (rows of one group, mode, graph, entry, class and subject):
+    - `joint_ratio`, `joint_lo`, `joint_hi`: the median of their ratios, and the published error of it, from the lowest end
+      of any replicate's interval to the highest. That is never narrower than one bootstrap interval, nor than the range of
+      the ratios (`ratio_low` to `ratio_high`, a range and no standard error: there are three at most);
+    - `joint_verdict`: `faster` or `slower` only where that joint interval and the interval of every replicate say it;
+    - `processors`: the models the ratios were measured on."""
+    ok = [r for r in rs if r["ratio"] is not None]
+    out = dict.fromkeys(("joint_ratio", "joint_lo", "joint_hi", "ratio_low", "ratio_high"), None) | {"joint_verdict": "", "processors": ""}
+    if not ok:
+        return out
+    refs, models = sorted({r["reference"] for r in ok}), sorted({processor(r.get("cpu")) for r in ok})
+    out["processors"] = "; ".join(models)
+    if len(refs) > 1:
+        return out | {"joint_verdict": "references differ between replicates (" + ", ".join(refs) + ")"}
+    xs = [r["ratio"] for r in ok]
+    lo, hi = min(min(r["lo"], r["ratio"]) for r in ok), max(max(r["hi"], r["ratio"]) for r in ok)
+    out |= {"joint_ratio": median(xs), "joint_lo": lo, "joint_hi": hi, "ratio_low": min(xs), "ratio_high": max(xs)}
+    if all(r["verdict"] == "reference" for r in ok):
+        return out | {"joint_verdict": "reference"}
+    said = {r["verdict"].split(" (")[0] for r in ok}
+    v = classify(median(xs), lo, hi, max(r["band"] for r in ok))
+    if said & {"faster", "slower"} and len(said) > 1:
+        v = "unresolved (the replicates disagree)"
+    if ok[0]["no_claim"]:
+        v = f"no speed claim ({ok[0]['no_claim']})"
+    return out | {"joint_verdict": v + (" (processors differ)" if len(models) > 1 else "")}
+
+
+def own_ratios(rows):
+    """The replicates' own ratios by processor model: "2 and 3 on A; 8 on B"."""
+    by = collections.defaultdict(list)
     for r in rows:
-        got[r.get("cpu", "")].append(r["ratio"])
-    ms = [median(x) for x in got.values()]
-    return f" ({min(ms):.3g} to {max(ms):.3g}, by processor)" if len(ms) > 1 and min(ms) > 0 and max(ms) / min(ms) > SPREAD else ""
+        by[processor(r.get("cpu"))].append(r["ratio"])
+    return "; ".join(" and ".join(f"{x:.3g}" for x in sorted(xs)) + f" on {m}" for m, xs in sorted(by.items()))
 
 
 def interval_name(aa):
     """What the interval is worth, as the A/A pairs of the same records show it."""
     n, held = len(aa), sum(1 for x in aa if x["lo"] <= 1 <= x["hi"])
-    return f"Interval over rounds (held 1 in {100 * held / n:.0f}% of the A/A pairs)" if n else "Interval over rounds (no A/A pair to try it on)"
+    return f"Interval over rounds and replicates (within one job it held 1 in {100 * held / n:.0f}% of the A/A pairs)" if n else "Interval over rounds and replicates (no A/A pair to try it on)"
 
 
 def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
@@ -744,14 +789,16 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
         L += [f"- {r['job']} ({MODE_LABEL.get(mode_of(r), mode_of(r))}) {r['graph']}: {r['reason']}" for r in refused]
     L += ["", "## Ratios to the class reference", "",
           "Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference "
-          "of its work class (above 1: slower), with an interval (see above). Where the processor models of the replicate "
-          f"jobs differ and their ratios are more than {100 * (SPREAD - 1):.0f}% apart, the lowest and the highest stand beside the ratio. Cores used is measured: the tool's CPU time over "
+          "of its work class (above 1: slower), with an interval (see above). The ratio of each replicate stands "
+          "beside it with the processor model it was measured on, and Verdict says where the models differ. Cores used is measured: the tool's CPU time over "
           f"the wall time of its calls. In mode `all cores` a ratio is given only between tools that used more than {MORE_THAN_ONE:g} cores in every "
           "replicate, with the cores of both beside it: a ratio between 4 cores and 2 says what the tools do with the machine, not which is faster per core. "
           "The limit is what the measurement can tell from one: the CPU clock counts in steps of 10 ms, which puts the shortest cells off by 4.4% (one standard "
           "deviation), and no cell held to one CPU came above 1.05. A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. "
           "With several replicate jobs (separate machines) "
-          "the ratio is the median of the replicates and the interval spans all of theirs. A tool is clean only when every planned replicate finished without a "
+          "the ratio is the median of the replicates, and its error is the wider of the interval over rounds and the range of the replicates: "
+          "from the lowest end of any replicate's interval to the highest. It is a range and no standard error. *faster* and *slower* are said only where that whole "
+          "interval and the interval of every replicate clear the band. A tool is clean only when every planned replicate finished without a "
           "flag; otherwise the worst flag stands in Verdict with its count, and a wrong answer, a refused or unfinished run or a clock that cannot be trusted in any "
           "one replicate leaves it without a ratio. Only tools declaring the same work "
           f"are compared. *Mostly call overhead*: the call of the reference takes under {1000 * OVERHEAD_S:g} ms, so the ratio compares what it costs to call the "
@@ -798,6 +845,14 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
         L += ["Some tools keep more than the converted graph between calls, so a repeated call is cheaper than a call on a graph that is already converted. "
               "The timed calls use what is kept, as they do for a user. Timed in turn with it and with it dropped before the call, the converted graph kept both times:", ""]
         L += [f"- {name}, {e}: {median(xs):.3g} times as long (cells {min(xs):.3g} to {max(xs):.3g}); it keeps {what.get(name)}" for (name, e), xs in sorted(kept.items())] + [""]
+    took = collections.defaultdict(list)
+    for c in cells:
+        if c["subject"]["role"] == "tool" and c.get("collect") is not None and c.get("samples"):
+            took[c["subject"]["name"]].append((c["collect"], median(c["outer"]) * (c.get("repeats") or 1)))
+    if took:
+        L += ["R frees memory in pauses that come when its heap is full, so one call pays for the garbage of the calls before it and the next one does not. Every R tool is "
+              "made to collect before each timed request, outside its time; what is collected while a call runs stays in its time. How long that took, beside the timed request:", ""]
+        L += [f"- {name}: median {1000 * median([a for a, _ in xs]):.3g} ms before requests of {1000 * median([b for _, b in xs]):.3g} ms" for name, xs in sorted(took.items())] + [""]
     L += sources_text(cells, meas)
     stated = [(m["label"], m["stated"]) for mid, m in ((meas or {}).get("measures") or {}).items()
               if m.get("stated") and any(r["entry"] == mid for r in rows)]
@@ -814,9 +869,13 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
         by[(gp, mode, e)].append((g, cls, s, rs))
     for (gp, mode, e) in sorted(by, key=lambda k: (k[0], k[2], MODE_ORDER.get(k[1], 9), k[1])):
         label = by[(gp, mode, e)][0][3][0]["label"]
-        L += [f"### {gp}, {MODE_LABEL.get(mode, mode)}: {label}", "",
-              f"| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | {interval} | Replicates finished | Verdict | Baseline MB | Peak MB above it |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"### {gp}, {MODE_LABEL.get(mode, mode)}: {label}", ""]
+        if gp in INSTRUMENT:
+            L += [f"**{gp} is {INSTRUMENT[gp]}, no speed claim**: its graphs are so small that a call is mostly the cost of making it and "
+                  "varies with the processor. It shows that every tool answers right and is timed by the same rules; nothing here is in any summary.", ""]
+        L += [
+              f"| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | {interval} | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for g, cls, s, rs in sorted(by[(gp, mode, e)], key=lambda x: (x[0], x[1], x[3][0]["verdict"] != "reference", x[2])):
             ok = [r for r in rs if r["ratio"] is not None]
             timed = [r for r in rs if r["median_seconds"] is not None]
@@ -825,27 +884,24 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
             med = [r["median_seconds"] for r in timed]
             mem = [r for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
             flag, rt, iv = rs[0]["replicate_flag"], "", ""
-            if len({r["reference"] for r in ok}) > 1:
-                v = "references differ between replicates (" + ", ".join(sorted({r["reference"] for r in ok})) + ")"
-            elif ok:
-                ratio = median([r["ratio"] for r in ok])
-                lo, hi = min(r["lo"] for r in ok), max(r["hi"] for r in ok)
-                b = max(r["band"] for r in ok)
-                v = "reference" if all(r["verdict"] == "reference" for r in ok) else classify(ratio, lo, hi, b)
-                iv = "" if v == "reference" else f"[{lo:.3g}, {hi:.3g}]"
+            own, v = "", rs[0]["joint_verdict"]
+            if ok and rs[0]["joint_ratio"] is not None:
+                ratio = rs[0]["joint_ratio"]
+                iv = "" if v == "reference" else f"[{rs[0]['joint_lo']:.3g}, {rs[0]['joint_hi']:.3g}]"
+                own = "" if v == "reference" else own_ratios(ok)
                 cores = f" (cores {median([r['cores'] for r in ok]):.2f} against {median([r['reference_cores'] for r in ok]):.2f})" \
                     if mode != "one" and v != "reference" else ""
-                rt = "1" if v == "reference" else f"{ratio:.3g}" + cores + by_processor(ok)
+                rt = "1" if v == "reference" else f"{ratio:.3g}" + cores
                 if v != "reference" and any(r["call_overhead"] for r in ok):
                     rt += " (mostly call overhead)"
                 if len(ok) < rs[0]["planned"]:
                     v += f" (from {len(ok)} of {rs[0]['planned']} replicates)"
-            else:
+            elif not ok:
                 v = "no ratio" if flag else "; ".join(sorted({r["verdict"] for r in rs}))
             v += f": {flag}" if flag else ""
             batched = " (batched)" if any(r["batched"] for r in rs) else ""
             first = [r["first_seconds"] for r in rs if r.get("first_seconds") is not None]
-            L.append(f"| {g} | {cls} | {named(rs)} | {cores_text(rs)} | {fnum(median(med)) if med else ''}{batched} | {fnum(median(first)) if first else ''} | {rt} | {iv} | "
+            L.append(f"| {g} | {cls} | {named(rs)} | {cores_text(rs)} | {fnum(median(med)) if med else ''}{batched} | {fnum(median(first)) if first else ''} | {rt} | {iv} | {own} | "
                      f"{rs[0]['finished']} of {rs[0]['planned']} | {v} | {memory_text(mem)} |")
         L.append("")
     L += ["(batched): a call shorter than the batch length of its job (50 ms; 1 ms in records made before 22 December 2026), "
@@ -870,7 +926,7 @@ def write_csv(path, rows, cols):
 
 
 RATIO_COLS = ["job", "mode", "group", "graph", "entry", "label", "class", "subject", "role", "version", "status", "samples", "batched", "threads", "cores", "ran_on",
-              "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "call_overhead", "verdict", "flags", "planned", "finished", "clean",
+              "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "call_overhead", "verdict", "joint_ratio", "joint_lo", "joint_hi", "ratio_low", "ratio_high", "joint_verdict", "processors", "no_claim", "flags", "planned", "finished", "clean",
               "replicate_flag", "foreign_cores", "baseline_mb", "peak_mb", "call_mb", "without_kept",
               "first_seconds", "start_seconds", "cpu"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]

@@ -14,7 +14,7 @@ them come, and from nothing else:
   named in the row (`job`): the replicate whose median time is the median of the clean replicates (the lower
   middle one of an even number; of all that finished where none is clean), so a row is a measurement of one
   machine, not a mixture. `replicates` counts those that finished, `flag` is the worst thing wrong with any
-  of those planned, with its count: a row with a flag is not a clean result;
+  of those planned, with its count: a row with a flag is not a clean result. `no speed claim` in it: a check of the instrument (d8) or mostly call overhead;
 - data/benchmarks/hosted-environments.json: the machine of every job a tool has rows in;
 - bench/results/hosted-changes.json: the changes of rule that altered published verdicts without a new
   measurement (CHANGES), each with the cells of the records it bears on.
@@ -84,6 +84,11 @@ CHANGES = [
                "igraph for R (25 MB) and nx-parallel (7 MB) load on a first call. In 491 of 810 GAP cells no sample saw the kernel's "
                "process at all, only the wrapper's. What is left (networkit, sna) has nothing equal to stand beside. New records take "
                "the figure after every call has been made on a small graph, and hold none when the kernel was not seen."},
+    {"date": "2026-12-25", "flag": "no-speed-claim",
+     "change": "These cells keep their ratios on the page and are called neither faster nor slower: the group d8 is a check of the instrument "
+               "(two replicates of it, on two processor models, gave ratios up to 2.4 times apart), and where the reference's call takes "
+               "under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the "
+               "same date faster and slower are said only where the interval of every replicate and the joint one agree."},
 ]
 # Published files that no page builds on any more, and why.
 WITHDRAWN = [
@@ -144,6 +149,7 @@ def joined_in(ratios, jobs, cells, refused):
     for r in csv.DictReader(io.StringIO(ratios)):
         key = r["group"], r["mode"], r["graph"], r["entry"], r["subject"]
         j = out.setdefault(key, {"finished": int(r["finished"]), "clean": [], "flag": r["replicate_flag"]})
+        j["no_claim"] = r["no_claim"]
         if r["status"] == "ok" and not r["flags"]:
             j["clean"].append(r["job"])
     return out
@@ -160,9 +166,11 @@ def hosted_rows(jobs, cells, refused, ratios):
     out = []
     for key in sorted(by, key=lambda k: (k[0], k[1], k[2], MODE_ORDER.get(k[3], 9), k[3])):
         rs, j = sorted((r for r, _ in by[key]), key=lambda r: r["job"]), by[key][0][1]
+        why = j.get("no_claim") or V.INSTRUMENT.get(V.group_of(rs[0]["job"]), "")  # the loads are not in the ratio table
         timed = [r for r in rs if r["status"] == "ok" and r["seconds"]]
         timed = sorted([r for r in timed if r["job"] in j["clean"]] or timed, key=lambda r: (float(r["seconds"]), r["job"]))
-        out.append((timed[(len(timed) - 1) // 2] if timed else rs[0]) | {"replicates": j["finished"], "flag": j["flag"]})
+        out.append((timed[(len(timed) - 1) // 2] if timed else rs[0]) | {
+            "replicates": j["finished"], "flag": "; ".join(x for x in (j["flag"], why and f"no speed claim ({why})") if x)})
     return out
 
 
@@ -212,6 +220,8 @@ def carries(cell, flag):
     if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
         return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
             and V.ran_on(cell) == "one"
+    if flag == "no-speed-claim":
+        return bool(cell.get("no_claim"))
     if flag == "replicate-not-clean":
         return bool(cell.get("withheld"))
     return any(f.split(" ")[0] == flag for f in cell.get("flags", []))

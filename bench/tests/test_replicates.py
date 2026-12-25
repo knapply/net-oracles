@@ -9,12 +9,14 @@ import csv
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
 import numpy as np
+import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = os.path.dirname(HERE)
@@ -66,7 +68,7 @@ class Replicates(unittest.TestCase):
         aa, rows, band = V.analyse(jobs or {}, cells, MEAS, refused)
         b = [r for r in rows if r["subject"] == "networkx"]
         line = next((ln for ln in V.page({}, aa, rows, band, []).splitlines() if "| networkx" in ln), "")
-        return b, [x.strip() for x in line.split("|")][6:11]
+        return b, (lambda x: x[6:8] + x[8:9] + x[10:12])([x.strip() for x in line.split("|")])
 
     def test_clean_in_all_three(self):
         rows, (_, ratio, _, n, v) = self.judged(three("pyigraph") + three("networkx", inner=0.3))
@@ -153,6 +155,121 @@ class Replicates(unittest.TestCase):
         self.assertEqual(len(census), 2)
         for ln in census:
             self.assertIn("| 1 of 3 | no ratio: over-budget in 2 of 3 |", ln)
+
+
+class JointError(unittest.TestCase):
+    """The error of a published ratio is the wider of the interval over rounds and the range of the replicates."""
+
+    def judged(self, times, cpus=("A", "A", "A"), group="g12", noise=0.0, base=0.1):
+        cells, jobs = [], {}
+        for i, (x, cpu) in enumerate(zip(times, cpus)):
+            job = f"{group}/r{i + 1}"
+            jobs[(job, "one")] = {"job": job, "mode": "one", "environment": {"cpu": cpu}}
+            for tool, sec in (("pyigraph", base), ("networkx", base * x)):
+                c = cell(tool, mode="one", job=job, inner=sec, reference=copy.deepcopy(DEPTHS))
+                if tool == "networkx" and noise:
+                    c["samples"] = [sec * (1 + noise * k) for k in (-1, -.6, -.3, 0, .3, .6, 1)]
+                    c["outer"] = c["cpu"] = [s + 1e-5 for s in c["samples"]]
+                cells.append(c)
+        aa, rows, band = V.analyse(jobs, cells, MEAS)
+        return [r for r in rows if r["subject"] == "networkx"], V.page(jobs, aa, rows, band, [], cells)
+
+    def test_the_error_holds_every_replicate(self):
+        rows, page = self.judged((2.0, 3.0, 2.4))
+        for r in rows:  # no spread between rounds: each replicate's own interval is a point, and says nothing of the others
+            self.assertLess(r["hi"] / r["lo"], 1.001)
+            self.assertAlmostEqual(r["joint_ratio"], 2.4)
+            self.assertAlmostEqual(r["joint_lo"], 2.0)
+            self.assertAlmostEqual(r["joint_hi"], 3.0)
+            self.assertEqual(r["joint_verdict"], "slower (wide interval)")
+        self.assertIn("| 2.4 | [2, 3] | 2 and 2.4 and 3 on A |", page)
+
+    def test_the_error_is_the_interval_over_rounds_where_that_is_wider(self):
+        rows, _ = self.judged((2.0, 2.0, 2.0), noise=0.2)
+        self.assertEqual(rows[0]["ratio_low"], rows[0]["ratio_high"])
+        self.assertLess(rows[0]["joint_lo"], 1.95)
+        self.assertGreater(rows[0]["joint_hi"], 2.05)
+
+    def test_one_replicate_that_does_not_agree_leaves_no_verdict(self):
+        for times in ((1.5, 1.5, 1.0), (1.5, 1.5, 0.6), (0.6, 0.6, 1.02)):
+            rows, page = self.judged(times)
+            self.assertEqual({r["joint_verdict"] for r in rows}, {"unresolved (the replicates disagree)"}, times)
+            self.assertIn("| unresolved (the replicates disagree) |", page)
+        self.assertEqual(self.judged((0.6, 0.6, 0.7))[0][0]["joint_verdict"].split(" ")[0], "faster")
+
+    def test_the_row_says_that_the_processors_differ(self):
+        rows, page = self.judged((2.0, 2.0, 3.0), ("Intel(R) Xeon(R) 6975P-C", "Intel(R) Xeon(R) 6975P-C", "AMD EPYC 9V45 96-Core Processor"))
+        self.assertIn("| 3 on AMD EPYC 9V45; 2 and 2 on Intel Xeon 6975P-C | 3 of 3 | slower (wide interval) (processors differ) |", page)
+        self.assertEqual(rows[0]["processors"], "AMD EPYC 9V45; Intel Xeon 6975P-C")
+        self.assertNotIn("processors differ", self.judged((2.0, 2.0, 3.0))[1])
+
+    def test_no_speed_claim_from_the_instrument_check_or_from_call_overhead(self):
+        for kw, why in (({"group": "d8"}, "a check of the instrument"), ({"base": 5e-5}, "mostly call overhead")):
+            rows, page = self.judged((3.0, 3.0, 3.0), **kw)
+            self.assertEqual({(r["joint_verdict"], r["no_claim"]) for r in rows}, {(f"no speed claim ({why})", why)})
+            line = next(ln for ln in page.splitlines() if "| networkx" in ln)
+            self.assertNotIn("slower", line)
+            self.assertEqual("**d8 is a check of the instrument, no speed claim**" in page, "group" in kw)
+            table = list(csv.DictReader(io.StringIO(V.csv_text(rows, V.RATIO_COLS))))
+            self.assertEqual({r["no_claim"] for r in table}, {why})
+        rows, page = self.judged((3.0, 3.0, 3.0))  # the same times on another group
+        self.assertEqual({(r["joint_verdict"], r["no_claim"]) for r in rows}, {("slower", "")})
+
+    def test_the_published_files_make_no_claim_from_d8(self):
+        with open(os.path.join(BENCH, "graphs.yaml")) as f:
+            groups = yaml.safe_load(f)["groups"]
+        self.assertLessEqual(set(V.INSTRUMENT), set(groups))
+        with open(os.path.join(BENCH, "..", "data", "benchmarks", "hosted.csv"), newline="") as f:
+            d8 = [r for r in csv.DictReader(f) if r["job"].startswith("d8/")]
+        self.assertTrue(d8)
+        self.assertEqual([r for r in d8 if "no speed claim" not in r["flag"]], [])
+        with open(os.path.join(BENCH, "..", "benchmarks.md")) as f:
+            medians = f.read().partition("### Median time per measure (hosted)")[2]
+        for g in groups["d8"]["graphs"]:
+            self.assertNotIn(g, medians)
+
+
+class Collected(unittest.TestCase):
+    """No timed call pays for the garbage of the calls before it."""
+
+    @unittest.skipUnless(LINUX, "needs /proc")
+    def test_the_runner_has_it_collected_before_every_timed_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "cells.jsonl")
+            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "road8", "--adapters-dir", PLANTS, "--cache", d, "--threads", "1",
+                                "--aa", "", "--tools", "plant_garbage", "--measures", "work", "--rounds", "7", "--out", out, "--job", "t/r1", "--allow-busy"],
+                               capture_output=True, text=True, timeout=600)
+            self.assertEqual(p.returncode, 0, p.stderr[-500:])
+            c = V.read([out])[1][0]
+        self.assertLess(max(c["samples"]), 0.04, c)  # 20 ms; 60 ms in a call after which nothing was collected
+        self.assertIn("collect", c)
+
+    def test_the_plant_does_pay_when_nobody_collects(self):
+        call = {"op": "call", "entry": "work", "repeats": 1}
+        p = subprocess.run([sys.executable, os.path.join(PLANTS, "plant_garbage.py"), "--session"], capture_output=True, text=True, timeout=60,
+                           input="\n".join(json.dumps(x) for x in ({"op": "hello"}, call, call, {"op": "collect"}, call, {"op": "quit"})))
+        secs = [json.loads(x)["seconds"][0] for x in p.stdout.splitlines() if '"call"' in x]
+        self.assertEqual([s >= 0.06 for s in secs], [False, True, False], secs)
+
+    @unittest.skipUnless(shutil.which("Rscript"), "needs R")
+    def test_r_collects_when_it_is_asked(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "a.R")
+            with open(path, "w") as f:  # every call leaves an object whose finalizer counts it when it is collected
+                f.write(f"""source({json.dumps(os.path.join(BENCH, 'adapters', 'common.R'))})
+gone <- 0
+bench_main(tool = "a", version = function() "1", load = function(ctx) NULL, calls = list(left = function(G, ctx) {{
+  seen <- gone; e <- new.env(); reg.finalizer(e, function(x) gone <<- gone + 1); rm(e); function() list(gone = seen) }}))
+""")
+            call = {"op": "call", "entry": "left", "repeats": 1, "keep": True}
+            seen = []
+            for ask in (False, True):
+                msgs = [{"op": "hello"}, call] + [{"op": "collect"}] * ask + [call, {"op": "fetch", "handle": "2"}, {"op": "quit"}]
+                p = subprocess.run(["Rscript", path, "--session"], capture_output=True, text=True, timeout=120, input="\n".join(json.dumps(x) for x in msgs) + "\n")
+                got = [json.loads(x) for x in p.stdout.splitlines()]
+                self.assertTrue(got[0]["collect"])
+                seen.append(next(x for x in got if x["op"] == "fetch")["digest"]["gone"])
+        self.assertEqual(seen, [0, 1])
 
 
 class TimedAnswers(unittest.TestCase):
@@ -293,7 +410,7 @@ class Memory(unittest.TestCase):
 
     def test_no_ratio_of_memory(self):
         head = next(ln for ln in self.row()[1].splitlines() if ln.startswith("| Graph |"))
-        self.assertEqual(head.lower().count("ratio"), 1)
+        self.assertEqual([x.strip() for x in head.split("|") if "ratio" in x.lower()], ["Ratio", "Ratio of each replicate"])  # of the times
         self.assertFalse([c for c in V.RATIO_COLS if "mb" in c and "ratio" in c])
 
     @unittest.skipUnless(LINUX, "needs /proc")

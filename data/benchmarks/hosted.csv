@@ -23,16 +23,16 @@ hosted,mesa,205,203,ERGM MCMC-MLE,ergm,4.12.0,6.43276,,,,1,1,one,statnet/r1,ok,3
 hosted,mesa,205,203,ERGM MCMC-MLE,ergm,4.12.0,6.8875,,,,1,1.62,all,statnet/r2,ok,3,work-unproven (no other fit to hold it to) in 3 of 3
 hosted,mesa,205,203,ERGM MPLE,ergm,4.12.0,0.0342298,,,,1,1.01,one,statnet/r1,ok,3,work-unproven (no other fit to hold it to) in 3 of 3
 hosted,mesa,205,203,ERGM MPLE,ergm,4.12.0,0.0354077,,,,1,0.978,all,statnet/r2,ok,3,work-unproven (no other fit to hold it to) in 3 of 3
-hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00130128,,,,1,0.986,one,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00111222,,,,4,3.82,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,1.0138e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,2.0502e-05,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,2.0263e-05,,,,1,0.997,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,3.1754e-05,,,,4,3.85,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,3.0662e-05,,,,1,0.977,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,4.8358e-05,,,,4,3.85,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000373407,,,,1,1.02,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000131976,,,,4,3.85,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
+hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00130128,,,,1,0.986,one,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,betweenness (16 sources),gapbs,941462c7c42e,0.00111222,,,,4,3.82,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,1.0138e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,bfs,gapbs,941462c7c42e,2.0502e-05,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,2.0263e-05,,,,1,0.997,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,components,gapbs,941462c7c42e,3.1754e-05,,,,4,3.85,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,3.0662e-05,,,,1,0.977,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,pagerank,gapbs,941462c7c42e,4.8358e-05,,,,4,3.85,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000373407,,,,1,1.02,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triangles,gapbs,941462c7c42e,0.000131976,,,,4,3.85,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dgnm12,4096,32768,betweenness (16 sources),gapbs,941462c7c42e,0.00561333,,,,1,0.986,one,g12/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,dgnm12,4096,32768,betweenness (16 sources),gapbs,941462c7c42e,0.00409462,,,,4,3.87,all,g12/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,dgnm12,4096,32768,bfs,gapbs,941462c7c42e,5.5802e-05,,,,1,0.978,one,g12/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3
@@ -73,26 +73,26 @@ hosted,dgnm18,262144,2097152,pagerank,gapbs,941462c7c42e,0.0214667,,,,1,1.01,one
 hosted,dgnm18,262144,2097152,pagerank,gapbs,941462c7c42e,0.00665375,,,,4,3.71,all,g18/r1,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
 hosted,dgnm18,262144,2097152,triangles,gapbs,941462c7c42e,0.19123,,,,1,0.997,one,g18/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
 hosted,dgnm18,262144,2097152,triangles,gapbs,941462c7c42e,0.05404,,,,4,3.52,all,g18/r3,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.00036413,,,,1,1,one,d8/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.00051101,,,,4,3.85,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,1.12e-06,,,,1,0.991,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,1.1708e-05,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,1.0185e-05,,,,1,0.955,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,2.036e-05,,,,4,3.81,all,d8/r2,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,1.015e-05,,,,1,0.994,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,2.0492e-05,,,,4,3.79,all,d8/r2,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,3.0169e-05,,,,1,1,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,2.0669e-05,,,,4,3.76,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00129,,,,1,0.994,one,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00115455,,,,4,3.82,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,1.014e-05,,,,1,0.984,one,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,2.026e-05,,,,4,3.76,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,2.0635e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,3.9864e-05,,,,4,3.84,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000110656,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000165223,,,,4,3.83,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.00114659,,,,1,0.992,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.000431538,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
+hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.00036413,,,,1,1,one,d8/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,betweenness (16 sources),gapbs,941462c7c42e,0.00051101,,,,4,3.85,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,1.12e-06,,,,1,0.991,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,bfs,gapbs,941462c7c42e,1.1708e-05,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,1.0185e-05,,,,1,0.955,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,components,gapbs,941462c7c42e,2.036e-05,,,,4,3.81,all,d8/r2,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,1.015e-05,,,,1,0.994,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,pagerank,gapbs,941462c7c42e,2.0492e-05,,,,4,3.79,all,d8/r2,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,3.0169e-05,,,,1,1,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triangles,gapbs,941462c7c42e,2.0669e-05,,,,4,3.76,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00129,,,,1,0.994,one,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,betweenness (16 sources),gapbs,941462c7c42e,0.00115455,,,,4,3.82,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,1.014e-05,,,,1,0.984,one,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,bfs,gapbs,941462c7c42e,2.026e-05,,,,4,3.76,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,2.0635e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,components,gapbs,941462c7c42e,3.9864e-05,,,,4,3.84,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000110656,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,pagerank,gapbs,941462c7c42e,0.000165223,,,,4,3.83,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.00114659,,,,1,0.992,one,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triangles,gapbs,941462c7c42e,0.000431538,,,,4,3.8,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dkron12,4096,53383,betweenness (16 sources),gapbs,941462c7c42e,0.00608444,,,,1,0.992,one,g12/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,dkron12,4096,53383,betweenness (16 sources),gapbs,941462c7c42e,0.00436417,,,,4,3.85,all,g12/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,dkron12,4096,53383,bfs,gapbs,941462c7c42e,3.0592e-05,,,,1,0.988,one,g12/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
@@ -133,16 +133,16 @@ hosted,dkron18,262144,3939426,pagerank,gapbs,941462c7c42e,0.07694,,,,1,0.984,one
 hosted,dkron18,262144,3939426,pagerank,gapbs,941462c7c42e,0.0245067,,,,4,3.69,all,g18/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
 hosted,dkron18,262144,3939426,triangles,gapbs,941462c7c42e,2.00252,,,,1,1,one,g18/r3,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
 hosted,dkron18,262144,3939426,triangles,gapbs,941462c7c42e,0.69242,,,,4,3.91,all,g18/r1,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000366788,,,,1,1.03,one,d8/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000536842,,,,4,3.87,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
-hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,8.6e-08,,,,1,0.973,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,1.0186e-05,,,,4,3.72,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3
-hosted,dkron8,256,2597,components,gapbs,941462c7c42e,1.0233e-05,,,,1,0.967,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dkron8,256,2597,components,gapbs,941462c7c42e,2.0358e-05,,,,4,3.86,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3
-hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,2.0275e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,3.963e-05,,,,4,3.82,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
-hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,0.000125849,,,,1,0.988,one,d8/r1,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,8.1672e-05,,,,4,3.83,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
+hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000366788,,,,1,1.03,one,d8/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,betweenness (16 sources),gapbs,941462c7c42e,0.000536842,,,,4,3.87,all,d8/r2,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,8.6e-08,,,,1,0.973,one,d8/r3,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,bfs,gapbs,941462c7c42e,1.0186e-05,,,,4,3.72,all,d8/r2,ok,3,work-unproven (its digest lacks reached) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,components,gapbs,941462c7c42e,1.0233e-05,,,,1,0.967,one,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,components,gapbs,941462c7c42e,2.0358e-05,,,,4,3.86,all,d8/r3,ok,3,work-unproven (its digest lacks components) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,2.0275e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,pagerank,gapbs,941462c7c42e,3.963e-05,,,,4,3.82,all,d8/r3,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,0.000125849,,,,1,0.988,one,d8/r1,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triangles,gapbs,941462c7c42e,8.1672e-05,,,,4,3.83,all,d8/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3; no speed claim (a check of the instrument)
 hosted,kron12,4096,48474,betweenness (16 sources),gapbs,941462c7c42e,0.00884667,,,,1,0.975,one,g12/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,kron12,4096,48474,betweenness (16 sources),gapbs,941462c7c42e,0.00606444,,,,4,3.85,all,g12/r3,ok,3,work-unproven (bc draws its own sources and divides its scores by the largest one) in 3 of 3
 hosted,kron12,4096,48474,bfs,gapbs,941462c7c42e,3.053e-05,,,,1,0.982,one,g12/r1,ok,3,work-unproven (its digest lacks reached) in 3 of 3
@@ -293,14 +293,14 @@ hosted,urand18,262144,2097084,pagerank,gapbs,941462c7c42e,0.0237967,,,,1,0.98,on
 hosted,urand18,262144,2097084,pagerank,gapbs,941462c7c42e,0.00774,,,,4,3.57,all,g18/r1,ok,3,"work-unproven (the only tool of its work class, and it prints no scores) in 3 of 3"
 hosted,urand18,262144,2097084,triangles,gapbs,941462c7c42e,0.1903,,,,1,0.997,one,g18/r2,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
 hosted,urand18,262144,2097084,triangles,gapbs,941462c7c42e,0.05372,,,,4,3.48,all,g18/r3,ok,3,work-unproven (its digest lacks triangles) in 3 of 3
-hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.00439584,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.00443622,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.006993,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.006993,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.00484623,,,,1,0.986,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.00481714,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0138548,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0139084,,,,4,0.997,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.00439584,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,graphblas,2023.10.0,0.00443622,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.006993,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.006993,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.00484623,,,,1,0.986,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,pagerank,graphblas,2023.10.0,0.00481714,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0138548,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,graphblas,2023.10.0,0.0139084,,,,4,0.997,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dgnm12,4096,32768,bfs,graphblas,2023.10.0,0.0281382,,,,1,0.955,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,graphblas,2023.10.0,0.0284983,,,,4,0.976,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.042553,,,,1,,one,g12/r2,ok,3,
@@ -325,22 +325,22 @@ hosted,dgnm16,65536,524288,pagerank,graphblas,2023.10.0,0.574868,,,,1,0.998,one,
 hosted,dgnm16,65536,524288,pagerank,graphblas,2023.10.0,0.565027,,,,4,1.04,all,g16/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm16,65536,524288,triangles,graphblas,2023.10.0,1.5928,,,,1,0.997,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm16,65536,524288,triangles,graphblas,2023.10.0,1.54848,,,,4,1.06,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.00135465,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.00134615,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001636,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001704,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.00188876,,,,1,0.993,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.00186209,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.00359571,,,,1,0.979,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.00353656,,,,4,0.996,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.00579015,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.00582287,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.009856,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.009643,,,,4,,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.00666827,,,,1,0.987,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.00665529,,,,4,0.986,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0195319,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0184485,,,,4,1.62,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.00135465,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,graphblas,2023.10.0,0.00134615,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001636,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001704,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.00188876,,,,1,0.993,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,pagerank,graphblas,2023.10.0,0.00186209,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.00359571,,,,1,0.979,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,graphblas,2023.10.0,0.00353656,,,,4,0.996,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.00579015,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,graphblas,2023.10.0,0.00582287,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.009856,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.009643,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.00666827,,,,1,0.987,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,pagerank,graphblas,2023.10.0,0.00665529,,,,4,0.986,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0195319,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,graphblas,2023.10.0,0.0184485,,,,4,1.62,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dkron12,4096,53383,bfs,graphblas,2023.10.0,0.0383568,,,,1,0.985,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,graphblas,2023.10.0,0.0382227,,,,4,0.998,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.064151,,,,1,,one,g12/r2,ok,3,
@@ -365,14 +365,14 @@ hosted,dkron16,65536,954705,pagerank,graphblas,2023.10.0,0.839892,,,,1,1,one,g16
 hosted,dkron16,65536,954705,pagerank,graphblas,2023.10.0,0.848707,,,,4,1.04,all,g16/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron16,65536,954705,triangles,graphblas,2023.10.0,4.15963,,,,1,0.999,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron16,65536,954705,triangles,graphblas,2023.10.0,2.95272,,,,4,1.6,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.00146189,,,,1,0.975,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.00146602,,,,4,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001922,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001917,,,,4,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.00248009,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.00245549,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.00385942,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.00389914,,,,4,0.983,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.00146189,,,,1,0.975,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,graphblas,2023.10.0,0.00146602,,,,4,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001922,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.001917,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.00248009,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,pagerank,graphblas,2023.10.0,0.00245549,,,,4,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.00385942,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,graphblas,2023.10.0,0.00389914,,,,4,0.983,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,kron12,4096,48474,bfs,graphblas,2023.10.0,0.0571961,,,,1,0.987,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,graphblas,2023.10.0,0.0552281,,,,4,0.988,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,load (build the graph from arrays in memory; memory = resident graph),graphblas,2023.10.0,0.057827,,,,1,,one,g12/r2,ok,3,
@@ -477,18 +477,18 @@ hosted,urand16,65536,524225,pagerank,graphblas,2023.10.0,0.769505,,,,1,1,one,g16
 hosted,urand16,65536,524225,pagerank,graphblas,2023.10.0,0.776218,,,,4,1.02,all,g16/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,triangles,graphblas,2023.10.0,0.86339,,,,1,0.998,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,triangles,graphblas,2023.10.0,0.807384,,,,4,1.12,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.00136738,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.000828269,,,,4,3.36,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,graphtool,4.6,6.9718e-05,,,,1,0.985,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,graphtool,4.6,0.000114581,,,,4,1.23,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.0283179,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.00918933,,,,4,3.91,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,graphtool,4.6,6.2448e-05,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,graphtool,4.6,6.0904e-05,,,,4,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000621,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000973,,,,4,,all,d8/r2,ok,3,
-hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000144333,,,,1,1.01,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000453029,,,,4,1.55,all,d8/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.00136738,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,betweenness (16 sources),graphtool,4.6,0.000828269,,,,4,3.36,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,graphtool,4.6,6.9718e-05,,,,1,0.985,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,graphtool,4.6,0.000114581,,,,4,1.23,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.0283179,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,graphtool,4.6,0.00918933,,,,4,3.91,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,graphtool,4.6,6.2448e-05,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,graphtool,4.6,6.0904e-05,,,,4,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000621,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000973,,,,4,,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000144333,,,,1,1.01,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,graphtool,4.6,0.000453029,,,,4,1.55,all,d8/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dgnm12,4096,32768,betweenness (16 sources),graphtool,4.6,0.00879077,,,,1,0.998,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,betweenness (16 sources),graphtool,4.6,0.00456517,,,,4,3.57,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,graphtool,4.6,0.0002315,,,,1,0.996,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -535,30 +535,30 @@ hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory
 hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.120734,,,,4,,all,g18/r3,ok,3,
 hosted,dgnm18,262144,2097152,pagerank,graphtool,4.6,0.175028,,,,1,0.997,one,g18/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm18,262144,2097152,pagerank,graphtool,4.6,0.0651183,,,,4,3.81,all,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000260397,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000234108,,,,4,2.7,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,graphtool,4.6,5.6053e-05,,,,1,0.995,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,graphtool,4.6,5.7887e-05,,,,4,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.00170878,,,,1,0.999,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.00171008,,,,4,0.998,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,graphtool,4.6,3.2088e-05,,,,1,0.987,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,graphtool,4.6,3.3685e-05,,,,4,0.972,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000306,,,,1,,one,d8/r1,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000745,,,,4,,all,d8/r2,ok,3,
-hosted,dgnm8,256,2048,pagerank,graphtool,4.6,5.4135e-05,,,,1,0.99,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm8,256,2048,pagerank,graphtool,4.6,5.5102e-05,,,,4,1.02,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.00126478,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.000767823,,,,4,3.18,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,graphtool,4.6,7.0114e-05,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,graphtool,4.6,0.000112827,,,,4,1.25,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.0165446,,,,1,0.99,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.00601276,,,,4,3.8,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,graphtool,4.6,6.2879e-05,,,,1,0.998,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,graphtool,4.6,6.2978e-05,,,,4,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000749,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.001076,,,,4,,all,d8/r2,ok,3,
-hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000169748,,,,1,0.986,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000406831,,,,4,1.78,all,d8/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000260397,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,betweenness (16 sources),graphtool,4.6,0.000234108,,,,4,2.7,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,graphtool,4.6,5.6053e-05,,,,1,0.995,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,graphtool,4.6,5.7887e-05,,,,4,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.00170878,,,,1,0.999,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,graphtool,4.6,0.00171008,,,,4,0.998,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,graphtool,4.6,3.2088e-05,,,,1,0.987,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,graphtool,4.6,3.3685e-05,,,,4,0.972,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000306,,,,1,,one,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000745,,,,4,,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,graphtool,4.6,5.4135e-05,,,,1,0.99,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,graphtool,4.6,5.5102e-05,,,,4,1.02,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.00126478,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),graphtool,4.6,0.000767823,,,,4,3.18,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,graphtool,4.6,7.0114e-05,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,graphtool,4.6,0.000112827,,,,4,1.25,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.0165446,,,,1,0.99,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,graphtool,4.6,0.00601276,,,,4,3.8,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,graphtool,4.6,6.2879e-05,,,,1,0.998,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,graphtool,4.6,6.2978e-05,,,,4,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000749,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.001076,,,,4,,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000169748,,,,1,0.986,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,graphtool,4.6,0.000406831,,,,4,1.78,all,d8/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dkron12,4096,53383,betweenness (16 sources),graphtool,4.6,0.00893179,,,,1,0.983,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,betweenness (16 sources),graphtool,4.6,0.00450896,,,,4,3.52,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,graphtool,4.6,0.000223825,,,,1,0.987,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -603,18 +603,18 @@ hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memor
 hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.172876,,,,4,,all,g18/r3,ok,3,
 hosted,dkron18,262144,3939426,pagerank,graphtool,4.6,0.279664,,,,1,0.999,one,g18/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron18,262144,3939426,pagerank,graphtool,4.6,0.10576,,,,4,3.81,all,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.000254026,,,,1,0.978,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.000220226,,,,4,2.69,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,graphtool,4.6,5.6599e-05,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,graphtool,4.6,5.7282e-05,,,,4,0.973,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,graphtool,4.6,0.000963614,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,graphtool,4.6,0.000958031,,,,4,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,graphtool,4.6,3.3694e-05,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,graphtool,4.6,3.2522e-05,,,,4,0.977,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000339,,,,1,,one,d8/r1,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000756,,,,4,,all,d8/r2,ok,3,
-hosted,dkron8,256,2597,pagerank,graphtool,4.6,5.9235e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron8,256,2597,pagerank,graphtool,4.6,5.8995e-05,,,,4,1.01,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.000254026,,,,1,0.978,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,betweenness (16 sources),graphtool,4.6,0.000220226,,,,4,2.69,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,graphtool,4.6,5.6599e-05,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,graphtool,4.6,5.7282e-05,,,,4,0.973,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,graphtool,4.6,0.000963614,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,graphtool,4.6,0.000958031,,,,4,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,graphtool,4.6,3.3694e-05,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,graphtool,4.6,3.2522e-05,,,,4,0.977,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000339,,,,1,,one,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),graphtool,4.6,0.000756,,,,4,,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,graphtool,4.6,5.9235e-05,,,,1,1.02,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,graphtool,4.6,5.8995e-05,,,,4,1.01,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,kron12,4096,48474,betweenness (16 sources),graphtool,4.6,0.0116736,,,,1,0.998,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,betweenness (16 sources),graphtool,4.6,0.00608671,,,,4,3.42,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,graphtool,4.6,0.000270453,,,,1,1.02,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -819,20 +819,20 @@ hosted,urand18,262144,2097084,pagerank,graphtool,4.6,0.27616,,,,1,1,one,g18/r2,o
 hosted,urand18,262144,2097084,pagerank,graphtool,4.6,0.134044,,,,4,3.83,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,urand18,262144,2097084,triangles,graphtool,4.6,0.790008,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand18,262144,2097084,triangles,graphtool,4.6,0.387742,,,,4,3.95,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.000281916,,,,1,0.993,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.00027968,,,,1,0.972,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.0424124,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.0425707,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000128784,,,,1,0.987,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000128912,,,,1,0.987,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00159693,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00156093,,,,1,,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.00113861,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.00114022,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.0108984,,,,1,1,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.010874,,,,1,0.978,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000546656,,,,1,0.977,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000539604,,,,1,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.000281916,,,,1,0.993,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,igraph,1.6.0,0.00027968,,,,1,0.972,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.0424124,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,igraph,1.6.0,0.0425707,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000128784,,,,1,0.987,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,igraph,1.6.0,0.000128912,,,,1,0.987,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00159693,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00156093,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.00113861,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,pagerank,igraph,1.6.0,0.00114022,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.0108984,,,,1,1,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),igraph,1.6.0,0.010874,,,,1,0.978,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000546656,,,,1,0.977,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,igraph,1.6.0,0.000539604,,,,1,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dgnm12,4096,32768,bfs,igraph,1.6.0,0.00120595,,,,1,1,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,igraph,1.6.0,0.00120967,,,,1,0.992,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,closeness,igraph,1.6.0,0.821931,,,,1,0.999,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -885,34 +885,34 @@ hosted,dgnm18,262144,2097152,triad census (16 MAN counts),igraph,1.6.0,5.93698,,
 hosted,dgnm18,262144,2097152,triad census (16 MAN counts),igraph,1.6.0,6.15475,,,,1,1,all,g18/r2,ok,3,
 hosted,dgnm18,262144,2097152,triangles,igraph,1.6.0,0.278622,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm18,262144,2097152,triangles,igraph,1.6.0,0.294942,,,,1,1,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000126713,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000123974,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.00262555,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.00261635,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,igraph,1.6.0,5.5224e-05,,,,1,0.986,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,igraph,1.6.0,5.5121e-05,,,,1,0.995,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00123405,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00120306,,,,1,,all,d8/r1,ok,3,
-hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.00031991,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.000320977,,,,1,0.974,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.00257925,,,,1,0.998,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.00259237,,,,1,0.999,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.000113086,,,,1,0.979,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.00011384,,,,1,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000253503,,,,1,0.98,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000244285,,,,1,1.03,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.0311054,,,,1,0.995,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.0310797,,,,1,0.995,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,igraph,1.6.0,0.000147855,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,igraph,1.6.0,0.000148501,,,,1,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00173068,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00177741,,,,1,,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.000939069,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.000938469,,,,1,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.126787,,,,1,0.995,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.126891,,,,1,0.982,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.0014164,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.00142363,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000126713,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,igraph,1.6.0,0.000123974,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.00262555,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,igraph,1.6.0,0.00261635,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,igraph,1.6.0,5.5224e-05,,,,1,0.986,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,igraph,1.6.0,5.5121e-05,,,,1,0.995,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00123405,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00120306,,,,1,,all,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.00031991,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,pagerank,igraph,1.6.0,0.000320977,,,,1,0.974,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.00257925,,,,1,0.998,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triad census (16 MAN counts),igraph,1.6.0,0.00259237,,,,1,0.999,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.000113086,,,,1,0.979,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,igraph,1.6.0,0.00011384,,,,1,0.996,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000253503,,,,1,0.98,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,igraph,1.6.0,0.000244285,,,,1,1.03,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.0311054,,,,1,0.995,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,igraph,1.6.0,0.0310797,,,,1,0.995,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,igraph,1.6.0,0.000147855,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,igraph,1.6.0,0.000148501,,,,1,1.01,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00173068,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00177741,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.000939069,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,pagerank,igraph,1.6.0,0.000938469,,,,1,1.02,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.126787,,,,1,0.995,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triad census (16 MAN counts),igraph,1.6.0,0.126891,,,,1,0.982,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.0014164,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,igraph,1.6.0,0.00142363,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dkron12,4096,53383,bfs,igraph,1.6.0,0.00105441,,,,1,0.998,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,igraph,1.6.0,0.0010777,,,,1,1.01,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,closeness,igraph,1.6.0,0.567362,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -965,20 +965,20 @@ hosted,dkron18,262144,3939426,triad census (16 MAN counts),igraph,1.6.0,,,,,,,on
 hosted,dkron18,262144,3939426,triad census (16 MAN counts),igraph,1.6.0,,,,,,,all,g18/r1,over-budget,0,over-budget in 3 of 3
 hosted,dkron18,262144,3939426,triangles,igraph,1.6.0,2.55389,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron18,262144,3939426,triangles,igraph,1.6.0,2.48859,,,,1,1,all,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000128605,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000127558,,,,1,0.98,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.00211727,,,,1,0.984,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.00211631,,,,1,0.984,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,igraph,1.6.0,5.7627e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,igraph,1.6.0,5.738e-05,,,,1,0.989,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.0013051,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00130844,,,,1,,all,d8/r1,ok,3,
-hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.000264647,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.000265354,,,,1,0.978,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.00963318,,,,1,1.02,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.00961872,,,,1,0.997,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000153521,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000145843,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000128605,,,,1,0.98,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,igraph,1.6.0,0.000127558,,,,1,0.98,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.00211727,,,,1,0.984,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,igraph,1.6.0,0.00211631,,,,1,0.984,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,igraph,1.6.0,5.7627e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,igraph,1.6.0,5.738e-05,,,,1,0.989,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.0013051,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),igraph,1.6.0,0.00130844,,,,1,,all,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.000264647,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,pagerank,igraph,1.6.0,0.000265354,,,,1,0.978,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.00963318,,,,1,1.02,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triad census (16 MAN counts),igraph,1.6.0,0.00961872,,,,1,0.997,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000153521,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,igraph,1.6.0,0.000145843,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,kron12,4096,48474,bfs,igraph,1.6.0,0.00140499,,,,1,1.01,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,igraph,1.6.0,0.00141631,,,,1,0.976,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,closeness,igraph,1.6.0,0.909723,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1177,18 +1177,18 @@ hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.00252926
 hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.00270865,,,,1,0.981,all,statnet/r2,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
 hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.000804489,,,,1,0.982,one,statnet/r1,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
 hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.000836823,,,,1,0.992,all,statnet/r2,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00350264,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00159694,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4458e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4386e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.028438,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.00903569,,,,4,3.91,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,networkit,11.3,2.6884e-05,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,networkit,11.3,2.7052e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002022,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002589,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000114194,,,,1,0.988,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000103845,,,,4,3.96,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00350264,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00159694,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4458e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4386e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.028438,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.00903569,,,,4,3.91,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,networkit,11.3,2.6884e-05,,,,1,0.992,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,networkit,11.3,2.7052e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002022,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002589,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000114194,,,,1,0.988,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000103845,,,,4,3.96,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.0198522,,,,1,1,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.00945399,,,,4,4.01,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,networkit,11.3,0.000211882,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1235,30 +1235,30 @@ hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory
 hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,1.20579,,,,4,,all,g18/r3,ok,3,
 hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.109581,,,,1,1.02,one,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.0441004,,,,4,3.94,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000806537,,,,1,0.978,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000384249,,,,4,3.94,all,d8/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,networkit,11.3,8.616e-06,,,,1,1.03,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,networkit,11.3,8.629e-06,,,,4,1.04,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,networkit,11.3,0.00159847,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,networkit,11.3,0.000536775,,,,4,3.94,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,networkit,11.3,6.337e-06,,,,1,0.939,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,networkit,11.3,6.337e-06,,,,4,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000529,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000645,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,pagerank,networkit,11.3,3.3655e-05,,,,1,0.997,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm8,256,2048,pagerank,networkit,11.3,5.1572e-05,,,,4,3.99,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00274622,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00126372,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9362e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9323e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,networkit,11.3,0.0157732,,,,1,0.991,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,networkit,11.3,0.00579115,,,,4,3.98,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,networkit,11.3,3.445e-05,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,networkit,11.3,3.4714e-05,,,,4,0.974,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002687,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.003306,,,,4,,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.000574109,,,,1,0.986,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.00044771,,,,4,3.91,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000806537,,,,1,0.978,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000384249,,,,4,3.94,all,d8/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,networkit,11.3,8.616e-06,,,,1,1.03,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,networkit,11.3,8.629e-06,,,,4,1.04,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,networkit,11.3,0.00159847,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,networkit,11.3,0.000536775,,,,4,3.94,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,networkit,11.3,6.337e-06,,,,1,0.939,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,networkit,11.3,6.337e-06,,,,4,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000529,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000645,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,networkit,11.3,3.3655e-05,,,,1,0.997,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,networkit,11.3,5.1572e-05,,,,4,3.99,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00274622,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00126372,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9362e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9323e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,networkit,11.3,0.0157732,,,,1,0.991,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,networkit,11.3,0.00579115,,,,4,3.98,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,networkit,11.3,3.445e-05,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,networkit,11.3,3.4714e-05,,,,4,0.974,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002687,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.003306,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.000574109,,,,1,0.986,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.00044771,,,,4,3.91,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.0150296,,,,1,1,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.00747861,,,,4,3.99,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,networkit,11.3,0.000240456,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1303,18 +1303,18 @@ hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memor
 hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,1.51008,,,,4,,all,g18/r2,ok,3,
 hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.480396,,,,1,0.998,one,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.179804,,,,4,3.95,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000656074,,,,1,0.986,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000308806,,,,4,3.97,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
-hosted,dkron8,256,2597,bfs,networkit,11.3,9.232e-06,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,networkit,11.3,9.149e-06,,,,4,0.975,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,networkit,11.3,0.000805645,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,networkit,11.3,0.000333508,,,,4,3.98,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,networkit,11.3,8.095e-06,,,,1,0.982,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,networkit,11.3,8.107e-06,,,,4,0.983,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000576,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000709,,,,4,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,pagerank,networkit,11.3,0.000154065,,,,1,0.992,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron8,256,2597,pagerank,networkit,11.3,0.00020287,,,,4,3.92,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
+hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000656074,,,,1,0.986,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000308806,,,,4,3.97,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,networkit,11.3,9.232e-06,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,networkit,11.3,9.149e-06,,,,4,0.975,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,networkit,11.3,0.000805645,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,networkit,11.3,0.000333508,,,,4,3.98,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,networkit,11.3,8.095e-06,,,,1,0.982,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,networkit,11.3,8.107e-06,,,,4,0.983,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000576,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000709,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,networkit,11.3,0.000154065,,,,1,0.992,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,networkit,11.3,0.00020287,,,,4,3.92,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3; no speed claim (a check of the instrument)
 hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0250539,,,,1,0.985,one,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0122137,,,,4,3.89,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron12,4096,48474,bfs,networkit,11.3,0.000403195,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1519,22 +1519,22 @@ hosted,urand18,262144,2097084,pagerank,networkit,11.3,0.186199,,,,1,0.998,one,g1
 hosted,urand18,262144,2097084,pagerank,networkit,11.3,0.0893741,,,,4,3.96,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,urand18,262144,2097084,triangles,networkit,11.3,0.433227,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand18,262144,2097084,triangles,networkit,11.3,0.189113,,,,4,3.11,all,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0290376,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0289662,,,,1,0.997,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.000450214,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.000441188,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.365855,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.362734,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,networkx,3.7,0.000343344,,,,1,1,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,components,networkx,3.7,0.000339806,,,,1,0.977,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.007077,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.009132,,,,1,,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.00430447,,,,1,0.988,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.00422101,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.546289,,,,1,0.998,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.536777,,,,1,0.999,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0101923,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0101947,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0290376,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkx,3.7,0.0289662,,,,1,0.997,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.000450214,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,networkx,3.7,0.000441188,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.365855,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,networkx,3.7,0.362734,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,networkx,3.7,0.000343344,,,,1,1,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,components,networkx,3.7,0.000339806,,,,1,0.977,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.007077,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.009132,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.00430447,,,,1,0.988,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,pagerank,networkx,3.7,0.00422101,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.546289,,,,1,0.998,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),networkx,3.7,0.536777,,,,1,0.999,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0101923,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,networkx,3.7,0.0101947,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dgnm12,4096,32768,betweenness (16 sources),networkx,3.7,0.217728,,,,1,1.01,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,betweenness (16 sources),networkx,3.7,0.217343,,,,1,0.996,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,networkx,3.7,0.00308347,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1565,38 +1565,38 @@ hosted,dgnm14,16384,131072,triad census (16 MAN counts),networkx,3.7,10.1468,,,,
 hosted,dgnm14,16384,131072,triad census (16 MAN counts),networkx,3.7,10.0429,,,,1,1,all,g14/r1,ok,3,
 hosted,dgnm14,16384,131072,triangles,networkx,3.7,0.218978,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm14,16384,131072,triangles,networkx,3.7,0.214347,,,,1,1,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.00524226,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.00520229,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,networkx,3.7,5.894e-05,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,networkx,3.7,5.8713e-05,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,networkx,3.7,0.019274,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,networkx,3.7,0.019093,,,,1,0.992,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,networkx,3.7,5.017e-05,,,,1,1.01,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,components,networkx,3.7,4.9922e-05,,,,1,0.994,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.001606,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.002053,,,,1,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.00122081,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.00118793,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.121384,,,,1,0.996,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.119365,,,,1,0.993,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triangles,networkx,3.7,0.00229714,,,,1,0.985,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,networkx,3.7,0.00228508,,,,1,0.998,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0287557,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0285787,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,networkx,3.7,0.00046584,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,networkx,3.7,0.000465528,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,networkx,3.7,0.295914,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,networkx,3.7,0.295403,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,networkx,3.7,0.00100359,,,,1,0.999,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,components,networkx,3.7,0.00100586,,,,1,0.995,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.009987,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.012729,,,,1,,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.00573909,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.00576186,,,,1,0.985,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.35395,,,,1,1,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.35666,,,,1,1,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0236549,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0236702,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.00524226,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,betweenness (16 sources),networkx,3.7,0.00520229,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,networkx,3.7,5.894e-05,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,networkx,3.7,5.8713e-05,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,networkx,3.7,0.019274,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,networkx,3.7,0.019093,,,,1,0.992,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,networkx,3.7,5.017e-05,,,,1,1.01,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,components,networkx,3.7,4.9922e-05,,,,1,0.994,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.001606,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.002053,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.00122081,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,pagerank,networkx,3.7,0.00118793,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.121384,,,,1,0.996,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triad census (16 MAN counts),networkx,3.7,0.119365,,,,1,0.993,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triangles,networkx,3.7,0.00229714,,,,1,0.985,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,networkx,3.7,0.00228508,,,,1,0.998,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0287557,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),networkx,3.7,0.0285787,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,networkx,3.7,0.00046584,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,networkx,3.7,0.000465528,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,networkx,3.7,0.295914,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,networkx,3.7,0.295403,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,networkx,3.7,0.00100359,,,,1,0.999,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,components,networkx,3.7,0.00100586,,,,1,0.995,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.009987,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.012729,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.00573909,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,pagerank,networkx,3.7,0.00576186,,,,1,0.985,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.35395,,,,1,1,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triad census (16 MAN counts),networkx,3.7,3.35666,,,,1,1,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0236549,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,networkx,3.7,0.0236702,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dkron12,4096,53383,betweenness (16 sources),networkx,3.7,0.227559,,,,1,1,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,betweenness (16 sources),networkx,3.7,0.225773,,,,1,0.998,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,networkx,3.7,0.00311291,,,,1,0.995,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1613,22 +1613,22 @@ hosted,dkron12,4096,53383,triad census (16 MAN counts),networkx,3.7,33.0835,,,,1
 hosted,dkron12,4096,53383,triad census (16 MAN counts),networkx,3.7,33.3485,,,,1,1,all,g12/r3,ok,1,over-budget in 2 of 3
 hosted,dkron12,4096,53383,triangles,networkx,3.7,0.17995,,,,1,0.997,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,triangles,networkx,3.7,0.178825,,,,1,1,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.00508497,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.00510881,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,networkx,3.7,7.2371e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,networkx,3.7,7.2526e-05,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,networkx,3.7,0.0210739,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,networkx,3.7,0.0212042,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,networkx,3.7,0.000126416,,,,1,0.986,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,components,networkx,3.7,0.000125608,,,,1,1,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.001925,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.002478,,,,1,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,pagerank,networkx,3.7,0.00139886,,,,1,0.982,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,pagerank,networkx,3.7,0.00142009,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.290524,,,,1,1,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.2896,,,,1,1,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,triangles,networkx,3.7,0.00334404,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,networkx,3.7,0.00333804,,,,1,0.986,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.00508497,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,betweenness (16 sources),networkx,3.7,0.00510881,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,networkx,3.7,7.2371e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,networkx,3.7,7.2526e-05,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,networkx,3.7,0.0210739,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,networkx,3.7,0.0212042,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,networkx,3.7,0.000126416,,,,1,0.986,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,components,networkx,3.7,0.000125608,,,,1,1,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.001925,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkx,3.7,0.002478,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,networkx,3.7,0.00139886,,,,1,0.982,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,pagerank,networkx,3.7,0.00142009,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.290524,,,,1,1,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triad census (16 MAN counts),networkx,3.7,0.2896,,,,1,1,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triangles,networkx,3.7,0.00334404,,,,1,0.99,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,networkx,3.7,0.00333804,,,,1,0.986,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,kron12,4096,48474,betweenness (16 sources),networkx,3.7,0.316627,,,,1,1,one,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,betweenness (16 sources),networkx,3.7,0.31631,,,,1,0.996,all,g12/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,networkx,3.7,0.00529448,,,,1,1.02,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1733,12 +1733,12 @@ hosted,urand14,16384,131006,pagerank,networkx,3.7,0.127102,,,,1,0.991,one,g14/r1
 hosted,urand14,16384,131006,pagerank,networkx,3.7,0.126838,,,,1,0.992,all,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,urand14,16384,131006,triangles,networkx,3.7,0.160158,,,,1,0.999,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand14,16384,131006,triangles,networkx,3.7,0.159527,,,,1,0.994,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.029959,,,,1,0.994,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.031447,,,,4,2.67,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.00704,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.009112,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0107301,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0147344,,,,4,1.75,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.029959,,,,1,0.994,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,betweenness (16 sources),nx-parallel,0.4,0.031447,,,,4,2.67,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.00704,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.009112,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0107301,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,nx-parallel,0.4,0.0147344,,,,4,1.75,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dgnm12,4096,32768,betweenness (16 sources),nx-parallel,0.4,0.218759,,,,1,1,one,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,dgnm12,4096,32768,betweenness (16 sources),nx-parallel,0.4,0.153216,,,,4,3.31,all,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,dgnm12,4096,32768,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.042076,,,,1,,one,g12/r2,ok,3,
@@ -1757,18 +1757,18 @@ hosted,dgnm16,65536,524288,load (build the graph from arrays in memory; memory =
 hosted,dgnm16,65536,524288,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,1.09685,,,,4,,all,g16/r1,ok,3,
 hosted,dgnm16,65536,524288,triangles,nx-parallel,0.4,1.64903,,,,1,0.998,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm16,65536,524288,triangles,nx-parallel,0.4,1.3938,,,,4,2.1,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.00538929,,,,1,1,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.0107574,,,,4,1.69,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.001595,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.002047,,,,4,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.00245341,,,,1,0.993,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.0114231,,,,4,0.844,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.028456,,,,1,0.994,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.0322334,,,,4,2.73,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.011181,,,,1,,one,d8/r2,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.012765,,,,4,,all,d8/r3,ok,3,
-hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.0242022,,,,1,0.978,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.02593,,,,4,1.78,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.00538929,,,,1,1,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,betweenness (16 sources),nx-parallel,0.4,0.0107574,,,,4,1.69,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.001595,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.002047,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.00245341,,,,1,0.993,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,nx-parallel,0.4,0.0114231,,,,4,0.844,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.028456,,,,1,0.994,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,betweenness (16 sources),nx-parallel,0.4,0.0322334,,,,4,2.73,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.011181,,,,1,,one,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.012765,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.0242022,,,,1,0.978,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,nx-parallel,0.4,0.02593,,,,4,1.78,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dkron12,4096,53383,betweenness (16 sources),nx-parallel,0.4,0.20575,,,,1,0.997,one,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,dkron12,4096,53383,betweenness (16 sources),nx-parallel,0.4,0.183528,,,,4,2.87,all,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.062542,,,,1,,one,g12/r2,ok,3,
@@ -1787,12 +1787,12 @@ hosted,dkron16,65536,954705,load (build the graph from arrays in memory; memory 
 hosted,dkron16,65536,954705,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,1.56802,,,,4,,all,g16/r1,ok,3,
 hosted,dkron16,65536,954705,triangles,nx-parallel,0.4,7.78292,,,,1,1,one,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron16,65536,954705,triangles,nx-parallel,0.4,4.67946,,,,4,1.89,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.00488566,,,,1,1,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.0108343,,,,4,1.61,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.001936,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.002481,,,,4,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.00356219,,,,1,0.979,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.0114638,,,,4,0.939,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.00488566,,,,1,1,one,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,betweenness (16 sources),nx-parallel,0.4,0.0108343,,,,4,1.61,all,d8/r3,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3; no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.001936,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.002481,,,,4,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.00356219,,,,1,0.979,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,nx-parallel,0.4,0.0114638,,,,4,0.939,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,kron12,4096,48474,betweenness (16 sources),nx-parallel,0.4,0.330071,,,,1,1,one,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,kron12,4096,48474,betweenness (16 sources),nx-parallel,0.4,0.221611,,,,4,3.33,all,g12/r2,ok,3,work-unproven (nothing to hold its work class to) in 3 of 3
 hosted,kron12,4096,48474,components,nx-parallel,0.4,0.00592534,,,,1,0.988,one,g12/r2,ok,3,
@@ -1897,22 +1897,22 @@ hosted,urand16,65536,524225,load (build the graph from arrays in memory; memory 
 hosted,urand16,65536,524225,load (build the graph from arrays in memory; memory = resident graph),nx-parallel,0.4,0.987257,,,,4,,all,g16/r3,ok,3,
 hosted,urand16,65536,524225,triangles,nx-parallel,0.4,1.40418,,,,1,0.999,one,g16/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,triangles,nx-parallel,0.4,1.17994,,,,4,2.29,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.00120544,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.00122847,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,5.827e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,5.8807e-05,,,,1,0.98,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0282695,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0281914,,,,1,0.984,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,2.8325e-05,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,2.8527e-05,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.001748,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.00196,,,,1,,all,d8/r1,ok,3,
-hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.000880476,,,,1,0.998,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.000881524,,,,1,1.03,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.00920203,,,,1,0.978,one,d8/r2,ok,3,
-hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.00921095,,,,1,0.978,all,d8/r2,ok,3,
-hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000288531,,,,1,0.994,one,d8/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000288055,,,,1,1.01,all,d8/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.00120544,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,betweenness (16 sources),pyigraph,1.0.0,0.00122847,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,5.827e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,bfs,pyigraph,1.0.0,5.8807e-05,,,,1,0.98,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0282695,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,pyigraph,1.0.0,0.0281914,,,,1,0.984,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,2.8325e-05,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,pyigraph,1.0.0,2.8527e-05,,,,1,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.001748,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.00196,,,,1,,all,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.000880476,,,,1,0.998,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,pagerank,pyigraph,1.0.0,0.000881524,,,,1,1.03,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.00920203,,,,1,0.978,one,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triad census (16 MAN counts),pyigraph,1.0.0,0.00921095,,,,1,0.978,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000288531,,,,1,0.994,one,d8/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,triangles,pyigraph,1.0.0,0.000288055,,,,1,1.01,all,d8/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dgnm12,4096,32768,betweenness (16 sources),pyigraph,1.0.0,0.00643063,,,,1,0.993,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,betweenness (16 sources),pyigraph,1.0.0,0.00656571,,,,1,0.999,all,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,pyigraph,1.0.0,0.000364955,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1973,38 +1973,38 @@ hosted,dgnm18,262144,2097152,triad census (16 MAN counts),pyigraph,1.0.0,5.81646
 hosted,dgnm18,262144,2097152,triad census (16 MAN counts),pyigraph,1.0.0,5.95463,,,,1,1,all,g18/r2,ok,3,
 hosted,dgnm18,262144,2097152,triangles,pyigraph,1.0.0,0.265944,,,,1,1.01,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm18,262144,2097152,triangles,pyigraph,1.0.0,0.276541,,,,1,0.989,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000193557,,,,1,0.999,one,d8/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000201243,,,,1,1.02,all,d8/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,8.744e-06,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,8.659e-06,,,,1,1.03,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.00162853,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.00162726,,,,1,1.02,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,pyigraph,1.0.0,8.178e-06,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,pyigraph,1.0.0,8.256e-06,,,,1,0.963,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.0004,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000455,,,,1,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000203894,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000204588,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.0021787,,,,1,1.01,one,d8/r2,ok,3,
-hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.0021861,,,,1,0.991,all,d8/r2,ok,3,
-hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,4.4284e-05,,,,1,0.988,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,4.4802e-05,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.00116929,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.00119187,,,,1,0.998,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.3208e-05,,,,1,0.992,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.3934e-05,,,,1,0.994,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0189156,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0189683,,,,1,0.974,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.00011318,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.000113172,,,,1,0.989,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.002473,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.002912,,,,1,,all,d8/r1,ok,3,
-hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.000780175,,,,1,0.982,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.000781969,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.127075,,,,1,1,one,d8/r1,ok,3,
-hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.128215,,,,1,1.01,all,d8/r1,ok,3,
-hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.00113269,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.00113616,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000193557,,,,1,0.999,one,d8/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,betweenness (16 sources),pyigraph,1.0.0,0.000201243,,,,1,1.02,all,d8/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,8.744e-06,,,,1,1.02,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,bfs,pyigraph,1.0.0,8.659e-06,,,,1,1.03,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.00162853,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,pyigraph,1.0.0,0.00162726,,,,1,1.02,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,pyigraph,1.0.0,8.178e-06,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,pyigraph,1.0.0,8.256e-06,,,,1,0.963,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.0004,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000455,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000203894,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,pagerank,pyigraph,1.0.0,0.000204588,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.0021787,,,,1,1.01,one,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triad census (16 MAN counts),pyigraph,1.0.0,0.0021861,,,,1,0.991,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,4.4284e-05,,,,1,0.988,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,triangles,pyigraph,1.0.0,4.4802e-05,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.00116929,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,betweenness (16 sources),pyigraph,1.0.0,0.00119187,,,,1,0.998,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.3208e-05,,,,1,0.992,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,bfs,pyigraph,1.0.0,5.3934e-05,,,,1,0.994,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0189156,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,pyigraph,1.0.0,0.0189683,,,,1,0.974,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.00011318,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,pyigraph,1.0.0,0.000113172,,,,1,0.989,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.002473,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.002912,,,,1,,all,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.000780175,,,,1,0.982,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,pagerank,pyigraph,1.0.0,0.000781969,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.127075,,,,1,1,one,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triad census (16 MAN counts),pyigraph,1.0.0,0.128215,,,,1,1.01,all,d8/r1,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.00113269,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,triangles,pyigraph,1.0.0,0.00113616,,,,1,1,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,dkron12,4096,53383,betweenness (16 sources),pyigraph,1.0.0,0.00721405,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,betweenness (16 sources),pyigraph,1.0.0,0.00734063,,,,1,0.993,all,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,pyigraph,1.0.0,0.000345218,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -2065,22 +2065,22 @@ hosted,dkron18,262144,3939426,triad census (16 MAN counts),pyigraph,1.0.0,,,,,,,
 hosted,dkron18,262144,3939426,triad census (16 MAN counts),pyigraph,1.0.0,,,,,,,all,g18/r1,over-budget,0,over-budget in 3 of 3
 hosted,dkron18,262144,3939426,triangles,pyigraph,1.0.0,2.52307,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron18,262144,3939426,triangles,pyigraph,1.0.0,2.53728,,,,1,1,all,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.000146116,,,,1,0.981,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.000149464,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,8.861e-06,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,8.938e-06,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.00123119,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.0012382,,,,1,0.981,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,pyigraph,1.0.0,2.5434e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,pyigraph,1.0.0,2.5462e-05,,,,1,0.973,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000481,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000549,,,,1,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000169447,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000169768,,,,1,0.991,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.00944542,,,,1,1,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.0094473,,,,1,1,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,7.3099e-05,,,,1,0.98,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,7.3662e-05,,,,1,0.982,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
+hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.000146116,,,,1,0.981,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,betweenness (16 sources),pyigraph,1.0.0,0.000149464,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,8.861e-06,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,bfs,pyigraph,1.0.0,8.938e-06,,,,1,0.999,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.00123119,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,pyigraph,1.0.0,0.0012382,,,,1,0.981,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,pyigraph,1.0.0,2.5434e-05,,,,1,1,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,pyigraph,1.0.0,2.5462e-05,,,,1,0.973,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000481,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),pyigraph,1.0.0,0.000549,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000169447,,,,1,0.989,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,pagerank,pyigraph,1.0.0,0.000169768,,,,1,0.991,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.00944542,,,,1,1,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triad census (16 MAN counts),pyigraph,1.0.0,0.0094473,,,,1,1,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,7.3099e-05,,,,1,0.98,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,triangles,pyigraph,1.0.0,7.3662e-05,,,,1,0.982,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
 hosted,kron12,4096,48474,betweenness (16 sources),pyigraph,1.0.0,0.00905369,,,,1,0.992,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,betweenness (16 sources),pyigraph,1.0.0,0.00918674,,,,1,1,all,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,pyigraph,1.0.0,0.000498482,,,,1,0.99,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -2281,12 +2281,12 @@ hosted,urand18,262144,2097084,triangles,pyigraph,1.0.0,0.242693,,,,1,0.988,one,g
 hosted,urand18,262144,2097084,triangles,pyigraph,1.0.0,0.28236,,,,1,1.01,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,s50,50,113,SAOM method of moments,rsiena,1.6.6,17.6287,,,,1,1,one,statnet/r2,ok,3,work-unproven (no other fit to hold it to) in 3 of 3
 hosted,s50,50,113,SAOM method of moments,rsiena,1.6.6,17.589,,,,1,1,all,statnet/r2,ok,3,work-unproven (no other fit to hold it to) in 3 of 3
-hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.336922,,,,1,0.998,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.347382,,,,1,0.997,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,sna,2.7.2,0.0102142,,,,1,1.02,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,components,sna,2.7.2,0.00980673,,,,1,0.997,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000626564,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000632524,,,,1,,all,d8/r3,ok,3,
+hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.336922,,,,1,0.998,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,closeness,sna,2.7.2,0.347382,,,,1,0.997,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,sna,2.7.2,0.0102142,,,,1,1.02,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,components,sna,2.7.2,0.00980673,,,,1,0.997,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000626564,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000632524,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
 hosted,dgnm12,4096,32768,components,sna,2.7.2,0.0849097,,,,1,0.998,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,components,sna,2.7.2,0.0787992,,,,1,1,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.0011375,,,,1,,one,g12/r2,ok,3,
@@ -2295,32 +2295,32 @@ hosted,dgnm14,16384,131072,components,sna,2.7.2,0.636194,,,,1,0.998,one,g14/r3,o
 hosted,dgnm14,16384,131072,components,sna,2.7.2,0.662798,,,,1,1,all,g14/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm14,16384,131072,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.0014348,,,,1,,one,g14/r1,ok,3,
 hosted,dgnm14,16384,131072,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00135589,,,,1,,all,g14/r1,ok,3,
-hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.0118325,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.0117623,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,sna,2.7.2,0.00199277,,,,1,0.992,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,components,sna,2.7.2,0.00196418,,,,1,1.03,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000623941,,,,1,,one,d8/r3,ok,3,
-hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000597477,,,,1,,all,d8/r3,ok,3,
-hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.360783,,,,1,0.996,one,d8/r2,ok,3,
-hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.360541,,,,1,0.997,all,d8/r2,ok,3,
-hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.35231,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.356396,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,sna,2.7.2,0.0145449,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,components,sna,2.7.2,0.0131827,,,,1,1.02,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00069952,,,,1,,one,d8/r3,ok,3,
-hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000622034,,,,1,,all,d8/r3,ok,3,
+hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.0118325,,,,1,0.976,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,closeness,sna,2.7.2,0.0117623,,,,1,0.987,all,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,sna,2.7.2,0.00199277,,,,1,0.992,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,components,sna,2.7.2,0.00196418,,,,1,1.03,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000623941,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000597477,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.360783,,,,1,0.996,one,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dgnm8,256,2048,triad census (16 MAN counts),sna,2.7.2,0.360541,,,,1,0.997,all,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.35231,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,closeness,sna,2.7.2,0.356396,,,,1,1,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,sna,2.7.2,0.0145449,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,components,sna,2.7.2,0.0131827,,,,1,1.02,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00069952,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000622034,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
 hosted,dkron12,4096,53383,components,sna,2.7.2,0.124068,,,,1,0.999,one,g12/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,components,sna,2.7.2,0.117332,,,,1,1,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00126863,,,,1,,one,g12/r2,ok,3,
 hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00119829,,,,1,,all,g12/r2,ok,3,
-hosted,dkron8,256,2597,closeness,sna,2.7.2,0.0116196,,,,1,0.99,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,closeness,sna,2.7.2,0.0109016,,,,1,0.984,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,sna,2.7.2,0.00221999,,,,1,0.999,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,components,sna,2.7.2,0.00210719,,,,1,0.977,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000658512,,,,1,,one,d8/r3,ok,3,
-hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000600338,,,,1,,all,d8/r3,ok,3,
-hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.239099,,,,1,1,one,d8/r2,ok,3,
-hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.237152,,,,1,1,all,d8/r2,ok,3,
+hosted,dkron8,256,2597,closeness,sna,2.7.2,0.0116196,,,,1,0.99,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,closeness,sna,2.7.2,0.0109016,,,,1,0.984,all,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,sna,2.7.2,0.00221999,,,,1,0.999,one,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,components,sna,2.7.2,0.00210719,,,,1,0.977,all,d8/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3; no speed claim (a check of the instrument)"
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000658512,,,,1,,one,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.000600338,,,,1,,all,d8/r3,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.239099,,,,1,1,one,d8/r2,ok,3,no speed claim (a check of the instrument)
+hosted,dkron8,256,2597,triad census (16 MAN counts),sna,2.7.2,0.237152,,,,1,1,all,d8/r2,ok,3,no speed claim (a check of the instrument)
 hosted,kron12,4096,48474,components,sna,2.7.2,0.11075,,,,1,1,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,components,sna,2.7.2,0.121431,,,,1,0.997,all,g12/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,load (build the graph from arrays in memory; memory = resident graph),sna,2.7.2,0.00126982,,,,1,,one,g12/r2,ok,3,

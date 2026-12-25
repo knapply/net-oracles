@@ -280,6 +280,26 @@
   }
  },
  {
+  "date": "2026-12-25",
+  "flag": "no-speed-claim",
+  "change": "These cells keep their ratios on the page and are called neither faster nor slower: the group d8 is a check of the instrument (two replicates of it, on two processor models, gave ratios up to 2.4 times apart), and where the reference's call takes under 0.1 ms the ratio is mostly the cost of the call. They are in no summary, and hosted.csv says so in their flag. From the same date faster and slower are said only where the interval of every replicate and the joint one agree.",
+  "cells": {
+   "igraph": {
+    "triad_census": 12
+   },
+   "networkx": {
+    "components": 12,
+    "triad_census": 12
+   },
+   "pyigraph": {
+    "triad_census": 12
+   },
+   "sna": {
+    "triad_census": 6
+   }
+  }
+ },
+ {
   "date": "2026-12-24",
   "file": "data/benchmarks/results.csv",
   "change": "The headline table is withdrawn. The same tool, version and thread count timed twice (thread modes all and default) differ by more than 10 times in 56 of 114 GAP rows and by up to 1,440 times; tools that run one thread, said to have one value in every mode, differ by up to 149 times. There are no raw records to tell which value is right. The file stays as it was; no table, median or claim uses it. A new run under the present protocol will replace it."
