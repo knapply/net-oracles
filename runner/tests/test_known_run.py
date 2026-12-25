@@ -1,12 +1,14 @@
 """The known lane end to end: catalog rows through the real executor and judge."""
 import os
+import tempfile
 import unittest
 
 from runner import candidate, config, known_run
 
 EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
 
-GRAPHS = {"known_complete_n4", "known_single", "known_path_n8", "known_cycle_n8", "known_complete_n7"}
+GRAPHS = {"known_complete_n4", "known_single", "known_path_n8", "known_cycle_n8", "known_complete_n7",
+          "known_stale_link_k3"}
 
 
 def have_networkx():
@@ -30,9 +32,12 @@ class KnownRunSpec(unittest.TestCase):
 
     def test_every_catalog_row_is_planned_for_both_tools(self):
         import tomllib
-        n = len(tomllib.load(open(known_run.CAT + "/known.toml", "rb"))["known"])
-        spec = known_run.build_spec(cand=candidate.load(EXAMPLE))
-        self.assertEqual(sum(1 for r in spec["rows"] if r["lane"] == "known"), 2 * n)
+        rows = tomllib.load(open(known_run.CAT + "/known.toml", "rb"))["known"]
+        cand = candidate.load(EXAMPLE)
+        mapped = sum(r["entry"] in cand.known_entries for r in rows)
+        self.assertEqual({r["entry"] for r in rows} - set(cand.known_entries), {"strong_components"})
+        spec = known_run.build_spec(cand=cand)
+        self.assertEqual(sum(1 for r in spec["rows"] if r["lane"] == "known"), len(rows) + mapped)
         self.assertEqual(sum(1 for r in spec["rows"] if r.get("canary")), len(known_run.CANARIES))
         self.assertEqual(spec["unplanted"], [])
         docs = {r["id"] for r in spec["rows"] if r.get("documented")}
@@ -56,6 +61,52 @@ class KnownRunSpec(unittest.TestCase):
         self.assertTrue(spec["rows"])
         self.assertEqual({r["entry"] for r in spec["rows"]}, {"degree"})
         self.assertTrue(all(r["settings"]["call"] == {} for r in spec["rows"]))
+
+
+FROM_FILE = """import csv
+
+NAME = "from-file"
+
+
+def hello():
+    return {"tool": NAME, "version": "1", "build": "b1"}
+
+
+def prepare(graph):
+    with open(graph["path"], newline="") as f:
+        return graph["n"], [(int(r["from"]), int(r["to"]), 1.0) for r in csv.DictReader(f)]
+
+
+def describe(h):
+    return {"n": h[0], "edges": h[1]}
+
+
+def measure(entry, settings, h):
+    n, edges = h
+    if entry == "degree":
+        return [sum((u == x) + (v == x) for u, v, _w in edges) for x in range(n)]
+    out = [{v for u, v, _w in edges if u == x} for x in range(n)]
+    reach = [{x} for x in range(n)]
+    for _ in range(n):
+        reach = [r.union(*(out[v] for v in r)) for r in reach]
+    return sorted((len(g) for g in {frozenset(v for v in reach[u] if u in reach[v]) for u in range(n)}), reverse=True)
+"""
+
+
+class EdgeFile(unittest.TestCase):
+    def test_a_candidate_reads_the_known_graphs_from_the_file_it_is_handed(self):
+        """As in the verify lane: path, n, directed. Directed graphs are read as they point."""
+        d = tempfile.mkdtemp()
+        for name, text in (("adapter.py", FROM_FILE),
+                           ("candidate.toml", 'name = "from-file"\nprotocol = 1\nbuild = "b1"\ncmd = ["{python}", "-P", "-m", '
+                            '"runner.adapters.host", "--tool", "t", "--file", "{dir}/adapter.py", "--offline"]\n'),
+                           ("entries.toml", "[known]\ndegree = {}\nstrong_components = {}\n")):
+            with open(os.path.join(d, name), "w") as f:
+                f.write(text)
+        v, _recs, counts, _ = known_run.run_known(
+            tools=(), graphs={"known_path_n8", "known_complete_n7", "known_single", "known_stale_link_k3"}, cache=False,
+            quiet=True, cand=candidate.load(d))
+        self.assertEqual(counts, {"candidate": {"match": 4}}, v.summary_lines())
 
 
 @unittest.skipUnless(have_networkx(), "networkx not installed")

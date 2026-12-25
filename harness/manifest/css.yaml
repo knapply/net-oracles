@@ -101,7 +101,7 @@ css_accuracy_central:
     definition:
       call: "per informant: agreement, hit rate, false alarm rate against the central graph (css_definition_oracle.py)"
     sna:
-      call: "1 - sna::hdist(dat and the consensus, diag = FALSE) / (n (n - 1)) for the agreement; hit and false alarm rates from the same stack"
+      call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna
@@ -116,7 +116,7 @@ css_accuracy_las_intersection:
     definition:
       call: "per informant: agreement, hit rate, false alarm rate against the LAS intersection (css_definition_oracle.py)"
     sna:
-      call: "1 - sna::hdist(dat and the consensus, diag = FALSE) / (n (n - 1)) for the agreement; hit and false alarm rates from the same stack"
+      call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna
@@ -133,7 +133,14 @@ css_consensus_romney_batchelder:
     definition:
       call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM started from the informants' report shares (the start of Dawid and Skene 1979) and run to convergence: the fixed point that start reaches, not the maximum of the likelihood, which has several maxima (on star8 this start stops at a log-likelihood of -251.375 and 165 of 300 uniform random starts reach -247.734, 10 of 56 dyads differing; css_definition_oracle.py)"
       undefined_when: [one_node]
-      undefined_reason: One informant reports no dyads, as for sna.
+      undefined_on: [pair]
+      undefined_reason: >-
+        One informant reports no dyads, as for sna. pair: the consensus is not determined. Informant
+        0 reports the arc 0 -> 1 and informant 1 reports nothing, so the start p = (1/2, 0) is an
+        exact fixed point of EM: h = (1, 0), f = (1/3, 0), pi = 1/4 give dyad (0, 1) the posterior
+        (1/4) / (1/4 + 3/4 * 1/3) = 1/2 again. The model does not say whether the dyad is a tie; in
+        doubles the posterior comes out 2.5e-13 below 1/2 only through the bound that keeps the
+        rates off 0 and 1 (css_definition_oracle.py romney_batchelder).
       differs_on: [complete6, cycle7_dir, real_small_activsg200, real_small_glottolog_chibchan,
                    real_small_go_slim, real_small_osm_village, real_small_state_migration]
       reason: >-
@@ -162,6 +169,8 @@ css_consensus_romney_batchelder:
     sna:
       call: "sna::consensus(dat, mode = 'digraph', diag = FALSE, method = 'romney.batchelder', maxiter = 30)"
       undefined_when: [one_node]
+      undefined_on: [pair]
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna
-        on a network of one node.
+        on a network of one node. pair: the consensus is not determined (the posterior of dyad
+        (0, 1) is exactly 1/2: the definition's reason); sna answers 0 0 / 0 0 there, which is not kept.

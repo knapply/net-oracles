@@ -5,7 +5,9 @@ eigenpair from numpy's LAPACK solver (`eigh`), the requested end kept, each
 eigenvector scaled to length 1 and signed by its largest entry. The pairs
 are used only once their residuals and orthonormality bound every
 eigenvalue's error (eigen_check.py: matrix products alone, so the check does
-not rely on the solver). Encoding: see manifest/eigenvectors.yaml.
+not rely on the solver), and once two inertia counts of the matrix (Sylvester's
+law, no eigensolver) hold every written eigenvalue at its place from the
+top: for the largest, no eigenvalue is above it. Encoding: see manifest/eigenvectors.yaml.
 
     python3 oracles/eigenvectors_definition_oracle.py
 """
@@ -20,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
-from eigen_check import certified_eigh  # noqa: E402
+from eigen_check import certified_eigh, certify_position  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -85,6 +87,7 @@ def eigenpairs(fx, e) -> list[float] | None:
     values = [float(vals[i]) for i in chosen]
     simple = []
     for i in chosen:
+        certify_position(m, float(vals[i]), n - i)
         others = [vals[j] for j in range(n) if j != i]
         simple.append(0 if any(abs(vals[i] - o) <= tol for o in others) else 1)
     skip = int(e.get("skip", 0))

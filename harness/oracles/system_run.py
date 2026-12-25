@@ -9,10 +9,12 @@ or the tool version changes.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,6 +95,30 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
         sys.stderr.write(r.stdout[-3000:] + r.stderr[-6000:])
         raise subprocess.CalledProcessError(r.returncode, cmd)
     return r
+
+
+@contextlib.contextmanager
+def built(name: str, build):
+    """The directory build(directory) compiled a driver into. A temporary one by default; with
+    NETORACLES_BUILD_DIR set (the fuzz lane, which starts a script once per graph) the first
+    process builds into NETORACLES_BUILD_DIR/name and the others, held back by a lock file until
+    it is done, use what it built. The directory belongs to one run of one checkout."""
+    keep = os.environ.get("NETORACLES_BUILD_DIR")
+    if not keep:
+        with tempfile.TemporaryDirectory() as tmp:
+            build(Path(tmp))
+            yield Path(tmp)
+        return
+    import fcntl
+    final = Path(keep) / name
+    Path(keep).mkdir(parents=True, exist_ok=True)
+    with open(Path(keep) / f"{name}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not final.exists():
+            part = Path(tempfile.mkdtemp(dir=keep))
+            build(part)
+            part.rename(final)
+    yield final
 
 
 def pinned(*names: str) -> list[str]:

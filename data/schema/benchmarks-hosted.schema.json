@@ -12,8 +12,10 @@
   "tool",
   "tool_version",
   "seconds",
+  "first_call_seconds",
   "peak_megabytes",
   "threads",
+  "cores_used",
   "thread_mode",
   "job",
   "status"
@@ -48,6 +50,10 @@
    "type": "string",
    "pattern": "^([0-9.eE+-]+)?$"
   },
+  "first_call_seconds": {
+   "type": "string",
+   "pattern": "^([0-9.eE+-]+)?$"
+  },
   "peak_megabytes": {
    "type": "string",
    "pattern": "^([0-9.eE+-]+)?$"
@@ -55,6 +61,10 @@
   "threads": {
    "type": "string",
    "pattern": "^[0-9a-z]*$"
+  },
+  "cores_used": {
+   "type": "string",
+   "pattern": "^$|^[0-9.eE+-]+$"
   },
   "thread_mode": {
    "type": "string",

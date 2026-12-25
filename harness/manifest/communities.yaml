@@ -366,14 +366,14 @@ map_equation:
       call: "two-level map equation of the partition floor(3 v / n), visit rates in closed form or by solving the PageRank system (tau = 0.15)"
     infomap:
       call: "Infomap(two_level = True, no_infomap = True; directed: recorded_teleportation = True, teleportation_probability = 0.15, to_nodes = True).run(initial_partition = floor(3 v / n)): Infomap's codelength of the fixed partition (infomap_oracle.py)"
-      expect: [{same_as: definition/map_equation_as_infomap}, {values: [0]}]
-      differs_on: [multi_loops_und, single_node]
+      expect: [{same_as: definition/map_equation_as_infomap}]
+      differs_when: [edgeless, loops]
       reason: >-
-        Infomap counts an undirected self-link once in its node's flow and in the total, the
-        definition twice, the loop's contribution to the degree (5.4573 against 5.3399 bits on
-        multi_loops_und; counting it once reproduces Infomap's value exactly); a single node
-        without links has no random walk, which the definition reports as NA and Infomap as a
-        codelength of 0. On directed networks Infomap counts self-links as the definition does.
+        Infomap counts an undirected self-link once in its node's flow and in the total, the definition
+        twice, the loop's contribution to the degree (5.4573 against 5.3399 bits on multi_loops_und);
+        and it gives an undirected network without link weight the codelength 0, where no random walk
+        exists and the definition has no value (NA). On directed networks both count a self-link once, and the
+        teleportation walks without links.
 
 map_equation_weighted:
   params: {fn: map_equation, weighted: true}
@@ -390,6 +390,10 @@ map_equation_weighted:
         on senate_month, -156 on bea_use71)
     infomap:
       call: "as map_equation with link weights (infomap_oracle.py)"
+      expect: [{same_as: definition/map_equation_weighted_as_infomap}]
+      witness: [cx_cfb--networkx--079b68b6]
+      differs_when: [edgeless, loops, zero_weights]
+      reason: "As map_equation; the weights of an undirected network may also all be 0."
       undefined_when: [negative_weights]
       undefined_reason: >-
         a negative link weight is no transition rate: the random walk of the map equation is not
@@ -442,6 +446,24 @@ infomap_codelength:
         and infomap_partition check that a candidate's partition is never longer than Infomap's. No
         reference output is kept on these fixtures: the oracle does not run them.
 
+# Which partition a search ends at is its own; that the length it states is the length of that partition is not.
+infomap_codelength_of_partition:
+  params: {fn: infomap, trials: 10, seed: 1, output: value_and_labels}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: codelength_of_partition
+    lines: "the codelength in bits, then the module of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). Any partition may be answered; infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_walk "an undirected network without an edge has no random walk, and no codelength"
+    infomap:
+      call: "the same check of Infomap's codelength and modules (10 trials, seed 1), with the flow of infomap_codelength"
+      undefined_on: [single_node]
+      undefined_reason: *no_walk
+
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation): it reads an
 # undirected network as
@@ -475,8 +497,9 @@ infomap_native:
       other_side: {abs: 0, rel: 1}
       undefined_when: [edgeless, loops]
       undefined_reason: >-
-        Infomap leaves self-links out unless asked; the map equation's flow counts them. Without a
-        link there is no random walk and no codelength, so there is nothing to bound.
+        With loops Infomap's default minimizes another objective: it leaves self-links out unless
+        asked (a documented default), where the entry's map equation counts their flow, so its
+        codelength bounds nothing here. Without a link there is no random walk and no codelength.
 
 infomap_native_weighted:
   randomized: {returns: value}
@@ -492,11 +515,11 @@ infomap_native_weighted:
       other_side: {abs: 0, rel: 1}
       undefined_when: [edgeless, loops, negative_weights]
       undefined_reason: >-
-        Infomap leaves self-links out unless asked; the map equation's flow counts them. A
-        negative link weight is no transition rate: the random walk of the map equation is not
-        defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link
-        (8, 102)" on senate_month) Without a link there is no random walk and no codelength, so
-        there is nothing to bound.
+        With loops Infomap's default minimizes another objective: it leaves self-links out unless
+        asked (a documented default), where the entry's map equation counts their flow, so its
+        codelength bounds nothing here. A negative link weight is no transition rate (Infomap
+        refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)" on
+        senate_month). Without a link there is no random walk and no codelength.
 
 infomap_partition:
   randomized: {returns: value}
@@ -812,6 +835,7 @@ leiden_quality:
   tolerance: {rel: 0, abs: 0.03}
   oracles:
     networkx:
+      seed_sample: leiden_seeds/networkx
       compare: ge
       note: >-
         NetworkX's Leiden is a heuristic that stops at lower modularity on larger networks
@@ -827,10 +851,12 @@ leiden_quality:
         count parallel edges with their multiplicity; without edges modularity
         is undefined (0 / 0; NetworkX writes 0)
     igraph:
+      seed_sample: leiden_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
       undefined_on: [single_node]
       undefined_reason: igraph's cluster_leiden() raises an error for a single node.
     leidenalg:
+      seed_sample: leiden_seeds/leidenalg
       call: "mean over seeds 1..20 of the modularity (quality()) of leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), the graph as it is (communities_leidenalg_oracle.py)"
       undefined_when: [edgeless]
       undefined_reason: Modularity is 0 / 0 without an edge.
@@ -843,18 +869,25 @@ leiden_cpm_quality:
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
     tolerance is a window on the means of two heuristics, not a derived bound: no law of the
-    difference is known (tolerance_unbounded.tsv).
+    difference is known (tolerance_unbounded.tsv). Two sides with a `seed_sample` are judged by the
+    laws of their seeds instead, where both samples exist (harness/randomized.md).
   oracles:
     igraph:
+      seed_sample: leiden_seeds_cpm/pyigraph
       call: "mean over set.seed(1..20) of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of cluster_leiden(g, objective_function = 'CPM', resolution = 0.1, n_iterations = -1, weights = NA)"
     networkx:
+      seed_sample: leiden_seeds_cpm/networkx
       call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(simple graph, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"
-      tolerance: {rel: 0, abs: 0.04}
+      compare: ge
       note: >-
-        NetworkX's Leiden stops at lower quality than igraph's (n_iterations =
-        -1) on some networks (0.035 lower on twomode_random), so its own window is
-        0.04, which asserts only that neither is meaningfully better (as for
-        leiden_quality) and is not a derived bound (tolerance_unbounded.tsv).
+        One iteration of the method ends below the stable iteration of the other two sides (0.035 lower on
+        twomode_random; F251), so an answer must reach at least what NetworkX does, as in
+        leiden_quality; from above it is held by igraph and leidenalg.
+      # open side: the quality is at most 1, so 1 - reference <= 1 + |reference|
+      other_side: {abs: 1, rel: 1}
+    leidenalg:
+      seed_sample: leiden_seeds_cpm/leidenalg
+      call: "mean over seeds 1..20 of (1/2m) sum_ij (A_ij - 0.1) delta of leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s), the graph as it is (communities_leidenalg_oracle.py)"
 
 # ---- Spinglass ------------------------------------------------------------------
 
@@ -887,6 +920,25 @@ spinglass_energy:
       undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
+
+# As infomap_codelength_of_partition: the energy stated is held to the partition stated with it.
+spinglass_energy_of_partition:
+  params: {fn: spinglass, seed: 1, output: value_and_labels}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: energy_of_partition
+    lines: "the energy, then the group of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). Any partition may be answered; spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_null_model "without an edge the null model k_i k_j / 2m does not exist"
+    pyigraph:
+      call: "the same check of community_spinglass() on the simple graph (random.seed(1)), the energy from igraph's own modularity Q of its partition: -(m Q + sum_i k_i^2 / 4m)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected]
+      undefined_reason: "without an edge the null model does not exist, and igraph refuses disconnected networks"
 
 spinglass_energy_simple:
   randomized: {returns: value}
@@ -1000,13 +1052,13 @@ optimal_modularity_weighted:
       undefined_reason: as for optimal_modularity
 
 optimal_modularity_resolution:
+  non_numbers: [nan]
   params: {fn: optimal_modularity, resolution: 0.5, skip: *optimal_skip}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -1014,17 +1066,12 @@ optimal_modularity_resolution:
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
         21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
         reference is written, as for igraph.
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
     pyigraph:
       call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         the exact search is not run on these larger fixtures (see the
         note above), and GLPK would take too long on several of them
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
 
 # ---- Fluid communities --------------------------------------------------------------
 
@@ -1034,11 +1081,26 @@ fluid_groups:
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: fluid_group_count
+    lines: "one line per node: its group; NA alone where the method does not apply"
   oracles:
     definition:
-      call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); NA where the method does not apply"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        fluid_group_count): the number of groups when no node has a
+        neighbouring group of larger density (the state in which the method
+        stops), 0 otherwise; no community can vanish on a connected network,
+        so it is k = 3; the oracle checks no answer and writes 3, or NA
+        where the method does not apply (not connected, or fewer than 3
+        nodes)
     networkx:
-      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
+      call: >-
+        number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where
+        NetworkX raises: 'Fluid Communities require connected Graphs.' or 'k
+        cannot be bigger than the number of nodes.'
+        (communities_networkx_oracle.py). Exact property: fluid communities
+        keep all k groups on a connected network
 
 # The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
 # (the randomized lane, below).
@@ -1452,6 +1514,22 @@ leiden_seeds:
       undefined_reason: *lane_off_reason
       differs_on: *leiden_law
       reason: *leiden_law_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'modularity', resolution = 1, seed = s), s = 0..199; nx.community.modularity of the partition and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      own_law: F251
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                   path10, real_small_activsg200, real_weights_und, southern_women, twomode_random,
+                   twomode_weighted, uniform_weights, weighted_und]
+      reason: &nx_leiden_reason >-
+        NetworkX runs one iteration of the method (moving, refinement and aggregation until a level
+        gains nothing) and offers no way to start another from its result; the reference tools
+        iterate until an iteration changes nothing, and only then is no single node left that gains by
+        moving. Its moving phase never offers a node a community of its own, its refinement visits the
+        nodes in the order of a Python set and asks for a gain above 0 where the method asks for 0 or
+        more. Finding F251; harness/randomized.md, "NetworkX's Leiden", changes these steps
+        one at a time.
 
 leiden_seeds_weighted:
   params: {fn: leiden, objective: modularity, resolution: 1.0, weighted: true, output: seed_sample, seeds: 200}
@@ -1529,6 +1607,15 @@ leiden_seeds_cpm:
       undefined_reason: *lane_off_reason
       differs_on: *leiden_c_law
       reason: *leiden_c_law_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'cpm', resolution = 0.1, seed = s), s = 0..199; (1/2m) sum_ij (A_ij - 0.1) delta and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      own_law: F251
+      differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, kite, les_miserables, path10,
+                   real_small_activsg200, real_weights_und, southern_women, twomode_random,
+                   twomode_weighted, uniform_weights, weighted_und]
+      reason: *nx_leiden_reason
 
 label_prop_seeds:
   params: {fn: label_propagation, variant: dominance, output: seed_sample, seeds: 200}
@@ -1659,7 +1746,9 @@ compare_vi:
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
     cdlib:
-      call: "cdlib.evaluation.variation_of_information(blocks, stripes)"
+      call: >-
+        cdlib.evaluation.variation_of_information(blocks, stripes) times ln
+        2 (cdlib takes logarithms to base 2, this entry natural ones)
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}

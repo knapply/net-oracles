@@ -59,6 +59,8 @@ explains, so that one that grows past the size recorded is no longer known:
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
+               some of the other side's and holds nothing that is not there
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
@@ -131,7 +133,10 @@ returns the one its start picks. There two sides are not compared value by
 value: each side is checked against the subspace within its tolerance
 (compare.subspace_valid), and the pair is `subspace` when both pass (counted,
 like `agree`, as no disagreement), else `documented` or `differs`, naming the
-side that is off the subspace, and triaged as any difference. On an entry with
+side that is off the subspace, and triaged as any difference. Hubs and authorities of one tool, each in
+the subspace, must also be one answer (the hubs a multiple of A times the authorities): where they are
+not, both entries differ, unless the tool has no call that returns both (`pair: separate`); `pair: opposite_signs` documents hubs and
+authorities that share no block, a tool's own defect, and no other mismatch. On an entry with
 `uniqueness: leading_eigen` (runner/leading_eigen.py) the freedom is another
 one: a node with component zero in the leading eigenvector of a division may go
 to either side. The outcome has the same name and the same rule: a side passes
@@ -148,7 +153,7 @@ import json
 import re
 import sys
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -159,7 +164,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
-from runner import declared as dmod  # noqa: E402
+from runner import declared as dmod, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -294,8 +299,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer"}:
         return "has an unknown part"
+    if "fewer" in w and w != {"fewer": True}:
+        return "has fewer that is not true, or stands beside another bound"
     if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
         return f"has a derived bound that is not one of {sorted(cmod.DERIVED)} or stands beside another bound of size"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
@@ -428,22 +435,39 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     return ok is not False, why
 
 
-def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
     compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
     subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
-    difference) or `differs`, naming the side whose value is no answer."""
-    bad = []
+    difference) or `differs`, naming the side whose value is no answer. `other(name)`: the oracle's other
+    HITS vector on the graph (other_vector), with which its value must be one answer."""
+    bad, known = [], True
     for name, o, v in ((a, oa, va), (b, ob, vb)):
-        ok, why = subspace_valid(spec, o, sp, v)
+        ok, why = subspace_valid(spec, o, sp, v, other(name) if other is not None else None)
         if not ok:
             bad.append(f"{name} {why}")
+            known = known and not_unique.known_apart(o, why)
     if not bad:
         return "subspace", ""
     detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
-    if documented(oa, graph, tags) or documented(ob, graph, tags):
+    if known or documented(oa, graph, tags) or documented(ob, graph, tags):
         return "documented", detail
     return "differs", detail
+
+
+def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path):
+    """A function giving (entry, oracle block, values) of an oracle's other HITS vector on the graph (the
+    authorities of an entry of hubs, runner/not_unique.py partner), None where it has none."""
+    key = not_unique.partner(manifest, entry)
+    if key is None:
+        return None
+    spec = manifest[key]
+    st = side_states(spec, graph, tags, vdir, key)
+
+    def other(name: str):
+        v = st.get(name)
+        return (spec, spec["oracles"][name] or {}, v) if isinstance(v, list) else None
+    return other
 
 
 def side_states(spec, graph, tags, vdir: Path, entry: str):
@@ -620,6 +644,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
             sub = None
             if spec.get("uniqueness"):
                 sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+            other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
             if g.startswith("case-"):
                 states[(g, entry)] = dict(st)
             for o, s in st.items():
@@ -635,7 +660,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
                     if sub is not None:
-                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub)
+                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
+                                                         other)
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
@@ -791,6 +817,14 @@ def equals_fn(named, spec: dict):
     return equals
 
 
+def left_out(tool, other, mode: str) -> bool:
+    """Whether the tool's rows (sets in mode `sets`) are all rows of the other side, as often at most."""
+    base = "values" if mode in BOUNDS else mode
+    mine, theirs = (Counter(v if isinstance(v, tuple) else (v,) for v in canonical(uniform(x, base), base))
+                    for x in (tool, other))
+    return mode != "partition" and mine < theirs
+
+
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
               equals=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
@@ -822,6 +856,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
 
     def fits(r: dict) -> bool:
         w = r["within"]
+        if w.get("fewer"):
+            return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         rel = float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
@@ -930,6 +966,8 @@ def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
     if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
         found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
+    if "loose_keys" in pins:            # keys listed as excusing another error where their defect is at work
+        found["loose_keys"] = len(table(kdir / "loose.tsv", ("entry", "tool", "group", "plants", "reason")))
     return check_pins(found, pins)
 
 

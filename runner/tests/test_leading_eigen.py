@@ -133,7 +133,7 @@ class Freedom(unittest.TestCase):
         self.assertGreaterEqual(decided, 4)
 
     def test_a_start_from_the_components_is_no_answer_of_its_own(self):
-        """igraph starts from the connected components (fuzz.md, C36). On s007_gnp_sparse of run
+        """igraph's default starts from the connected components (fuzz.md, C36). On s007_gnp_sparse of run
         51487411147 the leading eigenvector of the whole network puts node 7 with 1 and 2; igraph's
         partition, of higher modularity, is not one the method reaches."""
         div = le.Divisions(8, [(0, 3), (0, 5), (0, 6), (1, 2), (3, 4), (3, 5), (3, 6), (4, 6), (5, 7)])

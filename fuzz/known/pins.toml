@@ -1,7 +1,8 @@
 # How many keys, cases and silences excuse a disagreement or a missing value without a comparison that
 # could refute them (fuzz/triage.py excuses, checked by fuzz/tests/test_triage.py). A count above its pin
 # fails; when one falls, its pin is lowered with it, never raised.
-unstable_cases = 8
+# 8 to 7 (corroborate-9): the case of classical scaling, a coordinate that is rounding, left with its key (H10)
+unstable_cases = 7
 not_runnable_cases = 3
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
@@ -9,3 +10,7 @@ alone_keys = 18
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 5
+# keys that scripts/key_teeth.py lists as excusing another error than their own where their defect is at work
+# (loose.tsv); counted from 24 December 2026, when 75 of 124 testable keys did and the causes were made to compute
+# 34 to 32: the two keys of O4 left with it (partitions that depend on a tie are not compared by value).
+loose_keys = 32

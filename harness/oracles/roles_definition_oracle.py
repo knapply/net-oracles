@@ -23,7 +23,8 @@ How each is computed:
   condition on pairs of nodes, found by deleting violating pairs (not by
   refining a partition, as CATREGE does). Automorphic equivalence enumerates
   every permutation of networks with at most 8 nodes.
-- Classical scaling uses numpy's eigh.
+- Classical scaling forms its matrix in exact fractions and finds the eigenvalues by Jacobi's
+  rotations in extended precision (no LAPACK).
 - Geospatial distances use Vincenty's atan2 formula for a sphere (not the
   haversine formula), and proximity networks compare every pair of points
   (no spatial index).
@@ -41,6 +42,7 @@ paths; reach without a limit reads no length and stands.
 
 from __future__ import annotations
 
+import functools
 import itertools
 import math
 import sys
@@ -684,53 +686,82 @@ def block_model(fx, spec):
 DEGENERATE = 1e-6
 
 
+def jacobi_eigen(b):
+    """Eigenvalues of a symmetric matrix in decreasing order and its eigenvectors as columns, by
+    Jacobi's rotations (1846; cyclic by rows, Golub and Van Loan, section 8.5) in extended
+    precision: no library routine, so nothing is shared with the LAPACK behind a tool."""
+    a = np.array(b, dtype=np.longdouble)
+    n = len(a)
+    v = np.eye(n, dtype=np.longdouble)
+    size = np.sqrt((a * a).sum())
+    for _sweep in range(60):
+        off = np.sqrt(max((np.triu(a, 1) ** 2).sum() * 2, 0))
+        if off <= np.finfo(np.longdouble).eps * size:
+            break
+        for p in range(n - 1):
+            for q in range(p + 1, n):
+                x = a[p, q]
+                if abs(x) <= np.finfo(np.longdouble).eps * size * 1e-3:
+                    continue
+                theta = (a[q, q] - a[p, p]) / (2 * x)
+                t = (1 if theta >= 0 else -1) / (abs(theta) + np.sqrt(theta * theta + 1))
+                c = 1 / np.sqrt(t * t + 1)
+                s = t * c
+                row_p, row_q = a[p].copy(), a[q].copy()
+                a[p], a[q] = c * row_p - s * row_q, s * row_p + c * row_q
+                col_p, col_q = a[:, p].copy(), a[:, q].copy()
+                a[:, p], a[:, q] = c * col_p - s * col_q, s * col_p + c * col_q
+                col_p, col_q = v[:, p].copy(), v[:, q].copy()
+                v[:, p], v[:, q] = c * col_p - s * col_q, s * col_p + c * col_q
+    else:
+        raise ArithmeticError("Jacobi's rotations did not settle")
+    order = np.argsort(-np.diag(a), kind="stable")
+    return np.diag(a)[order], v[:, order]
+
+
+@functools.lru_cache(maxsize=1)
+def scaling_eigen(d):
+    """Eigenvalues and eigenvectors of B = -1/2 J D^2 J, B in exact fractions: the four entries share them."""
+    n = len(d)
+    mean = [Fraction(sum(x * x for x in row), n) for row in d]
+    grand = sum(mean) / n
+    b = [[-(d[i][j] * d[i][j] - mean[i] - mean[j] + grand) / 2 for j in range(n)] for i in range(n)]
+    return jacobi_eigen([[np.longdouble(q.numerator) / np.longdouble(q.denominator) for q in row] for row in b])
+
+
 def classical_mds(fx, spec):
-    """Returns the requested output, or None where it is not unique: the coordinates where any two
-    of the first k + 1 eigenvalues are equal (a rotation of the eigenspace gives others), the
-    stress, which depends on the distances alone and so not on a rotation, only where the k-th
-    eigenvalue equals the next one (another part of the eigenspace could be kept)."""
+    """Classical scaling (Torgerson 1952; Gower 1966) of the hop distances D: eigenvalues and
+    eigenvectors of B = -1/2 J D^2 J, formed in exact fractions. The two measures of fit are those
+    of Mardia, Kent and Bibby (1979, section 14.4): the k largest eigenvalues over the sum of all
+    absolute ones, and over the sum of the positive ones. None for the stress where eigenvalues k and
+    k + 1 are equal: which part of their space is kept is then free, and the stress with it."""
     k, what = spec["k"], spec["output"]
     n = fx.n
     if n <= k:
         raise unit.Refused("k dimensions need more than k nodes")
-    d = np.array(mds_input(fx))
-    j = np.eye(n) - np.ones((n, n)) / n
-    b = -0.5 * j @ (d ** 2) @ j
-    vals, vecs = np.linalg.eigh(b)
-    vals, vecs = vals[::-1], vecs[:, ::-1]
+    d = mds_input(fx)
+    vals, vecs = scaling_eigen(tuple(tuple(int(x) for x in row) for row in d))
     if what == "eigenvalues":
-        return list(vals)
+        return [float(x) for x in vals]
     if what == "gof":
         top = vals[:k].sum()
-        return [top / np.abs(vals).sum(), top / np.maximum(vals, 0).sum()]
-    scale = max(abs(vals[0]), 1e-300)
+        return [float(top / np.abs(vals).sum()), float(top / np.maximum(vals, 0).sum())]
     floor = 1e-12 * abs(vals[0])
+    if what == "points":
+        # what the runner finds of any right configuration (runner/objects.py classical_scaling)
+        return [tuple(float(x) if x > floor else 0.0 for x in vals[:2]), (1.0, 0.0)]
     dims = 0
     while dims < k and vals[dims] > floor:
         dims += 1
-    # A dimension is unique only when its eigenvalue is separated from the
-    # next one (an eigenvalue at the floor is zero up to rounding, so a
-    # dimension above the floor is separated from it).
-    first = dims - 1 if what == "stress" else 0
-    gaps = [abs(vals[i] - vals[i + 1]) / scale for i in range(max(first, 0), dims)
-            if i + 1 < n and vals[i + 1] > floor]
-    if any(g < DEGENERATE for g in gaps):
+    if dims == k and n > k and vals[k] > floor and vals[k - 1] - vals[k] < DEGENERATE * vals[0]:
         return None
     pts = vecs[:, :dims] * np.sqrt(vals[:dims])
-    for c in range(dims):
-        col = pts[:, c]
-        big = np.abs(col).max()
-        first = next((x for x in col if abs(x) > 1e-8 * big), 0.0)
-        if first < 0:
-            pts[:, c] = -col
-    if what == "points":
-        return [tuple(row) for row in pts]
     if what == "stress":
         num = den = 0.0
         for i in range(n):
             for jj in range(i + 1, n):
                 dist = float(np.sqrt(((pts[i] - pts[jj]) ** 2).sum()))
-                num += (dist - d[i, jj]) ** 2
+                num += (dist - float(d[i][jj])) ** 2
                 den += dist ** 2
         return [math.sqrt(num / den) if den > 0 else math.nan]
     raise ValueError(what)

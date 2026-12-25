@@ -86,8 +86,11 @@ def compute(variant: str, spec: dict, fx):
         return None
     if fn == "nxo_directed_clustering" and fx.directed:
         if wt:
-            w = summed(fx)
-            top = w.max()
+            # as the definition: the first of parallel arcs, over the largest weight of any arc
+            w = np.zeros((n, n))
+            for a, b, x in simple_edges(fx, keep="first"):
+                w[a, b] = x
+            top = max(fx.weights, default=0.0)
             return vec(bct.clustering_coef_wd(w / top if top else w))
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":
@@ -132,6 +135,12 @@ def compute(variant: str, spec: dict, fx):
         return [float(f(a)[0])]
     if fn == "coreness" and e["mode"] == "all":
         return vec(bct.kcoreness_centrality_bu(symmetric(fx))[0])
+    if variant == "assortativity_degree_weighted":
+        pairs = {frozenset(p) for p in zip(fx.src, fx.tgt)}
+        if fx.directed or min(fx.weights, default=0) <= 0 or len(pairs) < len(fx.src) \
+                or any(len(p) == 1 for p in pairs):
+            return None
+        return [float(bct.assortativity_wei(summed(fx), flag=0))]
     if fn == "assort" and e.get("coefficient") == "degree" and not e.get("subset") \
             and not fx.directed and not e.get("x"):
         if wt:

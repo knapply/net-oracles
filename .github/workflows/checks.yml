@@ -32,6 +32,11 @@ on:
       - "harness/fixtures/**"
       - "examples/**"
       - "data/fixtures.json"
+      - "harness/derived/**"
+      - "harness/oracles/ergm_definition_oracle.py"
+      - "harness/oracles/groups_definition_oracle.py"
+      - "harness/oracles/rem_definition_oracle.py"
+      - "harness/tolerance_unbounded.tsv"
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
       - "harness/value_ranges.tsv"
@@ -113,6 +118,12 @@ jobs:
         run: python scripts/key_teeth.py check
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
         run: python scripts/declared.py check
+      - name: Every scale a script puts on a tool's answer is printed with the call
+        run: python scripts/tool_arithmetic.py check
+      - name: What a page says a tool showed no difference on is what the committed outputs show
+        run: python scripts/edge_agreements.py check
+      - name: Every sentence about our own reference files holds for those files (data/file_facts.toml)
+        run: python scripts/file_facts.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)
@@ -136,3 +147,15 @@ jobs:
       - name: Self-test of the sized summaries
         working-directory: harness
         run: python sizes/selftest.py
+
+  answer-bounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: Every bounded answer is within its tolerance of the exact one, and a planted value outside it is not
+        run: python scripts/answer_bounds.py check

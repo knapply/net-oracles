@@ -32,9 +32,12 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     if n == 0:
         return None
-    if fn == "gm_laplacian" and e.get("normalized"):
+    if (fn == "gm_laplacian" and e.get("normalized")) \
+            or (fn == "matrix_operators" and e.get("kind") == "normalized_laplacian"):
+        # the tool scales by in-degrees (D_in^-1/2 (D_in - A) D_in^-1/2): with every arc reversed
+        # they are the out-degrees of the fixture, and the matrix is the transpose of the entry's
         a = np.array(adjacency(fx, weighted=wt, loops="once"))
-        lap = to_laplacian(a, form="I-DAD")
+        lap = np.asarray(to_laplacian(a.T, form="I-DAD")).T
         return [float(x) for row in lap for x in row]
     if fn == "modularity" and e.get("partition") == "blocks3" and not fx.directed:
         g = nx.Graph()

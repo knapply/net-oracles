@@ -25,6 +25,7 @@ from tool_common import (adjacency, groups_of, has_loops, negative_cycle, node_r
                          simple_edges, weights)
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
+from fiedler_common import fiedler_edges, fiedler_sign  # noqa: E402
 
 ORACLE = "networkit"
 AREA = None
@@ -114,6 +115,27 @@ def eigenpairs(e: dict, fx):
     return out
 
 
+def fiedler_vector(fx, weighted):
+    """gm_fiedler's vector: the second of laplacianEigenvectors(cutoff = 1, reverse = True), NA on a
+    network that is not connected (NetworKit's components) or whose second eigenvalue is
+    repeated in the spectrum of NetworKit's own matrix."""
+    edges = fiedler_edges(fx, weighted)
+    g = build(fx, weighted=True, edges=[e for e in edges if e[2] > 0], directed=False)
+    parts = nk.components.ConnectedComponents(g)
+    parts.run()
+    if fx.n < 3:
+        return None
+    if parts.numberOfComponents() > 1:
+        return [NA]
+    vals, vecs = nk.algebraic.laplacianEigenvectors(g, cutoff=1, reverse=True)
+    full = nk.algebraic.laplacianMatrix(g)
+    spectrum = np.linalg.eigvalsh(full.toarray() if hasattr(full, "toarray") else np.asarray(full))
+    if spectrum[2] - spectrum[1] <= GAP * max(1.0, abs(spectrum[2])):
+        return [NA]
+    second = int(np.argsort(np.asarray(vals, dtype=float))[1])
+    return fiedler_sign(vecs[second])
+
+
 def group_closeness_greedy(fx):
     """NetworKit's greedy group closeness maximizer (GroupCloseness, Bergamini et al. 2018) on
     the simple undirected reading of the graph, k = min(3, n - 1), in the order it adds the
@@ -139,15 +161,15 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     pairs = [(a, b) if fx.directed or a <= b else (b, a) for a, b in zip(fx.src, fx.tgt)]
     messy = len(set(pairs)) < len(pairs) or any(a == b for a, b in pairs)
-    # Left out: Katz, eigenvector centrality (power iteration stops near 1e-7) and
-    # degree assortativity. An input a measure below returns nothing for is declared
-    # by its tag in the manifest (undefined_when) with the reason.
-    if fn in ("katz", "eigenvector", "assortativity_degree"):
-        return None
+    # An input a measure below returns nothing for is declared by its tag in the manifest
+    # (undefined_when) with the reason: NetworKit refuses it, its search does not end, or it has no
+    # such option. Where NetworKit gives another value than the definition, that value is written.
     if fn == "group_closeness" and e.get("stat") == "nodes":
         return group_closeness_greedy(fx)
     if fn == "graph_eigenvectors":
         return eigenpairs(e, fx)
+    if fn == "gm_fiedler":
+        return fiedler_vector(fx, wt) if e.get("output") == "vector" and not e.get("normalized") else None
     if fn == "weighted_backbone":
         if e.get("model", "disparity") != "disparity" or e.get("stat", "pvalues") != "pvalues":
             return None
@@ -162,16 +184,8 @@ def compute(variant: str, spec: dict, fx):
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         raise unit.Declined("edge ids are ambiguous with parallel edges or loops")
-    if messy and fn == "cx_laplacian":
-        raise unit.Declined("NetworKit counts loops or parallel edges otherwise here")
-    if fn == "transitivity" and (not fx.src or n < 3):
-        raise unit.Declined("no edges, or fewer than three nodes: no triple")
     if fn in ("betweenness", "edge_betweenness") and n == 0:
         raise unit.Declined("no nodes")  # NetworKit stops the process ("node not in the graph")
-    if fn == "betweenness" and e.get("normalized") and n < 3:
-        raise unit.Declined("fewer than three nodes: no pair to normalize by")
-    if fn in ("density", "closeness", "harmonic") and n < 2:
-        raise unit.Declined("fewer than two nodes")
     if fn == "degree":
         g = build(fx)
         mode = e["mode"]
@@ -227,14 +241,18 @@ def compute(variant: str, spec: dict, fx):
         # whatever `normalized` says; the unnormalized one is that over n - 1.
         c = scores(nk.centrality.Closeness(g, True, variant_))
         if unreach == "ignore" and not e["normalized"]:
+            if n < 2:
+                return None  # the 0 NetworKit gives cannot be divided by n - 1 = 0
             c = [x / (n - 1) for x in c]
         return c
     if fn == "eigenvector":
         if e.get("simple") or e.get("symmetrize") or e.get("mode", "in") not in ("in", "all"):
             return None
         directed = fx.directed and e.get("mode", "in") == "in"
-        g = build(fx, weighted=wt, directed=directed)
-        x = scores(nk.centrality.EigenvectorCentrality(g, tol=1e-15))
+        if directed:
+            return None  # the iteration need not end: arcs 0 -> 1 of weight 5 and 1 -> 0 of 3
+        g = build(fx, weighted=wt, directed=False)
+        x = scores(nk.centrality.EigenvectorCentrality(g, tol=1e-9))  # its default
         if e.get("scale") == "max":
             top = max(abs(v) for v in x)
             return [abs(v) / top for v in x] if top else x
@@ -243,33 +261,24 @@ def compute(variant: str, spec: dict, fx):
     if fn == "pagerank":
         if e.get("personalization") or e.get("directed") is False:
             return None
-        # DISTRIBUTE_SINKS is documented for directed graphs, and on an undirected one the
-        # rank of a node without edges is lost (the scores do not sum to 1). An undirected
-        # network with such a node therefore enters as its arcs: each edge in both
-        # directions, a loop once.
-        if not fx.directed and len(set(fx.src) | set(fx.tgt)) < n:
-            arcs = []
-            for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
-                arcs += [(a, b, w)] if a == b else [(a, b, w), (b, a, w)]
-            g = build(fx, weighted=wt, edges=arcs, directed=True)
-        else:
-            g = build(fx, weighted=wt)
+        # DISTRIBUTE_SINKS does nothing on an undirected graph: the rank of a node without edges
+        # is lost there and the scores do not sum to 1 (F068). The value is NetworKit's own.
+        g = build(fx, weighted=wt)
         pr = nk.centrality.PageRank(g, damp=e.get("damping", 0.85), tol=1e-15,
                                     normalized=False,
                                     distributeSinks=distribute_sinks())
         pr.maxIterations = 100000
         return scores(pr)
     if fn == "katz":
-        if e.get("mode", "in") != "in" or e.get("beta"):
+        if e.get("mode", "in") != "in" or e.get("beta") or n == 0:
             return None
-        if e.get("weighted"):
-            return None
-        a = adjacency(fx, loops="once" if e.get("loops") == "once" else "ignore")
-        alpha = e["alpha_fraction"] / lambda_max(a)
+        a = adjacency(fx, weighted=wt, loops="once" if e.get("loops") == "once" else "ignore")
+        top = lambda_max(a)
+        alpha = e["alpha_fraction"] / top if top > 0 else e["alpha_fraction"]
         edges = list(zip(fx.src, fx.tgt, weights(fx)))
         if e.get("loops") == "ignore":
             edges = [x for x in edges if x[0] != x[1]]
-        g = build(fx, edges=edges)
+        g = build(fx, weighted=wt, edges=edges)
         x = scores(nk.centrality.KatzCentrality(g, alpha=alpha, beta=1.0, tol=1e-15))
         return x
     if fn == "coreness":
@@ -364,7 +373,7 @@ def compute(variant: str, spec: dict, fx):
             return [max((len(c) for c in cl), default=0)]
         return [c for c in cl if len(c) >= e.get("min_size", 0)]
     if fn == "modularity":
-        # The documented formula is the undirected one (volumes over 2 m), whatever the graph.
+        # The documented formula is the undirected one (volumes over 2 m), whatever the graph (F233).
         if e.get("resolution", 1.0) != 1.0:
             return None
         if fx.directed:
@@ -393,7 +402,7 @@ def compute(variant: str, spec: dict, fx):
         if e.get("weighted") or fx.directed or e.get("loops") != "twice":
             return None
         g = build(fx)
-        deg = [float(g.degree(v)) for v in range(n)]
+        deg = [float(g.weightedDegree(v, True)) for v in range(n)]  # a loop counts twice
         a = nk.correlation.Assortativity(g, deg)
         a.run()
         return [a.getCoefficient()]

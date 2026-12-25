@@ -40,7 +40,7 @@ vf2pp_iso:
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
-        node-reversed copy and reports none, where nauty counts the automorphisms (F111: a
+        node-reversed copy and reports none, where nauty counts the automorphisms (F119: a
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid
@@ -54,7 +54,7 @@ vf2pp_iso:
         oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
         many leaf children (59 nodes), so its automorphism group is the product of the
         factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        pynauty's searches (autgrp, certificate) did
         not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
@@ -98,7 +98,7 @@ vf2pp_iso_labels:
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
-        node-reversed copy and reports none, where nauty counts the automorphisms (F111: a
+        node-reversed copy and reports none, where nauty counts the automorphisms (F119: a
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid
@@ -332,6 +332,10 @@ could_be_iso_d_perturbed:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'd')"
       undefined_when: [null_graph]
       undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), compared between the fixture and perturbed(fixture)"
+      undefined_when: [null_graph]
+      undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dt_rev:
   params: {fn: could_be_iso, properties: dt, against: rev}
@@ -360,6 +364,10 @@ could_be_iso_dt_perturbed:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dt')"
       undefined_when: [directed, null_graph]
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), compared between the fixture and perturbed(fixture)"
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dtc_rev:
   params: {fn: could_be_iso, properties: dtc, against: rev}
@@ -386,6 +394,10 @@ could_be_iso_dtc_perturbed:
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
     networkx:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dtc')"
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), maximal_cliques() per node, compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 

@@ -28,20 +28,16 @@ cyc_basis:
   params: {fn: cycle_basis, order: input}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: cycle_basis
+    lines: "one line per cycle of a basis of the simple graph with its loops (parallel edges and repeated loops count once), its nodes in turn"
   oracles:
     networkx:
-      call: "nx.cycle_basis(G), cycle for cycle, in order"
-      expect: [{property: cycle_basis_valid}]
-      differs_when: [multi_edges]
-      reason: >-
-        NetworkX's simple graph merges parallel edges and repeated loops, whose cycles
-        belong to a basis of the multigraph (the basis of the multigraph has m - n + c
-        cycles).
+      call: "the same three values of nx.cycle_basis(G)"
     definition:
-      call: "Paton's spanning-tree search as nx.cycle_basis documents it, restated without NetworkX (cycles_definition_oracle.py): components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, on the simple graph with loops"
-      expect: [{property: cycle_basis_valid}]
-      differs_when: [multi_edges]
-      reason: as for the networkx oracle (the simple graph merges parallel edges)
+      call: "the runner's checks of the answered basis (runner/objects.py cycle_basis): the number of cycles, whether each is a cycle of the simple graph with its loops that repeats no node, and the rank of their edge sets modulo 2; a basis has m - n + c independent cycles (Kirchhoff 1847), and any such set is right"
+    pyigraph:
+      call: "the same three values of Graph.fundamental_cycles() on the simple graph"
 
 cyc_basis_check:
   params: {fn: basis_check, order: input}
@@ -281,15 +277,13 @@ cyc_girth:
         them. The shortest cycle left is never shorter; -2 when none is left.
     pyigraph:
       call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
-      undefined_when: [directed]
-      undefined_reason: igraph's girth reads every graph as undirected
-      expect: [{ge: true}, {values: [-2]}]
-      differs_when: [loops, multi_edges]
+      expect: [{same_as: definition/cyc_girth_as_pyigraph}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is
-        the length of a shortest cycle of at least three nodes; the definition and NetworkX count
-        a self-loop as a cycle of length 1. The shortest cycle left is never shorter; -2 when none
-        is left.
+        igraph's girth reads every graph as undirected and ignores self-loops and parallel edges (as
+        its documentation says), so it is the length of a shortest cycle of at least three nodes;
+        the definition follows the direction of the arcs and counts a loop as a cycle of length 1
+        and a parallel pair as one of length 2.
     graphtool:
       call: >-
         gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for

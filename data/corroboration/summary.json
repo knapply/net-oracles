@@ -46,8 +46,8 @@
  "corroborated_by": {
   "value_checked_rows": 35487,
   "corroborated_rows": 29370,
-  "two_tools": 10304,
-  "definition_tool": 18478,
+  "two_tools": 10298,
+  "definition_tool": 18484,
   "tool_answer": 299,
   "definition_answer": 289,
   "definition_tool_in_tool_area": 2437,
@@ -1133,7 +1133,7 @@
   }
  ],
  "vectors": {
-  "value": 87846,
+  "value": 87836,
   "uncorroborated": 10832,
   "uncorroborated_by_oracle": {
    "definition": 5687,
@@ -36166,7 +36166,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "e11ca53207cb840d16e152b84f4906413309756f310998a70d46e8152f995efb",
+   "sha256": "fe072cbb4322b81fb8cd7c77328e770fe6d3b4ce193187701e4f7628596d20a2",
    "lines": 48160
   }
  }

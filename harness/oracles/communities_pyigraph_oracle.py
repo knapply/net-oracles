@@ -82,13 +82,20 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 from common import applies  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import objects  # noqa: E402
 import unit  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cpu_limit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "communities"
 # The integer program of the exact maximum takes up to a minute at this size and grows
-# exponentially; the definition oracle's own program stops at the same size (partitions_exact.py).
+# exponentially (about n^3 constraints, more than a gigabyte at 190 nodes); the definition oracle's own
+# program stops at the same size (partitions_exact.py).
 IP_MAX_NODES = 36
 
 
@@ -146,6 +153,8 @@ def voronoi_weighted(e, fx):
     """igraph's Voronoi partition (lengths 1 / weight, which igraph divides by the ECC; weights
     for the generator search and modularity) at every radius where the partition can change,
     and the one of highest weighted modularity (the smallest such radius on a tie)."""
+    if fx.n > 60 and common.FIXTURES != common.HERE / "fixtures":   # a generated graph: a partition
+        return None                 # for each distinct distance, up to n^2 of them, takes minutes
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights)
     if min(w, default=1.0) <= 0.0:
@@ -241,7 +250,17 @@ def compute(e, fx):
             first.setdefault(key, q)
         top = max(counts.values())
         return [float(first[max(k for k, c in counts.items() if c == top)])]
+    if e["fn"] == "spinglass" and e.get("output") == "value_and_labels":
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
+        m = g.ecount()
+        if not m or not g.is_connected():
+            return None
+        random.seed(e["seed"])
+        memb = g.community_spinglass().membership
+        return [-(m * g.modularity(memb) + sum(k * k for k in g.degree()) / (4.0 * m)), *memb]
     if e["fn"] == "spinglass" and "output" not in e:
+        if common.FIXTURES != common.HERE / "fixtures":     # a generated graph: 50 annealing runs, up
+            return None                                     # to a minute, that no other tool answers
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None
@@ -249,11 +268,9 @@ def compute(e, fx):
         raise unit.Refused(f"integer program not run above {IP_MAX_NODES} nodes")
     res = float(e.get("resolution", 1.0))
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
-    cl = g.community_optimal_modularity(resolution=res)
-    q = g.modularity(cl.membership, resolution=res)
-    if math.isnan(q):
-        raise unit.Refused("no edge: modularity divides by 2m = 0")
-    return [float(q)]
+    memb = cpu_limit.held(lambda: g.community_optimal_modularity(resolution=res).membership,
+                          "community_optimal_modularity's integer program", fx.name)
+    return [float(g.modularity(memb, resolution=res))]      # nan without edges (0 / 0), as igraph gives it
 
 
 def version() -> str:
@@ -266,12 +283,14 @@ def cell(variant, v, fx):
     if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
             or tags & set(ospec.get("undefined_when", []))):
         return None
-    if v["params"].get("output") == "seed_sample":
-        return seed_sample(unit.sample_params(v, fx), fx)
     try:
-        return compute(v["params"], fx)
-    except ig.InternalError as exc:     # igraph stops with an error on this input
-        raise unit.Refused(f"igraph: {str(exc).splitlines()[0]}") from exc
+        out = seed_sample(unit.sample_params(v, fx), fx) if v["params"].get("output") == "seed_sample" \
+            else compute(v["params"], fx)
+    except (ig.InternalError, ValueError) as x:     # igraph turns the network down; the other entries go on
+        raise unit.Refused(f"igraph: {' '.join(str(x).split())[:200]}")
+    if v.get("object") and out is not None:
+        return objects.of_fixture(v, fx, out)       # the entry's checks of igraph's own answer
+    return out
 
 
 if __name__ == "__main__":

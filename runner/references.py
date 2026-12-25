@@ -56,6 +56,34 @@ def _sha_file(path):
     return h.hexdigest()
 
 
+def unknown_fixtures(asked, have):
+    """Refuse a fixture name that is in no corpus of the run: a filter that selects nothing would
+    otherwise read as a run with nothing wrong."""
+    import difflib
+    bad = sorted(set(asked) - set(have))
+    if bad:
+        near = {x: difflib.get_close_matches(x, sorted(have), 1) for x in bad}
+        raise ReferenceError_("no fixture named " + ", ".join(x + (f" (nearest: {near[x][0]})" if near[x] else "") for x in bad)
+                              + f"; the run has {len(have)}: {', '.join(sorted(have)[:60])}")
+
+
+def format_problems(refs):
+    """A reference directory in a format other than the one this runner judges by, as one sentence.
+    Format 1 wrote "undefined" and "infinite" as ordinary numbers chosen per area (-999, -1, an empty
+    line), so a right answer would be compared with a marker and called wrong."""
+    try:
+        have = cells.format_of(os.path.join(refs, "golden"))
+    except cells.CellError as e:
+        return [str(e)]
+    if have == cells.FORMAT:
+        return []
+    meta = pack_meta(refs) or {}
+    name = f"pack {meta['version']}" if meta.get("version") else refs
+    return [f"{name} is in reference format {have}, which this runner cannot judge by (it reads format "
+            f"{cells.FORMAT}, golden/{cells.FORMAT_FILE}): take a newer pack, or give no pack and judge by "
+            "the harness/ of this checkout"]
+
+
 def check_dir(refs, pack=False):
     """Problems of a reference directory: missing parts, and for a pack, every file against
     FILES.sha256 and the pack schema. With `pack` the directory must be a pack: a directory without
@@ -63,6 +91,8 @@ def check_dir(refs, pack=False):
     plain directory."""
     out = [f"{refs}: no {d}/" for d in ("fixtures", "manifest", "golden") if not os.path.isdir(os.path.join(refs, d))]
     listing = os.path.join(refs, "FILES.sha256")
+    if not out:
+        out += format_problems(refs)
     if pack:
         out += [f"{refs}: no {m} (not a reference pack)" for m in ("PACK.json", "FILES.sha256")
                 if not os.path.exists(os.path.join(refs, m))]
@@ -447,6 +477,31 @@ def is_flat_plain(values):
 def mode_values(values, mode):
     """canonical + flatten: what a side hands to the judge."""
     return flatten(canonical(values, mode))
+
+
+OWN_FORM = ("partition", "sorted")      # modes whose answer a candidate may number or order its own way
+
+
+def received(values, mode):
+    """A candidate's flat vector as the comparison reads it: a partition's labels renumbered by first
+    appearance (any numbering of the groups is the same answer), a sorted answer sorted. So an adapter
+    in any language sends its own labels in its own order. A grouped vector (-inf first) and every
+    other mode are taken as they are sent; a vector already in the form is unchanged."""
+    if mode not in OWN_FORM or (values and values[0] == -math.inf):
+        return values
+    return mode_values(values, mode)
+
+
+def as_answer(result, mode):
+    """A tool module's own result (a number, or a list of numbers and lists) as the flat vector of
+    the comparison mode; None is no value (NA). A vector already flat (-inf first) stays."""
+    if isinstance(result, dict):
+        raise ValueError("the answer is a dict: return a list, for a node measure one value per node 0 .. n-1")
+    if not hasattr(result, "__iter__"):
+        result = [result]
+    one = lambda v: cells.NA if v is None else float(v)
+    vals = [tuple(one(x) for x in v) if hasattr(v, "__iter__") else one(v) for v in result]
+    return vals if vals and vals[0] == -math.inf else mode_values(vals, mode)
 
 
 def reference_block(values, spec):

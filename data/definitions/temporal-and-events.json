@@ -254,8 +254,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -265,8 +265,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -276,8 +276,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -287,8 +287,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -298,8 +298,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -309,8 +309,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -320,8 +320,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -377,8 +377,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -388,8 +388,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -399,8 +399,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -410,8 +410,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -421,8 +421,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -432,8 +432,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, kite, les_miserables).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -443,8 +443,8 @@
      "tools": {
       "tsna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }

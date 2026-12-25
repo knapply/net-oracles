@@ -189,10 +189,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; [-1] if disconnected or under three nodes",
-  "outcome": "agrees",
+  "call": "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -208,10 +213,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "the same checks on NetworkX's tours",
-  "outcome": "agrees",
+  "call": "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -265,7 +275,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (-1 if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)",
+  "call": "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -538,7 +548,7 @@
   "tool": "bctpy",
   "scope": "any",
   "weights_required": true,
-  "call": "bct.assortativity_wei(W summed, flag = 0)",
+  "call": "bct.assortativity_wei(W, flag = 0), W the matrix of summed weights with its diagonal removed by the oracle script (BCT's functions take a matrix without self-connections)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -618,7 +628,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -1024,7 +1034,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], -1 elsewhere",
+  "call": "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], NA elsewhere",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -1072,7 +1082,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -1085,7 +1095,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false))",
+  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -1094,7 +1104,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 0.0
@@ -1187,7 +1197,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: mean(clustering_coef_bu / _bd), on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: mean(clustering_coef_bu / _bd), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -1234,7 +1244,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library mean_clustering_coefficient",
+  "call": "Boost Graph Library mean_clustering_coefficient (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -1304,7 +1314,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getAverageClusteringCoefficient() on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getAverageClusteringCoefficient() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -1699,7 +1709,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [
    "undirected"
@@ -1729,7 +1739,7 @@
   "tool": "bctpy",
   "scope": "any",
   "weights_required": false,
-  "call": "bct.betweenness_bin(A binary, no diagonal)",
+  "call": "bct.betweenness_bin(A binary, no diagonal), halved when undirected (BCT counts each unordered pair of ends twice)",
   "outcome": "differs",
   "differs_when": [
    "multi_edges"
@@ -1753,7 +1763,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library brandes_betweenness_centrality(g)",
+  "call": "Boost Graph Library brandes_betweenness_centrality(g) (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -1772,7 +1782,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(false); setDirected as the network), node column 'betweenesscentrality'",
+  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(false); setDirected as the network), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -1810,7 +1820,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g, false) on a pseudograph",
+  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -1829,7 +1839,7 @@
   "tool": "netrankr",
   "scope": "any",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum')",
+  "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
   "outcome": "differs",
   "differs_when": [
    "loops",
@@ -1847,7 +1857,7 @@
    "ties",
    "weights"
   ],
-  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -1863,7 +1873,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "nk.centrality.Betweenness(G, normalized = False)",
+  "call": "nk.centrality.Betweenness(G, normalized = False), halved when undirected (NetworKit counts each unordered pair of ends twice)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -1896,7 +1906,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and this reference count each parallel edge as a distinct path.",
+  "note": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and the reference value count each parallel edge as a distinct path.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -1992,7 +2002,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality",
+  "call": "Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -2025,7 +2035,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality'",
+  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "edge_case"
@@ -2036,7 +2046,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this reference, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); the reference value, like NetworkX, returns 0, since no node can lie between two others.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2060,7 +2070,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph returns NaN; this reference, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph returns NaN; the reference value, like NetworkX, returns 0, since no node can lie between two others.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2073,7 +2083,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph",
+  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "undirected"
@@ -2164,7 +2174,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": true,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_wei (weights as lengths), on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_wei (weights as lengths), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [
    "undirected"
@@ -2190,7 +2200,7 @@
   "tool": "bctpy",
   "scope": "any",
   "weights_required": true,
-  "call": "bct.betweenness_wei(L), L = shortest parallel edge as length",
+  "call": "bct.betweenness_wei(L), L = shortest parallel edge as length, halved when undirected (BCT counts each unordered pair of ends twice)",
   "outcome": "differs",
   "differs_when": [
    "multi_edges"
@@ -2214,7 +2224,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": true,
-  "call": "Boost Graph Library brandes_betweenness_centrality(g, weight_map)",
+  "call": "Boost Graph Library brandes_betweenness_centrality(g, weight_map) (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -2252,7 +2262,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": true,
-  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph",
+  "call": "JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -2271,7 +2281,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": true,
-  "call": "nk.centrality.Betweenness(G_weighted, normalized = False)",
+  "call": "nk.centrality.Betweenness(G_weighted, normalized = False), halved when undirected (NetworKit counts each unordered pair of ends twice)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -2353,7 +2363,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.betweenness_centrality(G, weight = 1/w, normalized = False)",
+  "call": "nx.betweenness_centrality(G, weight = 1/w, normalized = False); an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "differs",
   "differs_when": [
    "integer_weights"
@@ -2364,7 +2374,7 @@
    "ties",
    "weights"
   ],
-  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; this reference (like igraph) compares with a relative tolerance and agrees with the exact-arithmetic definition oracle.",
+  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; the reference value (like igraph) compares with a relative tolerance and agrees with the direct evaluation of the definition in exact arithmetic.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2411,7 +2421,7 @@
    "ties",
    "weights"
   ],
-  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the definition oracle, NetworkX and igraph do, and the four agree on the multigraph.",
+  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2500,7 +2510,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "nk.components.BiconnectedComponents(G simple).getComponents()",
+  "call": "nk.components.BiconnectedComponents(G simple).getComponents(); a directed network enters as its undirected reading",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -2549,7 +2559,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.bipartite.color(G) (-1 everywhere where it raises)",
+  "call": "the same two tests on nx.bipartite.color(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -2892,7 +2902,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException",
+  "call": "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); NA on NetworkXException",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -2930,7 +2940,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException",
+  "call": "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); NA on NetworkXException",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -3358,7 +3368,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph",
+  "call": "JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -3442,7 +3452,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 / (sum of distances)",
+  "call": "Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 / (sum of distances) (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -3493,7 +3503,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -3604,7 +3614,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality'",
+  "call": "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -3729,7 +3739,7 @@
   "tool": "jgrapht",
   "scope": "directed",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -3802,7 +3812,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false))",
+  "call": "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -3854,7 +3864,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, false, true) on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g, false, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -4006,7 +4016,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": true,
-  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -4527,7 +4537,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -4574,7 +4584,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library clustering_coefficient(g, v)",
+  "call": "Boost Graph Library clustering_coefficient(g, v) (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -4602,7 +4612,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering'",
+  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -4611,7 +4621,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -4672,7 +4682,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getScores() on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -4761,7 +4771,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)",
+  "call": "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph",
   "outcome": "differs",
   "differs_when": [
    "symmetric_nodes"
@@ -4771,7 +4781,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the reference the first in edge order.",
+  "note": "Edges can tie exactly for the largest current-flow betweenness (symmetric positions); NetworkX removes the one that its rounding and dict order rank first. The reference follows every tied choice: it is compared where all of them end at one partition, and there NetworkX agrees. It has no value where two choices end at different partitions, nor on bea_use71 and state_migration, where there are too many ties to follow (on bea_use71 NetworkX gave one partition under six numberings of the nodes, which is no proof that it is the only one).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -4784,7 +4794,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)",
+  "call": "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4803,7 +4813,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "itertools.islice(nx.community.girvan_newman(G), 3)",
+  "call": "itertools.islice(nx.community.girvan_newman(G), 3), on the same networks",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4917,7 +4927,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); -1 without edges",
+  "call": "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); without edges NetworkX returns the singletons",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4955,7 +4965,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); -1 for a graph without edges",
+  "call": "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); without edges NetworkX returns the singletons",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -4993,7 +5003,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); -1 if not a tree",
+  "call": "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); NA where NetworkX raises NotATree ('lukes_partitioning works only on trees') or finds no node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -5059,7 +5069,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; -1 without edges",
+  "call": "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; without edges NetworkX returns the singletons",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5097,7 +5107,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural",
+  "call": "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural (inter_community_non_edges, which refuses a multigraph, on its simple graph: parallel edges join the same pair)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5116,7 +5126,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)",
+  "call": "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5407,7 +5417,7 @@
   "tool": "cdlib",
   "scope": "any",
   "weights_required": false,
-  "call": "cdlib.evaluation.variation_of_information(blocks, stripes)",
+  "call": "cdlib.evaluation.variation_of_information(blocks, stripes) times ln 2 (cdlib takes logarithms to base 2, this entry natural ones)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5449,7 +5459,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: ConnectedComponents, node column 'strongcompnum' (directed networks; 'componentnumber' for undirected)",
+  "call": "Gephi toolkit 0.11.3: ConnectedComponents, node column 'strongcompnum' (directed networks; 'componentnumber' for undirected) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5588,7 +5598,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: ConnectedComponents, node column 'componentnumber'",
+  "call": "Gephi toolkit 0.11.3: ConnectedComponents, node column 'componentnumber' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5815,7 +5825,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5840,7 +5850,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference and the definition oracle; manynet reports 0.",
+  "note": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference value; manynet reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5864,7 +5874,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. Burt's measure concerns ties to others; this reference and igraph ignore loops.",
+  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. Burt's measure concerns ties to others; the reference value and igraph ignore loops.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5889,7 +5899,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; python-igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; python-igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5914,7 +5924,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5940,7 +5950,7 @@
    "ties",
    "weights"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; NetworkX counts the loop as a tie to itself (4 for one loop of weight 2).",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; NetworkX counts the loop as a tie to itself (4 for one loop of weight 2).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5965,7 +5975,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; python-igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; python-igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -6085,7 +6095,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6110,7 +6120,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6135,7 +6145,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6160,7 +6170,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6185,7 +6195,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6210,7 +6220,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6235,7 +6245,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6248,7 +6258,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -6322,7 +6332,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new Coreness<>(g).getScores() on a pseudograph",
+  "call": "JGraphT 1.5.2: new Coreness<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -6349,7 +6359,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "nk.centrality.CoreDecomposition(G simple undirected)",
+  "call": "nk.centrality.CoreDecomposition(undirected graph with one edge per edge or arc, without loops)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -6393,7 +6403,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph without loops. igraph and this reference count each parallel edge and count a loop in a node's degree (2 in undirected networks, 1 in and 1 out in directed networks).",
+  "note": "nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph without loops. igraph and the reference value count each parallel edge and count a loop in a node's degree (2 in undirected networks, 1 in and 1 out in directed networks).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6453,7 +6463,7 @@
   "tool": "sknetwork",
   "scope": "any",
   "weights_required": false,
-  "call": "sknetwork.topology.get_core_decomposition(A simple symmetrized)",
+  "call": "sknetwork.topology.get_core_decomposition(A)",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -6685,16 +6695,21 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion, mixing_expansion, node_expansion, boundary_expansion with S = even nodes, T = the rest",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises ZeroDivisionError where a set has volume 0 or no node, or the network no edge; the reference gives the quotient as an infinity or no number.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "pair",
+   "single_node"
+  ]
  },
  {
   "measure": "cut_measures",
@@ -6704,6 +6719,30 @@
   "scope": "any",
   "weights_required": false,
   "call": "the same functions with T = nodes v % 3 == 1",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "NetworkX raises ZeroDivisionError where a set has volume 0 or no node, or the network no edge; the reference gives the quotient as an infinity or no number.",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-12
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "pair",
+   "single_node"
+  ]
+ },
+ {
+  "measure": "cut_measures",
+  "variant": "cut_measures_weighted",
+  "manifest": "manifest.d/cut_measures.yaml",
+  "tool": "networkx",
+  "scope": "any",
+  "weights_required": true,
+  "call": "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion with weight = 'weight'; node_expansion, boundary_expansion (counts of nodes)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -6717,18 +6756,22 @@
  },
  {
   "measure": "cut_measures",
-  "variant": "cut_measures_weighted",
+  "variant": "mixing_expansion_weighted",
   "manifest": "manifest.d/cut_measures.yaml",
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "the same functions with weight = 'weight'",
-  "outcome": "agrees",
-  "differs_when": [],
+  "call": "nx.mixing_expansion(G, S, T, weight = 'weight')",
+  "outcome": "differs",
+  "differs_when": [
+   "weighted"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "weights"
+  ],
+  "note": "NetworkX divides the weighted cut by twice the number of edges, as its documentation says; the reference value divides it by twice their total weight. With every weight 1 the two are equal (finding F280).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -6741,7 +6784,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library articulation_points",
+  "call": "Boost Graph Library articulation_points (oracles/system/boost/oracle.cpp)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -7174,7 +7217,7 @@
   "tool": "centiserve",
   "scope": "undirected",
   "weights_required": false,
-  "call": "centiserve::communibet(g, normalized = TRUE)",
+  "call": "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)",
   "outcome": "differs",
   "differs_when": [
    "loops",
@@ -7189,7 +7232,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the definition oracle's); networks without them agree. On a disconnected network communibet() returns NaN for every node: a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. the reference and the definition oracle leave such pairs out (Estrada, Higham and Hatano 2009 define the measure on connected networks). On a single node it writes no value.",
+  "note": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the direct evaluation of the definition's); networks without them agree. On a disconnected network communibet() returns NaN for every node: a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. the reference value leave such pairs out (Estrada, Higham and Hatano 2009 define the measure on connected networks). On a single node it writes no value.",
   "tolerance": {
    "rel": 2e-10,
    "abs": 2e-14
@@ -7218,7 +7261,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference, like the definition oracle, sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
+  "note": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference value sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
   "tolerance": {
    "rel": 5e-09,
    "abs": 1e-11
@@ -7264,7 +7307,7 @@
   "tool": "netrankr",
   "scope": "undirected",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')",
+  "call": "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -7277,7 +7320,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-11
@@ -7800,19 +7843,19 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nk.centrality.LaplacianCentrality(G, normalized = True)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "multi_loops_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -7822,12 +7865,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.laplacian_centrality(G, weight = None)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Without edges the share is 0 / 0 and NetworkX raises ZeroDivisionError.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7841,19 +7886,19 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nk.centrality.LaplacianCentrality(G, normalized = False)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "multi_loops_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -7882,23 +7927,21 @@
   "scope": "undirected",
   "weights_required": true,
   "call": "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
-  "undefined_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "les_miserables",
-   "real_weights_und",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -8006,7 +8049,8 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "one_node"
+   "one_node",
+   "two_nodes"
   ],
   "only_on": [],
   "dimensions": [
@@ -8030,7 +8074,9 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "one_node"
+   "one_node",
+   "two_nodes",
+   "negative_weights"
   ],
   "only_on": [],
   "dimensions": [
@@ -8041,7 +8087,12 @@
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ]
  },
  {
   "measure": "cx_reaching",
@@ -8051,12 +8102,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.global_reaching_centrality(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises NetworkXError on a graph without edges.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8075,7 +8128,10 @@
    "integer_weights",
    "multi_edges"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -8097,13 +8153,15 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.local_reaching_centrality(G, v) for every v (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.local_reaching_centrality(G, v) for every v",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises NetworkXError on a graph without edges.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8122,7 +8180,10 @@
    "integer_weights",
    "multi_edges"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -8299,11 +8360,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8323,11 +8395,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8347,11 +8430,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8360,17 +8454,28 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_levels(G) (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.trophic_levels(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8380,16 +8485,24 @@
   "scope": "directed",
   "weights_required": true,
   "call": "nx.trophic_levels(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980). It takes a weight of 0 or below as well, where the levels need positive weights.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_osm_village",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_voterank",
@@ -8417,7 +8530,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.cycle_basis(G), cycle for cycle, in order",
+  "call": "the same three values of nx.cycle_basis(G)",
   "outcome": "differs",
   "differs_when": [
    "multi_edges"
@@ -8441,7 +8554,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, -1 if absent",
+  "call": "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, NA if absent",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -8485,7 +8598,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'degree'",
+  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'degree' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -8523,7 +8636,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "G.degree(v) (undirected) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one",
+  "call": "G.weightedDegree(v, countSelfLoopsTwice = True) on the unweighted graph (undirected; G.degree(v) counts a self-loop once) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -8609,7 +8722,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in + out), on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in + out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -8656,7 +8769,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "G.removeSelfLoops(); G.degree(v) or G.degreeIn(v) + G.degreeOut(v)",
+  "call": "G.removeSelfLoops(); G.weightedDegree(v) on the unweighted graph or G.degreeIn(v) + G.degreeOut(v)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -8742,7 +8855,7 @@
   "tool": "bct",
   "scope": "directed",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -8769,7 +8882,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'indegree'",
+  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'indegree' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -8890,7 +9003,7 @@
   "tool": "bct",
   "scope": "directed",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -8917,7 +9030,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'outdegree'",
+  "call": "Gephi toolkit 0.11.3: Degree.execute(graphModel), node column 'outdegree' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -9070,7 +9183,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that this reference's edge count keeps. ergm gives no density for a network of one node.",
+  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that the reference value's edge count keeps. ergm gives no density for a network of one node.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9086,7 +9199,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network)",
+  "call": "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -9134,7 +9247,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and this reference report the density as undefined.",
+  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and the reference value report the density as undefined.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9229,7 +9342,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: density_und / density_dir, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: density_und / density_dir, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -9487,7 +9600,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX defines the 0-dimensional hypercube as the null graph (nx.hypercube_graph(0) has no node); the reference and the definition oracle give Q_0 = K_1, one node (2^0 nodes joined when their numbers differ in one bit). Convention, on the null graph only.",
+  "note": "NetworkX defines the 0-dimensional hypercube as the null graph (nx.hypercube_graph(0) has no node); the reference value gives Q_0 = K_1, one node (2^0 nodes joined when their numbers differ in one bit). Convention, on the null graph only.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -9671,7 +9784,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0) diameter, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0) diameter, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -9728,7 +9841,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library radius_and_diameter().second",
+  "call": "Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -9757,7 +9870,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected as the network)",
+  "call": "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected as the network) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -9795,7 +9908,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getDiameter() on a pseudograph",
+  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getDiameter() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -9892,7 +10005,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected(false))",
+  "call": "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected(false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10123,7 +10236,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "largest finite length of nx.all_pairs_dijkstra_path_length with length 1 / weight",
+  "call": "largest finite length of nx.all_pairs_dijkstra_path_length with length 1 / weight; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10142,7 +10255,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath",
+  "call": "[len(P), check] with P = list(nx.edge_disjoint_paths(G, 0, n - 1)), no path on NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1 along edges and no two share an edge",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10161,7 +10274,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath",
+  "call": "[len(P), check] with P = list(nx.node_disjoint_paths(G, 0, n - 1)), no path on NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1 along edges and no two share an inner node",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10180,7 +10293,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: distance_bin, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: distance_bin, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10218,7 +10331,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights)",
+  "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths (unit weights) (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10275,7 +10388,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: DijkstraShortestPath(g).getPathWeight(i, j) on a pseudograph",
+  "call": "JGraphT 1.5.2: DijkstraShortestPath(g).getPathWeight(i, j) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10610,7 +10723,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": true,
-  "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map)",
+  "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map) (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10648,7 +10761,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": true,
-  "call": "JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph",
+  "call": "JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10781,10 +10894,14 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.barycenter(G) (empty on NetworkXNoPath)",
-  "outcome": "agrees",
+  "call": "nx.barycenter(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10805,7 +10922,12 @@
   "differs_when": [
    "fractional_weights"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "ties",
@@ -10824,10 +10946,14 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.center(G) (empty when NetworkX raises on a disconnected network)",
-  "outcome": "agrees",
+  "call": "nx.center(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10844,9 +10970,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.center(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10862,10 +10993,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.closeness_vitality(G) (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.closeness_vitality(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10882,9 +11016,12 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_vitality(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10900,7 +11037,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -10972,7 +11109,7 @@
   "tool": "bctpy",
   "scope": "any",
   "weights_required": true,
-  "call": "bct.efficiency_wei(W summed, local = False)",
+  "call": "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10995,6 +11132,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11018,6 +11156,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11057,9 +11196,12 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.harmonic_diameter(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11075,10 +11217,11 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "0.5 * nx.hyper_wiener_index(G)",
+  "call": "0.5 * nx.hyper_wiener_index(G); the halving is ours (NetworkX returns twice the published index, finding F023)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11102,6 +11245,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11125,6 +11269,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11148,6 +11293,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11168,9 +11314,11 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.wiener_index(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11186,10 +11334,12 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.wiener_index(G, weight = 'length') with length = 1 / weight",
-  "outcome": "agrees",
+  "call": "nx.wiener_index(G, weight = 'length') with length = 1 / weight; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11206,9 +11356,11 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.wiener_index(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11224,7 +11376,7 @@
   "tool": "bct",
   "scope": "undirected",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: mean(efficiency_bin(A, 1)), on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: mean(efficiency_bin(A, 1)), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11275,9 +11427,11 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.local_efficiency(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11313,9 +11467,13 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.periphery(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11332,9 +11490,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.periphery(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11350,7 +11513,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath eccentricity, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath eccentricity, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11415,7 +11578,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library all_eccentricities",
+  "call": "Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11448,7 +11611,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance (setDirected(false)), node column 'eccentricity'",
+  "call": "Gephi toolkit 0.11.3: GraphDistance (setDirected(false)), node column 'eccentricity' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -11486,7 +11649,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph",
+  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11519,7 +11682,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "nk.distance.Eccentricity.getValue(G simple, v)",
+  "call": "nk.distance.Eccentricity.getValue(G simple, v); a directed network enters as its undirected reading (mode 'all')",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -11606,7 +11769,7 @@
   "tool": "boost",
   "scope": "directed",
   "weights_required": false,
-  "call": "Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths",
+  "call": "Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11634,7 +11797,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance (setDirected(true)), node column 'eccentricity'",
+  "call": "Gephi toolkit 0.11.3: GraphDistance (setDirected(true)), node column 'eccentricity' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -11672,7 +11835,7 @@
   "tool": "jgrapht",
   "scope": "directed",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph",
+  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -11757,7 +11920,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "largest value of nx.single_source_dijkstra_path_length with length 1 / weight",
+  "call": "largest value of nx.single_source_dijkstra_path_length with length 1 / weight; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -11831,7 +11994,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. This reference (like the exact-arithmetic definition oracle) treats parallel edges as distinct shortest paths that share the credit.",
+  "note": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. The reference value (like the direct evaluation of the definition in exact arithmetic) treats parallel edges as distinct shortest paths that share the credit.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -11953,7 +12116,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.edge_betweenness_centrality(G, weight = 'weight') with weight = 1/strength",
+  "call": "nx.edge_betweenness_centrality(G, weight = 'weight') with weight = 1/strength; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path), and the script writes 0 for it",
   "outcome": "differs",
   "differs_when": [
    "integer_weights"
@@ -11964,7 +12127,7 @@
    "ties",
    "weights"
   ],
-  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; this reference (like igraph) compares with a relative tolerance and agrees with the exact-arithmetic definition oracle.",
+  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; the reference value (like igraph) compares with a relative tolerance and agrees with the direct evaluation of the definition in exact arithmetic.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -11977,7 +12140,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_edge_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_edge_cut(G); check, by our script (cut_checks.py): as many distinct edges as the connectivity, and without them the network is not (strongly) connected",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -12080,7 +12243,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. This reference ignores loops.",
+  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -12828,7 +12991,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality'",
+  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "edgeless"
@@ -12883,7 +13046,7 @@
   "tool": "pyigraph",
   "scope": "any",
   "weights_required": false,
-  "call": "python-igraph: g.eigenvector_centrality(directed=True, weights=None)",
+  "call": "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=None)",
   "outcome": "differs",
   "differs_when": [
    "disconnected",
@@ -12958,7 +13121,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run",
+  "call": "nx.eigenvector_centrality_numpy(G, max_iter = 100000, tol = 0)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -12991,7 +13154,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)",
+  "call": "rx.eigenvector_centrality(G, max_iter = 1000000, tol = 1e-14)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -13013,7 +13176,7 @@
   "tool": "sna",
   "scope": "any",
   "weights_required": false,
-  "call": "sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for undirected ones, with the sign chosen so the scores sum to a positive number (sna leaves the sign of the eigenvector arbitrary)",
+  "call": "sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for undirected ones, with the sign chosen so the scores sum to a positive number (sna leaves the sign of the eigenvector arbitrary), at unit length",
   "outcome": "differs",
   "differs_when": [
    "disconnected",
@@ -13043,7 +13206,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality'",
+  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "edgeless"
@@ -13100,7 +13263,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": true,
-  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)) on the weighted network, node column 'eigencentrality'",
+  "call": "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)) on the weighted network, node column 'eigencentrality' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "weighted"
@@ -13148,7 +13311,7 @@
   "tool": "pyigraph",
   "scope": "any",
   "weights_required": true,
-  "call": "python-igraph: g.eigenvector_centrality(directed=True, weights=w)",
+  "call": "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)",
   "outcome": "differs",
   "differs_when": [
    "disconnected",
@@ -13222,7 +13385,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": true,
-  "call": "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)",
+  "call": "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 1000000, tol = 1e-14)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -13536,7 +13699,7 @@
   "tool": "igraph",
   "scope": "undirected",
   "weights_required": false,
-  "call": "modularity of igraph::cluster_fast_greedy(simplify(g, edge.attr.comb = 'sum'), weights = multiplicity)",
+  "call": "modularity of igraph::cluster_fast_greedy(simplify(g, remove.loops = FALSE, edge.attr.comb = 'sum'), weights = multiplicity)",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -13553,7 +13716,7 @@
    "ties",
    "weights"
   ],
-  "note": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference. cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are collapsed into weights, and the self-loops dropped with them count toward degree and modularity in the reference (as in NetworkX) but not in the simplified igraph graph; the listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which igraph breaks by its own order and so reaches a different partition. On complete6 and star8, which have no community structure, every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
+  "note": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value. cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are collapsed into weights, and the self-loops dropped with them count toward degree and modularity in the reference (as in NetworkX) but not in the simplified igraph graph; the listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which igraph breaks by its own order and so reaches a different partition. On complete6 and star8, which have no community structure, every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -13710,7 +13873,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cycle(M) as (key, 0) pairs, nothing on NetworkXNoCycle",
+  "call": "nx.find_cycle(M) as (key, 0) pairs, NA on NetworkXNoCycle",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -13729,7 +13892,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs",
+  "call": "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs, NA on NetworkXNoCycle",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -13748,7 +13911,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs",
+  "call": "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs, NA on NetworkXNoCycle",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -13911,7 +14074,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.dominance_frontiers(G, 0), one sorted tuple per node, (-1) if unreachable",
+  "call": "nx.dominance_frontiers(G, 0), one sorted tuple per node, (NA) if unreachable",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -14006,7 +14169,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "len(list(nx.chain_decomposition(M)))",
+  "call": "len(list(nx.chain_decomposition(nx.Graph(M)))): parallel edges merged (NetworkX's chain_decomposition rejects multigraphs), the distinct pairs the definition counts",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -14842,7 +15005,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.is_aperiodic(G) on strongly connected graphs",
+  "call": "nx.is_aperiodic(G); NA where NetworkX raises 'Graph is not strongly connected.'",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -14861,7 +15024,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bethe_hessian_matrix(G).toarray() (graph built without weights)",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -14884,7 +15047,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": true,
-  "call": "nx.bethe_hessian_matrix(G).toarray() (it reads the attribute 'weight')",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -14945,7 +15108,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.algebraic_connectivity(G, tol = 1e-10, method = 'tracemin_lu') (directed graphs through NetworkX's _preprocess_graph, then weight = 'weight', as spectral_ordering reads them)",
+  "call": "nx.algebraic_connectivity(G, tol = 1e-10, method = 'tracemin_lu', seed = 1) (directed graphs through NetworkX's _preprocess_graph, then weight = 'weight', as spectral_ordering reads them)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -14964,7 +15127,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.algebraic_connectivity(G, weight = 'weight', normalized = True, tol = 1e-10, method = 'tracemin_lu')",
+  "call": "nx.algebraic_connectivity(G, weight = 'weight', normalized = True, tol = 1e-10, method = 'tracemin_lu', seed = 1)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -14983,7 +15146,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.fiedler_vector(G) (default method tracemin_pcg, tol 1e-8)",
+  "call": "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1), negated where its sign is not this entry's (the first entry of the exact vector that is not 0 is negative)",
   "outcome": "differs",
   "differs_when": [
    "two_nodes"
@@ -15006,7 +15169,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.fiedler_vector(G, normalized = True)",
+  "call": "nx.fiedler_vector(G, normalized = True, tol = 1e-12, method = 'tracemin_lu', seed = 1), negated where its sign is not this entry's (the first entry of the exact vector that is not 0 is negative)",
   "outcome": "differs",
   "differs_when": [
    "two_nodes"
@@ -15113,17 +15276,13 @@
   "tool": "graspologic",
   "scope": "any",
   "weights_required": false,
-  "call": "graspologic.utils.to_laplacian(A, form = 'I-DAD')",
-  "outcome": "differs",
-  "differs_when": [
-   "directed"
-  ],
+  "call": "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed",
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "direction"
-  ],
-  "note": "Undirected fixtures agree.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15155,17 +15314,15 @@
   "tool": "graspologic",
   "scope": "any",
   "weights_required": true,
-  "call": "graspologic.utils.to_laplacian(W, form = 'I-DAD')",
-  "outcome": "differs",
-  "differs_when": [
-   "directed"
+  "call": "graspologic.utils.to_laplacian(W', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
+  "undefined_when": [
+   "negative_weights"
   ],
-  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "direction"
-  ],
-  "note": "Undirected fixtures agree.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15293,7 +15450,7 @@
    "defaults",
    "ties"
   ],
-  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the definition oracle). The two agree on connected graphs with a sorted edge list.",
+  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the direct evaluation of the definition). The two agree on connected graphs with a sorted edge list.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15318,7 +15475,7 @@
    "defaults",
    "ties"
   ],
-  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the definition oracle). The two agree on connected graphs with a sorted edge list.",
+  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the direct evaluation of the definition). The two agree on connected graphs with a sorted edge list.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15473,7 +15630,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "The definition oracle, in exact arithmetic, agrees with the reference. NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic, agrees with the reference there. (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
+  "note": "The direct evaluation of the definition, in exact arithmetic, agrees with the reference. NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The direct evaluation of the definition, in exact arithmetic, agrees with the reference there. (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -15789,7 +15946,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph",
+  "call": "JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -15953,7 +16110,7 @@
   "tool": "jgrapht",
   "scope": "directed",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new HarmonicCentrality<>(g, true, false) on a pseudograph",
+  "call": "JGraphT 1.5.2: new HarmonicCentrality<>(g, true, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -16029,7 +16186,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false))",
+  "call": "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -16128,7 +16285,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and this reference report 0, since there are no other nodes.",
+  "note": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -16236,7 +16393,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight set to 1 / w",
+  "call": "nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight set to 1 / w; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -16255,7 +16412,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority'",
+  "call": "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -16282,7 +16439,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "igraph::authority_score(g, weights = NA)$vector",
+  "call": "igraph::hits_scores(g, weights = NA)$authority, one call for both vectors",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16309,7 +16466,7 @@
   "tool": "pyigraph",
   "scope": "any",
   "weights_required": false,
-  "call": "python-igraph: gu.authority_score(scale=True)",
+  "call": "python-igraph: random.seed(1); gu.authority_score(scale=True)",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16366,7 +16523,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.hits(G, normalized = True)[1] on the summed adjacency matrix",
+  "call": "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[1] on the summed adjacency matrix",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -16392,7 +16549,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]",
+  "call": "rx.hits(G as arcs, max_iter = 1000000, tol)[1], tol = 1e-13, above 5000 nodes max(1e-13, 2 u S) (u = 2^-53, S the sum of the vector scaled to largest element 1)",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16421,7 +16578,7 @@
   "tool": "sknetwork",
   "scope": "any",
   "weights_required": false,
-  "call": "sknetwork.ranking.HITS().fit(A).scores_col_, scaled to sum 1",
+  "call": "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -16429,7 +16586,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "The definition oracle declares these fixtures undefined. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+  "note": "The scores are not unique on these fixtures, so there is no reference value. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -16456,7 +16613,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub'",
+  "call": "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [
    "directed",
@@ -16483,7 +16640,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "igraph::hub_score(g, weights = NA)$vector",
+  "call": "igraph::hits_scores(g, weights = NA)$hub, one call for both vectors",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16510,7 +16667,7 @@
   "tool": "pyigraph",
   "scope": "any",
   "weights_required": false,
-  "call": "python-igraph: gu.hub_score(scale=True)",
+  "call": "python-igraph: random.seed(1); gu.hub_score(scale=True)",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16567,7 +16724,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.hits(G, normalized = True)[0] on the summed adjacency matrix",
+  "call": "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[0] on the summed adjacency matrix",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -16593,7 +16750,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]",
+  "call": "rx.hits(G as arcs, max_iter = 1000000, tol)[0], tol = 1e-13, above 5000 nodes max(1e-13, 2 u S) (u = 2^-53, S the sum of the vector scaled to largest element 1)",
   "outcome": "differs",
   "differs_when": [
    "bipartite",
@@ -16622,7 +16779,7 @@
   "tool": "sknetwork",
   "scope": "any",
   "weights_required": false,
-  "call": "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1",
+  "call": "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -16630,7 +16787,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "The definition oracle declares these fixtures undefined. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+  "note": "The scores are not unique on these fixtures, so there is no reference value. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -16676,7 +16833,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.immediate_dominators(G, 0), with 0 for the start and -1 for unreachable nodes",
+  "call": "nx.immediate_dominators(G, 0), with 0 for the start and NA for unreachable nodes",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -17034,7 +17191,7 @@
   "tool": "netrankr",
   "scope": "any",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')",
+  "call": "n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives 1 over the sum of the resistance distances, the factor n is our script's",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -17047,7 +17204,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17104,7 +17261,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
+  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17159,7 +17316,7 @@
    "ties",
    "weights"
   ],
-  "note": "For valued directed networks sna symmetrizes the tie values differently from this reference, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the definition oracle agrees with this reference throughout.",
+  "note": "For valued directed networks sna symmetrizes the tie values differently from the reference value, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the direct evaluation of the definition agrees with the reference value throughout.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17358,7 +17515,7 @@
    "direction",
    "multi_edges"
   ],
-  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the definition oracle. Parallel edges also collapse (Graph/DiGraph only).",
+  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the direct evaluation of the definition. Parallel edges also collapse (Graph/DiGraph only).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -17713,7 +17870,7 @@
   "tool": "keyplayer",
   "scope": "any",
   "weights_required": true,
-  "call": "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)",
+  "call": "1 - (1 - keyplayer::fragment(weighted adjacency, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -17789,7 +17946,7 @@
   "tool": "keyplayer",
   "scope": "any",
   "weights_required": true,
-  "call": "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)",
+  "call": "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -17976,7 +18133,7 @@
   "tool": "latentnet",
   "scope": "any",
   "weights_required": false,
-  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad",
+  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -18002,7 +18159,7 @@
   "tool": "latentnet",
   "scope": "any",
   "weights_required": false,
-  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad",
+  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -18028,7 +18185,7 @@
   "tool": "latentnet",
   "scope": "any",
   "weights_required": false,
-  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad",
+  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -18054,7 +18211,7 @@
   "tool": "latentnet",
   "scope": "any",
   "weights_required": false,
-  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad",
+  "call": "latentnet ergmm.lpY(model, theta) at the given intercept and positions, with ergmm.lpY.grad (r_latentnet.R)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -18081,7 +18238,7 @@
   "tool": "latentnet",
   "scope": "any",
   "weights_required": false,
-  "call": "latentnet ergmm.lpY(model, theta) at the intercept and positions after the move minus before, and ergmm.lpY.grad after",
+  "call": "latentnet ergmm.lpY(model, theta) at the intercept and positions after the move minus before, and ergmm.lpY.grad after (r_latentnet.R)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -18183,7 +18340,7 @@
   "tool": "igraph",
   "scope": "undirected",
   "weights_required": false,
-  "call": "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed",
+  "call": "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n)) with the weight attribute removed",
   "outcome": "differs",
   "differs_when": [
    "disconnected"
@@ -18199,7 +18356,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; igraph's ARPACK vector and the reference value's then split differently. On the two sized power-law networks the modularities differ by 5e-7 (0.356872 against 0.356871): the division is decided by the signs of eigenvector entries, and the entries below the solvers' stopping tolerances are assigned differently (about one low-degree node). kite and two_triangles_isolate have a degenerate leading eigenvalue (see the definition oracle), so the division is not unique; igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
+  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; igraph's ARPACK vector and the reference value's then split differently. On the two sized power-law networks the modularities differ by 5e-7 (0.356872 against 0.356871): the division is decided by the signs of eigenvector entries, and the entries below the solvers' stopping tolerances are assigned differently (about one low-degree node). kite and two_triangles_isolate have a degenerate leading eigenvalue (see the direct evaluation of the definition), so the division is not unique; igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18220,7 +18377,7 @@
   "tool": "igraph",
   "scope": "undirected",
   "weights_required": false,
-  "call": "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed",
+  "call": "igraph::membership(cluster_leading_eigen(g, start = rep(1, n))) with the weight attribute removed",
   "outcome": "differs",
   "differs_when": [
    "disconnected",
@@ -18255,7 +18412,7 @@
   "tool": "igraph",
   "scope": "undirected",
   "weights_required": true,
-  "call": "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)",
+  "call": "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n), weights = E(g)$weight)",
   "outcome": "differs",
   "differs_when": [
    "disconnected"
@@ -18265,7 +18422,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; igraph's ARPACK vector and the reference value's then split differently.",
+  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; igraph's ARPACK vector and the reference value's then split differently.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18992,7 +19149,7 @@
   "tool": "gephi",
   "scope": "undirected",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity(); an unseeded draw, fixed by the run order (see louvain_quality_weighted)",
+  "call": "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java); an unseeded draw, fixed by the run order (see louvain_quality_weighted)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -19001,7 +19158,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the reference and the definition oracle count a loop as degree 2, the standard modularity of a multigraph.",
+  "note": "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the reference value counts a loop as degree 2, the standard modularity of a multigraph.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.02
@@ -19052,7 +19209,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference returns NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value returns NaN.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.02
@@ -19065,7 +19222,7 @@
   "tool": "gephi",
   "scope": "undirected",
   "weights_required": true,
-  "call": "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity()",
+  "call": "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19156,7 +19313,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph",
+  "call": "JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -19332,7 +19489,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[nx.maximum_flow_value(G, 0, n - 1), 1]: the reference value's edge flows must respect capacities, conserve flow, and carry the maximum value",
+  "call": "value, flow = nx.maximum_flow(G, 0, n - 1): [value, 1 when the edge flows it answers with respect the capacities, conserve flow at every node but the terminals and carry that value (derived/flow_check.py), 0 otherwise]",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19351,7 +19508,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[nx.maximum_flow_value(H, 'S', 'T'), 1] with H as for flow_max_value_multi",
+  "call": "value, flow = nx.maximum_flow(H, 'S', 'T'), H as for flow_max_value_multi: [value, 1 when the edge flows it answers with respect the capacities, conserve flow at every node but the terminals and carry that value (derived/flow_check.py), 0 otherwise]",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19416,7 +19573,7 @@
   "dimensions": [
    "weights"
   ],
-  "note": "NetworkX's network simplex reports this real-valued problem infeasible (NetworkXUnfeasible): its documentation warns that it may fail on floating-point capacities and suggests integers. The linear program of the definition oracle confirms the reference value's value and cost.",
+  "note": "NetworkX's network simplex reports this real-valued problem infeasible (NetworkXUnfeasible): its documentation warns that it may fail on floating-point capacities and suggests integers. The linear program of the direct evaluation of the definition confirms the reference value's value and cost.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -19527,7 +19684,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bipartite.maximal_extendability(cover2(G)) (-1 where it raises)",
+  "call": "nx.bipartite.maximal_extendability(cover2(G))",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19546,7 +19703,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.maximal_matching(G)",
+  "call": "the same two tests on nx.maximal_matching(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19584,7 +19741,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected as the network)",
+  "call": "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected as the network) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19666,7 +19823,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected(false))",
+  "call": "Gephi toolkit 0.11.3: GraphDistance.getPathLength() (setDirected(false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -19859,7 +20016,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "mean of the finite lengths of nx.all_pairs_dijkstra_path_length with length 1 / weight",
+  "call": "mean of the finite lengths of nx.all_pairs_dijkstra_path_length with length 1 / weight; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20006,7 +20163,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; -1 if G.has_edge(0, n - 1)",
+  "call": "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; not asked of adjacent terminals",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20025,7 +20182,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v without a capacity (infinite)",
+  "call": "nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v without a capacity (infinite); NA where NetworkX raises 'Infinite capacity path, flow unbounded above.' (0 -> n - 1 is an edge: no node set separates the two)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20044,7 +20201,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bipartite.minimum_weight_full_matching(G, top, weight = c): (total cost, 1 if it covers the smaller side); -1 where it raises",
+  "call": "nx.bipartite.minimum_weight_full_matching(G, top, weight = c): (total cost, 1 if it covers the smaller side)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20338,7 +20495,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference and igraph return NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value and igraph return NaN.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -20461,7 +20618,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference and igraph return NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value and igraph return NaN.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -20736,7 +20893,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_node_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them the rest is not (strongly) connected or is a single node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -20759,7 +20916,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_node_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them the rest is not (strongly) connected or is a single node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -20820,7 +20977,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order; [-1] if top is not a side",
+  "call": "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20839,7 +20996,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways); [-1] if top is not a side",
+  "call": "(len(eppstein_matching) / 2, 1 if every pair is an edge matched both ways)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20858,7 +21015,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, -1 if unmatched; [-1] if top is not a side",
+  "call": "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, NA if unmatched",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -20877,7 +21034,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.biconnected_component_edges(G), components in order, (parent, child) edges",
+  "call": "nx.biconnected_component_edges(G), as sets: per edge of the simple graph in increasing order, the number of its component, numbered as they are met (runner/objects.py biconnected_components)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -20964,7 +21121,7 @@
   "tool": "bctpy",
   "scope": "directed",
   "weights_required": true,
-  "call": "bct.clustering_coef_wd(W / max(W))",
+  "call": "bct.clustering_coef_wd(W / max(weights)), W the first of parallel arcs, loops left out",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21071,7 +21228,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.kosaraju_strongly_connected_components(G), components in order",
+  "call": "nx.kosaraju_strongly_connected_components(G), as sets",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21095,7 +21252,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.node_classification.harmonic_function(G), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights)",
+  "call": "nx.node_classification.harmonic_function(G), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights; its default of 30 iterations)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21178,16 +21335,42 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.prominent_group(G, 3, greedy = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "ties"
+  ],
+  "note": "NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 5 nodes. Without edges it returns a group of no nodes (F291). Where two nodes tie for the largest gain the group is not uniquely defined.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "differs_on_inputs": [
+   "complete5_dir",
+   "complete6",
+   "cycle7_dir",
+   "kite",
+   "path10",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "star8",
+   "two_triangles_isolate"
+  ],
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21207,11 +21390,23 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the definition oracle checks it.",
+  "note": "The reference searches the value without endpoints; the direct evaluation of the definition checks it. NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 4 nodes.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir",
+   "real_small_activsg200"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21235,7 +21430,13 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21255,11 +21456,22 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the definition oracle checks it.",
+  "note": "The reference searches the value without endpoints; the direct evaluation of the definition checks it. NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 4 nodes.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "nxo_successor_transitivity",
@@ -21325,7 +21537,7 @@
   "tool": "gephi",
   "scope": "undirected",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order",
+  "call": "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -21334,7 +21546,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -21350,7 +21562,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.eigenvector_centrality(G)",
+  "call": "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21373,7 +21585,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.eigenvector_centrality(G, max_iter = 8, weight = 'weight')",
+  "call": "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight')",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21415,7 +21627,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.hits(G) (power iteration; graph read without weights)",
+  "call": "nx.hits(G) (h <- A A'h / max from uniform until sum |change| < tol, tol = 1e-8, at most 100 steps; graph read without weights)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21453,7 +21665,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.katz_centrality(G, alpha = 0.05)",
+  "call": "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21499,7 +21711,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G, weight = None)",
+  "call": "nx.pagerank(G, weight = None) (the same map iterated from uniform until sum |change| < n tol, tol = 1e-6)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21566,7 +21778,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.cd_index(G, v, time_delta = 1, time = 'time'), -999 if it raises",
+  "call": "nx.cd_index(G, v, time_delta = 1, time = 'time'), nan if it raises (0 / 0)",
   "outcome": "differs",
   "differs_when": [
    "directed"
@@ -21728,7 +21940,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.cycle_basis(G) on the simple graph, in its order",
+  "call": "the same three values of nx.cycle_basis(G)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -21861,7 +22073,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "list(nx.eulerian_circuit(G, source = 0, keys = True))",
+  "call": "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -21924,7 +22136,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; (-1, -1) if none)",
+  "call": "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; NA if none)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22019,7 +22231,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph",
+  "call": "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph; the last two are NA on an undirected graph, where neither property is defined",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22190,7 +22402,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "nx.is_simple_path(G, seq) for each sequence of derived/nx_shims.py path_sequences",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22228,7 +22440,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.to_prufer_sequence(T) (nothing below three nodes)",
+  "call": "nx.to_prufer_sequence(T) (empty on two nodes; NA on one, which no sequence encodes)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22482,7 +22694,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.astar_path(M, 0, n - 1)",
+  "call": "nx.astar_path(M, 0, n - 1); NA when there is no path",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22520,7 +22732,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.bidirectional_shortest_path(M, 0, n - 1)",
+  "call": "nx.bidirectional_shortest_path(M, 0, n - 1); NA when there is no path",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22539,7 +22751,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.bidirectional_dijkstra(M, 0, n - 1): path, then length",
+  "call": "nx.bidirectional_dijkstra(M, 0, n - 1): path, then length; NA, then the length inf, when there is no path",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22596,7 +22808,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.single_source_dijkstra(M, 0, weight = None): (node, distance, parent) in dict order",
+  "call": "nx.single_source_dijkstra(M, 0, weight = None): (node, distance, parent) in dict order; the source has no parent (NA)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22634,7 +22846,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks'",
+  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -22763,7 +22975,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -22851,7 +23063,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph",
+  "call": "JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22896,7 +23108,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)",
+  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-13 / max(n, 10))",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -22919,7 +23131,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -22975,7 +23187,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-14)",
+  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-13 / max(n, 10))",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22994,7 +23206,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)",
+  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-13 / max(n, 10))",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23085,7 +23297,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-13 / n)",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -23173,7 +23385,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-14)",
+  "call": "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-13 / max(n, 10))",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23196,7 +23408,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-13 / n)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23252,7 +23464,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.3, personalization = mod3plus1, tol = 1e-14)",
+  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.3, personalization = mod3plus1, tol = 1e-13 / max(n, 10))",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -23271,7 +23483,7 @@
   "tool": "gephi",
   "scope": "directed",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks'",
+  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23369,7 +23581,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-14)",
+  "call": "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-13 / max(n, 10))",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23392,7 +23604,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": false,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-13 / n)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23415,7 +23627,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": true,
-  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks'",
+  "call": "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -23488,7 +23700,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": true,
-  "call": "JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph",
+  "call": "JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -23537,7 +23749,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.pagerank(G, weight = 'weight', tol = 1e-14)",
+  "call": "nx.pagerank(G, weight = 'weight', tol = 1e-13 / max(n, 10))",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -23589,7 +23801,7 @@
   "tool": "rustworkx",
   "scope": "any",
   "weights_required": true,
-  "call": "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)",
+  "call": "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-13 / n, max_iter = 100000)",
   "outcome": "differs",
   "differs_when": [
    "loops"
@@ -23645,7 +23857,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-14)",
+  "call": "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-13 / max(n, 10))",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -23669,16 +23881,16 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)",
+  "call": "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.004, seed = 1), a share of 207 016 drawn paths; NA for the nodes it returns no value for (the source, the isolated nodes)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "as for the definition oracle",
+  "note": "as for the direct evaluation of the definition",
   "tolerance": {
-   "rel": 0.0,
-   "abs": 0.015
+   "rel": 0.0526,
+   "abs": 0.00115
   },
   "no_value_on_inputs": [
    "complete5_dir",
@@ -23692,6 +23904,8 @@
    "multi_loops_dir",
    "multi_loops_und",
    "pair",
+   "real_small_activsg200",
+   "real_small_senate_month",
    "real_weights_dir",
    "real_weights_und",
    "single_node",
@@ -23714,7 +23928,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23733,7 +23947,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23790,7 +24004,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23809,7 +24023,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23828,7 +24042,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23847,7 +24061,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23942,7 +24156,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -24137,7 +24351,7 @@
    "defaults",
    "self_loops"
   ],
-  "note": "NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the reference and the definition oracle report the unreachable node and no negative cycle.",
+  "note": "NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the reference value reports the unreachable node and no negative cycle.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -24302,7 +24516,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.single_source_shortest_path_length(G, s) for every s",
+  "call": "nx.single_source_shortest_path_length(G, s) for every s; the script also runs nx.all_pairs_shortest_path_length(G), len(nx.bidirectional_shortest_path(G, s, t)) - 1 and nx.astar_path_length(G, s, t, heuristic = the exact distance) and stops when one differs",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -24359,10 +24573,12 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.single_source_dijkstra_path_length(G, s, weight = 'weight') for every s",
-  "outcome": "agrees",
+  "call": "nx.single_source_dijkstra_path_length(G, s, weight = 'weight') for every s; the script also runs nx.all_pairs_dijkstra_path_length, nx.bidirectional_dijkstra(G, s, t), nx.astar_path_length(G, s, t, heuristic = half the exact distance) and nx.floyd_warshall and stops when one differs by more than 1e-12 relative",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -24562,7 +24778,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.bipartite.generic_weighted_projected_graph(G, first_mode_nodes, sum of w_ue w_ve)",
+  "call": "nx.bipartite.generic_weighted_projected_graph(G, first_mode_nodes, weight_function): the pairs are NetworkX's, the weight function is ours (sum of w_ue w_ve over the shared partners; parallel edges add)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -24947,7 +25163,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath radius, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: charpath radius, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -25010,7 +25226,7 @@
   "tool": "boost",
   "scope": "any",
   "weights_required": false,
-  "call": "Boost Graph Library radius_and_diameter().first",
+  "call": "Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -25042,7 +25258,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": false,
-  "call": "Gephi toolkit 0.11.3: GraphDistance.getRadius() (setDirected(false))",
+  "call": "Gephi toolkit 0.11.3: GraphDistance.getRadius() (setDirected(false)) (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -25080,7 +25296,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph",
+  "call": "JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -25188,7 +25404,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "single_source_shortest_path_length on G.to_undirected(), cutoff = 2",
+  "call": "len(nx.single_source_shortest_path_length(G.to_undirected(), v, cutoff = 2)) - 1",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -25226,7 +25442,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "single_source_shortest_path_length on G.reverse(), cutoff = 2",
+  "call": "len(nx.single_source_shortest_path_length(G.reverse(), v, cutoff = 2)) - 1",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -25321,7 +25537,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "Dijkstra lengths with edge length 1/weight, <= 1.5",
+  "call": "Dijkstra lengths with edge length 1/weight, <= 1.5; an edge of weight 0 is left out of the graph NetworkX is given (length 1/0: on no path)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -25665,7 +25881,7 @@
    "direction",
    "ties"
   ],
-  "note": "On a two-node network with one arc the two ordered pairs give the perfectly anticorrelated values (1, 0) and (0, 1), so the correlation is -1, as the definition oracle confirms; sna reports 0. Every tie between distinct nodes is absent (or present), so the correlation is 0 / 0. This reference reports NaN; sna defines it as 1. Not compared.",
+  "note": "On a two-node network with one arc the two ordered pairs give the perfectly anticorrelated values (1, 0) and (0, 1), so the correlation is -1, as the direct evaluation of the definition confirms; sna reports 0. Every tie between distinct nodes is absent (or present), so the correlation is 0 / 0. The reference value reports NaN; sna defines it as 1. Not compared.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -25844,7 +26060,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25879,7 +26095,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25915,7 +26131,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25948,7 +26164,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -26000,7 +26216,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -26668,7 +26884,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.rich_club_coefficient(G, normalized = False); -1 where it raises (self-loops)",
+  "call": "nx.rich_club_coefficient(G, normalized = False)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -26687,7 +26903,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises",
+  "call": "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26741,7 +26957,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge",
+  "call": "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -26754,7 +26970,7 @@
   "note": "",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.06
+   "abs": 0.059
   }
  },
  {
@@ -26764,7 +26980,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": true,
-  "call": "fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge",
+  "call": "fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -26775,7 +26991,7 @@
   "note": "",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.06
+   "abs": 0.059
   }
  },
  {
@@ -26785,7 +27001,7 @@
   "tool": "rsiena",
   "scope": "directed",
   "weights_required": false,
-  "call": "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks",
+  "call": "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; on a symmetric first wave the second wave has one arc flipped, so that RSiena simulates the directed model (finding F085); the statistics are computed from the simulated networks (r_siena.R)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -26814,7 +27030,7 @@
   "tool": "rsiena",
   "scope": "directed",
   "weights_required": false,
-  "call": "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks",
+  "call": "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; on a symmetric first wave the second wave has one arc flipped, so that RSiena simulates the directed model (finding F085); the statistics are computed from the simulated networks (r_siena.R)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -26843,7 +27059,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = False).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26865,7 +27081,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = False).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26887,7 +27103,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = False).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26909,7 +27125,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = False).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26931,7 +27147,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = True).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26953,7 +27169,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = True).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26975,7 +27191,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = True).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26997,7 +27213,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "graph-tool BlockState(g, b, deg_corr = True).entropy() with its terms switched on one at a time (degree_dl_kind = \\\"uniform\\\"); graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27019,7 +27235,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "the least description length (degree_dl_kind = \"uniform\") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = True)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27042,7 +27258,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "",
+  "call": "the least description length (degree_dl_kind = \"uniform\") over 10 seeded runs of graph-tool minimize_blockmodel_dl(g, state_args = dict(deg_corr = False)), each refined by greedy mcmc_sweep under the same entropy; graphtool_oracle.py",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27065,7 +27281,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "graph-tool entropy of the partition after the move minus before",
+  "call": "graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27087,7 +27303,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "graph-tool entropy of the partition after the move minus before",
+  "call": "graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27109,7 +27325,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "graph-tool entropy of the partition after the move minus before",
+  "call": "graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27131,7 +27347,7 @@
   "tool": "graphtool",
   "scope": "any",
   "weights_required": false,
-  "call": "graph-tool entropy of the partition after the move minus before",
+  "call": "graph-tool entropy of the partition after the move minus before (graphtool_oracle.py)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27226,7 +27442,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair",
+  "call": "nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair (tolerance 1e-4: an iterate, not the fixed point)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27264,7 +27480,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.similarity._simrank_similarity_python(G)",
+  "call": "nx.similarity._simrank_similarity_python(G) (tolerance 1e-4: an iterate, not the fixed point)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27283,7 +27499,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges)",
+  "call": "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges; tolerance 1e-4: an iterate)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27302,7 +27518,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)",
+  "call": "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..159",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27339,7 +27555,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)",
+  "call": "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -27394,12 +27610,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "no_two_paths"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Without a path of two edges the transitivity is 0 / 0: NetworkX returns 0, the reference gives no value.",
   "tolerance": {
    "rel": 1e-13,
    "abs": 1e-15
@@ -27469,7 +27687,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)",
+  "call": "nx.minimum_spanning_edges(M, algorithm = 'boruvka') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27488,7 +27706,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the reference is given the edges in M.edges() order",
+  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the edges are given in M.edges() order",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27507,7 +27725,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm of the reference returns Kruskal's forest",
+  "call": "nx.minimum_spanning_edges(M, algorithm = 'prim') on the first of parallel edges, weight = the place of each edge in M.edges() sorted stably by weight",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27545,7 +27763,7 @@
   "tool": "boost",
   "scope": "undirected",
   "weights_required": false,
-  "call": "Boost Graph Library kruskal_minimum_spanning_tree (unit weights: tree edge count)",
+  "call": "Boost Graph Library kruskal_minimum_spanning_tree (unit weights: tree edge count) (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27564,7 +27782,7 @@
   "tool": "jgrapht",
   "scope": "undirected",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new KruskalMinimumSpanningTree<>(g).getSpanningTree().getWeight() on a pseudograph",
+  "call": "JGraphT 1.5.2: new KruskalMinimumSpanningTree<>(g).getSpanningTree().getWeight() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27640,7 +27858,7 @@
   "tool": "boost",
   "scope": "undirected",
   "weights_required": true,
-  "call": "Boost Graph Library kruskal_minimum_spanning_tree",
+  "call": "Boost Graph Library kruskal_minimum_spanning_tree (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27659,7 +27877,7 @@
   "tool": "jgrapht",
   "scope": "undirected",
   "weights_required": true,
-  "call": "JGraphT 1.5.2: new KruskalMinimumSpanningTree<>(g_weighted).getSpanningTree().getWeight() on a pseudograph",
+  "call": "JGraphT 1.5.2: new KruskalMinimumSpanningTree<>(g_weighted).getSpanningTree().getWeight() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27824,7 +28042,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.find_asteroidal_triple(G): the triple, or [-1]",
+  "call": "nx.find_asteroidal_triple(G): the triple, or NA",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27843,7 +28061,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "1 if nx.find_asteroidal_triple(G) returns a triple, else -1",
+  "call": "1 if nx.find_asteroidal_triple(G) returns a triple, else NA",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27881,7 +28099,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "sorted(nx.connected_dominating_set(G_sorted)) (-1 if disconnected)",
+  "call": "sorted(nx.connected_dominating_set(G_sorted)); NA if disconnected: no connected set dominates",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27976,7 +28194,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "sorted edges of nx.get_counterexample(G), or [-1] if planar",
+  "call": "sorted edges of nx.get_counterexample(G), or NA if planar",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28014,7 +28232,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "len(nx.min_edge_cover(G)) counting each edge once, -1 with an isolated node",
+  "call": "len(nx.min_edge_cover(G)) counting each edge once, NA with an isolated node",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28052,7 +28270,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; [-1] if not planar",
+  "call": "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28071,7 +28289,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, -1 if not planar",
+  "call": "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, NA if not planar",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28128,7 +28346,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.intersection_array(G) (-1 where it raises)",
+  "call": "nx.intersection_array(G) (NA where it raises)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28185,7 +28403,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), -1 if NetworkX finds none",
+  "call": "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), NA if NetworkX finds none",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28204,7 +28422,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "for k = 1, 2: the edges of nx.k_factor(G, k) in order, flat, with their count first (-1 if none)",
+  "call": "for k = 1, 2: the edges of nx.k_factor(G, k) in order, flat, with their count first (NA if none)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28247,7 +28465,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "1 if nx.get_counterexample(G) smooths to K5 or K3,3, -1 if planar",
+  "call": "1 if nx.get_counterexample(G) smooths to K5 or K3,3, NA if planar",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28304,7 +28522,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)",
+  "call": "[len(C), check] with C = nx.connectivity.minimum_st_node_cut(G, 0, n - 1); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them no path leads from 0 to n - 1; NA if G.has_edge(0, n - 1)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28380,17 +28598,33 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y",
-  "outcome": "agrees",
+  "call": "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX is not asked above 20 edges. That is a limit of this validation's script and no limit of NetworkX: its recursion grows exponentially with the edges, and the direct evaluation that checks it stops there too.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "davis_twomode",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_senate_month",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_und"
+  ]
  },
  {
   "measure": "st_regular",
@@ -28456,7 +28690,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; [-1] if G is disconnected or has fewer than two nodes",
+  "call": "traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28475,7 +28709,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "the same checks on NetworkX's walks",
+  "call": "the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28494,7 +28728,7 @@
   "tool": "gephi",
   "scope": "any",
   "weights_required": true,
-  "call": "Gephi toolkit 0.11.3: WeightedDegree.execute(graphModel), node column 'weighted degree'",
+  "call": "Gephi toolkit 0.11.3: WeightedDegree.execute(graphModel), node column 'weighted degree' (oracles/system/gephi/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28532,7 +28766,7 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": true,
-  "call": "G.weightedDegree(v, countSelfLoopsTwice = True)",
+  "call": "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -28622,7 +28856,7 @@
   "tool": "boost",
   "scope": "directed",
   "weights_required": false,
-  "call": "Boost Graph Library strong_components",
+  "call": "Boost Graph Library strong_components (oracles/system/boost/oracle.cpp)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28641,7 +28875,7 @@
   "tool": "jgrapht",
   "scope": "directed",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new KosarajuStrongConnectivityInspector<>(g).stronglyConnectedSets() on a pseudograph",
+  "call": "JGraphT 1.5.2: new KosarajuStrongConnectivityInspector<>(g).stronglyConnectedSets() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28838,7 +29072,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result",
+  "call": "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28857,7 +29091,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result",
+  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28876,7 +29110,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result",
+  "call": "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28952,7 +29186,7 @@
   "tool": "bct",
   "scope": "any",
   "weights_required": false,
-  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: transitivity_bu / transitivity_bd, on the binary adjacency matrix without loops or parallel edges",
+  "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: transitivity_bu / transitivity_bd, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -29037,7 +29271,7 @@
   "tool": "jgrapht",
   "scope": "any",
   "weights_required": false,
-  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient() on a pseudograph",
+  "call": "JGraphT 1.5.2: new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient() on a pseudograph (oracles/system/jgrapht/Oracle.java)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -29551,7 +29785,7 @@
    "multi_edges",
    "ties"
   ],
-  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29600,7 +29834,7 @@
    "multi_edges",
    "ties"
   ],
-  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29627,7 +29861,7 @@
    "defaults",
    "direction"
   ],
-  "note": "sna returns NaN for networks with fewer than three nodes, which have no triads; this reference returns zero counts.",
+  "note": "sna returns NaN for networks with fewer than three nodes, which have no triads; the reference value returns zero counts.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30221,7 +30455,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30263,7 +30497,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

@@ -71,19 +71,19 @@
      "definition_gives": "No edges: the fractions \\(e_{ij}\\) divide by 0 (an empty mixing matrix): not defined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assortativity_nominal_networkx).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -92,19 +92,19 @@
      "definition_gives": "A single node has no edge ends (unless it has a loop): not defined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: assortativity_nominal_networkx).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -120,13 +120,13 @@
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -135,19 +135,19 @@
      "definition_gives": "Isolated nodes carry no edge ends and do not enter \\(e_{ij}\\), so they do not change r.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: assortativity_nominal_networkx; single_node: assortativity_nominal_networkx; two_triangles_isolate: assort_numeric_subset; gnp_und_sparse: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -156,19 +156,19 @@
      "definition_gives": "A loop is an edge whose two ends belong to the same node: it contributes to the diagonal \\(e_{ii}\\) and enters both marginals; the definition counts it as an edge.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: assort_degree_subset; multi_loops_dir: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -177,19 +177,19 @@
      "definition_gives": "Each parallel edge is a separate edge in \\(e_{ij}\\) (the fractions are over edges), and degrees counted with multiplicity.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: assort_degree_subset; multi_loops_dir: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "differs",
@@ -204,19 +204,19 @@
      "definition_gives": "Undirected graphs count each edge in both orders (symmetric \\(e\\)); directed graphs use source and target values, so the result depends on the chosen degree types.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (karate: assort_degree_subset; gnp_dir_dense: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "no_value",
@@ -231,19 +231,19 @@
      "definition_gives": "Edge weights replace the unit edge count in \\(e_{ij}\\); zero-weight edges contribute nothing.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (weighted_und: assort_degree_subset; weighted_dir: assort_degree_subset; real_weights_und: assort_degree_subset; real_weights_dir: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -252,19 +252,19 @@
      "definition_gives": "Every node has the same degree: \\(\\sigma_a=0\\) so the degree coefficient is not defined (0/0).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (complete6: assort_numeric_subset; complete5_dir: assort_numeric_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -273,19 +273,19 @@
      "definition_gives": "The centre meets only leaves: \\(r=-1\\) for degree assortativity (perfectly disassortative).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (star8: assort_numeric_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -294,19 +294,19 @@
      "definition_gives": "Degree assortativity on a bipartite graph is defined as for any graph; nominal assortativity with the sides as classes is \\(-1\\) (no edge inside a class).",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (davis_twomode: assort_degree_subset; southern_women: assort_degree_subset; twomode_random: assort_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -472,8 +472,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -482,9 +482,9 @@
      "definition_gives": "A loop is an edge from a node to itself: it adds to \\(M_{c,c}\\) on the diagonal.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: mixing_degree_subset; multi_loops_dir: mixing_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -493,9 +493,9 @@
      "definition_gives": "Each parallel edge counts: \\(M\\) counts edges, not distinct pairs.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: mixing_degree_subset; multi_loops_dir: mixing_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -504,9 +504,9 @@
      "definition_gives": "Directed graphs give an asymmetric \\(M\\) by source and target class; undirected graphs a symmetric one with each edge in both orders.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (karate: mixing_degree_subset; gnp_dir_dense: mixing_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -515,9 +515,9 @@
      "definition_gives": "With weights, each edge adds its weight instead of 1.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (weighted_und: mixing_degree_subset; weighted_dir: mixing_degree_subset; real_weights_und: mixing_degree_subset; real_weights_dir: mixing_degree_subset).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }

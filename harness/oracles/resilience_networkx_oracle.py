@@ -68,9 +68,10 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
-        return None
-    return compute(spec, fx)
+    try:
+        return compute(spec, fx)
+    except ZeroDivisionError as exc:           # no node outside the group
+        raise unit.Refused(f"ZeroDivisionError: {exc}") from exc
 
 
 if __name__ == "__main__":

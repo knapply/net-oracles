@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # oracle-env: graph-tool
-# oracle-entries: graphtool in core descriptive topography spectral subgroups roles trees flow
+# oracle-entries: graphtool in core descriptive topography spectral subgroups roles trees flow assortativity
 """Golden values from graph-tool (Peixoto 2014, `peixoto2014graphtool`) for the core measures:
 degree and strength, betweenness (node and edge), the triad census, reciprocity, clustering and
 transitivity, shortest-path distances and what is read from them (mean distance, diameter,
@@ -41,7 +41,8 @@ import unit  # noqa: E402
 
 ORACLE = "graphtool"
 MISSING = NA        # no value at a node (unreachable from the start), as the trees oracles
-AREA = ("core", "descriptive", "topography", "spectral", "subgroups", "roles", "trees", "flow")
+AREA = ("core", "descriptive", "topography", "spectral", "subgroups", "roles", "trees", "flow",
+        "assortativity")
 EPS = 1e-15
 MAX_ITER = 1000000     # a power iteration can stall a few ulps above EPS: it then stops here
 gt.openmp_set_num_threads(1)
@@ -135,6 +136,129 @@ def spectral_radius(g, weighted):
         idx = np.flatnonzero(comp == c)
         best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))
     return best
+
+
+def pair_counts(g, at_source, at_target):
+    """How many arcs go from a vertex with one integer property to a vertex with another: graph-tool's
+    corr_hist with one bin per value (an undirected edge from each of its ends)."""
+    bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]
+    return np.asarray(gt.corr_hist(g, at_source, at_target, bins=bins, float_count=False)[0], dtype=float)
+
+
+def mixing_table(fx, e):
+    """mixing_matrix: the counts between the values of dim1 and dim2. With one attribute an
+    undirected network's table is folded into its upper triangle, as the entry's layout is; the
+    counts are graph-tool's."""
+    n, direction = fx.n, e.get("direction", "all")
+    same = "dim2" not in e
+
+    def property_of(g, name):
+        return g.new_vp("int", vals=[int(x) for x in node_rule(name, n)])
+    g = build(fx, directed=False) if direction == "all" and not same else build(fx)
+    d1 = property_of(g, e["dim1"])
+    d2 = d1 if same else property_of(g, e["dim2"])
+    if fx.directed and direction == "in" and not same:
+        return pair_counts(g, d2, d1)               # the sender's group by the receiving node
+    m = pair_counts(g, d1, d2)
+    if same and not fx.directed:
+        return np.triu(m) + np.tril(m, -1).T
+    return m.T if same and direction == "in" else m
+
+
+def ei_from_table(m, scope, groups):
+    """(E - I) / (E + I) from a row of the mixing table, the entry's reading of it."""
+    out = []
+    for i, row in enumerate(m):
+        inside = row[i if scope == "group" else groups[i]]
+        outside = row[i + 1:].sum() if scope == "group" else row.sum() - inside
+        out.append((outside - inside) / (outside + inside) if inside + outside else math.nan)
+    return out
+
+
+def leaving(fx, e):
+    """The arcs an assortativity entry counts, an undirected edge as one arc each way (a loop
+    once): `subset`, those that leave an even node; keep both_ends, those between two."""
+    out = []
+    for a, b in zip(fx.src, fx.tgt):
+        out += [(a, b)] if fx.directed or a == b else [(a, b), (b, a)]
+    both = e.get("keep") == "both_ends"
+    return [(a, b) for a, b in out if not e.get("subset") or (a % 2 == 0 and (b % 2 == 0 or not both))]
+
+
+def degree_mixing(fx, e):
+    """The (degree, degree) pairs of those arcs: degrees from the whole network, counts by corr_hist."""
+    g = build(fx)
+    kinds = (e.get("x", "out"), e.get("y", "in")) if fx.directed else ("out", "out")
+    h = build(fx, edges=[(a, b, 1.0) for a, b in leaving(fx, e)], directed=True)
+    if h.num_edges() == 0:
+        return []
+    x, y = (h.new_vp("int", vals=g.degree_property_map(k).a[:fx.n]) for k in kinds)
+    m = pair_counts(h, x, y)
+    return [(i, j, m[i, j]) for i, j in zip(*np.nonzero(m))]
+
+
+def neighbour_degrees(fx, e):
+    """The mean degree at the far end of the edges at each node (avg_nbr_deg) or at the nodes of
+    each degree (avg_deg_conn), by avg_neighbor_corr with one bin per node or degree; every edge
+    is weighed by its weight where the entry says so. The edges are given as arcs from the node to
+    its neighbour: an undirected edge from both ends (a loop is met from both), a directed one from
+    its tail (source out), its head (in) or both. Without edges there is no neighbour to
+    average over, and the entry writes 0."""
+    per_node = e["fn"] == "avg_nbr_deg"
+    kinds = [e.get(k, "out" if per_node else "in+out") if fx.directed else "in+out" for k in ("source", "target")]
+    whole = build(fx)
+    name = {"out": "out", "in": "in", "in+out": "total" if fx.directed else "out"}
+    near, far = (whole.degree_property_map(name[k]).a[:fx.n] for k in kinds)
+    arcs = []
+    for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
+        arcs += [(a, b, w)] if "out" in kinds[0] else []
+        arcs += [(b, a, w)] if "in" in kinds[0] else []
+    nodes = [v for v in range(fx.n) if v % 2 == 0 or not e.get("subset")]
+    g = build(fx, edges=[x for x in arcs if x[0] % 2 == 0 or not e.get("subset")], directed=True)
+    at = g.new_vp("int", vals=range(fx.n) if per_node else near)
+    to = g.new_vp("int", vals=far)
+    here = nodes if per_node else sorted({int(near[v]) for v in nodes})
+    if g.num_edges() == 0:
+        mean = {}
+    else:
+        mean = gt.avg_neighbor_corr(g, at, to, bins=np.arange(max(here) + 2),
+                                    weight=g.ep.weight if e.get("weighted") else None)[0]
+        used = {int(at[v]) for v in nodes if g.vertex(v).out_degree()}
+        mean = {k: float(mean[k]) for k in used}
+        if not all(math.isfinite(x) for x in mean.values()):
+            return None                     # the weights at some degree add up to 0: 0/0
+    return [mean.get(k, 0.0) if per_node else (k, mean.get(k, 0.0)) for k in here]
+
+
+def centralization(fx, e):
+    """The sum of the differences from the largest score, of graph-tool's closeness or eigenvector
+    centrality, over the divisor the entry states (Freeman's maximum on an undirected network;
+    the divisor of the tool the entry is named for on a directed one)."""
+    n = fx.n
+    if n < (2 if fx.directed and e["fn"] == "centralization" else 3):
+        return math.nan                     # the divisor is 0
+    if e["fn"] == "centralization_eigenvector":
+        g = build(fx, directed=False)
+        part, sizes = gt.label_components(g)
+        lead = sorted((float(gt.eigenvector(gt.GraphView(g, vfilt=part.a == c), epsilon=EPS, max_iter=MAX_ITER)[0])
+                       for c, size in enumerate(sizes) if size > 1), reverse=True)
+        if len(lead) > 1 and lead[0] - lead[1] <= 1e-8 * lead[0]:
+            return None                     # two components share the leading eigenvalue: no one vector
+        _lam, x = gt.eigenvector(g, epsilon=EPS, max_iter=MAX_ITER)
+        c = np.abs(np.array(x.a[:n], dtype=float))
+        if not c.max() > 0:
+            return None                     # no edges: graph-tool's iteration has nothing to scale
+        return float((1 - c / c.max()).sum() / (n - 2))
+    if e.get("convention") == "sna":
+        g = build(fx, edges=simple_edges(fx))
+        c = vals(gt.closeness(g, norm=True), n)
+        reached = gt.count_reachable(g).a[:n]
+        c = [x if r == n else 0.0 for x, r in zip(c, reached)]
+    else:
+        g = build(fx)
+        c = vals(gt.closeness(g, norm=True), n)
+    top = (n - 1) ** 2 / n if fx.directed else (n - 1) * (n - 2) / (2 * n - 3)
+    return math.fsum(max(c) - x for x in c) / top
 
 
 def compute(variant, spec, fx):
@@ -242,8 +366,12 @@ def compute(variant, spec, fx):
         if fn == "closeness" and e.get("unreachable") != "ignore":
             return None
         h, w = lengths(view(fx, e.get("mode", "out")), e)
-        c = gt.closeness(h, weight=w, norm=bool(e.get("normalized")), harmonic=fn == "harmonic")
-        return vals(c, n)
+        c = vals(gt.closeness(h, weight=w, norm=bool(e.get("normalized")), harmonic=fn == "harmonic"), n)
+        # A node that reaches others only at distance 0 (ties of length 0) has a sum of 0 and no
+        # reciprocal; graph-tool gives Infinity there, NetworKit and NetworkX 0, and the definition no value.
+        # (With norm = True a node that reaches no other is 0/0, nan, not Infinity.)
+        zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))
+        return None if zero_sum else c
     if fn == "eigenvector":
         if e.get("simple") or e.get("symmetrize"):
             return None
@@ -300,6 +428,22 @@ def compute(variant, spec, fx):
             # than give strengths: neither is the entry's quantity
             return None
         return [gt.scalar_assortativity(g, "total")[0]]
+    if fn == "mixing_matrix":
+        return [tuple(r) for r in mixing_table(fx, e)] if n else []
+    if fn == "ei_index" and e.get("counting") == "homophily":
+        if n == 0:
+            return []
+        scope, same = e["scope"], {"dim1": e["groups"]}
+        table = mixing_table(fx, same if scope == "group" else {"dim1": "id", "dim2": e["groups"]})
+        return ei_from_table(table, scope, [int(x) for x in node_rule(e["groups"], n)])
+    if fn == "mixing" and e.get("kind") == "degree" and not wt:
+        return degree_mixing(fx, e)
+    if fn in ("avg_deg_conn", "avg_nbr_deg"):
+        return neighbour_degrees(fx, e) if n else []
+    if fn == "centralization_eigenvector" or (
+            fn == "centralization" and e["measure"] == "closeness" and e.get("mode") == "out"):
+        c = centralization(fx, e)
+        return None if c is None else [c]
     if fn == "coreness":
         g = build(fx)
         mode = {"all": "total", "out": "out", "in": "in"}[e["mode"]]

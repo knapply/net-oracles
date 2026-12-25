@@ -3,8 +3,8 @@
 
 A finding of kind defect says a tool is wrong, so it carries a program that shows it: `reproduction`
 (the program, complete: its imports and its input are in it), `reproduction_env` (the environment
-that runs it: `main`, an isolated Python environment of harness/oracles/envs, `graph-tool`, `r`, or
-one of the Java tools, `gephi` and `jgrapht`) and
+that runs it: `main`, an isolated Python environment of harness/oracles/envs, `graph-tool`, `r`,
+one of the Java tools, `gephi` and `jgrapht`, or `boost`, a C++ program compiled against its headers) and
 `reproduction_output` (what it prints with the versions of the locks: the wrong value and, beside
 it, the right one). A convention or a limitation may carry one too.
 
@@ -45,7 +45,8 @@ PACKAGES = {"networkx": (LOCKS / "main.txt", "networkx"), "pyigraph": (ENVS / "p
             "graphblas": (ENVS / "graphblas.txt", "graphblas-algorithms"),
             "gephi": (LOCKS / "downloads.txt", "gephi-toolkit"), "rsiena": (LOCKS / "r.txt", "RSiena"),
             "jgrapht": (LOCKS / "downloads.txt", "jgrapht-core"), "concorr": (LOCKS / "r.txt", "concorR"),
-            "graphtool": (LOCKS / "graph-tool.conda.lock", "graph-tool")}
+            "graphtool": (LOCKS / "graph-tool.conda.lock", "graph-tool"),
+            "boost": (LOCKS / "system-linux-64.conda.lock", "libboost-headers")}
 # environment -> the jars of downloads.txt its programs run on (name without its version)
 JARS = {"gephi": ("gephi-toolkit",), "jgrapht": ("jgrapht-core", "jgrapht-io", "jheaps", "antlr4-runtime", "apfloat")}
 JAVA_FLAGS = ["-Djava.awt.headless=true"]
@@ -98,11 +99,14 @@ def problems_of(f: dict) -> list[str]:
         return out + ["a reproduction needs reproduction_env and reproduction_output"]
     if not any(c.isalnum() for c in output):
         out.append("reproduction_output is empty: the program must print what it shows")
-    if env not in ("main", "r", "graph-tool", *JARS) and not (ENVS / f"{env}.txt").exists():
+    if env not in ("main", "r", "graph-tool", "boost", *JARS) and not (ENVS / f"{env}.txt").exists():
         return out + [f"unknown reproduction_env {env!r}"]
     if env in JARS:
         if "public class Repro" not in code or "static void main" not in code:
             out.append("a Java reproduction is a class Repro with a main method")
+    elif env == "boost":
+        if "#include <boost/" not in code or not re.search(r"\bint main\(", code) or "cout" not in code:
+            out.append("a C++ reproduction includes a header of Boost, has a main function and prints")
     elif env == "r":
         if not re.search(r"\blibrary\(|::", code) or not re.search(r"\b(?:print|cat)\(", code):
             out.append("an R reproduction loads its package and prints")
@@ -154,6 +158,12 @@ def command(env: str, path: Path, python: str | None) -> list[str]:
         jars = [subprocess.run([sys.executable, str(ROOT / "harness" / "tools" / "pinned_fetch.py"), jar_file(j)],
                                capture_output=True, text=True, check=True).stdout.split()[-1] for j in JARS[env]]
         return ["java", *JAVA_FLAGS, "-cp", os.pathsep.join(jars), str(path)]
+    if env == "boost":              # g++ and the headers of harness/tools/oracle_env.sh, or those of the machine
+        home = Path(os.environ.get("ORACLE_ENV", Path.home() / ".cache" / "oracle-env"))
+        own = [f"-isystem{home}/include"] if (home / "include" / "boost" / "graph").exists() else []
+        subprocess.run([os.environ.get("CXX", "g++"), "-std=c++17", "-O1", *own, str(path), "-o", str(path.with_suffix(""))],
+                       check=True)
+        return [str(path.with_suffix(""))]
     if python is None and env != "main":
         home = Path(os.environ.get("NETORACLES_ORACLE_ENVS", Path.home() / "oracle-envs"))
         python = str(home / env / "bin" / "python")
@@ -164,7 +174,7 @@ def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[b
     """(it prints what is recorded, stdout, stderr) of one finding's program."""
     env = f["reproduction_env"]
     with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / ("Repro.java" if env in JARS else "repro.R" if env == "r" else "repro.py")
+        path = Path(d) / ("Repro.java" if env in JARS else {"r": "repro.R", "boost": "repro.cpp"}.get(env, "repro.py"))
         path.write_text(f["reproduction"] + "\n")
         # one BLAS thread and one hash seed: the program must print the same everywhere
         e = dict(os.environ, PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1")

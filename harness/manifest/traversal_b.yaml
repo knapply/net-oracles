@@ -119,7 +119,7 @@ gb_antichain_width:
     networkx:
       call: "nx.algorithms.dag.antichain_width(M)"
     pyigraph:
-      call: "-1 unless g.is_dag(); else n minus the size of g.maximum_bipartite_matching() of the bipartite graph of pairs u -> v with v in g.subcomponent(u, mode = 'out') (Dilworth) (traversal_b_pyigraph_oracle.py)"
+      call: "NA unless g.is_dag(); else n minus the size of g.maximum_bipartite_matching() of the bipartite graph of pairs u -> v with v in g.subcomponent(u, mode = 'out') (Dilworth) (traversal_b_pyigraph_oracle.py)"
 
 gb_is_eulerian:
   params: {fn: gb_is_eulerian}
@@ -270,7 +270,9 @@ gb_mcb_weight:
     pyigraph:
       call: "total length of g.minimum_cycle_basis() on the multigraph (traversal_b_pyigraph_oracle.py)"
       undefined_when: [weighted, multi_edges]
-      undefined_reason: igraph's minimum cycle basis counts edges and ignores weights; NetworkX refuses parallel edges
+      undefined_reason: >-
+        python-igraph's minimum_cycle_basis takes no weights. With parallel edges the entry has no
+        value (see the definition).
 
 gb_edge_disjoint:
   non_numbers: [NA]

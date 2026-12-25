@@ -33,12 +33,23 @@
    "reason": {
     "type": "string",
     "minLength": 40,
-    "description": "The reason in plain words, complete for its state: checked-convention names the convention, what each side does, the relation between the tool's value and the reference value and the tolerance; checked-defect says what is wrong, on which inputs, observed against expected, the tool version and the finding; checked-no-value says on which inputs there is no value and why, with the error text if known; reported-in-docs says why the entry was not run and the documentation source."
+    "description": "The reason in plain words, written by scripts/reasons.py (checked-defect: scripts/defects.py) from the other fields, tools.json and capabilities.csv: why, the version that was run and the numbers of comparisons; for checked-defect what is wrong with its findings; for reported-in-docs why there is no comparison and where the tool lists the measure."
    },
    "short": {
     "type": "string",
     "minLength": 10,
-    "description": "One sentence for tooltips and table cells."
+    "description": "One sentence for tooltips and table cells. Written by scripts/reasons.py, except for not-judged (scripts/agreement.py)."
+   },
+   "why": {
+    "type": "string",
+    "minLength": 20,
+    "description": "checked-convention and not-judged: why the values differ or cannot be judged, in plain words. It holds no tested version and no number of comparisons; build.py --check refuses one, since scripts/reasons.py writes them into 'reason'."
+   },
+   "why_from": {
+    "enum": [
+     "manifest"
+    ],
+    "description": "Present when 'why' is still the comparison manifest's text, copied by scripts/agreement.py and refreshed on each run."
    },
    "reason_incomplete": {
     "type": "boolean",
@@ -50,14 +61,14 @@
    },
    "tool_version": {
     "type": "string",
-    "description": "Version of the tool that was run (checked states)."
+    "description": "The version of the tool that was run (from tools.json)."
    },
    "convention": {
     "type": "array",
     "items": {
      "type": "string"
     },
-    "description": "checked-convention: the conventions involved (normalization, direction, weights, self-loops, multi-edges, ties, defaults, scaling, ordering, ...)."
+    "description": "checked-convention: what the tools treat differently, in a few words each (normalization, direction, self-loops, parallel edges, undefined values, several valid answers, random choices, rounding, ...); 'defect F...' names a defect that causes the difference."
    },
    "relation": {
     "type": "string",
@@ -221,12 +232,6 @@
       "reason": {
        "type": "string"
       },
-      "convention": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      },
       "tolerance": {
        "type": "object",
        "additionalProperties": false,
@@ -378,6 +383,26 @@
    "documentation": {
     "type": "string",
     "description": "reported-in-docs: the documentation or API listing the entry is taken from."
+   },
+   "beside": {
+    "type": "object",
+    "required": [
+     "state",
+     "reason",
+     "short",
+     "reason_incomplete"
+    ],
+    "description": "checked-defect, written by scripts/defects.py: what the comparisons alone say, as the record the entry would have without the finding (the fields of this file without measure and tool). Absent when the comparisons agree.",
+    "properties": {
+     "state": {
+      "enum": [
+       "reported-in-docs",
+       "checked-convention",
+       "checked-no-value",
+       "not-judged"
+      ]
+     }
+    }
    }
   }
  }

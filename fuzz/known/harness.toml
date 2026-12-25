@@ -72,12 +72,12 @@ entry = "centralization_eigenvector"
 tool = "definition"
 class = "harness"
 group = "H4"
-against = ["igraph"]
+against = ["graphtool", "igraph"]
 when = ["symmetric_nodes"]
 # the bound: n differences, each within the measure's relative tolerance 1e-12 of an eigenvector entry
 # of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
 within = {abs = 1.0e-10}
-alone = ["igraph"]
+alone = ["graphtool", "igraph"]
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
@@ -96,20 +96,13 @@ cause = "determinant_zero_row"
 what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
 
 [[key]]
-entry = "classical_mds_points"
-tool = "stats"
-class = "harness"
-group = "H10"
-within = {abs = 1.0e-12}
-what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
 class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
@@ -151,6 +144,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"

@@ -47,7 +47,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n == 0 or "loops" in fx.tags:
+    if fx.n == 0:
         return None
     return compute(fx, spec["params"])
 

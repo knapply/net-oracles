@@ -5,6 +5,11 @@ The adapter converts the graph to the suite's serialized format once (--prepare,
 runs the suite's own kernel binary and reads the per-trial times it prints (the suite times only the
 kernel). The binaries are built from the commit in bench/gapbs.pin into $GAPBS_DIR (default
 ~/.cache/net-oracles-bench/gapbs). Memory is the peak of the whole process tree, taken by the runner.
+
+The kernels keep no result, so the proof of equal work is a run of its own, outside the clock (`proof`,
+at fetch): the same binary on the same file, source and threads, one trial, with the suite's analysis
+(-a) and its verifier (-v). The digest holds the count the analysis prints, and only when the verifier
+printed PASS; anything else gives no digest, which bench/verdict.py flags `work-unproven`.
 """
 import json
 import os
@@ -39,6 +44,27 @@ def build():
     open(os.path.join(DIR, ".pin-" + pin()), "w").close()
 
 
+def all_nodes(sg, n):
+    """Give the serialized graph `sg` its n nodes. The suite's converter takes the largest id that has an edge for
+    the last node, so nodes without an edge at the end are lost: kron14 had one component too few. The file is a
+    direction byte, the number of arcs and of nodes (64 bits each), then per direction the node offsets (64 bits,
+    one more than nodes) and the arc heads (32 bits)."""
+    with open(sg, "rb") as f:
+        data = f.read()
+    directed, arcs, has = data[0], int.from_bytes(data[1:9], "little"), int.from_bytes(data[9:17], "little")
+    index, heads, sides = 8 * (has + 1), 4 * arcs, 2 if directed else 1
+    if directed > 1 or has > n or len(data) != 17 + sides * (index + heads):
+        raise ValueError(f"{sg}: not the serialized graph this adapter knows")
+    if has == n:
+        return
+    with open(sg + ".part", "wb") as f:
+        f.write(data[:9] + n.to_bytes(8, "little"))
+        for side in range(sides):
+            at = 17 + side * (index + heads)
+            f.write(data[at:at + index] + data[at + index - 8:at + index] * (n - has) + data[at + index:at + index + heads])
+    os.replace(sg + ".part", sg)
+
+
 def prepare(path):
     import numpy as np
     build()
@@ -53,6 +79,7 @@ def prepare(path):
         outs.append((path + ".sym.sg", ["-s"]))
     for out, flags in outs:
         subprocess.run([os.path.join(DIR, "converter"), "-f", el, *flags, "-b", out], check=True, stdout=subprocess.DEVNULL)
+        all_nodes(out, n)
     os.remove(el)
 
 
@@ -62,8 +89,27 @@ OUTSIDE = "the suite reads its serialized graph in every call; its own timer cov
 RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
 
 
-def kernel(graph, measure, threads, reps):
-    """(trial seconds, error note) of one run of the suite's kernel binary."""
+# measure -> (digest key, what the analysis (-a) prints); the counts do not depend on the run.
+# Seen in runs of the pinned commit on kron10 and dkron8 (24 December 2026). A pattern that does not match
+# gives no digest, so the cell is flagged `work-unproven` and the smoke test fails: it cannot give a
+# wrong proof.
+#
+# The triangle kernel returns one total, a work class of its own (measures.yaml): it is never compared
+# with tools that return the triangles at every node.
+#
+# No entry: PageRank, the only subject of its work class, with nothing to be compared with; and
+# betweenness, which cannot be put on the shared work (measures.yaml `no_proof`). `bc` runs a stated
+# number of iterations, each from a source: the suite's own draw, or with -r the same one every time, so
+# never the 16 shared sources in one run. It keeps no scores, and divides them by the largest one
+# before it prints a few, so the sum over the nodes, which is known exactly (bench/reference.py),
+# cannot be recovered from its output, and its scores are in single precision.
+PROOF = {"bfs": ("reached", r"BFS Tree has (\d+) nodes"), "components": ("components", r"There are (\d+) components"),
+         "triangles": ("triangles", r"^\s*(\d+) triangles")}
+PROOF_S = 300  # the verifier is a plain serial search: past this many seconds there is no proof
+
+
+def command(graph, measure, reps):
+    """The kernel's command line, the same for a timed call and for its proof."""
     n, directed = common.read_header(graph)
     src = common.pick_sources(None, n, os.path.basename(graph), graph_path=graph)  # needs PATH.sources
     k = KERNELS[measure]
@@ -73,6 +119,33 @@ def kernel(graph, measure, threads, reps):
         cmd += ["-r", str(src[0])]
     elif k == "bc":
         cmd += ["-i", str(len(src))]
+    return cmd
+
+
+def digest_from(measure, text):
+    """The digest a proof run's output gives: {} unless the verifier passed and the count is there."""
+    if measure not in PROOF or re.findall(r"^Verification:\s+(\S+)", text, re.M) != ["PASS"]:
+        return {}
+    key, pattern = PROOF[measure]
+    found = re.findall(pattern, text, re.M)
+    return {key: int(found[0])} if len(found) == 1 else {}
+
+
+def proof(graph, measure, threads):
+    """The digest of one untimed run of the kernel with the suite's analysis and verifier on."""
+    if measure not in PROOF:
+        return {}
+    try:
+        p = subprocess.run(command(graph, measure, 1) + ["-a", "-v"], capture_output=True, text=True, timeout=PROOF_S,
+                           env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    return digest_from(measure, p.stdout) if p.returncode == 0 else {}
+
+
+def kernel(graph, measure, threads, reps):
+    """(trial seconds, error note) of one run of the suite's kernel binary."""
+    cmd = command(graph, measure, reps)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
     except OSError as e:
@@ -83,7 +156,7 @@ def kernel(graph, measure, threads, reps):
 
 def session():
     """Protocol 1 (bench/PROTOCOL.md): the kernel binary runs once per call."""
-    graph, threads = None, 1
+    graph, threads, kept = None, 1, None
     for line in sys.stdin:
         if not line.strip():
             continue
@@ -92,7 +165,7 @@ def session():
         resp = {"op": op, "ok": True}
         if op == "hello":
             resp |= {"name": "gapbs", "version": pin()[:12], "protocol": 1, "entries": sorted(KERNELS), "work": {}, "outside_clock": OUTSIDE,
-                     "clock_resolution": RESOLUTION}
+                     "clock_resolution": RESOLUTION, "kernel": "child"}  # each kernel is a process of its own
         elif op == "load":
             graph = req["path"]
             threads = int(req.get("threads") or 0) or len(os.sched_getaffinity(0))
@@ -110,9 +183,9 @@ def session():
                 times, err = kernel(graph, req["entry"], threads, max(int(req.get("repeats") or 1), 1))
                 resp |= {"status": "error" if err else "ok", "seconds": times, "threads": threads, "note": err}
                 if req.get("keep"):
-                    resp["handle"] = "0"
+                    resp["handle"], kept = "0", req["entry"]
         elif op == "fetch":
-            resp["digest"] = {}
+            resp["digest"] = proof(graph, kept, threads)
         elif op == "calib":
             resp["seconds"] = [0.0]
         elif op == "quit":
@@ -141,6 +214,8 @@ def main():
     row["seconds"], err = kernel(args.graph, args.measure, threads, args.reps)
     if err:
         row["status"], row["note"] = "error", err
+    else:
+        row["digest"] = proof(args.graph, args.measure, threads)
     print(json.dumps(row))
 
 

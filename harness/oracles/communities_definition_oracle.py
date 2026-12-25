@@ -178,6 +178,13 @@ def cell(variant, v, fx):
         # the labels a tool answers with (the entry's `object`); this is the value it must equal
         # (harness/constant_references.tsv), on a graph with a node.
         return [1.0] if fx.n else None
+    if e.get("output") == "value_and_labels":
+        # A stated value is that of the stated partition or it is wrong: 1, which the runner computes
+        # from the value and the labels answered (the entry's `object`). Nothing where no value exists:
+        # no edge (the energy), no edge of an undirected network but self-links (the codelength).
+        if e["fn"] == "infomap" and fx.directed:
+            return [1.0] if fx.n else None
+        return [1.0] if any(a != b for a, b in zip(fx.src, fx.tgt)) else None
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
         return seed_sample(unit.sample_params(v, fx), fx)
     if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":

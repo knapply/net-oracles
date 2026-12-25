@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "cr_mean_min",
+ "group": "O33",
+ "tool": "boost"
+}

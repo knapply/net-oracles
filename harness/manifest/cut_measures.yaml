@@ -5,9 +5,10 @@
 # sets, and encodings in a candidate's adapter.
 #
 # The NetworkX oracle reads each fixture as a Graph or DiGraph, or a
-# multigraph when it has parallel edges (edges then count once each). Where
-# NetworkX raises ZeroDivisionError the oracle writes
-# the IEEE value of the quotient (inf, or NaN for 0/0). NetworkX's
+# multigraph when it has parallel edges (edges then count once each). Where a
+# function of NetworkX raises ZeroDivisionError the network has no NetworkX
+# value; the definition gives the IEEE value of the quotient (inf, or NaN for
+# 0/0) and is alone there. NetworkX's
 # cut_size of a directed graph raises TypeError without T, so the oracle
 # passes the complement of S explicitly.
 
@@ -21,6 +22,10 @@ cut_measures:
       call: "the nine measures from their formulas over the edge list, exact fractions (cut_measures_definition_oracle.py)"
     networkx:
       call: "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion, mixing_expansion, node_expansion, boundary_expansion with S = even nodes, T = the rest"
+      undefined_on: [empty, pair, single_node]
+      undefined_reason: >-
+        NetworkX raises ZeroDivisionError: a set of volume 0 (all three networks), an empty T
+        (single_node) or a network without edges. The definition gives the quotient as inf or nan.
 
 cut_measures_overlap:
   non_numbers: [nan, inf]
@@ -32,6 +37,10 @@ cut_measures_overlap:
       call: "as cut_measures with T = nodes v % 3 == 1, which overlaps S; the cut is the edges with one end in S and the other in T (arcs from S to T or from T to S), each counted once"
     networkx:
       call: "the same functions with T = nodes v % 3 == 1"
+      undefined_on: [empty, pair, single_node]
+      undefined_reason: >-
+        NetworkX raises ZeroDivisionError: a set of volume 0 (all three networks), an empty T
+        (single_node) or a network without edges. The definition gives the quotient as inf or nan.
       # an arc counted twice raises the cut and every ratio built on it, and leaves the volumes
       expect: [{ge: true}]
       differs_when: [directed]
@@ -43,13 +52,34 @@ cut_measures_overlap:
         NetworkX returns a cut of 2; complete5_dir: 10 arcs cross, NetworkX 13. The ratios
         built on the cut follow it. Disjoint sets (cut_measures) and undirected graphs agree.
 
+# The weighted mixing expansion is an entry of its own (below): NetworkX reads it another way than
+# the definition, and the other eight measures agree.
 cut_measures_weighted:
-  params: {fn: cut_measures, t: complement, weighted: true}
+  params: {fn: cut_measures, t: complement, weighted: true, leave_out: mixing_expansion}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "weighted cut and volumes (strengths); mixing expansion = weighted cut over twice the total weight of the edges (the cut over twice the edges, an edge of weight w counted as w parallel edges in both)"
+      call: "the eight measures other than the mixing expansion: weighted cut and volumes (strengths), and their quotients"
     networkx:
-      call: "the same functions with weight = 'weight', but the mixing expansion as nx.cut_size(weight) / (2 G.size(weight)): nx.mixing_expansion(weight = 'weight') divides the weighted cut by twice the number of edges, a weighted sum over a count (les_miserables: 0.8878 where the cut is 0.275 of twice the total weight; real_small_bea_use71: 1112.17 for a share that cannot pass 1/2)"
+      call: "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion with weight = 'weight'; node_expansion, boundary_expansion (counts of nodes)"
+
+mixing_expansion_weighted:
+  params: {fn: cut_measures, t: complement, weighted: true, only: mixing_expansion}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "weighted cut over twice the total weight of the edges (the cut over twice the edges, an edge of weight w counted as w parallel edges in both)"
+    networkx:
+      call: "nx.mixing_expansion(G, S, T, weight = 'weight')"
+      expect: [{same_as: definition/mixing_expansion_weighted_as_networkx}]
+      differs_when: [weighted]
+      reason: >-
+        NetworkX divides the weighted cut by twice the number of edges, as its documentation says
+        ("the quotient of the cut size and twice the number of edges in the graph"), so the weights
+        enter the cut and not the total. The result is no share of the weight: it changes with the
+        unit of the weights and can pass 1/2 (real_small_bea_use71: 1112.17), where a cut edge
+        counted against the whole weight cannot. With every weight 1 the two are equal.

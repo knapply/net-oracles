@@ -152,7 +152,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums")
+               "path_sums", "modularity_matrix")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -214,7 +214,7 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
     method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
-    `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
+    `tol`, or the function's default). power_step: for kinds hits, pagerank and nx_power (HITS), the
     threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
     for kind path_sums, the number the side adds to every distance. cap: for the kinds of the Laplacian, the
     largest bound relative to the measure's scale that is given (infinite: whatever the size, for a known key that
@@ -224,7 +224,9 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     params = params or {}
     try:
         if kind == "pagerank":
-            return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
+            step = power_step if power_step is not None else (
+                None if power_tol is None else n * float(power_tol))
+            return _pagerank_bound(n, edges, directed, params, step, candidate)
         if kind == "nx_power":
             return _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate)
         if kind == "hits":
@@ -241,6 +243,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _assortativity_bound(n, edges, directed, params)
         if kind == "reciprocal_mean":
             return _reciprocal_mean_bound(n, edges, directed, params)
+        if kind == "modularity_matrix":
+            return _modularity_matrix_bound(n, edges, directed, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
         if kind in ("current_flow", "second_order", "kemeny"):
@@ -422,7 +426,7 @@ def _path_sums_bound(n, edges, directed, params, offset):
     return bounds
 
 
-def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
+def _pagerank_bound(n, edges, directed, params, step, candidate):
     """Personalized PageRank (walks_ppr: damping d = 1 - alpha, a restart distribution p; the
     values sum to 1), an absolute bound on every element.
 
@@ -431,7 +435,7 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     pagerank, its documented rule): the error e_k = x_k - x obeys e_k = d M e_{k-1}, so ||e_k||_1
     <= d ||e_{k-1}||_1, and ||e_{k-1}||_1 <= ||x_k - x_{k-1}||_1 + ||e_k||_1 gives ||e_{k-1}||_1 <=
     n tol / (1 - d); the returned x_k is within d n tol / (1 - d) in the 1-norm, so on every
-    element. The local push of Andersen, Chung and Lang (the candidate's method push, parameter
+    element. step is that threshold n tol (`power_tol` times n, or a side's `power_step`: tol divided by n). The local push of Andersen, Chung and Lang (the candidate's method push, parameter
     eps) keeps x = q + PPR(r) exactly, q its estimate and r >= 0 its residual, and stops when r(u) <
     eps d(u) at every node (d(u) the out-degree, or out-strength weighted; a node without one is
     taken as 1); PPR maps a nonnegative r to a vector of 1-norm at most ||r||_1, so the error is at
@@ -450,8 +454,8 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     if weighted and any(w < 0 for _a, _b, w in edges):
         return None
     rounding = tau(n) * (1 + d) / (1 - d)
-    if power_tol is not None:
-        return [d * n * float(power_tol) / (1 - d) + rounding] * n
+    if step is not None:
+        return [d * float(step) / (1 - d) + rounding] * n
     if not candidate:
         return [0.0] * n
     if params.get("method") != "push":
@@ -885,6 +889,50 @@ def _assortativity_bound(n, edges, directed, params):
     if not bound <= CONDITIONED_MAX:
         return None
     return [bound]
+
+
+def _modularity_matrix_bound(n, edges, directed, params):
+    """The modularity matrix with weights, B_uv = A_uv - k_u k_v / m (k the out- and in-strengths, m
+    their total; undirected: k the row sums of A, m their total), row by row.
+
+    Model. A side adds up the d_u weights at u, the d_v at v, all q of them for m, and the p of the
+    cell, in some order, so each sum is within gamma_(terms) of its sum of absolute values (higham2002accuracy);
+    then it multiplies, divides and subtracts, with gamma_3. With K and M the sums of absolute weights
+    the term P = k_u k_v / m is off by at most K_u K_v / |m| (gamma_(d_u) + gamma_(d_v) + gamma_q M / |m| + gamma_3)
+    to first order, the cell by gamma_p |A|_uv, and the difference rounds by u |B_uv|. Where one edge holds nearly
+    the whole weight, A_uv and P are nearly equal and B_uv is far smaller than either: the bound is
+    relative to them, not to B_uv. None where m is not larger than its own error (0/0 or undetermined), and
+    none above CONDITIONED_MAX of the largest element."""
+    if not params.get("weighted") or not edges:
+        return None
+    from fractions import Fraction
+    cell, mass, terms = {}, {}, {}
+    for a, b, w in edges:
+        for i, j in ((a, b),) if directed or a == b else ((a, b), (b, a)):
+            cell[i, j] = cell.get((i, j), Fraction(0)) + Fraction(w)
+            mass[i, j] = mass.get((i, j), 0.0) + abs(w)
+            terms[i, j] = terms.get((i, j), 0) + 1
+    row, col = ([[Fraction(0), 0.0, 0] for _ in range(n)] for _ in range(2))
+    for (i, j), w in cell.items():
+        for s in (row[i], col[j]):
+            s[0] += w
+            s[1] += mass[i, j]
+            s[2] += terms[i, j]
+    total, whole, q = sum(s[0] for s in row), math.fsum(s[1] for s in row), sum(s[2] for s in row)
+    if not abs(float(total)) > 2 * _gamma(q) * whole:
+        return None
+    ratio = whole / abs(float(total))
+    out, peak = [], 0.0
+    for i in range(n):
+        for j in range(n):
+            b = float(cell.get((i, j), 0) - row[i][0] * col[j][0] / total)
+            p = row[i][1] * col[j][1] / abs(float(total))
+            out.append((1 + 1e-6) * (p * (_gamma(row[i][2]) + _gamma(col[j][2]) + _gamma(q) * ratio + _gamma(3))
+                                     + _gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0) + U * abs(b)))
+            peak = max(peak, abs(b))
+    if not max(out) <= CONDITIONED_MAX * peak:
+        return None
+    return out
 
 
 def _laplacian_bound(kind, n, edges, directed, params, cap):
@@ -1441,12 +1489,17 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
     return sp if sp.cls in ("not_unique", "unresolved") else None
 
 
-def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
+def subspace_valid(spec: dict, ospec: dict, sp, values, other=None) -> tuple[bool, str]:
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
     valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
     with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
-    the nodes of zero component allow (runner.leading_eigen.check)."""
-    from runner import hits_spectrum, leading_eigen
+    the nodes of zero component allow (runner.leading_eigen.check).
+
+    `other`: (entry, oracle block, values) of the same tool's other HITS vector on the graph. Hubs and
+    authorities that are each valid must also be one answer (runner.hits_spectrum.pair_check), else
+    neither passes; a tool that has no call for the pair (`pair: separate`) is judged vector by vector,
+    and an `other` that is no valid vector is its own entry's finding."""
+    from runner import hits_spectrum, leading_eigen, not_unique
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
     if spec["uniqueness"] == leading_eigen.KIND:
@@ -1454,8 +1507,17 @@ def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"
-    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_,
-                                        power_residual(ospec, sp))
+    residual = power_residual(ospec, sp)
+    ok, why = hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_, residual)
+    if not ok or other is None or not not_unique.joint(ospec, other[1]):
+        return ok, why
+    if not subspace_valid(other[0], other[1], sp, other[2])[0]:
+        return True, ""
+    second = [v[0] if isinstance(v, tuple) else v for v in other[2]]
+    hubs, authorities = (flat, second) if params["which"] == "hubs" else (second, flat)
+    rel2, abs2 = tolerance(other[0], other[1])
+    return hits_spectrum.pair_check(sp, hubs, authorities, max(rel, rel2), max(abs_, abs2),
+                                    max(residual, power_residual(other[1], sp)))
 
 
 def power_residual(ospec: dict, sp) -> float:

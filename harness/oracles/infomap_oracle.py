@@ -23,6 +23,8 @@ Two uses, one per kind of variant:
   nodes, recorded in the codelength, self-links kept (as `map_equation*`). A
   second search, so the value is compared exactly where both searches end at
   the same codelength; the manifest names the fixtures where they do not.
+- `infomap_codelength_of_partition`: Infomap's codelength and modules as the runner checks a
+  candidate's (runner/objects.py codelength_of_partition): is the length that of the partition?
 - `map_equation*`: the codelength Infomap computes for the fixed partition
   floor(3 v / n) without searching (no_infomap, the partition given as the
   initial partition): Infomap's own map equation, a second source for the
@@ -42,8 +44,12 @@ from __future__ import annotations
 
 import sys
 import importlib.metadata
+from pathlib import Path
 
 from infomap import Infomap
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import objects  # noqa: E402
 
 import map_equation as defn
 from tool_common import cell_of
@@ -99,7 +105,17 @@ def compute(variant: str, spec: dict, fx):
         return None    # the search is not settled there (the manifest's reason): no value is written
     if e["fn"] == "map_equation":
         return [fixed_partition_length(fx, weighted)]
-    has_links = any(a != b for a, b in zip(fx.src, fx.tgt))
+    if e.get("output") == "value_and_labels":
+        if fx.directed:
+            length, membership = directed_search(fx, False)
+        elif any(a != b for a, b in zip(fx.src, fx.tgt)):
+            length, membership = infomap_run(fx, False, False)
+        else:
+            return None
+        return objects.of_fixture(spec, fx, [length, *membership])
+    # an undirected network whose links all weigh 0 has no random walk either
+    has_links = any(a != b and (fx.directed or not weighted or fx.weights[i] != 0)
+                    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)))
     if variant == "infomap_codelength" and fx.directed:
         length, membership = directed_search(fx, weighted)
         exact = defn.map_equation(fx, membership, weighted)

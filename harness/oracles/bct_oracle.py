@@ -46,10 +46,8 @@ def batch(fixtures: Path, out: Path) -> None:
     zpath = Path(sr.pinned(ARCHIVE)[0])   # its sha256 checked on this use
     print(f"   BCT archive {zpath.name}", file=sys.stderr)
     src = sr.ROOT / "oracles" / "system" / "bct" / "oracle.m"
-    with tempfile.TemporaryDirectory() as tmp:
-        with zipfile.ZipFile(zpath) as z:
-            z.extractall(tmp)
-        env = dict(os.environ, FIXTURES=str(fixtures), OUT=str(out), BCT=tmp, BCT_RELEASE=RELEASE)
+    with sr.built("bct", lambda d: zipfile.ZipFile(zpath).extractall(d)) as tmp:
+        env = dict(os.environ, FIXTURES=str(fixtures), OUT=str(out), BCT=str(tmp), BCT_RELEASE=RELEASE)
         os.environ.update(env)
         res = sr.run([octave, "--no-gui", "--quiet", str(src)])
         _VERSION[:] = [res.stdout.strip().splitlines()[-1]]

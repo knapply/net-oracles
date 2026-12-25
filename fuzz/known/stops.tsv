@@ -287,16 +287,13 @@ isomorphism_definition_oracle.py	^declined: more than 1000000 maximal cliques$		
 isomorphism_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of the script: every relabeling of the nodes is tried
 isomorphism_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 matching_definition_oracle.py	^declined: more than 16 nodes$		17	size limit of the script: every subset of the nodes is a state of the search
-networkit_oracle.py	^declined: NetworKit counts loops or parallel edges otherwise here$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit has no undirected reading of a directed graph here$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit takes an undirected graph here$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit's group closeness needs a connected graph$		0	the tool answers another question there
 networkit_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
 networkit_oracle.py	^declined: a negative length, on which NetworKit's search does not end$		0	the formula divides by the value or takes a shortest path that does not exist
 networkit_oracle.py	^declined: edge ids are ambiguous with parallel edges or loops$		0	the tool answers another question there
-networkit_oracle.py	^declined: fewer than three nodes: no pair to normalize by$		0	the measure is of what the graph lacks
 networkit_oracle.py	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
-networkit_oracle.py	^declined: no edges, or fewer than three nodes: no triple$		0	the measure is of what the graph lacks
 networkit_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 nx_order_definition_oracle.py	^declined: a negative weight: a negative product has no real geometric mean$		0	the formula divides by the value or takes a shortest path that does not exist
 nx_order_definition_oracle.py	^declined: every weight 0: no largest one to share by$		0	the formula divides by the value or takes a shortest path that does not exist

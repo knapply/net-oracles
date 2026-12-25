@@ -105,6 +105,19 @@ ucinet_closeness <- function(m, meta, out) {
   (n - 1) / rowSums(d)
 }
 
+# Freeman's index over the largest value a network with a tie from every node to itself allowed can
+# have: diag = TRUE of sna's degree, for the scores and for its maximum. The matrix holds the number
+# of ties of each pair, self-ties on the diagonal, which sna adds up.
+sna_degree_in_loops <- function(fx) {
+  counts <- matrix(0, fx$n, fx$n)
+  for (i in seq_along(fx$from)) {
+    a <- fx$from[i] + 1L
+    b <- fx$to[i] + 1L
+    counts[a, b] <- counts[a, b] + 1
+  }
+  sna::centralization(counts, sna::degree, mode = "digraph", diag = TRUE, cmode = "indegree")
+}
+
 sna_values <- function(variant, m, meta) {
   gmode <- if (meta$directed) "digraph" else "graph"
   path_mode <- if (meta$directed) "directed" else "undirected"
@@ -190,5 +203,8 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta) else
-             decline("no nodes"))
+           function(variant, spec, fx) {
+             if (fx$n == 0) return(decline("no nodes"))
+             if (variant == "centralization_degree_in") return(sna_degree_in_loops(fx))
+             sna_values(variant, fx$m, fx$meta)
+           })

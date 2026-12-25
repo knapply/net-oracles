@@ -111,6 +111,38 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [1.0, 2.0], "y": [1.0]}, [dict(KEY, within={"shape": True})]),
                          {("x", "y"): "known"})
 
+    def test_fewer_holds_only_for_a_part_of_the_other_side(self):
+        """A tool that leaves cycles out is known, one that invents or repeats one, or has them all, is not."""
+        truth = [(0.0, 1.0), (1.0, 2.0)]
+        for mine, want in (([(1.0, 2.0)], True), ([], True), (truth, False), ([(0.0, 2.0)], False),
+                           ([(0.0, 2.0), (1.0, 2.0)], False), ([(1.0, 2.0), (1.0, 2.0)], False)):
+            fits = triage.within_fn(("x", "y"), mine, truth, "sets")
+            self.assertEqual(fits(dict(KEY, within={"fewer": True})), want, mine)
+        self.assertFalse(triage.within_fn(("y", "x"), truth, [(1.0, 2.0)], "sets")(
+            dict(KEY, tool="y", within={"fewer": True})))
+        self.assertTrue(triage.bad_within({"fewer": True, "shape": True}))
+
+    def test_jgrapht_scores_of_the_first_step(self):
+        """O34, O35: the values JGraphT 1.5.2 gave (F202, F203); any other score, or a NaN elsewhere, is no
+        known one."""
+        nan, base = float("nan"), 0.05 + 0.85 / 9
+        for name, directed, edges, got in (
+                ("weightless_node", True, [(0, 1, 0.0), (1, 2, 1.0)], [base, nan, base + 0.85 / 3]),
+                ("loop_after_isolated_first", False, [(1, 1, 5.0), (1, 2, 1.0)], [base, nan, base + 0.85 / 6]),
+                ("loop_after_first_without_weight", False, [(0, 2, 0.0), (1, 1, 1.0), (1, 2, 1.0)],
+                 [0.05, nan, nan])):
+            holds = lambda t: triage.cmod.holds(name, 3, edges, directed, t, [0.3] * 3)  # noqa: E731,B023
+            self.assertTrue(holds(got), name)
+            self.assertFalse(holds([got[0] + 1e-6, *got[1:]]), name)
+            self.assertFalse(holds([nan] * 3), name)
+            self.assertFalse(holds([0.3] * 3), name)
+
+    def test_cycle_entered_late(self):
+        for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
+                           ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):
+            self.assertEqual(triage.cmod.holds("cycle_entered_late", 3, [(u, v, 1.0) for u, v in arcs], True, [], []), want, arcs)
+        self.assertFalse(triage.cmod.holds("cycle_entered_late", 3, [(0, 2, 1.0), (1, 2, 1.0), (0, 1, 1.0)], False, [], []))
+
     def test_within_absolute(self):
         key = dict(KEY, within={"abs": 1e-6})
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})
@@ -404,10 +436,27 @@ class Cause(unittest.TestCase):
         got = committed("louvain_quality_weighted", {"igraph": [NAN], "networkx": [0.0]}, [(0, 1, 0.0), (1, 2, 1.0)], 3)
         self.assertEqual(set(got.values()), {"unknown"})
 
-    def test_igraphs_division_from_the_components_is_known_as_its_value(self):
-        name = "leading_eigen--igraph--f09c48fe"
-        for ig, d, want in ((41 / 162, 29 / 162, "known"), (0.27, 29 / 162, "unknown"), (41 / 162, 0.2, "unknown")):
-            self.assertEqual(self.case(name, {"definition": [d], "igraph": [ig]}), want)
+    def test_a_subset_without_variance_is_known_only_as_its_rounding(self):
+        """O11: the arcs between even nodes, the ones NetworkX keeps, have no variance; the arcs that leave an even
+        node have one, and the definition's value must be theirs."""
+        name, right = "assort_degree_subset--networkx--87c80be9", -0.27937211830783126
+        kept = {"assort_degree_subset_both_ends": {"definition": [NAN]}}
+        self.assertEqual(self.case(name, {"definition": [right], "networkx": [2.1008682399665165e-08]}, named=kept),
+                         "known")
+        for d, nx in ((right, 0.2), (-0.2, 2.1e-8), (NAN, 2.1e-8)):
+            self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
+
+    def test_a_division_igraph_leaves_out_is_known_as_what_it_costs(self):
+        """O28 with weights: igraph leaves nodes 4 and 8 together, which no tie joins (strength 0.5 each)."""
+        edges = [(1, 10, 2.0), (2, 3, 2.0), (3, 5, 1.0), (3, 6, 2.0), (3, 9, 4.0), (4, 6, 0.5), (6, 8, 0.5)]
+        right, wrong = 0.2612847222222222, 0.260416666666667        # 0.5 * 0.5 / (2 * 12^2) apart
+        for ig, d, want in ((wrong, right, "known"), (right, wrong, "unknown"), (right - 0.01, right, "unknown")):
+            got = committed("leading_eigen_weighted", {"definition": [d], "igraph": [ig]}, edges, 11)
+            self.assertEqual(set(got.values()), {want}, ig)
+        loops = [(0, 0, 2.0), (1, 1, 2.0), (0, 1, 2.0)]              # linked, with a loop each: whole in igraph
+        for ig, want in ((0.0, "known"), (0.1, "unknown")):
+            got = committed("leading_eigen_weighted", {"definition": [1 / 6], "igraph": [ig]}, loops, 2)
+            self.assertEqual(set(got.values()), {want}, ig)
 
     def test_a_subset_without_variance_is_known_only_as_its_rounding(self):
         """O11: the arcs between even nodes, the ones NetworkX keeps, have no variance; the arcs that leave an even
@@ -420,12 +469,23 @@ class Cause(unittest.TestCase):
             self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
 
     def test_votes_of_rounding_are_known_and_votes_that_count_are_not(self):
-        """C9: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
+        """O38: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
         name, right = "cx_voterank--networkx--f9d94650", [4.0, 11.0, 5.0, 8.0, 7.0, 2.0, 0.0]
         for tool, side, want in ((right + [1.0, 6.0], right, "known"), (right + [1.0], right, "unknown"),
                                  (right + [1.0, 3.0], right, "unknown"), (right[:5], right, "unknown"),
                                  (right, right + [1.0, 6.0], "unknown")):
             self.assertEqual(self.case(name, {"definition": side, "networkx": tool}), want, tool)
+
+    def test_a_tie_of_votes_is_known_as_either_order_and_no_other(self):
+        """C9: after 3 and 4 the nodes 0, 1 and 2 tie at 2/3 of a vote; 1 leaves nobody a vote, 0 leaves 1 and 2 a third."""
+        name, right = "cx_voterank--networkx--12aea983", [3.0, 4.0, 0.0, 1.0]
+        for tool, want in (([3.0, 4.0, 1.0], "known"), ([3.0, 4.0, 2.0, 1.0], "known"), ([3.0, 4.0, 0.0], "unknown"),
+                           ([3.0, 4.0, 1.0, 0.0], "unknown"), ([3.0, 4.0, 5.0], "unknown"), ([2.0, 3.0, 4.0, 1.0], "unknown")):
+            self.assertEqual(self.case(name, {"definition": right, "networkx": tool}), want, tool)
+        from fuzz import causes
+        edges = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
+        rows = [(3.0,), (4.0,), (1.0,)]
+        self.assertFalse(causes.holds("votes_of_rounding", 6, edges, False, rows, [(x,) for x in right]))    # no defect
 
     def test_a_path_listed_again_is_known_as_the_count_the_graph_gives(self):
         """O16: nodes 0, 2 and 4 joined by edges of length 0."""
@@ -862,6 +922,50 @@ class LeadingEigenFreedom(unittest.TestCase):
             self.assertEqual(pairs, {"differs": 1}, bad)
             self.assertIn("igraph", detail[0])
             self.assertNotIn("definition ", detail[0])
+
+
+class HitsPair(unittest.TestCase):
+    """Where the leading singular value is repeated, a tool's hubs and authorities must be one answer, not
+    only each valid (compare.subspace_valid). On the arcs 0 -> 1 and 2 -> 3 the hubs (1, 0, x, 0) go with the
+    authorities (0, 1, 0, x)."""
+
+    def outcome(self, hubs, authorities, **block):
+        def entry(which):
+            return {"params": {"fn": "hits", "which": which, "loops": "twice", "scale": "max"}, "applies_to": "any",
+                    "uniqueness": "hits", "tolerance": {"rel": 5e-11, "abs": 2e-12},
+                    "oracles": {"good": {}, "tool": dict(block)}}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+                {"n": 4, "directed": True, "weighted": False, "tags": ["disconnected"]}))
+            (root / "graphs" / "g" / "edges.csv").write_text("from,to\n0,1\n2,3\n")
+            for tool, h, a in (("good", [1, 0, 1, 0], [0, 1, 0, 1]), ("tool", hubs, authorities)):
+                (root / "values" / tool / "g").mkdir(parents=True)
+                for e, v in (("h", h), ("a", a)):
+                    (root / "values" / tool / "g" / f"{e}.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(root, {"h": entry("hubs"), "a": entry("authorities")}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_one_answer_passes_whichever_it_is(self):
+        self.assertEqual(self.outcome([1, 0, 0.25, 0], [0, 1, 0, 0.25]), ({"subspace": 2}, []))
+
+    def test_a_planted_mismatched_pair_is_a_difference_of_both_entries(self):
+        for h, a in (([1, 0, 0.25, 0], [0, 0.25, 0, 1]), ([1, 0, 0, 0], [0, 0, 0, 1])):
+            pairs, detail = self.outcome(h, a)
+            self.assertEqual(pairs, {"differs": 2}, h)
+            self.assertTrue(all("tool " in x and "good " not in x for x in detail), detail)
+
+    def test_a_tool_without_a_call_for_both_is_judged_vector_by_vector(self):
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 0, 1], pair="separate"), ({"subspace": 2}, []))
+        # and still vector by vector: the authorities are no answer, the hubs are
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 1, 1], pair="separate")[0], {"differs": 1, "subspace": 1})
+
+    def test_a_declared_defect_documents_blocks_apart_and_no_other_mismatch(self):
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 0, 1], pair="opposite_signs")[0], {"documented": 2})
+        self.assertEqual(self.outcome([1, 0, 0.25, 0], [0, 0.25, 0, 1], pair="opposite_signs")[0], {"differs": 2})
+        self.assertEqual(self.outcome([0, 1, 0, 0], [0, 0, 0, 1], pair="opposite_signs")[0],
+                         {"differs": 1, "subspace": 1})
 
 
 if __name__ == "__main__":

@@ -33,6 +33,8 @@ PLANTS = os.path.join(BENCH, "plants")
 LINUX = os.path.isdir("/proc/self/task")
 MEAS = {"measures": {"bfs": {"label": "bfs", "work": {"default": "one search", "check": {"reached": 0}}}}}
 
+DEPTHS = {"reached": 4, "sum": 6, "id_sum": 14, "at_sources": [0]}  # the path 0 1 2 3 searched from 0
+
 
 def cell(subject="a", inner=0.1, outer=None, cpu=None, n=7, reps=1, threads=1, mode="all", job="j/r1", role="tool", entry="bfs",
          graph="g", foreign=0.0, **kw):
@@ -44,13 +46,102 @@ def cell(subject="a", inner=0.1, outer=None, cpu=None, n=7, reps=1, threads=1, m
          "subject": {"name": subject, "adapter": subject.split("~")[0], "role": role, "version": "1", "outside_clock": ""},
          "status": "ok", "work": "", "samples": [inner] * n, "outer": [outer] * n, "cpu": [cpu] * n,
          "foreign": None if foreign is None else [foreign] * n, "order": list(range(n)), "threads": threads, "repeats": reps,
-         "batched": reps > 1, "digest": {"reached": 4}, "note": ""}
+         "batched": reps > 1, "digest": dict(DEPTHS), "reference": {"depths": DEPTHS | {"rtol": 0}}, "note": ""}
     c.update(kw)
     return c
 
 
 def flags(c, job=None):
     return [f.split(" ")[0] for f in V.timing_flags(c, job)]
+
+
+class Answers(unittest.TestCase):
+    def test_seconds_is_a_list_or_one_number(self):
+        self.assertEqual(rounds.seconds_of({"seconds": [0.5, 1]}), [0.5, 1.0])
+        self.assertEqual(rounds.seconds_of({"seconds": 0.25}), [0.25])       # the mean of a batch
+        self.assertEqual(rounds.seconds_of({"seconds": 0}), [0.0])
+        for bad in ({}, {"seconds": []}, {"seconds": None}, {"seconds": "1"}, {"seconds": [None]}, {"seconds": -1},
+                    {"seconds": float("nan")}, {"seconds": True}):
+            self.assertEqual(rounds.seconds_of(bad), [], bad)
+
+    def test_a_digest_without_the_check_key_is_flagged(self):
+        good, bad, own = cell("a"), cell("b", digest={"sum": 4}), cell("c", digest={}, work="another method")
+        flags = V.work_flags([good, bad, own], MEAS)
+        self.assertEqual({k: [x.split(" ")[0] for x in v] for k, v in flags.items()}, {id(bad): ["work-unproven"]})
+
+
+GAPBS_OUT = """Graph has 5 nodes and 4 undirected edges for degree: 0
+Trial Time:          0.00001
+{stats}
+Verification:           {verdict}
+Verification Time:   0.00002
+Average Time:        0.00001
+"""
+GAPBS_STUB = """#!{python}
+import os, sys
+with open({log!r}, "a") as f:
+    f.write(" ".join(sys.argv[1:]) + " threads=" + os.environ["OMP_NUM_THREADS"] + "\\n")
+print("Trial Time:          0.00001")
+if "-a" in sys.argv: print({stats!r})
+if "-v" in sys.argv: print("Verification:           " + {verdict!r})
+"""
+
+
+class GapbsProof(unittest.TestCase):
+    """The suite's own analysis and verifier as the proof of equal work, in a run that is not timed. The
+    output here is written by the test; the `bench` workflow's smoke job runs the suite itself and
+    fails when no digest comes out of it."""
+    STATS = {"bfs": ("bfs", "BFS Tree has 4 nodes and 6 edges", {"reached": 4}),
+             "components": ("cc", "There are 2 components", {"components": 2}),
+             "triangles": ("tc", "7 triangles", {"triangles": 7})}
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(rounds.__file__), "adapters"))
+        try:
+            import gapbs
+        finally:
+            sys.path.pop(0)
+        self.g, self.dir = gapbs, tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def test_the_count_is_taken_only_from_a_verified_run(self):
+        for entry, (_k, stats, want) in self.STATS.items():
+            text = GAPBS_OUT.format(stats=stats, verdict="PASS")
+            self.assertEqual(self.g.digest_from(entry, text), want)
+            for bad in (text.replace("PASS", "FAIL"), text.replace("Verification:", "Checked:"), text.replace(stats, ""),
+                        text + stats + "\n", ""):
+                self.assertEqual(self.g.digest_from(entry, bad), {}, (entry, bad))
+        self.assertEqual(self.g.digest_from("pagerank", GAPBS_OUT.format(stats="", verdict="PASS")), {})
+
+    def test_every_check_of_a_shared_class_has_a_proof(self):
+        import yaml
+        with open(os.path.join(os.path.dirname(rounds.__file__), "measures.yaml")) as f:
+            meas = yaml.safe_load(f)["measures"]
+        for entry in self.g.KERNELS:
+            work = meas[entry]["work"]
+            if work.get("check") and "gapbs" not in (work.get("tools") or {}):
+                self.assertIn(self.g.PROOF[entry][0], work["check"], entry)
+
+    def test_the_proof_is_a_run_of_the_same_command_and_leaves_the_times_alone(self):
+        graph, log = os.path.join(self.dir, "g.edges"), os.path.join(self.dir, "log")
+        self.g.DIR, keep = self.dir, self.g.DIR
+        self.addCleanup(setattr, self.g, "DIR", keep)
+        for entry, (name, stats, want) in self.STATS.items():
+            path = os.path.join(self.dir, name)
+            with open(path, "w") as f:
+                f.write(GAPBS_STUB.format(python=sys.executable, log=log, stats=stats, verdict="PASS"))
+            os.chmod(path, 0o755)
+            real = self.g.common.read_header, self.g.common.pick_sources
+            self.g.common.read_header, self.g.common.pick_sources = lambda p: (5, False), lambda *a, **k: [3]
+            try:
+                times, err = self.g.kernel(graph, entry, 2, 1)
+                self.assertEqual((times, err), ([1e-05], ""))
+                self.assertEqual(self.g.proof(graph, entry, 2), want)
+            finally:
+                self.g.common.read_header, self.g.common.pick_sources = real
+            with open(log) as f:
+                timed, proof = f.read().splitlines()[-2:]
+            self.assertEqual(proof, timed.replace(" threads=", " -a -v threads="))
 
 
 class MachineLoad(unittest.TestCase):
@@ -225,7 +316,8 @@ class Threads(unittest.TestCase):
         page = V.page({}, [], rows, band, [])
         self.assertIn("### j, one thread: bfs", page)
         self.assertIn("### j, all cores: bfs", page)
-        self.assertIn("| Threads |", page)
+        self.assertIn("| Cores used |", page)
+        self.assertIn("| b 1 | 1.0 (one core used) |", page)
 
     @unittest.skipUnless(LINUX and hasattr(os, "sched_setaffinity") and len(os.sched_getaffinity(0)) > 1, "needs two CPUs and /proc")
     def test_a_pinned_subject_is_held_and_one_that_lifts_the_pin_is_seen(self):
@@ -325,7 +417,7 @@ class Memory(unittest.TestCase):
 
     def test_records_without_memory_per_call_publish_none(self):
         old = cell(memory_mb=84.7)  # the session's high-water mark, as the records before 22 December 2026 held it
-        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled"))
+        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled", primed=True))
         self.assertEqual([r["peak_megabytes"] for r in V.legacy_rows([old, new])], ["", "12.5"])
 
     @unittest.skipUnless(LINUX, "needs /proc")
@@ -497,6 +589,18 @@ class Published(unittest.TestCase):
         os.remove(os.path.join(self.root, "bench/results/hosted-aa.csv"))
         self.assertEqual(published.check(self.records, self.root), ["bench/results/hosted-aa.csv"])
 
+    def test_a_cell_without_proof_keeps_its_time_and_the_change_is_in_the_data(self):
+        recs = self.recs()
+        for r in recs:
+            if r["kind"] == "cell" and r["subject"]["name"] == "pyigraph":
+                r["digest"] = {}
+        self.write(recs)
+        out = published.derive(self.records)
+        ch = json.loads(out["bench/results/hosted-changes.json"])
+        self.assertEqual([(c["flag"], c["cells"]) for c in ch if c.get("cells")], [("work-unproven", {"pyigraph": {"bfs": 3}})])
+        self.assertIn("pyigraph: 3 timed cells, bfs: its digest lacks reached, sum, id_sum, at_sources", out["bench/results/hosted.md"])
+        self.assertIn(",0.2,", out["data/benchmarks/hosted.csv"])
+
     def test_no_candidate_is_published(self):
         self.write(self.recs())
         with gzip.open(self.records, "rt") as f:
@@ -538,7 +642,7 @@ class ProtocolEvidence(unittest.TestCase):
                         "environment": {"cores_offered": 4}, "threads_offered": offered,
                         "pinned_cpus": [3] if mode == "one" else None})
             for name, sec, th in (("pyigraph", 0.3, 1), ("networkx", 0.9, 1), ("networkit", 0.1, offered), ("graphtool", 0.2, offered)):
-                out.append(cell(name, inner=sec, job="g12/r1", mode=mode, threads=th, memory=dict(self.MEM),
+                out.append(cell(name, inner=sec, job="g12/r1", mode=mode, threads=th, cpu=sec * th, memory=dict(self.MEM),
                                 load={"before_cores": 0.01}, cpus_allowed=1 if mode == "one" else 4))
         return out
 
@@ -583,7 +687,7 @@ class ProtocolEvidence(unittest.TestCase):
             recs[0][key] = value
             self.refused(recs, words)
 
-    def test_a_verdict_sets_equal_thread_counts_against_each_other(self):
+    def test_a_verdict_sets_equal_cores_against_each_other(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "r.jsonl")
             with open(path, "w") as f:
@@ -592,12 +696,12 @@ class ProtocolEvidence(unittest.TestCase):
         got = {(r["mode"], r["subject"]): (r["reference"], r["verdict"]) for r in rows}
         self.assertEqual(got[("one", "networkit")], ("pyigraph", "faster"))
         self.assertEqual(got[("all", "networkx")], ("pyigraph", "slower"))
-        self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four threads: not against pyigraph's one
+        self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four cores: not against pyigraph's one
         self.assertEqual(got[("all", "graphtool")], ("networkit", "slower"))
-        # planted: a row that sets four threads against one
-        bad = [dict(r, reference="pyigraph", reference_threads=1) if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
+        # planted: a row that sets four cores against one
+        bad = [dict(r, reference="pyigraph", reference_ran_on="one") if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
         why = published.protocol_problems(self.recs(), bad)
-        self.assertTrue(any("unmatched thread counts" in w and "graphtool 4 against pyigraph 1" in w for w in why), why)
+        self.assertTrue(any("between one core and several" in w and "graphtool on several against pyigraph on one" in w for w in why), why)
 
     def test_check_and_write_refuse_records_without_the_evidence(self):
         import contextlib

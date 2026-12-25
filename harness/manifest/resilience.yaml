@@ -248,11 +248,9 @@ kpp_distance_reach_optimum_k2:
       undefined_on: [empty, pair, single_node, real_small_activsg200, real_small_bea_use71, real_small_go_slim, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
         no set of two nodes leaves anything to reach (single node), and keyplayer::kpcent fails on a two-node network.
-        On empty (five nodes, no edges) keyplayer gives no number for any set (findings F091; its golden
-        committed in 2647c55c held -Inf, the start value of the oracle script's search over the sets,
-        returned when no set scored a number), which is not a reach. By the definition every member counts 1 and every node the set cannot reach counts
-        1 / infinity = 0, so DR = (2 + 0) / 5 = 0.4, the definition oracle's value. The tool's value is a defect of
-        the tool on edgeless input, not a convention, so it is not kept as a reference.
+        On empty (five nodes, no edges) keyplayer gives no number for any set (it returns NaN: finding F091). By the definition every member counts 1 and every node the set cannot reach counts
+        1 / infinity = 0, so DR = (2 + 0) / 5 = 0.4, the definition oracle's value. No number of keyplayer's
+        is there to compare.
         Provisional cost skip. On activsg200, bea_use71, go_slim, osm_village, senate_month the
         exhaustive search over every set of the given size did not finish within 150 s in a measured
         hosted run (four vCPUs, nine R processes running at once); to be measured again on a runner
@@ -299,14 +297,11 @@ group_degree:
       undefined_reason: The group is the only node, so there are no non-members (division by zero).
     networkit:
       call: "nk.centrality.GroupDegree(G, k = 3, countGroupNodes = False).scoreOfGroup(S) / (n - |S|)"
-      undefined_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
-                     real_small_state_migration, single_node]
+      undefined_when: [loops, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. On bea_use71 and
-        state_migration, which have self-loops, NetworKit's GroupDegree refuses the graph
-        ('Group degree does not support graphs with self loops').
+        NetworKit's GroupDegree refuses a graph with self-loops ('Group degree does not support
+        graphs with self loops'). With one node the group is the whole network: NetworKit counts 0
+        neighbours outside it, and the share of the non-members is 0 / 0.
 
 group_degree_in:
   params: {fn: group, measure: degree, mode: in, normalized: true}
@@ -319,13 +314,10 @@ group_degree_in:
       call: "nx.group_in_degree_centrality(G, C)"
     networkit:
       call: "nk.centrality.GroupDegree(reversed G, k = 3, countGroupNodes = False).scoreOfGroup(S) / (n - |S|)"
-      undefined_on: [multi_loops_dir, real_small_bea_use71, real_small_state_migration]
+      undefined_when: [loops]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. On bea_use71 and
-        state_migration, which have self-loops, NetworKit's GroupDegree refuses the graph
-        ('Group degree does not support graphs with self loops').
+        NetworKit's GroupDegree refuses a graph with self-loops ('Group degree does not support
+        graphs with self loops').
 
 group_degree_all:
   params: {fn: group, measure: degree, mode: all, normalized: true}
@@ -363,6 +355,7 @@ group_closeness:
         number is not a closeness: on go_slim it is 34.25 (137 for group_closeness_in), on the
         edge 2 - 3 with four isolated nodes 3 / 1 = 3, where a normalized closeness is at most 1.
         The two tools agree on those numbers, which makes them one convention, not an answer.
+        On single_node the group is the whole network and neither tool is asked.
     networkit:
       call: "nk.centrality.GroupCloseness(G, k = 3).scoreOfGroup(S)"
       undefined_on: *group_unreached
@@ -397,15 +390,27 @@ group_closeness_weighted:
     definition:
       call: "as group_closeness with weights as path lengths (no value unless the group reaches every non-member and the distances do not all vanish)"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
     networkx:
       call: "nx.group_closeness_centrality(G (reversed if directed), C, weight = 'weight')"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
     networkit:
       call: "nk.centrality.GroupCloseness(G_weighted, k = 3).scoreOfGroup(S)"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
 
 group_betweenness:
   non_numbers: [nan]
@@ -464,24 +469,11 @@ group_betweenness_weighted:
         rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node
         digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect, finding
         F001). The definition oracle counts in exact arithmetic.
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und]
-      undefined_when: [negative_weights]
+      undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        NetworkX compares floating-point path lengths exactly, so paths whose non-integer
-        lengths are equal in exact arithmetic can compare unequal and be dropped (306
-        against 310 paths on real_weights_dir). The definition oracle counts in exact
-        arithmetic (finding F001). (the oracle script skips these fixtures; on other graphs
-        the tag declarations apply). bea_use71, senate_month, state_migration: zero weights
-        taken as path lengths. Counting shortest paths (Brandes) and the closeness and
-        harmonic sums need strictly positive lengths, and igraph refuses zero or negative
-        ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely
-        many shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
-        senate_month has 70, state_migration has 254 zero-weight edges). The tag
-        negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        Weights are path lengths, as the definition says: with a length of 0 the shortest paths
+        cannot be counted (bea_use71 has 118 such edges, senate_month 70, state_migration 254), and
+        with a negative one there may be none.
 
 flow_betweenness:
   params: {fn: flow_betweenness, scale: raw}

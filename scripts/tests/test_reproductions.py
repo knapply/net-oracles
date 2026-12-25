@@ -49,7 +49,7 @@ class Reproductions(unittest.TestCase):
 
     def test_every_environment_reads_its_tools_lock(self):
         """One tool of each kind of lock: a pip lock, the R list, a jar, the conda lock."""
-        for tool, env, start in (("jgrapht", "jgrapht", "1.5"), ("gephi", "gephi", "0.11"), ("graphtool", "graph-tool", ""),
+        for tool, env, start in (("boost", "boost", "1."), ("jgrapht", "jgrapht", "1.5"), ("gephi", "gephi", "0.11"), ("graphtool", "graph-tool", ""),
                                  ("concorr", "r", "0."), ("networkit", "networkit", "11")):
             v = rp.lock_version(tool, env)
             self.assertRegex(v or "", rf"^{start}[\d.]*\d$", tool)
@@ -57,6 +57,8 @@ class Reproductions(unittest.TestCase):
             for n in names:
                 self.assertTrue(rp.jar_file(n).startswith(n + "-"))
         self.assertIn("a class Repro", problems(tool="jgrapht", version="1.5.2", reproduction_env="jgrapht"))
+        self.assertIn("a C++ reproduction", problems(tool="boost", version=rp.lock_version("boost", "boost"),
+                                                     reproduction_env="boost"))
 
     def test_a_limitation_may_go_without(self):
         self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=KEYS), "")

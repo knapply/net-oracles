@@ -282,16 +282,6 @@ value = []
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "gt_tsp_christofides_tour"
-derivation = """one node, no edge. The entry is Christofides' tour on the metric closure (NA if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so NA."""
-value = "NA"
-[[case.plant]]
-why = "an empty answer"
-value = []
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "gt_tsp_heuristics_valid"
 derivation = """one node, no edge. The entry is the checks of five TSP heuristics' tours (NA if disconnected or under three nodes): one node is fewer than the entry needs (two nodes for the walks, three for a tour), so NA."""
 value = "NA"

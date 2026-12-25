@@ -121,6 +121,30 @@ def sssp(g, w, s, n, cutoff=None):
     return as_row(d.a, n, w)
 
 
+def other_searches(g, w, n):
+    """(name, distance matrix) of graph-tool's other searches for the distance of every pair."""
+    if n == 0:
+        return
+    d = gt.shortest_distance(g, weights=w)
+    yield "shortest_distance(g), all pairs", [as_row(d[v].a, n, w) for v in range(n)]
+    if w is None:
+        yield "shortest_distance(g, s, target)", [
+            as_row(gt.shortest_distance(g, g.vertex(s), target=list(range(n))), n, w) for s in range(n)]
+    else:
+        d = gt.shortest_distance(g, weights=w, dense=True)
+        yield "shortest_distance(dense=True), Floyd-Warshall", [as_row(d[v].a, n, w) for v in range(n)]
+
+
+def held(rows, others):
+    """The searches answer one question: a matrix of another search that is not `rows` stops the cell
+    (an infinity equals the same infinity only; numbers within 1e-12, relative above 1)."""
+    for name, other in others:
+        for s, (mine, its) in enumerate(zip(rows, other, strict=True)):
+            for t, (x, y) in enumerate(zip(mine, its, strict=True)):
+                if x != y and not abs(x - y) <= 1e-12 * max(1.0, abs(x)):
+                    raise AssertionError(f"{name} gives {y} for the distance from {s} to {t}, the search from {s} {x}")
+
+
 def has_negative_cycle(g, w):
     return negative(w) and gt.find_negative_cycle(g, w) is not None
 
@@ -147,6 +171,8 @@ def paths(e, fx):
             if r is None:
                 raise ValueError("negative cycle: no shortest paths")
             rows.append(tuple(r))
+        if cutoff is None and e.get("mode", "out") == "out" and e.get("lengths", "unit") in ("unit", "weights"):
+            held(rows, other_searches(g, w, n))
         return rows
     if fn == "paths_multi_source":
         if n == 0:
@@ -155,23 +181,11 @@ def paths(e, fx):
         if any(r is None for r in rows):
             raise ValueError("negative cycle: no shortest paths")
         return [float(x) for x in np.minimum.reduce(rows)]
-    if fn in ("paths_all_pairs", "paths_bidirectional", "paths_johnson", "paths_floyd_warshall"):
-        if fn in ("paths_johnson", "paths_floyd_warshall") and has_negative_cycle(g, w):
+    if fn in ("paths_johnson", "paths_floyd_warshall"):
+        if has_negative_cycle(g, w):
             return [NA]
-        if fn in ("paths_all_pairs", "paths_bidirectional") and has_negative_cycle(g, w):
-            raise ValueError("negative cycle: no shortest paths")
         if n == 0:
             return []
-        if fn == "paths_bidirectional":
-            # the distance of every pair (s, t) from a search from s with the target list
-            out = []
-            for s in range(n):
-                if negative(w):
-                    out.append(tuple(sssp(g, w, s, n)))
-                else:
-                    d = gt.shortest_distance(g, g.vertex(s), target=list(range(n)), weights=w)
-                    out.append(tuple(as_row(d, n, w)))
-            return out
         d = gt.shortest_distance(g, weights=w, dense=fn == "paths_floyd_warshall")
         return [tuple(as_row(d[v].a, n, w)) for v in range(n)]
     if fn == "paths_negative":
@@ -546,12 +560,11 @@ def distance_measures(e, fx):
     if fn == "dm_index":
         index = e["index"]
         f = {"wiener": gt.wiener_index, "schultz": gt.schultz_index, "gutman": gt.gutman_index,
-             "hyper_wiener": gt.hyper_wiener_index, "hyper_wiener_networkx": gt.hyper_wiener_index,
+             "hyper_wiener": gt.hyper_wiener_index,
              "harmonic_diameter": gt.harmonic_diameter}.get(index)
         if index == "global_efficiency":
             return [float(gt.global_efficiency(g, weight=lw))]
-        x = float(f(g, weights=lw))
-        return [2.0 * x if index == "hyper_wiener_networkx" else x]
+        return [float(f(g, weights=lw))]
     if fn == "dm_local_efficiency":
         # the mean over the nodes of graph-tool's local efficiency of every node
         return [float(np.mean(gt.local_efficiency(g, weight=lw).a[:n]))] if n else None

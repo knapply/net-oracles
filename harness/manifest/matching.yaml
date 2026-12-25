@@ -124,13 +124,15 @@ matching_min_weight:
 matching_maximal:
   params: {fn: maximal_matching}
   applies_to: undirected
-  compare: sets
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: maximal_matching
+    lines: "one line (u, v) per edge of the candidate's maximal matching"
   oracles:
     definition:
-      call: "greedy scan of nx_order(fixture) (matching_definition_oracle.py)"
+      call: "the runner's checks of the answered matching (runner/objects.py maximal_matching): its lines are edges of the simple graph and no two share a node; no edge has both ends free. Every graph has such a matching, so 1, 1; which one a tool returns is its own choice"
     networkx:
-      call: "nx.maximal_matching(G)"
+      call: "the same two tests on nx.maximal_matching(G)"
 
 matching_check_candidate:
   params: {fn: check_matching, pairs: candidate}
@@ -205,6 +207,13 @@ color_largest_first_successors:
       call: "color_largest_first with the successors of a node in place of its neighbours in either direction (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
+    graphtool:
+      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
+      undefined_when: [directed]
+      undefined_reason: >-
+        On a directed graph the entry (NetworkX's reading) lets a node take the colour of a node that
+        points to it; graph-tool avoids the colours of neighbours in either direction, so it is
+        asked on undirected graphs only.
 
 color_saturation_largest_first:
   params: {fn: greedy_color, strategy: saturation_largest_first}
@@ -330,6 +339,8 @@ color_connected_sequential_bfs:
         smallest node, a choice of this harness. The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
+    graphtool:
+      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order that of discovery by graph_tool.search.bfs_search from the lowest node not yet found, neighbours in increasing order"
 
 color_connected_sequential_dfs:
   params: {fn: greedy_color, strategy: connected_sequential_dfs}
@@ -358,6 +369,8 @@ color_connected_sequential_dfs:
         smallest node, a choice of this harness. The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
+    graphtool:
+      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order that of discovery by graph_tool.search.dfs_search from the lowest node not yet found, neighbours in increasing order"
 
 color_largest_first_valid:
   params: {fn: greedy_color_valid, strategy: largest_first}

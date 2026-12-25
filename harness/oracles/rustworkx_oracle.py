@@ -123,12 +123,9 @@ def perron_root(fx, weighted) -> float:
 
 def steiner_edges(fx, e):
     """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
-    simple reading, terminals every third node; nothing where the steiner
-    entries compare nothing (steiner_definition_oracle.unusable)."""
-    from steiner_definition_oracle import terminal_list, unusable
+    simple reading, terminals every third node."""
+    from steiner_definition_oracle import terminal_list
     wt = bool(e.get("weighted"))
-    if unusable(fx, wt):
-        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     g = rx.PyGraph()
     g.add_nodes_from(list(range(fx.n)))
     position = {}
@@ -146,7 +143,21 @@ def compute(variant: str, spec: dict, fx):
     fn = e["fn"]
     n = fx.n
     wt = bool(e.get("weighted"))
+    if fn == "gm_adjacency" or (fn == "matrix_operators" and e.get("kind") == "adjacency"):
+        # parallel edges are added up and an undirected self-loop is entered once, but the second and
+        # every further loop of a node twice (finding F210): a node's loops go in as one edge
+        loops: dict[int, float] = {}
+        edges = []
+        for a, b, w in zip(fx.src, fx.tgt, weights(fx) if wt else [1.0] * len(fx.src)):
+            if a == b:
+                loops[a] = loops.get(a, 0.0) + w
+            else:
+                edges.append((a, b, w))
+        g = build(fx, edges=edges + [(v, v, w) for v, w in loops.items()])
+        return [float(x) for x in np.asarray(rx.adjacency_matrix(g, weight_fn=float)).ravel()]
     if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
+        if unit.declared_undefined(spec["oracles"][ORACLE], fx):
+            raise unit.Refused("no single answer (undefined_when of the entry in manifest/steiner.yaml)")
         return steiner_edges(fx, e)
     if fn == "betweenness" and not wt:
         g = build(fx)
@@ -191,7 +202,10 @@ def compute(variant: str, spec: dict, fx):
                 if a != b:
                     arcs.append((b, a, w))
             g = build(fx, directed=True, edges=arcs)
-        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-14,
+        # rx.pagerank stops when the 1-norm of the step falls below n tol and returns the iterate
+        # before that step (src/link_analysis.rs, 0.18.1), which is then within n tol / (1 - d) of
+        # the limit. tol = 1e-13 / n makes that 1e-13 / (1 - d) at every size.
+        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-13 / max(n, 1),
                         max_iter=100000, **kwargs)
         return ordered(x, n)
     if fn == "hits" and e.get("scale") == "sum":

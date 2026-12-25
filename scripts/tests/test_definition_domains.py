@@ -9,6 +9,8 @@ statement can be checked by exhaustive search or by hand.
 - Minimal branching: the lightest among the branchings with the most arcs, against an independent
   enumeration of every arc subset; equal to the minimum spanning arborescence where one exists.
 - Group closeness (Everett and Borgatti 1999): no value when a non-member is out of reach.
+- Closeness on lengths of 0: a distance of 0 is a term of the sum; no value only where the sum is 0. Harmonic
+  centrality has the term 1/0 there and no value.
 - Eigenvector centrality: no value without a positive eigenvalue (acyclic digraphs, no ties).
 - Two-mode eigenvector (Bonacich 1991): no value where the leading singular value is repeated.
 - Weighted predecessors: only arcs that end a shortest path, with zero-length edges.
@@ -156,6 +158,23 @@ class Domains(unittest.TestCase):
         # the path 0 - 1 - 2 - 3 - 4, group {0, 1, 2}: distances 1 and 2, so 2 / 3
         self.assertEqual(resilience.group(Graph(5, [(0, 1), (1, 2), (2, 3), (3, 4)], False), spec),
                          [2 / 3])
+
+    def test_closeness_takes_lengths_of_0_and_harmonic_does_not(self):
+        import roles_definition_oracle as roles
+        ignore = {"fn": "closeness", "mode": "out", "weighted": True, "normalized": True, "unreachable": "ignore"}
+        wf = dict(ignore, mode="in", unreachable="wasserman_faust")
+        harmonic = {"fn": "harmonic", "mode": "out", "weighted": True, "normalized": False}
+        # the path 0 - 1 - 2 with lengths 0 and 2: the sums of distances are 2, 2 and 4
+        path = Graph(3, [(0, 1), (1, 2)], False, [0.0, 2.0])
+        for spec in (ignore, wf):
+            self.assertEqual(topography.compute(path, spec), [1.0, 1.0, 0.5])
+        self.assertEqual(roles.evaluate(path, wf), [1.0, 1.0, 0.5])
+        self.assertIsNone(topography.compute(path, harmonic))
+        # every distance from 0 is 0: no reciprocal
+        zero = Graph(2, [(0, 1)], False, [0.0])
+        for spec in (ignore, wf, harmonic):
+            self.assertIsNone(topography.compute(zero, spec))
+        self.assertIsNone(roles.evaluate(zero, wf))
 
     def test_eigenvector_needs_a_positive_eigenvalue(self):
         spec = {"mode": "in", "scale": "max", "loops": "twice"}

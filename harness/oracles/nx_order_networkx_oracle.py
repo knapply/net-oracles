@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "nx_order"
@@ -61,29 +62,6 @@ def spreading_ties(H, labelled, method, alpha, max_iter, rel=1e-9):
             for v in range(n)]
 
 
-def prominent_undefined(fx, k):
-    """Inputs on which NetworkX's prominent_group has no answer."""
-    if fx.n < k + 2:
-        return True
-    if not fx.directed:
-        return False
-    fwd = [set() for _ in range(fx.n)]
-    rev = [set() for _ in range(fx.n)]
-    for a, b in zip(fx.src, fx.tgt):
-        fwd[a].add(b)
-        rev[b].add(a)
-    for adj in (fwd, rev):
-        seen, stack = {0}, [0]
-        while stack:
-            for w in adj[stack.pop()]:
-                if w not in seen:
-                    seen.add(w)
-                    stack.append(w)
-        if len(seen) < fx.n:
-            return True
-    return False
-
-
 def build(fx):
     pairs = list(zip(fx.src, fx.tgt))
     keys = {p if fx.directed else frozenset(p) for p in pairs}
@@ -124,17 +102,19 @@ def compute(fx, e):
         return [math.nan if r[v] is None else float(r[v]) for v in range(fx.n)]
     if fn == "nxo_prominent":
         k = e.get("k", 2)
-        if prominent_undefined(fx, k):
-            return [NA]
         H = G
         if not e.get("weighted"):
             H = G.copy()
             for *_, d in H.edges(data=True):
                 d.pop("weight", None)
-        value, group = nx.prominent_group(H, k, weight="weight" if e.get("weighted") else None,
-                                          endpoints=e.get("endpoints", False),
-                                          normalized=e.get("normalized", True),
-                                          greedy=e.get("greedy", False))
+        try:
+            value, group = nx.prominent_group(H, k, weight="weight" if e.get("weighted") else None,
+                                              endpoints=e.get("endpoints", False),
+                                              normalized=e.get("normalized", True),
+                                              greedy=e.get("greedy", False))
+        except (KeyError, ZeroDivisionError, IndexError) as exc:
+            # not strongly connected (F290); (n - k)(n - k - 1) = 0; fewer than k nodes
+            raise unit.Refused(f"NetworkX raises {type(exc).__name__}: {exc}") from exc
         if e.get("value_only"):
             return [value]
         if e.get("members") == "sorted":
@@ -179,7 +159,8 @@ def cell(variant, spec, fx):
         return None  # NetworkX's prominent_group needs pandas; keep the golden files
     if "multi_edges" in fx.tags and e["fn"] in ("nxo_kosaraju", "nxo_biconnected"):
         return None
-    return compute(fx, e)
+    values = compute(fx, e)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

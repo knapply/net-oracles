@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "definition"
 AREA = "community_nx"
@@ -382,6 +383,8 @@ def _seeded_valid(fx, e):
     # propagation keeps that invariant for every node out of its queue
     # (Traag and Subelj 2023); fluid communities keep k non-empty
     # communities on a connected graph (Pares et al. 2018).
+    # The answer itself is checked by the runner (runner/objects.py
+    # seeded_labels_valid): these are the values a correct answer gets.
     rows = copy_rows(fx)
     seen, stack = {0}, [0]
     while stack and fx.n:
@@ -399,6 +402,7 @@ def _louvain_seeded_valid(fx, e):
     # merges whole communities (Blondel et al. 2008), so it returns a
     # partition whose modularity is at least that of the singletons; without
     # edges it returns the singletons themselves, and modularity is 0 / 0.
+    # The runner checks the answer (runner/objects.py louvain_partition).
     return [1, 1 if any(a != b for a, b in zip(fx.src, fx.tgt)) else NA]
 
 
@@ -409,6 +413,7 @@ def _leiden_seeded_valid(fx, e):
     # joined to, so every community it returns is a connected partition
     # class (Traag, Waltman and van Eck 2019), for either quality function;
     # without edges, the singletons.
+    # The runner checks the answer (runner/objects.py two_connected_partitions).
     return [1, 1, 1, 1]
 
 # ---- Current-flow divisive partition ---------------------------------------------------------
@@ -601,13 +606,25 @@ def _rows(values):
     return values
 
 
+def simple_adj(fx):
+    return objects.Graph(fx.n, fx.directed, [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]).simple_adj()
+
+
 def version() -> str:
     return DEFINITION_VERSION
 
 
-def cell(variant, v, fx):
-    f = MEASURES.get(v["params"]["fn"])
-    return f(fx, v["params"]) if f else None
+def cell(variant, spec, fx):
+    f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
+    if (spec.get("object") or {}).get("check") == "girvan_newman":
+        # a division some choice among tied edges gives (object check): true of every run of the method
+        if fx.n < e.get("k", 0):
+            raise unit.Refused("fewer nodes than the sets asked for")
+        return [1]
+    if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
+            objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
+        return None       # tied edges, and the choice among them changes the partition
+    return f(fx, e) if f else None
 
 
 if __name__ == "__main__":

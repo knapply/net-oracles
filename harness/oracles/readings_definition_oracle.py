@@ -14,7 +14,8 @@ tool gives under its reading (`of`), and the reading, in one of two forms:
                            RULES below, written from the tool's public documentation, or from its
                            source where the licence is permissive (never from GPL or LGPL code)
 
-`edgeless: c` (either form): on a network without edges the tool returns the constant c.
+`edgeless: c` (either form): on a network without edges the tool returns the constant c (loops
+    are no edges where `with` ignores them).
 
 These values say what one tool computes, not what is right. They carry that tool's lineage
 (scripts/corroboration.py: a reading is never a second source) and exist to refuse a tool value
@@ -54,11 +55,13 @@ import centrality_extra_definition_oracle  # noqa: E402
 import communities_definition_oracle  # noqa: E402
 import core_definition_oracle  # noqa: E402
 import cores_definition_oracle  # noqa: E402
+import cut_measures_definition_oracle  # noqa: E402
 import cycles_definition_oracle  # noqa: E402
 import descriptive_definition_oracle  # noqa: E402
 import descriptive_more_definition_oracle  # noqa: E402
 import eigenvectors_definition_oracle  # noqa: E402
 import graph_matrices_definition_oracle  # noqa: E402
+import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
@@ -84,6 +87,7 @@ UNITS = {
     "communities": communities_definition_oracle,
     "core": core_definition_oracle,
     "cores": cores_definition_oracle,
+    "cut_measures": cut_measures_definition_oracle,
     "cycles": cycles_definition_oracle,
     "descriptive": descriptive_definition_oracle,
     "descriptive_more": descriptive_more_definition_oracle,
@@ -146,6 +150,16 @@ def union(fx):
     return merged(with_edges(fx, edges_of(fx), directed=False), lambda ws: ws[0])
 
 
+def opposites_once(fx):
+    """Directions ignored, an arc against one already read dropped; arcs of one direction all kept."""
+    seen, kept = set(), []
+    for a, b, w in edges_of(fx):
+        if a == b or (b, a) not in seen:
+            seen.add((a, b))
+            kept.append((a, b, w))
+    return with_edges(fx, kept, directed=False)
+
+
 def over_smallest(fx):
     """Every weight divided by the smallest positive one of the network."""
     m = min((w for _a, _b, w in edges_of(fx) if w > 0), default=1.0)
@@ -169,6 +183,7 @@ STEPS = {
     "no_zero_weights": lambda fx: with_edges(fx, [e for e in edges_of(fx) if e[2] != 0]),
     "unit_weights": lambda fx: with_edges(fx, [(a, b, 1.0) for a, b, _w in edges_of(fx)]),
     "union": union,
+    "opposites_once": opposites_once,
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
     "half_loops": half_loops,                                  # use with weighted: true
@@ -217,11 +232,24 @@ def per_edge(given, fx, values, how, absent):
 # ------------------------------------------------------------ the tools' own formulas
 
 RULES = {}
+# Where each rule comes from. `source`: the tool's code, read under a permissive licence, which the
+# rule's text names. `documentation`: what the tool's documentation states. `output`: fitted to what
+# the tool returned (a tool under the GPL or LGPL is run as a black box, and a behaviour its
+# documentation does not state can be had no other way); such a rule says "fitted to its output"
+# in its text and in the `call` of every entry that uses it (scripts/tests/test_readings.py lists
+# them), and is evidence of what the tool did on the graphs tried, not of a rule it follows.
+BASES = ("source", "documentation", "output")
+BASIS = {}
+FITTED = "fitted to its output"
 
 
-def rule(name):
+def rule(name, basis):
+    if basis not in BASES:
+        raise ValueError(basis)
+
     def add(f):
         RULES[name] = f
+        BASIS[name] = basis
         return f
     return add
 
@@ -230,7 +258,18 @@ def base_params(e):
     return dict(entry_of(e["of"])[1]["params"], **e.get("with", {}))
 
 
-@rule("sknetwork_pagerank")
+@rule("infomap_fixed_partition", "output")
+def infomap_fixed_partition(fx, e):
+    """Infomap's codelength of a given partition, fitted to its output: the map equation with an
+    undirected loop counted once in the degree and the total, and 0 where an undirected network has
+    no link weight."""
+    if not fx.directed and not (any(fx.weights) if base_params(e).get("weighted") else fx.src):
+        return [0.0]
+    base = fx if base_params(e).get("weighted") else STEPS["unit_weights"](fx)
+    return evaluated(half_loops(base), dict(e, **{"with": {"weighted": True}}))
+
+
+@rule("sknetwork_pagerank", "source")
 def sknetwork_pagerank(fx, e):
     """scikit-network's random surfer (sknetwork/linalg/ppr_solver.py, BSD): the leading eigenvector
     of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency matrix (a zero row for a
@@ -256,7 +295,7 @@ def sknetwork_pagerank(fx, e):
     return [float(v) for v in x / x.sum()]
 
 
-@rule("networkx_cd_index")
+@rule("networkx_cd_index", "source")
 def networkx_cd_index(fx, e):
     """NetworkX's cd_index (its source, BSD): with T the focal node's time plus the window, the
     numerator sums over every citer of the node published by T, before the node too, and the pool
@@ -279,7 +318,7 @@ def networkx_cd_index(fx, e):
     return out
 
 
-@rule("networkx_holes")
+@rule("networkx_holes", "source")
 def networkx_holes(fx, e):
     """NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on
     z = A + A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters
@@ -324,7 +363,7 @@ def networkx_holes(fx, e):
     return out
 
 
-@rule("sknetwork_core")
+@rule("sknetwork_core", "source")
 def sknetwork_core(fx, e):
     """scikit-network's get_core_decomposition (sknetwork/topology/core.pyx and minheap.pyx, BSD),
     on the matrix the oracle script hands it (one entry per pair, a loop one entry too): a node's
@@ -382,7 +421,7 @@ def sknetwork_core(fx, e):
     return core
 
 
-@rule("networkx_corona")
+@rule("networkx_corona", "source")
 def networkx_corona(fx, e):
     """NetworkX's k_corona (networkx/algorithms/core.py, BSD) on the graph without loops and parallel
     edges: the nodes of core number k (total degree, in plus out, on a digraph) with exactly k
@@ -409,7 +448,7 @@ def ends(fx, kind, weighted):
     return assortativity_definition_oracle.degrees(fx, kind, weighted)
 
 
-@rule("networkx_neighbours")
+@rule("networkx_neighbours", "source")
 def networkx_neighbours(fx, e):
     """NetworkX's average_neighbor_degree and average_degree_connectivity (their source, BSD): the sum
     over a node's distinct neighbours of their degrees, each times the weight of the edge, over the
@@ -444,7 +483,7 @@ def networkx_neighbours(fx, e):
     return sorted((float(x), float(top[x] / under[x] if under[x] else top[x])) for x in top)
 
 
-@rule("networkx_square_clustering")
+@rule("networkx_square_clustering", "source")
 def networkx_square_clustering(fx, e):
     """NetworkX's square_clustering (networkx/algorithms/cluster.py, BSD) on successor sets without
     loops: with d the number of a node's successors, squares the sum over the other nodes reached
@@ -471,7 +510,7 @@ def networkx_square_clustering(fx, e):
     return out
 
 
-@rule("networkx_second_order")
+@rule("networkx_second_order", "source")
 def networkx_second_order(fx, e):
     """NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): each edge at a node
     is taken with probability w / d_max, d_max the largest degree (a loop once), by a loop of weight
@@ -488,7 +527,7 @@ def networkx_second_order(fx, e):
     return centrality_extra_definition_oracle.return_deviation(a - np.diag(np.diag(a)), row)
 
 
-@rule("igraph_bonacich")
+@rule("igraph_bonacich", "documentation")
 def igraph_bonacich(fx, e):
     """igraph's power_centrality has no weights: it reads the graph as edge counts, whatever the
     weights. The oracle script passes it the exponent of the weighted entry, a fraction of the
@@ -499,31 +538,189 @@ def igraph_bonacich(fx, e):
     return sp.bonacich(fx, dict(p, weighted=False, exponent=exponent))
 
 
-@rule("bct_eccentricity")
+@rule("bct_eccentricity", "documentation")
 def bct_eccentricity(fx, e):
     """BCT's charpath on the binary matrix without loops, infinite distances left out: a node's
     longest finite distance along the arcs to another node, NaN for a node that reaches nobody;
     the radius is the least of those that are numbers (NaN when there is none)."""
-    arcs = descriptive_definition_oracle.path_arcs(STEPS["no_loops"](fx), "out", False, False)
-    d = descriptive_definition_oracle.floyd_warshall(fx.n, arcs)
-    inf = descriptive_definition_oracle.INF
-    ecc = [max((float(x) for j, x in enumerate(row) if j != i and x is not inf), default=math.nan)
-           for i, row in enumerate(d)]
+    ecc = longest_finite(STEPS["no_loops"](fx), False, math.nan)
     if base_params(e)["fn"] == "eccentricity":
         return ecc
     return [min((x for x in ecc if x == x), default=math.nan)]
 
 
-@rule("bct_betweenness")
+def longest_finite(fx, weighted, nobody):
+    """Each node's longest finite distance along the arcs to another node, `nobody` where it
+    reaches none."""
+    do = descriptive_definition_oracle
+    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", weighted, False))
+    return [max((float(x) for j, x in enumerate(row) if j != i and x is not do.INF), default=nobody)
+            for i, row in enumerate(d)]
+
+
+@rule("bctpy_charpath", "output")
+def bctpy_charpath(fx, e):
+    """bctpy's charpath with infinite distances left out, fitted to its output (finding F200): a
+    node's longest finite distance along the arcs to another node, 1e20 (numpy's fill value of a
+    masked entry) for a node that reaches nobody; the radius is the least of those, the diameter the
+    largest. Weighted, the matrix of lengths holds the shortest of parallel edges, and a length of 0
+    is no connection."""
+    p = base_params(e)
+    weighted = bool(p.get("weighted"))
+    g = STEPS["no_zero_weights"](STEPS["least_edge"](fx)) if weighted else fx
+    ecc = longest_finite(g, weighted, 1e20)
+    return {"eccentricity": ecc, "radius": [min(ecc)], "diameter": [max(ecc)]}[p["fn"]]
+
+
+@rule("gephi_pagerank", "output")
+def gephi_pagerank(fx, e):
+    """Gephi's PageRank, fitted to its output (findings F017, F105 and F205). Unweighted, a node's rank
+    goes to each of its distinct neighbours, itself left out, in shares of 1 / its degree, which counts
+    every parallel edge and its loops (an undirected loop twice), so the shares of the others are lost.
+    Weighted, the shares are the weights over the total weight of the edges to other nodes: 0 / 0
+    where that total is 0, and the rank of a node with loops alone is lost. The iteration from 1 / n
+    ends at the first step in which no score grows by 1e-14 of itself, after one step where every score
+    falls. Rounding can keep a score moving by a little more than that for ever (1.4e-14 on senate_month),
+    so 1,000 steps, after which nothing is left of the start at this damping, end it too."""
+    p, g = base_params(e), fx
+    d, weighted = p["damping"], bool(p.get("weighted"))
+    if p.get("directed") is False:
+        g = opposites_once(fx)
+    links, total = [{} for _ in range(g.n)], [0.0] * g.n        # to each other node; of all edges
+    tied = [False] * g.n
+    for a, b, w in edges_of(g):
+        for u, v in [(a, b)] if g.directed else [(a, b), (b, a)]:
+            tied[u] = True
+            if weighted and a != b:
+                links[u][v] = links[u].get(v, 0.0) + w
+                total[u] += w
+            elif not weighted:
+                total[u] += 1
+                if a != b:
+                    links[u][v] = 1.0
+    share = [(u, v, w / total[u] if total[u] else math.nan) for u, vs in enumerate(links) for v, w in vs.items()]
+    x = [1.0 / g.n] * g.n
+    for _ in range(1000):
+        idle = sum(r for r, t in zip(x, tied) if not t)
+        y = [(1 - d) / g.n + d * idle / g.n] * g.n
+        for u, v, w in share:
+            y[v] += d * w * x[u]
+        grew, x = any((b - a) / b >= 1e-14 for a, b in zip(x, y)), y
+        if not grew:
+            break
+    return x
+
+
+@rule("gephi_eigenvector", "output")
+def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
+    """Gephi's eigenvector centrality, fitted to its output (finding F014; the same to the last digits after
+    1, 2, 3, ... steps as after a million). It is a power iteration that never clears its sums: from z = 0 and
+    x = 1 each step is z = z + A x, x = z / max z, A_uv the edges v -> u (a loop once, a pair of opposite arcs
+    one edge where directions are ignored), so the share of another eigenvalue falls as a power of the number of
+    steps and not geometrically. The oracle asks for a million steps; 0 where A x is 0.
+
+    A step is z = (I + A / m) z with m = max z. The first `first` steps are taken one by one. After them B steps
+    are taken at once, B a quarter of those behind: they multiply z by exp(sum of log(I + A / m_j)), of which the
+    terms to A^4 / m^4 are kept, and m_j, which grows by nearly the same amount at each step, is a polynomial
+    through its values at eight steps of the block, repeated until those values stand still."""
+    g = opposites_once(fx) if base_params(e).get("mode") == "all" else fx
+    a = np.zeros((g.n, g.n))
+    for u, v, w in edges_of(g):
+        w = w if base_params(e).get("weighted") else 1.0
+        a[v, u] += w
+        if not g.directed and u != v:
+            a[u, v] += w
+    z, x, k = np.zeros(g.n), np.ones(g.n), 0
+    while k < min(first, runs):
+        z = z + a @ x
+        if not z.any():
+            return [0.0] * g.n
+        x, k = z / z.max(), k + 1
+    poly = np.polynomial.polynomial
+    while k < runs:
+        size = min(max(1, k // 4), runs - k)
+        at = np.unique(np.round((1 - np.cos(np.pi * np.arange(8) / 7)) / 2 * size).astype(int))
+        top = z.max()
+        m = top * (1 + at / k)
+        for _ in range(20):
+            grown = top * poly.polyval(np.arange(size) / size, poly.polyfit(at / size, m / top, len(at) - 1))
+            sums = [np.concatenate(([0.0], np.cumsum(grown ** -p)))[at, None] * (-1) ** (p + 1) / p for p in (1, 2, 3, 4)]
+            y = term = np.repeat(z[None], len(at), 0)
+            for i in range(1, 60):
+                power, term = term, 0.0
+                for c in sums:
+                    power = power @ a.T
+                    term = term + c * power / i
+                y = y + term
+                if np.abs(term).max() <= 1e-17 * y.max():
+                    break
+            last, m = m, y.max(axis=1)
+            if np.abs(m - last).max() <= 1e-14 * m.max():
+                break
+        z, k = y[-1], k + size
+    return [float(t) for t in z / z.max()]
+
+
+@rule("igraph_powerlaw_cutoff", "output")
+def igraph_powerlaw_cutoff(fx, e):
+    """igraph's power-law cut-off, fitted to its output (finding F108; on 2,500 random degree lists igraph's own
+    distances at the fixed cut-offs give its choice every time): the smallest distance, ties to the smaller,
+    among the distinct degrees but the largest, and but the second largest too where the third largest occurs
+    once. The distance of a cut-off takes the gap just below each observed degree and not the one at it."""
+    fit = graph_theory_definition_oracle
+    xs = sorted(x for x in fit.degrees(fx) if x >= 1)
+    values = sorted(set(xs))
+    if len(values) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    last = 2 if len(values) > 2 and xs.count(values[-3]) == 1 else 1
+    best = None
+    for cut in values[:-last]:
+        tail = [x for x in xs if x >= cut]
+        alpha = fit.alpha_discrete(tail, cut)
+        norm = fit.zeta(alpha, cut)
+        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.zeta(alpha, x) / norm) for x in set(tail))
+        if best is None or d < best[0] - 1e-9:
+            best = (d, cut)
+    return [float(best[1])]
+
+
+@rule("strict_eccentricity", "documentation")
+def strict_eccentricity(fx, e):
+    """The eccentricity along the arcs, infinite for a node that does not reach every other one
+    (Boost's all_eccentricities, whose DBL_MAX the driver writes as inf; JGraphT's GraphMeasurer);
+    the radius is the least of them."""
+    do = descriptive_definition_oracle
+    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", False, False))
+    ecc = [math.inf if any(x is do.INF for x in row) else float(max(row)) for row in d]
+    return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
+
+
+@rule("bct_directed_clustering", "output")
+def bct_directed_clustering(fx, e):
+    """BCT's clustering_coef_wd (Fagiolo 2007) on a matrix of weights in which 0 is no connection,
+    fitted to its output: the definition on the arcs whose weight is not 0, the first of parallel arcs, its weights over
+    the largest weight of the network as given."""
+    g = STEPS["no_zero_weights"](STEPS["one_edge"](fx))
+    if not g.src:
+        return [0.0] * fx.n
+    x = nx_order_definition_oracle.directed_clustering(g, True)
+    return [v * max(g.weights) / max(fx.weights) for v in x]
+
+
+@rule("bct_betweenness", "output")
 def bct_betweenness(fx, e):
-    """BCT's betweenness_bin on the binary matrix without loops: the sum over ordered pairs, twice
-    the measure's sum over unordered ones on an undirected network."""
-    g = STEPS["one_edge"](STEPS["no_loops"](fx))
+    """BCT's betweenness_bin on the binary matrix without loops, fitted to its output: the sum over
+    ordered pairs, twice the measure's sum over unordered ones on an undirected network. Weighted (betweenness_wei), the
+    matrix of lengths holds the shortest of parallel edges, and a length of 0 is no connection."""
+    weighted = bool(base_params(e).get("weighted"))
+    g = STEPS["least_edge" if weighted else "one_edge"](STEPS["no_loops"](fx))
+    if weighted:
+        g = STEPS["no_zero_weights"](g)
     x = core_definition_oracle.cell(e["of"], entry_of(e["of"])[1], g)
     return None if x is None else [v if fx.directed else 2.0 * v for v in x]
 
 
-@rule("graphblas_katz")
+@rule("graphblas_katz", "source")
 def graphblas_katz(fx, e):
     """graphblas-algorithms' katz_centrality (Apache-2.0): the iteration x <- alpha A^T x + beta on
     sparse vectors, where beta is added only where A^T x has an entry. A node keeps an entry while
@@ -551,7 +748,7 @@ def graphblas_katz(fx, e):
     return [float(v) for v in x]
 
 
-@rule("fagiolo")
+@rule("fagiolo", "documentation")
 def fagiolo(fx, e):
     """BCT's directed coefficients (Fagiolo 2007) on the binary matrix without loops: t_i =
     (A + A^T)^3_ii / 2 over d_i (d_i - 1) - 2 b_i. The mean of t_i / that (0 where it is 0), and
@@ -574,9 +771,10 @@ def fagiolo(fx, e):
     return [float(sum(vals) / len(vals))]
 
 
-@rule("bct_assortativity")
+@rule("bct_assortativity", "output")
 def bct_assortativity(fx, e):
-    """BCT's assortativity_bin on the binary matrix without loops: Newman's (2002) undirected
+    """BCT's assortativity_bin on the binary matrix without loops, fitted to its output (its
+    documentation says a correlation of the degrees at the two ends of a link, not which): Newman's (2002) undirected
     formula over the ties, (E[jk] - E[(j + k) / 2]^2) / (E[(j^2 + k^2) / 2] - E[(j + k) / 2]^2),
     with j the out-degree at the source and k the in-degree at the target when directed (one mean
     and one variance for both, where a correlation keeps them apart; finding F058). NaN without
@@ -597,31 +795,24 @@ def newman(pairs):
     return float(top / var) if var else math.nan
 
 
-@rule("bct_assortativity_weighted")
+@rule("bct_assortativity_weighted", "output")
 def bct_assortativity_weighted(fx, e):
-    """BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the strengths
-    (every tie counted) over the ties of positive weight only."""
-    g = STEPS["sum_edges"](fx)
-    strength = spectral_definition_oracle.adjacency(g, True, "once").sum(axis=1)
+    """BCT's assortativity_wei on the matrix of summed weights without self-connections, as its
+    documentation asks (the oracle script removes the diagonal before the call): Newman's formula
+    of the strengths (every tie counted) over the ties of positive weight only. Undirected (flag 0),
+    the only form the oracle script calls. That only ties of positive weight count is fitted to its
+    output on one signed network (senate_month); its documentation does not say it."""
+    if fx.directed:
+        return None
+    g = STEPS["sum_edges"](STEPS["no_loops"](fx))
+    strength = spectral_definition_oracle.adjacency(g, True, "ignore").sum(axis=1)
     return [newman([(Fraction(float(strength[a])), Fraction(float(strength[b])))
                     for a, b, w in edges_of(g) if w > 0])]
 
 
-@rule("graspologic_laplacian")
-def graspologic_laplacian(fx, e):
-    """graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A) D^-1/2
-    with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0."""
-    a = spectral_definition_oracle.adjacency(fx, base_params(e).get("weighted", False), "once")
-    d = a.sum(axis=0)
-    if (d < 0).any():
-        return None
-    h = np.array([1.0 / math.sqrt(x) if x > 0 else 0.0 for x in d])
-    return [float(x) for x in (h[:, None] * (np.diag(d) - a) * h[None, :]).ravel()]
-
-
-@rule("jgrapht_clustering")
+@rule("jgrapht_clustering", "output")
 def jgrapht_clustering(fx, e):
-    """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box): the neighbours of a
+    """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box, the rule fitted to its output): the neighbours of a
     node are its in- and out-neighbours, and the node itself when it has a loop; the distinct arcs
     among them, loops included (an undirected edge is two arcs, a loop one), over k (k - 1); 0
     below two neighbours."""
@@ -639,9 +830,9 @@ def jgrapht_clustering(fx, e):
     return [float(x) for x in out]
 
 
-@rule("jgrapht_transitivity")
+@rule("jgrapht_transitivity", "output")
 def jgrapht_transitivity(fx, e):
-    """JGraphT's getGlobalClusteringCoefficient (finding F172), found by running the tool on small random
+    """JGraphT's getGlobalClusteringCoefficient (finding F172), fitted to its output on small random
     pseudographs: 3 T / sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice.
     T counts a triangle once per choice of its parallel edges; but where the degree of its node of least
     degree is below floor(sqrt(n)), the edges opposite that node count once, however many are parallel.
@@ -674,7 +865,7 @@ def jgrapht_transitivity(fx, e):
     return [float(Fraction(3 * total, pairs))]
 
 
-@rule("boost_clustering")
+@rule("boost_clustering", "source")
 def boost_clustering(fx, e):
     """The Boost Graph Library's clustering_coefficient (boost/graph/clustering_coefficient.hpp, Boost
     licence) on its adjacency list, where a parallel edge is a neighbour again and an undirected loop
@@ -740,21 +931,21 @@ def float_ties(fx, merge, of_edges):
     return [float(x if fx.directed else x / 2) for x in out]
 
 
-@rule("networkx_float_ties")
+@rule("networkx_float_ties", "source")
 def networkx_float_ties(fx, e):
     """NetworkX's betweenness (networkx/algorithms/centrality/betweenness.py, BSD): float_ties on one arc
     per pair of nodes, the shortest of the parallel edges."""
     return float_ties(fx, True, base_params(e)["fn"] == "edge_betweenness")
 
 
-@rule("graphtool_float_ties")
+@rule("graphtool_float_ties", "output")
 def graphtool_float_ties(fx, e):
-    """graph-tool's betweenness as its outputs show it: float_ties with every parallel edge a path of its
+    """graph-tool's betweenness, fitted to its output: float_ties with every parallel edge a path of its
     own."""
     return float_ties(fx, False, base_params(e)["fn"] == "edge_betweenness")
 
 
-@rule("networkx_onnela")
+@rule("networkx_onnela", "documentation")
 def networkx_onnela(fx, e):
     """NetworkX divides the weights by the largest of the network, a self-loop's included (its
     documentation): the coefficient over ties, times their largest weight over that one."""
@@ -764,9 +955,17 @@ def networkx_onnela(fx, e):
     return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
 
 
-@rule("igraph_symmetrize")
+@rule("networkx_mixing_expansion", "documentation")
+def networkx_mixing_expansion(fx, e):
+    """NetworkX's mixing expansion with weights: the weighted cut over twice the number of edges, as
+    its documentation words the quotient."""
+    cut = cut_measures_definition_oracle.compute(fx, dict(base_params(e), only=None))[0]
+    return [cut / (2 * len(fx.src))]
+
+
+@rule("igraph_symmetrize", "output")
 def igraph_symmetrize(fx, e):
-    """igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs that
+    """igraph's as_undirected on the matrix of summed weights without its diagonal, fitted to its output: only arcs that
     are present (weight not 0) are combined. `max` keeps a pair with either arc at the larger weight
     present, `min` (mode mutual) a pair with both arcs at the smaller."""
     method = base_params(e)["method"]
@@ -780,16 +979,16 @@ def igraph_symmetrize(fx, e):
     return out
 
 
-@rule("no_single_nodes")
+@rule("no_single_nodes", "output")
 def no_single_nodes(fx, e):
-    """The sets of the entry without those of one node."""
+    """The sets of the entry without those of one node (graph-tool's maximal cliques, fitted to its output)."""
     x = evaluated(fx, {"of": e["of"]})
     return None if x is None else [s for s in x if len(s) > 1]
 
 
-@rule("graspologic_modularity")
+@rule("graspologic_modularity", "output")
 def graspologic_modularity(fx, e):
-    """graspologic-native adds an undirected loop's weight once to its group's internal weight and
+    """Fitted to its output: graspologic-native adds an undirected loop's weight once to its group's internal weight and
     twice to the node's degree: modularity less the loops' share w / 2m of the internal weight."""
     x = evaluated(fx, {"of": e["of"]})
     total = 2 * math.fsum(w for _a, _b, w in edges_of(fx))
@@ -798,23 +997,25 @@ def graspologic_modularity(fx, e):
     return [float(x[0]) - math.fsum(w for a, b, w in edges_of(fx) if a == b) / total]
 
 
-@rule("networkit_modularity")
+@rule("networkit_modularity", "source")
 def networkit_modularity(fx, e):
-    """NetworKit counts every undirected loop once in the total and in the internal weight, and adds
-    to a node's degree, where each loop counts once, the weight of its first loop: with one loop
-    per node that is Newman's degree, with several the others count once only."""
+    """NetworKit's Modularity::getQuality (networkit/cpp/community/Modularity.cpp, MIT): the coverage
+    less the sum over groups of (volume / 2m)^2, where a node adds to its group's volume
+    G.weightedDegree(v) + G.weight(v, v): every undirected loop counts once in the total, in the
+    internal weight and in the degree, and the weight of one loop of the node, the first, is added
+    again. With one loop per node that is Newman's degree, with several the others count once only.
+    Without edge weight the tool raises ('Modularity is undefined for graphs without edges'): no
+    value. A directed graph is put into the same formula with out-degrees for the volumes (F233)."""
     p = base_params(e)
     edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
     total = math.fsum(w for _a, _b, w in edges)
-    if fx.directed:
-        return None
     if not total:
-        return [math.nan]
+        return None                                       # the tool raises
     label = [3 * v // fx.n for v in range(fx.n)]          # partition blocks3
     volume, first = [[] for _ in range(3)], set()
     for a, b, w in edges:
         volume[label[a]].append(w)
-        if a != b or a not in first:
+        if a not in first if a == b else not fx.directed:
             volume[label[b]].append(w)
         if a == b:
             first.add(a)
@@ -822,20 +1023,174 @@ def networkit_modularity(fx, e):
     return [inside / total - math.fsum((math.fsum(v) / (2 * total)) ** 2 for v in volume)]
 
 
-@rule("networkit_diameter")
+@rule("igraph_pairs_whole", "output")
+def igraph_pairs_whole(fx, e):
+    """igraph's cluster_leading_eigen started from one community, fitted to its output: Newman's
+    division, but a community of two nodes is never divided (F110)."""
+    try:
+        return groups_definition_oracle.leading_eigen(fx, e.get("weighted", False), "modularity", smallest=3)
+    except groups_definition_oracle.Degenerate:
+        return None
+
+
+@rule("networkit_diameter", "output")
 def networkit_diameter(fx, e):
-    """The exact weighted diameter cut to a whole number (F140)."""
+    """NetworKit's exact weighted diameter (finding F140), fitted to its output: the largest finite
+    distance as a Dijkstra search from each source sums it in double precision (d(v) the least
+    d(u) + w over the arcs into v, which no order of the search changes, since adding a weight in
+    doubles keeps order), cut to a whole number. A path of lengths 0.7, 0.6, 0.7 sums to
+    1.9999999999999998 from either end and is returned as 1, where the exact 2 would be 2."""
     x = evaluated(fx, {"of": e["of"]})
-    return x if not x else [float(math.floor(v * (1 + 1e-12))) if math.isfinite(v) else v for v in x]
+    if not x or not math.isfinite(x[0]):
+        return x
+    near = [{} for _ in range(fx.n)]
+    for a, b, w in edges_of(fx):
+        if a != b:
+            for u, v in [(a, b)] if fx.directed else [(a, b), (b, a)]:
+                near[u][v] = min(float(w), near[u].get(v, math.inf))
+    far = 0.0
+    for s in range(fx.n):
+        dist, heap = {s: 0.0}, [(0.0, s)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if d > dist[u]:
+                continue
+            for v, w in near[u].items():
+                if v not in dist or d + w < dist[v]:
+                    dist[v] = d + w
+                    heapq.heappush(heap, (d + w, v))
+        far = max(far, max(dist.values()))
+    return [float(math.floor(far))]
 
 
-@rule("graphblas_directed_clustering")
+@rule("networkx_ppr", "source")
+def networkx_ppr(fx, e):
+    """NetworkX's personalized PageRank (algorithms/link_analysis/pagerank_alg.py, BSD) of the entry (restart 2 at node 0, 1 at node n - 1; the rank
+    of a node without out-links goes to the restart): the linear system on the network with an
+    undirected loop counted once, as NetworkX's adjacency holds it."""
+    p, n = base_params(e), fx.n
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    y = np.zeros(n)
+    y[0], y[n - 1] = 2.0, 1.0              # one node: the later entry of the restart dict
+    y /= y.sum()
+    out = a.sum(axis=1)
+    has = out > 0
+    pt = np.tile(y, (n, 1))
+    pt[has] = a[has] / out[has, None]
+    d = 1.0 - float(p["alpha"])
+    return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, (1 - d) * y)]
+
+
+@rule("networkit_pagerank", "source")
+def networkit_pagerank(fx, e):
+    """NetworKit (networkit/cpp/centrality/PageRank.cpp, MIT) spreads the rank of a node without out-links on a directed graph only, whatever
+    distributeSinks says (its iteration: x <- d P^T x + (1 - d) / n, plus the rank of the sinks when
+    directed): on an undirected graph the rank of a node without edges is lost, and the scores sum
+    to less than 1 (F068). An undirected loop counts once."""
+    p = base_params(e)
+    n = fx.n
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    out = a.sum(axis=1)
+    if fx.directed or not n or (out > 0).all():
+        return evaluated(fx, {"of": e["of"], "with": {"loops": "once"}})
+    has = out > 0
+    pt = np.zeros((n, n))
+    pt[has] = a[has] / out[has, None]
+    d = float(p["damping"])
+    return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, np.full(n, (1 - d) / n))]
+
+
+@rule("networkit_katz", "source")
+def networkit_katz(fx, e):
+    """NetworKit (networkit/cpp/centrality/KatzCentrality.cpp, MIT) iterates x <- alpha A^T (x + 1) + beta, so its scores solve x = alpha A^T x + beta +
+    alpha s with s the in-strengths, not x = alpha A^T x + beta (F063). Unit norm, beta 1, alpha as
+    in the entry."""
+    p = base_params(e)
+    if not fx.n:
+        return []
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    alpha = spectral_definition_oracle.relative(p, "alpha", a)
+    x = np.linalg.solve(np.eye(fx.n) - alpha * a.T, 1.0 + alpha * a.sum(axis=0))
+    return [float(v) for v in x / np.linalg.norm(x)]
+
+
+@rule("networkit_eigenvector", "source")
+def networkit_eigenvector(fx, e):
+    """NetworKit's power iteration (networkit/cpp/centrality/EigenvectorCentrality.cpp, MIT) from all ones, stopped when the lengths of two successive
+    iterates differ by at most tol = 1e-9 (its default): the vector itself may still move, and on a
+    bipartite graph it goes on alternating between two vectors, neither of them the eigenvector
+    (F064). An undirected loop counts once. Largest entry 1; on a graph without edges the unit
+    vector it starts from."""
+    p = base_params(e)
+    if fx.directed or not fx.n:
+        return None
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    if not a.any():
+        return [1.0] * fx.n
+    x, last = np.ones(fx.n), 0.0
+    for _ in range(1_000_000):
+        x = a @ x
+        length = float(np.linalg.norm(x))
+        x = x / length
+        if abs(length - last) <= 1e-9:
+            return [float(v) for v in np.abs(x) / np.abs(x).max()]
+        last = length
+    return None
+
+
+@rule("networkit_assortativity", "source")
+def networkit_assortativity(fx, e):
+    """NetworKit's Assortativity (networkit/cpp/correlation/Assortativity.cpp, MIT) on the degrees: the Pearson correlation over the edges as stored,
+    each read once, from the end with the larger node number to the other. An undirected edge has no
+    first end, so the value changes when the nodes are numbered in another way (F230)."""
+    if fx.directed:
+        return None
+    out, _inc, _total = spectral_definition_oracle.degrees(fx, False)
+    xs = [(Fraction(out[max(a, b)]), Fraction(out[min(a, b)])) for a, b in zip(fx.src, fx.tgt)]
+    m = len(xs)
+    if not m:
+        return [math.nan]
+    mx, my = sum(x for x, _ in xs) / m, sum(y for _, y in xs) / m
+    top = sum((x - mx) * (y - my) for x, y in xs)
+    var = sum((x - mx) ** 2 for x, _ in xs) * sum((y - my) ** 2 for _, y in xs)
+    return [float(top) / math.sqrt(var) if var else math.nan]
+
+
+@rule("networkit_laplacian", "source")
+def networkit_laplacian(fx, e):
+    """NetworKit's LaplacianCentrality (networkit/cpp/centrality/LaplacianCentrality.cpp, MIT) adds, for a node i of strength x_i (a loop counted once),
+    x_i^2 and for every edge to j, one by one, 2 w^2 + x_j^2 - (x_j - w)^2; a loop is taken as an
+    edge to i itself. On a simple graph that is the loss of Laplacian energy when i goes; with a
+    loop or a parallel edge it is the loss of no matrix (F231). Normalized by the energy it finds,
+    the sum of x_i^2, of 2 w^2 over the edges and of w^2 over the loops."""
+    p = base_params(e)
+    if fx.directed:
+        return None
+    edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
+    x = [0.0] * fx.n
+    for a, b, w in edges:
+        x[a] += w
+        if a != b:
+            x[b] += w
+    out = [v * v for v in x]
+    for a, b, w in edges:
+        for i, j in ([(a, b)] if a == b else [(a, b), (b, a)]):
+            out[i] += 2 * w * w + x[j] ** 2 - (x[j] - w) ** 2
+    if p.get("normalized", True):
+        energy = math.fsum(v * v for v in x) + math.fsum((1 if a == b else 2) * w * w for a, b, w in edges)
+        out = [v / energy if energy else math.nan for v in out]
+    return out
+
+
+@rule("graphblas_directed_clustering", "source")
 def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
     (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
     transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
     the degrees leave loops out. 0 where no triangle is counted, one of weight 0 being counted; a
-    loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0)."""
+    loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0).
+    With weights and no arc between two nodes (loops alone, or no arc at all) the tool raises
+    (GrB_EMPTY_OBJECT: the largest weight of an empty matrix; finding F245): no value."""
     if not fx.directed:
         return None
     weighted = base_params(e).get("weighted", False)
@@ -846,7 +1201,9 @@ def graphblas_directed_clustering(fx, e):
         full[a, b] = w if weighted else 1.0
         tie[a, b] = True
     off = tie & ~np.eye(n, dtype=bool)
-    if weighted and off.any():
+    if weighted and not off.any():
+        return None                                       # the tool raises
+    if weighted:
         full = np.cbrt(full / full[off].max())
     a, at = np.where(off, full, 0.0), full.T
 
@@ -861,7 +1218,7 @@ def graphblas_directed_clustering(fx, e):
             for t, h, k in zip(tri, held, pairs)]
 
 
-@rule("graphblas_square_clustering")
+@rule("graphblas_square_clustering", "source")
 def graphblas_square_clustering(fx, e):
     """graphblas-algorithms' square_clustering (algorithms/cluster.py, Apache-2.0) on the simple graph
     with its loops, which the tool leaves in the matrix and in the degrees: squares over
@@ -880,7 +1237,7 @@ def graphblas_square_clustering(fx, e):
     return [float(Fraction(int(q), int(u))) if q and u else 0.0 for q, u in zip(squares, under)]
 
 
-@rule("sna_quantile")
+@rule("sna_quantile", "documentation")
 def sna_quantile(fx, e):
     """sna's event2dichot(method = "quantile", leq = FALSE) on the matrix of summed weights: the cells
     strictly above the (1 - value) quantile of every cell, the diagonal and the absent ties
@@ -895,7 +1252,7 @@ def sna_quantile(fx, e):
 FLOW_MAX_EDGES = 200
 
 
-@rule("sna_flow")
+@rule("sna_flow", "documentation")
 def sna_flow(fx, e):
     """sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow table on
     that network. The definition stops at 25 nodes; a network of up to 200 edges is computed here
@@ -926,7 +1283,8 @@ def cell(variant, spec, fx):
     e = spec["params"]
     if not fx.n or unit.declared_undefined(spec["oracles"][ORACLE], fx):
         return None
-    if "edgeless" in e and not fx.src:
+    ignored = e.get("with", {}).get("loops") == "ignore"
+    if "edgeless" in e and all(ignored and a == b for a, b in zip(fx.src, fx.tgt)):
         return [float(e["edgeless"])] * fx.n
     if "rule" not in e:
         return in_time(evaluated, fx, e)

@@ -74,6 +74,14 @@ def ged_graphs(fx, labels):
 
 def compute(fx, e):
     fn = e["fn"]
+    if fn == "wl_subgraph" and e.get("output") == "classes":
+        g = nx.Graph()
+        g.add_nodes_from(range(fx.n))
+        g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+        k = int(e["iterations"])
+        hashes = nx.weisfeiler_lehman_subgraph_hashes(g, iterations=k)
+        seen = [{} for _ in range(k)]     # per round, a class for each different hash
+        return [tuple(float(s.setdefault(h, len(s))) for s, h in zip(seen, hashes[v])) for v in range(fx.n)]
     if fn in ("wl_hash", "wl_subgraph"):
         g = simple(fx)
         kw = dict(iterations=int(e.get("iterations", 3)), digest_size=int(e.get("digest_size", 16)),

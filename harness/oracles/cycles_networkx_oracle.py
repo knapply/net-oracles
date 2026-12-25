@@ -22,6 +22,7 @@ import networkx as nx
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA, sets_digest  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "cycles"
@@ -135,7 +136,8 @@ def cell(variant, spec, fx):
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     if fx.name in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", [])):
         return None
-    return compute(spec, fx)
+    values = compute(spec, fx)
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

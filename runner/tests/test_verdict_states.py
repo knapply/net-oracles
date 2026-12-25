@@ -1,0 +1,376 @@
+"""What a run may say of a row and of itself (runner/verify.py: settle, row_group, cell_states,
+verdict_line). Pure functions; no candidate process.
+
+The three mistakes planted here are those of a trial library whose author declared every mismatch
+"our convention" in expect/documented.toml and read "gate passes": a weighted betweenness that keeps
+stale predecessors (values of no fixed ratio to the answer), a triad census with two types swapped,
+and strongly connected components without the on-stack test (some nodes answer 0).
+"""
+import os
+import tempfile
+import unittest
+
+from runner import judge, verify
+from runner.judge import Row
+from runner.schema import Outcome
+
+TOL = {"abs": 1e-12, "rel": 1e-9}
+
+
+def meta(**kw):
+    m = {"fixture": "g", "entry": "e", "oracle": "definition", "decl": None, "special": None, "mode": "values",
+         "waiver": None, "has_golden": True, "pin_id": "g/e/definition", "expect": None, "other_side": None}
+    m.update(kw)
+    return m
+
+
+def own(reading=None, named=None, **kw):
+    return meta(decl="differs", waiver="file", own_reading=reading, named=named, **kw)
+
+
+def settle(m, ours, ref, tol=TOL):
+    pin = {"relation": "differs", "values": list(ours)}
+    return verify.settle(m, ours, ref, tol, pin, None)
+
+
+class OwnDeclarations(unittest.TestCase):
+    """A candidate's own declaration is tested where it names a reading and is its author's word
+    where it names none; neither is counted among the rows that agreed."""
+
+    BETWEENNESS = [0.0, 3.0, 12.5, 126.0, 7.0]
+    CENSUS = [10.0, 20.0, 5.0, 427.0, 425.0, 3.0]
+    COMPONENTS = [0.0, 1.0, 1.0, 2.0, 19.0, 19.0]
+
+    def test_a_reason_alone_is_the_authors_word(self):
+        out, detail, cls = settle(own(), [1.0, 2.0], [2.0, 2.0])
+        self.assertEqual((out, cls), (Outcome.documented, verify.OWN_UNTESTED))
+        self.assertIn("unverified, by its author's word", detail)
+
+    def test_a_stated_factor_that_holds_is_tested(self):
+        ref = self.BETWEENNESS
+        out, _d, cls = settle(own([{"scale": 2}]), [2 * v for v in ref], ref)
+        self.assertEqual((out, cls), (Outcome.documented, verify.OWN_TESTED))
+
+    def test_mistake_1_stale_predecessors_fit_no_factor(self):
+        ref = self.BETWEENNESS
+        wrong = [2 * v for v in ref]
+        wrong[3] = 536.0                         # "index 37: 536.0 against 126.0"
+        out, detail, _c = settle(own([{"scale": 2}]), wrong, ref)
+        self.assertEqual(out, Outcome.mismatch_value)
+        self.assertIn("fits neither the reference nor the reading its author declared", detail)
+        # and the convention of another tool does not cover it either
+        m = own([{"same_as": "2 * networkx"}], named={"networkx": ref})
+        self.assertEqual(settle(m, wrong, ref)[0], Outcome.mismatch_value)
+        self.assertEqual(settle(m, [2 * v for v in ref], ref)[2], verify.OWN_TESTED)
+
+    def test_mistake_2_two_swapped_types_are_no_reading_a_candidate_may_state(self):
+        manifest = [("core", "triad_census", {"compare": "values", "oracles": {"definition": {}, "sna": {}}})]
+        d = verify.Declaration("our convention")
+        d.reading = [{"permutation": True}]
+        bad = verify.own_reading_problems({("g", "triad_census", "definition"): d}, manifest)
+        self.assertEqual(len(bad), 1)
+        self.assertIn("not one a candidate may state", bad[0])
+        # with the forms it may state, the swap fits nothing
+        ref = self.CENSUS
+        swapped = ref[:3] + [ref[4], ref[3]] + ref[5:]
+        for reading, named in (([{"scale": 2}], None), ([{"same_as": "sna"}], {"sna": ref})):
+            self.assertEqual(settle(own(reading, named), swapped, ref)[0], Outcome.mismatch_value, reading)
+
+    def test_a_form_the_manifest_documents_for_the_entry_is_open(self):
+        manifest = [("core", "e", {"oracles": {"definition": {}, "tool": {"expect": [{"permutation": True}]}}})]
+        d = verify.Declaration("as tool orders them")
+        d.reading = [{"permutation": True}]
+        self.assertEqual(verify.own_reading_problems({("g", "e", "definition"): d}, manifest), [])
+
+    def test_mistake_3_missing_components_fit_no_factor_and_zero_is_no_reading(self):
+        ref = self.COMPONENTS
+        wrong = ref[:4] + [0.0, 19.0]            # "index 19: 0.0 against 19.0"
+        self.assertEqual(settle(own([{"scale": 0.5}]), wrong, ref)[0], Outcome.mismatch_value)
+        manifest = [("topography", "components_strong", {"oracles": {"definition": {}}})]
+        d = verify.Declaration("our convention")
+        d.reading = [{"values": [0]}]
+        self.assertTrue(verify.own_reading_problems({("g", "components_strong", "definition"): d}, manifest))
+
+    def test_all_three_declared_our_convention_is_not_a_pass(self):
+        rows, metas = [], {}
+        for i, (ours, ref) in enumerate((([536.0, 1.0], [126.0, 1.0]), ([425.0, 427.0], [427.0, 425.0]),
+                                         ([0.0, 19.0], [19.0, 19.0]))):
+            out, detail, cls = settle(own(), ours, ref)
+            rows.append(Row(f"r{i}", "verify", out, detail, info={"class": cls}))
+            metas[f"r{i}"] = own(entry=f"e{i}")
+        rows.append(Row("ok", "verify", Outcome.match, "", info={"class": "match"}))
+        metas["ok"] = meta(entry="ok")
+        b = type("B", (), {"meta": metas})()
+        v = judge.Verdict(rows, 4, 4)
+        self.assertTrue(v.passed)                # every row is allowed
+        groups = verify.verdict_groups(v, b)
+        self.assertEqual(sum(groups["own_untested"].values()), 3)
+        line = verify.verdict_line("gate", True, groups, verify.cell_counts(verify.cell_states(v, b)))
+        self.assertTrue(line.startswith("gate does not pass"), line)
+        self.assertNotIn("gate passes", line)
+        self.assertIn("3 unverified by its author's word", line)
+        self.assertIn("3 own_untested", line)    # the cells, by reason
+
+    def test_a_reading_whose_named_output_is_absent_stays_untested(self):
+        m = own([{"same_as": "networkx"}], named={"networkx": None})
+        self.assertEqual(settle(m, [2.0], [1.0])[2], verify.OWN_UNTESTED)
+
+    def test_load_declared_reads_the_reading(self):
+        p = os.path.join(tempfile.mkdtemp(), "documented.toml")
+        with open(p, "w") as f:
+            f.write('[[documented]]\nfixture = "g"\nmeasure = "e"\noracle = "definition"\nreason = "pairs"\n'
+                    'reading = [{scale = 2}]\n[[documented]]\nfixture = "h"\nmeasure = "e"\noracle = "definition"\n'
+                    'reason = "our convention"\n')
+        d = verify.load_declared(p)
+        self.assertEqual(d[("g", "e", "definition")].reading, [{"scale": 2}])
+        self.assertIsNone(d[("h", "e", "definition")].reading)
+        self.assertEqual("x: " + d[("h", "e", "definition")], "x: our convention")
+
+
+class VerdictLine(unittest.TestCase):
+    def groups(self, **kw):
+        g = {k: {} for k in verify.GROUPS + ("failed",)}
+        g.update(kw)
+        return g
+
+    def test_a_pass_names_the_three_numbers(self):
+        line = verify.verdict_line("gate", True, self.groups(agreed={"match": 10}, manifest={"tested": 2, "pinned": 1},
+                                                             not_judged={"only_on": 4, "one_sided": 1}))
+        self.assertTrue(line.startswith("gate passes with 10 rows agreed with the established answer"), line)
+        for part in ("3 differ as the manifest documents (2 of them tested", "0 differ by the candidate's own tested "
+                     "declaration", "0 unverified by its author's word", "5 not judged (4 only_on, 1 one_sided)"):
+            self.assertIn(part, line)
+
+    def test_a_failure_is_a_failure(self):
+        self.assertEqual(verify.verdict_line("gate", False, self.groups(failed={"mismatch.value": 2})),
+                         "gate fails: 2 rows failed")
+
+    def test_held_to_names_digests_and_whose_they_are(self):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "expect"))
+        with open(os.path.join(d, "expect", "budget.toml"), "w") as f:
+            f.write("[verify]\ndocumented = 9999\n")
+        cand = type("C", (), {"expect_path": lambda self, n: os.path.join(d, "expect", n)})()
+        h = verify.held_to(cand, d)
+        self.assertEqual(len(h["budget"]), 64)
+        self.assertIsNone(h["pins"])
+        self.assertTrue(h["own"])
+        text = verify.held_text(h)
+        self.assertIn("the candidate's own", text)
+        self.assertIn(h["budget"][:16], text)
+        self.assertIn(h["base"][:16], text)
+        other = verify.held_to(cand, d, "the reviewing repository's main branch")
+        self.assertFalse(other["own"])
+        self.assertIn("held by the reviewing repository's main branch", verify.held_text(other))
+
+    def test_the_share_of_the_manifest(self):
+        text = verify.share_text({"entries": 1650, "mapped": 13, "by_area": {"core": [11, 120], "paths": [0, 40],
+                                                                            "graph_theory": [2, 60]}})
+        self.assertIn("13 of the manifest's 1650 measures (0.8%)", text)
+        self.assertIn("core 11 of 120", text)
+        self.assertIn("nothing is said about the 1637 measures it does not map", text)
+
+
+class NoInformation(unittest.TestCase):
+    """A row whose tolerance exceeds its reference's spread cannot tell an answer from a constant:
+    the reference's mean with a jitter and the reference reversed match it, so a match there is
+    "cannot tell", not a value check. Where the spread exceeds the tolerance both plants fail."""
+
+    WIDE = {"abs": 0.05, "rel": 0.0}
+    REF = [0.10, 0.12, 0.11, 0.14, 0.13, 0.12]
+
+    def plants(self, ref):
+        mu = sum(ref) / len(ref)
+        jitter = [mu + (1e-7 if i % 2 else -1e-7) for i in range(len(ref))]
+        return jitter, list(reversed(ref))
+
+    def test_jitter_and_reversal_are_not_a_pass_where_the_tolerance_exceeds_the_spread(self):
+        for ours in self.plants(self.REF) + (list(self.REF),):
+            out, detail, cls = verify.settle(meta(), ours, self.REF, self.WIDE, None, None)
+            self.assertEqual((out, cls), (Outcome.match, verify.CANNOT_TELL), ours)
+            self.assertIn("cannot tell", detail)
+            self.assertEqual(verify.row_group(cls, meta()), ("not_judged", verify.CANNOT_TELL))
+
+    def test_jitter_and_reversal_fail_where_the_spread_exceeds_the_tolerance(self):
+        ref = [0.1, 0.9, 0.3, 0.7, 0.2, 0.5]
+        for ours in self.plants(ref):
+            self.assertNotEqual(verify.settle(meta(), ours, ref, self.WIDE, None, None)[0], Outcome.match, ours)
+        self.assertEqual(verify.settle(meta(), list(ref), ref, self.WIDE, None, None)[2], "match")
+
+    def test_a_reference_without_variation_is_a_value(self):
+        ref = [0.25] * 6
+        self.assertEqual(verify.settle(meta(), list(ref), ref, self.WIDE, None, None)[2], "match")
+        self.assertEqual(judge.cannot_tell(0.25, 0.25, self.WIDE), "")
+
+    def test_a_relative_tolerance(self):
+        self.assertTrue(judge.cannot_tell(100.0, 110.0, {"abs": 0.0, "rel": 0.06}))
+        self.assertEqual(judge.cannot_tell(100.0, 130.0, {"abs": 0.0, "rel": 0.06}), "")
+        self.assertEqual(judge.cannot_tell(0.0, 1.0, {"abs": 1e-12, "rel": 1e-9}), "")
+
+    def test_a_single_value_is_not_such_a_row(self):
+        self.assertEqual(verify.settle(meta(), [0.5], [0.5], self.WIDE, None, None)[2], "match")
+
+    def test_a_value_the_tolerance_does_not_separate_from_zero(self):
+        # a quality of 0.012 held to 0.02: all zeros matches, so the row does not tell it from none
+        for ours in ([0.012], [0.0]):
+            out, detail, cls = verify.settle(meta(), ours, [0.012], {"abs": 0.02, "rel": 0.0}, None, None)
+            self.assertEqual((out, cls), (Outcome.match, verify.CANNOT_TELL), ours)
+            self.assertIn("zero equals it", detail)
+        self.assertEqual(verify.settle(meta(), [0.0], [0.0], {"abs": 0.02, "rel": 0.0}, None, None)[2], "match")
+        self.assertEqual(verify.settle(meta(), [1e-17], [0.0], TOL, None, None)[2], "match")
+        self.assertEqual(verify.settle(meta(), [0.0], [3e-13], TOL, None, None)[2], "match")
+
+
+class Cells(unittest.TestCase):
+    """A cell that no row holds to a value is not judged, whatever its rows' outcomes."""
+
+    def state(self, *rows):
+        rs, metas = [], {}
+        for i, (out, cls, m, info) in enumerate(rows):
+            rs.append(Row(f"r{i}", "verify", out, "", info=dict(info, **{"class": cls})))
+            metas[f"r{i}"] = m
+        b = type("B", (), {"meta": metas})()
+        return verify.cell_states(judge.Verdict(rs, len(rs), len(rs)), b)[("g", "e")]
+
+    def und(self, why, values=(0.0,)):
+        return (Outcome.undefined, "undefined", meta(decl="undefined", why=why), {"pin_now": {"values": list(values)}})
+
+    def test_only_undefined_rows(self):
+        self.assertEqual(self.state(self.und(verify.ONLY_ON)), "not_judged:only_on")
+        self.assertEqual(self.state(self.und(verify.NOT_COMPUTED)), "not_judged:not_computed")
+        self.assertEqual(self.state(self.und("undefined")), "not_judged:undefined")
+        self.assertEqual(self.state(self.und(verify.NOT_COMPUTED), self.und("undefined")), "not_judged:not_computed")
+
+    def test_no_value_where_the_measure_has_none(self):
+        nan = float("nan")
+        self.assertEqual(self.state(self.und("undefined", [nan, nan])), "no_value")
+        self.assertEqual(self.state(self.und("undefined", [])), "no_value")
+        # a graph the stated domain leaves out: the domain is no evidence that "no value" is right
+        self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan])), "not_judged:outside_domain")
+        self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan]), self.und("undefined", [nan])),
+                         "not_judged:outside_domain")
+        self.assertEqual(verify.undefined_why({}, "real_small_bea_use71", "closeness_weighted", "definition"),
+                         verify.OUTSIDE_DOMAIN)
+        # a search that was not run has a value: NaN is no certificate there
+        self.assertEqual(self.state(self.und(verify.NOT_COMPUTED, [nan])), "not_judged:not_computed")
+
+    def test_a_value_row_holds_the_cell(self):
+        self.assertEqual(self.state(self.und("undefined"), (Outcome.match, "match", meta(), {})), "value")
+
+    def test_bounds(self):
+        one = (Outcome.match, verify.ONE_SIDED, meta(special="le"), {})
+        two = (Outcome.match, verify.BOUNDED, meta(special="le"), {})
+        self.assertEqual(self.state(one), "not_judged:one_sided")
+        self.assertEqual(self.state(one, two), "bounded")
+
+    def test_a_failed_row_fails_the_cell(self):
+        self.assertEqual(self.state((Outcome.mismatch_value, "mismatch.value", meta(), {}),
+                                    (Outcome.match, "match", meta(), {})), "failed")
+
+    def test_the_class_of_a_bound(self):
+        ref = [10.0]
+        open_ = meta(special="le", other_side={"abs": 0.0, "rel": 1.0})
+        out, detail, cls = verify.settle(open_, [0.0], ref, TOL, None, None)
+        self.assertEqual((out, cls), (Outcome.match, verify.ONE_SIDED))
+        self.assertIn("not judged below", detail)
+        proven = meta(special="le", other_side={"abs": 0.0, "rel": 0.5}, other_proven=True)
+        self.assertEqual(verify.settle(proven, [7.0], ref, TOL, None, None)[2], verify.BOUNDED)
+        self.assertEqual(verify.settle(proven, [0.0], ref, TOL, None, None)[0], Outcome.mismatch_value)
+
+    def test_a_marker_below_zero_is_not_inside_a_proven_factor(self):
+        # "no tour" written as -1: zero is above it and within the factor's width, and no theorem says so
+        proven = meta(special="ge", other_side={"abs": 0.0, "rel": 8.0}, other_proven=True)
+        out, detail, cls = verify.settle(proven, [0.0], [-1.0], TOL, None, None)
+        self.assertEqual((out, cls), (Outcome.match, verify.ONE_SIDED))
+        self.assertEqual(verify.settle(proven, [12.0], [10.0], TOL, None, None)[2], verify.BOUNDED)
+
+
+class ExitCode(unittest.TestCase):
+    """The gate's exit code, through the command line (verify.main): a run with rows on their
+    author's word exits 3, apart from a pass (0) and from a mismatch (1). The candidate process and
+    the pack are replaced (run_verify, open_pack); the rows are settled by the real settle, the
+    summary is the real summarize, and everything after it is the command's own code."""
+
+    def run_gate(self, rows_in, gate=True):
+        import contextlib
+        import io
+        import json
+        import shutil
+        import time
+        from unittest import mock
+        from runner import config
+        refs = verify.refs
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        example = os.path.join(config.REPO, "examples", "candidate-networkx")
+        cand, base = os.path.join(d, "cand"), os.path.join(d, "base")
+        shutil.copytree(example, cand)
+        shutil.copytree(example, base)
+        rows, metas = [], {}
+        for i, (m, ours, ref) in enumerate(rows_in):
+            out, detail, cls = settle(m, ours, ref) if m.get("waiver") else verify.settle(m, ours, ref, TOL, None, None)
+            rows.append(Row(f"r{i}", "verify", out, detail, info={"class": cls}))
+            metas[f"r{i}"] = dict(m, entry=f"e{i}")
+        b = type("B", (), {"meta": metas, "refs": {}})()
+        v = judge.Verdict(rows, len(rows), len(rows))
+        summary = verify.summarize(v, len(rows), time.time(), b, "pin", {})
+        summary.update(platform={"os": "test", "limitations": []}, relabel=None, sized={}, canaries=1, canaries_expected=1,
+                       mapped={"mapped": 1, "of": 2, "areas": {}},
+                       held_to=verify.held_to(type("C", (), {"expect_path": lambda self, n: os.path.join(cand, "expect", n)})(),
+                                              base, None))
+        argv = ["--candidate", cand, "--out", os.path.join(d, "out")]
+        if gate:
+            argv += ["--gate", "--base", base, "--build", "example-1", "--pack", os.path.join(d, "p.tar.zst")]
+        else:
+            argv += ["--refs", d]
+        os.makedirs(os.path.join(d, "out"))
+        text = io.StringIO()
+        with mock.patch.object(verify, "run_verify", return_value=(v, [], summary)), \
+                mock.patch.object(refs, "open_pack", return_value=d), \
+                mock.patch.object(refs, "pin_problems", return_value=[]), \
+                mock.patch.object(verify, "open_sized", return_value=[]), \
+                mock.patch.object(verify, "share_text", return_value="share"), \
+                contextlib.redirect_stdout(text):
+            rc = verify.main(argv)
+        written = None
+        if gate:
+            with open(os.path.join(d, "out", "summary.json")) as f:
+                written = json.load(f)
+        return rc, text.getvalue(), written
+
+    AGREE = (meta(), [1.0, 2.0], [1.0, 2.0])
+    WORD = (own(), [0.0, 19.0], [19.0, 19.0])
+    TESTED = (own([{"scale": 2.0}]), [2.0, 4.0], [1.0, 2.0])
+    WRONG = (meta(), [1.0, 3.0], [1.0, 2.0])
+
+    def test_a_pass_exits_0(self):
+        rc, text, written = self.run_gate([self.AGREE, self.TESTED])
+        self.assertEqual(rc, 0, text)
+        self.assertIn("gate passes with", text)
+        self.assertEqual(written["exit"], 0)
+
+    def test_rows_on_their_authors_word_exit_3(self):
+        rc, text, written = self.run_gate([self.AGREE, self.WORD])
+        self.assertEqual(rc, verify.EXIT_UNVERIFIED, text)
+        self.assertEqual(rc, 3)
+        self.assertIn("gate does not pass", text)
+        self.assertNotIn("gate passes", text)
+        self.assertIn("exit 3:", text)
+        self.assertEqual(written["exit"], 3)
+
+    def test_a_mismatch_exits_1_also_beside_such_rows(self):
+        rc, text, written = self.run_gate([self.AGREE, self.WORD, self.WRONG])
+        self.assertEqual(rc, 1, text)
+        self.assertIn("gate fails", text)
+
+    def test_outside_the_gate_the_line_says_it_and_the_code_is_0(self):
+        rc, text, _ = self.run_gate([self.AGREE, self.WORD], gate=False)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("verify does not pass", text)
+
+    def test_the_codes_are_distinct(self):
+        self.assertEqual(len({verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED}), 4)
+
+
+if __name__ == "__main__":
+    unittest.main()

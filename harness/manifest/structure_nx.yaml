@@ -444,19 +444,20 @@ st_polynomials:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "chromatic: Whitney's sum over edge subsets of (-1)^|A| x^c(A); Tutte: the rank-generating sum over all edge subsets"
+      call: "chromatic: Whitney's sum over edge subsets of (-1)^|A| x^c(A); Tutte: the rank-generating sum over all edge subsets; up to 20 edges, a limit of the script"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
-        The polynomials exist, but the simple graph has more than 20 edges and the expansion
-        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
-        December 2026.
+        A limit of our script: the polynomials exist for every graph, but the sum runs over all
+        2^m edge subsets, so it is not run above 20 edges (the smallest network left out has 27,
+        twomode_weighted). Not a refusal of a tool and not a property of these networks.
     networkx:
-      call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y"
+      call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
-        The polynomials exist, but the simple graph has more than 20 edges and the expansion
-        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
-        December 2026.
+        A limit of our script: NetworkX is not asked above 20 edges, because its recursion too
+        grows exponentially with the edges and nothing would check the answer (the definition
+        script stops there as well). The polynomials exist, and NetworkX refuses none of these
+        networks; the smallest left out has 27 edges (twomode_weighted).
 
 # Travelling-salesman walks as NetworkX's traveling_salesman_problem
 # computes them over all nodes of the weighted simple graph (Christofides

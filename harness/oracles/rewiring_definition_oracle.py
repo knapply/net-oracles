@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for edge swaps, reference graphs, and the rich-club
 coefficient: the contract a rewired graph must satisfy (degrees kept,
-simple, connected where required, as many edges), or NA where the
+no self-loop or parallel edge added, connected where required, as many edges), or NA where the
 procedure cannot run (too few nodes or edges, a disconnected input, or,
 found by exhaustive search, no swap at all); and the rich-club
 coefficient by direct counting.
@@ -52,11 +52,12 @@ def connected(fx, pairs):
 
 
 def any_double_swap(fx, pairs):
+    # u - v and x - y become u - x and v - y; two loops would become one edge twice
     nb = neighbours(fx, pairs)
     ends = [(a, b) for a, b in pairs] + [(b, a) for a, b in pairs if a != b]
     for u, v in ends:
         for x, y in ends:
-            if u != x and v != y and x not in nb[u] and y not in nb[v]:
+            if u != x and v != y and x not in nb[u] and y not in nb[v] and (u != v or x != y):
                 return True
     return False
 

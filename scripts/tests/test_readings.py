@@ -2,6 +2,7 @@
 the network as the tool reads it, and the steps do what their names say."""
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -66,6 +67,12 @@ class Readings(unittest.TestCase):
         fx.tags.append("negative_weights")
         self.assertIsNone(r.cell(k, man[k], fx))
 
+    def test_igraphs_division_with_pairs_whole_is_igraphs_value(self):
+        """F110, on the two fixtures where igraph's weighted value is not the definition's."""
+        man, k = common.load_manifest(), "leading_eigen_weighted_as_igraph"
+        for name in ("les_miserables", "real_small_activsg200"):
+            tool = (ROOT / "harness/golden/igraph" / name / "leading_eigen_weighted.csv").read_text().split()[-1]
+            self.assertAlmostEqual(r.cell(k, man[k], common.load_fixture(name))[0], float(tool), 12, name)
 
 
 class GraphblasWeighted(unittest.TestCase):
@@ -115,6 +122,112 @@ class GraphblasWeighted(unittest.TestCase):
             for entry, (_directed, _edges, tool) in self.CASES.items():
                 text = (Path(t) / "out" / "graphblas" / entry / f"{entry}.csv").read_text().split()[1:]
                 self.assertTrue(self.close([float(x) for x in text], tool, 1e-9), entry)
+
+
+class Basis(unittest.TestCase):
+    """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
+    output are listed here, and each says so in its own text and in the `call` of every entry that
+    uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
+    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bct_directed_clustering",
+              "bctpy_charpath", "gephi_eigenvector", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
+              "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
+              "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]
+
+    def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
+        self.assertEqual(set(r.BASIS), set(r.RULES))
+        self.assertTrue(set(r.BASIS.values()) <= set(r.BASES))
+        self.assertEqual(sorted(k for k, b in r.BASIS.items() if b == "output"), self.FITTED)
+
+    def test_a_fitted_rule_says_so_in_its_text_and_in_every_call(self):
+        flat = lambda t: " ".join(t.split()).lower()  # noqa: E731
+        for name in self.FITTED:
+            self.assertIn(r.FITTED, flat(r.RULES[name].__doc__), name)
+        seen = set()
+        for k, v in common.load_manifest().items():
+            name = v["params"].get("rule")
+            if v["params"].get("fn") == "reading" and name in self.FITTED:
+                seen.add(name)
+                self.assertIn(r.FITTED, flat(v["oracles"]["definition"]["call"]), k)
+        self.assertEqual(sorted(seen), self.FITTED)
+
+    def test_a_rule_from_source_names_the_file_or_the_licence(self):
+        for name, basis in r.BASIS.items():
+            if basis == "source":
+                doc = " ".join(r.RULES[name].__doc__.split())
+                self.assertTrue(any(w in doc for w in ("BSD", "MIT", "Apache", "Boost licence")), name)
+
+
+class ToolsAsCalled(unittest.TestCase):
+    """Readings of what a tool returns as the oracle script calls it."""
+    def test_gephi_eigenvector_keeps_its_sums(self):
+        """A triangle with a tail: Gephi 0.11.3's own values after 1, 2, 3, 100 and 10,000 steps; then the steps
+        taken in blocks against the same steps one by one; then the committed vectors of the tool."""
+        params = {"of": "eigenvector"}
+        net4 = net([(0, 1, 1.0), (0, 2, 1.0), (1, 2, 1.0), (2, 3, 1.0)])
+        for runs, want in ((1, [2 / 3, 2 / 3, 1, 1 / 3]), (2, [11 / 14, 11 / 14, 1, 3 / 7]),
+                           (3, [0.8178571428571427, 0.8178571428571427, 1, 0.44999999999999996]),
+                           (100, [0.8540238079563703, 0.8540238079563703, 1, 0.46141982084313676]),
+                           (10000, [0.8546269260418246, 0.8546269260418246, 1, 0.46082391323316374])):
+            for x, y in zip(r.gephi_eigenvector(net4, params, runs), want):
+                self.assertAlmostEqual(x, y, places=12)
+        fx = common.load_fixture("les_miserables")
+        blocks, steps = (r.gephi_eigenvector(fx, params, 30000, k) for k in (4000, 30000))
+        self.assertLess(max(abs(x - y) for x, y in zip(blocks, steps)), 1e-11)
+        for name in ("real_small_osm_village", "real_small_activsg200"):
+            got = r.gephi_eigenvector(common.load_fixture(name), params)
+            want = common.read_values("gephi", name, "eigenvector")
+            self.assertLess(max(abs(x - y) for x, y in zip(got, want)), 1e-10)
+        self.assertEqual(r.gephi_eigenvector(common.load_fixture("empty"), params), [0.0] * 5)
+
+    def test_igraph_powerlaw_cutoff_leaves_out_the_last_degrees(self):
+        """igraph 1.0.0's own choices: with one node of the third largest degree the second largest is no
+        candidate (2 has the smaller distance on 1, 2, 3), with two of them it is."""
+        fit = r.graph_theory_definition_oracle
+        for degrees, want in (([1, 2, 3], 1), ([1, 1, 2, 2, 3], 2), ([1] + [3] * 6 + [4] + [5] * 4 + [6] * 3, 3)):
+            with unittest.mock.patch.object(fit, "degrees", lambda fx, d=degrees: d):
+                self.assertEqual(r.igraph_powerlaw_cutoff(None, {}), [float(want)])
+        for name in ("real_small_osm_village", "real_small_senate_month"):
+            self.assertEqual(r.igraph_powerlaw_cutoff(common.load_fixture(name), {}),
+                             common.read_values("pyigraph", name, "gt_plfit_xmin"))
+
+    def test_gephi_pagerank_ends_where_rounding_keeps_a_score_moving(self):
+        """On senate_month one score moves by 1.4e-14 of itself for ever, above the 1e-14 of the rule
+        (Gephi itself did not end there within 300 s)."""
+        fx = common.load_fixture("real_small_senate_month")
+        got = r.gephi_pagerank(fx, common.load_manifest()["pagerank_as_gephi"]["params"])
+        want = common.read_values("definition", "real_small_senate_month", "pagerank_as_gephi")
+        self.assertEqual(len(got), len(want))
+        self.assertLess(max(abs(x - float(y)) for x, y in zip(got, want)), 1e-12)
+
+    def test_bct_weighted_assortativity_reads_the_matrix_without_its_diagonal(self):
+        """The oracle script removes the diagonal before bct.assortativity_wei (BCT's documentation:
+        the main diagonal should be empty), so a loop changes nothing: bctpy gave
+        -0.8181818181818182 for both networks."""
+        e = {"of": "assort_degree_weighted"}
+        plain = r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2)], n=3), e)[0]
+        looped = r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2), (0, 0, 1)], n=3), e)[0]
+        self.assertAlmostEqual(plain, -9 / 11, 14)
+        self.assertEqual(looped, plain)
+        self.assertIsNone(r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2)], n=3, directed=True), e))
+
+    def test_networkit_diameter_cuts_the_double_sum(self):
+        """NetworKit 11.3 gave 1 for the path of lengths 0.7, 0.6, 0.7 (1.9999999999999998 in doubles
+        from either end, 2 exactly) and 3 for 1.5, 2.25."""
+        e = {"of": "diameter_weighted"}
+        self.assertEqual(0.7 + 0.6 + 0.7, 1.9999999999999998)
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 0.7), (1, 2, 0.6), (2, 3, 0.7)]), e), [1.0])
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 1.5), (1, 2, 2.25)], n=3), e), [3.0])
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 2), (1, 2, 3), (0, 2, 9), (0, 1, 7)], n=3), e), [5.0])
+
+    def test_no_value_where_the_tool_raises(self):
+        """graphblas-algorithms raises GrB_EMPTY_OBJECT on a weighted digraph without an arc between two
+        nodes; NetworKit's Modularity raises without edge weight."""
+        e = {"of": "nxo_directed_clustering_weighted"}
+        self.assertIsNone(r.graphblas_directed_clustering(net([(1, 1, 1.5)], n=2, directed=True), e))
+        self.assertEqual(r.graphblas_directed_clustering(net([(1, 1, 1.5), (0, 1, 2)], n=2, directed=True), e),
+                         [0.0, 0.0])
+        self.assertIsNone(r.networkit_modularity(net([(0, 1, 0), (1, 2, 0)], n=3), {"of": "modularity_weighted"}))
+        self.assertIsNotNone(r.networkit_modularity(net([(0, 1, 1), (1, 2, 0)], n=3), {"of": "modularity_weighted"}))
 
 
 class JgraphtTransitivity(unittest.TestCase):

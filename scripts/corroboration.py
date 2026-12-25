@@ -174,6 +174,7 @@ import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
 from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 
@@ -650,6 +651,14 @@ def area_of(manifest_rows) -> dict:
     return {key: Path(f).stem for f, key, _s in manifest_rows}
 
 
+def tags_of(harness: Path, fixture: str, cache: dict) -> set:
+    """The tags of a fixture with its direction, as the manifest's differs_when and undefined_when name them."""
+    if fixture not in cache:
+        m = json.loads((harness / "fixtures" / fixture / "meta.json").read_text())
+        cache[fixture] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return cache[fixture]
+
+
 def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = None):
     lin = load_lineage()
     tree = Tree(harness)
@@ -699,6 +708,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             cases[(g, c["entry"])].append((f, c))
 
     cache: dict = {}
+    tags: dict = {}
     checks = []
     table = []
     disagreements = []
@@ -728,18 +738,22 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                 if A["lin"] == B["lin"]:
                     continue
                 tol = agr.pair_tol(A["row"], B["row"], agr.precision(spec, a), agr.precision(spec, b))
-                oc, detail = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"], tol)
+                laws = randomized.seed_pair(str(harness), manifest, spec, a, b, g, tags_of(harness, g, tags))
+                if laws:            # two means over seeds: judged by the laws of the seeds, not by a window
+                    oc, detail = agr.compare_distribution(*laws[:3])
+                else:
+                    oc, detail = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"], tol)
                 # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
                 # class value that both write no entry (no cut point, no bridge, an empty center)
                 if oc in ("agree", "vacuous"):
                     agrees[a].add(B["lin"])
                     agrees[b].add(A["lin"])
                 both_values = A["row"]["class"] == "value" and B["row"]["class"] == "value"
-                if oc == "differs" and both_values:
+                if oc == "differs" and both_values and not (laws and laws[3]):    # a law of its own is declared
                     disagreements.append({"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"],
                                           "rel": tol["rel"], "detail": detail})
                 # plants: one agreeing pair of value sides per area, compared by values
-                if (oc == "agree" and both_values and area[e] not in planted_areas and plant is None
+                if (oc == "agree" and both_values and area[e] not in planted_areas and plant is None and not laws
                         and spec.get("compare", "values") == "values" and not (A["partial"] or B["partial"])):
                     zero = tol["abs"] + tol["rel"] == 0
                     for name, factor, want in ((("ulp", 0, "differs"),) if zero

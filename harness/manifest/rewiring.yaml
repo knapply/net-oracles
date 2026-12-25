@@ -9,8 +9,8 @@
 #
 # Two tools draw from different random generators, so the
 # swaps are compared through the contract every result must satisfy
-# (degrees kept, simple, connected where required, the number of edges),
-# which the NetworkX oracle checks on its own rewired graph and the
+# (degrees kept, no self-loop or parallel edge added, connected where required,
+# the number of edges), which the NetworkX oracle checks on its own rewired graph and the
 # definition oracle states; where both fail (too few nodes or edges, a
 # disconnected input, no possible swap) all write NA. Means over random graphs (sigma,
 # omega, the normalized rich club) are compared with a tolerance a few
@@ -24,9 +24,9 @@ swap_double:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py); NA where no swap exists"
+      call: "the contract: degrees kept, no self-loop that G lacks (a loop of G may stay), as many edges, which a parallel edge would lower (rewiring_definition_oracle.py); NA where no swap exists"
     networkx:
-      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result; NA where no swap exists"
+      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes"
 
 swap_connected:
   non_numbers: [NA]
@@ -37,7 +37,7 @@ swap_connected:
     definition:
       call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; NA on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
     networkx:
-      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result"
+      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)"
 
 swap_directed:
   non_numbers: [NA]
@@ -46,14 +46,14 @@ swap_directed:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, simple, as many arcs; NA where no such swap exists (every path of three arcs tried)"
+      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, no self-loop that G lacks, as many arcs; NA where no such swap exists (every path of three arcs tried)"
       note: >-
         The entry is this move, not degree-preserving rewiring in general: two disjoint arcs
         0 -> 1, 2 -> 3 have no path of three arcs, so there is no value although exchanging their
         heads (0 -> 3, 2 -> 1) keeps every degree. That two-arc move is another procedure and
         would be another entry.
     networkx:
-      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result"
+      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)"
       expect: [{instead: [NA]}]
       differs_when: [three_nodes]
       differs_on: [real_small_bea_use71, real_small_borders_africa]
@@ -130,19 +130,23 @@ small_world_sigma:
         coefficient is not defined there.
 
 small_world_omega:
-  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 10}
+  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 160}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.19}
+  tolerance: {rel: 0, abs: 0.05}
   note: >-
-    Two means over 10 random draws are compared, each draw a mean over nrand = 10 rewired
-    graphs. Tolerance: 3.9 times the standard error of the difference of two such means, sd
-    sqrt(2 / 10) (the normal quantile at which the fixtures compared all pass with probability
-    above 0.999). The standard deviation of one draw is widest on florentine, 0.108 over 200
-    seeds of nx.omega (kite 0.070, karate 0.0055), so 0.048 for the difference and 0.19 for the
-    bound; at 0.05 a correct implementation would miss by chance in about three runs of ten.
+    Two means over 160 random draws are compared, each draw a mean over nrand = 10 rewired
+    graphs (1 600 random and 1 600 lattice references a value). Tolerance: 3.9 times the standard
+    error of the difference of two such means, sd sqrt(2 / 160) (the normal quantile at which the
+    networks compared all pass with probability above 0.999). The standard deviation of one draw
+    is widest on florentine, 0.111 over 600 seeds of nx.omega (kite 0.070, activsg200 0.009, karate
+    0.007), so 0.0124 for the difference and 0.048 for the bound, taken as 0.05 for the 3 % to
+    which 600 draws know a standard deviation. The draws are raised and not nrand, because C_l is
+    the largest clustering among a draw's nrand lattices, so nrand changes the value itself. The
+    script then takes 978 s (200 draws) to 1,271 s (160 draws, another runner) against 281 s with 10
+    draws, nearly all of it on real_small_senate_month.
   oracles:
     networkx:
-      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9"
+      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..159"
       undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
         multi_loops_und, path10, real_weights_und, southern_women, star8, twomode_random,

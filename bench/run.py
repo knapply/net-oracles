@@ -324,7 +324,12 @@ def main():
         for line in agreement(items, meas.get("agreement", {}).get(mid, 3.0)):
             print(f"AGREEMENT {gname} {mid}: {line}", flush=True)
             print(json.dumps({"agreement": {"graph": gname, "measure_id": mid, "text": line}}), file=raw_f, flush=True)
-    for (gname, mid), items in digests.items():
+    # two digests are compared where they hold the same answer (`form`: a convention, bench/PROTOCOL.md)
+    same = {}
+    for at, items in digests.items():
+        for t, d in items:
+            same.setdefault((*at, d.get("form", "")), []).append((t, d))
+    for (gname, mid, _), items in same.items():
         for k in {k for _, d in items for k in d if k not in ("coef", "se")}:
             vals = [(t, d[k]) for t, d in items if k in d]
             if len(vals) > 1 and any(not close(vals[0][1], v) for _, v in vals[1:]):
@@ -400,6 +405,8 @@ def agreement(items, tol):
 
 
 def close(x, y, rel=1e-4):
+    if isinstance(x, list) and isinstance(y, list):
+        return len(x) == len(y) and all(close(a, b, rel) for a, b in zip(x, y))
     try:
         return abs(x - y) <= rel * max(abs(x), abs(y), 1e-300)
     except TypeError:

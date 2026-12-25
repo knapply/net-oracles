@@ -152,12 +152,17 @@ effective_size:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
-        formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
-        among them (NaN when it sends none), where the definition takes Burt's p_ij from the ties in both
-        directions. That reading gives manynet's values exactly on every directed fixture but
-        multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
-        rule not established. Simple undirected networks agree.
+        manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
+        contact's redundancy by the tie to that contact twice: with z_j the number of parallel
+        ties from the node to contact j, k contacts and d_j the contacts that j has a tie to,
+        the value is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), where Burt's marginal
+        strength m_jq = z_jq / max_k z_jk is that of the tie between the two contacts.
+        Without parallel edges this is k - t / k, t the directed ties among the contacts. The
+        definition takes every contact, in or out, with both directions of a tie added. The
+        formula gives all 1 628 recorded values, self-loops (a loop makes the node its own
+        contact, with no redundancy of its own) and parallel edges included. Simple undirected
+        networks agree.
+
 effective_size_weighted:
   params: {fn: effective_size, weighted: true}
   applies_to: any
@@ -215,14 +220,18 @@ efficiency:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
-        formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
-        among them (NaN when it sends none), where the definition takes Burt's p_ij from the ties in both
-        directions. That reading gives manynet's values exactly on every directed fixture but
-        multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
-        rule not established. For the efficiency manynet divides that effective size by the node's in-
-        plus out-degree (1/8 on the complete digraph of 5 nodes against 1/4), the definition by its
-        number of contacts. Simple undirected networks agree.
+        manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
+        contact's redundancy by the tie to that contact twice: with z_j the number of parallel
+        ties from the node to contact j, k contacts and d_j the contacts that j has a tie to,
+        the value is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), where Burt's marginal
+        strength m_jq = z_jq / max_k z_jk is that of the tie between the two contacts.
+        Without parallel edges this is k - t / k, t the directed ties among the contacts. The
+        definition takes every contact, in or out, with both directions of a tie added. The
+        formula gives all 1 628 recorded values, self-loops (a loop makes the node its own
+        contact, with no redundancy of its own) and parallel edges included. Simple undirected
+        networks agree. Its efficiency divides that by the node's total degree, in and out (1/8 on
+        the complete digraph of 5 nodes against 1/4), the definition by its number of contacts.
+
 brokerage:
   params: {fn: brokerage, groups: mod3}
   applies_to: any
@@ -273,6 +282,33 @@ structural_equivalence_correlation:
       undefined_on: [single_node]
       undefined_reason: >-
         sna::sedist() fails on a network with one node.
+    stats:
+      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
+      undefined_on:
+        [complete5_dir, complete6, empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate,
+        kite, les_miserables, multi_loops_dir, multi_loops_und, pair, path10,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, single_node, star8,
+        two_triangles_isolate, twomode_random, weighted_und]
+      undefined_reason: >-
+        A profile that does not vary over k != i, j (a node tied to nobody else, or to
+        everybody) has no correlation: 0/0, NA in R. The entry writes 0 there, as sna does;
+        R's cor gives no value to compare. structural_equivalence_correlation_missing holds
+        the undefined pairs as undefined and compares all the others.
+
+# The same correlations, with no value where a profile does not vary (its variance is 0 and the quotient is
+# 0/0): the published coefficient without the 0 that sna writes in place of the missing one.
+structural_equivalence_correlation_missing:
+  non_numbers: [nan]
+  params: {fn: structural_equivalence, method: correlation, undefined: missing}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "Pearson correlation of row and column profiles over k != i, j, exact moments; nan where a profile is constant"
+    stats:
+      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
 
 structural_equivalence_hamming:
   params: {fn: structural_equivalence, method: hamming}

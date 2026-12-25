@@ -78,3 +78,60 @@ def certified_eigvalsh(m: np.ndarray) -> np.ndarray:
     if not total <= CERTIFIED * scale:
         raise RuntimeError(f"eigenvalues certified only to {total:.3g} (scale {scale:.3g}): not written")
     return vals
+
+
+# The second check: how many eigenvalues lie above a number, counted without an eigensolver.
+#
+# For symmetric M and a number s let M - s I = P L D L' P' + E, L unit lower triangular and D block
+# diagonal (Bunch and Kaufman's factorization, LAPACK's sytrf). Sylvester's law of inertia gives
+# P L D L' P' as many positive eigenvalues as D has, and by Weyl's theorem each eigenvalue of M - s I
+# is within e = ||E|| of the same one of P L D L' P'. If D has p positive eigenvalues, then at most p
+# eigenvalues of M are above s + e and at least p are above s - e. E is formed from the factors
+# by a matrix product and its norm bounded, so nothing is taken from the factorization on trust.
+STURM = 1e-10  # half the width of the interval each eigenvalue is held in, times the scale
+
+
+def _positive(d: np.ndarray) -> int:
+    """The positive eigenvalues of a symmetric block diagonal matrix with blocks of order 1 and 2, the
+    signs of a block's determinant and trace taken in exact arithmetic."""
+    from fractions import Fraction
+    n, i, count = d.shape[0], 0, 0
+    while i < n:
+        if i + 1 < n and d[i + 1, i] != 0:
+            a, b, c = Fraction(float(d[i, i])), Fraction(float(d[i + 1, i])), Fraction(float(d[i + 1, i + 1]))
+            det, trace = a * c - b * b, a + c
+            count += 1 if det < 0 else (2 if det > 0 and trace > 0 else (1 if det == 0 and trace > 0 else 0))
+            i += 2
+        else:
+            count += d[i, i] > 0
+            i += 1
+    return int(count)
+
+
+def count_above(m: np.ndarray, s: float) -> tuple[int, float]:
+    """(p, e): at most p eigenvalues of the symmetric m are above s + e, at least p are above s - e."""
+    from scipy.linalg import ldl
+    n = m.shape[0]
+    shifted = m - s * np.eye(n)
+    lu, d, _perm = ldl(shifted, lower=True)
+    ld = lu @ d
+    err = float(np.linalg.norm(shifted - ld @ lu.T))
+    # rounding: of the shift, of the two products (|L| |D| |L'|) and of the difference
+    err += (2 * n + 4) * U * float(np.linalg.norm(np.abs(lu) @ np.abs(d) @ np.abs(lu.T)))
+    err += 4 * U * (float(np.linalg.norm(m)) + abs(s) * np.sqrt(n))
+    return _positive(d), err
+
+
+def certify_position(m: np.ndarray, value: float, rank: int) -> None:
+    """Raises unless the rank-th largest eigenvalue of m (1 the largest) is `value` to within STURM
+    times the scale of m, by two counts: fewer than `rank` eigenvalues above the interval, and at
+    least `rank` above its lower end. For rank 1 the first count is 0: no eigenvalue is larger."""
+    width = STURM * max(1.0, float(np.abs(m).sum(axis=1).max(initial=0.0)))
+    above, e1 = count_above(m, value + width / 2)
+    below, e2 = count_above(m, value - width / 2)
+    if not max(e1, e2) <= width / 2:
+        raise RuntimeError(f"the factorization leaves {max(e1, e2):.3g}, more than half the interval {width:.3g}")
+    if above >= rank:
+        raise RuntimeError(f"{above} eigenvalues above {value!r}: it is not number {rank} from the top")
+    if below < rank:
+        raise RuntimeError(f"{below} eigenvalues above {value!r} less {width:.3g}: it is not number {rank} from the top")

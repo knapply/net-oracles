@@ -96,12 +96,13 @@ public class Oracle {
     static final java.util.concurrent.ExecutorService POOL = java.util.concurrent.Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r); t.setDaemon(true); return t;
     });
+    static final int LIMIT = Integer.getInteger("limit", 300);     // seconds a measure may take on a graph
     static void tryRun(Fx f, String variant, Job j) {
         java.util.concurrent.Future<?> fut = POOL.submit(() -> { j.run(); return null; });
-        try { fut.get(300, java.util.concurrent.TimeUnit.SECONDS); }
+        try { fut.get(LIMIT, java.util.concurrent.TimeUnit.SECONDS); }
         catch (java.util.concurrent.TimeoutException t) {
             fut.cancel(true);
-            errors.println(f.name + "\t" + variant + "\ttimeout after 300 s");
+            errors.println(f.name + "\t" + variant + "\ttimeout after " + LIMIT + " s");
         }
         catch (java.util.concurrent.ExecutionException e) {
             Throwable t = e.getCause();
@@ -319,6 +320,7 @@ public class Oracle {
         if (!dir) for (int v = 0; v < 2; v++) {
             final boolean useW = v == 1;
             if (useW && !f.weighted) continue;
+            if (Boolean.getBoolean("nolouvain")) continue;
             final String name = useW ? "louvain_quality_weighted" : "louvain_quality";
             tryRun(f, name, () -> {
                 // Mean over 20 runs on the main thread of a fresh JVM (see Louvain20).

@@ -76,15 +76,13 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        lengths must be positive: with negative weights no shortest path need exist, and
-        NetworkX's path counts at zero weights follow another convention than igraph's.
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges).
+        lengths must be positive: with negative weights no shortest path need exist, and NetworkX's
+        path counts at zero weights follow another convention than igraph's. bea_use71,
+        senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths
+        (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight
+        vector must be positive'): zero-length arcs make the number of shortest paths between two
+        nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has
+        118, senate_month has 70, state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
       reason: >-
@@ -176,7 +174,7 @@ cltopk_nodes:
     definition:
       call: "the nodes of the 5 largest exact harmonic closenesses, ties to the smallest id"
     networkx:
-      call: "nx.harmonic_centrality(G) ranked by value rounded to 9 places, then id"
+      call: "nx.harmonic_centrality(G) is NetworkX's; the choice of the 5 nodes is ours: its values rounded to 9 places, the largest first, ties to the smallest id"
 
 grpcl_greedy:
   params: {fn: group_closeness, stat: nodes}
@@ -194,8 +192,9 @@ grpcl_greedy:
       expect: [{property: group_closeness_cut}]
       undefined_when: [disconnected, one_node]
       undefined_reason: >-
-        No group reaches every node of a graph that is not connected; the manifest's answer
-        there is the empty group, a convention of the entry, not a value NetworKit gives.
+        NetworKit is not run there: the script tests with NetworKit's own components that the
+        graph is connected, as no group reaches every node of one that is not, and one node
+        leaves none outside the group, whose size min(3, n - 1) would be 0.
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_und_dense,
                    karate, kite, multi_loops_dir, path10, real_small_activsg200, real_small_bea_use71,
                    real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
@@ -223,7 +222,7 @@ grpcl_value:
         A node out of reach of the group is at no distance, so the sum has no value on a
         disconnected network; one node leaves none outside the group.
     networkx:
-      call: "nx.group_closeness_centrality(G, S) for the definition oracle's greedy group S"
+      call: "nx.group_closeness_centrality(G, S), NetworkX's number for a group S that is ours: the definition oracle's greedy group (NetworkX has no group closeness maximization)"
       undefined_when: [disconnected, one_node]
       undefined_reason: >-
         A node out of reach of the group is at no distance, so the sum has no value on a

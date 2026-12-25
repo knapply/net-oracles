@@ -5,10 +5,13 @@
     python3 bench/rounds.py --graphs kron10 --tools networkx,pyigraph --candidate bench/example_candidate --out cells.jsonl
 
 For each graph, every subject (each adapter, an A/A twin of the control tool, and each candidate) is
-started once as a session (bench/PROTOCOL.md) and loads the graph; its answer is checked against the
+started once as a session (bench/PROTOCOL.md), primed (it loads a graph of PRIME_N nodes and makes every
+call three times, so that what a tool imports, compiles or starts on first use is in no figure below but in
+`start`), and loads the graph; its answer is checked against the
 file (node and edge counts, degree digest). Then, per measure, each subject makes one warm-up call
 (its result is fetched, outside the clock, for the digest; the resident memory of its process group is
-taken on this call, never on a timed one), and `--rounds` rounds follow, in an order rotated every
+taken on this call, never on a timed one; whatever the subject kept from earlier calls on the graph is
+dropped before it, so its wall time, `first`, is what a first call costs, a conversion of the graph included), and `--rounds` rounds follow, in an order rotated every
 round (A B C, B C A, C A B, ...), so that drift on the machine falls on every subject alike. Each
 call's own time (inner), the runner's wall time of the request (outer), the CPU time of the subject's
 process group and the CPU time everything else on the machine used meanwhile (foreign) are recorded
@@ -45,7 +48,9 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import common  # noqa: E402
 import graphs as G  # noqa: E402
+import reference as REF  # noqa: E402
 import run as R  # noqa: E402
 from session import Session, graph_proof, load_record, quiet_gate, scrubbed_env, thread_env  # noqa: E402
 
@@ -95,15 +100,49 @@ class Subject:
         self.s = None
         self.hello = None
         self.loaded = None
+        self.image_mb = {}   # kernel processes only: what one holds on the priming graph, per entry
+        self.start_s = {}    # seconds of the first call of each entry in the process, on the priming graph
         self.failure = None  # why this subject cannot take part on the current graph
 
-    def start(self, path, threads, proof, budget):
+    def prime(self, path, threads, ids, budget):
+        """Load the small graph at `path` and make every call PRIME_CALLS times, the first with its digest: False when the session does not survive it.
+        A call that fails here is left to fail, or not, on the real graph."""
+        n, directed, m = common.read_header(path) + (os.path.getsize(path) // 8 - 3,)
+        self.start_s, self.image_mb = {}, {}
+        ld, _, _ = self.s.request({"op": "load", "path": path, "format": "netedge1", "n": n, "m": m, "directed": directed, "sha256": "",
+                                   "bytes": os.path.getsize(path), "threads": threads}, 8 * budget)
+        for mid in ids if ld and ld.get("ok") else []:
+            if mid == "load" or mid not in self.hello.get("entries", []):
+                continue
+            req = {"op": "call", "cell": f"prime/{mid}", "entry": mid, "params": {}, "threads": threads, "repeats": 1, "keep": False}
+            if self.entries.get(mid):
+                req["spec"] = self.entries[mid]
+            for k in range(PRIME_CALLS):
+                ans, outer, _ = self.s.request(req | {"keep": k == 0}, budget)
+                if ans is None:
+                    return False
+                if ans.get("status") != "ok":
+                    break
+                if k == 0:
+                    self.start_s[mid] = round(outer, 6)
+                    if ans.get("handle") is not None:
+                        self.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * budget)
+            secs = seconds_of(ans) if self.s.kernel == "child" and ans.get("status") == "ok" else []
+            if secs:  # the program itself, which a tool inside the subject's process has in its baseline
+                base = self.s.memory_mark()
+                ans, _, _ = self.s.request(req | {"repeats": batch_repeats(sum(secs) / len(secs))}, 8 * budget, watch=True)
+                if ans is None:
+                    return False
+                if ans.get("status") == "ok" and self.s.kernel_seen:
+                    self.image_mb[mid] = max(self.s.memory_peak()[0] - base, 0.0)
+        return ld is not None
+
+    def start(self, path, threads, proof, budget, prime=None, ids=()):
         """Start the session and load `path`; returns False (with self.failure) when it cannot."""
         self.stop()
         self.failure = None
         self.s = Session(self.cmd, env=self.env, cwd=self.cwd, cpus=self.cpus)
         h, _, _ = self.s.request({"op": "hello", "protocol": 1}, 300)
-        self.preload_mb = self.s.rss_mb() if h else None  # the interpreter and the tool's modules, no graph yet
         if not h or not h.get("ok"):
             self.failure = ("not-installed" if h and "ModuleNotFound" in str(h.get("note", "")) else "error",
                             (h or {}).get("note") or (h or {}).get("error") or self.s.dead or "no answer to hello")
@@ -111,6 +150,13 @@ class Subject:
                 self.failure = ("error", f"no answer to hello ({self.s.dead}, exit code {self.s.p.poll()}): " + self.s.stderr_tail(200))
             return False
         self.hello = h
+        self.s.kernel = h.get("kernel") or "own"
+        self.primed = bool(prime)
+        if prime and not self.prime(prime, threads, ids, budget):
+            self.failure = ("error", f"on the priming graph: {self.s.dead or 'no answer to load'}")
+            return False
+        self.forget()
+        self.preload_mb = self.s.rss_mb()  # the interpreter, the tool's modules and what it started, no graph to speak of
         self.work = {**self.work, **(h.get("work") or {})}
         size = os.path.getsize(path)
         # `directed` is the edge file's own flag (graph_proof reads the header), never a constant
@@ -129,6 +175,20 @@ class Subject:
         self.loaded = ld | {"outer": outer}
         self.loaded_mb = self.s.rss_mb()
         return True
+
+    def forget(self):
+        """Ask the subject to drop what it kept from earlier calls on the graph (PROTOCOL.md `forget`)."""
+        if self.hello.get("forget"):
+            self.s.request({"op": "forget"}, 300)
+
+    def memory(self, mid, base, peak, method):
+        """The memory part of the record of the watched call just made."""
+        return cell_memory(self.preload_mb, base, peak, self.s.watch_procs, method, self.primed, self.s.kernel_seen,
+                           self.s.kernel == "child", self.image_mb.get(mid))
+
+    def leftovers_mb(self):
+        """What earlier calls left resident beside the graph, MB (a kernel process leaves nothing)."""
+        return 0.0 if self.s.kernel == "child" or self.loaded_mb is None else self.s.rss_mb() - self.loaded_mb
 
     def alive(self):
         return self.s is not None and not self.s.dead and self.failure is None
@@ -162,20 +222,68 @@ def pin_cpus(a):
     return {max(os.sched_getaffinity(0))}
 
 
+NO_SECONDS = "the answer to a call holds no seconds: a number, or a list of one number per repeat (bench/PROTOCOL.md)"
+
+
+def seconds_of(ans):
+    """The `seconds` of an answer as a list: the protocol takes one number per repeat, or one number, the
+    mean of a batch. [] where it holds neither."""
+    s = ans.get("seconds")
+    s = s if isinstance(s, list) else [s]
+    good = s and all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0 for x in s)
+    return [float(x) for x in s] if good else []
+
+
 def batch_repeats(inner):
     """Repeats per request for a call that took `inner` seconds on its warm-up."""
     return 1 if inner >= BATCH_S else min(BATCH_MAX, max(1, math.ceil(BATCH_S / max(inner, 1e-6))))
 
 
-def cell_memory(preload, base, peak, procs, method):
+PRIME_N = 40
+LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
+PRIME_CALLS = 3  # R compiles a function on its second or third call, which takes memory of its own
+
+
+def prime_graph(cache, directed):
+    """The small graph every subject is primed on: a ring of PRIME_N nodes with chords, so that it has
+    triangles, and on a directed graph some reciprocal pairs."""
+    import numpy as np
+    path = os.path.join(cache, f"prime-{'directed' if directed else 'undirected'}.edges")
+    u = np.arange(PRIME_N)
+    a, b = np.concatenate([u, u, u[::4]]), np.concatenate([(u + 1) % PRIME_N, (u + 2) % PRIME_N, (u[::4] + (PRIME_N - 1 if directed else 7)) % PRIME_N])
+    common.write_edges(path, PRIME_N, directed, a, b)
+    with open(path + ".sources", "w") as f:
+        f.write("\n".join(map(str, range(0, 32, 2))) + "\n")
+    return path
+
+
+def commit_of():
+    """The commit this code was run from, with `+changes` when bench/ differs from it."""
+    import subprocess
+    try:
+        def git(*x):
+            return subprocess.run(["git", "-C", HERE, *x], capture_output=True, text=True, timeout=30, check=True).stdout.strip()
+        return git("rev-parse", "HEAD") + ("+changes" if git("status", "--porcelain", "--", ".") else "")
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, child=False, image=None):
     """The memory part of a cell record (MB): `preload` before the graph was read, `base` before the
-    call (graph loaded, and whatever earlier calls of the session left resident), `peak` during it."""
+    call (graph loaded), `peak` during it. A kernel that is a process of its own (`child`) reads the graph
+    itself: its figure is what the call added, less the `image` it holds on the priming graph; the wrapper's
+    own memory is not the tool's. Without a sample of that process, or without its image, there is no figure."""
     if preload is None or base is None:
         return None
     peak = max(peak or 0.0, base)
-    return {"preload_mb": round(preload, 1), "base_mb": round(base, 1), "peak_mb": round(peak, 1),
-            "above_preload_mb": round(max(peak - preload, 0.0), 1), "call_mb": round(max(peak - base, 0.0), 1),
-            "processes": procs, "method": method}
+    m = {"preload_mb": round(preload, 1), "base_mb": round(base, 1), "processes": procs, "method": method, "primed": primed,
+         "kernel_seen": bool(seen and (not child or image is not None))}
+    if child and image is not None:
+        m["image_mb"] = round(image, 1)
+    if not m["kernel_seen"]:
+        return m
+    call = max(peak - base - (image if child else 0.0), 0.0)
+    return m | {"peak_mb": round(peak, 1), "above_preload_mb": round(call if child else max(peak - preload, 0.0), 1), "call_mb": round(call, 1)}
 
 
 def plan_subjects(a, adapters, meas):
@@ -273,7 +381,7 @@ def main():
     pinned = pin_cpus(a)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     out = open(a.out, "a")
-    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "environment": env, "rounds": a.rounds,
+    print(json.dumps({"schema": SCHEMA, "kind": "job", "job": job, "mode": mode, "run": a.run_id, "commit": commit_of(), "environment": env, "rounds": a.rounds,
                       "aa": aa, "budget": a.budget, "threads_offered": a.threads or len(os.sched_getaffinity(0)),
                       "pinned_cpus": sorted(pinned) if pinned else None, "load_limit": a.load_limit, "batch_s": BATCH_S,
                       "subjects": [s.name for s in subjects]}), file=out, flush=True)
@@ -311,6 +419,15 @@ def main():
         for subj in subjects:
             subj.stop()
             subj.failure = None
+        # what the graph itself says the answer must be, for the measures held to it (nothing is timed yet)
+        asked = [mid for mid in ids if (meas["measures"].get(mid, {}).get("work") or {}).get("reference")
+                 and applies(meas, mid, proof["directed"])
+                 and any(mid in (s.hello or {}).get("entries", []) and not gated(s, mid, nodes, edges, meas) for s in subjects)]
+        t_ref = time.perf_counter()
+        references = REF.of_file(path, digest_file, asked)
+        t_ref = time.perf_counter() - t_ref
+        if t_ref > 1:
+            print(f"  {gname:9} references  {t_ref:.0f} s (none was kept beside the graph)", flush=True)
         # the machine must be quiet before the subjects of this graph start (nothing of ours is running now)
         quiet, seen = quiet_gate(a.load_limit, 0 if a.allow_busy else a.quiet_wait)
         gload = {"before_cores": None if seen[-1] is None else round(seen[-1], 3), "windows": len(seen), "quiet": quiet} | load_record()
@@ -323,6 +440,9 @@ def main():
         model = meas.get("models", {}).get(spec.get("model")) if spec.get("model") else None
         if model:
             R.write_model(path, model, meas)
+        # the fits have no small graph to be primed on: each is the only tool of its measure, and no memory is published for them
+        prime = None if model else prime_graph(a.cache, proof["directed"])
+        prime_ids = [mid for mid in ids if applies(meas, mid, proof["directed"])]
         for mid in ids:
             m_is_model = bool(meas["measures"].get(mid, {}).get("model"))
             if m_is_model != bool(model) or (model and mid not in model.get("tasks", [])):
@@ -331,11 +451,14 @@ def main():
                 continue  # a directed-only measure on an undirected graph: no record
             base = {"schema": SCHEMA, "kind": "cell", "job": job, "mode": mode, "run": a.run_id, "graph": ginfo, "load": gload, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
+            if mid in references:
+                base["reference"] = references[mid]
 
             def record(subj, status, **kw):
                 rec = base | {"subject": {"name": subj.name, "adapter": subj.adapter, "role": subj.role,
                                           "version": (subj.hello or {}).get("version", ""),
                                           "outside_clock": (subj.hello or {}).get("outside_clock", ""),
+                                          "conversion": (subj.hello or {}).get("conversion", ""),
                                           "clock_resolution": (subj.hello or {}).get("clock_resolution")},
                               "status": status, "work": subj.work.get(mid, "")} | kw
                 print(json.dumps(rec), file=out, flush=True)
@@ -352,7 +475,7 @@ def main():
                     if subj.failure and subj.s is not None:
                         record(subj, subj.failure[0], note=subj.failure[1][-300:])
                         continue
-                    if not subj.start(path, a.threads, proof, a.budget):
+                    if not subj.start(path, a.threads, proof, a.budget, prime, prime_ids):
                         record(subj, subj.failure[0], note=subj.failure[1][-300:])
                         continue
                 if mid not in subj.hello.get("entries", []):
@@ -361,10 +484,11 @@ def main():
             if mid == "load":
                 for subj in parts:  # the load is timed once per session start; repeated loads are fresh sessions
                     ld = subj.loaded
-                    mem = cell_memory(subj.preload_mb, subj.preload_mb, subj.loaded_mb, 1, "resident after the load")
-                    record(subj, "ok", samples=ld.get("seconds", []), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
+                    mem = cell_memory(subj.preload_mb, subj.preload_mb, subj.loaded_mb, 1, "resident after the load", subj.primed,
+                                      subj.s.kernel == "own")
+                    record(subj, "ok", samples=seconds_of(ld), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
                            repeats=1, digest={k: ld[k] for k in ("n", "m", "deg_sq") if k in ld},
-                           memory=mem, memory_mb=mem["above_preload_mb"] if mem else None, graph_megabytes=ld.get("graph_megabytes"),
+                           memory=mem, memory_mb=mem.get("above_preload_mb") if mem else None, graph_megabytes=ld.get("graph_megabytes"),
                            note="one load per session start; not interleaved")
                 continue
             # warm-up: one call each, result fetched outside the clock
@@ -373,6 +497,14 @@ def main():
                 req = {"op": "call", "cell": f"{gname}/{mid}", "entry": mid, "params": {}, "threads": a.threads, "repeats": 1, "keep": True}
                 if subj.entries.get(mid):
                     req["spec"] = subj.entries[mid]
+                subj.forget()  # a first call on this graph, whichever measure came before
+                if subj.primed and subj.leftovers_mb() > LEFT_MB:
+                    # memory an earlier measure left would be charged to this one, or hide what this one takes
+                    if not subj.start(path, a.threads, proof, a.budget, prime, prime_ids):
+                        record(subj, subj.failure[0], note=subj.failure[1][-300:])
+                        parts.remove(subj)
+                        continue
+                    subj.forget()
                 mem_base = subj.s.memory_mark()
                 ans, outer, cpu = subj.s.request(req, a.budget, watch=True)
                 if ans is None:
@@ -385,13 +517,18 @@ def main():
                     record(subj, ans.get("status") or "error", note=str(ans.get("note", ""))[-300:])
                     parts.remove(subj)
                     continue
+                secs = seconds_of(ans)
+                if not secs:
+                    record(subj, "error", note=NO_SECONDS)
+                    parts.remove(subj)
+                    continue
                 peak, method = subj.s.memory_peak()  # before the fetch: the call and its kept result only
-                mem = cell_memory(subj.preload_mb, mem_base, peak, subj.s.watch_procs, method)
+                mem = subj.memory(mid, mem_base, peak, method)
                 dg = {}
                 if ans.get("handle") is not None:
                     f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
                     dg = (f or {}).get("digest") or {}
-                inner = sum(ans["seconds"]) / max(len(ans["seconds"]), 1)
+                inner = sum(secs) / len(secs)
                 reps = batch_repeats(inner)
                 if inner * a.rounds > a.cell_budget:
                     record(subj, "over-budget", samples=[inner], outer=[outer], cpu=[cpu], digest=dg, memory=mem,
@@ -404,12 +541,21 @@ def main():
                     if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
                         break
                     trial, _, _ = subj.s.request(req | {"repeats": reps, "keep": False}, a.budget * reps)
-                    if trial is None or trial.get("status") != "ok" or not trial.get("seconds"):
+                    secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
+                    if not secs:
                         break  # the rounds below record the failure
-                    need = batch_repeats(sum(trial["seconds"]) / len(trial["seconds"]))
+                    need = batch_repeats(sum(secs) / len(secs))
                     if need <= reps:
                         break
                     reps = need
+                if subj.s.kernel == "child" and not subj.s.dead and (reps > 1 or not mem.get("kernel_seen", True)):
+                    # the kernel's process came and went between two samples, or was seen only while it started:
+                    # a request of a whole batch lasts long enough
+                    mem_base = subj.s.memory_mark()
+                    again, _, _ = subj.s.request(req | {"repeats": max(reps, batch_repeats(inner)), "keep": False}, a.budget * reps, watch=True)
+                    if again and again.get("status") == "ok":
+                        peak, method = subj.s.memory_peak()
+                        mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
                                    "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem}
             # rounds, rotated order
@@ -433,7 +579,10 @@ def main():
                         if ans is None:
                             subj.stop()
                         continue
-                    secs = ans["seconds"]
+                    secs = seconds_of(ans)
+                    if not secs:
+                        w["fail"] = ("error", NO_SECONDS)
+                        continue
                     w["inner"].append(sum(secs) / len(secs))
                     w["outer"].append(outer / w["reps"])
                     w["cpu"].append(cpu / w["reps"])
@@ -451,9 +600,10 @@ def main():
                 record(subj, status, samples=[round(x, 9) for x in w["inner"]], outer=[round(x, 9) for x in w["outer"]],
                        cpu=[round(x, 6) for x in w["cpu"]], foreign=[None if x is None else round(x, 6) for x in w["foreign"]],
                        order=w["order"], threads=w["threads"], repeats=w["reps"],
-                       batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], digest=w["digest"],
+                       batched=w["reps"] > 1, warmup=[round(x, 9) for x in w["warm"]], first={"seconds": round(w["warm"][1], 9),
+                       "fresh": bool(subj.hello.get("forget")) or subj.s.kernel == "child", "start": subj.start_s.get(mid)}, digest=w["digest"],
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),
-                       memory_mb=mem["above_preload_mb"] if mem else None, note=note[-300:] if note else "")
+                       memory_mb=mem.get("above_preload_mb") if mem else None, note=note[-300:] if note else "")
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])
             if line:

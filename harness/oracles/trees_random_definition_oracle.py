@@ -4,7 +4,8 @@
 random spanning tree, with probability proportional to the product of edge
 weights (conductances; 1 for the unweighted reading).
 
-  rst_valid        [1, 1] (checked in the binding)
+  rst_valid        [1, 1]: the runner checks the answered trees
+                   (runner/objects.py spanning_trees_valid)
   rst_edge_freq    P(e in T) = w_e b_e' L+ b_e, with L the weighted Laplacian
                    and L+ its pseudo-inverse (Kirchhoff: the effective
                    resistance of the edge times its conductance); parallel

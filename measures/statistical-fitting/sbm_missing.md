@@ -26,11 +26,11 @@ Measure id: `sbm_missing`. Original family: Statistical fitting.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: missSBM is documented-only in this survey; listed in its documentation. <a href="#why-sbm_missing-missSBM">details</a></td><td><code>SimpleSBM_fit_MNAR; SimpleSBM_fit_noCov; SimpleSBM_fit_withCov; estimateMissSBM</code></td><td>documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/missSBM.html">missSBM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: missSBM was never run here; only its documentation was read. <a href="#why-sbm_missing-missSBM">details</a></td><td><code>SimpleSBM_fit_MNAR; SimpleSBM_fit_noCov; SimpleSBM_fit_withCov; estimateMissSBM</code></td><td>documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-sbm_missing-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. missSBM (1.1.0) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: CRAN reference manual of missSBM 1.1.0: help topics.
+- <a id="why-sbm_missing-missSBM"></a>**[missSBM](../../tools/missSBM.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of missSBM 1.1.0 was read. Listed in: CRAN reference manual of missSBM 1.1.0: help topics.
 
 **Tools cited:** [tool_misssbm](../../references.html#tool_misssbm)
 {% endraw %}

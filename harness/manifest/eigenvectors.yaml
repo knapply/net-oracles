@@ -53,7 +53,7 @@ eig_laplacian_smallest:
     definition:
       call: "numpy.linalg.eigh(D - A): the three smallest eigenpairs, signed"
     networkit:
-      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), signed"
+      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), at unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges, loops, disconnected]
       reason: >-
@@ -74,7 +74,7 @@ eig_laplacian_smallest_lanczos:
     definition:
       call: "as eig_laplacian_smallest, against the Lanczos path"
     networkit:
-      call: nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), signed
+      call: nk.algebraic.laplacianEigenvectors(G, cutoff = 2, reverse = True), at unit length, signed
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges, loops, disconnected]
       reason: >-
@@ -95,7 +95,7 @@ eig_laplacian_weighted:
     definition:
       call: "numpy.linalg.eigh(D - A) with weights"
     networkit:
-      call: "nk.algebraic.laplacianEigenvectors on the weighted graph, signed"
+      call: "nk.algebraic.laplacianEigenvectors on the weighted graph, at unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       witness: [betweenness_weighted_strength--networkx--a9fc0937]
       differs_when: [multi_edges, loops, disconnected, zero_weights]
@@ -117,7 +117,7 @@ eig_adjacency_largest:
     definition:
       call: "numpy.linalg.eigh(A): the three largest eigenpairs, decreasing, signed"
     networkit:
-      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing order, signed"
+      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing order, at unit length, signed"
       expect: [{same_as: definition/eig_adjacency_largest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
@@ -135,7 +135,7 @@ eig_adjacency_largest_lanczos:
       call: "as eig_adjacency_largest, against the Lanczos path"
     networkit:
       call: nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing
-        order, signed
+        order, at unit length, signed
       expect: [{same_as: definition/eig_adjacency_largest_lanczos_as_networkit}]
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges]
@@ -152,7 +152,7 @@ eig_adjacency_smallest:
     definition:
       call: "numpy.linalg.eigh(A): the two smallest eigenpairs, signed"
     networkit:
-      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 1, reverse = True), signed"
+      call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 1, reverse = True), at unit length, signed"
       expect: [{same_as: definition/eig_adjacency_smallest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
@@ -167,9 +167,9 @@ eig_normalized_laplacian:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
+      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.normalized_laplacian_matrix(G), driver = 'evr'): the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrix alone, nx.normalized_laplacian_matrix(G); our script solves it with scipy.linalg.eigh(driver = 'evr') and gives the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
 eig_normalized_laplacian_lanczos:
   non_numbers: [NA]
@@ -178,7 +178,7 @@ eig_normalized_laplacian_lanczos:
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
-      call: "as eig_normalized_laplacian, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
+      call: "as eig_normalized_laplacian, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "as eig_normalized_laplacian's networkx side"
 
@@ -213,9 +213,9 @@ eig_signless_largest:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(D + A): the two largest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
+      call: "numpy.linalg.eigh(D + A): the two largest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G), driver = 'evr'): the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrices alone, nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G); our script solves the sum with scipy.linalg.eigh(driver = 'evr') and gives the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
 
 eig_modularity_largest:
   non_numbers: [NA]
@@ -224,7 +224,7 @@ eig_modularity_largest:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
+      call: "numpy.linalg.eigh(A - k k' / 2m): the two largest eigenpairs; nothing without edges; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "scipy.linalg.eigh(nx.modularity_matrix(G), driver = 'evr'): the two largest eigenpairs, signed; nothing without edges (eigenvectors_networkx_oracle.py)"
       undefined_when: [multi_edges]
@@ -237,7 +237,7 @@ eig_modularity_largest_lanczos:
   tolerance: {rel: 1.0e-7, abs: 1.0e-7}
   oracles:
     definition:
-      call: "as eig_modularity_largest, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
+      call: "as eig_modularity_largest, against the Lanczos path; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "as eig_modularity_largest's networkx side"
       undefined_when: [multi_edges]

@@ -20,7 +20,9 @@ edge betweenness of a source and target subset (centrality_extra), the end
 nodes of random walks (random_walks),
 betweenness over the lightest of parallel edges (topography), and the
 complement with loops of the fixed graphs of derived/generators_ext.py
-(written on the one fixture that carries them).
+(written on the one fixture that carries them), the modularity matrix
+(graph_matrices, spectral_matrices) and Newman's coefficient of the strengths
+(assortativity, spectral).
 
     ~/oracle-envs/pyigraph/bin/python oracles/pyigraph_oracle.py
 """
@@ -323,6 +325,82 @@ def betweenness_lightest(fx):
     return g.betweenness(directed=fx.directed, weights="weight")
 
 
+def betweenness_of_pairs(fx, e):
+    """Shortest-path betweenness over the pairs of a source set and a target set, or of the sampled
+    sources and every node, with igraph's own sources and targets on the simple network (the
+    lightest of parallel edges). igraph halves an undirected sum; the entry's divisor is applied
+    to the whole sum, over ordered pairs: (n - 1)(n - 2) for a subset, and for k sampled sources
+    k (n - 2), k - 1 in place of k at a node that is itself a source (it is never an end of its
+    own paths), times (n - 1) (n - 2) when not normalized. endpoints: a path also counts at both its
+    ends, added from igraph's distances, and the divisor is k (n - 1). Edges: k (n - 1), a pair's
+    value in equal parts to its parallel edges."""
+    n, weighted = fx.n, bool(e.get("weighted"))
+    if n == 0:
+        return []
+    g = ig.Graph(n=n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
+    g.es["weight"] = [float(x) for x in fx.weights] if weighted else [1.0] * len(fx.src)
+    g.simplify(multiple=True, loops=True, combine_edges="min")
+    w = "weight" if weighted else None
+    if weighted and g.ecount() and min(g.es[w]) > 0:
+        far = max((d for row in g.distances(weights=w) for d in row if d != math.inf), default=0.0)
+        if min(g.es[w]) < 1e-9 * far:
+            return None         # igraph takes two path lengths within 1e-10 of each other for equal
+    twice = 1 if fx.directed else 2
+    if "sample" in e:
+        k = min(int(e["sample"]), n)
+        src, tgt = random.Random(int(e["seed"])).sample(list(range(n)), k), list(range(n))
+    else:
+        k, src = n - 1, [v for v in range(n) if v % 2 == 0]
+        tgt = [v for v in range(n) if v % 3 == 0]
+    if e.get("output") == "edges":
+        total = g.edge_betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)
+        at = {}
+        for edge, x in zip(g.get_edgelist(), total):
+            at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else x
+        ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
+        return [at.get(p, 0.0) / ends.count(p) for p in ends]       # split among parallel edges
+    total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]
+    big = n
+    if e.get("endpoints"):
+        for i, row in zip(src, g.distances(source=src, target=tgt, weights=w, mode="out")):
+            for j, d in zip(tgt, row):
+                if i != j and d != math.inf:
+                    total[i] += 1
+                    total[j] += 1
+    else:
+        big = n - 1
+    if big < 2:
+        return total
+    out = []
+    for v, x in enumerate(total):
+        here = k - 1 if "sample" in e and not e.get("endpoints") and v in src else k
+        if here < 1:
+            return None
+        out.append(x / (here * (big - 1)) if e.get("normalized") else x * big / (here * twice))
+    return out
+
+
+def values_assortativity(fx, e):
+    """Newman's coefficient by igraph's assortativity(values, values_in) over the arcs a subset entry
+    counts, an undirected edge one arc each way and a loop one: those that leave an even node, for
+    keep both_ends those between two, for keep set_values those that end at a value some even node
+    has. The degrees are igraph's, of the whole network."""
+    g = build(fx, weighted=False)
+    if e["coefficient"] == "degree":
+        x, y = (g.degree(mode="out"), g.degree(mode="in")) if fx.directed else (g.degree(), g.degree())
+    else:
+        x = y = [(7 * v) % 5 for v in range(fx.n)]
+    held = {y[v] for v in range(0, fx.n, 2)} if e.get("keep") == "set_values" else set(y)
+    arcs = []
+    for a, b in zip(fx.src, fx.tgt):
+        arcs += [(a, b)] if fx.directed or a == b else [(a, b), (b, a)]
+    arcs = [(a, b) for a, b in arcs if a % 2 == 0 and y[b] in held and (b % 2 == 0 or e.get("keep") != "both_ends")]
+    if len({x[a] for a, _ in arcs}) < 2 or len({y[b] for _, b in arcs}) < 2:
+        return [math.nan]                   # one value at an end: 0/0 whatever the rounding
+    h = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    return [float(h.assortativity(x, y, directed=True))]
+
+
 def complement_loops():
     from derived import generators_ext as D
     out = []
@@ -443,6 +521,48 @@ def generator_cases(variant):
     raise ValueError(variant)
 
 
+def symmetric_digraph(fx):
+    """An undirected fixture as a digraph: two arcs for an edge, one for a self-loop."""
+    ends = list(zip(fx.src, fx.tgt, fx.weights if fx.weighted else [1.0] * len(fx.src)))
+    arcs = ends + [(b, a, w) for a, b, w in ends if a != b]
+    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b, _ in arcs], directed=True)
+    g.es["weight"] = [float(w) for _, _, w in arcs]
+    return g
+
+
+def modularity_matrix(fx, weighted):
+    """Graph.modularity_matrix of the fixture as it is. igraph enters an undirected self-loop twice
+    in the matrix and in the degree (Newman's convention), the entries once: an undirected graph
+    with loops is given as its symmetric digraph, two arcs for an edge and one for a loop, whose
+    directed matrix A - k_out k_in' / m is the entries' A - k k' / 2m."""
+    g, directed = build(fx), fx.directed
+    if not directed and any(a == b for a, b in zip(fx.src, fx.tgt)):
+        g, directed = symmetric_digraph(fx), True
+    if weighted and fx.src and math.fsum(g.es["weight"]) == 0:
+        return None  # k k' / 0: igraph writes infinities
+    m = g.modularity_matrix(weights="weight" if weighted and fx.weighted else None, directed=directed)
+    return [float(x) for row in m for x in row]
+
+
+def strength_assortativity(fx):
+    """Graph.assortativity with igraph's own strengths as the node values: Newman's (2003)
+    coefficient of a scalar property, every edge counted once whatever its weight; the
+    out-strength at the tail and the in-strength at the head of an arc when directed. An undirected
+    graph is given as its symmetric digraph: igraph's undirected coefficient counts a self-loop in
+    both orientations, the entries once. A self-loop counts twice in the strength of its node."""
+    g = build(fx)
+    if fx.directed:
+        out, into, arcs = g.strength(mode="out", weights="weight"), g.strength(mode="in", weights="weight"), g
+    else:
+        out = into = g.strength(weights="weight")
+        arcs = symmetric_digraph(fx)
+    ends = [[out[a] for a, _ in arcs.get_edgelist()], [into[b] for _, b in arcs.get_edgelist()]]
+    if any(not x or max(x) - min(x) <= 1e-12 * max(map(abs, x)) for x in ends):
+        # no variance at one end: 0/0. Equal up to rounding only: igraph divides the rounding errors
+        return [math.nan] if any(not x or max(x) == min(x) for x in ends) else None
+    return [float(arcs.assortativity(out, into, directed=True))]
+
+
 def compute(variant: str, spec: dict, fx):
     # python-igraph draws from Python's random module (the start vector of its eigenvector and
     # hub/authority solver): a fixed seed per cell makes a rerun write the same bytes
@@ -457,6 +577,10 @@ def compute(variant: str, spec: dict, fx):
         only = spec["oracles"][ORACLE].get("only_on", [])
         return complement_loops() if fx.name in only else None
     e = spec["params"]
+    if e["fn"] == "gm_modularity" or (e["fn"] == "matrix_operators" and e.get("kind") == "modularity"):
+        return modularity_matrix(fx, bool(e.get("weighted")))
+    if variant in ("assort_degree_weighted", "assortativity_degree_weighted"):
+        return strength_assortativity(fx)
     n = fx.n
     d = fx.directed
     g = build(fx)
@@ -546,6 +670,8 @@ def compute(variant: str, spec: dict, fx):
         "pagerank_personalized": lambda: g.personalized_pagerank(
             damping=0.85, weights=None, reset=node_rule("mod3plus1", n)),
         "pagerank_undirected": lambda: g.pagerank(damping=0.85, directed=False, weights=None),
+        # two calls: python-igraph has none that returns both vectors, and where the leading singular
+        # value is repeated the two need not belong together (the manifest's `pair: separate`)
         "hits_authorities": lambda: gu.authority_score(scale=True),
         "hits_hubs": lambda: gu.hub_score(scale=True),
         "assortativity_degree": lambda: [g.assortativity_degree(directed=True)],
@@ -586,6 +712,12 @@ def compute(variant: str, spec: dict, fx):
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
         "dm_center_reachable_weighted": lambda: eccentric_nodes_weighted(fx, min),
         "dm_periphery_reachable_weighted": lambda: eccentric_nodes_weighted(fx, max),
+        **{name: (lambda: betweenness_of_pairs(fx, e)) for name in (
+            "cx_bc_subset_nx", "cx_bc_subset_nx_normalized", "cx_bc_subset_nx_weighted", "cx_bc_sampled",
+            "cx_bc_sampled_raw", "cx_bc_sampled_endpoints", "cx_bc_sampled_weighted", "cx_ebc_sampled")},
+        **{name: (lambda: values_assortativity(fx, e)) for name in (
+            "assort_degree_subset", "assort_degree_subset_both_ends", "assort_numeric_subset",
+            "assort_numeric_subset_set_values")},
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (

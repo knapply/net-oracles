@@ -1,6 +1,6 @@
 # Differences between two tools on the mid-size networks (scripts/sized_agreement.py) that no
 # declaration of the manifest and no known key explains, each with its reason. class: convention,
-# tool_defect (with its finding), not_unique (the measure has no single value there) or precision (both
+# tool_defect or limitation (with its finding), not_unique (the measure has no single value there) or precision (both
 # within what their stopping rule or conditioning allows). within = {abs, rel}: the size of the difference
 # it explains, which the two sides must meet; direction: where the values of the first of `tools` lie against
 # the other side's (below, above or either). A larger difference, or one to the other side, is unexplained
@@ -10,7 +10,7 @@
 entry = "betweenness_networkx_weighted"
 tools = ["networkx"]
 fixtures = ["real_mid_activsg2000"]
-class = "tool_defect"
+class = "limitation"
 # the largest seen is 22.75 (node 743 is 22.5 below); the sum over all nodes is 88.75 below
 within = {abs = 25.0}
 direction = "either"

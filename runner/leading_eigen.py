@@ -12,8 +12,8 @@ and a modularity when it is that of such a partition (`values`). Nothing else pa
 component is not zero on the other side, a division left undone although every assignment of its zero
 nodes raises the modularity, one made although it does not.
 
-The method starts from the whole network. igraph's starts from the connected components (fuzz.md, C36),
-which is another procedure: its partition of a disconnected network is accepted only where Newman's
+The method starts from the whole network. igraph's default starts from the connected components (fuzz.md,
+C36; the oracle script tells it to start from one community), which is another procedure: its partition of a disconnected network is accepted only where Newman's
 method reaches the same one, and a node without ties in a group of its own, which igraph's start gives,
 is refused.
 

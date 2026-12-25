@@ -509,7 +509,9 @@ class Degenerate(Exception):
     pass
 
 
-def leading_eigen(fx, weighted, output):
+def leading_eigen(fx, weighted, output, smallest=2):
+    """Newman (2006). `smallest`: a group of fewer nodes is not divided (2: every group is tried; the
+    readings give 3, igraph's)."""
     a = np.array([[float(x) for x in row] for row in modularity_matrix(fx, weighted, False)])
     n = fx.n
     k = a.sum(axis=1)
@@ -522,7 +524,7 @@ def leading_eigen(fx, weighted, output):
         queue = deque([list(range(n))])
         while queue:
             g = queue.popleft()
-            if len(g) < 2:
+            if len(g) < smallest:
                 continue
             b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / two_m
             b -= np.diag(b.sum(axis=1))

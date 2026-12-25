@@ -40,15 +40,14 @@ cx_bc_all_distinct_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -60,15 +59,14 @@ cx_bc_all_distinct_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [multi_edges, zero_weights]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many
@@ -100,6 +98,8 @@ cx_bc_subset_nx:
       call: "pairs s in even, t in thirds; node-sequence path counts; NetworkX's subset rescaling"
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = False)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = even, targets = thirds) on the simple network: igraph's sum, halved when undirected"
 
 cx_bc_subset_nx_normalized:
   params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, normalized: true}
@@ -110,6 +110,8 @@ cx_bc_subset_nx_normalized:
       call: "as cx_bc_subset_nx, normalized"
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = True)"
+    pyigraph:
+      call: "as cx_bc_subset_nx, the sum over ordered pairs divided by (n - 1)(n - 2)"
 
 cx_bc_subset_nx_weighted:
   params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, weighted: true}
@@ -122,15 +124,14 @@ cx_bc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -142,15 +143,20 @@ cx_bc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
+    pyigraph:
+      call: "g.betweenness(directed, weights, sources = even, targets = thirds) on the simple network with the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
+        is not defined, and a negative one has no shortest path on an undirected network.
 
 cx_ebc_subset_nx:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact}
@@ -180,15 +186,14 @@ cx_ebc_subset_nx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     definition:
       call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -209,6 +214,8 @@ cx_bc_sampled:
       call: "sources: the 7 nodes random.Random(3).sample(range(n), 7) picks; NetworkX's rescaling for samples"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, seed = 3)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, over k (n - 2) with k = 7, or 6 at a sampled node"
 
 cx_bc_sampled_raw:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact}
@@ -219,6 +226,8 @@ cx_bc_sampled_raw:
       call: "as cx_bc_sampled, unnormalized"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, normalized = False, seed = 3)"
+    pyigraph:
+      call: "as cx_bc_sampled, times (n - 1)(n - 2), halved when undirected"
 
 cx_bc_sampled_endpoints:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, endpoints: true}
@@ -229,6 +238,8 @@ cx_bc_sampled_endpoints:
       call: "as cx_bc_sampled, with endpoints"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, endpoints = True, seed = 3)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, plus 1 at both ends of every pair with a finite g.distances, over 7 (n - 1)"
 
 cx_bc_sampled_weighted:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, weighted: true}
@@ -241,15 +252,14 @@ cx_bc_sampled_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -261,20 +271,25 @@ cx_bc_sampled_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the tool counts paths at tied
         distances, so the two ends of the edge are each other's predecessors and a
         node is credited with paths it is not on (fuzz.md).
+    pyigraph:
+      call: "as cx_bc_sampled with weights, the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
+        is not defined, and a negative one has no shortest path on an undirected network.
 
 cx_ebc_sampled:
   params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -285,6 +300,10 @@ cx_ebc_sampled:
       call: "edge shares for the sampled sources; NetworkX's rescaling"
     networkx:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
+    pyigraph:
+      call: "g.edge_betweenness(directed, sources = the 7 sampled nodes) on the simple network, over 7 (n - 1); a pair's value split equally among its parallel edges, a loop 0"
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no edge values.
 
 cx_percolation:
   non_numbers: [nan]
@@ -299,8 +318,8 @@ cx_percolation:
       undefined_reason: >-
         With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is
         undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
-        2, which the oracle records as undefined).
-      undefined_when: [one_node]
+        2).
+      undefined_when: [one_node, two_nodes]
 
 cx_percolation_weighted:
   params: {fn: cx_percolation, parallel: collapse, tie: exact, weighted: true}
@@ -313,15 +332,14 @@ cx_percolation_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -332,19 +350,16 @@ cx_percolation_weighted:
       call: "nx.percolation_centrality(G, states = ..., weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is
-        undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
-        2, which the oracle records as undefined). bea_use71, senate_month, state_migration:
-        zero weights taken as path lengths. Counting shortest paths (Brandes) and the
-        closeness and harmonic sums need strictly positive lengths, and igraph refuses zero
-        or negative ones ('Weight vector must be positive'): zero-length arcs make the
-        number of shortest paths between two nodes undefined (a zero-length cycle gives
-        infinitely many shortest walks) and put two distinct nodes at distance 0 (bea_use71
-        has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag
-        negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are
-        covered too.
-      undefined_when: [one_node, negative_weights]
+        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is undefined
+        for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n = 2). bea_use71, senate_month, state_migration: zero weights taken
+        as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and
+        igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs
+        make the number of shortest paths between two nodes undefined (a zero-length cycle gives
+        infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has
+        254 zero-weight edges). The tag negative_weights declares the same on every input with a
+        negative weight (both small networks that have one are listed), so the real networks of the
+        sized tier are covered too.
+      undefined_when: [one_node, two_nodes, negative_weights]
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: NetworkX counts paths at tied
@@ -392,15 +407,14 @@ cx_load_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     definition/cx_load_weighted_definition:
       call: "as cx_load with weighted lengths, every predecessor receiving its share: the golden files of cx_load_weighted_definition (definition oracle, exact arithmetic)"
       only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,
@@ -506,7 +520,9 @@ cx_cfb_raw:
         a node index of up to n - 1 = 199 from each sum, so the same bound would allow 1.3e-10 x 199 =
         2.6e-8 there, which would excuse far more than the solve is seen to do (4.9e-11 at node 34).
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
+      call: >-
+        aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum') / 2: netrankr sums
+        over ordered pairs, the halving to unordered pairs is our script's
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
@@ -884,11 +900,6 @@ cx_cbc:
         a single node NetworkX divides by (n - 1)(n - 2) = 0.
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
-      undefined_on: [single_node, real_small_borders_africa, real_small_go_slim]
-      undefined_reason: >-
-        On a single node it writes no value. The two real networks listed are disconnected and
-        are not run: communibet() answers NaN there by the convention of `reason`, and no
-        reference output is kept for them.
       differs_when: [multi_edges, loops, disconnected]
       reason: >-
         communibet() builds e^A from igraph's adjacency matrix, where parallel edges and
@@ -903,6 +914,9 @@ cx_cbc:
         centiserve's matrix exponential (the expm package) is accurate to about 1e-7
         relative on some networks (1.3e-7 seen against the definition oracle's series), so
         its tolerance is looser than the entry's.
+      undefined_on: [single_node]
+      undefined_reason: >-
+        On a single node it writes no value.
 
 cx_resistance:
   non_numbers: [inf]
@@ -1184,7 +1198,15 @@ cx_voterank:
         In the fourth round nodes 23 and 43 of weighted_und score exactly 939/133 each; the
         definition elects the first in node order, while NetworkX's floating-point sums leave 43 a
         rounding error ahead, so the two orders differ from the fourth node on. On bea_use71 nodes 7
-        and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them.
+        and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them. Neither the rule nor
+        NetworkX's documentation orders a tie, so both lists are right, and one may end sooner than the other
+        (case cx_voterank--networkx--12aea983: 3, 4, 1 against 3, 4, 0, 1).
+        On generated graphs the same rounding also makes NetworkX elect nodes without a vote (F261): it
+        takes 1 / <k> off a voting ability in double precision, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, and a
+        score made of such rests counts as votes, where its documentation returns "only nodes with
+        positive number of votes" (case cx_voterank--networkx--f9d94650: 9 nodes against 7). On these two
+        networks both lists end where the exact scores do. No tag marks such a graph, so the fuzz lane
+        holds NetworkX's list to the rounds themselves (fuzz/known/oracle_bugs.toml, O38).
     definition:
       call: "the voting rounds of Zhang et al. (2016) in rational arithmetic over the edges as given, <k> the mean (out-)degree, ties to the first node"
 
@@ -1198,13 +1220,22 @@ cx_laplacian:
       call: "Laplacian energy before and after deleting each node, from explicit matrices"
     networkx:
       call: "nx.laplacian_centrality(G, weight = None)"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the energy is 0 and the share 0 / 0. NetworkX raises ZeroDivisionError
+        ("graph with no edges has zero full energy").
     networkit:
       call: "nk.centrality.LaplacianCentrality(G, normalized = True)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      expect: [{same_as: definition/cx_laplacian_as_networkit}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_laplacian_raw:
   params: {fn: cx_laplacian, normalized: false}
@@ -1217,11 +1248,16 @@ cx_laplacian_raw:
       call: "nx.laplacian_centrality(G, normalized = False, weight = None)"
     networkit:
       call: "nk.centrality.LaplacianCentrality(G, normalized = False)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      expect: [{same_as: definition/cx_laplacian_raw_as_networkit}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_laplacian_weighted:
   params: {fn: cx_laplacian, weighted: true}
@@ -1257,10 +1293,20 @@ cx_laplacian_weighted:
         weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkit:
       call: "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)"
+      expect: [{same_as: definition/cx_laplacian_weighted_as_networkit}]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The measure is defined for tie strengths that are not negative (Qi et al. 2012), as stated for
-        the definition; with a negative weight no value is unique.
+        Laplacian centrality has no unique value with a negative weight (see the definition).
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_trophic_levels:
   non_numbers: [nan]
@@ -1271,7 +1317,18 @@ cx_trophic_levels:
     definition:
       call: "Gaussian elimination in exact arithmetic"
     networkx:
-      call: "nx.trophic_levels(G) (an error is undefined)"
+      call: "nx.trophic_levels(G)"
+      undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
+                     real_small_borders_africa, real_small_osm_village, real_small_state_migration,
+                     real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Levine's (1980) levels need a basal node, one without incoming arcs, and a path from
+        a basal node to every other. NetworkX was asked and raises NetworkXError: "This
+        graph has no basal nodes" on eight of these networks (borders_africa: "Trophic
+        levels are only defined for graphs where every node has a path from a basal node";
+        its one basal node has no arcs). The definition says no value there (nan). Until 24
+        December 2026 the script wrote nan for the error, which read as a value NetworkX
+        returned.
 
 cx_trophic_levels_weighted:
   non_numbers: [nan]
@@ -1295,20 +1352,18 @@ cx_trophic_levels_weighted:
         arc of weight -156).
     networkx:
       call: "nx.trophic_levels(G, weight = 'weight')"
-      expect: [{values: [nan]}]
-      # node 3 feeds the eight others, two of them (6, 8) through arcs of weight 0 only: level 1
-      # for 3, 6 and 8 and 2 for the rest; NetworkX raises IndexError
-      witness: [bb_mlf_directed--backbone--4831343b]
-      differs_when: [zero_weights]
-      reason: >-
-        F221: NetworkX leaves a node fed only through arcs of weight 0 out of its equations but
-        lists the basal nodes by in-degree, which counts those arcs, and so fails with IndexError
-        where the definition has levels (arcs 1 -> 0 (2), 2 -> 0 (1), 3 -> 0 (3), 4 -> 0 (3) and
-        0 -> 1, 1 -> 2, 1 -> 3 of weight 0: levels 2, 1, 1, 1, 1), or reports that no node is basal
-        where arcs of weight 0 are a node's only incoming ones; the script writes nan for an
-        error. Where it answers normally, its levels are the definition's.
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_on: [real_small_osm_village, real_weights_dir, weighted_dir]
       undefined_reason: >-
+        osm_village, real_weights_dir, weighted_dir (and state_migration, which has arcs of weight
+        0): no node is without incoming arcs, there are no levels, and NetworkX raises the error
+        quoted at cx_trophic_levels. Arcs of weight 0: F221, a defect. NetworkX leaves a node fed
+        only through arcs of weight 0 out of its equations but lists the basal nodes by
+        in-degree, which counts those arcs, and so fails with IndexError where the definition has
+        levels (arcs 1 -> 0 (2), 2 -> 0 (1), 3 -> 0 (3), 4 -> 0 (3) and 0 -> 1, 1 -> 2, 1 -> 3 of
+        weight 0: levels 2, 1, 1, 1, 1), or reports that no node is basal, or returns levels of
+        the order of 1e16; the definition answers there and is not compared with it.
+        Negative weights:
         Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
         its diet shares w_ji / k_i (k_i the in-strength), as NetworkX's documentation states
         it. A negative weight makes a share negative, so the solution of the equations is no
@@ -1330,9 +1385,13 @@ cx_trophic_differences:
     networkx:
       call: "nx.trophic_differences(G)[(u, v)] for every edge"
       undefined_when: [multi_edges]
+      undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
+                     real_small_borders_africa, real_small_osm_village, real_small_state_migration,
+                     real_weights_dir, weighted_dir]
       undefined_reason: >-
         NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs
-        and fails on multigraphs.
+        and fails on multigraphs. On the networks listed there are no levels: NetworkX raises
+        the error quoted at cx_trophic_levels.
 
 cx_trophic_incoherence:
   non_numbers: [nan]
@@ -1345,9 +1404,13 @@ cx_trophic_incoherence:
     networkx:
       call: "nx.trophic_incoherence_parameter(G)"
       undefined_when: [multi_edges]
+      undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
+                     real_small_borders_africa, real_small_osm_village, real_small_state_migration,
+                     real_weights_dir, weighted_dir]
       undefined_reason: >-
         NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs
-        and fails on multigraphs.
+        and fails on multigraphs. On the networks listed there are no levels: NetworkX raises
+        the error quoted at cx_trophic_levels.
 
 cx_trophic_incoherence_cannibalism:
   non_numbers: [nan]
@@ -1360,9 +1423,13 @@ cx_trophic_incoherence_cannibalism:
     networkx:
       call: "nx.trophic_incoherence_parameter(G, cannibalism = True)"
       undefined_when: [multi_edges]
+      undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, real_small_bea_use71,
+                     real_small_borders_africa, real_small_osm_village, real_small_state_migration,
+                     real_weights_dir, weighted_dir]
       undefined_reason: >-
         NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs
-        and fails on multigraphs.
+        and fails on multigraphs. On the networks listed there are no levels: NetworkX raises
+        the error quoted at cx_trophic_levels.
 
 cx_reaching_local:
   non_numbers: [nan]
@@ -1373,7 +1440,10 @@ cx_reaching_local:
     definition:
       call: "share of nodes reached (directed) or sum of 1/d over reached nodes (undirected), / (n - 1)"
     networkx:
-      call: "nx.local_reaching_centrality(G, v) for every v (an error is undefined)"
+      call: "nx.local_reaching_centrality(G, v) for every v"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        NetworkX raises NetworkXError ("Size of G must be positive") on a graph without edges.
 
 cx_reaching_global:
   non_numbers: [nan]
@@ -1385,6 +1455,9 @@ cx_reaching_global:
       call: "sum of max - C_R(v) over nodes / (n - 1)"
     networkx:
       call: "nx.global_reaching_centrality(G)"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        NetworkX raises NetworkXError ("Size of G must be positive") on a graph without edges.
 
 cx_reaching_local_weighted:
   non_numbers: [nan]
@@ -1395,6 +1468,11 @@ cx_reaching_local_weighted:
   oracles:
     networkx:
       call: "nx.local_reaching_centrality(G, v, weight = 'weight')"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        The length of an edge is the total weight divided by its own. NetworkX raises
+        NetworkXError ("edge weights must be positive") for a negative weight (bea_use71,
+        senate_month) and ZeroDivisionError for a weight of 0 (state_migration).
       reason: >-
         With integer weights some nodes have several shortest paths (lengths W/w) whose
         edges have different mean weights, and each tool averages the path its search finds
@@ -1412,6 +1490,11 @@ cx_reaching_global_weighted:
   oracles:
     networkx:
       call: "nx.global_reaching_centrality(G, weight = 'weight')"
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        The length of an edge is the total weight divided by its own. NetworkX raises
+        NetworkXError ("edge weights must be positive") for a negative weight (bea_use71,
+        senate_month) and ZeroDivisionError for a weight of 0 (state_migration).
       reason: >-
         With integer weights some nodes have several shortest paths (lengths W/w) whose
         edges have different mean weights, and each tool averages the path its search finds
@@ -1443,15 +1526,14 @@ cx_load_weighted_definition:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkx/cx_load_weighted:
       call: "nx.load_centrality(G, normalized = False, weight = 'weight'): the golden files of cx_load_weighted (NetworkX)"
       only_on: [real_small_activsg200, real_small_osm_village, real_weights_dir, real_weights_und,

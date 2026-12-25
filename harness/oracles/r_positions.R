@@ -91,6 +91,22 @@ sna_values <- function(spec, binary, valued, meta) {
   )
 }
 
+# R's own correlation of the profiles. The own cells are missing (NA), so that the pairs of values cor()
+# keeps for nodes i and j are those of the rows and columns k != i, j. A profile that does not vary has
+# no correlation: NaN under `undefined: missing`, and no value at all for the entry that puts 0 there.
+stats_values <- function(spec, binary, meta) {
+  e <- spec$params
+  if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation") || meta$n < 1) {
+    return(NULL)
+  }
+  m <- binary
+  diag(m) <- NA
+  r <- unname(suppressWarnings(stats::cor(rbind(t(m), m), use = "pairwise.complete.obs")))
+  if (!identical(e$undefined, "missing") && anyNA(r)) return(NULL)
+  r[is.na(r)] <- NaN
+  r
+}
+
 # CONCOR blocks from concorR: one block label per node. The 0/1 matrix goes in
 # without loops (the entries ignore them) under concorR's documented defaults
 # (self_ties = FALSE, cutoff = 0.9999999, max_iter = 50); `nsplit` is the
@@ -156,6 +172,8 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) sna_values(spec, fx$binary, fx$valued, fx$meta))
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           function(variant, spec, fx) stats_values(spec, fx$binary, fx$meta))
 if (requireNamespace("concorR", quietly = TRUE)) {
   run_oracle("concorr", sprintf("concorR %s", utils::packageVersion("concorR")),
              function(variant, spec, fx) concorr_values(spec, fx$name, fx$binary, fx$meta))

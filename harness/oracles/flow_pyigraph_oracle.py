@@ -30,6 +30,7 @@ except ImportError:  # the tool is not installed here
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
+from derived.flow_check import is_flow  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "flow"
@@ -37,7 +38,14 @@ MISSING = NA             # adjacent terminals: no node set separates them (writt
 NO_FLOW = "fewer nodes than terminals: a source would be a sink, no flow problem"
 
 
-def max_flow_value(fx, multi):
+def answer(g, source, sink, caps, m, sources, sinks, n):
+    """igraph's (value, whether its flows on the first m edges are a flow of that value)."""
+    flow = g.maxflow(source, sink, capacity=caps)
+    arcs = [(e.source, e.target, caps[e.index], flow.flow[e.index], g.is_directed()) for e in g.es[:m]]
+    return flow.value, is_flow(n, arcs, sources, sinks, flow.value)
+
+
+def max_flow(fx, multi):
     if fx.n < (4 if multi else 2):
         return None
     cap = list(fx.weights) if fx.weighted else [1.0] * len(fx.src)
@@ -48,7 +56,7 @@ def max_flow_value(fx, multi):
             caps.append(float(c))
     if not multi:
         g = ig.Graph(n=fx.n, edges=edges, directed=fx.directed)
-        return g.maxflow_value(0, fx.n - 1, capacity=caps)
+        return answer(g, 0, fx.n - 1, caps, len(edges), [0], [fx.n - 1], fx.n)
     # Super-terminals S = n, T = n + 1, joined by arcs of a capacity no cut reaches.
     big = sum(caps) + 1.0
     arcs = list(edges)
@@ -64,7 +72,7 @@ def max_flow_value(fx, multi):
         arcs.append((v, t))
         arc_caps.append(big)
     g = ig.Graph(n=fx.n + 2, edges=arcs, directed=True)
-    return g.maxflow_value(s, t, capacity=arc_caps)
+    return answer(g, s, t, arc_caps, len(arcs) - 4, [0, 1], [fx.n - 2, fx.n - 1], fx.n)
 
 
 def capacities(fx):
@@ -104,13 +112,13 @@ def simple_pairs(fx):
 def min_node_cut(fx, weighted):
     """Fewest nodes (or least total node capacity (v mod 3) + 1) separating 0 from n - 1 in the
     simple graph, as a maximum flow on the split graph: node v becomes vA -> vB with its capacity,
-    each arc u -> v becomes uB -> vA with a capacity no cut reaches; NA if 0 -> n - 1 is an arc."""
+    each arc u -> v becomes uB -> vA with a capacity larger than all the nodes' together. A flow of
+    that size passes through no node: NA, no set of nodes separates 0 from n - 1 (0 -> n - 1 is an
+    arc)."""
     n = fx.n
     if n < 2:
         raise unit.Refused(NO_FLOW)
     pairs = simple_pairs(fx)
-    if (0, n - 1) in pairs:
-        return MISSING
     node_cap = [float(v % 3 + 1) if weighted else 1.0 for v in range(n)]
     big = sum(node_cap) + 1.0
     arcs, caps = [], []
@@ -124,7 +132,8 @@ def min_node_cut(fx, weighted):
             arcs.append((n + b, a))
             caps.append(big)
     g = ig.Graph(n=2 * n, edges=arcs, directed=True)
-    return float(g.maxflow_value(n + 0, n - 1, capacity=caps))
+    flow = float(g.maxflow_value(n + 0, n - 1, capacity=caps))
+    return MISSING if flow >= big else flow
 
 
 def min_cut_side(fx, multi, side):
@@ -154,10 +163,10 @@ def min_cut_side(fx, multi, side):
         src, snk, total = 0, n - 1, n
     g = ig.Graph(n=total, edges=arcs, directed=True)
     flow = g.maxflow(src, snk, capacity=arc_caps).flow
-    # Rounding of the flow alone: igraph adds and subtracts flows, so an arc's flow is off by a few units
-    # in the last place of the largest one. A share of the largest capacity (1e-9 of 7e5, on a graph
-    # whose maximum flow is 0) would close arcs of a capacity below it that carry nothing.
-    eps = 1e-12 * max((abs(f) for f in flow), default=0.0)
+    # A flow is a sum of at most a few terms per arc, each rounded within 2^-53 of the largest
+    # capacity: what is below that is rounding, what is above it is flow or room (capacities of one
+    # network may lie ten orders apart).
+    eps = 16 * len(arcs) * 2.0 ** -53 * max(arc_caps, default=0.0)
     fwd = [[] for _ in range(total)]
     back = [[] for _ in range(total)]
     for (a, b), c, f in zip(arcs, arc_caps, flow):
@@ -188,15 +197,15 @@ def compute(e, fx):
     if fn == "min_cut":
         return min_cut_side(fx, e.get("multi", False), e["side"])
     if fn == "max_flow_check":
-        value = max_flow_value(fx, e.get("multi", False))
-        if value is None:
+        found = max_flow(fx, e.get("multi", False))
+        if found is None:
             raise unit.Refused(NO_FLOW)
-        return [float(value), 1.0]
+        return [float(found[0]), 1.0 if found[1] else 0.0]
     if fn == "max_flow":
-        value = max_flow_value(fx, e.get("multi", False))
-        if value is None:
+        found = max_flow(fx, e.get("multi", False))
+        if found is None:
             raise unit.Refused(NO_FLOW)
-        return [float(value)]
+        return [float(found[0])]
     if fn == "gomory_hu_values":
         return gomory_hu_values(fx)
     if fn == "gomory_hu":

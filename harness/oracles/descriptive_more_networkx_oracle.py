@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for dyad
-census, degree distribution, Krackhardt's LUBness, ego composition,
+census, degree distribution, ego composition,
 symmetrize (strong and weak), Simmelian ties, cocitation and coupling,
 partition quality and the motif census (see the candidate's adapter
 for the encodings). Where NetworkX has no function for the measure the value
@@ -79,21 +79,6 @@ def degree_distribution(fx, e):
         deg = [d for _, d in view]
         hist = list(np.bincount(deg))
     return [float(c) for c in hist] + [mark(x) for x in stats(deg)]
-
-
-def lubness(fx):
-    g = simple_graph(fx)
-    d = g if fx.directed else g.to_directed()
-    violations, most = 0, 0
-    for comp in nx.weakly_connected_components(d):
-        c = len(comp)
-        most += (c - 1) * (c - 2) // 2 if c >= 3 else 0
-        above = {v: nx.ancestors(d, v) | {v} for v in comp}
-        for i, j in combinations(sorted(comp), 2):
-            upper = above[i] & above[j]
-            if not any(upper <= above[u] for u in upper):
-                violations += 1
-    return [mark(None if most == 0 else 1 - violations / most)]
 
 
 def ego_composition(fx, e):
@@ -196,9 +181,6 @@ def compute(fx, e):
     fn = e["fn"]
     return {"dyad_census": lambda: dyad_census(fx),
             "degree_distribution": lambda: degree_distribution(fx, e),
-            # the three dimensions have no side here: Krackhardt's formulas are the definition's
-            # and sna's (manifest), and a script of this file is no source of its own
-            "krackhardt_dimensions": lambda: lubness(fx) if e.get("part") == "lubness" else None,
             "ego_composition": lambda: ego_composition(fx, e),
             "symmetrize": lambda: symmetrize(fx, e),
             "simmelian_ties": lambda: simmelian(fx),

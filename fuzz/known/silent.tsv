@@ -5,6 +5,30 @@
 tool	entry	when	min_n	reason
 backbone	bb_disparity_directed	no_two_paths	0	the script or the tool gives no value without a connected triple
 backbone	bb_lans_directed	no_two_paths	0	the script or the tool gives no value without a connected triple
+bctpy	assort_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	assort_degree_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	average_clustering_onnela	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	average_clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	betweenness_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	clustering_onnela	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	coreness_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	density_simple	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	diameter	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	diameter_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	distances_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	dm_global_efficiency	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	dm_global_efficiency_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	dm_local_efficiency	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	dm_local_efficiency_definition	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	eccentricity	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	mean_distance	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	mean_distance_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	nxo_directed_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	nxo_directed_clustering_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+bctpy	radius	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	block_density	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	block_density	one_node	0	the script or the tool gives no value on one node
@@ -21,6 +45,30 @@ blockmodeling	structural_equivalence_euclidean	negative_weights	0	the script or 
 blockmodeling	structural_equivalence_euclidean	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	structural_equivalence_euclidean	one_node	0	the script or the tool gives no value on one node
 blockmodeling	structural_equivalence_euclidean	zero_weights	0	the script or the tool gives no value with weights of 0
+boost	average_clustering_zero	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness_normalized	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	closeness	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	clustering_zero	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	conn_strong_partition	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_weighted_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_weighted_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_ratio_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_ratio_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cut_points	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	diameter	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	distances	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	distances_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	eccentricity	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	eccentricity_out	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_boost_oracle.py)
+boost	pl_layout_valid	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	radius	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	tree_mst_weight	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	tree_mst_weight_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
 cdlib	compare_adjusted_rand	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_ami	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_nmi	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -139,15 +187,17 @@ definition	centralization_eigenvector	negative_weights	0	the script or the tool 
 definition	centralization_eigenvector	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	classical_mds_eigenvalues		41	the script answers small graphs only: a cap on its size
 definition	classical_mds_gof		41	the script answers small graphs only: a cap on its size
-definition	classical_mds_points	negative_weights	0	the script or the tool gives no value with negative weights
-definition	classical_mds_points	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	classical_mds_stress	negative_weights	0	the script or the tool gives no value with negative weights
-definition	classical_mds_stress	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	classical_mds_points		41	the script answers small graphs only: a cap on its size
+definition	classical_mds_stress		0	the second and third eigenvalues are equal, or the graph is over the cap on the script's size
 definition	closeness		41	the script answers small graphs only: a cap on its size
 definition	closeness_normalized		41	the script answers small graphs only: a cap on its size
 definition	closeness_sna		41	the script answers small graphs only: a cap on its size
 definition	closeness_ucinet		41	the script answers small graphs only: a cap on its size
+definition	closeness_weighted		41	the script answers small graphs only: a cap on its size
+definition	closeness_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
 definition	closeness_wf		41	the script answers small graphs only: a cap on its size
+definition	closeness_wf_weighted		41	the script answers small graphs only: a cap on its size
+definition	closeness_wf_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
 definition	clustering		41	the script answers small graphs only: a cap on its size
 definition	clustering_zero		41	the script answers small graphs only: a cap on its size
 definition	components_strong		41	the script answers small graphs only: a cap on its size
@@ -338,6 +388,7 @@ definition	hits_hubs	zero_weights	0	the script or the tool gives no value with w
 definition	hits_hubs_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 definition	hits_hubs_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	hits_hubs_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	infomap_codelength_of_partition		0	an undirected network without an edge has no random walk
 definition	information_centrality		41	the script answers small graphs only: a cap on its size
 definition	k_plexes_2	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	k_plexes_3_min5		12	the script answers small graphs only: a cap on its size
@@ -406,6 +457,9 @@ definition	network_autocorrelation_moran	null_graph	0	a graph without nodes: the
 definition	network_error_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	network_lag_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	nx_edge_betweenness_partition		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
+definition	nx_edge_betweenness_partition_lawful		0	the search over the tied edges is cut short
+definition	nx_girvan_newman		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
 definition	nx_lukes_partitioning		15	the script answers small graphs only: a cap on its size
 definition	nxo_directed_clustering_weighted	zero_weights	0	every weight is 0, and the measure reads the weights as shares of the largest one
 definition	nxo_flow_hierarchy_weighted	negative_weights	0	the arcs' weights sum to 0 and the measure divides by the total
@@ -421,6 +475,7 @@ definition	nxp_katz	null_graph	0	the script or the tool gives no value on the gr
 definition	nxp_katz_weighted_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	nxp_pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	nxp_pagerank_personalized_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxs_euler_valid	disconnected	0	edges outside the component of node 0 are never reached, and no circuit covers them
 definition	nxs_fw_tree_pred	negative_weights	0	the script or the tool gives no value with negative weights
 definition	nxs_topological_sorts_set	negative_weights	0	the script or the tool gives no value with negative weights
 definition	nxs_topological_sorts_set	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -456,12 +511,9 @@ definition	pagerank_uniform_dangling		41	the script answers small graphs only: a
 definition	pagerank_uniform_dangling	negative_weights	0	the script or the tool gives no value with negative weights
 definition	pagerank_uniform_dangling	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	pagerank_uniform_dangling	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	paths_all_pairs_unweighted		41	the script answers small graphs only: a cap on its size
 definition	paths_all_shortest_unweighted		41	the script answers small graphs only: a cap on its size
 definition	paths_all_shortest_weighted	zero_weights	12	edges of length 0 tie more shortest paths than can be listed (ENUM_MAX_PATHS)
-definition	paths_astar_exact		41	the script answers small graphs only: a cap on its size
 definition	paths_bellman_ford_shift		41	the script answers small graphs only: a cap on its size
-definition	paths_bidirectional_unweighted		41	the script answers small graphs only: a cap on its size
 definition	paths_count_unweighted		41	the script answers small graphs only: a cap on its size
 definition	paths_floyd_warshall_shift		41	the script answers small graphs only: a cap on its size
 definition	paths_goldberg_radzik_shift		41	the script answers small graphs only: a cap on its size
@@ -536,6 +588,8 @@ definition	project_second_newman	zero_weights	0	the script or the tool gives no 
 definition	proximity_knn_lonlat		41	the script answers small graphs only: a cap on its size
 definition	proximity_knn_planar		41	the script answers small graphs only: a cap on its size
 definition	proximity_prestige		41	the script answers small graphs only: a cap on its size
+definition	proximity_prestige_weighted		41	the script answers small graphs only: a cap on its size
+definition	proximity_prestige_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
 definition	proximity_within_lonlat		41	the script answers small graphs only: a cap on its size
 definition	proximity_within_planar		41	the script answers small graphs only: a cap on its size
 definition	radius		41	the script answers small graphs only: a cap on its size
@@ -589,8 +643,10 @@ definition	spatial_within_ll3_chord		41	the script answers small graphs only: a 
 definition	spatial_within_ll3_surface		41	the script answers small graphs only: a cap on its size
 definition	spatial_within_ll3_surface_tie		41	the script answers small graphs only: a cap on its size
 definition	spatial_within_pl3		41	the script answers small graphs only: a cap on its size
+definition	spinglass_energy_of_partition		0	without an edge the null model of the Hamiltonian does not exist
 definition	st_tsp_valid	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	structural_equivalence_correlation		41	the script answers small graphs only: a cap on its size
+definition	structural_equivalence_correlation_missing		41	the script answers small graphs only: a cap on its size
 definition	structural_equivalence_euclidean		41	the script answers small graphs only: a cap on its size
 definition	structural_equivalence_hamming		41	the script answers small graphs only: a cap on its size
 definition	transitivity		41	the script answers small graphs only: a cap on its size
@@ -637,6 +693,14 @@ definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has t
 egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+gephi	eigenvector		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	eigenvector_undirected		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	eigenvector_weighted		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	louvain_quality	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	louvain_quality_weighted	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	pagerank		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_undirected		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_weighted		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
 graphblas	average_clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -670,6 +734,17 @@ graphblas	reciprocity	loops,no_two_paths	0	the tool refuses a graph without arcs
 graphblas	reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	square_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	transitivity_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphtool	closeness_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal (graph-tool gives Infinity)
+graphtool	ord_astar		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_bellman_ford		0	no unique sequence: written only where all lengths are equal
+graphtool	ord_bidir_bfs		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_bidir_dijkstra		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_dijkstra_preds		0	no unique sequence: written only where all distances differ or all lengths are equal
+graphtool	ord_dijkstra_weighted		0	no unique sequence: written only where all distances differ or all lengths are equal
+graspologic	gm_normalized_laplacian	null_graph	0	the script or the tool gives no value on the graph without nodes
+graspologic	gm_normalized_laplacian_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graspologic	modularity_weighted	negative_weights	0	the tool divides by the total weight, which is 0 where the weights cancel
+graspologic	modularity_weighted	zero_weights	0	the tool divides by the total weight, which is 0 where every weight is 0
 homophily	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
 homophily	assortativity_nominal_undirected	edgeless	0	the script or the tool gives no value without edges
 homophily	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -757,6 +832,20 @@ igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the gra
 igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
 igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
+infomap	infomap_codelength	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	infomap_codelength_of_partition		0	an undirected network without an edge has no random walk
+infomap	infomap_native	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	infomap_native_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	infomap_partition	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	infomap_partition_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	map_equation	null_graph	0	the script or the tool gives no value on the graph without nodes
+infomap	map_equation_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+jgrapht	clique_number		90	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
+jgrapht	gt_tsp_christofides_ratio		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_length		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_valid		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_heuristics_bound		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	max_cliques		90	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_reach_optimum_k2	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_reach_single_weighted	negative_weights	0	the script or the tool gives no value with negative weights
@@ -766,6 +855,44 @@ keyplayer	kpp_m_reach_optimum_k3	zero_weights	0	the script or the tool gives no 
 manynet	constraint	null_graph	0	the script or the tool gives no value on the graph without nodes
 manynet	effective_size	null_graph	0	the script or the tool gives no value on the graph without nodes
 manynet	efficiency	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphic_equivalence		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphic_equivalence	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_count		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_count_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_count_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_count_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_generators		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_generators	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_orbits		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_orbits_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_orbits_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_orbits_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_order		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_order_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	automorphism_order_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	automorphism_order_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_pairs		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_pairs_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_pairs_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_pairs_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_relabelings		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_relabelings_colored		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	canonical_relabelings_multi		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	vf2pp_iso		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	vf2pp_iso	null_graph	0	the script or the tool gives no value on the graph without nodes
+nauty	vf2pp_iso_labels		90	nauty met the limit of 10 s of processor time per call (oracles/nauty_limit.py): its search tree grows exponentially on some graphs
+nauty	vf2pp_iso_labels	null_graph	0	the script or the tool gives no value on the graph without nodes
 netrankr	betweenness	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	closeness	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	cx_cfb_raw	no_two_paths	0	the script or the tool gives no value without a connected triple
@@ -778,13 +905,11 @@ networkit	betweenness	negative_weights	0	the script or the tool gives no value w
 networkit	betweenness	one_node	0	the script or the tool gives no value on one node
 networkit	betweenness	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	betweenness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
-networkit	betweenness_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	betweenness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	closeness	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	closeness	one_node	0	the script or the tool gives no value on one node
 networkit	closeness	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	closeness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
-networkit	closeness_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	closeness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	closeness_wf	one_node	0	the script or the tool gives no value on one node
 networkit	closeness_wf_weighted	one_node	0	the script or the tool gives no value on one node
@@ -793,6 +918,7 @@ networkit	coreness_all	one_node	0	the script or the tool gives no value on one n
 networkit	coreness_all	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	density_simple	one_node	0	the script or the tool gives no value on one node
 networkit	eig_adjacency_smallest	edgeless	0	the script or the tool gives no value without edges
+networkit	gm_fiedler_vector	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkit	group_degree	loops	0	the script or the tool gives no value with self-loops
 networkit	group_degree	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	group_degree	one_node	0	the script or the tool gives no value on one node
@@ -834,6 +960,11 @@ networkx	canonical_pairs_multi	null_graph	0	the script or the tool gives no valu
 networkx	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	cx_trophic_differences	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_incoherence	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_incoherence_cannibalism	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_levels	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_levels_weighted	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
 networkx	diameter	null_graph	0	NetworkX refuses a graph without nodes
 networkx	diameter_in	null_graph	0	NetworkX refuses a graph without nodes
 networkx	diameter_weighted	null_graph	0	NetworkX refuses a graph without nodes
@@ -873,21 +1004,46 @@ networkx	mean_distance	no_two_paths	0	the script or the tool gives no value with
 networkx	mean_distance_in	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	mean_distance_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	mean_distance_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	nx_edge_betweenness_partition		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
+networkx	nx_edge_betweenness_partition_lawful		0	the search over the tied edges is cut short
+networkx	nx_girvan_newman		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
+networkx	nx_girvan_newman_lawful		0	the search over the tied edges is cut short
 networkx	nx_lukes_partitioning	one_node	0	the script or the tool gives no value on one node
 networkx	nxo_biconnected	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_biconnected_order	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_directed_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_directed_clustering_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_flow_hierarchy	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_flow_hierarchy_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_harmonic_function	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_kosaraju	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_kosaraju_order	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_local_global_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_node_reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_greedy		4	NetworkX divides by (n - 3)(n - 4), which is 0 on four nodes
+networkx	nxo_prominent_greedy	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_greedy	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_greedy	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_greedy	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_greedy	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_group	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group_options	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_group_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group_options	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group_options	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_value	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value_options	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_value_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value_options	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value_options	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
 networkx	nxo_successor_transitivity	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_triangles	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_triangles_sorted	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -900,9 +1056,11 @@ networkx	nxp_katz	null_graph	0	the script or the tool gives no value on the grap
 networkx	nxp_katz_weighted_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxp_pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxp_pagerank_personalized_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_euler_circuit	disconnected	0	edges outside the component of node 0 are never reached, and no circuit covers them
 networkx	nxs_euler_circuit	negative_weights	0	the script or the tool gives no value with negative weights
 networkx	nxs_euler_circuit	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_euler_circuit	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	nxs_euler_valid	disconnected	0	edges outside the component of node 0 are never reached, and no circuit covers them
 networkx	nxs_find_cycle_check_ignore_source	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_find_cycle_check_none_source	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxs_find_cycle_check_reverse_source	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -958,62 +1116,58 @@ networkx	twomode_density	onemode	0	the measure needs two node sets, and the grap
 networkx	walks_ppr_exact	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	walks_ppr_push	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	walks_ppr_push_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+powerlaw	gt_plfit_alpha		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
+powerlaw	gt_plfit_distance		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
+powerlaw	gt_plfit_loglik		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
 pyigraph	betweenness_networkx_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	classical_mds_points		0	an eigenvalue among the first three repeats, where igraph's axes can have wrong lengths (finding F212)
+pyigraph	classical_mds_stress		0	an eigenvalue among the first three repeats, where igraph's axes can have wrong lengths (finding F212)
 pyigraph	closeness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	clustering_barrat	multi_edges	0	the script or the tool gives no value with parallel edges
-pyigraph	conn_all_pairs_node	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_average_node	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_edge	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_edge_cut	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_edge_disjoint_paths	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_k_components	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_k_edge_components_2	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_k_edge_components_3	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_local_edge	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_local_node	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_node	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_node_cut	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_node_cut_networkx	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_node_disjoint_paths	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_st_edge_cut	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_st_node_cut	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	conn_st_node_cut_networkx	never	0	its only script, connectivity_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	cyc_girth	never	0	its only script, cycles_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	cyc_simple	never	0	its only script, cycles_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	cyc_simple_bound4	never	0	its only script, cycles_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	conn_all_pairs_node		60	the script stops after 45 s of processor time: a maximum flow for every pair of nodes
+pyigraph	conn_average_node		60	the script stops after 45 s of processor time: a maximum flow for every pair of nodes
+pyigraph	conn_average_node	null_graph	0	no pair of nodes, so no average
+pyigraph	conn_average_node	one_node	0	no pair of nodes, so no average
+pyigraph	could_be_iso_dtc_perturbed	undirected	60	the graph may have more than 10^12 maximal cliques, and the script does not list them
+pyigraph	cx_bc_sampled_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
+pyigraph	cx_bc_subset_nx_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
+pyigraph	cyc_simple		6	the script does not list the cycles of a generated graph that may have more than 500,000 (at_most in cycles_pyigraph_oracle.py): igraph lists them all in one call, beyond 4 GB of memory
+pyigraph	cyc_simple_bound4		50	the script lists the cycles of at most 4 nodes on generated graphs of up to 2,500 edges
 pyigraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 pyigraph	eigenvector_weighted	negative_weights	0	the script or the tool gives no value with negative weights
-pyigraph	fluid_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_diversity	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_diversity_weighted	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fas_eades_bound	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fas_eades_valid	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fas_size	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fas_valid	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fvs_size	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_fvs_valid	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_is_clique_all	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_is_clique_even	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_is_clique_even_mutual	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_is_clique_first3	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_is_complete	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_plfit_alpha_continuous_small	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_plfit_alpha_small	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_plfit_distance	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_plfit_loglik_small	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gt_plfit_xmin	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	fluid_seeds	two_nodes	0	igraph refuses more communities than the graph has nodes, and the entry asks for more than two
+pyigraph	gm_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gm_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gt_fas_size		20	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fas_valid		20	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fvs_size		20	the exact search can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fvs_valid		20	the exact search can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
 pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	leiden_modularity_weighted	edgeless	0	without edges the quality is 0 / 0 and the script declines
-pyigraph	optimal_modularity_resolution		37	the integer program is not run above 36 nodes
+pyigraph	nx_edge_betweenness_partition		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
+pyigraph	nx_edge_betweenness_partition_lawful		0	the search over the tied edges is cut short
+pyigraph	nx_girvan_newman		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
+pyigraph	nx_girvan_newman_lawful		0	the search over the tied edges is cut short
+pyigraph	optimal_modularity_resolution		30	on generated graphs the script leaves the exact integer program out above 36 nodes and ends it after 10 s of processor time below (oracles/cpu_limit.py)
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
+pyigraph	spinglass_energy	never	0	the script leaves the 50 annealing runs out on generated graphs (up to a minute each graph): the definition lists the partitions of four fixtures only, so no other tool answers there
+pyigraph	spinglass_energy_of_partition		0	without an edge the null model does not exist, and igraph refuses disconnected networks
+pyigraph	spinglass_energy_simple	never	0	the script leaves the 50 annealing runs out on generated graphs (up to a minute each graph): the definition lists the partitions of four fixtures only, so no other tool answers there
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	voronoi_all_radius1	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
+pyigraph	voronoi_membership		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
 pyigraph	voronoi_membership	symmetric_nodes	7	igraph's search for the best radius ends in its own error ("Optimizer did not converge"); seen on trees and cycles of equal nodes
+pyigraph	voronoi_membership_all		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
 pyigraph	voronoi_membership_all	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
+pyigraph	voronoi_weighted		61	on generated graphs the script leaves the search over every distinct distance (up to n^2 partitions) out above 60 nodes
+rustworkx	dag_longest_path		0	several longest paths tie: the script writes the path only where there is one
+rustworkx	dag_longest_path_weighted	weighted	0	several longest paths tie: the script writes the path only where there is one
 rustworkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 rustworkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 rustworkx	eigenvector_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -1024,6 +1178,88 @@ s2	edge_lengths_lonlat	null_graph	0	the script or the tool gives no value on the
 s2	group_geometry_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
 s2	proximity_knn_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
 s2	proximity_within_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c2_p1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c2_p1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c2_p1_5		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c2_p1_5	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c3_manhattan		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c3_manhattan	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c4_p3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c4_p3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_c5_chebyshev		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_c5_chebyshev	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_ll2_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_ll2_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_ll3_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_ll3_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_ll3_surface		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_ll3_surface	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_edge_lengths_pl3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_edge_lengths_pl3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c2_p1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c2_p1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c2_p1_5		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c2_p1_5	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c3_manhattan		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c3_manhattan	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c4_p3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c4_p3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_c5_chebyshev		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_c5_chebyshev	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_ll2_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_ll2_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_ll3_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_ll3_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_ll3_surface		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_ll3_surface	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_group_geometry_pl3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_group_geometry_pl3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c2_p1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c2_p1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c2_p1_5		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c2_p1_5	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c3_manhattan		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c3_manhattan	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c4_p3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c4_p3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_c5_chebyshev		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_c5_chebyshev	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_ll2_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_ll2_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_ll3_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_ll3_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_ll3_surface		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_ll3_surface	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_knn_pl3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_knn_pl3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c2_p1		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c2_p1	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c2_p1_5		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c2_p1_5	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c3_manhattan		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c3_manhattan	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c4_p3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c4_p3	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_c5_chebyshev		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_c5_chebyshev	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_ll2_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_ll2_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_ll3_chord		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_ll3_chord	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_ll3_surface		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_ll3_surface	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_ll3_surface_tie		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_ll3_surface_tie	null_graph	0	the script or the tool gives no value on the graph without nodes
+scipy	spatial_within_pl3		401	the script leaves out networks of over 400 nodes (distances of every pair)
+scipy	spatial_within_pl3	null_graph	0	the script or the tool gives no value on the graph without nodes
 sf	edge_lengths_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
 sf	group_geometry_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
 sf	proximity_knn_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1040,6 +1276,7 @@ sknetwork	eig_normalized_embedding	two_nodes	0	two nodes have one eigenpair past
 sknetwork	modularity_weighted	negative_weights	0	the tool refuses a node whose weights add to less than 0 ('Node weights must be non-negative with positive sum')
 sknetwork	modularity_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
 sknetwork	pagerank_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
+sknetwork	wl_subgraph_classes	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	betweenness_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	block_density	no_two_paths	0	the script or the tool gives no value without a connected triple
@@ -1158,4 +1395,5 @@ stats	lr_qap_null	negative_weights	0	the script or the tool gives no value with 
 stats	lr_qap_null	null_graph	0	the script or the tool gives no value on the graph without nodes
 stats	lr_qap_null	one_node	0	the script or the tool gives no value on one node
 stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weights of 0
+stats	structural_equivalence_correlation		0	a profile that does not vary has no correlation, and the script writes no value for the entry that puts 0 there
 tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple

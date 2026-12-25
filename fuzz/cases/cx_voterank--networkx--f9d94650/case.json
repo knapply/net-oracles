@@ -1,6 +1,6 @@
 {
- "class": "convention",
+ "class": "oracle_bug",
  "entry": "cx_voterank",
- "group": "C9",
+ "group": "O38",
  "tool": "networkx"
 }

@@ -133,7 +133,7 @@ def compute(fx, e):
                 if not fx.directed:
                     if a == v:
                         total += w * tdeg[b]
-                    if b == v and a != b:
+                    if b == v:          # a loop is met from both of its ends, as in the degree
                         total += w * tdeg[a]
                 else:
                     if a == v and "out" in src:
@@ -158,7 +158,7 @@ def compute(fx, e):
                 if not fx.directed:
                     if a == v:
                         s += w * tdeg[b]
-                    if b == v and a != b:
+                    if b == v:          # a loop from both ends, as in the degree that divides
                         s += w * tdeg[a]
                 else:
                     # the neighbours of the source kind: successors for "out", predecessors

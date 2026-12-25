@@ -728,7 +728,7 @@ def _polys(fx, e):
 
     edges, _ = simple_weighted(fx)
     if len(edges) > 20:
-        raise unit.Refused("more than 20 edges: the expansion over edge subsets is not run")
+        raise unit.Refused("a limit of this script: the sum over edge subsets is not run above 20 edges")
     n = fx.n
     # Chromatic: Whitney's expansion, the sum over edge subsets A of
     # (-1)^|A| x^c(A) with c(A) = n - r(A) components
