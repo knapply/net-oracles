@@ -1028,8 +1028,10 @@ core_periphery_vs_cpnet:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
       undefined_when: [null_graph, one_node, two_nodes, edgeless]
-      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, twomode_split]
       undefined_reason: >-
+        On twomode_split the core set cpnet returns makes the ideal pattern constant, so it has no
+        correlation and bounds nothing.
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
         pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
@@ -1083,9 +1085,9 @@ core_periphery_weighted_vs_cpnet:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
       undefined_when: [null_graph, one_node, two_nodes, edgeless]
-      undefined_on: [les_miserables]
+      undefined_on: [les_miserables, twomode_split]
       undefined_reason: >-
-        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        On les_miserables and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has
         no correlation and bounds nothing; the script wrote -1, which every candidate passes,
         until 24 December 2026.
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
