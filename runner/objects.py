@@ -3,7 +3,13 @@
 A property entry (a colouring is proper, a set is independent and maximal, removing a set of arcs
 leaves no cycle) has the same reference on every fixture: each oracle checks its own object and
 writes ones. A candidate that answers those ones without computing anything would match every row
-(harness/constant_references.tsv). Such an entry names an object check in the manifest:
+(harness/constant_references.tsv), so such an entry names an object check in the manifest and the
+candidate answers with the object. That alone does not tell work from no work: every arc removed
+leaves no cycle, and one label for all nodes is a fixed point. A check therefore asks for the strongest
+property that every right answer has (a feedback set that is the smallest, or minimal where the entry is a
+heuristic's; colours within the bound proven for the order; a partition that no merge improves), and
+where an idle object can still meet it, runner/standing.py says when a passed answer is shown to be
+right and when it is valid and no more. The entry in the manifest:
 
     mis_check:
       object:
@@ -30,11 +36,23 @@ import math
 from fractions import Fraction
 from itertools import combinations
 
-from runner import cells, layers
+from runner import cells, layers, optima
 
 
 class ObjectError(ValueError):
     """The candidate's vector is not an object of the shape the entry describes."""
+
+
+class TooLarge(ObjectError):
+    """The candidate's vector is longer than any object the entry describes can be."""
+
+
+class NotDecided(Exception):
+    """The runner cannot tell whether the object has the property: its own limit, no fault of the answer."""
+
+
+# Steps of a search for an optimum (runner/optima.py): a few seconds.
+SEARCH_STEPS = 4_000_000
 
 
 class Graph:
@@ -44,6 +62,7 @@ class Graph:
     def __init__(self, n, directed, edges, weighted=False):
         self.n, self.directed, self.weighted = int(n), bool(directed), bool(weighted)
         self.edges = [(int(a), int(b), float(w)) for a, b, w in edges]
+        self.found = {}                      # optima already searched for on this graph
 
     @classmethod
     def from_csv(cls, path, n, directed, weighted):
@@ -100,6 +119,15 @@ def _count(x):
 def group(line):
     """A line as a tuple (a one-number line is a group of one)."""
     return line if isinstance(line, tuple) else (line,)
+
+
+def one(line):
+    """The number of a line that holds one, and nothing beside it."""
+    if isinstance(line, tuple):
+        if len(line) != 1:
+            raise ObjectError(f"one number per line is due, a line of {len(line)} is given")
+        return line[0]
+    return line
 
 
 def index(x, k):
@@ -220,29 +248,94 @@ def _mis(g, params, lines):
     return [(b(independent(adj, s)), b(maximal), b(set(start) <= s))]
 
 
+def _first_fit(adj, col):
+    """Whether some order of the nodes gives this colouring when each takes the first colour that no
+    earlier neighbour has: the colours can be put in a row so that every node has a neighbour in each
+    colour before its own. Colours are names: their numbers are not read."""
+    near = [{col[w] for w in adj[v]} for v in adj]
+    classes = {}
+    for v, c in enumerate(col):
+        classes.setdefault(c, []).append(v)
+    before = {c: set() for c in classes}
+    for x, y in combinations(classes, 2):
+        xy, yx = all(x in near[v] for v in classes[y]), all(y in near[v] for v in classes[x])
+        if not xy and not yx:
+            return False
+        if xy != yx:
+            before[y if xy else x].add(x if xy else y)
+    while before:
+        free = [c for c, s in before.items() if not s]
+        if not free:
+            return False
+        for c in free:
+            del before[c]
+        for s in before.values():
+            s.difference_update(free)
+    return True
+
+
+def _largest_first_bound(adj):
+    """The most colours of a greedy colouring by falling degree: max over i of min(i, d_i + 1), d_1 >=
+    d_2 >= .. (Welsh and Powell 1967), whatever the order of equal degrees."""
+    return max((min(i + 1, d + 1) for i, d in enumerate(sorted(map(len, adj.values()), reverse=True))), default=1)
+
+
+def _two_colourable(adj):
+    side = {}
+    for s in adj:
+        if s in side:
+            continue
+        side[s], stack = 0, [s]
+        while stack:
+            v = stack.pop()
+            for w in adj[v]:
+                if w not in side:
+                    side[w] = 1 - side[v]
+                    stack.append(w)
+                elif side[w] == side[v]:
+                    return False
+    return True
+
+
+def _colour_bound(adj, strategy):
+    """The most colours that the published guarantee of a greedy strategy allows."""
+    any_order = max(map(len, adj.values()), default=0) + 1
+    if strategy == "smallest_last":
+        return degeneracy(adj) + 1                                # Matula and Beck 1983
+    if strategy == "largest_first":
+        return _largest_first_bound(adj)
+    if strategy == "saturation_largest_first" and _two_colourable(adj):
+        return min(any_order, 2)                                  # exact on bipartite graphs (Brelaz 1979)
+    return any_order
+
+
 @check("greedy_color_valid")
 def _greedy_colour(g, params, lines):
-    """[proper, colours within the bound] of the candidate's colouring of the simple graph: the
-    bound is the degeneracy + 1 for `smallest_last` and the largest degree + 1 otherwise.
-    Object: one line per node, its colour."""
+    """[a proper colouring that a greedy procedure gives, colours within the bound] of the candidate's
+    colouring of the simple graph. Greedy: the colours can be put in a row so that every node has a
+    neighbour in each colour before its own, true of every colouring that gives each node in turn
+    the first free colour (and of the one that takes maximal independent sets away). The bound is the
+    strategy's own: the degeneracy + 1 for `smallest_last`, max over i of min(i, d_i + 1) over the falling
+    degrees for `largest_first` (Welsh and Powell 1967), 2 on a bipartite graph for
+    `saturation_largest_first` (Brelaz 1979), and otherwise the largest degree + 1.
+    Object: one line per node, its colour (any numbers)."""
     adj = g.simple_adj()
     col = labels(g, [x for ln in lines for x in group(ln)])
     if col is None:
         raise ObjectError(f"a colour per node is due ({g.n} finite numbers)")
-    if params.get("strategy") == "smallest_last":
-        bound = degeneracy(adj) + 1
-    else:
-        bound = max((len(adj[v]) for v in adj), default=0) + 1
-    return [b(proper(adj, col)), b(len(set(col)) <= bound)]
+    return [b(proper(adj, col) and _first_fit(adj, col)),
+            b(len(set(col)) <= _colour_bound(adj, params.get("strategy")))]
 
 
 @check("st_coloring_valid")
 def _st_colouring(g, params, lines):
     """1 per colouring of the five (greedy largest first, largest first with interchange, DSATUR,
     equitable with D + 1 colours, equitable with D + 3, D the largest degree of the simple graph):
-    proper, and for the equitable ones every colour one of 0 .. k - 1 and the k class sizes
-    (empty classes included) differing by at most one. Object: the five colourings one after
-    another, n values each (st_coloring's answer)."""
+    proper; the first and the third colourings of a greedy procedure within their bounds, as
+    greedy_color_valid; the second within the bound of largest first, which an interchange can only
+    lower; the equitable ones of at most k colours, the k class sizes (empty classes included) differing
+    by at most one. Colours are any numbers. Object: the five colourings one after another, n values
+    each (st_coloring's answer)."""
     adj = g.simple_adj()
     vals = [x for ln in lines for x in group(ln)]
     if len(vals) != 5 * g.n:
@@ -252,16 +345,15 @@ def _st_colouring(g, params, lines):
     for i in range(5):
         col = labels(g, vals[i * g.n:(i + 1) * g.n])
         ok = proper(adj, col)
-        if i >= 3 and ok:
-            k = big + (1 if i == 3 else 3)
-            idx = [index(c, k) for c in col]
-            if any(c is None for c in idx):
-                ok = False
-            else:
-                sizes = [0] * k
-                for c in idx:
-                    sizes[c] += 1
-                ok = max(sizes, default=0) - min(sizes, default=0) <= 1
+        if ok and i < 3:
+            ok = (len(set(col)) <= _colour_bound(adj, "saturation_largest_first" if i == 2 else "largest_first")
+                  and (i == 1 or _first_fit(adj, col)))
+        elif ok:
+            k, size = big + (1 if i == 3 else 3), {}
+            for c in col:
+                size[c] = size.get(c, 0) + 1
+            fewest = 0 if len(size) < k else min(size.values(), default=0)
+            ok = len(size) <= k and max(size.values(), default=0) - fewest <= 1
         out.append(b(ok))
     return out
 
@@ -276,27 +368,88 @@ def _removed_arcs(g, lines):
     return set(idx)
 
 
+def _back(n, arcs):
+    """{v: the nodes a walk along `arcs` reaches from v, v itself too, as the bits of a whole number} of a
+    digraph without a cycle."""
+    after, waits = [[] for _ in range(n)], [0] * n
+    for a, c in arcs:
+        after[c].append(a)
+        waits[a] += 1
+    reach, line = [1 << v for v in range(n)], [v for v in range(n) if not waits[v]]
+    for v in line:
+        for u in after[v]:
+            reach[u] |= reach[v]
+            waits[u] -= 1
+            if not waits[u]:
+                line.append(u)
+    return reach
+
+
 @check("feedback_arc_set")
 def _fas(g, params, lines):
-    """[1] when the candidate's edges (their input positions, distinct) leave no cycle once
-    removed: no directed cycle (a loop is one) when directed, a forest (no loop, no parallel pair)
-    when undirected. Object: one line per removed edge, its position in the input (0-based)."""
+    """[1] when the candidate's edges (their input positions, distinct) leave no cycle once removed (no
+    directed cycle, a loop being one, when directed; a forest, no loop and no parallel pair, when
+    undirected) and are no more than the method leaves. The exact method (gt_fas_valid): no edge can be
+    put back without a cycle, and there are no fewer edges that do it, as far as the runner's own search
+    (runner/optima.py) finds the fewest: m - n + c when undirected. The heuristic of Eades, Lin and Smyth
+    (1993; gt_fas_eades_valid): every loop, and at most half of the other arcs, since each node taken
+    has at least as many arcs leaving it as entering it among the nodes left; undirected as the exact
+    one, no edge can be put back. Object: one line per removed edge, its position in the input
+    (0-based)."""
     cut = _removed_arcs(g, lines)
     if cut is None:
         return [0.0]
-    kept = [(a, b_) for i, (a, b_, _w) in enumerate(g.edges) if i not in cut]
-    return [b(acyclic(g.n, kept, g.directed))]
+    pairs = [(a, c) for a, c, _w in g.edges]
+    kept = [e for i, e in enumerate(pairs) if i not in cut]
+    if not acyclic(g.n, kept, g.directed):
+        return [0.0]
+    if not g.directed:
+        return [b(len(cut) == optima.smallest_feedback_arcs(g.n, pairs, False, len(cut)))]
+    if params.get("fn") == "gt_fas_eades_valid":
+        loops = sum(a == c for a, c in pairs)
+        return [b(2 * (len(cut) - loops) <= len(pairs) - loops)]
+    reach = _back(g.n, kept)
+    if any(not reach[c] >> a & 1 for a, c in (pairs[i] for i in cut)):
+        return [0.0]
+    fewest = fewest_arcs(g, len(cut))
+    return [b(fewest is None or len(cut) <= fewest)]
+
+
+def fewest_arcs(g, known):
+    """The size of a smallest feedback arc set of g, one of `known` arcs being at hand; None when the
+    search is stopped (runner/optima.py)."""
+    if ("arcs", known) not in g.found:
+        g.found["arcs", known] = optima.smallest_feedback_arcs(g.n, [(a, c) for a, c, _w in g.edges], g.directed, known,
+                                                               SEARCH_STEPS)
+    return g.found["arcs", known]
+
+
+def fewest_nodes(g, known):
+    """As fewest_arcs, of nodes."""
+    if ("nodes", known) not in g.found:
+        g.found["nodes", known] = optima.smallest_feedback_nodes(g.n, [(a, c) for a, c, _w in g.edges], g.directed,
+                                                                 known, SEARCH_STEPS)
+    return g.found["nodes", known]
 
 
 @check("feedback_vertex_set")
 def _fvs(g, params, lines):
-    """[1] when removing the candidate's nodes (distinct) leaves no cycle (as feedback_arc_set).
-    Object: one line per removed node."""
+    """[1] when removing the candidate's nodes (distinct) leaves no cycle (as feedback_arc_set), no node
+    of them can be put back without one, and there are no fewer nodes that do it, as far as the runner's
+    own search (runner/optima.py) finds the fewest. Object: one line per removed node."""
     s = node_set(g, [x for ln in lines for x in group(ln)])
     if s is None:
         return [0.0]
-    kept = [(a, b_) for a, b_, _w in g.edges if a not in s and b_ not in s]
-    return [b(acyclic(g.n, kept, g.directed))]
+    pairs = [(a, c) for a, c, _w in g.edges]
+    kept = [(a, c) for a, c in pairs if a not in s and c not in s]
+    if not acyclic(g.n, kept, g.directed):
+        return [0.0]
+    for v in s:
+        more = kept + [(a, c) for a, c in pairs if v in (a, c) and not {a, c} & (s - {v})]
+        if acyclic(g.n, more, g.directed):
+            return [0.0]
+    fewest = fewest_nodes(g, len(s))
+    return [b(fewest is None or len(s) <= fewest)]
 
 
 @check("fas_eades_bound")
@@ -308,18 +461,16 @@ def _fas_bound(g, params, lines):
     why). Object: one line per removed arc, `source target`."""
     pairs = {(a, b_) for a, b_, _w in g.edges if a != b_}
     arcs = sorted((a, b_) for a, b_ in pairs if (b_, a) not in pairs or a < b_)
-    cut = []
+    cut, all_arcs = set(), set(arcs)
     for ln in lines:
         t = group(ln)
         if len(t) != 2:
             raise ObjectError("an arc is a line of two node indices")
         u, v = node(g, t[0]), node(g, t[1])
-        if u is None or v is None or (u, v) not in set(arcs):
+        if (u, v) not in all_arcs or (u, v) in cut:
             return [0.0]
-        cut.append((u, v))
-    if len(set(cut)) != len(cut):
-        return [0.0]
-    kept = [a for a in arcs if a not in set(cut)]
+        cut.add((u, v))
+    kept = [a for a in arcs if a not in cut]
     held = len({v for a in arcs for v in a})
     small = len(cut) <= len(arcs) / 2 - held / 6 + 1e-12
     return [b(small and acyclic(g.n, kept, True))]
@@ -327,13 +478,17 @@ def _fas_bound(g, params, lines):
 
 def _independent_cover(adj, n, iset, cliques):
     cover = sorted(x for s in cliques for x in s) == list(range(n))
-    return b(independent(adj, iset)), b(cover and all(clique(adj, s) for s in cliques))
+    return b(independent(adj, iset)), b(cover and all(s and clique(adj, s) for s in cliques))
 
 
 @check("clique_removal_valid")
 def _clique_removal(g, params, lines):
-    """[the independent set is independent, the cliques are disjoint cliques covering the nodes] on
-    the simple graph. Object: the independent set as the first line, then one line per clique."""
+    """[the independent set is independent and as large as the procedure leaves it, the cliques are
+    disjoint cliques covering the nodes] on the simple graph. The procedure (Boppana and Halldorsson
+    1992) takes the largest independent set of all its Ramsey calls and lists the clique of each: with s
+    the largest clique listed and t the size of the set, n <= C(s + t, t) - 1 (optima.ramsey_holds),
+    which the empty set never meets. Object: the independent set as the first line, then one line
+    per clique."""
     if not lines:
         if g.n:
             raise ObjectError("the first line, the independent set, is missing")
@@ -343,14 +498,21 @@ def _clique_removal(g, params, lines):
     if any(s is None for s in sets):
         return [b(sets[0] is not None and independent(adj, sets[0])), 0.0]
     i, c = _independent_cover(adj, g.n, sets[0], sets[1:])
-    return [i, c]
+    return [b(i and optima.ramsey_holds(g.n, max(map(len, sets[1:]), default=0), len(sets[0]))), c]
 
 
 @check("nx_ramsey_valid")
 def _nx_ramsey(g, params, lines):
     """[ramsey clique a clique, its independent set independent, clique_removal's cliques disjoint
     cliques covering the nodes, its set independent, max_clique a clique, maximum_independent_set
-    independent] on the simple graph. Object: ap_nx_ramsey's answer: three sets (ramsey clique,
+    independent] on the simple graph, each as large as its procedure leaves it. Ramsey's recursion on
+    n nodes leaves a clique of s and an independent set of t nodes with n <= C(s + t, t) - 1
+    (optima.ramsey_holds), so the pair of the first call meets it, and so does clique_removal's set
+    with its largest clique. max_clique and maximum_independent_set are such sets of a run of their
+    own, whose other half is not stated: they are held to it with the largest that half can be (the
+    number of cliques that cover the nodes; the largest clique). The large clique size (Pattabiraman et
+    al. 2015) is the size of a clique the graph has: 2 at least where there is an edge, and tested with
+    max_clique. Object: ap_nx_ramsey's answer: three sets (ramsey clique,
     ramsey independent set, clique_removal's set) each as its size then its nodes, the number of
     cliques, each clique as its size then its nodes, max_clique and maximum_independent_set each as
     its size then its nodes, then the large clique size."""
@@ -370,15 +532,43 @@ def _nx_ramsey(g, params, lines):
     c, ind, iset = take_set(), take_set(), take_set()
     cliques = [take_set() for _ in range(_count(take()))]
     mc, mis = take_set(), take_set()
-    take()
+    large = take()
     if pos[0] != len(vals):
         raise ObjectError(f"{len(vals) - pos[0]} values after the large clique size")
     adj = g.simple_adj()
     cs = [node_set(g, s) for s in cliques]
-    cover = b(all(s is not None for s in cs) and _independent_cover(adj, g.n, set(), cs)[1] == 1.0)
-    return [b(clique(adj, node_set(g, c))), b(independent(adj, node_set(g, ind))), cover,
-            b(independent(adj, node_set(g, iset))), b(clique(adj, node_set(g, mc))),
-            b(independent(adj, node_set(g, mis)))]
+    cover = all(s is not None for s in cs) and _independent_cover(adj, g.n, set(), cs)[1] == 1.0
+    most = _largest_clique(adj)
+    c, ind, iset, mc, mis = (node_set(g, s) for s in (c, ind, iset, mc, mis))
+    first = clique(adj, c) and independent(adj, ind) and optima.ramsey_holds(g.n, len(c), len(ind))
+    fair = min(1, g.n) + any(adj.values()) <= large <= most and large == int(large)
+    return [b(clique(adj, c) and (first or not independent(adj, ind))),
+            b(independent(adj, ind) and (first or not clique(adj, c))), b(cover),
+            b(independent(adj, iset) and cover and optima.ramsey_holds(g.n, max(map(len, cs), default=0), len(iset))),
+            b(clique(adj, mc) and fair and optima.ramsey_holds(g.n, len(mc), len(cs))),
+            b(independent(adj, mis) and optima.ramsey_holds(g.n, most, len(mis)))]
+
+
+def _largest_clique(adj):
+    """The size of a largest clique, or the degeneracy + 1, which none exceeds, where there are too many
+    maximal cliques to list."""
+    best = 0
+    for i, c in enumerate(_maximal_cliques(adj)):
+        best = max(best, len(c))
+        if i > 20_000:
+            return degeneracy(adj) + 1
+    return best
+
+
+def _inside_components(adj, lab):
+    """Whether no label is on two components of the graph: a label starts at one node and passes
+    from neighbour to neighbour."""
+    home = {}
+    for i, comp in enumerate(pieces(adj)):
+        for v in comp:
+            if home.setdefault(lab[v], i) != i:
+                return False
+    return True
 
 
 @check("label_prop_fixed_point")
@@ -387,7 +577,8 @@ def _fixed_point(g, params, lines):
     partition of the simple graph (loops dropped; with `weighted`, a neighbour's label scores the
     total weight of the parallel edges to it, summed exactly, else 1): a node with no neighbour,
     or whose own label scores the most (ties included), counts. The null graph's empty labelling is
-    trivially a fixed point: 1. Object: one line per node, its label."""
+    trivially a fixed point: 1. A label is passed from neighbour to neighbour, so an answer with one on
+    two components is none of the method's: 0. Object: one line per node, its label."""
     if g.n == 0:
         if lines:
             raise ObjectError("the null graph has no node to label")
@@ -408,16 +599,38 @@ def _fixed_point(g, params, lines):
     for (a, b_), x in w.items():
         score[a][lab[b_]] = score[a].get(lab[b_], Fraction(0)) + x
         score[b_][lab[a]] = score[b_].get(lab[a], Fraction(0)) + x
+    if not _inside_components(g.simple_adj(), lab):
+        return [0.0]
     ok = sum(1 for v in range(g.n) if not score[v] or score[v].get(lab[v], Fraction(0)) == max(score[v].values()))
     return [ok / g.n]
 
 
+def connected(adj, group_):
+    inside = set(group_)
+    return len(reached({v: adj[v] & inside for v in inside}, group_[0])) == len(inside)
+
+
+def leiden_pairs(g, params):
+    """The quality a Leiden entry names, on the simple graph and on the graph as written (loops and
+    parallel edges counted, as igraph reads it): the one of the two the tool worked on is not stated."""
+    adj = g.simple_adj()
+    potts = params.get("resolution", 1) if params.get("objective") == "cpm" else None
+    plain = [(a, c) for a in adj for c in adj[a]]
+    written = [e for a, c, _w in g.edges for e in ((a, c), (c, a))]
+    out = [optima.Pairs(g.n, plain, potts=potts)]
+    if sorted(plain) != sorted(written):
+        out.append(optima.Pairs(g.n, written, potts=potts))
+    return out
+
+
 @check("groups_connected")
 def _groups_connected(g, params, lines):
-    """[the share of groups whose induced subgraph is connected] in the answered partition, on
-    the simple graph (a loop or a parallel edge joins nothing new): a group of one node is
-    connected. The null graph's empty labelling has no group to fail: 1. Object: one line per
-    node, its group."""
+    """[the share of groups that are connected and that no merger with another group improves] in the
+    answered Leiden partition: both hold after every iteration of the method (Traag, Waltman and van
+    Eck 2019, gamma-connectivity and gamma-separation), for the entry's objective, modularity or the
+    constant Potts model, on the simple graph or on the graph with its loops and parallel edges (either
+    may be read; the larger share counts). A group of one node is connected. The null graph's empty
+    labelling has no group to fail: 1. Object: one line per node, its group."""
     if g.n == 0:
         if lines:
             raise ObjectError("the null graph has no node to label")
@@ -425,20 +638,15 @@ def _groups_connected(g, params, lines):
     lab = labels(g, [x for ln in lines for x in group(ln)])
     if lab is None:
         raise ObjectError(f"a label per node is due ({g.n} finite numbers)")
-    adj = g.simple_adj()
-    members = {}
+    adj, members = g.simple_adj(), {}
     for v, c in enumerate(lab):
         members.setdefault(c, []).append(v)
-    ok = 0
-    for nodes in members.values():
-        inside, seen, stack = set(nodes), {nodes[0]}, [nodes[0]]
-        while stack:
-            for u in adj[stack.pop()]:
-                if u in inside and u not in seen:
-                    seen.add(u)
-                    stack.append(u)
-        ok += len(seen) == len(nodes)
-    return [ok / len(members)]
+    whole = {c for c, p in members.items() if connected(adj, p)}
+    best = 0
+    for q in leiden_pairs(g, params):
+        unsettled = {c for pair, gain in q.merge_gains(lab).items() if gain > 0 for c in pair}
+        best = max(best, len(whole - unsettled))
+    return [best / len(members)]
 
 
 # The checks below judge a tool's own answer where it is not unique (`expect: [{property: CHECK}]`,
@@ -473,7 +681,7 @@ def _seeded_labels(g, params, lines):
     fluid communities stable] on the simple graph. The first two (Raghavan et al. 2007; Traag and
     Subelj 2023) stop when every node carries a label most frequent among its neighbours: on a
     digraph the nodes it points to for the first, and for the second, which ignores directions, both
-    ends of every arc. Fluid communities (Pares et al. 2018), directions ignored, keep min(3, n) communities, each of density 1 / size, and stop
+    ends of every arc; no label is on two components, since a label passes from neighbour to neighbour. Fluid communities (Pares et al. 2018), directions ignored, keep min(3, n) communities, each of density 1 / size, and stop
     when no node has another community of larger total density among itself and its neighbours; NA
     for every node when the graph is not connected. Object: a line of three labels per node."""
     adj = g.simple_adj()
@@ -501,7 +709,8 @@ def _seeded_labels(g, params, lines):
             for u in near | {v}:
                 d[c[u]] = d.get(c[u], Fraction(0)) + Fraction(1, size[c[u]])
             stable = stable and d[c[v]] == max(d.values())
-    return [b(_dominant(out, a)), b(_dominant(both, f)), b(stable)]
+    return [b(_dominant(out, a) and _inside_components(adj, a)), b(_dominant(both, f) and _inside_components(adj, f)),
+            b(stable)]
 
 
 def _greatest_bipartite_matching(adj):
@@ -791,6 +1000,8 @@ def _tree_of_bags(g, bags, links):
 def _bags_and_links(lines, heads):
     """(rows, links) of lines that list bags, then (-1, i, j) per link of two of them; None when a
     link names no bag. `heads` leading numbers of a bag's line are not members."""
+    if not all(map(group, lines)):
+        raise ObjectError("an empty line")
     rows = [group(ln) for ln in lines if group(ln)[0] != -1]
     links = [tuple(index(x, len(rows)) for x in group(ln)[1:]) for ln in lines if group(ln)[0] == -1]
     if any(len(x) != 2 or None in x for x in links) or any(len(r) < heads for r in rows):
@@ -800,16 +1011,34 @@ def _bags_and_links(lines, heads):
 
 @check("tree_decomposition_valid")
 def _tree_decomposition(g, params, lines):
-    """[a tree decomposition, whose stated width is its largest bag less one] of a width followed by
-    the bags and (-1, i, j) per tree edge. Any order of elimination gives one; how close its width is
-    to the treewidth is not judged (the greedy procedure states no bound)."""
+    """[a tree decomposition that eliminating a node of least degree can give, whose stated width is its largest
+    bag less one] of a width followed by the bags and (-1, i, j) per tree edge. A bag is an eliminated node
+    with the neighbours it then has, so one that holds a whole component of the graph means that its first
+    node had every other for a neighbour and none had fewer: the component is complete. How close the
+    width is to the treewidth is not judged (the greedy procedure states no bound)."""
     if not lines or len(group(lines[0])) != 1:
         raise ObjectError("the first line is the width")
     got = _bags_and_links(lines[1:], 0)
     if got is None:
         return [0.0, 0.0]
     bags = [node_set(g, r) for r in got[0]]
-    return [b(_tree_of_bags(g, bags, got[1])), b(group(lines[0])[0] == max((len(r) for r in got[0]), default=0) - 1)]
+    adj = g.simple_adj()
+    swallowed = any(x is not None and comp <= x and any(len(adj[v]) < len(comp) - 1 for v in comp)
+                    for comp in pieces(adj) for x in bags)
+    return [b(not swallowed and _tree_of_bags(g, bags, got[1])), b(group(lines[0])[0] == max((len(r) for r in got[0]), default=0) - 1)]
+
+
+def _minimal_filling(adj, sets):
+    """Whether no edge that the cliques `sets` add to the graph can be left out: an added edge inside one of
+    the maximal cliques alone can go and the graph stays chordal (Rose, Tarjan and Lueker 1976), so in a
+    minimal triangulation, which the maximum cardinality search of Berry, Blair, Heggernes and Peyton
+    (2004) gives, there is none."""
+    held = {}
+    for x in sets:
+        for a, c in combinations(sorted(x), 2):
+            if c not in adj[a]:
+                held[a, c] = held.get((a, c), 0) + 1
+    return all(k > 1 for k in held.values())
 
 
 @check("junction_tree_valid")
@@ -832,7 +1061,7 @@ def _junction_tree(g, params, lines):
         return [0.0, 0.0]
     cliques = [x for x, k in zip(sets, kind) if k == 0]
     nested = any(x <= y for i, x in enumerate(cliques) for j, y in enumerate(cliques) if i != j)
-    return [b(not nested and _tree_of_bags(g, sets, links)),
+    return [b(not nested and _tree_of_bags(g, sets, links) and _minimal_filling(g.simple_adj(), cliques)),
             b(all(sets[i] == sets[x] & sets[y] for i, at in ends.items() for x, y in combinations(at, 2)))]
 
 
@@ -859,7 +1088,8 @@ def _chordal_cliques(g, params, lines):
         for w in left.pop(v):
             left[w].discard(v)
     want = set(_maximal_cliques(h))
-    return [b(len(sets) == len(want) and {frozenset(x) for x in sets} == want)]
+    return [b(len(sets) == len(want) and {frozenset(x) for x in sets} == want
+              and _minimal_filling(g.simple_adj(), sets))]
 
 
 @check("planar_embedding_valid")
@@ -867,12 +1097,12 @@ def _planar_embedding(g, params, lines):
     """[every node lists its neighbours once, in the simple graph; the rotations are planar: n - m + f
     = 2 on every component with an edge, f the faces they trace] of a rotation system: per node its number
     of neighbours, then the neighbours in cyclic order. An answer that the graph is not planar (NA) is not one, and has no test here."""
-    if len(lines) == 1 and cells.is_na(group(lines[0])[0]):
+    if len(lines) == 1 and cells.is_na(one(lines[0])):
         raise ObjectError("no embedding is given")
     adj, turn, i = g.simple_adj(), {}, 0
     for v in range(g.n):
-        k = _count(group(lines[i])[0]) if i < len(lines) else 0
-        turn[v] = [node(g, group(x)[0]) for x in lines[i + 1:i + 1 + k]]
+        k = _count(one(lines[i])) if i < len(lines) else 0
+        turn[v] = [node(g, one(x)) for x in lines[i + 1:i + 1 + k]]
         i += 1 + k
     if i != len(lines) or any(len(turn[v]) != len(adj[v]) or set(turn[v]) != adj[v] for v in adj):
         return [0.0, 0.0]
@@ -935,8 +1165,8 @@ def _tour_walks(g, params, lines):
     near, twice = _first_weights(g)
     walks, i = [], 0
     for _ in range(3):
-        k = _count(group(lines[i])[0]) if i < len(lines) else 0
-        walks.append([node(g, group(x)[0]) for x in lines[i + 1:i + 1 + k]])
+        k = _count(one(lines[i])) if i < len(lines) else 0
+        walks.append([node(g, one(x)) for x in lines[i + 1:i + 1 + k]])
         i += 1 + k
     if i != len(lines):
         raise ObjectError("the lines are not three walks")
@@ -952,7 +1182,7 @@ def _christofides(g, params, lines):
     its stated length; no longer than twice a minimum spanning tree (as tour_walks_valid)] of a length
     followed by the tour."""
     near, twice = _first_weights(g)
-    flat = [group(x)[0] for x in lines]
+    flat = [one(x) for x in lines]
     tour = [node(g, x) for x in flat[1:]]
     if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
         return [0.0, 0.0, 0.0]
@@ -960,7 +1190,7 @@ def _christofides(g, params, lines):
     for a, c in zip(tour, tour[1:]):
         total += _distances(near, a)[c]
     stated = Fraction(flat[0]) if math.isfinite(flat[0]) else Fraction(-1)
-    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * max(1, abs(total))), b(total <= twice)]
+    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(total <= twice)]
 
 
 def _distances(near, s):
@@ -992,10 +1222,10 @@ def _degree_realization(g, params, lines):
         if len(edges) != m or any(len(e) != 2 for e in edges):
             raise ObjectError(f"case {len(out)}: {m} lines of two nodes are due")
         arcs = [(index(a, n), index(c, n)) for a, c in edges]
-        if any(None in e for e in arcs):
+        directed = bool(case) and isinstance(case[0], (list, tuple))
+        if any(None in e for e in arcs) or n != len(case[0] if directed else case):
             out.append((0.0, 0.0))
             continue
-        directed = bool(case) and isinstance(case[0], (list, tuple))
         into, outof = [0] * n, [0] * n
         for a, c in arcs:
             outof[a] += 1
@@ -1015,8 +1245,10 @@ TREES_DRAWN, TREES_AGAIN = 50, 5
 @check("spanning_trees_valid")
 def _spanning_trees(g, params, lines):
     """[every one of the 50 trees is a spanning tree: n - 1 distinct input positions of edges, no
-    cycle, so every node is met; the five trees drawn again equal the first five] of 55 answered
-    trees. Edges of weight 0 are in no tree of a weighted sample (probability 0). Object: a line per
+    cycle, so every node is met; the five trees drawn again equal the first five, and the 50 are not one
+    tree 50 times, where a sample has that with a probability under 1e-12] of 55 answered trees. A
+    tree is drawn in proportion to the product of its weights (1 each in the unweighted sample), so 50
+    draws are alike with probability at most p^49, p the probability of the likeliest tree (Kirchhoff). Edges of weight 0 are in no tree of a weighted sample (probability 0). Object: a line per
     tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
         raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
@@ -1028,14 +1260,34 @@ def _spanning_trees(g, params, lines):
         ok = ok and acyclic(g.n, [g.edges[i][:2] for i in idx], False)
         ok = ok and not (weighted and any(g.edges[i][2] == 0 for i in idx))
         trees.append((ok, sorted(i for i in idx if i is not None)))
+    alike = all(tree == trees[0][1] for _ok, tree in trees)
     return [b(all(ok for ok, _ in trees[:TREES_DRAWN])),
-            b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN)))]
+            b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN))
+              and not (alike and trees[0][0] and one_tree_unlikely(g, weighted)))]
+
+
+def one_tree_unlikely(g, weighted):
+    """Whether a sample of TREES_DRAWN spanning trees is one tree over and over with probability under
+    1e-12, with parallel edges as they are and as one edge, of their largest or of their summed weight."""
+    many = [(a, c, w if weighted else 1.0) for a, c, w in g.edges if a != c]
+    most, whole = {}, {}
+    for a, c, w in many:
+        e = (min(a, c), max(a, c))
+        most[e], whole[e] = max(w, most.get(e, w)), whole.get(e, 0.0) + w
+    readings = [many] + ([[(*e, w) for e, w in x.items()] for x in (most, whole)] if len(most) < len(many) else [])
+    if not weighted:
+        readings = readings[:2]
+    return all((TREES_DRAWN - 1) * (optima.log_heaviest_tree(g.n, r) - optima.log_trees(g.n, r)) < math.log(1e-12)
+               for r in readings)
 
 
 @check("anneal_tours_valid")
 def _anneal_tours(g, params, lines):
-    """1 for each of four tours that starts and ends at one node and meets every node once. Object:
-    ap_nx_anneal's answer: each tour as its number of nodes (n + 1), then the nodes in order."""
+    """1 for each of four tours that starts and ends at one node, meets every node once and is no longer than
+    the method's start allows: it keeps the best tour met, from a nearest-neighbour tour, which is at most
+    (ceil(log2 n) + 1) / 2 times the shortest (Rosenkrantz, Stearns and Lewis 1977) and so at most that many times
+    any tour the runner knows, in hop distances. Object: ap_nx_anneal's answer: each tour as its number of nodes
+    (n + 1), then the nodes in order."""
     flat = [x for ln in lines for x in group(ln)]
     tours, i = [], 0
     while i < len(flat):
@@ -1044,7 +1296,12 @@ def _anneal_tours(g, params, lines):
         i += 1 + k
     if i != len(flat) or len(tours) != 4:
         raise ObjectError("the answer is not four tours, each its number of nodes and then the nodes")
-    return [b(len(t) == g.n + 1 and None not in t and t[0] == t[-1] and set(t) == set(range(g.n))) for t in tours]
+    if hops(g) is None:
+        return [0.0] * 4
+    d, _unit = hops(g)
+    most = (math.ceil(math.log2(max(g.n, 2))) + 1) * shortest_known(g, d, "hops")
+    return [b(len(t) == g.n + 1 and None not in t and t[0] == t[-1] and set(t) == set(range(g.n))
+              and 2 * optima.length_of(d, t[:-1]) <= most) for t in tours]
 
 
 # ------------------------------------------------- answers a definition used to write as ones
@@ -1067,7 +1324,7 @@ def _threshold_order(g, params, lines):
 
 def _counted(lines, k):
     """k lists, each written as its length and then its values, one number per line."""
-    flat, out, i = [group(x)[0] for x in lines], [], 0
+    flat, out, i = [one(x) for x in lines], [], 0
     for _ in range(k):
         if i >= len(flat):
             raise ObjectError(f"the lines are not {k} lists, each its length and its values")
@@ -1081,63 +1338,162 @@ def _counted(lines, k):
 
 @check("two_matchings_valid")
 def _two_matchings(g, params, lines):
-    """[the greedy matching is one, no edge of positive weight can be added to it, the path-growing
-    matching is one]. A matching is a set of edges of the graph, loops left out, no two of which share
-    a node (Preis 1999; Drake and Hougardy 2003 take edges of positive weight). Object: the number of
-    edges of the greedy matching and their positions in the input, then the same for the path-growing
-    matching."""
+    """[the greedy matching is one; every edge of positive weight outside it meets one of it that weighs
+    at least as much; the path-growing matching is one, of at least half the weight of the greedy one]. A
+    matching is a set of edges of the graph, loops left out, no two of which share a node. The second is what
+    taking the edges by falling weight leaves, whatever the order of equal weights (Preis 1999), and it makes
+    the matching maximal; the third holds since path growing has at least half the largest weight of a
+    matching (Drake and Hougardy 2003). Object: the number of edges of the greedy matching and
+    their positions in the input, then the same for the path-growing matching."""
     def ends(values):
         at = [index(x, len(g.edges)) for x in values]
-        if None in at:
+        if None in at or any(g.edges[i][0] == g.edges[i][1] for i in at):
             return None
-        pairs = [g.edges[i][:2] for i in at]
-        used = [v for p in pairs for v in p]
-        return set(used) if len(set(used)) == len(used) and all(a != c for a, c in pairs) else None
+        used = {v: g.edges[i][2] for i in at for v in g.edges[i][:2]}
+        return used if len(used) == 2 * len(at) else None
     greedy, growing = (ends(x) for x in _counted(lines, 2))
-    free = greedy is None or any(a != c and w > 0 and a not in greedy and c not in greedy for a, c, w in g.edges)
-    return [b(greedy is not None), b(not free), b(growing is not None)]
+    led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c)
+    half = growing is not None and (greedy is None or 2 * sum(map(Fraction, growing.values()))
+                                    >= sum(map(Fraction, greedy.values())))
+    return [b(greedy is not None), b(led), b(half)]
 
 
-def _closed_tours(g, params, lines, k):
-    """[1 or 0] for each of k tours, each its length and then its nodes: node 0, every other node once,
-    node 0 again, and the length the sum of the shortest-path distances between consecutive nodes (the
-    lightest of parallel edges, loops dropped)."""
-    flat = [group(x)[0] for x in lines]
+def closure(g):
+    """The shortest-path distances of the weighted graph (the lightest of parallel edges, loops dropped) in
+    whole numbers and the factor that made them so (optima.whole), or None where a pair has no path."""
+    if "closure" not in g.found:
+        near = {v: {} for v in range(g.n)}
+        for a, c, w in g.edges:
+            if a != c:
+                near[a][c] = near[c][a] = min(Fraction(w), near[a].get(c, Fraction(w)))
+        rows = [_distances(near, s) for s in near]
+        g.found["closure"] = (None if any(len(r) < g.n for r in rows)
+                              else optima.whole([[r[v] for v in range(g.n)] for r in rows]))
+    return g.found["closure"]
+
+
+def hops(g):
+    """closure, every edge of length 1."""
+    if "hops" not in g.found:
+        rows = [_distances({v: dict.fromkeys(s, Fraction(1)) for v, s in g.simple_adj().items()}, s) for s in range(g.n)]
+        g.found["hops"] = (None if any(len(r) < g.n for r in rows)
+                           else optima.whole([[r[v] for v in range(g.n)] for r in rows]))
+    return g.found["hops"]
+
+
+def _stated_tours(g, lines, k):
+    """For each of k answered tours, each its length and then its nodes: the nodes without the last, where it is node
+    0, every other node once and node 0 again, with its true length to a relative 1e-9; else None."""
+    flat = [one(x) for x in lines]
     if len(flat) != k * (g.n + 2):
         raise ObjectError(f"{k} tours are due, each its length and {g.n + 1} nodes")
-    near = {v: {} for v in range(g.n)}
-    for a, c, w in g.edges:
-        if a != c:
-            near[a][c] = near[c][a] = min(Fraction(w), near[a].get(c, Fraction(w)))
-    away, out = {}, []
+    out, known = [], closure(g)
     for i in range(k):
         stated, *tour = flat[i * (g.n + 2):(i + 1) * (g.n + 2)]
         tour = [node(g, x) for x in tour]
-        good = (math.isfinite(stated) and None not in tour and tour[0] == tour[-1] == 0
+        good = (known is not None and math.isfinite(stated) and None not in tour and tour[0] == tour[-1] == 0
                 and sorted(tour[:-1]) == list(range(g.n)))
         if good:
-            total = Fraction(0)
-            for a, c in zip(tour, tour[1:]):
-                if a not in away:
-                    away[a] = _distances(near, a)
-                total = None if total is None or c not in away[a] else total + away[a][c]
-            good = total is not None and abs(Fraction(stated) - total) <= Fraction(1, 10**9) * max(1, abs(total))
-        out.append(b(good))
+            d, unit = known
+            total = Fraction(optima.length_of(d, tour[:-1]), unit)
+            good = abs(Fraction(stated) - total) <= Fraction(1, 10**9) * total
+        out.append(tour[:-1] if good else None)
     return out
+
+
+def shortest_known(g, d, name="closure"):
+    """The length of a shortest tour that the runner has: the shortest there is up to 12 nodes, else the
+    shortest its local search finds."""
+    if ("tour", name) not in g.found:
+        g.found["tour", name] = (optima.exact_tour_length(d) if g.n <= 12
+                                 else optima.length_of(d, optima.short_tour(d, SEARCH_STEPS // 2)))
+    return g.found["tour", name]
 
 
 @check("closed_tour")
 def _closed_tour(g, params, lines):
-    """[1] when the answer is a closed tour with its true length (_closed_tours). Object: the length,
-    then the n + 1 nodes."""
-    return _closed_tours(g, params, lines, 1)
+    """[1] when the answer is a closed tour with its true length, and no shorter one is known: node 0,
+    every other node once, node 0 again, the length the sum of the shortest-path distances between
+    consecutive nodes. Up to 12 nodes the runner has the length of a shortest tour (Held and Karp 1962),
+    beyond them that of a tour of its own (runner/optima.py), which an exact answer cannot exceed. Object:
+    the length, then the n + 1 nodes."""
+    tour, = _stated_tours(g, lines, 1)
+    if tour is None:
+        return [0.0]
+    d, _unit = closure(g)
+    return [b(optima.length_of(d, tour) <= shortest_known(g, d))]
+
+
+def _greedy_edge(d, tour):
+    """Whether taking the pairs by rising length, each that leaves no node with three and closes no cycle, can
+    give the tour: every pair outside it has, among the tour's own pairs that are no longer, two at one of
+    its ends or a path between them."""
+    n = len(tour)
+    if n < 4:
+        return True
+    parent, degree = list(range(n)), [0] * n
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    own = {frozenset(e) for e in zip(tour, tour[1:] + tour[:1])}
+    pairs = sorted((d[a][c], frozenset((a, c)) not in own, a, c) for a in range(n) for c in range(a))
+    for _x, outside, a, c in pairs:                  # the tour's pairs before the others of the same length
+        if not outside:
+            degree[a] += 1
+            degree[c] += 1
+            parent[find(a)] = find(c)
+        elif degree[a] < 2 and degree[c] < 2 and find(a) != find(c):
+            return False
+    return True
+
+
+def _two_optimal(d, tour):
+    """Whether no exchange of two of the tour's edges for two others shortens it by more than a relative 1e-9."""
+    n, least = len(tour), Fraction(optima.length_of(d, tour), 10**9)
+    for i in range(n - 1):
+        a, c = tour[i], tour[i + 1]
+        for j in range(i + 2, n if i else n - 1):
+            x, y = tour[j], tour[(j + 1) % n]
+            if d[a][c] + d[x][y] - d[a][x] - d[c][y] > least:
+                return False
+    return True
+
+
+def _nearest_neighbour(d, tour):
+    """Whether from some node and in one of the two directions each next node of the tour is a nearest one of
+    those not yet met."""
+    n = len(tour)
+    for turn in (tour, tour[::-1]):
+        for s in range(n):
+            line, left = turn[s:] + turn[:s], set(tour)
+            for a, c in zip(line, line[1:]):
+                left.discard(a)
+                if any(d[a][w] < d[a][c] for w in left):
+                    break
+            else:
+                return True
+    return False
 
 
 @check("five_closed_tours")
 def _five_closed_tours(g, params, lines):
-    """closed_tour for the five heuristics in the entry's order. Object: five tours one after the
-    other, each its length and its n + 1 nodes."""
-    return _closed_tours(g, params, lines, 5)
+    """Per heuristic, in the entry's order, 1 when its tour is closed with its true length (closed_tour) and
+    is what the method leaves, whatever its ties: greedy edge: no pair that rising length takes earlier is
+    left out without a reason; 2-opt: no exchange of two edges shortens it; annealing: the tour alone;
+    nearest neighbour: from some node each step goes to a nearest node not yet met; Christofides (1976): at
+    most twice a minimum spanning tree and 3/2 of the shortest tour that is known, which is no shorter than
+    the shortest there is. Object: five tours one after the other, each its length and its n + 1 nodes."""
+    tours = _stated_tours(g, lines, 5)
+    if closure(g) is None:
+        return [0.0] * 5
+    d, _unit = closure(g)
+    least = min([optima.length_of(d, t) for t in tours if t is not None] + [shortest_known(g, d)])
+    rules = (_greedy_edge, _two_optimal, lambda d, t: True, _nearest_neighbour, lambda d, t:
+             optima.length_of(d, t) <= 2 * optima.tree_length(d) and 2 * optima.length_of(d, t) <= 3 * least)
+    return [b(t is not None and rule(d, t)) for rule, t in zip(rules, tours)]
 
 
 def _parts(g, rows):
@@ -1155,67 +1511,90 @@ def _maximum_flow(g, params, lines):
     or nodes 0, 1 and n - 2, n - 1 (`multi`); capacities the weights, 1 without. [the flow that leaves
     the sources, 1 when no flow is outside its capacity, every other node passes on what it receives,
     the sinks receive what the sources send and the stated value is that amount]. That the amount is
-    the largest is the comparison with the tools' maximum. The slack is rounding, 16 units in the
-    last place of the largest capacity per edge. A loop carries nothing from node to node."""
+    the largest is the comparison with the tools' maximum. The slack is the entry's 1e-9, relative to what
+    is compared: an edge's own capacity, and at a node the flow that goes through it (with 2^-50 of
+    that, and of the capacity at the node, for the rounding of an edge or a node left empty). A loop carries nothing from node to node."""
     if len(lines) != 1 + len(g.edges):
         raise ObjectError(f"expected the value and one flow per edge, {1 + len(g.edges)} lines, not {len(lines)}")
-    value, *flow = [group(x)[0] for x in lines]
+    value, *flow = [one(x) for x in lines]
     k = 2 if params.get("multi") else 1
     sources, sinks = list(range(k)), list(range(g.n - k, g.n))
-    slack = 16 * len(flow) * 2.0 ** -53 * max((c for _a, _b, c in g.edges), default=0.0)
-    net, within = [0.0] * g.n, True
+    net, through, room = [0.0] * g.n, [0.0] * g.n, [0.0] * g.n
+    if not all(math.isfinite(f) for f in flow) or not math.isfinite(value):
+        return [math.nan, 0.0]
     for (a, c, cap), f in zip(g.edges, flow):
-        within &= (-slack if g.directed else -cap - slack) <= f <= cap + slack
         net[a] += f
         net[c] -= f
+        if a != c:
+            room[a] += abs(cap)
+            room[c] += abs(cap)
+            through[a] += abs(f)
+            through[c] += abs(f)
+
+    def slack(nodes):
+        return sum(1e-9 * through[v] + 2.0 ** -50 * room[v] for v in nodes)
+    within = all((0.0 if g.directed else -cap) - x <= f <= cap + x for (a, c, cap), f in zip(g.edges, flow)
+                 for x in [1e-9 * cap + 2.0 ** -50 * max(through[a], through[c], abs(f))])
     sent = sum(net[v] for v in sources)
-    kept = all(abs(x) <= slack for x in net[k:g.n - k])
-    return [sent, b(within and kept and abs(sent + sum(net[v] for v in sinks)) <= slack
-                    and abs(sent - value) <= slack)]
+    kept = all(abs(net[v]) <= slack([v]) for v in range(k, g.n - k))
+    return [sent, b(within and kept and abs(sent + sum(net[v] for v in sinks)) <= slack(sources + sinks)
+                    and abs(sent - value) <= slack(sources))]
+
+
+def _simple_arcs(g):
+    arcs = {(a, c) for a, c, _w in g.edges if a != c}
+    return arcs if g.directed else arcs | {(c, a) for a, c in arcs}
+
+
+# What a run may leave ungained when it stops: NetworkX's Louvain ends at a gain of 1e-7 or less.
+LOUVAIN_STOPS = 1e-6
 
 
 @check("louvain_partition")
 def _louvain_partition(g, params, lines):
-    """[the groups are a partition of the nodes; its modularity is at least that of the singletons].
-    The Louvain method starts from the singletons and moves a node only for a gain (Blondel et al.
-    2008). Modularity of the simple graph at resolution 1, of a digraph Leicht and Newman's (2008).
-    Without edges modularity is 0 / 0 (NA) and no node ever moves: the groups are the singletons.
-    Object: a line per group, its nodes."""
+    """[the groups are a partition of the nodes; its modularity is at least that of the singletons and no
+    two groups, joined, have a larger one]. The Louvain method starts from the singletons, moves a node
+    only for a gain and stops when no group, taken as a node, gains by moving into another (Blondel et al.
+    2008), up to a gain of 1e-6 (LOUVAIN_STOPS). Modularity of the simple graph at resolution 1, of a
+    digraph Leicht and Newman's (2008). Without edges modularity is 0 / 0 (NA) and no node ever moves: the
+    groups are the singletons. Object: a line per group, its nodes."""
     parts = _parts(g, [group(ln) for ln in lines])
-    arcs = {(a, c) for a, c, _w in g.edges if a != c}
-    if not g.directed:
-        arcs |= {(c, a) for a, c in arcs}
+    arcs = _simple_arcs(g)
     if not arcs:
         return [b(parts is not None and all(len(p) == 1 for p in parts)), cells.NA]
     if parts is None:
         return [0.0, 0.0]
-    out_deg, in_deg = [0] * g.n, [0] * g.n
-    for a, c in arcs:
-        out_deg[a] += 1
-        in_deg[c] += 1
+    q, lab = optima.Pairs(g.n, arcs), _labels_of(parts)
+    return [1.0, b(q.total(lab) >= 0 and all(x <= LOUVAIN_STOPS * q.scale() for x in q.merge_gains(lab).values()))]
 
-    def quality(groups):                     # times the number of arcs squared: whole numbers
-        lab = {v: i for i, p in enumerate(groups) for v in p}
-        return (len(arcs) * sum(lab[a] == lab[c] for a, c in arcs)
-                - sum(sum(out_deg[v] for v in p) * sum(in_deg[v] for v in p) for p in groups))
-    return [1.0, b(quality(parts) >= quality([[v] for v in range(g.n)]))]
+
+def _labels_of(parts):
+    lab = {v: i for i, p in enumerate(parts) for v in p}
+    return [lab[v] for v in range(len(lab))]
 
 
 @check("two_connected_partitions")
 def _two_connected_partitions(g, params, lines):
-    """Per quality function (0 the constant Potts model, 1 modularity): [the groups are a partition of
-    the nodes; each group's induced subgraph is connected, directions ignored]: Leiden's refinement
-    merges a node only into a group it is joined to (Traag, Waltman and van Eck 2019). Object: a line
-    per group, 0 or 1 for the quality function and then its nodes."""
+    """Per quality function (0 the constant Potts model at resolution 1, 1 modularity): [the groups are a
+    partition of the nodes; each group's induced subgraph is connected, directions ignored, the quality is
+    at least that of the singletons and no two groups, joined, have a larger one]: Leiden starts from the
+    singletons, its refinement merges a node only into a group it is joined to, and no merger improves
+    its result (Traag, Waltman and van Eck 2019). On the simple graph the singletons have the largest Potts
+    quality at resolution 1, 0, and so has any partition into cliques. Object: a line per group, 0 or 1
+    for the quality function and then its nodes."""
     rows = [group(ln) for ln in lines]
     if any(not r or r[0] not in (0.0, 1.0) for r in rows):
         raise ObjectError("a line per group is due, 0 or 1 and then its nodes")
-    adj, out = g.simple_adj(), []
+    adj, out, arcs = g.simple_adj(), [], _simple_arcs(g)
     for which in (0.0, 1.0):
         parts = _parts(g, [r[1:] for r in rows if r[0] == which])
-        whole = parts is not None and all(
-            len(reached({v: adj[v] & set(p) for v in p}, p[0])) == len(p) for p in parts)
-        out += [b(parts is not None), b(whole)]
+        good = parts is not None and all(connected(adj, p) for p in parts)
+        if good and arcs:
+            q, lab = optima.Pairs(g.n, arcs, potts=1 if which == 0.0 else None), _labels_of(parts)
+            good = q.total(lab) >= 0 and all(x <= LOUVAIN_STOPS * q.scale() for x in q.merge_gains(lab).values())
+        elif good:
+            good = all(len(p) == 1 for p in parts)
+        out += [b(parts is not None), b(good)]
     return out
 
 
@@ -1234,7 +1613,7 @@ def _fluid_group_count(g, params, lines):
     total density (1 / size of the group) among the node and its neighbours, the state in which the
     method stops (Pares et al. 2018), 0 when one does not. No group can vanish on a connected network,
     so the number is the k asked for. Object: a line per node, its group."""
-    lab = labels(g, [group(ln)[0] for ln in lines])
+    lab = labels(g, [one(ln) for ln in lines])
     if lab is None:
         raise ObjectError(f"a label per node is due ({g.n} nodes)")
     size = {x: lab.count(x) for x in set(lab)}
@@ -1327,7 +1706,7 @@ def _euler_circuit(g, params, lines):
         e = (u, v) if g.directed else tuple(sorted((u, v)))
         left[e] = left.get(e, 0) - 1
         if len(ln) == 3:
-            once = once and (e, ln[2]) not in copies
+            once = once and math.isfinite(ln[2]) and (e, ln[2]) not in copies
             copies.add((e, ln[2]))
         steps.append((u, v))
     once = once and not any(left.values())
@@ -1338,10 +1717,6 @@ def _euler_circuit(g, params, lines):
 # Work after which the search over tied removals stops undecided: nodes times edges, summed over the
 # edge sets it looks at (about ten seconds).
 GN_WORK = 6_000_000
-
-
-class Undecided(Exception):
-    """The search over the orders of removal was cut short."""
 
 
 def edge_betweenness(adj):
@@ -1389,7 +1764,7 @@ def divisions(adj, levels=None, count=None, want=None):
     random, so every one of them is tried. With `levels` an outcome is the first so many partitions,
     each with more components than the one before (fewer where the edges run out); with `count`
     it is the first partition with at least so many components. `want`: only this outcome is looked
-    for. Raises Undecided after GN_WORK."""
+    for. Raises NotDecided after GN_WORK."""
     first = pieces(adj)
     if count is None:
         due = min(levels, len(adj) - len(first))
@@ -1408,7 +1783,7 @@ def divisions(adj, levels=None, count=None, want=None):
         seen.add((edges, path))
         work += len(adj) * len(edges)
         if work > GN_WORK:
-            raise Undecided(f"{len(seen)} edge sets")
+            raise NotDecided(f"{len(seen)} edge sets")
         rows = {v: set() for v in adj}
         for u, v in edges:
             rows[u].add(v)
@@ -1439,7 +1814,7 @@ def only_division(adj, levels=None, count=None):
             if found is not None:
                 return None
             found = out
-    except Undecided:
+    except NotDecided:
         return None
     return found
 
@@ -1463,8 +1838,8 @@ def _girvan_newman(g, params, lines):
     try:
         return [b(any(out == tuple(want) for out in
                       divisions(adj, params.get("level"), params.get("k"), tuple(want) or None)))]
-    except Undecided as exc:
-        raise ObjectError(f"not decided: {exc} of tied removals tried") from None
+    except NotDecided as exc:
+        raise NotDecided(f"{exc} of tied removals tried, and more are left") from None
 
 
 @check("biconnected_components")
@@ -1477,6 +1852,7 @@ def _biconnected(g, params, lines):
     adj, where = g.simple_adj(), {}
     bad = False
     for i, ln in enumerate(lines):
+        bad = bad or not group(ln)
         for x in group(ln):
             code = index(x, g.n * g.n)
             u, v = divmod(code, g.n) if code is not None else (0, 0)
@@ -1489,7 +1865,7 @@ def _biconnected(g, params, lines):
     for e in sorted((u, v) for u in adj for v in adj[u] if u < v):
         i = where.get(e, -1)
         out.append(-1.0 if i < 0 or bad else float(number.setdefault(i, len(number))))
-    return out
+    return out if out or not lines else [-1.0]       # a component of a graph without edges
 
 
 def scaling_distances(adj):
@@ -1523,7 +1899,7 @@ def _classical_scaling(g, params, lines):
     if len(pts) != n or len({len(p) for p in pts}) != 1 or len(pts[0]) > 2:
         raise ObjectError(f"a point per node is due ({n}), of one or two coordinates each")
     y = [tuple(p) + (0.0,) * (2 - len(p)) for p in pts]
-    if not all(math.isfinite(x) for p in y for x in p):
+    if not all(abs(x) <= 1e100 for p in y for x in p):      # no distance is near it, and its square is a number
         return [(math.nan, math.nan), (0.0, 0.0)]
     sq = [[x * x for x in row] for row in scaling_distances(g.simple_adj())]
     mean = [Fraction(sum(row), n) for row in sq]
@@ -1546,17 +1922,14 @@ def stated(value, due):
 def value_and_labels(g, lines):
     if len(lines) != g.n + 1 or any(isinstance(x, tuple) for x in lines):
         raise ObjectError(f"the value and then a label per node are due ({g.n + 1} lines), {len(lines)} given")
-    return float(lines[0]), list(lines[1:])
+    lab = labels(g, lines[1:])
+    if lab is None:
+        raise ObjectError("a label is not a finite number")
+    return float(lines[0]), lab
 
 
-@check("codelength_of_partition")
-def _codelength_of_partition(g, params, lines):
-    """[the stated codelength is that of the stated partition]: the two-level map equation of Rosvall
-    and Bergstrom (2008), computed from the paper's formula (runner/layers.py). Undirected: visit rates
-    in proportion to the degree, no teleportation, self-links left out. Directed: teleportation 0.15 to
-    nodes, recorded, self-links kept. Weights are not read; parallel edges add up.
-    Object: the codelength in bits, then one label per node."""
-    value, lab = value_and_labels(g, lines)
+def walk_flow(g):
+    """The flow of the random walk that the map equation codes (codelength_of_partition)."""
     if g.directed:
         arcs = [(u, v, 1) for u, v, _ in g.edges]
         flow = layers.teleport_flow(g.n, arcs) if arcs else layers.Flow(g.n, [1 / g.n] * g.n, [1.0] * g.n, [])
@@ -1571,6 +1944,18 @@ def _codelength_of_partition(g, params, lines):
                 degree[u] += 1
         arcs = [(s, t, Fraction(1, two_m)) for u, v in links for s, t in ((u, v), (v, u))]
         flow = layers.Flow(g.n, [Fraction(k, two_m) for k in degree], [Fraction(0)] * g.n, arcs)
+    return flow
+
+
+@check("codelength_of_partition")
+def _codelength_of_partition(g, params, lines):
+    """[the stated codelength is that of the stated partition]: the two-level map equation of Rosvall
+    and Bergstrom (2008), computed from the paper's formula (runner/layers.py). Undirected: visit rates
+    in proportion to the degree, no teleportation, self-links left out. Directed: teleportation 0.15 to
+    nodes, recorded, self-links kept. Weights are not read; parallel edges add up.
+    Object: the codelength in bits, then one label per node."""
+    value, lab = value_and_labels(g, lines)
+    flow = walk_flow(g)
     return [stated(value, layers.map_equation_of(flow, lab))]
 
 
@@ -1595,13 +1980,35 @@ def _energy_of_partition(g, params, lines):
 
 # ------------------------------------------------------------------ evaluation
 
+MOST_NUMBERS = 20_000_000
+
+
+def most_numbers(graph):
+    """More numbers than an object of the graph can have (a cycle basis has at most m - n + c cycles of n
+    nodes; the fixed cases of degree_realization_valid read no graph)."""
+    if graph is None:
+        return 100_000
+    return min(max(100_000, 8 * (graph.n + 1) * (graph.n + len(graph.edges) + 1)), MOST_NUMBERS)
+
+
 def evaluate(spec, graph, params, flat):
     """The check lines of the candidate's object (`flat`, its answer as the judge receives it) for
-    the entry's `object` declaration `spec`. Raises ObjectError when the object cannot be read."""
+    the entry's `object` declaration `spec`. Raises ObjectError when the object cannot be read,
+    TooLarge when it is longer than any can be, and NotDecided when the check stops undecided."""
     fn = CHECKS.get((spec or {}).get("check"))
     if fn is None:
         raise ObjectError(f"no object check {spec!r}")
+    if len(flat) > most_numbers(graph):
+        raise TooLarge(f"answer too large, {len(flat)} numbers where {most_numbers(graph)} are more than any has")
     return fn(graph, params or {}, lines_of(flat))
+
+
+def judged(spec, graph, params, flat):
+    """(check lines, "" or why the object is valid and no more): evaluate, and what the passed checks
+    prove (runner/standing.py)."""
+    from runner import standing
+    checks = evaluate(spec, graph, params, flat)
+    return checks, standing.of(spec, graph, params, lines_of(flat), checks)
 
 
 def of_fixture(spec, fx, lines):

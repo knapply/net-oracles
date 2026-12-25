@@ -261,6 +261,14 @@ def screen(items, b, refs_dir):
     for said_why, its in sorted(declined.items()):
         lines.append(f"DECLINED: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, as "
                      f"expect/declined.toml says ({said_why})")
+    for cls, head, what in (
+            ("valid_only", "VALID ONLY", "whose answer has the property asked for, as one that takes no work has too, and is "
+             "not shown to be better: not counted as agreed"),
+            ("undecided", "UNDECIDED", "where the runner's own check stopped before it could tell: neither right nor wrong")):
+        its = [it for it in main if it["class"] == cls]
+        if its:
+            lines.append(f"{head}: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, {what} "
+                         "(why, per row, in rows.jsonl)")
     if unpinned:
         lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
                      "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "

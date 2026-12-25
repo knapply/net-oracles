@@ -160,16 +160,24 @@ def property_of(expect) -> str | None:
     return next((f["property"] for f in expect or [] if "property" in f), None)
 
 
-def has_property(check, graph, params, flat) -> tuple[bool, str]:
+def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
     """(holds, detail): the object check `check` on the tool's flat vector. An answer the check
-    cannot read (a node out of range, a missing line) does not have the property."""
+    cannot read (a node out of range, a missing line) or fails on does not have the property. None: the
+    check stopped undecided, or the answer has the property and so has one that takes no work, with
+    nothing to tell the two apart (runner/standing.py): that is no evidence of the declared difference."""
     try:
-        got = objmod.evaluate({"check": check}, graph, params, flat)
+        got, only = objmod.judged({"check": check}, graph, params, flat)
+    except objmod.NotDecided as e:
+        return None, f"{check} undecided: {e}"
     except objmod.ObjectError as e:
         return False, f"{check}: {e}"
+    except Exception as e:                   # noqa: BLE001 (a fault of the check is a verdict on this answer alone)
+        return False, f"{check} fails on this answer: {type(e).__name__}: {e}"
     flags = [x for ln in got for x in objmod.group(ln)]
     bad = [i for i, x in enumerate(flags) if x != 1.0]
-    return not bad, f"{check}: test {bad[0] + 1} of {len(flags)} gives {flags[bad[0]]!r}" if bad else f"passes {check}"
+    if bad:
+        return False, f"{check}: test {bad[0] + 1} of {len(flags)} gives {flags[bad[0]]!r}"
+    return (None, f"{check} valid only: {only}") if only else (True, f"passes {check}")
 
 
 def groups_of(flat, mode) -> list[set]:
@@ -247,7 +255,7 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
                 ok, d = has_property(v, graph, params, tool)
                 if ok:
                     return True, d
-                said.append(d)
+                (said if ok is False else missing).append(d)
         elif k in ("ge", "le") and mode in GROUPS:
             small, large = (tool, other) if k == "le" else (other, tool)
             i = inside(groups_of(small, mode), groups_of(large, mode))
@@ -288,7 +296,7 @@ def holds_alone(expect, tool, tol, named=None, graph=None, params=None) -> tuple
     read none: `property`, `instead`, and `same_as` of an output of another entry (a tool of the same entry
     says nothing here: it would have been the value to compare with). None: the block has no such form, or
     one whose output is not at hand, or an element form beside a `same_as`, which could excuse the value."""
-    said, open_ = [], False
+    said, open_, idle = [], False, False
     for f in expect or []:
         (k, v), = f.items()
         if k == "property" and graph is not None:
@@ -304,8 +312,11 @@ def holds_alone(expect, tool, tol, named=None, graph=None, params=None) -> tuple
             continue
         if ok:
             return True, ""
+        if ok is None:
+            open_ = idle = True
+            continue
         said.append(d)
-    if said and (not open_ or property_of(expect)):
+    if said and (not open_ or property_of(expect) and not idle):
         return False, "; ".join(said)
     return None, ""
 

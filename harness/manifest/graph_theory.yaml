@@ -142,7 +142,7 @@ gt_fas_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py; m - n + c when undirected); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
@@ -162,7 +162,7 @@ gt_fas_eades_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), every loop and at most half of the other arcs, m - n + c when undirected; the arcs of one direction of the index order, which can meet that without a search, are valid only (runner/standing.py) unless there is no smaller set; the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
 
@@ -222,7 +222,7 @@ gt_fvs_valid:
     lines: "one line per removed node"
   oracles:
     definition:
-      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -275,8 +275,10 @@ gt_match_valid:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         two_matchings_valid): [no two edges of the greedy matching share a
-        node, no positive-weight non-loop edge has both ends free, no two
-        edges of the path-growing matching share a node]; the oracle
+        node, every positive-weight non-loop edge meets an edge of the
+        matching that weighs no less, no two edges of the path-growing
+        matching share a node and it weighs at least half of the greedy
+        one]; the oracle
         checks no answer and writes [1, 1, 1], as both methods always end so
         (Preis 1999; Drake and Hougardy 2003)
     jgrapht:
@@ -453,8 +455,11 @@ gt_tsp_exact_valid:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         closed_tour): 1 when the tour starts and ends at node 0, meets every
-        other node once and its stated length is the sum of its
-        shortest-path distances, 0 otherwise; the oracle checks no answer
+        other node once, its stated length is the sum of its
+        shortest-path distances and the runner knows no shorter tour
+        (runner/optima.py: every tour up to 12 nodes, 2-opt and or-opt
+        beyond), 0 otherwise; a tour not shown to be the shortest is valid
+        only (runner/standing.py); the oracle checks no answer
         and writes 1, or NA (no tour) if disconnected or under three nodes
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      multi_loops_und, real_small_activsg200, real_small_bea_use71,
@@ -576,7 +581,12 @@ gt_tsp_heuristics_valid:
         five_closed_tours): for greedy edge, 2-opt, annealing (seed 7),
         nearest neighbour and Christofides, 1 when the tour starts and ends
         at node 0, meets every other node once and its stated length is the
-        sum of its shortest-path distances, 0 otherwise; the oracle checks
+        sum of its shortest-path distances, 0 otherwise, and what its rule
+        leaves holds: the edges a greedy choice, no exchange of two edges
+        shorter, each step to a nearest node, Christofides within 3/2 of the
+        shortest known tour and twice the least spanning tree; a tour not
+        shown to be within twice the shortest, or the index order, is valid
+        only (runner/standing.py); the oracle checks
         no answer and writes [1, 1, 1, 1, 1], or NA (no tour) if disconnected
         or under three nodes
       undefined_when: [negative_weights]

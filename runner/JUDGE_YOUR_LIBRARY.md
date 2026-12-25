@@ -138,6 +138,11 @@ The first lines are your library by measure:
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
 
+- `VALID ONLY` counts answers that are objects (a set, a tour, a partition) with the property asked for that a program
+  doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
+  the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
+- `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
+
 A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 

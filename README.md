@@ -231,11 +231,12 @@ naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
-What a verdict says. A row that passes agreed with the established answer,
-differs as the manifest documents, differs by the candidate's own declaration,
+What a verdict says. A row that passes agreed with the established answer, is valid only (an
+object with the property asked for, which one that takes no work has too, `runner/standing.py`),
+is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own declaration,
 was not judged or was declined, and the last line of a run counts each apart: "gate passes
-with A rows agreed with the established answer, B differ as the manifest
-documents, C differ by the candidate's own tested declaration, D unverified by
+with A rows agreed with the established answer, V valid only, U undecided, B differ as the
+manifest documents, C differ by the candidate's own tested declaration, D unverified by
 its author's word, E not judged, F declined by the candidate", then the same by
 cell (fixture, measure). A row is declined where the candidate refuses a kind of
 input that `expect/declined.toml` says it does not take, with its reason
