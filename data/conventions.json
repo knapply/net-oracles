@@ -3298,7 +3298,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the candidate pairs",
+  "call": "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the listed pairs",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

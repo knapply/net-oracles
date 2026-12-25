@@ -325,22 +325,50 @@ def parse_golden_text(text, fmt=cells.FORMAT):
     return cells.parse_text(text, fmt)
 
 
-# A measure whose every reference output is the same bytes (after the header line) on every fixture
-# and from every oracle, over at least CONSTANT_MIN files, holds no information about the input: a
-# vector of ones for "the property holds", a fixed count. A candidate that returns the constant
-# without computing anything matches each of its rows, so such a row is no value check (the verify
-# lane classes it match_constant, the corroboration and agreement lanes count it apart).
+# A measure whose every reference output holds the same numbers on every fixture and from every oracle,
+# over at least CONSTANT_MIN files, holds no information about the input: a vector of ones for "the
+# property holds", a fixed count. A candidate that returns the constant without computing anything
+# matches each of its rows, so such a row is no value check (the verify lane classes it
+# match_constant, the corroboration and agreement lanes count it apart). Numbers are compared, not
+# bytes (1 and 1.0 are one number), and a cell that holds a marker (-1, nan or NA) or a file of
+# markers alone neither shows nor hides a constant: "1, or -1 where there is nothing to test" is
+# constant on every row that tests anything. A row of markers alone is not a constant row (marker_row).
 # scripts/golden_audit.py constant lists them (harness/constant_references.tsv).
 CONSTANT_MIN = 3
+MARKER_CELLS = ("-1", "nan", "NA")
+
+
+def marker_row(values):
+    """True when a flat vector holds markers alone (-1, NaN or NA), an empty one included."""
+    return all(x != x or x == -1 for x in values)
+
+
+def _constant_cells(body):
+    """The cells of a golden body, line by line, numbers by value; None for a marker."""
+    out = []
+    for line in body.split("\n"):
+        for c in line.replace(",", " ").split() or [""]:
+            if c in MARKER_CELLS or c == "":
+                out.append(None)
+                continue
+            try:
+                x = float(c)
+            except ValueError:
+                out.append(c)
+                continue
+            out.append(None if x == -1 or x != x else x)
+        out.append("\n")
+    return out
 
 
 def constant_references(refs, names=None):
-    """{golden name: (the one body with its lines joined by ';', files)} of the golden names of a
-    reference directory whose files (golden/<oracle>/<fixture>/<name>.csv) all hold the same bytes
-    after the header line, over at least CONSTANT_MIN files; `names` limits the scan to those
-    names. Line ends are normalised (CRLF to LF) and the body stripped of surrounding blanks."""
+    """{golden name: (one body with its lines joined by ';', files)} of the golden names of a
+    reference directory whose files (golden/<oracle>/<fixture>/<name>.csv) all hold the same numbers
+    after the header line, markers left out, over at least CONSTANT_MIN files with a number; or the
+    same bytes, markers alone, over as many. `names` limits the scan to those names. Line ends are
+    normalised (CRLF to LF) and the body stripped of surrounding blanks."""
     base = os.path.join(refs, "golden")
-    bodies, files = {}, {}
+    seen, files, varies = {}, {}, set()      # name: [cells so far, a body, the body of its markers]
     try:
         oracles = sorted(os.listdir(base))
     except FileNotFoundError:
@@ -359,14 +387,36 @@ def constant_references(refs, names=None):
                 listed = [n + ".csv" for n in names if os.path.isfile(os.path.join(fd, n + ".csv"))]
             for f in listed:
                 name = f[:-4]
+                if name in varies:
+                    continue
                 with open(os.path.join(fd, f), "rb") as fh:
                     data = fh.read().replace(b"\r\n", b"\n")
-                seen = bodies.setdefault(name, set())
-                if len(seen) < 2:
-                    seen.add(data.split(b"\n", 1)[-1].strip())
-                files[name] = files.get(name, 0) + 1
-    return {k: (next(iter(v)).decode(errors="replace").replace("\n", ";"), files[k])
-            for k, v in sorted(bodies.items()) if len(v) == 1 and files[k] >= CONSTANT_MIN}
+                body = data.split(b"\n", 1)[-1].strip().decode(errors="replace")
+                now = _constant_cells(body)
+                at = seen.setdefault(name, [None, None, set()])
+                n = files.setdefault(name, [0, 0])
+                if all(c is None or c == "\n" for c in now):
+                    at[2].add(body)
+                    n[1] += 1
+                    continue
+                n[0] += 1
+                if at[0] is None:
+                    at[0], at[1] = now, body
+                elif len(at[0]) != len(now) or any(a is not None and c is not None and a != c
+                                                   for a, c in zip(at[0], now)):
+                    varies.add(name)
+                else:
+                    at[0] = [c if a is None else a for a, c in zip(at[0], now)]
+    out = {}
+    for k, (cells_, body, marks) in sorted(seen.items()):
+        if k in varies:
+            continue
+        if cells_ is not None:
+            if files[k][0] >= CONSTANT_MIN:
+                out[k] = (body.replace("\n", ";"), files[k][0])
+        elif len(marks) == 1 and files[k][1] >= CONSTANT_MIN:
+            out[k] = (next(iter(marks)).replace("\n", ";"), files[k][1])
+    return out
 
 
 # The list's outcome for a constant measure that takes no graph input: its cases are fixed (a

@@ -42,13 +42,19 @@ Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjac
 
 ## Edge load {#cx_edge_load}
 
+**One source on some networks:** `cx_edge_load` on 30 of 37, `cx_edge_load_cutoff` on 33 of 37.
+
 Measure id: `cx_edge_load`. Original family: Centrality.
 
 **Definition.** Load on every edge: NetworkX's edge load centrality, over ordered pairs of adjacent nodes.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>edge_load_centrality</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-cx_edge_load-networkx">details</a></td><td><code>edge_load_centrality</code></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-cx_edge_load-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

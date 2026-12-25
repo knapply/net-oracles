@@ -36,6 +36,8 @@ Negative cycle detection. Entries grouped here: Paths negative cycle.
 
 ## Paths negative cycle {#paths_negative_cycle}
 
+**Not established for every form.** `paths_negative_cycle_potential`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `paths_negative_cycle`. Original family: Paths and distances.
 
 **Definition.** Paths negative cycle.

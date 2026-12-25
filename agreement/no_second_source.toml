@@ -11,31 +11,29 @@
 # output, 1 everywhere) is a `constant` entry, counted apart, and its reason is the `why` of
 # harness/constant_references.tsv.
 
-# ---- refusal: an implementation's own domain and caps ---------------------------------------------
+# ---- refusal: inputs outside a stated domain ---------------------------------------------
 
 [[entry]]
 entry = "gen_invalid"
 kind = "refusal"
-reason = """One line per parameter set a tool's generators must refuse: inputs outside
-the documented domain mixed with caps an implementation chooses (17 DGM generations, binomial tree
-order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never
-cap), so no tool or hand answer gives the whole row."""
+reason = """One line per parameter set a generator must refuse, each outside the family's
+definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there
+(some raise, some clamp, some build another graph), so a refusal is a requirement and not a value
+that a second tool computes."""
 
 [[entry]]
 entry = "implicit_invalid"
 kind = "refusal"
-reason = """One line per parameter set a tool's implicit (lazily generated) graphs must
-refuse: inputs outside the documented domain and a size limit an implementation chooses. Other tools
-offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the
-row."""
+reason = """One line per parameter set a family given by a rule must refuse, each outside its
+definition for the reason beside it (derived/implicit.py). A refusal is a requirement and not a
+value that a second tool computes."""
 
 [[entry]]
 entry = "io_invalid"
 kind = "refusal"
-reason = """One line per malformed text a tool's readers must refuse, with the format's
-name and the words that say why. Readers of other tools accept different malformations (some
-repair, some skip lines), and the wording of a refusal is each tool's own, so there is no
-common answer."""
+reason = """One line per text that breaks a rule of its format (derived/io_formats.py,
+oracles/io_formats_cases.py) and must be refused. Readers differ in what they accept (some repair,
+some skip lines), so a refusal is a requirement and not a value that a second tool computes."""
 
 # ---- bound: every side compared as a bound -----------------------------------------------------
 
@@ -48,7 +46,7 @@ must be no worse than the bound, and a bound is not a value two sources can agre
 [[entry]]
 entry = "bcapprox_spread"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
@@ -270,7 +268,7 @@ approximation_small_graphs)."""
 [[entry]]
 entry = "ap_large_clique_size"
 kind = "heuristic"
-reason = """NetworkX's large_clique_size picks the candidate node of largest degree from a Python set,
+reason = """NetworkX's large_clique_size picks the node of largest degree from a Python set,
 so ties go to another node than the first in node order, on every fixture with tied
 degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not
 the value itself."""

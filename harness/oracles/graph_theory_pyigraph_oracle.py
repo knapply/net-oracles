@@ -3,7 +3,7 @@
 """Golden values from python-igraph (Csardi and Nepusz 2006) for the graph
 theory and combinatorics measures: completeness and cliques, the minimum
 feedback arc set size (exact integer program), diversity, and power-law fits
-(plfit). Inputs and encodings: the candidate's adapter. igraph is run as a
+(plfit). Inputs and encodings: the area's definition oracle. igraph is run as a
 black box.
 
     ~/oracle-envs/pyigraph/bin/python oracles/graph_theory_pyigraph_oracle.py
@@ -78,7 +78,7 @@ def degrees(fx):
 def below_two_edges_undefined(fx, values):
     """The normalized entropy of fewer than two edge shares is 0 / 0. igraph
     fills it by convention (1.0 for every node of the unweighted call, 0.0 for
-    one edge of the weighted call, NaN for none); the candidate leaves it NaN, so
+    one edge of the weighted call, NaN for none); the entry leaves it NaN, so
     these nodes carry no igraph value and are written as NaN."""
     return [float("nan") if d < 2 else float(x) for x, d in zip(values, degrees(fx))]
 
@@ -116,7 +116,7 @@ def plfit_runner(attribute):
 
 # igraph applies the finite-size correction alpha (n - 1) / n + 1 / n when the data
 # vector has fewer than 50 entries, so alpha and the log-likelihood are compared
-# with the candidate's `small_sample_below: 50` variants.
+# with the entry's `small_sample_below: 50` variants.
 measure("gt_plfit_alpha_small", "gt_plfit_alpha_continuous_small")(plfit_runner("alpha"))
 measure("gt_plfit_loglik_small")(plfit_runner("L"))
 measure("gt_plfit_distance")(plfit_runner("D"))

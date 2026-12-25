@@ -40,6 +40,8 @@ Nodes of smallest eccentricity; empty unless the network is (strongly) connected
 
 ## Center {#dm_center}
 
+**One source on some networks:** `dm_center` on 13 of 37, `dm_center_weighted` on 2 of 11.
+
 Measure id: `dm_center`. Original family: Paths and distances.
 
 **Definition.** Nodes of smallest eccentricity; empty unless the network is (strongly) connected, as in NetworkX.

@@ -637,7 +637,7 @@ def _plfit_loglik(fx, e):
     xmin = float(e.get("xmin", 2.0))
     xs = fitted_tail(fx, xmin)
     alpha = corrected(fx, e, alpha_discrete(xs, xmin), len(xs))
-    return [loglik_discrete(alpha, xs, xmin)]
+    return [alpha if math.isnan(alpha) else loglik_discrete(alpha, xs, xmin)]
 
 
 @measure("gt_plfit_distance")
@@ -653,7 +653,7 @@ def _plfit_xmin(fx, e):
     values = sorted({x for x in degrees(fx) if x >= 1})
     for xmin in values:
         xs = above_xmin(fx, xmin)
-        if len(xs) < 2 or len(set(xs)) < 2:
+        if len(set(xs)) < 2:  # every degree at the cut-off: no maximum (plfit_defined)
             continue
         alpha, _, d = fit_discrete(xs, xmin)
         if bound and alpha > bound:

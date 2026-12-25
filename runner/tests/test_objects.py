@@ -216,6 +216,29 @@ class Planted(unittest.TestCase):
     def case(self, entry, fixture="karate"):
         return list(self.cases[(entry, fixture)])
 
+    def test_spanning_forest(self):
+        """Prim's forest passes; so does another one of the same weight; a dropped edge, a cycle, a
+        repeated edge, a weight not in the network and a heavier tree do not give the reference."""
+        g = graph_of(self.common.load_fixture("weighted_und"))
+        p = {"weighted": True}
+        good = self.case("tree_mst_forest", "weighted_und")
+        ref = run("spanning_forest", g, good, p)
+        self.assertEqual(ref[0], 1.0)
+        self.assertEqual(run("spanning_forest", g, good[::-1], p), ref)
+        self.assertEqual(run("spanning_forest", g, good[1:], p), [0.0, 0.0])
+        self.assertEqual(run("spanning_forest", g, good[1:] + good[1:2], p), [0.0, 0.0])
+        used = {(min(a, b), max(a, b)) for a, b, _w in good}
+        spare = sorted((w, a, b) for a, b, w in g.edges if a != b and (min(a, b), max(a, b)) not in used)
+        w, a, b = spare[-1]
+        self.assertEqual(run("spanning_forest", g, good + [(a, b, w)], p), [0.0, 0.0])
+        u, v, x = good[0]
+        self.assertEqual(run("spanning_forest", g, [(u, v, x - 0.5)] + good[1:], p), [0.0, 0.0])
+        heavier = [run("spanning_forest", g, good[:i] + good[i + 1:] + [(a, b, w)], p) for i in range(len(good))]
+        heavier = [h for h in heavier if h[0] == 1.0]
+        self.assertTrue(heavier)
+        self.assertTrue(any(h[1] > ref[1] for h in heavier))
+        self.assertEqual(run("spanning_forest", g, [1.0, 1.0], p), [0.0, 0.0])
+
     def test_mis(self):
         good = self.case("mis_check")
         self.assertEqual(run("mis_check", self.karate, good), [(1.0, 1.0, 1.0)])

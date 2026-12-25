@@ -42,6 +42,8 @@ Load centrality of every node: flow split equally among predecessors (Goh, Kahng
 
 ## Load {#cx_load}
 
+**One source on some networks:** `cx_load_weighted` on 4 of 9, `cx_load_weighted_definition` on 4 of 9.
+
 Measure id: `cx_load`. Original family: Centrality.
 
 **Definition.** Load centrality of every node: flow split equally among predecessors (Goh, Kahng and Kim 2001).
@@ -53,7 +55,7 @@ Measure id: `cx_load`. Original family: Centrality.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-cx_load-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.
-- <a id="why-cx_load-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 9 comparisons with the reference value 5 agree and 4 differ. Findings: [F094](../../findings.html#f094), [F101](../../findings.html#f101). **State by the comparisons alone** (checked, differs by convention): On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts. sna 2.8 was run. Of 9 comparisons with the reference value 5 agree and 4 differ, on real\_small\_activsg200, real\_small\_osm\_village, real\_weights\_dir and real\_weights\_und.
+- <a id="why-cx_load-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> sna gives a wrong result on some inputs. geodist counts shortest paths wrongly on valued networks (F094); loadcent on a digraph with a single arc can end R with a segmentation fault, and leaves out its own endpoint credit (F101). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 5 comparisons with the reference value 1 agrees and 4 differ. Findings: [F094](../../findings.html#f094), [F101](../../findings.html#f101). **State by the comparisons alone** (checked, differs by convention): On weighted networks sna counts some shortest paths twice (F094; the distances are right), and the load is split by these counts. sna 2.8 was run. Of 5 comparisons with the reference value 1 agrees and 4 differ, on real\_small\_activsg200, real\_small\_osm\_village, real\_weights\_dir and real\_weights\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -40,6 +40,8 @@ Bonacich power centrality of every node for a given attenuation exponent.
 
 ## Bonacich {#bonacich}
 
+**One source on some networks:** `bonacich_sna` on 2 of 32, `bonacich_unit` on 2 of 32.
+
 Measure id: `bonacich`. Original family: Centrality.
 
 **Definition.** Bonacich power centrality of every node for a given attenuation exponent.
@@ -50,7 +52,7 @@ Measure id: `bonacich`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-bonacich-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's power\_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 165 comparisons with the reference value 135 agree and 30 differ, on les\_miserables, real\_small\_activsg200, real\_small\_osm\_village, real\_small\_state\_migration, real\_weights\_dir, real\_weights\_und and 4 more.
+- <a id="why-bonacich-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> igraph's power\_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 135 comparisons with the reference value 105 agree and 30 differ, on les\_miserables, real\_small\_activsg200, real\_small\_osm\_village, real\_small\_state\_migration, real\_weights\_dir, real\_weights\_und and 4 more.
 - <a id="why-bonacich-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).

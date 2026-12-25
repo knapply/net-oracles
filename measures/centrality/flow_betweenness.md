@@ -42,6 +42,10 @@ Flow betweenness of every node: the share of maximum flow between other pairs th
 
 ## Flow betweenness {#flow_betweenness}
 
+**Not established for every form.** `flow_betweenness_all_pairs`: no tool returns this value: the tools give parts of it, and a script written here computes the rest. `flow_betweenness_max`: the reading or the scale is sna's own, which the reference restates.
+
+**One source on some networks:** `flow_betweenness` on 6 of 37, `flow_betweenness_capacity` on 3 of 12, `flow_betweenness_fractional` on 6 of 37, `flow_betweenness_normalized` on 9 of 37.
+
 Measure id: `flow_betweenness`. Original family: Centrality.
 
 **Definition.** Flow betweenness of every node: the share of maximum flow between other pairs that cannot avoid it. The ucinet convention uses the normalized scale; UCINET's documentation does not define its normalization precisely, so the all\_pairs and max scales are offered as other readings.
@@ -52,7 +56,7 @@ Measure id: `flow_betweenness`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-flow_betweenness-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for flow\_betweenness, flow\_betweenness\_fractional and flow\_betweenness\_normalized (multi\_loops\_dir and multi\_loops\_und). sna 2.8 was run. Of 172 comparisons with the reference value 160 agree and 12 differ, on multi\_loops\_dir, multi\_loops\_und and real\_small\_go\_slim.
+- <a id="why-flow_betweenness-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for flow\_betweenness, flow\_betweenness\_fractional and flow\_betweenness\_normalized (multi\_loops\_dir and multi\_loops\_und). sna 2.8 was run. Of 111 comparisons with the reference value 99 agree and 12 differ, on multi\_loops\_dir, multi\_loops\_und and real\_small\_go\_slim.
 - <a id="why-flow_betweenness-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).

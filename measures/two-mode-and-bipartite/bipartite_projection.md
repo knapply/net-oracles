@@ -46,6 +46,8 @@ One-mode projection of a two-mode network onto either mode, with count, Newman o
 
 ## Project {#project}
 
+**Not established for every form.** `project_first_correlation`, `project_first_cosine`, `project_first_covariance`, `project_first_loops`, `project_first_product`, `project_second_correlation`, `project_second_cosine`, `project_second_covariance_loops`, `project_second_product`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
 Measure id: `project`. Original family: Two-mode and bipartite.
 
 **Definition.** One-mode projection of a two-mode network onto either mode, with count, Newman or product weights.

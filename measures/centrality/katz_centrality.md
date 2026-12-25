@@ -42,6 +42,8 @@ Katz centrality of every node by fixed-point iteration (Katz 1953).
 
 ## Katz {#katz}
 
+**One source on some networks:** `katz_weighted` on 1 of 11.
+
 Measure id: `katz`. Original family: Centrality.
 
 **Definition.** Katz centrality of every node by fixed-point iteration (Katz 1953).
@@ -74,6 +76,8 @@ Measure id: `katz`. Original family: Centrality.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [jalili2015centiserver](../../references.html#jalili2015centiserver), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Nxp katz {#nxp_katz}
+
+**One source on some networks:** `nxp_katz` on 3 of 34.
 
 Measure id: `nxp_katz`. Original family: Centrality.
 

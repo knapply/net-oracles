@@ -57,6 +57,8 @@ class ToolsColumn(unittest.TestCase):
         for f in ("wiener_index", "schultz_index", "gutman_index", "harmonic_diameter"):
             setattr(gt, f, lambda g, weights=None: 1.0)
         gt.hyper_wiener_index = lambda g, weights=None: 7.0
+        for visitor in ("BFSVisitor", "DFSVisitor", "DijkstraVisitor"):
+            setattr(gt, visitor, type(visitor, (), {}))
         pkg = types.ModuleType("graph_tool")
         pkg.all = gt
         with mock.patch.dict(sys.modules, {"graph_tool": pkg, "graph_tool.all": gt}):

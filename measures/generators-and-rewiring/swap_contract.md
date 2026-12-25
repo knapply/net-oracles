@@ -44,6 +44,10 @@ Connectivity-preserving double edge swaps of a connected undirected network, as 
 
 ## Swap contract {#swap_contract}
 
+**Not established for every form.** `reference_lattice`, `reference_random`, `swap_connected`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `swap_directed` on 2 of 16.
+
 Measure id: `swap_contract`. Original family: Generators and rewiring.
 
 **Definition.** Connectivity-preserving double edge swaps of a connected undirected network, as the rewired edge list and the number of swaps kept.
@@ -54,7 +58,7 @@ Measure id: `swap_contract`. Original family: Generators and rewiring.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-swap_contract-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists. NetworkX 3.7 was run. Of 98 comparisons with the reference value 96 agree and 2 differ, on real\_small\_bea\_use71 and real\_small\_borders\_africa.
+- <a id="why-swap_contract-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX looks for swaps at random and gives up with an error after 500 tries; on dense networks it can miss a swap that exists. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on real\_small\_bea\_use71 and real\_small\_borders\_africa.
 - <a id="why-swap_contract-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-swap_contract-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.
 - <a id="why-swap_contract-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. sna 2.8 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package sna: exported functions and help titles.

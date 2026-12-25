@@ -40,6 +40,8 @@ Percolation centrality of every node for given percolation states (Piraveenan, P
 
 ## Percolation {#cx_percolation}
 
+**One source on some networks:** `cx_percolation` on 2 of 37.
+
 Measure id: `cx_percolation`. Original family: Centrality.
 
 **Definition.** Percolation centrality of every node for given percolation states (Piraveenan, Prokopenko and Hossain 2013).

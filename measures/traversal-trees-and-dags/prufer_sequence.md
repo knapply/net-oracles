@@ -38,6 +38,8 @@ Prufer sequences. Entries grouped here: From prufer; Prufer.
 
 ## From prufer {#nxs_from_prufer}
 
+**One source on some networks:** `nxs_from_prufer` on 1 of 35.
+
 Measure id: `nxs_from_prufer`. Original family: Graph theory and combinatorics.
 
 **Definition.** From prufer.

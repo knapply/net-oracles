@@ -13,12 +13,12 @@ Two uses, one per kind of variant:
   comparison.
 - `infomap_partition*`: Infomap's partition, scored with the definition oracle's
   map equation (map_equation.py; two levels,
-  teleportation 0.15 recorded on directed networks). The candidate's codelength
+  teleportation 0.15 recorded on directed networks). The entry's codelength
   must again be no larger. This isolates the search from flow conventions
   that differ between the tools for directed networks.
 
 - `infomap_codelength`: Infomap's codelength for its own best two-level
-  partition, with the flow the candidate's codelength uses: undirected as
+  partition, with the flow the entry's codelength uses: undirected as
   `infomap_native*` (self-links left out), directed with teleportation 0.15 to
   nodes, recorded in the codelength, self-links kept (as `map_equation*`). A
   second search, so the value is compared exactly where both searches end at

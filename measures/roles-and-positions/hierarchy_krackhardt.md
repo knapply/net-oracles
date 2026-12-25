@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Hierarchy {#concept-top}
 
+**Not established: one source.** [Hierarchy](#hierarchy): see the first lines there.
+
 Family: [Roles and positions](index.html). Subfamily: Structural holes and brokerage. Concept id: `hierarchy_krackhardt`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,6 +42,8 @@ Hierarchy. Entries grouped here: Hierarchy.
 
 ## Hierarchy {#hierarchy}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`hierarchy`, `hierarchy_weighted`).
+
 Measure id: `hierarchy`. Original family: Roles and positions.
 
 **Definition.** Hierarchy.
@@ -50,7 +54,7 @@ Measure id: `hierarchy`. Original family: Roles and positions.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-hierarchy-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real\_small\_bea\_use71 and real\_small\_state\_migration.
+- <a id="why-hierarchy-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real\_small\_bea\_use71 and real\_small\_state\_migration.
 - <a id="why-hierarchy-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. igraph (R) 2.3.4 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package igraph: exported functions and help titles.
 - <a id="why-hierarchy-sna"></a>**[sna](../../tools/sna.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. sna 2.8 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package sna: exported functions and help titles.
 - <a id="why-hierarchy-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # VoteRank {#concept-top}
 
+**Not established: one source.** [Voterank](#cx_voterank): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Local and structural scores. Concept id: `voterank`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,6 +42,8 @@ VoteRank: up to a given number of influential spreaders, chosen one at a time by
 
 ## Voterank {#cx_voterank}
 
+**Not established: one source.** The reading or the scale is NetworkX's own, which the reference restates (`cx_voterank`).
+
 Measure id: `cx_voterank`. Original family: Centrality.
 
 **Definition.** VoteRank: up to a given number of influential spreaders, chosen one at a time by voting, in the order chosen.
@@ -50,7 +54,7 @@ Measure id: `cx_voterank`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_voterank-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 33 agree and 2 differ. Findings: [F261](../../findings.html#f261). **State by the comparisons alone** (checked, differs by convention): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real\_small\_bea\_use71 and weighted\_und.
+- <a id="why-cx_voterank-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 2 comparisons with the reference value 0 agree and 2 differ. Findings: [F261](../../findings.html#f261). **State by the comparisons alone** (checked, differs by convention): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real\_small\_bea\_use71 and weighted\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -1,6 +1,6 @@
 """Deterministic inputs for the formula families of
-manifest/implicit.yaml, shared by the candidate adapter
-(the candidate's adapter) and both oracles.
+manifest/implicit.yaml, shared by the definition
+oracle and both oracles.
 
 Every family is checked on a table of cases that covers the empty graph,
 one node, two nodes, the smallest valid sizes and a few larger ones, so the
@@ -38,22 +38,15 @@ CIRCULANT = [(0, []), (1, []), (2, [1]), (3, [1]), (4, [1, 2]), (5, [2]), (6, [1
 DE_BRUIJN = [(2, 1), (2, 2), (2, 3), (2, 6), (3, 1), (3, 2), (3, 4), (4, 3), (5, 2)]
 KAUTZ = [(1, 1), (1, 3), (2, 1), (2, 2), (2, 3), (2, 5), (3, 1), (3, 2), (3, 3), (4, 2)]
 
-# Invalid parameters: (family, arguments, text the error message must contain).
+# Parameters outside the domain: (family, arguments, why). Each is outside the family's definition, for the reason
+# given: only the refusal is asked for, never a wording, and no size that one tool caps is listed.
 INVALID = [
     ("wheel", [0], "n >= 4"),
     ("wheel", [3], "n >= 4"),
-    ("circulant", [6, [0]], "circulant offset 0"),
-    ("circulant", [6, [6]], "circulant offset 6"),
-    ("circulant", [1, [1]], "circulant offset 1"),
-    ("hypercube", [29], "edge count"),
-    ("hypercube", [40], "at most 31"),
-    ("de_bruijn", [1, 3], "at least 2 letters"),
-    ("de_bruijn", [2, 0], "word length of at least 1"),
-    ("de_bruijn", [2, 32], "exceeds the supported maximum"),
-    ("kautz", [0, 2], "at least 1 move"),
-    ("kautz", [2, 0], "order 0 is the complete digraph"),
-    ("complete_bipartite", [70000, 70000, 0], "edge count"),
-    ("complete_multipartite", [[70000, 70000]], "edge count"),
+    ("circulant", [6, [0]], "offset 0 joins a node to itself"),
+    ("circulant", [6, [6]], "offset 6 is 0 modulo 6: a node joined to itself"),
+    ("circulant", [1, [1]], "offset 1 is 0 modulo 1: a node joined to itself"),
+    ("kautz", [0, 2], "one letter gives no word of two letters without a repeat"),
 ]
 
 

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Edge-list and adjacency-list text formats {#concept-top}
 
+**Not established: one source.** [SNAP read and write](#io_snap): see the first lines there.
+
 Family: [Input and output](index.html). Subfamily: Edge-list and adjacency-list formats. Concept id: `text_edge_list_io`. 9 measures.
 
 ## Definition {#concept-definition}
@@ -149,17 +151,19 @@ Measure id: `io_ncol`. Original family: Input and output.
 
 ## SNAP read and write {#io_snap}
 
+**Not established: one source.** The answer is written in NetworKit's own format, which the reference restates (`io_snap`).
+
 Measure id: `io_snap`. Original family: Input and output.
 
 **Definition.** SNAP read and write.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: there is only one comparison, and it agrees. <a href="#why-io_snap-networkit">details</a></td><td><code>SNAPGraphReader; SNAPGraphWriter</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkit.html">NetworKit</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-io_snap-networkit">details</a></td><td><code>SNAPGraphReader; SNAPGraphWriter</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-io_snap-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ.
+- <a id="why-io_snap-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworKit 11.3 was run, but no comparison settles whether its value is right. Its value equals the reference on pair, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Tools cited:** [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

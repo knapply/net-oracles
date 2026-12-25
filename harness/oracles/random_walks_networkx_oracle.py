@@ -6,7 +6,7 @@ entries with a `networkx` oracle).
   end     the share of 20000 paths of 4 moves from node 0 that end at each
           node, from nx.generate_random_paths(G, 20000, path_length = 4,
           source = 0, seed = 1): NetworkX's own sampler, compared with the
-          candidate's by distribution
+          entry's by distribution
   visits  the personalized PageRank of node 0 with damping 0.8 and dangling
           nodes returning to node 0, nx.pagerank: the stationary distribution
           of a walk that restarts at node 0 with probability 0.2
@@ -16,7 +16,7 @@ entries with a `networkx` oracle).
           weight), 7 nodes, starts at node 0, the same seed redraws the same
           paths]; [1, 1, 1, 1] when all hold. NetworkX's walker is
           single-threaded, so the fourth property is its determinism under
-          one seed (the candidate's is checked on 1 and 4 threads).
+          one seed (a candidate's is checked on 1 and 4 threads).
   nodes   [1 when the order of first visits of those paths, each restarting at
           node 0 as the sampling walk restarts, has distinct nodes, node 0
           first, each new node a neighbour of an earlier one, the same under

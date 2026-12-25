@@ -36,6 +36,8 @@ Path counts. Entries grouped here: Paths count.
 
 ## Paths count {#paths_count}
 
+**One source on some networks:** `paths_count_weighted` on 1 of 10.
+
 Measure id: `paths_count`. Original family: Paths and distances.
 
 **Definition.** Paths count.

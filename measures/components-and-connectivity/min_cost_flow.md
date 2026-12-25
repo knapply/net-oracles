@@ -74,6 +74,8 @@ Measure id: `cat_capacity_cost_flow_minimum_scaling`. Original family: Component
 
 ## Max flow min cost {#max_flow_min_cost}
 
+**One source on some networks:** `flow_max_flow_min_cost` on 1 of 15.
+
 Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 
 **Definition.** A maximum flow of least cost between two nodes, with its value.
@@ -97,6 +99,8 @@ Measure id: `max_flow_min_cost`. Original family: Components and connectivity.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [siek2002boost](../../references.html#siek2002boost)
 
 ## Mincost {#gb_mincost}
+
+**One source on some networks:** `gb_mincost` on 1 of 16.
 
 Measure id: `gb_mincost`. Original family: Traversal, trees and DAGs.
 

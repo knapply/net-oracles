@@ -40,6 +40,8 @@ The nodes of smallest total distance to the others, and every node's total dista
 
 ## Barycenter {#dm_barycenter}
 
+**One source on some networks:** `dm_barycenter` on 13 of 37, `dm_barycenter_weighted` on 2 of 11.
+
 Measure id: `dm_barycenter`. Original family: Paths and distances.
 
 **Definition.** The nodes of smallest total distance to the others, and every node's total distance.

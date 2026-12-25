@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Modularity maximization (Louvain, Leiden, greedy, spectral, exact) {#concept-top}
 
+**Not established: no reference value.** [Naive greedy](#cnx_naive_greedy): see the first lines there.
+
 Family: [Communities](index.html). Subfamily: Modularity-based detection. Concept id: `modularity_maximization`. 13 measures.
 
 ## Notation {#concept-notation}
@@ -79,6 +81,8 @@ Measure id: `fast_greedy`. Original family: Communities.
 
 ## Greedy modularity {#cnx_greedy_modularity}
 
+**One source on some networks:** `nx_greedy_modularity` on 11 of 16, `nx_greedy_modularity_res` on 20 of 25.
+
 Measure id: `cnx_greedy_modularity`. Original family: Communities.
 
 **Definition.** Greedy modularity.
@@ -101,6 +105,8 @@ Measure id: `cnx_greedy_modularity`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
 ## Leading eigen {#leading_eigen}
+
+**One source on some networks:** `leading_eigen` on 3 of 21, `leading_eigen_weighted` on 3 of 7.
 
 Measure id: `leading_eigen`. Original family: Communities.
 
@@ -132,6 +138,10 @@ Measure id: `leading_eigen`. Original family: Communities.
 
 ## Leiden {#leiden}
 
+**Not established for every form.** `leiden_cpm_quality`: no tool returns this value: the tools give parts of it, and a script written here computes the rest.
+
+**One source on some networks:** `leiden_cpm` on 1 of 7.
+
 Measure id: `leiden`. Original family: Communities.
 
 **Definition.** Leiden communities of an undirected network: local moving, refinement into connected groups and aggregation.
@@ -142,7 +152,7 @@ Measure id: `leiden`. Original family: Communities.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-leiden-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. leiden\_communities makes one iteration and can return two communities whose merge gains (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 21 comparisons with the reference value 21 agree and 0 differ. Findings: [F251](../../findings.html#f251). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_und, single\_node and two\_triangles\_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single\_node. Of 21 comparisons with the reference value 21 agree and 0 differ.
+- <a id="why-leiden-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. leiden\_communities makes one iteration and can return two communities whose merge gains (F251). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right. Findings: [F251](../../findings.html#f251). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on multi\_loops\_und, single\_node and two\_triangles\_isolate, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on single\_node. Its value equals the reference on complete6, davis\_twomode, florentine, gnp\_und\_dense, gnp\_und\_sparse, karate and 15 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
 - <a id="why-leiden-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> The result of the Leiden algorithm depends on the random order in which nodes are visited, so one network has several outcomes, reached with different frequencies. The reference value comes from one seed and is not always igraph's most frequent outcome. igraph and leidenalg also document different rules for the refinement. igraph (Python) 1.0.0 was run. Of 78 comparisons with the reference value 62 agree and 16 differ, on davis\_twomode, florentine, multi\_loops\_und, path10, real\_small\_activsg200, real\_weights\_und and 3 more.
 - <a id="why-leiden-networkit"></a>**[NetworKit](../../tools/networkit.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.
 - <a id="why-leiden-sknetwork"></a>**[scikit-network](../../tools/sknetwork.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. scikit-network 0.33.5 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: scikit-network public classes and functions.
@@ -164,6 +174,8 @@ Measure id: `leiden`. Original family: Communities.
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_sknetwork](../../references.html#tool_sknetwork), [traag2019louvain](../../references.html#traag2019louvain)
 
 ## Leiden seeded {#cnx_leiden_seeded}
+
+**One source on some networks:** `nx_leiden_seeded` on 5 of 9.
 
 Measure id: `cnx_leiden_seeded`. Original family: Communities.
 
@@ -214,6 +226,8 @@ Measure id: `cat_iteration_louvain`. Original family: Communities.
 **Tools cited:** [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Louvain modularity {#louvain_modularity}
+
+**One source on some networks:** `louvain_modularity` on 1 of 5, `louvain_modularity_resolution` on 1 of 8.
 
 Measure id: `louvain_modularity`. Original family: Communities.
 
@@ -275,6 +289,8 @@ Measure id: `louvain_quality`. Original family: Communities.
 
 ## Louvain seeded {#cnx_louvain_seeded}
 
+**One source on some networks:** `nx_louvain_seeded` on 4 of 8.
+
 Measure id: `cnx_louvain_seeded`. Original family: Communities.
 
 **Definition.** Louvain seeded.
@@ -292,6 +308,8 @@ Measure id: `cnx_louvain_seeded`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Naive greedy {#cnx_naive_greedy}
+
+**Not established: no reference value.** The answer is one tool's own choice among many, and only its properties can be checked (`nx_naive_greedy_modularity`).
 
 Measure id: `cnx_naive_greedy`. Original family: Communities.
 
@@ -314,6 +332,8 @@ Measure id: `cnx_naive_greedy`. Original family: Communities.
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Naive greedy nx {#cnx_naive_greedy_nx}
+
+**One source on some networks:** `nx_naive_greedy_exact` on 9 of 15.
 
 Measure id: `cnx_naive_greedy_nx`. Original family: Communities.
 

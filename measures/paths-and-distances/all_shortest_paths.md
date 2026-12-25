@@ -36,6 +36,8 @@ All shortest paths. Entries grouped here: Paths all shortest.
 
 ## Paths all shortest {#paths_all_shortest}
 
+**One source on some networks:** `paths_all_shortest_weighted` on 1 of 10.
+
 Measure id: `paths_all_shortest`. Original family: Paths and distances.
 
 **Definition.** Paths all shortest.

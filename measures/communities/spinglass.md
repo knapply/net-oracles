@@ -40,6 +40,10 @@ Spinglass communities of a connected network by simulated annealing of a Potts H
 
 ## Spinglass {#spinglass}
 
+**Not established for every form.** `spinglass_energy`, `spinglass_energy_simple`: the value is one random run of a single tool, which no other run repeats.
+
+**One source on some networks:** `spinglass_quality` on 15 of 17.
+
 Measure id: `spinglass`. Original family: Communities.
 
 **Definition.** Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
@@ -51,7 +55,7 @@ Measure id: `spinglass`. Original family: Communities.
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
 - <a id="why-spinglass-igraph"></a>**[igraph (R)](../../tools/igraph.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> igraph (R) 2.3.4 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more.
-- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 38 comparisons with the reference value 31 agree and 7 differ, on gnp\_und\_dense, les\_miserables, real\_weights\_und, uniform\_weights and weighted\_und.
+- <a id="why-spinglass-pyigraph"></a>**[igraph (Python)](../../tools/pyigraph.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Spinglass is simulated annealing, and one run gives one of many outcomes. On these networks igraph's runs end at a lower energy than the one run behind the reference value; lower is better. igraph (Python) 1.0.0 was run. Of 22 comparisons with the reference value 15 agree and 7 differ, on gnp\_und\_dense, les\_miserables, real\_weights\_und, uniform\_weights and weighted\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

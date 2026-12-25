@@ -18,7 +18,7 @@
 # tied: residual 0, coreness 1/sqrt(n)). For the same reason unexplained_entries stays 0.
 # 8 to 13 (def-fix-4), a rise: five entries had been counted as corroborated by a value that the
 # harness's own R script or the definition's own twin computes, which is no second source
-# (agreement/lineage.toml, in_house and computes): core_periphery_weighted, lr_qap_exact,
+# (agreement/lineage.toml at the time, agreement/delivers.tsv now): core_periphery_weighted, lr_qap_exact,
 # lr_qap_y_exact, ergm_fit_exact5_dir_gwesp, ergm_fit_exact5_dir_ttriple. Each is named in
 # agreement/no_second_source.toml. No value changed with this.
 # 12 to 17 (batch-3): the two rises above together.
@@ -69,10 +69,30 @@
 # 99 to 88 (corroborate-9): biconnected components and Kosaraju's as sets, Girvan-Newman (two entries), the cycle bases
 # (two), the 2-colouring, the maximal matching, the Euler circuits (two) and classical scaling (four) leave; the orders in which
 # NetworkX lists the components (nxo_kosaraju_order, nxo_biconnected_order) and nothing else come.
-uncorroborated_entries = 166
+# 118 to 180 (single-fix), a raise: agreement/delivers.tsv says for each tool side what the tool delivers. 62 entries
+# lose a second source that was a script written here on the tool's input or on its distances and flows (145 of
+# 2441 sides); nxo_prominent_group and nxo_prominent_greedy had agreed only on a marker (agreement/no_value.toml);
+# tree_mst_edges_prim and tree_mst_edges_boruvka became tree_mst_forest, which three libraries corroborate. The
+# reason of each is built from that file (kind `steps`) or in no_second_source.toml.
+# 180 to 195 (single-fix, on corroborate-9's 99 entries): the oracle scripts of all corroborated entries were read line
+# by line. 69 sides more give steps, not the value (the straight line of a surface distance, a cut picked by our walk,
+# a clique graph built by us, a search over sets, a value doubled to meet another tool). 14 entries gained a source by
+# corroborate-9; could_be_iso_*_perturbed did not (igraph gives the counts, the comparison is ours).
+# 195 to 202 (single-fix): the seven other spatial_knn entries, where SciPy is asked for every point and the script
+# picks the nearest three.
+# 202 to 192 (single-fix with corroborate-9's last commits): of the entries that branch settled, classical_mds_stress
+# stays here (its formula over a tool's points is ours).
 # 37 to 38 (defs-fix): bcapprox_spread, new, a bound on the spread of the sampled betweenness
 # (agreement/no_second_source.toml, kind bound).
-no_reference_entries = 38
+# 192 to 194 (single-fix with batch-5), a raise. In: krackhardt_dimensions and color_largest_first_successors, which
+# restate one tool's rule, and three that wait for the hosted update (ord_dijkstra_unit and ord_dijkstra_weighted for
+# graph-tool's values with NA for the parent of the source, panther for NetworkX's larger sample). Out:
+# classical_mds_stress has a second source, and nxo_harmonic_function_30_steps and nxo_local_global_weighted_12_steps
+# are counted as readings.
+uncorroborated_entries = 194
+# 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
+# rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
+no_reference_entries = 42
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -386,10 +406,28 @@ no_reference_entries = 38
 # shortest paths, search orders where two nodes tie, and the rows where structural_equivalence_correlation writes sna's 0
 # for a correlation that does not exist (structural_equivalence_correlation_missing holds their other pairs).
 # 4100 to 3786 (corroborate-9): the rows of the entries above.
-uncorroborated_rows = 6119
+# 4533 to 6899 (single-fix), a raise by the same rule: 2459 rows whose second side is steps or input, 38 rows of the
+# power-law fits where the tools now answer and differ or refuse (before, each side wrote -1 there); 510 rows that hold
+# only our own marker are `no_value` and are not counted at all (446 of them had counted as corroborated).
+# 6899 to 7637 (single-fix, on corroborate-9's 4100): the rows of those sides, and those where a restated definition
+# had carried the name of a tool that gave no value there.
+# 7637 to 7896 (single-fix): the 259 rows of those seven.
+# 7896 to 7615 (the same merge).
+# 7615 to 7620 (single-fix), a raise: PN centrality on the directed pair and ring (5 rows). The hand-solved cases take
+# the definition's own reading of a directed network, which nobody has confirmed ([[unsettled]] in lineage.toml).
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
-unexplained_entries = 0
+# 7620 to 7505 (single-fix with batch-5): 311 rows leave (readings 84, the power-law fits, the cycle and order sets where
+# a limit of the script had stood for a value, color_largest_first on directed networks 15) and 196 come. Of these 80
+# wait for the hosted update: 69 of ord_dijkstra_unit, ord_dijkstra_weighted and ord_bidir_dijkstra, 10 of panther, 1 of
+# nxs_from_prufer; the others are krackhardt_dimensions 36, color_largest_first_successors 16, 39 of the centre, the
+# periphery and the barycentre of a disconnected network, where a tool's error is no longer an answer, and
+# mixing_expansion_weighted 10.
+uncorroborated_rows = 7505
+# 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
+# rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
+# (agreement/no_second_source.toml), so they are counted here.
+unexplained_entries = 5
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
@@ -398,6 +436,13 @@ unexplained_entries = 0
 # nx_edge_betweenness_partition_lawful: harness/constant_references.tsv outcome b). None had a second source.
 # 59 to 61 (corroborate-9), a rise by two new entries, not by a value that lost its source: infomap_codelength_of_partition
 # and spinglass_energy_of_partition, where the runner recomputes the stated value from the stated partition.
+# 54 to 65 (single-fix), a raise: numbers are compared instead of bytes and markers left out, so a property that is 1
+# or -1 everywhere, beside a definition that writes the constant, is no longer counted as checked (22 lines in
+# harness/constant_references.tsv; an entry with rows of an answered -1 keeps those rows).
+# 65 to 72 (the same merge): corroborate-9's seven object checks. They are a real check (25 of the 72 are: the runner
+# tests the answered object and a planted wrong one fails), and the count says so apart from the other 47.
 # 54 to 56 (defs-fix): color_largest_first_valid and color_saturation_largest_first_valid, new object checks
 # on every graph (harness/constant_references.tsv outcome b).
-constant_entries = 56
+# 72 to 74 (single-fix with batch-5): the same two. 37 of the 74 are a real check, up from 25: twelve entries that compared
+# a 1 with a 1 are now answered with the object, and the runner tests it.
+constant_entries = 74

@@ -11,7 +11,7 @@ subgraph is planar is decided by the path addition of
 structure_nx_definition_oracle.py, no other tool's test. Needs the private tool
 prefix (tools/oracle_env.sh: Boost headers); without it the script is
 skipped and the committed goldens stay. Inputs and encodings:
-the candidate's adapter.
+the area's definition oracle.
 
     python3 oracles/planarity_boost_oracle.py
 """

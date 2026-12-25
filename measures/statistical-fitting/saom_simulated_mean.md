@@ -38,6 +38,8 @@ Simulates periods of network change under a stochastic actor-oriented model (Sni
 
 ## Saom sim mean {#saom_sim_mean}
 
+**One source on some networks:** `saom_sim_reciprocity` on 1 of 16.
+
 Measure id: `saom_sim_mean`. Original family: Statistical fitting.
 
 **Definition.** Simulates periods of network change under a stochastic actor-oriented model (Snijders): actors take ministeps at a common rate and toggle one tie by a multinomial logit of the objective function; returns, per run, the target statistics followed by the changed ties, the ministeps taken and no networks. The effects are named from the SAOM vocabulary; the covariates are the columns of the call.

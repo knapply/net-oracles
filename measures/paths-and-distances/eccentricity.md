@@ -42,6 +42,8 @@ Each node's largest distance to the nodes it reaches.
 
 ## Eccentricity {#eccentricity}
 
+**One source on some networks:** `eccentricity_weighted` on 1 of 11, `eccentricity_weighted_strength` on 1 of 11.
+
 Measure id: `eccentricity`. Original family: Paths and distances.
 
 **Definition.** Each node's largest distance to the nodes it reaches.

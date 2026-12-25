@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Current-flow betweenness {#concept-top}
 
+**Not established: one source.** [Current flow approx](#cx_current_flow_approx): see the first lines there.
+
 Family: [Centrality](index.html). Subfamily: Betweenness, load and flow. Concept id: `current_flow_betweenness`. 3 measures.
 
 ## Notation {#concept-notation}
@@ -44,6 +46,8 @@ Current-flow betweenness approximated from sampled pairs of nodes (random pairs 
 
 ## Current flow approx {#cx_current_flow_approx}
 
+**Not established: one source.** The value is one random run of a single tool, which no other run repeats (`cx_cfb_approx`).
+
 Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).
@@ -54,7 +58,7 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_current_flow_approx-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real\_small\_senate\_month, and no other source can confirm its value there. Of 17 comparisons with the reference value 17 agree and 0 differ.
+- <a id="why-cx_current_flow_approx-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real\_small\_senate\_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -68,6 +72,10 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 ## Current flow subset {#cx_current_flow_subset}
 
+**Not established for every form.** `cx_cfb_subset_nx`, `cx_ecfb_subset_nx`: the reading or the scale is NetworkX's own, which the reference restates.
+
+**One source on some networks:** `cx_cfb_subset` on 1 of 21.
+
 Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness of every node and edge for flow between given source and target nodes.
@@ -78,7 +86,7 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_current_flow_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. current\_flow\_betweenness\_centrality\_subset subtracts the all-pairs endpoint correction and returns negative values (F095). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 68 comparisons with the reference value 68 agree and 0 differ. Findings: [F095](../../findings.html#f095). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real\_small\_senate\_month, and no other source can confirm its value there. Of 68 comparisons with the reference value 68 agree and 0 differ.
+- <a id="why-cx_current_flow_subset-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. current\_flow\_betweenness\_centrality\_subset subtracts the all-pairs endpoint correction and returns negative values (F095). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 34 comparisons with the reference value 34 agree and 0 differ. Findings: [F095](../../findings.html#f095). **State by the comparisons alone** (not judged): NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real\_small\_senate\_month, and no other source can confirm its value there. Its value equals the reference on complete6, davis\_twomode, florentine, gnp\_und\_dense, karate, kite and 11 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement. Of 34 comparisons with the reference value 34 agree and 0 differ.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -96,6 +104,8 @@ Measure id: `cx_current_flow_subset`. Original family: Centrality.
 
 ## Cx current flow {#cx_current_flow}
 
+**One source on some networks:** `cx_cfb` on 1 of 21, `cx_cfb_raw` on 1 of 21, `cx_ecfb` on 17 of 21, `cx_ecfb_raw` on 17 of 21.
+
 Measure id: `cx_current_flow`. Original family: Centrality.
 
 **Definition.** Current-flow (random-walk) betweenness of every node and edge, from the grounded inverse of the Laplacian.
@@ -106,7 +116,7 @@ Measure id: `cx_current_flow`. Original family: Centrality.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_current_flow-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits. NetworkX 3.7 was run. Of 74 comparisons with the reference value 73 agree and 1 differs, on real\_small\_activsg200.
+- <a id="why-cx_current_flow-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX's solution of the linear system carries more rounding than the tolerance allows on networks above 100 nodes: a few parts in 10^12, checked against an evaluation with 35 digits. NetworkX 3.7 was run. Of 40 comparisons with the reference value 39 agree and 1 differs, on real\_small\_activsg200.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

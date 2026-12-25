@@ -19,11 +19,11 @@ which uses directed distances on directed fixtures.
 - Greedy modularity: the modularity of
   `nx.community.greedy_modularity_communities`. NetworkX breaks ties
   between equally good mergers by the order of its floating-point heap,
-  the candidate by node order, so the two can end in different partitions.
+  the entry by node order, so the two can end in different partitions.
   NetworkX's merge sequence is therefore replayed in exact arithmetic:
   when every merger it made was a best merger at the time (a pure
   tie-break difference) and its modularity differs from the one the
-  candidate's rule gives, the value is written on the fixtures the manifest
+  entry's rule gives, the value is written on the fixtures the manifest
   lists under `differs_on` and refused, with that reason, on any other. A
   merger that was not a best merger would be a NetworkX error, and the
   golden file is written so that the comparison fails loudly.
@@ -116,7 +116,7 @@ def lambda_sets(m, n):
 
 
 class TieBreak(Exception):
-    """NetworkX's greedy path differs from the candidate's only by tie-breaking."""
+    """NetworkX's greedy path differs from the entry's only by tie-breaking."""
 
 
 def greedy_with_tie_check(fx, weighted: bool, gamma: float):
@@ -204,7 +204,7 @@ def mean_reciprocal(fx, weighted: bool) -> float:
 
 
 def engine_rule_modularity(fx, weighted: bool, gamma: float) -> float:
-    """Modularity of the greedy partition under the candidate's tie rule
+    """Modularity of the greedy partition under the entry's tie rule
     (lowest-numbered groups merge first), in exact arithmetic, as the
     definition oracle computes it."""
     n = fx.n

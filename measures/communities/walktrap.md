@@ -42,6 +42,8 @@ Walktrap communities by merging nodes whose random-walk distributions are close;
 
 ## Walktrap {#walktrap}
 
+**One source on some networks:** `walktrap` on 3 of 21, `walktrap_cut2` on 8 of 20, `walktrap_membership` on 4 of 21, `walktrap_merges` on 15 of 21, `walktrap_steps2` on 4 of 21.
+
 Measure id: `walktrap`. Original family: Communities.
 
 **Definition.** Walktrap communities by merging nodes whose random-walk distributions are close; returns the best level, its modularity, the mergers and the modularity path.

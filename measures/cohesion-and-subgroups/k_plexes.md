@@ -42,6 +42,8 @@ Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbour
 
 ## K plexes {#k_plexes}
 
+**One source on some networks:** `k_plexes_2` on 24 of 33, `k_plexes_3_min5` on 21 of 30.
+
 Measure id: `k_plexes`. Original family: Cohesion and subgroups.
 
 **Definition.** Maximal k-plexes: node sets in which each member has at most k - 1 non-neighbours among the others.

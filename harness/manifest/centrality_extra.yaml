@@ -432,12 +432,6 @@ cx_cfb:
   oracles:
     definition:
       call: "throughput summed over pairs, currents from the Laplacian pseudo-inverse (numpy)"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G)"
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
@@ -456,12 +450,6 @@ cx_cfb_raw:
   oracles:
     definition:
       call: "as cx_cfb, unnormalized"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, normalized = False)"
       undefined_when: [disconnected, multi_edges]
@@ -511,12 +499,6 @@ cx_cfb_weighted:
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
-      expect: [{values: [nan]}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges no current flows and no pair is connected: a sum over no pairs reads
-        as 0, while the definition oracle reports the measure undefined, as for every
-        network without a connected pair. The definition does not choose between the two.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Current flow needs conductances that are not negative, as for cx_cfc_weighted: with a

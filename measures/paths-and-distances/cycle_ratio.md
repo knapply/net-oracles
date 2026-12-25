@@ -20,6 +20,8 @@ Minimum and maximum cycle ratio. Entries grouped here: Minimum/maximum cycle rat
 
 ## Minimum/maximum cycle ratio and mean cycle {#cycle_ratio}
 
+**Not established for every form.** `cr_cycle_valid`, `cr_cycle_valid_karp`: the reference is the same on every network, so a match says nothing about the tool.
+
 Measure id: `cycle_ratio`. Original family: Paths and distances.
 
 **Definition.** Minimum/maximum cycle ratio and mean cycle.

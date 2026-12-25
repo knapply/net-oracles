@@ -1134,7 +1134,7 @@ cyc_min_basis_weights_weighted_as_networkx:
       undefined_when: [negative_weights]
       undefined_reason: >-
         A negative edge of an undirected network is a negative cycle (walk along it and back),
-        so shortest paths with the weights as lengths, which choose the candidate cycles, are
+        so shortest paths with the weights as lengths, which choose the cycles to start from, are
         not defined.
 
 nxo_directed_clustering_weighted_as_networkx:

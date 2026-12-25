@@ -38,9 +38,8 @@ cx_percolation_weighted	networkx	tags
 cx_reaching_global_weighted	networkx	tags
 cx_reaching_local_weighted	networkx	tags
 cx_voterank	networkx	fixtures
-dm_barycenter_weighted	definition	tags
 dm_barycenter_weighted	networkx	tags
-dm_periphery_weighted	definition	tags
+dm_periphery_weighted	networkx	tags
 edge_betweenness_weighted	networkx	tags
 effective_size	manynet	tags
 efficiency	manynet	tags
@@ -57,11 +56,11 @@ eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
 eigenvector_weighted_networkx	graphtool	tags
 epi_sir_continuous	igraph	tags
-ergm_terms_change_sums_directed	definition	fixtures
+ergm_terms_change_sums_directed	ergm	fixtures
 ergm_terms_change_sums_directed_contested	ergm	tags
 ergm_terms_change_sums_undirected_contested	ergm	tags
 ergm_terms_stats_directed_contested	ergm	tags
-ergm_terms_stats_undirected	definition	fixtures
+ergm_terms_stats_undirected	ergm	fixtures
 fast_greedy	igraph	tags
 fast_greedy_membership	networkx	tags
 fast_greedy_weighted	igraph	tags
@@ -111,7 +110,7 @@ rem_fit_ties	remstats	fixtures
 st_hampath	networkx	fixtures
 st_kfactor_edges	networkx	fixtures
 st_mwm_pairs	networkx	fixtures
-st_triads	definition	tags
+st_triads	networkx	tags
 triad_census	igraph	tags
 triad_census	pyigraph	tags
 voronoi_radius1	pyigraph	fixtures

@@ -38,6 +38,8 @@ Colliders. Entries grouped here: Colliders.
 
 ## Colliders {#nxs_colliders}
 
+**Not established for every form.** `nxs_colliders_order`, `nxs_v_structures_order`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
 Measure id: `nxs_colliders`. Original family: Graph theory and combinatorics.
 
 **Definition.** Colliders.

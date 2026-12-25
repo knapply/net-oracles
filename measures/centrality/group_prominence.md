@@ -36,6 +36,10 @@ Prominent group. Entries grouped here: Prominent group.
 
 ## Prominent group {#nxo_prominent}
 
+**Not established for every form.** `nxo_prominent_greedy`: the answer follows NetworkX's own order or tie rule, which the reference restates. `nxo_prominent_group`, `nxo_prominent_group_options`: the answer follows one tool's own search order.
+
+**One source on some networks:** `nxo_prominent_value` on 2 of 26, `nxo_prominent_value_options` on 4 of 8.
+
 Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
 **Definition.** Prominent group.
@@ -46,7 +50,7 @@ Measure id: `nxo_prominent`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-nxo_prominent-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. prominent\_group misses the best group on disconnected graphs (F002); prominent\_group overstates the best group on directed graphs (F115); prominent\_group raises KeyError on directed graphs that are not strongly connected (F290); prominent\_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 70 comparisons with the reference value 68 agree and 2 differ. Findings: [F001](../../findings.html#f001), [F002](../../findings.html#f002), [F115](../../findings.html#f115), [F290](../../findings.html#f290), [F291](../../findings.html#f291). **State by the comparisons alone** (checked, differs by convention): On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 70 comparisons with the reference value 68 agree and 2 differ, on real\_weights\_dir and real\_weights\_und.
+- <a id="why-nxo_prominent-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. prominent\_group misses the best group on disconnected graphs (F002); prominent\_group overstates the best group on directed graphs (F115); prominent\_group raises KeyError on directed graphs that are not strongly connected (F290); prominent\_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 42 comparisons with the reference value 40 agree and 2 differ. Findings: [F001](../../findings.html#f001), [F002](../../findings.html#f002), [F115](../../findings.html#f115), [F290](../../findings.html#f290), [F291](../../findings.html#f291). **State by the comparisons alone** (checked, differs by convention): On directed networks NetworkX's search can overstate the best group (F115), and with fractional weights it adds or drops shortest paths because it compares their lengths exactly (F001). With the weights scaled to whole numbers it gives the reference value on the two networks where it differs. NetworkX 3.7 was run. Of 42 comparisons with the reference value 40 agree and 2 differ, on real\_weights\_dir and real\_weights\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

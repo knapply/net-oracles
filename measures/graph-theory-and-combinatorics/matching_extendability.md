@@ -38,6 +38,8 @@ Maximal extendability. Entries grouped here: Maximal extendability.
 
 ## Maximal extendability {#maximal_extendability}
 
+**One source on some networks:** `maximal_extendability` on 1 of 7.
+
 Measure id: `maximal_extendability`. Original family: Two-mode and bipartite.
 
 **Definition.** Maximal extendability.

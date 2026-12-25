@@ -173,8 +173,9 @@ class ObjectiveOptima(unittest.TestCase):
             for params in ({"fn": "leiden", "objective": "modularity"}, {"fn": "infomap"},
                            {"fn": "spinglass"}):
                 self.assertIsNone(self.optimum(params, fx))
-        # spinglass takes no disconnected graph
-        self.assertIsNone(self.optimum({"fn": "spinglass"}, graph(4, [(0, 1), (2, 3)])))
+        # the least spinglass energy exists on a disconnected graph too, though igraph takes none: two
+        # edges, each its own part, give -2 (1 - k_i k_j / 2m) = -2 (1 - 1/4)
+        close(self, self.optimum({"fn": "spinglass"}, graph(4, [(0, 1), (2, 3)])), [-1.5])
 
     def test_the_committed_tool_values_respect_the_bound(self):
         # every tool's committed value on a fixture where the bound is written is on its side

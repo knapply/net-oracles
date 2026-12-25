@@ -28,12 +28,6 @@ vf2pp_iso:
                      southern_women, twomode_random, twomode_weighted, uniform_weights,
                      weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
-      expect: [{values: [1]}]
-      differs_when: [null_graph]
-      reason: >-
-        Two null graphs: the empty map is an isomorphism, as the definition oracle reports;
-        NetworkX's vf2pp_is_isomorphic reports none for graphs without nodes, and the entry
-        follows it.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
       expect: [{values: [0]}]
@@ -44,7 +38,9 @@ vf2pp_iso:
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid
-        pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25).
+        pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25). Two graphs without
+        nodes: the empty map is an isomorphism (nx.is_isomorphic agrees), and VF2++ lists none.
+      differs_when: [null_graph]
     nauty:
       call: pynauty.autgrp group order when the network is isomorphic to its node-reversed copy,
         capped at 5000
@@ -86,12 +82,6 @@ vf2pp_iso_labels:
                      southern_women, twomode_random, twomode_weighted, uniform_weights,
                      weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
-      expect: [{values: [1]}]
-      differs_when: [null_graph]
-      reason: >-
-        Two null graphs: the empty map is an isomorphism, as the definition oracle reports;
-        NetworkX's vf2pp_is_isomorphic reports none for graphs without nodes, and the entry
-        follows it.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
       expect: [{values: [0]}]
@@ -102,12 +92,14 @@ vf2pp_iso_labels:
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid
-        pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25).
+        pairs; fuzzing meets it on small digraphs with loops (fuzz.md, O25). Two graphs without
+        nodes: the empty map is an isomorphism (nx.is_isomorphic agrees), and VF2++ lists none.
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
+      differs_when: [null_graph]
     nauty:
       call: as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000
       undefined_reason: >-

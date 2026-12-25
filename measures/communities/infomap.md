@@ -36,6 +36,8 @@ Infomap. Entries grouped here: Infomap.
 
 ## Infomap {#infomap}
 
+**Not established for every form.** `infomap_native`, `infomap_native_weighted`, `infomap_partition`, `infomap_partition_weighted`, `infomap_quality`: only a limit is compared, not a value. `infomap_codelength`: the value is one random run of a single tool, which no other run repeats.
+
 Measure id: `infomap`. Original family: Communities.
 
 **Definition.** Infomap.

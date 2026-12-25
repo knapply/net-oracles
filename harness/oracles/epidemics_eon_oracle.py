@@ -8,8 +8,8 @@ moving to I at rate beta per arc from an I node (the arc's multiplicity as
 the transmission weight; loops left out, as an infected node never infects
 itself) and I moving to S (SIS) or R (SIR) at rate gamma. The mean share of
 I and R at each time of `at` (the state after the last event before it) and
-the final share of R, over RUNS runs. Inputs and encodings: the candidate's
-adapter.
+the final share of R, over RUNS runs. Inputs and encodings: the area's
+definition oracle.
 
     ~/oracle-envs/eon/bin/python oracles/epidemics_eon_oracle.py
 """

@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Geodesic distances {#concept-top}
 
+**Not established: one source.** [Johnson lengths](#nxs_johnson_lengths): see the first lines there.
+
 Family: [Paths and distances](index.html). Subfamily: Shortest paths. Concept id: `geodesic_distances`. 6 measures.
 
 ## Notation {#concept-notation}
@@ -70,6 +72,10 @@ Measure id: `distances`. Original family: Paths and distances.
 
 ## Fw tree {#nxs_fw_tree}
 
+**Not established for every form.** `nxs_fw_tree_pred`, `nxs_fw_tree_pred_negative`: the answer follows NetworkX's own order or tie rule, which the reference restates.
+
+**One source on some networks:** `nxs_fw_tree_dist` on 1 of 36.
+
 Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 
 **Definition.** Fw tree.
@@ -88,13 +94,19 @@ Measure id: `nxs_fw_tree`. Original family: Graph theory and combinatorics.
 
 ## Johnson lengths {#nxs_johnson_lengths}
 
+**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`nxs_johnson_lengths`).
+
 Measure id: `nxs_johnson_lengths`. Original family: Paths and distances.
 
 **Definition.** Johnson lengths.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output. <a href="#why-nxs_johnson_lengths-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
+
+**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
+
+- <a id="why-nxs_johnson_lengths-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5\_dir, complete6, cycle7\_dir, davis\_twomode, florentine, gnp\_dir\_dense and 29 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
