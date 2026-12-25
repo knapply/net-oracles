@@ -137,6 +137,24 @@ class Within(unittest.TestCase):
             self.assertFalse(holds([nan] * 3), name)
             self.assertFalse(holds([0.3] * 3), name)
 
+    def test_the_other_side_is_held_to_the_right_value(self):
+        nan = math.nan
+        loop, edge = [(0, 0, 3.0), (0, 1, 0.0), (1, 0, 0.0)], [(0, 0, 0.0)]
+        both = [(0, 2, 1.0), (1, 2, 1.0), (2, 1, 1.0)]
+        path = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0), (3, 4, 1.0)]           # a square with a tail
+        parts, square = tuple(1000.0 + v for v in range(5)), (2000.0, 2001.0, 2002.0, 2003.0)
+        for name, n, edges, directed, tool, right, wrong in (
+                ("other_is_largest_mean_weight", 2, loop, True, [nan], [3.0], [0.0]),
+                ("other_is_least_mean_weight", 2, loop, True, [nan], [0.0], [3.0]),
+                ("other_is_pagerank_weighted", 1, edge, True, [nan], [1.0], [0.5]),
+                ("cycles_left_out", 3, both, True, [], [(1.0, 2.0)], [(0.0, 2.0)]),
+                ("blocks_not_maximal", 5, path, False, [parts], [parts, square], [parts, square[:3]]),
+                ("other_is_best_cutoff", 3, [(0, 1, 1.0), (0, 2, 1.0), (2, 0, 1.0)], True, [1.0], [2.0], [3.0])):
+            self.assertTrue(triage.cmod.holds(name, n, edges, directed, tool, right), name)
+            self.assertFalse(triage.cmod.holds(name, n, edges, directed, tool, wrong), name)
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [], [parts, square]))
+        self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
+
     def test_cycle_entered_late(self):
         for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
                            ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):

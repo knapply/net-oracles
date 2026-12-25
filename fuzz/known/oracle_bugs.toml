@@ -564,6 +564,7 @@ against = ["definition"]
 # igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 98 on senate_month)
 same_as = "definition/gt_plfit_xmin_as_igraph"
 within = {rel = 0.75}
+cause = "other_is_best_cutoff"
 what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
 [[key]]
@@ -574,6 +575,7 @@ group = "O32"
 against = ["definition", "networkx"]
 # a list of node sets has no size of difference
 within = {shape = true}
+cause = "blocks_not_maximal"
 what = "igraph's cohesive blocks are not always the maximal k-connected sets (F096): on m005_gnp_sparse of seed 20261226000 it gives a 2-block of 26 nodes and one of 4 (7, 17, 32, 42) where NetworkX's 2-component of 29 nodes holds both"
 
 # Found when the Boost driver joined the fuzz lane; fuzz.md, O33.
@@ -583,7 +585,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_cost"
+cause = ["one_loop_all_cost", "other_is_least_mean"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -594,7 +596,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_cost"
+cause = ["one_loop_all_cost", "other_is_largest_mean"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -605,7 +607,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_cost"
+cause = ["one_loop_all_cost", "other_is_least_ratio"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -616,7 +618,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_cost"
+cause = ["one_loop_all_cost", "other_is_largest_ratio"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -627,7 +629,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_weight"
+cause = ["one_loop_all_weight", "other_is_least_mean_weight"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -638,7 +640,7 @@ tool = "boost"
 class = "oracle_bug"
 group = "O33"
 against = ["definition"]
-cause = "one_loop_all_weight"
+cause = ["one_loop_all_weight", "other_is_largest_mean_weight"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
@@ -649,7 +651,7 @@ entry = "pagerank_weighted"
 tool = "jgrapht"
 class = "oracle_bug"
 group = "O34"
-cause = "weightless_node"
+cause = ["weightless_node", "other_is_pagerank_weighted"]
 # scores that sum to 1; the cause holds every score to the value the defect gives
 within = {abs = 1.0, nonfinite = "tool"}
 what = "JGraphT's PageRank divides 0 by 0 at a node whose edges all weigh 0 (F202): the nodes they lead to get NaN, and the others the scores of the first step"
@@ -659,7 +661,7 @@ entry = "pagerank_weighted"
 tool = "jgrapht"
 class = "oracle_bug"
 group = "O35"
-cause = "loop_after_first_without_weight"
+cause = ["loop_after_first_without_weight", "other_is_pagerank_weighted"]
 # scores that sum to 1; the cause holds every score to the value the defect gives
 within = {abs = 1.0, nonfinite = "tool"}
 what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node has no edge of positive weight (F203), and the others the scores of the first step"
@@ -669,7 +671,7 @@ entry = "pagerank_networkx"
 tool = "jgrapht"
 class = "oracle_bug"
 group = "O35"
-cause = "loop_after_isolated_first"
+cause = ["loop_after_isolated_first", "other_is_pagerank"]
 # scores that sum to 1; the cause holds every score to the value the defect gives
 within = {abs = 1.0, nonfinite = "tool"}
 what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node is isolated (F203), and the others the scores of the first step"
@@ -680,7 +682,7 @@ entry = "cyc_simple"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O37"
-cause = "cycle_entered_late"
+cause = ["cycle_entered_late", "cycles_left_out"]
 # a cycle that igraph invents is on no key
 within = {fewer = true}
 what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"
@@ -690,7 +692,7 @@ entry = "cyc_simple_bound4"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O37"
-cause = "cycle_entered_late"
+cause = ["cycle_entered_late", "cycles_left_out_four"]
 # a cycle that igraph invents is on no key
 within = {fewer = true}
 what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"

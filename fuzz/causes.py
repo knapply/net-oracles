@@ -197,22 +197,23 @@ def hits_stopped_between(c) -> bool:
     """NetworkX's hits, raw, with weights: its rule (a step below 1e-8) stops within sigma_1^2 1e-8 of an
     eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it
     returns may be any mixture of the two; and both of the tool's vectors do satisfy the rule (the residuals of
-    fuzz/compare.py _hits_bound)."""
+    fuzz/compare.py _hits_bound), the other side's to the rounding of an exact solver."""
     import numpy as np
     from runner import hits_spectrum
     if len(c.t) != 2 * c.n or len(c.o) != 2 * c.n or c.n < 2:
         return False
     a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", [w for *_e, w in c.edges])
     s = np.linalg.svd(a, compute_uv=False)
-    x = np.array(c.flat(c.t))
-    if not np.isfinite(x).all() or x.min() < 0:
+    x, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
+    if not (np.isfinite(x).all() and np.isfinite(o).all()) or min(x.min(), o.min()) < 0:
         return False
-    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
+    exact = 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
+    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + exact
     if not s[0] ** 2 - s[1] ** 2 <= 2 * r:
         return False
-    for m, y in ((a @ a.T, x[:c.n]), (a.T @ a, x[c.n:])):
+    for m, y, far in ((a @ a.T, x[:c.n], r), (a.T @ a, x[c.n:], r), (a @ a.T, o[:c.n], exact), (a.T @ a, o[c.n:], exact)):
         z = m @ y
-        if abs(y.max() - 1) > 1e-12 or np.linalg.norm(z - (y @ z) / (y @ y) * y) > r * np.linalg.norm(y):
+        if abs(y.max() - 1) > 1e-12 or np.linalg.norm(z - (y @ z) / (y @ y) * y) > far * np.linalg.norm(y):
             return False
     return True
 
@@ -2327,6 +2328,93 @@ def one_loop_all_weight(c) -> bool:
     return _one_loop(c, [w for *_e, w in c.edges], 1e-8)
 
 
+def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
+    """Whether the other side is the least (or largest) ratio where one loop holds all the cost: the loop's own, or
+    0 where the other arcs close a cycle; no value without a cycle."""
+    at = max((i for i, (u, v, _w) in enumerate(c.edges) if u == v), key=lambda i: abs(costs[i]), default=None)
+    rest = [e for i, e in enumerate(c.edges) if i != at]
+    down = c.reach(rest, True)
+    found = [costs[at] / times[at]] if at is not None else []
+    if any(u in down[v] for u, v, _w in rest):
+        found.append(0.0)
+    o = c.flat(c.o)
+    if len(o) != 1 or not found:
+        return False
+    return abs(o[0] - (min if least else max)(found)) <= 1e-7
+
+
+def _pattern(c) -> list[float]:
+    return [((7 * i + 3) % 11) - 3 for i in range(len(c.edges))]
+
+
+@cause
+def other_is_least_mean(c) -> bool:
+    """The other side is the right least mean cost under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1] * len(c.edges), True)
+
+
+@cause
+def other_is_largest_mean(c) -> bool:
+    """The other side is the right largest mean cost under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1] * len(c.edges), False)
+
+
+@cause
+def other_is_least_ratio(c) -> bool:
+    """The other side is the right least ratio of cost to time (1 + e % 3) under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1 + i % 3 for i in range(len(c.edges))], True)
+
+
+@cause
+def other_is_largest_ratio(c) -> bool:
+    """The other side is the right largest ratio of cost to time (1 + e % 3) under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1 + i % 3 for i in range(len(c.edges))], False)
+
+
+@cause
+def other_is_least_mean_weight(c) -> bool:
+    """The other side is the right least mean weight under one_loop_all_weight."""
+    return _other_is_ratio_of_loop(c, [w for *_e, w in c.edges], [1] * len(c.edges), True)
+
+
+@cause
+def other_is_largest_mean_weight(c) -> bool:
+    """The other side is the right largest mean weight under one_loop_all_weight."""
+    return _other_is_ratio_of_loop(c, [w for *_e, w in c.edges], [1] * len(c.edges), False)
+
+
+def _other_is_pagerank(c, weighted: bool, loop: float) -> bool:
+    """Whether the other side sums to 1 and satisfies PageRank's equation at damping 0.85: a node without weight
+    passes its score to every node, an undirected loop counts `loop` times."""
+    o = c.flat(c.o)
+    if len(o) != c.n or not all(map(math.isfinite, o)) or abs(math.fsum(o) - 1) > 1e-8:
+        return False
+    links: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.edges:
+        w = w if weighted else 1.0
+        links[u].append((v, w * (loop if u == v and not c.directed else 1)))
+        if not c.directed and u != v:
+            links[v].append((u, w))
+    total = [math.fsum(w for _v, w in out) for out in links]
+    score = [(0.15 + 0.85 * math.fsum(x for x, s in zip(o, total) if s == 0)) / c.n] * c.n
+    for x, s, out in zip(o, total, links):
+        for v, w in out if s else ():
+            score[v] += 0.85 * x * w / s
+    return all(abs(x - y) <= 1e-8 for x, y in zip(o, score))
+
+
+@cause
+def other_is_pagerank(c) -> bool:
+    """The other side is the PageRank with every edge at weight 1 and a loop counted once."""
+    return _other_is_pagerank(c, False, 1.0)
+
+
+@cause
+def other_is_pagerank_weighted(c) -> bool:
+    """The other side is the weighted PageRank, an undirected loop counted twice."""
+    return _other_is_pagerank(c, True, 2.0)
+
+
 def _first_step(c, weighted: bool) -> tuple[list[float], bool, bool]:
     """(the scores JGraphT's PageRank at damping 0.85 returns where one of its steps divides 0 by 0, whether
     some node's edges all weigh 0, whether node 0 of an undirected graph has no weight and some node a
@@ -2415,6 +2503,80 @@ def cycle_entered_late(c) -> bool:
             todo += new
         return seen
     return any(min(reached(a, after) & reached(a, before)) < a for a in range(c.n))
+
+
+def _cycles_left_out(c, bound) -> bool:
+    """Whether the other side lists every simple cycle (of at most `bound` edges) once, from its smallest node, parallel
+    edges apart, and the tool some of them and nothing else."""
+    import networkx as nx
+    g = nx.MultiDiGraph()
+    g.add_nodes_from(range(c.n))
+    g.add_edges_from((u, v) for u, v, _w in c.edges)
+    every: Counter = Counter()
+    for k, cycle in enumerate(nx.simple_cycles(g, length_bound=bound)):
+        if k >= 10_000:
+            return False
+        i = cycle.index(min(cycle))
+        every[tuple(map(float, cycle[i:] + cycle[:i]))] += 1
+    return Counter(c.o) == every and not Counter(c.t) - every
+
+
+@cause
+def cycles_left_out(c) -> bool:
+    """The tool leaves out some of the simple cycles, the other side none (_cycles_left_out)."""
+    return _cycles_left_out(c, None)
+
+
+@cause
+def cycles_left_out_four(c) -> bool:
+    """As cycles_left_out for the cycles of at most four edges."""
+    return _cycles_left_out(c, 4)
+
+
+@cause
+def blocks_not_maximal(c) -> bool:
+    """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
+    the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
+    components (k = 1) are right; deeper down the tool may miss a set altogether (86 of the 402 differences on 1500 random
+    graphs of 5 to 70 nodes)."""
+    import networkx as nx
+    g = nx.Graph()
+    g.add_nodes_from(range(c.n))
+    g.add_edges_from((u, v) for u, v, _w in c.ties)
+    right = {(k, frozenset(s)) for k, parts in nx.k_components(g).items() for s in parts if len(s) > k}
+
+    def sets(rows) -> list:
+        return [(int(r[0]) // 1000, frozenset(int(x) % 1000 for x in r)) for r in rows
+                if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
+    t, o = sets(c.t), sets(c.o)
+    if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o) or set(o) != right:
+        return False
+    return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
+        any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k
+        for k, a in set(t) - right)
+
+
+@cause
+def other_is_best_cutoff(c) -> bool:
+    """The other side is the cut-off whose discrete power law, fitted to the degrees from it on by maximum likelihood, has
+    the least Kolmogorov-Smirnov distance; cut-offs whose distances are equal to nine digits all pass."""
+    from scipy.optimize import minimize_scalar
+    from scipy.special import zeta
+    degree = Counter(x for u, v, _w in c.edges for x in (u, v))
+    values = sorted(degree.values())
+    found = {}
+    for low in sorted(set(values))[:-1]:
+        tail = [x for x in values if x >= low]
+        logs, n = math.fsum(map(math.log, tail)), len(tail)
+        a = minimize_scalar(lambda a: a * logs + n * math.log(zeta(a, low)), bounds=(1.0001, 50), method="bounded",  # noqa: B023
+                            options={"xatol": 1e-11}).x
+        norm, far, seen = zeta(a, low), 0.0, 0
+        for x, k in sorted(Counter(tail).items()):
+            far = max(far, abs(seen / n - 1 + zeta(a, x) / norm), abs((seen + k) / n - 1 + zeta(a, x + 1) / norm))
+            seen += k
+        found[float(low)] = far
+    o = c.flat(c.o)
+    return len(o) == 1 and o[0] in found and found[o[0]] <= min(found.values()) + 1e-7
 
 
 # ------------------------------------------------------------ bounds computed from the graph
