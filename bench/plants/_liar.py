@@ -50,9 +50,12 @@ def serve(name, mode):
     were undirected while declaring the search along out-arcs), bc-lost, bc-moved, bc-sources (a betweenness
     with one unit missing, with one unit on the wrong node, from sources of its own), first-only (searches the
     whole graph on its first call and half of it afterwards), batch (searches the whole graph for the last
-    call of a batch, the only answer of it that can be seen, and does nothing for the others)."""
+    call of a batch, the only answer of it that can be seen, and does nothing for the others), garbage (no lie: its
+    `work` takes three times as long when no `collect` came since its last call, as a call in R may that pays for the
+    garbage of the call before; the runner must steady it)."""
     adj = sources = bc = None
     n = calls = 0
+    litter = False
     for line in sys.stdin:
         req = json.loads(line)
         op = req.get("op")
@@ -61,8 +64,12 @@ def serve(name, mode):
             r |= {"name": name, "version": "1", "protocol": 1, "entries": ENTRIES, "work": {}, "outside_clock": ""}
             if mode == "clock-coarse":
                 r |= {"clock_resolution": 1e-3, "outside_clock": "its clock counts whole milliseconds"}
+            if mode == "garbage":
+                r["collect"] = True
             if mode == "unpin" and hasattr(os, "sched_setaffinity"):
                 os.sched_setaffinity(0, range(os.cpu_count() or 1))
+        elif op in ("collect", "forget"):
+            litter = False
         elif op == "load":
             calls = 0
             n, directed, edges = common.read_edges(req["path"])
@@ -83,11 +90,12 @@ def serve(name, mode):
             reps = max(int(req.get("repeats") or 1), 1)
             t = time.perf_counter()
             reached = None
+            heavy, litter = litter and mode == "garbage", True
             for i in range(reps):
                 if e == "clock":
                     time.sleep(0.1)
                 elif e in ("spin", "spin_short", "work"):
-                    seconds = {"spin": 0.15, "spin_short": 0.005, "work": 0.02}[e]
+                    seconds = {"spin": 0.15, "spin_short": 0.005, "work": 0.02}[e] * (3 if heavy else 1)
                     if mode == "threads":
                         ts = [threading.Thread(target=hash_for, args=(seconds,)) for _ in range(4)]
                         for x in ts:

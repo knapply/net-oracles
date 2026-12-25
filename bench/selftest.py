@@ -87,7 +87,7 @@ def main():
     rounds = os.path.join(HERE, "rounds.py")
     # every core offered (mode all): the thread plant needs cores to exceed its one declared thread on
     run([rounds, "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,plant_first_only,plant_batch,"
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,plant_first_only,plant_batch,plant_garbage,"
          "plant_wrong_graph,plant_reversed,plant_ignore_direction",
          "--measures", "bfs,clock,spin,work,spin_short,alloc,alloc_child,rest", "--rounds", "7", "--out", c1, "--job", "plants"] + busy_ok)
     run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
@@ -203,6 +203,9 @@ def main():
     expect("plants", "plant_halfwork", "bfs", "unequal-work")
     expect("plants", "plant_first_only", "bfs", "unequal-work (after a timed call")
     expect("plants", "plant_batch", "bfs", "batch-short")
+    for c in cell("plants", "plant_garbage", "work"):  # 20 ms, or 60 ms where the runner does not have it collect first
+        if c["status"] != "ok" or max(c["samples"]) > 0.04 or "collect" not in c:
+            bad.append(f"plant_garbage work: a timed call paid for the garbage of the one before ({c['samples']}, collect {c.get('collect')})")
     for t in ("networkx", "pyigraph"):
         expect("plants", t, "bfs", "unequal-work", False)
     for c in cell("plants", "plant_wrong_graph", "bfs"):

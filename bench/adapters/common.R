@@ -106,7 +106,9 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
     resp <- tryCatch({
       if (identical(op, "hello")) {
         list(op = op, ok = TRUE, name = tool, version = as.character(version()), protocol = 1,
-             entries = as.list(sort(c("load", names(calls)))), work = structure(list(), names = character()), outside_clock = "", forget = TRUE)
+             entries = as.list(sort(c("load", names(calls)))), work = structure(list(), names = character()), outside_clock = "", forget = TRUE, collect = TRUE)
+      } else if (identical(op, "collect")) {  # before every timed call: else some calls pay for the garbage of earlier ones
+        invisible(gc()); list(op = op, ok = TRUE)
       } else if (identical(op, "forget")) {  # nothing is kept with the graph: free the memory of earlier calls
         invisible(gc()); list(op = op, ok = TRUE)
       } else if (identical(op, "load")) {
@@ -183,7 +185,7 @@ bench_main <- function(tool, version, load, calls, threads = function(t) 1L, not
     } else {
       G <- load(ctx); ctx$edges <- NULL; rm(d); invisible(gc()); reset <- reset_peak()
       for (r in seq_len(reps)) {
-        t <- .now(); digest <- calls[[measure]](G, ctx)
+        invisible(gc()); t <- .now(); digest <- calls[[measure]](G, ctx)
         times <- c(times, .now() - t)
         if (budget > 0 && sum(times) > budget / 2) break
       }

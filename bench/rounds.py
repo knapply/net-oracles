@@ -183,6 +183,13 @@ class Subject:
         if self.hello.get("forget"):
             self.s.request({"op": "forget"}, 300)
 
+    def collect(self):
+        """Have a runtime that frees memory in pauses of its own choosing (R) do so now, outside the clock, so that no timed
+        call pays for the garbage of the calls before it (PROTOCOL.md `collect`). Returns the seconds it took, or None."""
+        if not self.hello.get("collect"):
+            return None
+        return self.s.request({"op": "collect"}, 300)[1]
+
     def memory(self, mid, base, peak, method):
         """The memory part of the record of the watched call just made."""
         return cell_memory(self.preload_mb, base, peak, self.s.watch_procs, method, self.primed, self.s.kernel_seen,
@@ -298,6 +305,7 @@ def after_rounds(subj, w, cell, mid, a):
         req["spec"] = subj.entries[mid]
 
     def one(reps):
+        subj.collect()
         ans, outer, _ = subj.s.request(req | {"repeats": reps}, a.budget * reps)
         secs = seconds_of(ans) if ans and ans.get("status") == "ok" else []
         if secs and ans.get("handle") is not None:
@@ -592,6 +600,7 @@ def main():
                 for _ in range(3):
                     if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
                         break
+                    subj.collect()
                     trial, _, _ = subj.s.request(req | {"repeats": reps}, a.budget * reps)
                     if trial and trial.get("handle") is not None:
                         subj.answer(trial["handle"], a.budget)
@@ -611,7 +620,7 @@ def main():
                         peak, method = subj.s.memory_peak()
                         mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
-                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": []}
+                                   "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem, "answers": 0, "others": [], "collect": []}
             # rounds, rotated order
             for r in range(a.rounds):
                 k = len(parts)
@@ -625,6 +634,9 @@ def main():
                            "repeats": w["reps"], "keep": True}
                     if subj.entries.get(mid):
                         req["spec"] = subj.entries[mid]
+                    took = subj.collect()
+                    if took is not None:
+                        w["collect"].append(took)
                     ans, outer, cpu = subj.s.request(req, a.budget * w["reps"])
                     foreign = subj.s.foreign
                     if ans and ans.get("status") == "ok" and ans.get("handle") is not None:
@@ -663,7 +675,8 @@ def main():
                        "fresh": bool(subj.hello.get("forget")) or subj.s.kernel == "child", "start": subj.start_s.get(mid)}, digest=w["digest"],
                        cpus_allowed=len(allowed) if allowed else None, memory=mem, settle=round(w.get("settle", 0.0), 3),
                        memory_mb=mem.get("above_preload_mb") if mem else None, note=note[-300:] if note else "",
-                       answers_checked=w["answers"], other_digests=w["others"], **extra)
+                       answers_checked=w["answers"], other_digests=w["others"],
+                       **({"collect": round(statistics.median(w["collect"]), 6)} if w["collect"] else {}), **extra)
             line = "  ".join(f"{s.name}={statistics.median(warm[s.name]['inner']):.3g}" for s in parts
                              if s.name in warm and warm[s.name]["inner"])
             if line:

@@ -147,7 +147,7 @@ class EveryMeasureEveryTool(unittest.TestCase):
     def test_the_convention_is_on_the_page(self):
         page = V.page({}, [], [{"entry": "closeness", "group": "g", "mode": "one", "graph": "g", "class": "c", "subject": "x", "label": "closeness",
                                 "job": "g/r1", "status": "unsupported", "flags": "", "verdict": "unsupported", "threads": None, "ratio": None,
-                                "median_seconds": None, "peak_mb": None, "batched": False, "note": "", "role": "tool", "samples": 0, "replicate_flag": "", "planned": 1, "finished": 0}],
+                                "median_seconds": None, "peak_mb": None, "batched": False, "note": "", "role": "tool", "samples": 0, "replicate_flag": "", "planned": 1, "finished": 0, "joint_verdict": "", "joint_ratio": None}],
                       {("g/r1", "one"): 0.1}, [], meas=MEAS)
         self.assertIn("nodes that cannot be reached differently", page)
 
@@ -515,11 +515,12 @@ class Page(unittest.TestCase):
         aa, rows, band = V.analyse(jobs, cells, MEAS)
         page = V.page(jobs, aa, rows, band, [], cells)
         self.assertIn("| igraph 1.6.0 |", page)
-        self.assertIn("| 3 (2 to 8, by processor) |", page)
+        self.assertIn("| 2 on A; 3 on B; 8 on C |", page)
+        self.assertIn("| slower (wide interval) (processors differ) |", page)
         self.assertIn("`" + "c" * 40 + "`", page)
         for j in jobs.values():
             j["environment"]["cpu"] = "A"
-        self.assertNotIn("by processor) |", V.page(jobs, *V.analyse(jobs, cells, MEAS)[:2], band, [], cells))
+        self.assertNotIn("processors differ", V.page(jobs, *V.analyse(jobs, cells, MEAS)[:2], band, [], cells))
 
     def test_the_interval_says_what_it_held(self):
         aa = [{"lo": 0.9, "hi": 1.1}] * 3 + [{"lo": 1.1, "hi": 1.2}]
@@ -560,10 +561,11 @@ class Medians(unittest.TestCase):
         # slow is slower on both graphs it finished, and never tried the large ones
         rows = [row("slow", "g1", 3), row("slow", "g2", 5)] + [row("fast", f"g{i}", s) for i, s in ((1, 1), (2, 2), (3, 50), (4, 60))]
         rows += [row("other", "g9", 9, **{"class": "other work"}), row("flagged", "g1", 7, ratio="")]
+        rows += [row("slow", "g5", 9, no_claim="a check of the instrument"), row("fast", "g5", 1)]
         rows += [row("slow", "g3", 9, replicate_flag="busy-machine in 1 of 3"), row("slow", "g4", 9, call_overhead="True")]
         got = []
         text = site().hosted_medians(rows, lambda head, body: got.append(body) or "", {})
-        self.assertEqual(got, [[["fast", "1", 4, "1.5", "", "", ""], ["slow", "1", 2, "4", "", "", ""]]])
+        self.assertEqual(got, [[["fast", "1", 5, "1.5", "", "", ""], ["slow", "1", 2, "4", "", "", ""]]])
         self.assertIn("2 graphs", text)
 
 

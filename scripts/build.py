@@ -1064,10 +1064,10 @@ def hosted_medians(rows, table, mode_label):
     labels = {r["entry"]: r["label"] for r in rows}
     at = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
     for r in rows:
-        if r["ratio"] and not r["replicate_flag"] and r["call_overhead"] != "True": at[(r["entry"], r["mode"], r["class"], r["ran_on"])][(r["subject"], r["version"])][r["graph"]].append(r)
+        if r["ratio"] and not r["replicate_flag"] and r["call_overhead"] != "True" and not r.get("no_claim"): at[(r["entry"], r["mode"], r["class"], r["ran_on"])][(r["subject"], r["version"])][r["graph"]].append(r)
     text = ("### Median time per measure (hosted)\n\nOnly tools that did the same proved work on the same kind of cores stand in one table, and only "
             "over the graphs that every tool of the table finished: medians over different graphs can put the slower tool first. The number of those "
-            "graphs is in the heading; graphs on which any replicate is flagged, or the reference's call takes under 0.1 ms, are left out; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. Measures not listed have no "
+            "graphs is in the heading; graphs on which any replicate is flagged, or the reference's call takes under 0.1 ms, are left out, and so is the group d8, a check of the instrument on very small graphs; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. Measures not listed have no "
             "two tools with proved equal work in these records.\n\n")
     num = lambda xs: "%.4g" % statistics.median(xs) if xs else ""
     for (entry, mode, cls, on), tools in sorted(at.items(), key=lambda kv: (kv[0][0], kv[0][1] != "one", kv[0][2:])):
