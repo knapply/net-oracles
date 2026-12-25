@@ -45,6 +45,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import cell_limit  # noqa: E402
 import common  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 from common import DEFINITION_VERSION, NA  # noqa: E402
 # The definition oracles the readings evaluate. Imported by name, so that a change of one of them
@@ -367,6 +368,8 @@ def networkx_holes(fx, e):
     z = [[a[i][j] + a[j][i] for j in range(n)] for i in range(n)]
     total, top = [sum(r, Fraction(0)) for r in z], [max(r) for r in z]
     out = []
+    scale = exact_lengths.scale_of(x for r in z for x in r)
+    row = [[exact_lengths.whole(x, scale) for x in r] for r in z] if holes else []
     for i in range(n):
         ties = sorted(joined[i])
         others = [j for j in ties if j != i]
@@ -376,8 +379,9 @@ def networkx_holes(fx, e):
         share = {q: z[i][q] / total[i] for q in ties if z[i][q] != 0}
         value = Fraction(0)
         if holes:
-            for j in ties:
-                value += 1 - sum((x * z[j][q] / top[j] for q, x in share.items()), Fraction(0))
+            for j in ties:                  # 1 - the sum of share[q] z[j][q] / top[j]
+                value += 1 - (Fraction(sum(row[i][q] * row[j][q] for q in share)) / (total[i] * scale) / (top[j] * scale)
+                              if share else 0)
         else:
             for j in ties:
                 if z[i][j] > 0:
@@ -627,7 +631,7 @@ def longest_finite(fx, weighted, nobody):
     """Each node's longest finite distance along the arcs to another node, `nobody` where it
     reaches none."""
     do = descriptive_definition_oracle
-    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", weighted, False))
+    d = exact_lengths.distances(fx.n, do.path_arcs(fx, "out", weighted, False))
     return [max((float(x) for j, x in enumerate(row) if j != i and x is not do.INF), default=nobody)
             for i, row in enumerate(d)]
 
@@ -798,7 +802,7 @@ def strict_eccentricity(fx, e):
     (Boost's all_eccentricities, whose DBL_MAX the driver writes as inf; JGraphT's GraphMeasurer);
     the radius is the least of them."""
     do = descriptive_definition_oracle
-    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", False, False))
+    d = exact_lengths.distances(fx.n, do.path_arcs(fx, "out", False, False))
     ecc = [math.inf if any(x is do.INF for x in row) else float(max(row)) for row in d]
     return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
 

@@ -64,6 +64,7 @@ import scipy.linalg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
+import exact_lengths  # noqa: E402
 import laplacian  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
@@ -171,23 +172,14 @@ class Paths:
             for p in arcs:
                 arcs[p][1] = 1
         self.arcs = arcs
-        d = [[None] * n for _ in range(n)]
-        for v in range(n):
-            d[v][v] = Fraction(0)
-        for (a, b), (L, _) in arcs.items():
-            if d[a][b] is None or L < d[a][b]:
-                d[a][b] = L
-        for k in range(n):
-            for i in range(n):
-                if d[i][k] is None:
-                    continue
-                for j in range(n):
-                    if d[k][j] is None:
-                        continue
-                    alt = d[i][k] + d[k][j]
-                    if d[i][j] is None or alt < d[i][j]:
-                        d[i][j] = alt
-        self.d = d
+        lengths = [(a, b, L) for (a, b), (L, _) in arcs.items()]
+        self.d = d = exact_lengths.distances(n, lengths)
+        # the same in whole numbers of one unit, for the comparisons below
+        scale, self.whole = exact_lengths.whole_distances(n, lengths)
+        self.steps = {p: exact_lengths.whole(L, scale) for p, (L, _) in arcs.items()}
+        self.into = {v: [] for v in range(n)}
+        for u, v in arcs:
+            self.into[v].append(u)
         self.negative_cycle = negative_loop or any(d[v][v] < 0 for v in range(n))
         self.sigma = []
         self.order = []
@@ -212,9 +204,13 @@ class Paths:
             for v in order:
                 if v == s:
                     continue
-                sig[v] = sum(sig[u] * m for (u, w), (L, m) in arcs.items()
-                             if w == v and d[s][u] is not None and d[s][u] + L == d[s][v])
+                sig[v] = sum(sig[u] * arcs[u, v][1] for u in self.preds(s, v))
             self.sigma.append(sig)
+
+    def preds(self, s, v):
+        """The nodes just before v on the shortest paths from s."""
+        d, steps = self.whole[s], self.steps
+        return [u for u in self.into[v] if d[u] is not None and d[u] + steps[u, v] == d[v]]
 
     def dag_order(self, s):
         """The nodes s reaches, in an order where every shortest-path predecessor comes before
@@ -223,11 +219,11 @@ class Paths:
         that preference (an arc of negative length leads to a nearer node; Kahn's algorithm).
         Where the shortest-path arcs close a cycle (of length 0) no such order exists, and the
         order by distance is kept."""
-        d = self.d[s]
+        d = self.whole[s]
         reach = [v for v in range(self.n) if d[v] is not None]
         succ = {v: [] for v in reach}
         indeg = {v: 0 for v in reach}
-        for (u, w), (L, _) in self.arcs.items():
+        for (u, w), L in self.steps.items():
             if u in succ and w in succ and w != s and d[u] + L == d[w]:
                 succ[u].append(w)
                 indeg[w] += 1
@@ -247,7 +243,7 @@ class Paths:
         return order
 
     def on_path(self, s, v, t):
-        d = self.d
+        d = self.whole
         return (d[s][v] is not None and d[v][t] is not None and d[s][t] is not None
                 and d[s][v] + d[v][t] == d[s][t])
 
@@ -259,18 +255,35 @@ class Paths:
         if self.listed is not None:
             return self.listed_share(s, v, t)
         if v in (s, t) or not self.on_path(s, v, t):
-            return Fraction(0)
+            return 0
         return Fraction(self.sigma[s][v] * self.sigma[v][t], self.sigma[s][t])
 
     def arc_share(self, s, u, v, t):
         """Share of one shortest arc u -> v in the shortest s-t paths."""
         if self.listed is not None:
             return self.listed_share(s, (u, v), t) / self.arcs[(u, v)][1]
-        d = self.d
-        L = self.arcs[(u, v)][0]
+        d = self.whole
+        L = self.steps[(u, v)]
         if d[s][u] is None or d[v][t] is None or d[s][t] is None or d[s][u] + L + d[v][t] != d[s][t]:
             return Fraction(0)
         return Fraction(self.sigma[s][u] * self.sigma[v][t], self.sigma[s][t])
+
+
+_paths: list = []     # the last Paths, newest first: [(what they were made of, Paths)]
+
+
+def paths(fx, weighted, distinct):
+    """Paths(fx, weighted, distinct); the last few are kept, for the raw and the normalized form of a measure and their
+    readings ask for the same ones. Not to be written to."""
+    made_of = (fx.n, fx.directed, list(fx.src), list(fx.tgt), list(fx.weights) if weighted else None, distinct,
+               listed_paths.MAX_STEPS)
+    for key, p in _paths:
+        if key == made_of:
+            return p
+    p = Paths(fx, weighted, distinct)
+    _paths.insert(0, (made_of, p))
+    del _paths[3:]
+    return p
 
 
 def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
@@ -344,10 +357,8 @@ def equal_split_edges(p, sources, targets):
     tset = set(targets)
     out = {arc: Fraction(0) for arc in p.arcs}
     for s in sources:
-        d = p.d[s]
         reach = p.order[s]
-        pred = {w: [v for v in reach if (v, w) in p.arcs and d[v] + p.arcs[(v, w)][0] == d[w]]
-                for w in reach if w != s}
+        pred = {w: p.preds(s, w) for w in reach if w != s}
         delta = {v: Fraction(0) for v in reach}
         sig = p.sigma[s]
         for w in reversed(reach):
@@ -367,7 +378,7 @@ def betweenness(fx, e):
     n = fx.n
     weighted = bool(e.get("weighted"))
     distinct = e.get("parallel", "distinct") == "distinct"
-    p = Paths(fx, weighted, distinct)
+    p = paths(fx, weighted, distinct)
     if p.negative_cycle:
         return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
     if p.too_many:
@@ -423,7 +434,9 @@ def betweenness(fx, e):
             if s == t:
                 continue
             for v in range(n):
-                vals[v] += p.node_share(s, v, t)
+                share = p.node_share(s, v, t)
+                if share:
+                    vals[v] += share
             if endpoints and p.d[s][t] is not None:
                 vals[s] += 1
                 vals[t] += 1
@@ -436,7 +449,7 @@ def percolation(fx, e):
     n = fx.n
     if n <= 2:
         return [UNDEFINED] * n
-    p = Paths(fx, bool(e.get("weighted")), e.get("parallel", "collapse") == "distinct")
+    p = paths(fx, bool(e.get("weighted")), e.get("parallel", "collapse") == "distinct")
     if p.negative_cycle:
         return [UNDEFINED] * n
     if p.too_many:
@@ -469,7 +482,7 @@ def load(fx, e):
     n = fx.n
     back = copy.copy(fx)
     back.src, back.tgt = fx.tgt, fx.src
-    p = Paths(back, bool(e.get("weighted")), False)
+    p = paths(back, bool(e.get("weighted")), False)
     if p.negative_cycle:
         return [UNDEFINED] * n
     if p.cyclic:
@@ -479,8 +492,8 @@ def load(fx, e):
     vals = [Fraction(0)] * n
     for s in range(n):
         reach = [v for v in range(n) if p.d[s][v] is not None and (lim is None or p.d[s][v] <= lim)]
-        preds = {v: [u for (u, w), (L, _) in p.arcs.items()
-                     if w == v and u in reach and p.d[s][u] + L == p.d[s][v]] for v in reach}
+        inside = set(reach)
+        preds = {v: [u for u in p.preds(s, v) if u in inside] for v in reach}
         for t in reach:
             if t == s:
                 continue
@@ -947,7 +960,7 @@ def reaching(fx, e):
     n = fx.n
     if n <= 1 or not fx.src:
         return [UNDEFINED] * (1 if e.get("what") == "global" else n)
-    p = Paths(fx, False, False)
+    p = paths(fx, False, False)
     local = []
     for v in range(n):
         if fx.directed:
