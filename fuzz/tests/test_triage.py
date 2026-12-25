@@ -1148,6 +1148,40 @@ class CaseOfADeclaredKey(unittest.TestCase):
                 self.case({"x": [1.0]}, {"x": {}}, None, **bad)
 
 
+class KeptValues(unittest.TestCase):
+    def test_only_what_the_cases_and_witnesses_ask_for_is_kept(self):
+        """Run 51696132126: the values of every entry on every case graph stayed in memory to the end of the
+        triage, over 5 GB for 199 cases, and the hosted machine was lost."""
+        block = {"tolerance": {"rel": 0, "abs": 0}, "oracles": {"x": {"call": "-"}, "y": {"call": "-"}}}
+        manifest = {k: dict(block) for k in ("e", "also", "seen", "other")}
+        manifest["seen"] = dict(block, oracles={"x": {"call": "-", "differs_when": ["t"], "witness": ["w"]},
+                                                "y": {"call": "-"}})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for g in ("case-c", "case-w", "g"):
+                (root / "graphs" / g).mkdir(parents=True)
+                (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                    {"n": 2, "directed": False, "weighted": False, "tags": ["t"]}))
+                (root / "graphs" / g / "edges.csv").write_text("from,to\n0,1\n")
+                for o, v in (("x", 1), ("y", 2)):
+                    (root / "values" / o / g).mkdir(parents=True)
+                    for e in manifest:
+                        (root / "values" / o / g / f"{e}.csv").write_text(f"value\n{v}\n")
+            (root / "cases" / "c").mkdir(parents=True)
+            (root / "cases" / "c" / "case.json").write_text(json.dumps(
+                {"entry": "e", "also": ["also"], "tool": "x", "class": "oracle_bug", "group": "O0"}))
+            saved, kept, check = triage.CASES, {}, triage.check_cases
+            triage.CASES = root / "cases"
+            triage.check_cases = lambda g, p, k, states, *a: kept.update(states) or check(g, p, k, states, *a)
+            try:
+                res = triage.triage(root, manifest, {})
+            finally:
+                triage.CASES, triage.check_cases = saved, check
+        self.assertEqual(set(kept), {("case-c", "e"), ("case-c", "also"), ("case-w", "seen")})
+        self.assertEqual({(c["case"], c["entry"]) for c in res["cases"]}, set(kept))
+        self.assertTrue(all("values" in c["result"] or c["result"] == "reproduced" for c in res["cases"]), res["cases"])
+
+
 class Silence(unittest.TestCase):
     """The plant: a tool that wrote nothing on a graph, disagreeing with nobody."""
 

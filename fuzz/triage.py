@@ -638,6 +638,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     rows: list[dict] = []
     per_graph: dict[str, list[dict]] = defaultdict(list)
     states: dict[tuple[str, str], dict] = {}
+    asked = asked_of(graphs, manifest)      # every value of every case graph took over 5 GB (run 51696132126)
     subspace: dict[tuple[str, str], int] = defaultdict(int)
     metas: dict[str, dict] = {}
     quiet, wrote = [], set()
@@ -660,7 +661,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
             if spec.get("uniqueness"):
                 sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
             other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
-            if g.startswith("case-"):
+            if (g, entry) in asked:
                 states[(g, entry)] = dict(st)
             for o, s in st.items():
                 sides["values" if isinstance(s, list) else s] += 1
@@ -1104,6 +1105,20 @@ def witnesses(manifest: dict) -> dict[str, list[tuple[str, str]]]:
         for o, block in (spec.get("oracles") or {}).items():
             for w in (block or {}).get("witness") or []:
                 out[w].append((entry, o))
+    return out
+
+
+def asked_of(graphs, manifest: dict) -> set[tuple[str, str]]:
+    """The (graph, entry) pairs whose values check_cases and check_witnesses read after the last graph."""
+    wit, out = witnesses(manifest), set()
+    for g in graphs:
+        if not g.startswith("case-"):
+            continue
+        out |= {(g, entry) for entry, _o in wit.get(g[len("case-"):], [])}
+        cpath = CASES / g[len("case-"):] / "case.json"
+        if cpath.exists():
+            case = load_case(cpath)
+            out |= {(g, entry) for entry in [case["entry"], *case.get("also", [])]}
     return out
 
 

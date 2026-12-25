@@ -76,9 +76,11 @@ HERE = Path(__file__).resolve().parent
 HARNESS = HERE.parent
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(HERE))
+sys.path.append(str(HARNESS.parent / "scripts"))
 
 import common  # noqa: E402
 import gen  # noqa: E402
+import oracle_jobs  # noqa: E402
 import run_oracles  # noqa: E402
 import sized  # noqa: E402
 
@@ -373,6 +375,18 @@ def spec_of(task: Task, entry: str) -> dict:
     return next((es[entry] for es in task.manifests.values() if entry in es), {})
 
 
+# The pairs known to run past the tier's limit on some hosted CPUs and not on others
+# (scripts/oracle_jobs.py SLOW_ON_HOSTED) get this many times the limit, so that whether a run
+# computes their value does not depend on the machine it lands on.
+SLOW_FACTOR = 5
+
+
+def allowance(task: Task, todo: dict[str, list[str]]) -> float:
+    """Seconds the pairs of one chunk may take together."""
+    return sum(task.timeout * (SLOW_FACTOR if (o, task.fixture, v) in oracle_jobs.SLOW_ON_HOSTED else 1)
+               for o, vs in todo.items() for v in vs)
+
+
 def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     """Runs the script on the pairs in `admit`; on failure splits them."""
     todo = {o: [v for v in vs] for o, vs in admit.items() if vs}
@@ -387,7 +401,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     cmd, env, cwd = prepare(task, todo, tag)
     if not cmd:
         return
-    limit = min(7200, 60 + task.timeout * count)
+    limit = min(7200, 60 + allowance(task, todo))
     # No chunk outlives the job's own deadline by more than a minute: the job
     # pushes its packs only when this script ends.
     limit = min(limit, max(60.0, deadline - time.monotonic() + 60))

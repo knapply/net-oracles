@@ -55,6 +55,81 @@ class Skips(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIsNone(self.undeclared)
 
+    @unittest.skipUnless(shutil.which("Rscript"), "no R")
+    def test_a_failed_cell_that_leaves_an_old_file_fails_the_group(self):
+        """The plant: update 51653293033, where igraph's division failed on every small network, the
+        old files stayed and the groups ended green. A script of the shared R loop fails on one
+        fixture and declines another: with the old files there both are named and the group fails;
+        without them the failures are reported and nothing old can pass for new."""
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            for fx in ("ok", "breaks", "declines"):
+                (t / "fixtures" / fx).mkdir(parents=True)
+                (t / "fixtures" / fx / "meta.json").write_text('{"n": 1, "directed": false, "tags": []}')
+                (t / "golden" / "planted" / fx).mkdir(parents=True)
+                (t / "golden" / "planted" / fx / "m.csv").write_text("value\n7\n")
+            script = t / "r_planted.R"
+            script.write_text("""
+fixtures_dir <- "%s"; golden_dir <- "%s"
+manifest <- list(m = list(oracles = list(planted = list(call = "f"))))
+load_fixture <- function(name) list(name = name)
+applies <- function(spec, fx) TRUE
+write_values <- function(oracle, fixture, variant, values)
+  writeLines(c("value", values), file.path(golden_dir, oracle, fixture, paste0(variant, ".csv")))
+source("unit.R")
+run_oracle("planted", "planted 1", function(variant, spec, fx) {
+  if (fx$name == "breaks") stop("planted failure")
+  if (fx$name == "declines") return(decline("planted decline"))
+  8
+})
+""" % (t / "fixtures", t / "golden"))
+            sys.path.insert(0, str(ROOT / "harness"))
+            import run_oracles
+            for f in (t / "golden").rglob("m.csv"):
+                os.utime(f, (1, 1))
+            saved = run_oracles.HASHES, run_oracles.GOLDEN, oracle_jobs.groups, run_oracles.input_hash
+            run_oracles.input_hash = lambda script, cmd: "planted"     # the script is outside the repository
+            run_oracles.HASHES, run_oracles.GOLDEN = t / "hashes", t / "golden"
+            oracle_jobs.groups = lambda: {"plant": [script]}
+            try:
+                def group():
+                    out = io.StringIO()
+                    with redirect_stdout(out):
+                        rc = oracle_jobs.cmd_run("plant", True, 1, None, None, False)
+                    return rc, out.getvalue()
+                rc, out = group()
+                self.assertEqual(rc, 1, out)
+                self.assertIn("old reference output left: planted m on breaks: planted failure", out)
+                self.assertIn("old reference output left: planted m on declines: planted decline", out)
+                self.assertNotIn("m on ok", out)
+                self.assertEqual((t / "golden/planted/ok/m.csv").read_text(), "value\n8\n")
+                self.assertEqual(list((t / "hashes").glob("*")), [])       # no input record: it reruns
+                for fx in ("breaks", "declines"):
+                    (t / "golden/planted" / fx / "m.csv").unlink()
+                rc, out = group()
+                self.assertEqual(rc, 0, out)
+                self.assertNotIn(run_oracles.STALE, out)
+            finally:
+                (run_oracles.HASHES, run_oracles.GOLDEN, oracle_jobs.groups,
+                 run_oracles.input_hash) = saved
+
+    def test_every_loop_s_line_of_a_cell_without_a_value_is_read(self):
+        sys.path.insert(0, str(ROOT / "harness"))
+        import run_oracles
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "tool" / "karate" / "m.csv"
+            f.parent.mkdir(parents=True)
+            f.write_text("value\n1\n")
+            now = f.stat().st_mtime
+            for line in ("  m on karate: the tool's message", "  declined: m on karate: why",
+                         "  refused (declared): m on karate: why", "  error: m on karate: ValueError: x",
+                         "timing tool m on karate: 0.0 s (error: x)", "timing tool m on karate: 9.0 s (stopped: no end after 9 s)"):
+                self.assertEqual(len(run_oracles.left_behind(line, ["tool"], now + 5, Path(t))), 1, line)
+                self.assertEqual(run_oracles.left_behind(line, ["tool"], now - 5, Path(t)), [], line)   # written now
+                self.assertEqual(run_oracles.left_behind(line, ["other"], now + 5, Path(t)), [], line)
+            for line in ("timing tool m on karate: 9.0 s (done)", "  m on path5: no file there"):
+                self.assertEqual(run_oracles.left_behind(line, ["tool"], now + 5, Path(t)), [], line)
+
     def test_the_hosted_jobs_run_with_no_skips(self):
         wf = (ROOT / ".github" / "workflows" / "oracles.yml").read_text()
         self.assertRegex(wf, r"oracle_jobs\.py run \"\$GROUP\" .*--no-skips")

@@ -128,6 +128,11 @@ sna_values <- function(variant, spec, binary, valued, meta) {
   switch(e$fn,
     information_centrality = {
       m <- if (isTRUE(e$weighted)) valued else binary
+      # two components with ties make sna's linear system singular: the solve stops, or returns
+      # rounding residue, as the BLAS kernel has it (two_triangles_isolate), so there is no value
+      comp <- igraph::components(igraph::graph_from_adjacency_matrix(binary, mode = "max", diag = FALSE))
+      if (sum(comp$csize > 1) > 1)
+        return(decline("more than one component with ties: sna's linear system is singular"))
       sna::infocent(m, gmode = gmode, cmode = "weak", diag = FALSE)
     },
     regular_equivalence = {

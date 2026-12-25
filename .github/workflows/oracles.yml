@@ -102,7 +102,6 @@ concurrency:
 env:
   MODE: ${{ github.event.inputs.mode || 'verify' }}
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
-  OPENBLAS_CORETYPE: Haswell      # one BLAS kernel on every runner (KERNEL of harness/run_oracles.py)
 
 jobs:
   plan:
@@ -286,16 +285,25 @@ jobs:
         uses: ./.github/actions/r-lock
 
       # Reference values computed with dense linear algebra depend in their last digits on the
-      # BLAS kernel, which OpenBLAS picks from the CPU: the CPU is recorded with every run.
+      # BLAS kernel, which OpenBLAS picks from the CPU: the CPU and the kernel are recorded with every
+      # run, in the log and in the group's artifact (host.txt). No kernel is fixed (KERNEL of
+      # harness/run_oracles.py says why).
       - name: Host
         run: |
+          mkdir -p out
+          core() {   # what OpenBLAS says it runs on in this interpreter
+            c=$(OPENBLAS_VERBOSE=2 "$@" 2>&1 | grep -E '^Core: ' | sort -u | tr '\n' ' ' || true)
+            echo "OpenBLAS in $1: ${c:-not loaded}"
+          }
           {
             echo "### host of ${{ matrix.group }}"
             lscpu | grep -E '^Model name'
             if grep -qw avx512f /proc/cpuinfo; then echo "avx512f: yes"; else echo "avx512f: no"; fi
-            echo "OPENBLAS_CORETYPE=${OPENBLAS_CORETYPE:-unset}"
-            if ! grep -qw avx2 /proc/cpuinfo; then echo "::error::no AVX2: the pinned kernel (Haswell) cannot run"; exit 1; fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+            for py in python "$NETORACLES_ORACLE_ENVS"/*/bin/python; do
+              command -v "$py" > /dev/null && core "$py" -c 'import numpy; numpy.linalg.inv(numpy.eye(2))'
+            done
+            if command -v Rscript > /dev/null; then core Rscript -e 'invisible(solve(diag(2)))'; fi
+          } | tee out/host.txt | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Timing only: one process per script and fixture, each entry on a fixture under a wall-clock
       # limit, every entry's seconds printed; nothing is written to the tree.
@@ -463,9 +471,9 @@ jobs:
     # After a full verify run, every committed reference output that a manifest row reads must have been
     # written by some script (scripts/golden_audit.py). A full run is one that ran every group of the
     # small corpus, whether the list was left empty or names them all (the audit decides, and says so
-    # when a group was left out).
+    # when a group was left out). An update run is audited too, less the scripts it left out as unchanged.
     needs: [plan, run]
-    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode == 'verify') }}
+    if: ${{ always() && needs.run.result != 'cancelled' && (github.event_name != 'workflow_dispatch' || github.event.inputs.mode != 'reproduce') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -488,7 +496,7 @@ jobs:
             [ -f "artifacts/oracles-$g/written-$g.txt" ] || { echo "::error::group $g wrote no list of its outputs"; exit 1; }
           done
           cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
-          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
+          python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" --reports artifacts written.txt
   reproduce:
     needs: [plan, run]
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}
