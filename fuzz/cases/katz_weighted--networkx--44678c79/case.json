@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "katz_weighted",
+ "group": "O49",
+ "tool": "networkx"
+}

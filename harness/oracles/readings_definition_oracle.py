@@ -1767,6 +1767,35 @@ def igraph_constraint(fx, e):
     return out
 
 
+@rule("sna_information", "output")
+def sna_information(fx, e):
+    """sna's infocent, fitted to its output: Stephenson and Zelen's formula on the nodes that have a tie, but with the
+    number of all nodes as the divisor of the last term; 0 for the others. A directed network is read as the 0/1
+    matrix of the pairs joined by a tie of non-zero weight, an undirected one with its tie values. No value where the
+    ties leave more than one component: the matrix is singular, and sna returns rounding."""
+    n, tie = fx.n, {}
+    for s, t, w in zip(fx.src, fx.tgt, fx.weights):
+        if s != t:
+            tie[min(s, t), max(s, t)] = tie.get((min(s, t), max(s, t)), Fraction(0)) + Fraction(repr(float(w)))
+    if fx.directed:
+        tie = {(s, t): Fraction(1) for s, t, w in zip(fx.src, fx.tgt, fx.weights) if s != t and w}
+        tie = {(min(p), max(p)): w for p, w in tie.items()}
+    tie = {p: w for p, w in tie.items() if w}
+    kept = sorted({v for p in tie for v in p})
+    if not kept:
+        return [0.0] * n
+    at, group = {v: i for i, v in enumerate(kept)}, list(range(len(kept)))
+    for (s, t) in tie:
+        a, b = group[at[s]], group[at[t]]
+        group = [a if x == b else x for x in group]
+    if len(set(group)) > 1:
+        return [math.nan if v in at else 0.0 for v in range(n)]
+    k = len(kept)
+    diag = roles_definition_oracle.exact_inverse_diagonal({(at[s], at[t]): float(w) for (s, t), w in tie.items()}, k)
+    # every row of the inverse adds up to 1 / k
+    return diag and [float(1 / (diag[at[v]] + (sum(diag) - Fraction(2, k)) / n)) if v in at else 0.0 for v in range(n)]
+
+
 @rule("tnet_strength", "output")
 def tnet_strength(fx, e):
     """tnet's strength, fitted to its output: loops and ties of weight 0 dropped, NaN for a node left without a tie."""

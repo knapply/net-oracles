@@ -267,3 +267,23 @@ against = ["definition", "graphtool", "networkx", "pyigraph"]
 within = {derived = "modularity_matrix_digits"}
 cause = "modularity_in_doubles"
 what = "A cell of the modularity matrix is A - k k' / m, two terms of 1e16 that differ by 6 where one arc holds nearly the whole weight: 1e16 + 3 is no double (they are 2 apart there), so python-igraph's 4 and NetworkX's 6 are both as near to 5.999999999999995 as sums in double precision need be"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, H19 and H20.
+[[key]]
+entry = "bb_disparity_kept"
+tool = "backbone"
+class = "harness"
+group = "H19"
+against = ["definition"]
+within = {abs = 1.0}
+cause = "p_at_level"
+what = "An edge whose p is exactly the level: at a node of two edges with weights 8 and 2 the heavier has p = 1/5, which is not below 0.2; backbone computes 1 - 0.8, just below the double 0.2, and keeps it"
+
+[[key]]
+entry = "kpp_distance_fragmentation_single_weighted"
+tool = "keyplayer"
+class = "harness"
+group = "H20"
+against = ["definition", "pyigraph"]
+within = {derived = "smallest_tie_digits"}
+what = "keyplayer gives 1 - w x, w the smallest length of the network (F012), and the script takes x from it: with w = 4.6e-6 the spacing of the doubles below 1, divided by w, is 2.4e-11"

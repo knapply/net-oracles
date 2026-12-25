@@ -531,6 +531,38 @@ class FeedbackSizes(unittest.TestCase):
         finally:
             oracle.SEARCH_STEPS, oracle.COVER_CYCLES = before
 
+    def test_katz_keeps_the_digits_of_small_elements(self):
+        # no cycle: x_v = 1 + sum of alpha w x_u, alpha = 1/2 where the leading eigenvalue is 0, in whole fractions.
+        # Elimination leaves nodes 0 and 2, which nothing points at, 6e-8 apart; both are 1
+        arcs = [(2, 4, 51800.0), (1, 3, 151000.0), (0, 3, 13.0), (4, 5, 175000.0), (2, 5, 9.26), (1, 4, 0.0603),
+                (0, 4, 21400.0), (0, 1, 187000.0)]
+
+        def exact(v):
+            return 1 + sum((Fraction(w) / 2 * exact(a) for a, b, w in arcs if b == v), Fraction(0))
+        want = [float(exact(v)) for v in range(6)]
+        size = math.sqrt(math.fsum(x * x for x in want))
+        got = cell("spectral_definition_oracle", "katz_weighted", graph(6, [a[:2] for a in arcs], True, [a[2] for a in arcs]))
+        for x, y in zip(got, want):
+            self.assertLess(abs(x * size / y - 1), 1e-13)
+
+    def test_an_isolate_has_no_part_in_concor(self):
+        # concorR leaves isolates out of the network it correlates: with their rows of zeros in, other blocks come out
+        rng, kept = random.Random(2), 0
+        for _ in range(60):
+            n = rng.randint(5, 8)
+            arcs = [(a, b) for a in range(n) for b in range(n) if a != b and rng.random() < 0.35]
+            if len({v for a in arcs for v in a}) < n:
+                continue
+            alone = cell("positions_definition_oracle", "concor_missing", graph(n, arcs, True))
+            beside = cell("positions_definition_oracle", "concor_missing", graph(n + 2, arcs, True))
+            self.assertEqual(alone is None, beside is None, arcs)
+            if alone is not None:
+                self.assertEqual(beside[n], beside[n + 1], arcs)
+                self.assertNotIn(beside[n], beside[:n], arcs)
+                self.assertEqual([alone.index(x) for x in alone], [beside.index(x) for x in beside[:n]], arcs)
+                kept += len(set(alone)) > 1
+        self.assertGreater(kept, 10)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -129,7 +129,7 @@ best_set <- function(n, k, score) {
 }
 
 # One node at a time: a vector of nodes would score them as one set.
-keyplayer_values <- function(variant, spec, m, mw) {
+keyplayer_values <- function(variant, spec, m, ml) {
   e <- spec$params
   n <- nrow(m)
   each <- function(f) vapply(seq_len(n), f, numeric(1))
@@ -137,7 +137,7 @@ keyplayer_values <- function(variant, spec, m, mw) {
     kpp_distance_fragmentation_single =
       each(function(v) keyplayer::fragment(m, v, binary = TRUE)),
     kpp_distance_fragmentation_single_weighted =
-      each(function(v) 1 - (1 - keyplayer::fragment(mw, v, binary = FALSE)) / smallest_tie(mw)),
+      each(function(v) 1 - (1 - keyplayer::fragment(ml, v, binary = FALSE)) / smallest_tie(ml)),
     kpp_distance_reach_single =
       each(function(v) reach_from_keyplayer(
         keyplayer::mreach.closeness(m, v, M = Inf, binary = TRUE, cmode = "outdegree"), 1, n)),
@@ -146,7 +146,7 @@ keyplayer_values <- function(variant, spec, m, mw) {
         keyplayer::mreach.closeness(m, v, M = Inf, binary = TRUE, cmode = "indegree"), 1, n)),
     kpp_distance_reach_single_weighted =
       each(function(v) reach_from_keyplayer(
-        keyplayer::mreach.closeness(mw, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(mw), 1, n)),
+        keyplayer::mreach.closeness(ml, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(ml), 1, n)),
     kpp_m_reach_single =
       each(function(v) keyplayer::mreach.degree(m, v, M = e$m, binary = TRUE,
                                                 cmode = "outdegree")),
@@ -164,7 +164,21 @@ keyplayer_values <- function(variant, spec, m, mw) {
   )
 }
 
-# The fixture with the 0/1 matrix (m) and the weight matrix (mw), both without loops.
+# The matrix of edge lengths, 0 without an edge: of parallel edges the shortest, as on every shortest path.
+length_matrix <- function(n, from, to, len, directed) {
+  if (!directed) {
+    ends <- from
+    from <- c(from, to)
+    to <- c(to, ends)
+    len <- c(len, len)
+  }
+  far <- order(len, decreasing = TRUE)      # the shortest is written last
+  out <- matrix(0, n, n)
+  out[cbind(from, to)[far, , drop = FALSE]] <- len[far]
+  out
+}
+
+# The fixture with the 0/1 matrix (m), the weight matrix (mw) and the length matrix (ml), all without loops.
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -173,18 +187,20 @@ load_fixture <- function(name) {
   e <- e[e$from != e$to, , drop = FALSE]    # the measures read the network without loops
   m <- matrix(0, meta$n, meta$n)
   mw <- m
+  ml <- m
   if (nrow(e)) {
     m[cbind(e$from + 1L, e$to + 1L)] <- 1
     if (!meta$directed) m[cbind(e$to + 1L, e$from + 1L)] <- 1
     if (meta$weighted) {
       mw[cbind(e$from + 1L, e$to + 1L)] <- e$weight
       if (!meta$directed) mw[cbind(e$to + 1L, e$from + 1L)] <- e$weight
+      ml <- length_matrix(meta$n, e$from + 1L, e$to + 1L, e$weight, meta$directed)
     }
   }
   list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
        from = all_edges$from, to = all_edges$to,
        weight = if (meta$weighted) all_edges$weight else rep(1, nrow(all_edges)),
-       meta = meta, m = m, mw = mw)
+       meta = meta, m = m, mw = mw, ml = ml)
 }
 
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
@@ -193,7 +209,7 @@ run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(vari
 if (has_keyplayer) {
   run_oracle("keyplayer", sprintf("keyplayer %s", utils::packageVersion("keyplayer")),
              function(variant, spec, fx) {
-               if (!undefined(spec$oracles$keyplayer, fx$name, fx$meta)) keyplayer_values(variant, spec, fx$m, fx$mw)
+               if (!undefined(spec$oracles$keyplayer, fx$name, fx$meta)) keyplayer_values(variant, spec, fx$m, fx$ml)
              })
 } else {
   cat("keyplayer is not installed; its golden files were not written.\n")

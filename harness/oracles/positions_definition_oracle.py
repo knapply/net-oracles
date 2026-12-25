@@ -341,14 +341,16 @@ def concor_missing(fx, depth: int) -> list | None:
 
 
 def _concor_missing(fx, depth: int, rng) -> list | None:
-    """Isolates form a block of their own. A block of the others is split by the columns of
-    the stacked matrix [A; A'] (diagonal missing) that belong to its nodes: their pairwise
+    """Isolates form a block of their own and are left out of the network. A block of the others is split by the columns
+    of the stacked matrix [A; A'] (diagonal missing) that belong to its nodes: their pairwise
     complete correlations, correlated again (pairwise complete) until every entry that
     exists is within MISSING_CUTOFF of +1 or -1, at most MISSING_ROUNDS times; the block's
     first node and the nodes correlated positively with it against the rest. A block whose
     correlations are all missing is not split. None (no partition) when the iteration does
     not reach the cutoff, when a node's correlation with the block's first node is missing
-    while others exist, or when one comes within NEAR_ZERO of zero on the way."""
+    while others exist, when one comes within NEAR_ZERO of zero on the way, or when the
+    limit's signs do not part the block in two (positive within each part, negative between
+    them): the split would hang on which node is called the first."""
     n = fx.n
     a = binary(tie_matrix(fx, False))
     A = np.array([[float(x) for x in row] for row in a]).reshape(n, n)
@@ -356,7 +358,7 @@ def _concor_missing(fx, depth: int, rng) -> list | None:
     others = [v for v in range(n) if v not in set(isolates)]
     if n:
         np.fill_diagonal(A, np.nan)
-    P = np.vstack([A, A.T])
+    P = np.vstack([A[others], A.T[others]])
 
     def split(b):
         M = pairwise_correlations(P[:, b])
@@ -371,6 +373,9 @@ def _concor_missing(fx, depth: int, rng) -> list | None:
             if np.all(np.isnan(M)) or np.nanmin(np.abs(M[0])) < NEAR_ZERO:
                 return None
         if np.any(np.isnan(M[0])) or np.nanmin(np.abs(M)) < MISSING_CUTOFF:
+            return None
+        side = np.sign(M[0])
+        if np.nanmin(M * side[:, None] * side[None, :]) < 0:
             return None
         first = [v for c, v in enumerate(b) if M[0, c] > 0]
         second = [v for c, v in enumerate(b) if not M[0, c] > 0]

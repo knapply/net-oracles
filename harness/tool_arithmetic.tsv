@@ -117,7 +117,8 @@ graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_f
 graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
 graphtool_core_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 graphtool_core_oracle.py	best = max(best, float(max(abs(np.linalg.eigvals(a[np.ix_(idx, idx)])))))	input	-	the spectral radius of the input, for the damping
-graphtool_core_oracle.py	big = sum(c for _, _, c in arcs) + 1.0	input	-	input, numbering or bound: no answer is changed
+graphtool_core_oracle.py	(v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
+graphtool_core_oracle.py	arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [	input	-	capacities of the arcs that join the super-source and super-sink: above any flow, no answer is changed
 graphtool_core_oracle.py	bins = [np.arange(int(p.a.max()) + 2) for p in (at_source, at_target)]	input	-	count, numbering or bound: no answer is changed
 graphtool_core_oracle.py	c = -c # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	centralization_eigenvector	signed to a positive sum
 graphtool_core_oracle.py	c = [x if len(nbrs[v] - {v}) >= 2 else math.nan for v, x in enumerate(c)]	scale	clustering,clustering_barrat	nan at a node with fewer than two neighbours
@@ -138,7 +139,7 @@ graphtool_core_oracle.py	return [sum(kept) / len(kept) if kept else math.nan]	fo
 graphtool_core_oracle.py	return float((1 - c / c.max()).sum() / (n - 2))	formula	-	centralization: sum of the distances to the largest score over n - 2
 graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-	centralization: sum of the distances to the largest score over the entry's divisor
 graphtool_core_oracle.py	top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))	formula	-	the entry's divisor, the largest sum of differences of a digraph
-graphtool_core_oracle.py	value = sum(f[i] for i, (a, _, _) in enumerate(arcs) if a == s) - \	formula	-	value of the flow: out less in at the source
+graphtool_core_oracle.py	value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if a in out and b not in out) - \	formula	-	value of the flow: out less in at the source, or at the two sources
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
 graphtool_matrices_oracle.py	m = m + m.T - np.diag(np.diag(m)) # an edge between classes in both cells	scale	gm_class_matrix,gm_class_matrix_weighted	the two cells of a pair of classes added | as gm_class_matrix
@@ -403,12 +404,12 @@ r_rem.R	none <- as.list(rep(UNDEFINED, 2 * p))	input	-	count of undefined cells
 r_rem.R	row <- tp[k] - skipped	input	-	input, numbering or bound: no answer is changed
 r_rem.R	skipped <- length(times) - dim(arr)[1]	input	-	size, count or bound
 r_resilience.R	1 - sum(r) / (n * (n - 1))	formula	-	fragmentation, from the reachability matrix
-r_resilience.R	each(function(v) 1 - (1 - keyplayer::fragment(mw, v, binary = FALSE)) / smallest_tie(mw)),	scale	kpp_distance_fragmentation_single_weighted@keyplayer	/ w for each node
+r_resilience.R	each(function(v) 1 - (1 - keyplayer::fragment(ml, v, binary = FALSE)) / smallest_tie(ml)),	scale	kpp_distance_fragmentation_single_weighted@keyplayer	/ w for each node
 r_resilience.R	if (is.finite(best) || is.null(first)) best else first	formula	-	the best score over the sets that have one
 r_resilience.R	if (is.finite(s) && s > best) best <- s	formula	-	the best score over the sets that have one
 r_resilience.R	if (is.null(b) || !is.finite(b)) NA_real_ else b	formula	-	the best score over the sets that have one
 r_resilience.R	if (meta$directed) sum(f) else sum(f) / 2	formula	-	total maximum flow over unordered pairs
-r_resilience.R	keyplayer::mreach.closeness(mw, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(mw), 1, n)),	scale	kpp_distance_reach_single_weighted@keyplayer	divided by the smallest edge value
+r_resilience.R	keyplayer::mreach.closeness(ml, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(ml), 1, n)),	scale	kpp_distance_reach_single_weighted@keyplayer	divided by the smallest edge value
 r_resilience.R	raw / max(raw) # NaN (0 / 0) when every value is 0	scale	flow_betweenness_max@sna	/ its largest value
 r_resilience.R	raw / total # NaN (0 / 0) when no pair has a flow	scale	flow_betweenness_all_pairs@sna	/ the sum of sna::maxflow(m)
 r_resilience.R	reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),	input	-	the two ends of an edge in order, or a matrix read without directions: no answer

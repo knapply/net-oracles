@@ -94,7 +94,7 @@ flow_max_value_multi:
     graphtool:
       call: >-
         value of gt.push_relabel_max_flow(H, S, T, cap), H with arcs S -> 0, S -> 1, n - 2 -> T, n -
-        1 -> T of the total capacity plus one (graphtool_core_oracle.py)
+        1 -> T of twice the capacity at the terminal, or 1; the flow out of {0, 1} (graphtool_core_oracle.py)
       undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;

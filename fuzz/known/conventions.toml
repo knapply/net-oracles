@@ -278,16 +278,6 @@ cause = "period_iterate"
 what = "Eigenvector centrality of a digraph that is not strongly connected"
 
 [[key]]
-entry = "kpp_distance_fragmentation_single_weighted"
-tool = "keyplayer"
-class = "convention"
-group = "C14"
-against = ["definition", "pyigraph"]
-within = {abs = 2.7, nonfinite = "tool"}
-cause = "fragmentation_over_largest"
-what = "keyplayer on degenerate inputs (one node, isolates)"
-
-[[key]]
 entry = "kpp_distance_reach_single"
 tool = "keyplayer"
 class = "convention"
@@ -318,8 +308,10 @@ class = "convention"
 group = "C14"
 against = ["definition", "pyigraph"]
 alone = ["pyigraph"]
-within = {abs = 4.1, nonfinite = "tool"}
-cause = "reach_over_largest"
+when = ["isolates"]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "nobody_reached"
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -431,6 +423,17 @@ when = ["zero_weights"]
 within = {abs = 1.125, nonfinite = "tool"}
 cause = "empty_contact_rows"
 what = "python-igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and python-igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
+
+[[key]]
+entry = "constraint_weighted"
+tool = "igraph"
+class = "convention"
+group = "C22"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.125, nonfinite = "tool"}
+cause = "empty_contact_rows"
+what = "igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
 
 [[key]]
 entry = "effective_size_weighted"
@@ -574,6 +577,18 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 within = {pairs = 2.8, nonfinite = "any"}
+cause = "infinite_lengths"
+outside = true
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "*"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+# finite on both sides: the order of the nodes at infinite distance sets the size, up to 27 times the pairs
+within = {derived = "infinite_length_tally"}
 cause = "infinite_lengths"
 outside = true
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
@@ -1027,7 +1042,7 @@ class = "convention"
 group = "C9"
 # a node is on one side or the other
 within = {abs = 1.0}
-cause = "cut_tie_lost"
+cause = ["capacities_rounded", "cut_tie_lost"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that can be reached from the source are others than in exact arithmetic"
 
 [[key]]
@@ -1038,7 +1053,7 @@ class = "convention"
 group = "C9"
 # a node is on one side or the other
 within = {abs = 1.0}
-cause = "cut_tie_lost"
+cause = ["capacities_rounded", "cut_tie_lost"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
 
 [[key]]
@@ -1049,5 +1064,58 @@ class = "convention"
 group = "C9"
 # a node is on one side or the other
 within = {abs = 1.0}
-cause = "cut_tie_lost_multi"
+cause = ["capacities_rounded", "cut_tie_lost_multi"]
 what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which NetworkX adds up its flow: a room of 5.6e-17 is left or lacking on an arc, and the nodes that do not reach the sink are others than in exact arithmetic"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, C29.
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "convention"
+group = "C29"
+against = ["definition", "networkx"]
+within = {abs = 1e-10, nonfinite = "other"}
+cause = "information_of_parts"
+what = "Several parts of the network have ties of weight other than 0: its matrix is singular and nothing has an information, as the definition says; sna returns the rounding of its inverse, 1e-17 to 2e-14 on 41 nodes in twenty parts"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, C53.
+[[key]]
+entry = "eigenvector_undirected"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "igraph"]
+within = {abs = 1.0}
+cause = "leading_eigenvalue_of_parts"
+what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 1 at both"
+
+# graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "convention"
+group = "C9"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_tie_lost_multi"]
+what = "Two cuts whose capacities are equal as written (0.1 and 0.2 against 0.3) are not in double precision, in which graph-tool adds up its flow, and its cut is the other one"

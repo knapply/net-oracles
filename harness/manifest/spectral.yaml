@@ -452,7 +452,7 @@ katz:
   tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   oracles:
     definition:
-      call: "solution of (I - alpha A^T) x = 1 by dense linear algebra, unit norm, alpha = 0.5 / lambda_max"
+      call: "solution of (I - alpha A^T) x = 1 by dense linear algebra, or the sum 1 + alpha A^T 1 + ... where elimination leaves an element off by more than 1e-13 of itself, unit norm, alpha = 0.5 / lambda_max"
     networkx:
       call: "nx.katz_centrality_numpy(G, alpha, beta = 1) on the summed adjacency matrix"
       undefined_on: [single_node]

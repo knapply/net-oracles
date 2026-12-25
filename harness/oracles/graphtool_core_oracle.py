@@ -336,14 +336,15 @@ def compute(variant, spec, fx):
         h, w = lengths(view(fx, mode), e)
         if n == 0:
             return None
+        # epsilon, 1e-8 unless given, is the relative error graph-tool may leave (documented); 0 asks for the distance itself
         if fn == "eccentricity":
-            return vals(gt.eccentricity(h, weights=w), n)
+            return vals(gt.eccentricity(h, weights=w, epsilon=0), n)
         if fn == "radius":
-            return [float(gt.radius(h, weights=w)[0])]
+            return [float(gt.radius(h, weights=w, epsilon=0)[0])]
         if not e.get("unconnected", True) and not connected(h, fx.directed and mode != "all"):
             return [math.inf]
         if fn == "diameter":
-            return [float(gt.diameter(h, weights=w)[0])]
+            return [float(gt.diameter(h, weights=w, epsilon=0)[0])]
         if negative(w):
             # average_shortest_path_length does not return on an undirected graph with an edge
             # of negative weight (the other distance functions raise); never called there
@@ -500,7 +501,8 @@ def compute(variant, spec, fx):
 
 def flow(fx, e, fn):
     """Maximum flow from 0 to n - 1 (or from {0, 1} to {n - 2, n - 1} through a super-source and
-    super-sink joined by arcs of the total capacity plus one, which no cut reaches) by
+    super-sink joined by arcs of twice the capacity at the terminal, or 1, which no cut reaches: one of the total
+    capacity would leave the flow the rounding of that total) by
     gt.push_relabel_max_flow; self-loops dropped, parallel arcs kept, undirected edges as an arc
     each way, capacities the weights or 1. The cut sides: gt.minimum_st_cut from the source (the
     smallest source side), and the nodes that cannot reach the sink, from gt.minimum_st_cut run
@@ -518,9 +520,9 @@ def flow(fx, e, fn):
     total = n
     s, t = 0, n - 1
     if multi:
-        big = sum(c for _, _, c in arcs) + 1.0
         s, t, total = n, n + 1, n + 2
-        arcs += [(s, 0, big), (s, 1, big), (n - 2, t, big), (n - 1, t, big)]
+        arcs += [(s, v, 2 * sum(c for a, _, c in arcs if a == v) or 1.0) for v in (0, 1)] + [
+            (v, t, 2 * sum(c for _, b, c in arcs if b == v) or 1.0) for v in (n - 2, n - 1)]
     g = gt.Graph(directed=True)
     g.add_vertex(total)
     g.add_edge_list([(a, b) for a, b, _ in arcs])
@@ -528,8 +530,9 @@ def flow(fx, e, fn):
     res = gt.push_relabel_max_flow(g, g.vertex(s), g.vertex(t), c)
     if fn == "max_flow":
         f = c.a - res.a
-        value = sum(f[i] for i, (a, _, _) in enumerate(arcs) if a == s) - \
-            sum(f[i] for i, (_, b, _) in enumerate(arcs) if b == s)
+        out = {0, 1, s} if multi else {s}
+        value = sum(f[i] for i, (a, b, _) in enumerate(arcs) if a in out and b not in out) - \
+            sum(f[i] for i, (a, b, _) in enumerate(arcs) if b in out and a not in out)
         return [float(value)]
     if e["side"] == "smallest":
         side = gt.minimum_st_cut(g, g.vertex(s), c, res).a[:n]

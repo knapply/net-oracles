@@ -17959,7 +17959,7 @@
   "tool": "keyplayer",
   "scope": "any",
   "weights_required": true,
-  "call": "1 - (1 - keyplayer::fragment(weighted adjacency, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)",
+  "call": "1 - (1 - keyplayer::fragment(weighted adjacency, of parallel edges the shortest, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [
@@ -18035,7 +18035,7 @@
   "tool": "keyplayer",
   "scope": "any",
   "weights_required": true,
-  "call": "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)",
+  "call": "as kpp_distance_reach_single on the weighted adjacency matrix (of parallel edges the shortest) with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [

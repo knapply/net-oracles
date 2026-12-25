@@ -137,7 +137,7 @@ class Basis(unittest.TestCase):
               "igraph_powerlaw_cutoff", "igraph_strength_assortativity", "igraph_symmetrize",
               "infomap_fixed_partition", "jgrapht_clustering", "jgrapht_transitivity",
               "manynet_effective_size", "manynet_efficiency", "networkit_diameter", "no_single_nodes",
-              "remstats_recency_ties", "sna_lubness", "tnet_strength"]
+              "remstats_recency_ties", "sna_information", "sna_lubness", "tnet_strength"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
         self.assertEqual(set(r.BASIS), set(r.RULES))
@@ -372,6 +372,15 @@ class FloatTies(unittest.TestCase):
         fx = net([(0, 1, 10), (1, 2, 5), (0, 2, 10 / 3)], n=3)
         self.assertGreater(1 / 10 + 1 / 5, 1 / (10 / 3))
         self.assertEqual(r.networkx_float_ties(fx, {"of": "betweenness_weighted_strength"}), [0.0, 0.0, 0.0])
+
+    def test_an_isolate_counts_in_snas_information(self):
+        """One tie of weight 2: C = (L + J)^-1 = [[3, 1], [1, 3]] / 8, T = 3/4, R = 1/2, so 1 / I = 3/8 - 1/4 / n: 4 on two
+        nodes, 24/7 beside an isolate, whose own score is 0. Two components with a tie: no value."""
+        e = {"of": "information_centrality_weighted"}
+        for n, want in ((2, [4, 4]), (3, [24 / 7, 24 / 7, 0])):
+            for x, y in zip(r.sna_information(net([(0, 1, 2)], n=n), e), want, strict=True):
+                self.assertAlmostEqual(x, y, 14)
+        self.assertEqual([math.isnan(x) for x in r.sna_information(net([(0, 1, 2), (2, 3, 1)], n=5), e)], [True] * 4 + [False])
 
 
 if __name__ == "__main__":

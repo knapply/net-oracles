@@ -1,17 +1,18 @@
 {
-  "n": 2,
+  "n": 6,
   "directed": true,
   "weighted": true,
   "tags": [
     "bipartite",
-    "edge_case",
+    "disconnected",
     "integer_weights",
+    "isolates",
     "no_two_paths",
     "not_strongly_connected",
     "onemode",
     "symmetric_nodes",
-    "two_nodes",
+    "unsorted_edges",
     "weighted"
   ],
-  "source": "case kpp_distance_reach_single_weighted--keyplayer--28730045"
+  "source": "s014_mutual of the fuzz of seed 20261225000: two pairs with one leading eigenvalue"
 }
