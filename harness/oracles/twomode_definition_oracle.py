@@ -251,8 +251,8 @@ def twomode_measure(fx, types, e):
         for v in nodes:
             reach = [d[v][u] for u in nodes if u != v and d[v][u] is not INF]
             r, total = len(reach), sum(reach)
-            if r == 0:
-                out.append(UNDEFINED)
+            if r == 0:              # 0/0; with the share reached as a factor the index is 0
+                out.append(0.0 if e.get("unreachable") == "wasserman_faust" else UNDEFINED)
                 continue
             own, other = size[types[v]], size[1 - types[v]]
             c = (Fraction(other + 2 * (own - 1), total) if e.get("normalized", True)

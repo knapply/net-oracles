@@ -406,7 +406,7 @@ nx_modularity_nx:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over blocks of L_c / m - k_out,c k_in,c / m^2 (undirected: d_c^2 / (2m)^2), exact rationals over the edge list"
+      call: "sum over blocks of L_c / m - k_out,c k_in,c / m^2 (undirected: d_c^2 / (2m)^2), exact rationals over the edge list; no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.modularity(G_natural, blocks, weight = 'weight' if weighted)"
       expect: [{values: [0]}]
@@ -422,7 +422,7 @@ nx_overlapping_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over the cover of 2 L~_c / D - (k~_c / D)^2, exact rationals"
+      call: "sum over the cover of 2 L~_c / D - (k~_c / D)^2, exact rationals; no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.overlapping_modularity(G_simple_undirected, cover)"
       expect: [{values: [0]}]

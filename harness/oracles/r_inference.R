@@ -227,14 +227,7 @@ compute <- function(variant, spec, fx) {
       # whose divisor is n - 1, below the autocovariance at every other lag.
       if (identical(e$kind, "correlation")) return(limited("nacf", ac(y)))
       if (!isTRUE(e$exhaustive)) {
-        out <- limited("nacf", ac(y))
-        # A lag with no pairs at that distance (S0 = 0) has no value; nacf reports 0 there,
-        # so such a lag is written NaN. The pairs are nacf's own: sna::neighborhood, as nacf
-        # builds them (partial, the same neighborhood type and mode).
-        nb <- sna::neighborhood(m, order = lag_max, neighborhood.type = e$neighborhood,
-                                mode = mode, partial = TRUE, return.all = TRUE)
-        for (l in seq_len(lag_max)) if (sum(nb[l, , ]) == 0) out[l + 1L] <- NaN
-        return(out)
+        return(limited("nacf", ac(y)))      # 0 at a lag without pairs, as nacf gives it
       }
       if (!(fx$name %in% unlist(spec$oracles$sna$only_on))) return(NULL)
       # Exhaustive: nacf of every relabeling of y (Heap's algorithm, from

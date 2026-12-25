@@ -839,15 +839,6 @@ class Cause(unittest.TestCase):
                         [(3, 0, 2.5), (3, 2, 0.4), (2, 1, 0.7)], 4, directed=True)                # both ends vary
         self.assertEqual(set(got.values()), {"unknown"})
 
-    def test_a_rounded_half_is_known_and_another_hundredth_is_not(self):
-        """H15: the group's betweenness is worked out; 0.069 written as 0.06 is a wrong group (F002), not a half."""
-        path = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 4, 1.0), (4, 5, 1.0), (5, 6, 1.0), (1, 5, 1.0)]
-        with self.subTest("a half"):
-            case = causes.Case(7, path, True, [], [])
-            self.assertAlmostEqual(causes._group_share(case, [1, 5], False, False), 7.0)
-            for value, t, o, want in ((0.625, 0.62, 0.63, True), (0.625, 0.63, 0.62, False), (0.069, 0.06, 0.07, False), (0.61, 0.6, 0.61, False)):
-                self.assertEqual(causes._half_hundredth(causes.Case(1, [], False, [t], [o]), value), want, value)
-
     def test_a_resistance_is_known_only_as_a_multiple_of_the_lost_digit(self):
         """O13: K12 without its last tie, distances rounded to multiples of 2^-10, and the same distance off without that."""
         import numpy as np

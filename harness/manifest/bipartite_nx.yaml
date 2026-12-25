@@ -214,14 +214,21 @@ butterflies:
       call: "nx.bipartite.butterflies(G)"
 
 robins_alexander:
+  non_numbers: [nan]
   params: {fn: robins_alexander}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "4 C4 / L3 with C4 the 4-cycles and L3 the simple 3-edge paths, enumerated; 0 with fewer than 4 nodes or 3 edges"
+      call: "4 C4 / L3 with C4 the 4-cycles and L3 the simple 3-edge paths, enumerated; no value, 0 / 0, without a path of three edges"
     networkx:
       call: "nx.bipartite.robins_alexander_clustering(G)"
+      expect: [{values: [0]}]
+      differs_when: [undirected]
+      everywhere: no tag marks a network without a path of three edges
+      reason: >-
+        Without a path of three edges (a star, a pair) there is none that could close: 0 / 0, no
+        value. NetworkX writes 0, the one tool that has the measure.
 
 node_redundancy:
   non_numbers: [NA]
@@ -307,7 +314,7 @@ bipartite_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals"
+      call: "sum over blocks of L_c / m - k_c d_c / m^2 (Barber), exact rationals; no value without an edge (0 / 0)"
     networkx:
       call: "nx.bipartite.modularity(G, blocks, top)"
       expect: [{same_as: definition/bipartite_modularity_as_networkx}]

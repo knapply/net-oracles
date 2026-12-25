@@ -4503,40 +4503,6 @@ def _group_share(c, group, weighted, ends):
     return total + sum(paths[s, t] > 0 and s != t and (s in group or t in group) for s in range(c.n) for t in range(c.n)) * ends
 
 
-def _half_hundredth(c, value) -> bool:
-    """The value lies halfway between two hundredths (to 1e-9): the tool has the lower one, the other side the upper."""
-    x = 100 * value
-    low = math.floor(x)
-    return abs(x - low - 0.5) <= 1e-9 and c.t[0][0] == low / 100 and c.o[0][0] == (low + 1) / 100
-
-
-def _best_share(c, k, weighted, ends):
-    return max(_group_share(c, g, weighted, ends) for g in itertools.combinations(range(c.n), k)) \
-        if math.comb(c.n, k) <= 5000 else math.nan
-
-
-@cause
-def half_hundredth_of_two(c) -> bool:
-    """The largest betweenness of a group of two (over the ordered pairs outside it) is halfway between two hundredths."""
-    return c.n > 3 and _half_hundredth(c, _best_share(c, 2, False, False) / ((c.n - 2) * (c.n - 3)))
-
-
-@cause
-def half_hundredth_of_three(c) -> bool:
-    """As half_hundredth_of_two, of a group of three, by weight, with endpoints, not divided."""
-    return c.n > 2 and min((w for *_e, w in c.ties), default=0) > 0 \
-        and _half_hundredth(c, _best_share(c, 3, True, True) / (1 if c.directed else 2))
-
-
-@cause
-def half_hundredth_of_group(c) -> bool:
-    """As half_hundredth_of_two, of the group both sides name after the value."""
-    t, o = c.flat(c.t), c.flat(c.o)
-    k = len(o) - 1
-    return k > 0 and c.n > k + 1 and t[1:] == o[1:] and _half_hundredth(
-        c, _group_share(c, [int(v) for v in o[1:]], False, False) / ((c.n - k) * (c.n - k - 1)))
-
-
 def _greedy_by_networkx(c, k, named=None):
     """(group, betweenness without ends, tied) of NetworkX's greedy prominent group on a digraph, None where it stops (a member
     that does not reach exactly the nodes that reach it, F290). Its update of the path betweenness (_heuristic) skips a
@@ -4594,7 +4560,7 @@ def _greedy(c, k):
 def group_updated_twice(c) -> bool:
     """The greedy prominent group on a digraph: the other side has the greedy group and its betweenness, the tool what
     NetworkX's update of the path betweenness makes of both (_greedy_by_networkx, F115): the value, and from the second
-    member on the group, can be another. Each number is the one computed here, rounded to two decimals."""
+    member on the group, can be another. The tool's number is the one computed here, rounded to two decimals."""
     t, o = c.flat(c.t), c.flat(c.o)
     k = len(o) - 1
     if not c.directed or k < 1 or c.n < k + 2 or len(t) != k + 1:
@@ -4602,12 +4568,12 @@ def group_updated_twice(c) -> bool:
     div = (c.n - k) * (c.n - k - 1)
     named, true = _greedy_by_networkx(c, k, [int(v) for v in t[1:]]), _greedy(c, k)
     return named is not None and true is not None and true[0] == [int(v) for v in o[1:]] \
-        and abs(t[0] - named[1] / div) <= 0.005 + 1e-9 and abs(o[0] - true[1] / div) <= 0.005 + 1e-9
+        and abs(t[0] - named[1] / div) <= 0.005 + 1e-9 and abs(o[0] - true[1] / div) <= 1e-9
 
 
 def greedy_group_gap(n: int, directed: bool, edges) -> float:
     """The largest difference, over the value and the three members, between the greedy prominent group and NetworkX's,
-    both computed here, and the hundredth two roundings may add; 0 where one of them has none, any member where a tie of
+    both computed here, and the half hundredth the tool's rounding may add; 0 where one of them has none, any member where a tie of
     NetworkX's sums decides its group (the cause holds the value of the group it names)."""
     c = Case(n, edges, directed, [], [], 0.0, 0.0)
     if not directed or n < 5:
@@ -4617,7 +4583,7 @@ def greedy_group_gap(n: int, directed: bool, edges) -> float:
         return 0.0
     if b[2]:
         return float(n - 1)
-    return max([abs(a[1] - b[1]) / div + 0.01] + [float(abs(x - y)) for x, y in zip(a[0], b[0])])
+    return max([abs(a[1] - b[1]) / div + 0.005 + 1e-9] + [float(abs(x - y)) for x, y in zip(a[0], b[0])])
 
 
 DERIVED["greedy_group_gap"] = greedy_group_gap

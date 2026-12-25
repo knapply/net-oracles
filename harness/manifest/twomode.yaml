@@ -135,7 +135,7 @@ ego_density:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "ties among alters / pairs of alters, in exact arithmetic"
+      call: "ties among alters / pairs of alters, in exact arithmetic; no value where there is no such pair (0 / 0)"
     networkx:
       call: "nx.density(nx.ego_graph(simple G, v, undirected = True, center = False)); undefined below two alters"
     igraph:
@@ -150,7 +150,7 @@ ego_density_out:
   tolerance: {rel: 1.0e-14, abs: 0}
   oracles:
     definition:
-      call: "arcs among successors / ordered pairs of successors"
+      call: "arcs among successors / ordered pairs of successors; no value where there is no such pair (0 / 0)"
     networkx:
       call: "nx.density(nx.ego_graph(simple G, v, center = False)); undefined below two alters"
     igraph:
@@ -268,23 +268,18 @@ twomode_degree_raw:
       undefined_reason: *onemode_reason
 
 twomode_closeness:
-  non_numbers: [nan]
   params: {fn: twomode, measure: closeness, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "(n_other + 2(n_own - 1)) / S times r / (n - 1), n_own the nodes of the node's own mode, distances by exact Floyd-Warshall; no value for a node without a tie"
+      call: "(n_other + 2(n_own - 1)) / S times r / (n - 1), n_own the nodes of the node's own mode, distances by exact Floyd-Warshall; 0 for a node without a tie, whose share of nodes reached is 0 (0 / 0 without the share), as closeness_wf"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = True)"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
-      expect: [{values: [0]}]
-      differs_when: [isolates]
-      reason: >-
-        A node without a tie has no distance to average: 0 / 0, no value. NetworkX writes 0.
 
 twomode_closeness_ignore:
   params: {fn: twomode, measure: closeness, normalized: true, unreachable: ignore}

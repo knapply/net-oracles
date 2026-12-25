@@ -263,7 +263,7 @@ betweenness_normalized:
         where the constant (n - 1)(n - 2) is 0
     networkx:
       call: "nx.betweenness_centrality(G, normalized = True)"
-      expect: [{same_as: definition/betweenness_normalized_as_networkx}, {values: [0]}]
+      expect: [{same_as: definition/betweenness_normalized_as_networkx}]
       differs_when: [multi_edges, one_node, two_nodes]
       reason: >-
         NetworkX counts parallel edges as a single shortest path. Below three nodes there is no pair
@@ -611,7 +611,7 @@ triad_census:
         sna's undirected triad census has four classes, not sixteen, so no
         golden values are written for undirected fixtures.
       expect: [{values: [nan]}]
-      differs_when: [undirected, edge_case]
+      differs_when: [undirected, null_graph, one_node, two_nodes]
       reason: >-
         sna returns NaN for networks with fewer than three nodes, which have no triads, so
         every count is 0. For undirected graphs sna reports only the four undirected triad

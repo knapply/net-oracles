@@ -88,7 +88,7 @@ gm_normalized_laplacian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2, 0 for zero degrees"
+      call: "D^-1/2 (D - A) D^-1/2, and a node of degree 0 has a row of zeros, where 1 / sqrt(0) has no value: the convention NetworkX, graspologic and graph-tool share"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graspologic:
@@ -112,7 +112,7 @@ gm_normalized_laplacian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), 0 for zero degrees; no value with a negative weight"
+      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian; no value with a negative weight"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Chung (1997, section 1.4) defines the weighted normalized Laplacian for weights

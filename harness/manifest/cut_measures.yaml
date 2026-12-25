@@ -19,7 +19,7 @@ cut_measures:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the nine measures from their formulas over the edge list, exact fractions (cut_measures_definition_oracle.py)"
+      call: "the nine measures from their formulas over the edge list, exact fractions (cut_measures_definition_oracle.py); a quotient of a cut of 0 over a volume, a set or an edge total of 0 has no value (0 / 0)"
     networkx:
       call: "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion, mixing_expansion, node_expansion, boundary_expansion with S = even nodes, T = the rest"
       undefined_on: [empty, pair, single_node]

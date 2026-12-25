@@ -10,7 +10,7 @@ from the sampling design (betweenness_mean_bounds, closeness_mean_bound); the
                 the shortest s-t paths that pass through v (path counts by
                 BFS from every source); halved when undirected
   closeness     nodes reached over the sum of their distances (distances into
-                the node when directed), 0 when none is reached
+                the node when directed), no value when none is reached (0/0)
   harmonic      the sum of 1 / distance over the nodes that reach the node
                 (Fractions), the five largest, ties to the smallest id
   group         greedy: k times the node that minimizes the sum of the

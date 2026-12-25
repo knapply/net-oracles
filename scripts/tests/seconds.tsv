@@ -85,3 +85,4 @@ test_workflow_paths.py	7
 test_workflow_pins.py	1
 test_workflow_shape.py	0
 test_write_values.py	0
+test_zero_division.py	10

@@ -4,7 +4,10 @@
 #
 #   value   the tool returns the value. The script may choose among the tool's numbers, count or
 #           reorder them, add up or average one output of the tool, scale a vector to a norm, or apply
-#           a factor that depends on the input alone.
+#           a factor that depends on the input alone. It may not where the factor is all that parts the
+#           entry from one in which the tool's own number is compared (a normalized value beside its raw
+#           one, n / k for a sample), nor write a number or a nan of its own where the tool gives
+#           another: then the agreement would be with the script, and the side is `steps`.
 #   object  the tool returns an object (a tour, an embedding, a colouring) and the script tests a
 #           property every correct one has: agreement says that the tool's object passes. Counted as
 #           the tool's lineage, and apart (summary.json, `delivers`).
@@ -124,7 +127,7 @@ automorphism_order_multi	igraph	value	-
 automorphism_order_multi	nauty	steps	the orbits of the group and of its stabilizers; the order as the product of their sizes is the script's
 automorphism_order_multi	networkx	steps	the isomorphism verdicts; the chain of stabilizers and the product of its orbit sizes are the script's
 average_clustering	gephi	value	-
-average_clustering	graphtool	value	-
+average_clustering	graphtool	steps	the coefficient of each node, compared as it is in clustering; which nodes count and their mean are the script's
 average_clustering	igraph	value	-
 average_clustering	pyigraph	value	-
 average_clustering_onnela	bctpy	value	-
@@ -603,17 +606,17 @@ cut_points	sna	value	-
 cx_bc_all_distinct	networkx	value	-
 cx_bc_all_distinct_weighted	networkx	value	-
 cx_bc_sampled	networkx	value	-
-cx_bc_sampled	pyigraph	value	-
+cx_bc_sampled	pyigraph	steps	the betweenness from the sampled sources; n / k, the division by the pairs and the value where there is no pair are the script's
 cx_bc_sampled_endpoints	networkx	value	-
 cx_bc_sampled_endpoints	pyigraph	steps	the betweenness from the sampled sources and the distances; the endpoint credit is the script's
 cx_bc_sampled_raw	networkx	value	-
-cx_bc_sampled_raw	pyigraph	value	-
+cx_bc_sampled_raw	pyigraph	steps	the betweenness from the sampled sources; n / k is the script's
 cx_bc_sampled_weighted	networkx	value	-
-cx_bc_sampled_weighted	pyigraph	value	-
+cx_bc_sampled_weighted	pyigraph	steps	the betweenness from the sampled sources; n / k, the division by the pairs and the value where there is no pair are the script's
 cx_bc_subset_nx	networkx	value	-
 cx_bc_subset_nx	pyigraph	value	-
 cx_bc_subset_nx_normalized	networkx	value	-
-cx_bc_subset_nx_normalized	pyigraph	value	-
+cx_bc_subset_nx_normalized	pyigraph	steps	the betweenness of the pairs, compared as it is in cx_bc_subset_nx; the division by the pairs and the value where there is none are the script's
 cx_bc_subset_nx_weighted	networkx	value	-
 cx_bc_subset_nx_weighted	pyigraph	value	-
 cx_cbc	centiserve	value	-
@@ -626,7 +629,7 @@ cx_cfb_raw	graphtool	value	-
 cx_cfb_raw	netrankr	value	-
 cx_cfb_raw	networkx	value	-
 cx_cfb_subset	graphtool	value	-
-cx_cfb_subset	networkx	value	-
+cx_cfb_subset	networkx	steps	NetworkX's scaled values; the script takes its scale and its endpoint credit off again
 cx_cfb_subset_nx	networkx	value	-
 cx_cfb_weighted	graphtool	value	-
 cx_cfb_weighted	networkx	value	-
@@ -643,7 +646,7 @@ cx_dispersion_params	networkx	value	-
 cx_dispersion_raw	networkx	value	-
 cx_ebc_all_distinct	networkx	value	-
 cx_ebc_sampled	networkx	value	-
-cx_ebc_sampled	pyigraph	value	-
+cx_ebc_sampled	pyigraph	steps	the edge betweenness from the sampled sources; the division by k (n - 1) and the value where there is no pair are the script's
 cx_ebc_subset_nx	networkx	value	-
 cx_ebc_subset_nx	pyigraph	value	-
 cx_ebc_subset_nx_weighted	networkx	value	-
@@ -974,7 +977,7 @@ effective_size	manynet	value	-
 effective_size	networkx	value	-
 effective_size_weighted	networkx	value	-
 efficiency	manynet	value	-
-efficiency	networkx	value	-
+efficiency	networkx	steps	the effective size, compared as it is in effective_size; the division by the contacts and the value without any are the script's
 ego_alters	igraph	value	-
 ego_alters	networkx	value	-
 ego_alters_order2_out	igraph	value	-
@@ -2075,7 +2078,7 @@ reach_2_all	igraph	value	-
 reach_2_all	networkx	value	-
 reach_2_in	igraph	value	-
 reach_2_in	networkx	value	-
-reach_2_normalized	igraph	value	-
+reach_2_normalized	igraph	steps	the number of nodes within two steps, compared as it is in reach_2; the division by n - 1 is the script's
 reach_inf	igraph	value	-
 reach_inf	networkx	value	-
 reach_weighted	networkx	value	-

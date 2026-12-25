@@ -167,7 +167,7 @@ eig_normalized_laplacian:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
+      call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), and a node of degree 0 has a row of zeros, as in gm_normalized_laplacian: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver, and its place in the spectrum by the inertia of the matrix shifted to either side of it (harness/eigen_check.py)"
     networkx:
       call: "NetworkX gives the matrix alone, nx.normalized_laplacian_matrix(G); our script solves it with scipy.linalg.eigh(driver = 'evr') and gives the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
@@ -189,7 +189,7 @@ eig_normalized_embedding:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "the second and third smallest eigenpairs of the normalized Laplacian"
+      call: "the second and third smallest eigenpairs of the normalized Laplacian, where a node of degree 0 has a row of zeros, as in gm_normalized_laplacian"
       undefined_when: [one_node]
       undefined_reason: >-
         One node has no second eigenpair.

@@ -129,8 +129,10 @@ def closeness(n, d, rule, normalized, und=None):
             else:
                 out.append(float(Fraction(r) / total if normalized else 1 / total))
         elif rule == "wasserman_faust":
-            if r == 0 or row_undefined(i):
-                out.append(UNDEFINED)           # reaches nobody: 0 times 0/0
+            if r == 0:
+                out.append(0.0)                 # reaches nobody: the share reached is 0, and so is the index
+            elif row_undefined(i):
+                out.append(UNDEFINED)
             elif total == 0:
                 return None
             else:

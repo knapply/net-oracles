@@ -195,15 +195,13 @@ def compute(spec, fx):
         for v in range(n):
             members = sorted(nbrs[v])
             k = len(members)
-            if k < 2:
-                continue
             sub = [(a, b, Fraction(1)) for a in members for b in members
                    if a != b and (b in nbrs[a])]
             idx = {x: i for i, x in enumerate(members)}
             dd = distances(k, [(idx[a], idx[b], L) for a, b, L in sub])
             inv = sum((1 / dd[i][j] for i in range(k) for j in range(k)
                        if i != j and dd[i][j] is not None), Fraction(0))
-            total += inv / (k * (k - 1))
+            total += inv / (k * (k - 1)) if k > 1 else 0     # fewer than two neighbours: 0/0, the convention's 0
         return [float(total / n)]
     if fn == "dm_closeness_vitality":
         if n <= 1 or negative_cycle:

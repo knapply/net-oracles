@@ -696,16 +696,30 @@ settled_by = "the definition for directed networks in the paper itself: Everett 
 
 # One question asked by two entries of different areas: counted once in `told_apart`.
 [[same]]
-entries = ["network_autocorrelation_moran", "network_autocorrelation_correlation_sna"]
-why = "the autocovariance at a lag over the one at lag 0 is Moran's I; the second entry holds what sna's nacf returns under the name correlation, which is neither"
-
-[[same]]
 entries = ["cyc_basis", "nxs_cycle_basis"]
 why = "both check a cycle basis of the simple graph; cyc_basis keeps the loops, and only multi_loops_und tells the two apart"
 
 [[same]]
 entries = ["nxs_euler_circuit", "nxs_euler_valid"]
 why = "the same check of the same circuit"
+
+[[restated]]
+area = "inference"
+lineage = "sna"
+what = "convention"
+entries = ["network_autocorrelation_correlation_sna"]
+why = "nacf's type correlation returns 1 at lag 0, 0 at a lag without pairs, and otherwise the autocovariance over the variance with divisor n - 1, found from its outputs; its help page describes another number, which network_autocorrelation_moran holds"
+corroborated_by = "nothing needs to: the entry records what the function returns, and network_autocorrelation_moran and network_autocorrelation_covariance are the measures a tool should be held to"
+reading = true
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+what = "convention"
+entries = ["cx_cfb_subset_nx"]
+why = "NetworkX credits each end of a pair with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is its code's and not Brandes and Fleischer (2005), and the definition restates it"
+corroborated_by = "nothing needs to: the entry records what the function returns, and cx_cfb_subset is the measure a tool should be held to"
+reading = true
 
 [[restated]]
 area = "readings"

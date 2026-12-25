@@ -471,7 +471,7 @@ nxs_cd_index_delta1:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only)"
+      call: "mean over the papers published after the node and at most delta after it that cite the node or a reference of it: -1 (cites the node and a reference), +1 (the node only), 0 (a reference only); no value where no paper is counted (0 / 0)"
     cdindex:
       call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:

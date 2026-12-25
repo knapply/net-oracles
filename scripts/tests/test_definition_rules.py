@@ -231,17 +231,24 @@ NX = "centrality_extra"
 
 
 class NothingToDivide(Base):
-    """0/0 and the mean of nothing have no value; a tool's 0 is its reading."""
+    """0/0 and the mean of nothing have no value unless independent tools share a convention (method.html); one tool's 0 is
+    its reading."""
 
     def test_directed_clustering_and_transitivity(self):
         """0 -> 1, 0 -> 2, 1 -> 2, 2 -> 3: nodes 0 and 1 have two partners, joined: 1/2 (one of the two directions the third
-        arc can take, both ways round); node 2 has three, one pair of them joined: 1/6; node 3 has one: 0/0. Of the pairs of
+        arc can take, both ways round); node 2 has three, one pair of them joined: 1/6; node 3 has one: 0/0, and 0 by the convention. Of the pairs of
         successors, {1, 2} of node 0 in two orders, one order is an arc: 1/2. On a chain no node has two successors: 0/0."""
         fx = net([(0, 1, 1), (0, 2, 1), (1, 2, 1), (2, 3, 1)], 4, True)
-        self.same(value("nx_order", "nxo_directed_clustering", fx), [1 / 2, 1 / 2, 1 / 6, NAN])
-        self.same(reading("nxo_directed_clustering_as_bctpy", fx), [1 / 2, 1 / 2, 1 / 6, 0])
+        self.same(value("nx_order", "nxo_directed_clustering", fx), [1 / 2, 1 / 2, 1 / 6, 0])
         self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (0, 2, 1), (1, 2, 1)], 3, True)), [1 / 2])
         self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (1, 2, 1)], 3, True)), [NAN])
+
+    def test_robins_alexander(self):
+        """Every 3-path of the 4-cycle closes: 1. A path of three edges closes none: 0. A star has no 3-path: 0/0."""
+        ra = lambda edges, n: value("bipartite_nx", "robins_alexander", net([(a, b, 1) for a, b in edges], n))  # noqa: E731
+        self.same(ra([(0, 1), (1, 2), (2, 3), (3, 0)], 4), [1])
+        self.same(ra([(0, 1), (1, 2), (2, 3)], 4), [0])
+        self.same(ra([(0, 1), (0, 2), (0, 3)], 4), [NAN])
 
     def test_square_clustering(self):
         """The 4-cycle closes every square it can; the middle of a path of 3 has two neighbours without another."""
@@ -264,17 +271,18 @@ class NothingToDivide(Base):
         self.same(value(NX, "cx_load", two), [0, 0])
 
     def test_closeness_of_a_node_nobody_reaches(self):
-        """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2."""
+        """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2. Without
+        the share the mean distance of nobody is 0/0."""
         fx = net([(0, 1, 1)], 3, True)
         for area, entry in (("topography", "closeness_wf"), ("topography", "closeness_wf_weighted"),
                             ("roles", "proximity_prestige"), ("roles", "proximity_prestige_weighted")):
-            self.same(value(area, entry, fx), [NAN, 1 / 2, NAN])
+            self.same(value(area, entry, fx), [0, 1 / 2, 0])          # nobody's share of the others is 0
         self.same(value("approx_centrality", "clapprox_all", fx), [NAN, 1, NAN])
         none = net([], 2)
-        self.assertTrue(all(math.isnan(x) for x in flat(value("worlds", "worlds_closeness", none))))
+        self.assertEqual(set(flat(value("worlds", "worlds_closeness", none))), {0})
         for mean, sd, k, *quantiles in value("worlds", "worlds_closeness_summary", none):
-            self.assertEqual(k, 0)
-            self.assertTrue(all(math.isnan(x) for x in (mean, sd, *quantiles)))
+            self.assertEqual(k, UNITS["worlds"][1]["worlds_closeness_summary"]["params"]["worlds"])
+            self.assertEqual({mean, sd, *quantiles}, {0})
 
     def test_average_connectivity(self):
         self.same(value("connectivity", "conn_average_node", net([(0, 1, 1)], 2)), [1])
@@ -337,8 +345,8 @@ class ToolProcedures(Base):
         self.same(value(NX, "cx_ebc_subset_nx_weighted", zero), [0, 0])
         self.same(reading("cx_ebc_subset_nx_weighted_as_networkx", zero), [1 / 2, 1 / 2])
         # The current: the same paths. NetworkX adds 1/2 for each end (node 0 ends 2 pairs, 2 ends 2, 3 ends 2), over 6, less 1/2.
-        self.same(value(NX, "cx_cfb_subset_nx", fx), [0, 1 / 3, 1 / 6, 0])
-        self.same(reading("cx_cfb_subset_nx_as_networkx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])
+        self.same(value(NX, "cx_cfb_subset", fx), [0, 1 / 3, 1 / 6, 0])
+        self.same(value(NX, "cx_cfb_subset_nx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])
 
     def test_edges_of_a_subset_by_paths_not_by_neighbours(self):
         """One source, 0, and one target, 3, three paths: 0-1-5-17-3, 0-7-13-17-3, 0-11-13-17-3 (arcs). Two of them pass 13 -> 17
@@ -366,10 +374,8 @@ class ToolProcedures(Base):
         """Edge 0-1, node 2 alone, values 0, 7, 3: deviations -10/3, 11/3, -1/3, squares 222/9. At lag 1 the mean product is
         -110/9 over the variance 222/27: -55/37. sna's variance has the divisor 2: -110/111; and it writes 0 where no pair is."""
         fx = net([(0, 1, 1)], 3)
-        e = "network_autocorrelation_correlation_sna"
-        self.same(value("inference", e, fx), [1, -55 / 37, NAN, NAN])
         self.same(value("inference", "network_autocorrelation_moran", fx), [1, -55 / 37, NAN, NAN])
-        self.same(reading(e + "_as_sna", fx), [1, -110 / 111, 0, 0])
+        self.same(value("inference", "network_autocorrelation_correlation_sna", fx), [1, -110 / 111, 0, 0])
 
     def test_the_empty_map_is_an_isomorphism(self):
         self.same(value("isomorphism", "vf2pp_iso", net([], 0)), [1, 1])
@@ -462,6 +468,26 @@ class WholeLengths(Base):
         self.assertEqual(len(exact_lengths.distances(4, arcs)), 4)
         with self.assertRaises(TypeError):
             d[0][1] = 5             # a kept result cannot be written to
+
+
+class ZeroDivisor(Base):
+    """No value where one tool alone writes a number (method.html, "Where a formula divides by zero")."""
+
+    def test_adjusted_mutual_information_of_two_partitions_into_single_nodes(self):
+        """On three nodes both fixed partitions are single nodes: I, its expected value and the mean entropy
+        are all ln 3, 0 / 0. scikit-learn's rule, taken before, gives 1."""
+        self.same(value("communities", "compare_ami", net([(0, 1, 1)], 3)), [math.nan])
+        self.same(value("communities", "compare_nmi", net([(0, 1, 1)], 1)), [1])
+
+    def test_networkx_reads_a_normalized_betweenness_of_two_nodes_as_zero(self):
+        pair = net([(0, 1, 1)], 2)
+        self.same(value("core", "betweenness_normalized", pair), [math.nan, math.nan])
+        self.same(reading("betweenness_normalized_as_networkx", pair), [0, 0])
+
+    def test_the_best_group_is_not_rounded(self):
+        """The path 0-1-2-3-4-5 and the group {1, 4}: of the 6 pairs of 0, 2, 3 and 5 only 2-3 does not pass it, 5/6.
+        NetworkX rounds to 0.83, which was the definition's value too."""
+        self.same(value("nx_order", "nxo_prominent_value", net([(i, i + 1, 1) for i in range(5)], 6)), [5 / 6])
 
 
 if __name__ == "__main__":

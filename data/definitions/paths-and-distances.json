@@ -2024,7 +2024,7 @@
     }
    ],
    "variants": {
-    "dm_local_efficiency": "The mean over nodes of the global efficiency of each neighbourhood subgraph; a self-loop can make a node one of its own neighbours (a convention that departs from the definition, which excludes it)."
+    "dm_local_efficiency": "The mean over nodes of the global efficiency of each neighbourhood subgraph; a self-loop can make a node one of its own neighbours (a convention that departs from the definition, which excludes it). A node with fewer than two neighbours counts 0: the efficiency of one node or none is 0/0, and 0 is the convention NetworkX, the Brain Connectivity Toolbox and graph-tool share and igraph's documentation states."
    },
    "edge_cases": [
     {

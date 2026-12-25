@@ -1175,30 +1175,6 @@ def networkx_subsets(fx, e):
     return out
 
 
-@rule("networkx_current_flow_subset", "source")
-def networkx_current_flow_subset(fx, e):
-    """NetworkX's current_flow_betweenness_centrality_subset (current_flow_betweenness_subset.py and flow_matrix.py of
-    networkx/algorithms/centrality, BSD): the entry's flows with each end of a pair credited half the unit current and
-    1 / (n - 2) taken off every node (F095). A loop of conductance 1 at v carries what an edge from v to the grounded node
-    would, the first of NetworkX's reverse Cuthill-McKee ordering: the row of its incidence matrix holds one end alone.
-    The sum over the pairs s, t of |C_vs - C_vt|, C the inverse of the Laplacian without the grounded node, is added at v."""
-    out = evaluated(fx, {"of": e["of"], "with": {"networkx": True}})
-    looped = {a for a, b in zip(fx.src, fx.tgt) if a == b}
-    if not out or not looped or not all(map(math.isfinite, out)):
-        return out
-    p, n = base_params(e), fx.n
-    c, _ = centrality_extra_definition_oracle.conductances(fx, False, False)
-    ground = centrality_extra_definition_oracle.cuthill_mckee(fx)[0]
-    rest = [v for v in range(n) if v != ground]
-    inverse = np.zeros((n, n))
-    inverse[np.ix_(rest, rest)] = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[np.ix_(rest, rest)])
-    of, to = (centrality_extra_definition_oracle.node_subset(n, p.get(k, d)) for k, d in
-              (("sources", "even"), ("targets", "thirds")))
-    for v in looped:
-        out[v] += math.fsum(abs(inverse[v, s] - inverse[v, t]) for s in of for t in to) / ((n - 1) * (n - 2))
-    return out
-
-
 @rule("networkx_bipartite_modularity", "source")
 def networkx_bipartite_modularity(fx, e):
     """NetworkX's bipartite.modularity (networkx/algorithms/bipartite, BSD): Barber's modularity, and 0 where the
@@ -2006,7 +1982,10 @@ def cell(variant, spec, fx):
     if "edgeless" in e and all(ignored and a == b for a, b in zip(fx.src, fx.tgt)):
         return [float(e["edgeless"])] * fx.n
     if "rule" not in e:
-        return in_time(evaluated, fx, e)
+        values = in_time(evaluated, fx, e)
+        if "no_value" in e and values:
+            return [float(e["no_value"]) if x != x else x for x in values]
+        return values
     try:
         return in_time(RULES[e["rule"]], fx, e)
     except ZeroDivisionError:

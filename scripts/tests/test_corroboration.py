@@ -463,6 +463,17 @@ class Markers(unittest.TestCase):
         finally:
             h.close()
 
+    def test_a_pair_equal_on_every_network_is_one_piece_of_evidence(self):
+        """[[equal]] of harness/inseparable.toml joins what [[same]] does, a block with `with` pair by pair; entries that
+        are gone join nothing."""
+        with tempfile.TemporaryDirectory() as d:
+            listed = Path(d) / "listed.toml"
+            listed.write_text('[[equal]]\nentries = ["a", "b"]\nreason = "r"\n[[equal]]\nentries = ["c"]\nwith = ["d", "gone"]\n')
+            groups = co.one_answer({"same": [{"entries": ["e", "f"]}]}, dict.fromkeys("abcdef"), listed)
+        self.assertEqual(groups, [["e", "f"], ["a", "b"], ["c", "d"]])
+        good = {e: {"status": "corroborated"} for e in "abc"}
+        self.assertEqual(co.told_apart(good, groups), {"corroborated_entries": 3, "counted_once": 2})
+
     def test_the_file_is_well_formed(self):
         kinds, _ours, problems = co.load_markers()
         self.assertEqual(problems, [])

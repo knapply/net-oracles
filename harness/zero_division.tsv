@@ -1,0 +1,63 @@
+# Read by scripts/zero_division.py: what a definition gives where one of its divisors is 0
+# (method.html, "Where a formula divides by zero"), and the branches that only look like that case.
+#
+#   source      the source the entry cites fixes the value
+#   convention  a convention that is written down or that independent tools share; `why` says whose
+#   site        a branch of a definition script that hands out a constant beside a quotient and is no
+#               zero divisor: `what` is script.function, `words` the test and the constant
+#
+# For source and convention `what` is the entry and `words` stand in its text (or in that of an entry
+# it names). An entry that gives no value there needs no row: its text says so, and the check reads it.
+rule	what	words	why
+convention	closeness_wf	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
+convention	worlds_closeness	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
+convention	worlds_closeness_summary	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
+convention	proximity_prestige	0 for an empty domain	NetworkX, NetworKit and rustworkx give 0; with a share of the others in the formula the empty domain has share 0
+convention	nxo_directed_clustering	0 at a node with fewer than two partners	NetworkX and BCT give 0, and igraph's documentation offers it by name
+convention	average_clustering_zero	the convention of clustering_zero	NetworkX, BCT, graph-tool and NetworKit give 0, and igraph's documentation offers it by name
+convention	small_world_observed_local	the convention of clustering_zero	NetworkX, BCT, graph-tool and NetworKit give 0, and igraph's documentation offers it by name
+convention	average_clustering_onnela	0 below two neighbors	NetworkX and BCT give 0, as in clustering_onnela
+convention	dm_local_efficiency	0 for a node with fewer than two neighbors	NetworkX, BCT and graph-tool give 0, and igraph's documentation states it
+convention	dm_local_efficiency_definition	0 for a node with fewer than two neighbors	NetworkX, BCT and graph-tool give 0, and igraph's documentation states it
+convention	compare_nmi	1 when both entropies are zero	igraph and cdlib (through scikit-learn) give 1
+convention	eig_normalized_laplacian	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	eig_normalized_laplacian_lanczos	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	eig_normalized_embedding	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gm_normalized_laplacian	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gm_normalized_laplacian_weighted	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gmx_normalized_laplacian	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gmx_normalized_laplacian_weighted	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gsp_normalized_laplacian	a node of degree 0 has a row of zeros	NetworkX, graspologic and graph-tool write the row of zeros
+convention	gmx_transition	a row without weight stays 0	NetworkX, graph-tool and scikit-network leave the row at 0
+site	approx_centrality.closeness_mean_bound	m > 1 -> 0	a single distance does not vary: the variance of a sample of it is 0
+site	bipartite_nx._br	v in succ[u] -> 1	a loop hands back what it took: no divisor is tested
+site	centrality_extra.arc_share	d[s][u] is None or d[v][t] is None or d[s][t] is None or (d[s][u] + L + d[v][t] != d[s][t]) -> 0	the edge lies on no shortest path of the pair: a share of 0
+site	centrality_extra.node_share	v in (s, t) or not self.on_path(s, v, t) -> 0	the node lies on no shortest path of the pair: a share of 0
+site	centrality_extra.kemeny	fx.n == 1 -> 0	the walk is at its only target from the start: a mean of 0 steps
+site	centrality_extra.rescale_edges	rescale == 'pivots' and n -> 1	an entry without sampled sources is not scaled
+site	centrality_extra.rescale_nodes	rescale == 'pivots' and n -> 1	an entry without sampled sources is not scaled
+site	centrality_extra.walk_series	rho > 0 -> 0	the bound on the tail of the exponential series of a zero matrix
+site	graph_matrices.laplacian	i == j -> 0	an entry off the diagonal
+site	groups.compactness	i == j -> 0	a node is no pair with itself, and the mean is over the pairs
+site	groups.rescored	den == 0 -> 1	the search gives the lowest correlation, -1, to a point without variation, so it never wins
+site	groups.minres_cp	fx.directed -> 1	an arc counts once, an undirected tie half from each end
+site	linkpred.compute	d is INF -> 0	the reciprocal of an infinite distance is 0
+site	map_equation.map_equation	out_w[a] > 0 -> 0	a node without ties has no link to leave by
+site	map_equation.map_equation	out_w[a] > 0 -> 1	the random walk of the map equation always teleports from a node without ties
+site	nx_order.between	dist[x][y] is None or dist[y][z] is None or dist[x][z] is None or (dist[x][y] + dist[y][z] != dist[x][z]) -> 0	the node lies on no shortest path of the pair: a share of 0
+site	nx_order.prominent_weighted_value	dist[s][t] is not None -> 0	a pair without a path adds no term to the sum
+site	nx_order.through	x != z -> 0	two different ends have no path of length 0
+site	nx_order.through	x != z -> 1	a node is on the one path from itself to itself
+site	nx_shims.cd_index	weighted -> 1	without weights every citation counts 1
+site	partitions_exact.voronoi	inside + boundary == 0 -> 0	the density only orders the choice of generators, and a node without ties is always one
+site	partitions_exact.voronoi	lo <= 1 -> 0	the length of an edge with an end of degree 1: its clustering coefficient is without bound
+site	partitions_exact.walktrap	count -> 1	the weight of the loop the method adds to a node without ties: a unit weight
+site	positions.exact_correlation	sxy -> 0	a covariance of 0 over a variance that is not 0
+site	positions.holes	total[i] -> 0	the shares of a node without contacts; its value is nan
+site	roles.hierarchy	tot[i] -> 0	the shares of a node without contacts; its value is nan
+site	spectral_matrices.dense	i == j -> 0	an entry off the diagonal
+site	spatial.to_distance	key -> 0	a key of 0 is a distance of 0: the root of 0
+site	temporal.closeness	i == j -> 0	the distance of a node to itself
+site	topography.centralization	r < n - 1 or n < 2 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
+site	topography.closeness	r < n - 1 -> 0	some node is at no finite distance: 1 over an infinite sum is 0
+site	traversal_b.compute	p is None -> 0	a network in several parts has no spanning tree: a count of 0

@@ -176,43 +176,6 @@ within = {derived = "chained_root"}
 cause = "chained_root_residual"
 what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
 
-# Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
-[[key]]
-entry = "nxo_prominent_value"
-tool = "networkx"
-class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-cause = "half_hundredth_of_two"
-what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
-
-[[key]]
-entry = "nxo_prominent_group_members"
-tool = "networkx"
-class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-cause = "half_hundredth_of_group"
-what = "As for nxo_prominent_value, whose value this entry repeats before the members: an exact half rounded to even by NetworkX and up by the definition; the bound is on every element, so the members must be the same"
-
-[[key]]
-entry = "nxo_prominent_value_options"
-tool = "networkx"
-class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-cause = "half_hundredth_of_three"
-what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even; the definition rounds the exact fraction, a half up"
-
-[[key]]
-entry = "nxo_prominent_greedy"
-tool = "networkx"
-class = "harness"
-group = "H15"
-within = {abs = 0.0100000001}
-cause = "half_hundredth_of_group"
-what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
-
 # Found when the keys of the same entries were held to their causes (fuzz.md H1, H12).
 [[key]]
 entry = "assortativity_degree_networkx"

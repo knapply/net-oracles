@@ -180,8 +180,7 @@ def compute(variant: str, spec: dict, fx):
         score = nk.sparsification.MultiscaleScore(g, attribute)
         score.run()
         values = score.scores()
-        return [math.nan if a == b else 1.0 - float(values[g.edgeId(a, b)])
-                for a, b in zip(fx.src, fx.tgt)]
+        return [1.0 - float(values[g.edgeId(a, b)]) for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         raise unit.Declined("edge ids are ambiguous with parallel edges or loops")
     if fn in ("betweenness", "edge_betweenness", "eigenvector", "katz") and n == 0:
@@ -294,11 +293,7 @@ def compute(variant: str, spec: dict, fx):
         if e.get("weighting") != "none":
             return None
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
-        c = scores(nk.centrality.LocalClusteringCoefficient(g, turbo=False))
-        if e.get("undefined") == "nan":
-            deg = [g.degree(v) for v in range(n)]
-            c = [x if deg[v] >= 2 else math.nan for v, x in enumerate(c)]
-        return c
+        return scores(nk.centrality.LocalClusteringCoefficient(g, turbo=False))
     if fn == "average_clustering":
         if e.get("weighting") != "none" or e.get("undefined") != "zero":
             return None

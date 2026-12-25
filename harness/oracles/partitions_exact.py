@@ -653,9 +653,8 @@ def compare(x, y, method):
                             - lg(n - ai - bj + nij + 1))
                     emi += nij / n * math.log(n * nij / (ai * bj)) * math.exp(logp)
         mean_h = (h(a) + h(b)) / 2
-        both_trivial = (len(a) == 1 and len(b) == 1) or (len(a) == n and len(b) == n)
-        if both_trivial:
-            return 1.0
+        if len(a) == len(b) and len(a) in (1, n):
+            return None         # both one block, or both single nodes: 0 / 0
         denom = mean_h - emi
         if denom == 0:
             return None

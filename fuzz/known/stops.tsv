@@ -434,6 +434,9 @@ graphtool_core_oracle.py	^declined: the weights at some degree add up to 0: a me
 graphtool_core_oracle.py	^declined: two components share the leading eigenvalue: no one vector$		0	the measure is not one value there
 graphtool_core_oracle.py	^declined: no edges: no leading eigenvector$		0	the measure is of what the graph lacks
 graphtool_core_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_core_oracle.py	^declined: no edges: there is no neighbour to average over$	edgeless	0	the measure is of what the graph lacks
+graphtool_core_oracle.py	^declined: no node with two neighbours: a mean of nothing$	no_two_paths	0	the formula divides by the value
+graphtool_core_oracle.py	^declined: graph-tool gives no number for the last bin$		0	no node has an edge at the largest degree asked for, and the histogram ends before it
 graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value

@@ -42,7 +42,7 @@ degree_distribution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the histogram of the degree sequence (loops twice, parallel edges each), mean, population variance, minimum, maximum and Gini coefficient in exact fractions"
+      call: "the histogram of the degree sequence (loops twice, parallel edges each), mean, population variance, minimum, maximum and Gini coefficient in exact fractions; the Gini coefficient has no value where every degree is 0 (0 / 0)"
     networkx:
       call: "nx.degree_histogram(G) on the multigraph, numpy mean, var, min, max and the rank form of the Gini coefficient"
     igraph:
@@ -455,7 +455,7 @@ partition_quality:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "coverage = ties inside a block / ties; performance = (tied pairs inside a block + untied pairs across blocks) / all pairs (ordered pairs when directed), on the simple graph, blocks v % 3"
+      call: "coverage = ties inside a block / ties; performance = (tied pairs inside a block + untied pairs across blocks) / all pairs (ordered pairs when directed), on the simple graph, blocks v % 3; coverage has no value without a tie, performance none below two nodes (0 / 0)"
     networkx:
       call: "nx.community.partition_quality(G, blocks) on the simple graph without loops"
       undefined_when: [edgeless]

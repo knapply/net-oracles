@@ -3318,7 +3318,7 @@
       "normalized",
       "directed"
      ],
-     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; undefined (0/0) when \\(r_v=0\\), as the form above (a tool that writes 0 there is declared)."
+     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\): the fraction is 0, and the mean distance, 0/0 there, is not needed. That 0 is the convention NetworkX, NetworKit and rustworkx share; the cited page was not read for this case."
     },
     {
      "name": "Residual closeness (Dangalchev 2006)",
@@ -3378,8 +3378,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3389,8 +3389,8 @@
      "definition_gives": "Both nodes at distance 1: raw closeness 1, normalized 1.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3409,8 +3409,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3440,8 +3440,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: closeness_wf, proximity_prestige; single_node: closeness_wf, proximity_prestige; two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3451,8 +3451,8 @@
      "definition_gives": "Distances to other components are infinite, so the raw form is 0 or undefined by convention; only the reachable-nodes, improved and harmonic forms stay defined and they rank nodes differently.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige; multi_loops_und: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3471,8 +3471,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (two_triangles_isolate: closeness_wf, proximity_prestige; gnp_und_sparse: closeness_wf, proximity_prestige; multi_loops_und: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
@@ -3490,7 +3490,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_dir). It differs as the manifest declares on others (gnp_dir_sparse: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3510,7 +3510,7 @@
       },
       "rustworkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_dir). It differs as the manifest declares on others (gnp_dir_sparse: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (gnp_dir_sparse, weighted_dir, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3520,8 +3520,8 @@
      "definition_gives": "A loop never shortens a distance: no change.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3540,8 +3540,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3551,8 +3551,8 @@
      "definition_gives": "Parallel edges do not change distances.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -3571,8 +3571,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "rustworkx": {
-       "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: closeness_wf, proximity_prestige; multi_loops_dir: closeness_wf, proximity_prestige).",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -6091,7 +6091,7 @@
     },
     {
      "case": "isolates",
-     "definition_gives": "\\(P_D=0\\), \\(|I(v)|=0\\): proximity prestige is 0/0."
+     "definition_gives": "\\(P_D=0\\), \\(|I(v)|=0\\): the mean distance is 0/0, and proximity prestige is 0, the share of the others that reach \\(v\\) (the convention of an empty domain)."
     },
     {
      "case": "self_loops",

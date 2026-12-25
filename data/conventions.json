@@ -996,7 +996,7 @@
   "call": "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -4412,15 +4412,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4434,15 +4431,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.closeness_centrality(G) (wf_improved = True, the default)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4456,15 +4450,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "rx.closeness_centrality(G, wf_improved = True)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); rustworkx writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4478,17 +4469,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4506,17 +4494,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_centrality(G, distance = 'weight')",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4534,15 +4519,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4556,15 +4538,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.closeness_centrality(G) (paths to the node, wf_improved = True)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4578,15 +4557,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "rx.closeness_centrality(G, wf_improved = True)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); rustworkx writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4600,17 +4576,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworKit writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4628,17 +4601,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_centrality(G, distance = 'weight')",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates",
-   "not_strongly_connected"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A node that no other reaches has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4731,13 +4701,16 @@
   "tool": "networkit",
   "scope": "any",
   "weights_required": false,
-  "call": "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False), NaN below degree 2",
-  "outcome": "agrees",
-  "differs_when": [],
+  "call": "nk.centrality.LocalClusteringCoefficient(G simple, turbo = False)",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "A node with fewer than two neighbours has no pair of them that could be joined: 0 / 0, no value. NetworKit writes 0, the convention of clustering_zero.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -5918,12 +5891,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "cdlib.evaluation.adjusted_mutual_information(blocks, stripes)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node",
+   "two_nodes",
+   "three_nodes"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where the adjusted value is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; no second tool gives one, and compare_adjusted_rand has no value there either.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7665,7 +7642,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7708,7 +7685,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7733,7 +7710,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX divides by k - 1 sources at a node that is itself a source and by k elsewhere; the paper takes n / k of the sum at every node.",
+  "note": "O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md). NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8344,9 +8321,7 @@
   "weights_required": false,
   "call": "nx.current_flow_betweenness_centrality_subset(G, even, thirds)",
   "outcome": "differs",
-  "differs_when": [
-   "undirected"
-  ],
+  "differs_when": [],
   "undefined_when": [
    "disconnected",
    "multi_edges",
@@ -8360,11 +8335,14 @@
    "normalization",
    "ties"
   ],
-  "note": "NetworkX credits each end of a pair with half the unit current it sends or takes in, and then subtracts 1 / (n - 2) from every node, the credit of all pairs, whatever the two sets (finding F095): values fall below 0. cx_cfb_subset holds the same flows with both undone. The tolerance is the rounding bound of NetworkX's dense solve on senate_month, as in cx_cfb_subset: largest difference from the reading 3.0e-14.",
+  "note": "NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to the throughput the solve gives, not to the value: the entry subtracts 1 / (n - 2) = 1/128 = 0.0078 from every node, so node 111 (throughput 0.0076861) is left with -0.00012637083809288444 (exact, 200-bit integers), where NetworkX has -0.00012637083808113639, off by 1.2e-14: 9.3e-11 of the small rest and 1.5e-12 of the throughput. The absolute part is that term's share, 1.7e-11 / 128. The entry reads the network unweighted; its negative weights play no part.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
+  "differs_on_inputs": [
+   "real_small_senate_month"
+  ],
   "no_value_on_inputs": [
    "single_node"
   ]
@@ -10018,7 +9996,8 @@
   "call": "nx.density(MultiGraph/MultiDiGraph)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case",
+   "null_graph",
+   "one_node",
    "loops"
   ],
   "undefined_when": [],
@@ -10211,14 +10190,15 @@
   "call": "nx.density(nx.Graph/DiGraph without self-loops)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "null_graph",
+   "one_node"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a graph with one node.",
+  "note": "NetworkX returns 0 for a graph without nodes or with one node.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -13027,8 +13007,7 @@
   "differs_when": [
    "directed",
    "loops",
-   "multi_edges",
-   "edge_case"
+   "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -13111,8 +13090,7 @@
   "differs_when": [
    "directed",
    "loops",
-   "multi_edges",
-   "edge_case"
+   "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -20459,7 +20437,9 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [
    "complete6",
@@ -20477,10 +20457,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
-  },
-  "differs_on_inputs": [
-   "single_node"
-  ]
+  }
  },
  {
   "measure": "louvain_modularity",
@@ -20491,7 +20468,9 @@
   "weights_required": false,
   "call": "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [
    "complete6",
@@ -20513,10 +20492,7 @@
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
-  },
-  "differs_on_inputs": [
-   "single_node"
-  ]
+  }
  },
  {
   "measure": "louvain_quality",
@@ -20574,7 +20550,7 @@
   "call": "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -21974,7 +21950,7 @@
   "call": "nx.community.modularity(G, blocks, weight = None) on the multigraph",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -22091,7 +22067,7 @@
   "call": "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -22623,14 +22599,12 @@
   "scope": "directed",
   "weights_required": false,
   "call": "bct.clustering_coef_bd(A binary, no diagonal)",
-  "outcome": "differs",
-  "differs_when": [
-   "directed"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node with fewer than two partners has no value (0 / 0); bctpy writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -22647,8 +22621,7 @@
   "outcome": "differs",
   "differs_when": [
    "multi_edges",
-   "loops",
-   "directed"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -22657,7 +22630,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the reference counts each edge. A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the definition counts each edge. With self-loops two of its three triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to 1e-17).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -22671,14 +22644,12 @@
   "scope": "directed",
   "weights_required": false,
   "call": "nx.clustering(nx.DiGraph(G))",
-  "outcome": "differs",
-  "differs_when": [
-   "directed"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -22694,15 +22665,14 @@
   "call": "bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal",
   "outcome": "differs",
   "differs_when": [
-   "zero_weights",
-   "directed"
+   "zero_weights"
   ],
   "undefined_when": [
    "negative_weights"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "A node with fewer than two partners has no value (0 / 0); bctpy writes 0.",
+  "note": "BCT reads a matrix of weights in which 0 means no arc, so the arcs of weight 0 (254 on state_migration) leave the degrees and the triangles.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -22718,8 +22688,7 @@
   "call": "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')",
   "outcome": "differs",
   "differs_when": [
-   "loops",
-   "directed"
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -22727,7 +22696,7 @@
    "direction",
    "weights"
   ],
-  "note": "A node with fewer than two partners has no value (0 / 0); graphblas-algorithms writes 0.",
+  "note": "With self-loops two of its three triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to 1e-17).",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -22743,8 +22712,7 @@
   "call": "nx.clustering(D, weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "loops",
-   "directed"
+   "loops"
   ],
   "undefined_when": [
    "negative_weights"
@@ -22754,7 +22722,7 @@
    "self_loops",
    "weights"
   ],
-  "note": "NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes. A node with fewer than two partners has no value (0 / 0); NetworkX writes 0.",
+  "note": "NetworkX divides by the largest weight of the network, a self-loop's included (its documentation: \"normalized by the maximum weight in the network\", F403), as in clustering_onnela: on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives 0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration the largest weight is a loop (3,356,273 against 93,970 between two states), so its values are 35.7 times smaller.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -27346,7 +27314,7 @@
   "call": "sna::grecip(m with its diagonal set to 0, measure = 'correlation')",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "two_nodes"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -28518,12 +28486,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.bipartite.robins_alexander_clustering(G)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Without a path of three edges (a star, a pair) there is none that could close: 0 / 0, no value. NetworkX writes 0, the one tool that has the measure.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -31697,7 +31667,9 @@
   "outcome": "differs",
   "differs_when": [
    "undirected",
-   "edge_case"
+   "null_graph",
+   "one_node",
+   "two_nodes"
   ],
   "undefined_when": [
    "undirected"
@@ -31803,16 +31775,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = True)",
-  "outcome": "differs",
-  "differs_when": [
-   "isolates"
-  ],
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
   "undefined_when": [
    "onemode"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "one-mode fixture (no node types) A node without a tie has no value (0 / 0); NetworkX writes 0.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 0.0

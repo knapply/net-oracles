@@ -218,11 +218,11 @@ modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed)"
+      call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed); no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None) on the multigraph"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
         returns NaN.
@@ -299,11 +299,11 @@ modularity_resolution:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact double sum with resolution 1/2"
+      call: "exact double sum with resolution 1/2; no value without an edge (0 / 0)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
         returns NaN.
@@ -470,7 +470,7 @@ louvain_modularity:
       only_on: *louvain_unique
       undefined_reason: *louvain_own_reason
       expect: [{values: [0]}]
-      differs_on: [single_node]
+      differs_when: [edgeless]
       reason: &louvain_nx_reason >-
         NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).
       size_limit: {nodes: 500}
@@ -495,7 +495,7 @@ louvain_modularity_resolution:
       only_on: *louvain_unique_half
       undefined_reason: *louvain_own_reason
       expect: [{values: [0]}]
-      differs_on: [single_node]
+      differs_when: [edgeless]
       reason: *louvain_nx_reason
       size_limit: {nodes: 500}
       size_reason: *louvain_size_reason
@@ -526,7 +526,7 @@ louvain_quality:
       seed_sample: louvain_seeds/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0.
     igraph:

@@ -1087,7 +1087,7 @@ ergm_terms_stats_undirected:
     The definition oracle counts each term from its published definition.
   oracles:
     definition:
-      call: each term counted from its published definition (ergm_definition_oracle.py)
+      call: "each term counted from its published definition (ergm_definition_oracle.py); a term that is 0 / 0 on a network has no value"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Two terms of the list need three nodes: sociality(nodes = 1:3) names a third node, and a
@@ -1198,8 +1198,9 @@ ergm_terms_change_sums_undirected:
   oracles:
     definition:
       call: >-
-        sum over unordered pairs of g(x with the tie) - g(x without it),
-        each side counted from the term's definition (ergm_definition_oracle.py)
+        sum over unordered pairs of g(x with the tie) - g(x without it), each side counted from the
+        term's definition (ergm_definition_oracle.py); no value where a term is 0 / 0 on some of
+        those networks
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
       random_graphs: [small]
       undefined_when: [null_graph, one_node, two_nodes]
@@ -1243,8 +1244,9 @@ ergm_terms_change_sums_undirected_contested:
   oracles:
     definition:
       call: >-
-        sum over unordered pairs of g(x with the tie) - g(x without it),
-        each side counted from the term's definition (ergm_definition_oracle.py)
+        sum over unordered pairs of g(x with the tie) - g(x without it), each side counted from the
+        term's definition (ergm_definition_oracle.py); no value where a term is 0 / 0 on some of
+        those networks
       only_on: [complete6, florentine, kite, multi_loops_und, path10, star8, two_triangles_isolate, twomode_weighted]
       random_graphs: [small]
       undefined_reason: >-

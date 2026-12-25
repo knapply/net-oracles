@@ -775,7 +775,7 @@ bonacich_rescale:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "as bonacich, divided by the sum of the scores"
+      call: "as bonacich, divided by the sum of the scores; no value where that sum is 0 (0 / 0)"
       undefined_on: [empty, single_node]
       undefined_reason: Without ties the scores sum to 0.
     igraph:
@@ -914,7 +914,7 @@ hits_authorities:
         (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
         its vector passes that check.
     definition:
-      call: "right singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
+      call: "right singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated and no value without an arc (0 / 0)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
@@ -1030,7 +1030,7 @@ hits_hubs:
         (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
         its vector passes that check.
     definition:
-      call: "left singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
+      call: "left singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated and no value without an arc (0 / 0)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
@@ -1117,7 +1117,7 @@ hits_authorities_networkx:
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
-      call: "right singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
+      call: "right singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated and no value without an arc (0 / 0)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
@@ -1286,7 +1286,7 @@ hits_hubs_networkx:
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
   oracles:
     definition:
-      call: "left singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated"
+      call: "left singular vector of the block of A (undirected loops counted once) that reaches sigma_1 (runner/hits_spectrum.py), sum 1; no answer where sigma_1 is repeated and no value without an arc (0 / 0)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
@@ -1454,7 +1454,7 @@ assortativity_degree:
   conditioned: assortativity  # fuzz.md, Conditioned tolerances: the cancellation of the means (H1)
   oracles:
     definition:
-      call: "Pearson correlation of out-degree at the source and in-degree at the target over all arcs (undirected edges both ways, loops twice) in exact arithmetic"
+      call: "Pearson correlation of out-degree at the source and in-degree at the target over all arcs (undirected edges both ways, loops twice) in exact arithmetic; no value where the degrees or values do not vary along the arcs, or there is no arc (0 / 0)"
     igraph:
       call: "igraph::assortativity_degree(g, directed = TRUE)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
@@ -1630,7 +1630,7 @@ assortativity_nominal:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Newman (2003) eq. 2 from the arc mixing matrix of v mod 3, exact arithmetic"
+      call: "Newman (2003) eq. 2 from the arc mixing matrix of v mod 3, exact arithmetic; no value without an arc, or where every arc joins one label to itself (0 / 0)"
     igraph:
       call: "igraph::assortativity_nominal(g, types = (0:(n - 1)) %% 3 + 1, directed = TRUE)"
     pyigraph:
@@ -1669,7 +1669,7 @@ assortativity_nominal_networkx:
     networkx:
       call: "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')"
       expect: [{values: [0]}]
-      differs_when: [edge_case]
+      differs_when: [edgeless]
       reason: >-
         Without edges the mixing matrix is empty and the coefficient is 0 / 0; NetworkX returns 0,
         igraph NaN.
@@ -1691,7 +1691,7 @@ assortativity_modularity:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum_i e_ii - sum_i a_i b_i"
+      call: "sum_i e_ii - sum_i a_i b_i; no value without an arc (0 / 0)"
     igraph:
       call: "igraph::assortativity_nominal(g, types, directed = TRUE, normalized = FALSE)"
 
@@ -1702,7 +1702,7 @@ assortativity_values:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pearson correlation of 7v mod 11 at both ends of every arc, exact arithmetic"
+      call: "Pearson correlation of 7v mod 11 at both ends of every arc, exact arithmetic; no value where the degrees or values do not vary along the arcs, or there is no arc (0 / 0)"
     igraph:
       call: "igraph::assortativity(g, values = (7 * (0:(n - 1))) %% 11, directed = TRUE)"
     homophily:
@@ -1722,7 +1722,7 @@ assortativity_values_in:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Pearson correlation of 7v mod 11 at sources and 3v mod 5 at targets"
+      call: "Pearson correlation of 7v mod 11 at sources and 3v mod 5 at targets; no value where the degrees or values do not vary along the arcs, or there is no arc (0 / 0)"
     igraph:
       call: "igraph::assortativity(g, values = 7v mod 11, values.in = 3v mod 5, directed = TRUE)"
     homophily:
@@ -1761,7 +1761,7 @@ assortativity_covariance:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "covariance (divided by the number of arcs) of 7v mod 11 at both ends of every arc"
+      call: "covariance (divided by the number of arcs) of 7v mod 11 at both ends of every arc; no value without an arc (0 / 0)"
     igraph:
       call: "igraph::assortativity(g, values, directed = TRUE, normalized = FALSE)"
     pyigraph:
@@ -1865,7 +1865,7 @@ ei_index:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "(E - I) / (E + I) over all edges, groups v mod 3 (Krackhardt and Stern 1988)"
+      call: "(E - I) / (E + I) over all edges, groups v mod 3 (Krackhardt and Stern 1988); no value without a tie (0 / 0)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'global')"
       undefined_on: [empty, single_node]
@@ -1879,7 +1879,7 @@ ei_index_group:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "I_g = ties among members, E_g = ties between members and non-members"
+      call: "I_g = ties among members, E_g = ties between members and non-members; no value without an edge, or for a group without a tie (0 / 0)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group') is homophily's; the index is ours: (E_g - I_g) / (E_g + I_g) with I_g the diagonal and E_g the rest of row and column g (homophily::ei_index(scope = 'group') counts otherwise: ei_index_group_homophily)"
       undefined_on: [empty, single_node]
@@ -1893,7 +1893,7 @@ ei_index_group_out:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "I_g = arcs among members, E_g = arcs sent by members to non-members"
+      call: "I_g = arcs among members, E_g = arcs sent by members to non-members; no value without an edge, or for a group without a tie (0 / 0)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group') is homophily's; the index is ours: (E_g - I_g) / (E_g + I_g) with I_g the diagonal and E_g the rest of row g (arcs sent)"
       undefined_on: [empty, single_node]
@@ -1934,7 +1934,7 @@ ei_index_node:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "each node's ties to its own group (I) and to others (E), sent and received; a self-loop is one internal tie"
+      call: "each node's ties to its own group (I) and to others (E), sent and received; a self-loop is one internal tie; no value without a tie (0 / 0)"
     egor:
       call: "egor::comp_ei(egor object, alt.attr = 'group', ego.attr = 'group')"
       expect: [{same_as: definition/ei_index_node_as_egor}]
@@ -1953,7 +1953,7 @@ ei_index_node_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops)"
+      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops); no value without a tie (0 / 0)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'node')"
       undefined_reason: >-

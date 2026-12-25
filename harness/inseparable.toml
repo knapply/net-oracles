@@ -655,10 +655,6 @@ entries = ["clapprox_all", "closeness_in"]
 reason = "On a directed network both are the nodes that reach a node over the sum of their distances to it."
 
 [[equal]]
-entries = ["cx_cfb_subset", "cx_cfb_subset_nx"]
-reason = "One sum over the same sources and targets; the second entry compares the tool's result as it returns it."
-
-[[equal]]
 entries = ["cyc_basis_check_as_networkx", "cyc_min_basis_check_as_networkx"]
 reason = "Every cycle basis, a minimum one too, has m - n + c cycles, on the network without its parallel edges as well."
 
@@ -667,8 +663,8 @@ entries = ["effective_size_as_manynet", "twomode_degree_raw"]
 reason = "In a two-mode network no two partners of a node are tied, so nothing is taken from the number of its partners."
 
 [[equal]]
-entries = ["network_autocorrelation_correlation_sna", "network_autocorrelation_moran", "network_autocorrelation_moran_in"]
-reason = "The autocovariance at a lag over the one at lag 0 is Moran's I, and I sums z_i z_j over the pairs at a lag, a product that does not change when every pair is reversed."
+entries = ["network_autocorrelation_moran", "network_autocorrelation_moran_in"]
+reason = "Moran's I sums z_i z_j over the pairs at a lag, a product that does not change when every pair is reversed."
 
 [[equal]]
 entries = ["rst_pair_freq", "rst_pair_freq_nx"]

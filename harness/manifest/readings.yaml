@@ -12,6 +12,7 @@
 #   edges: each | share  an edge measure on merged parallel edges, given back to each edge or shared
 #                        among them; absent, the value of an edge that the reading drops (nan)
 # or  rule: NAME         a formula of the tool that no change of input states;
+# no_value, the value the tool gives where the entry has none (nan);
 # edgeless, the value the tool gives every node of a network without edges.
 
 hits_hubs_as_gephi:
@@ -437,7 +438,7 @@ average_clustering_onnela_as_bctpy:
         matrix of weights is no connection)
 
 nxo_directed_clustering_weighted_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights], with: {undefined: zero}}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights]}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -974,15 +975,14 @@ core_shell_k1_as_networkx:
         one; loops left out
 
 betweenness_normalized_as_networkx:
-  params: {fn: reading, of: betweenness_normalized, tool: networkx, graph: [one_edge]}
+  params: {fn: reading, of: betweenness_normalized, tool: networkx, graph: [one_edge], no_value: 0}
   applies_to: any
-  non_numbers: [nan, NA]
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
         the definition of betweenness_normalized on the network as networkx reads it: parallel
-        edges as one
+        edges as one, and 0 below three nodes, where the definition has no value (0 / 0)
 
 bridging_centrality_as_networkx:
   params: {fn: reading, of: bridging_centrality, tool: networkx, graph: [one_edge]}
@@ -2813,29 +2813,6 @@ bipartite_modularity_as_networkx:
         where no edge but a loop has an end in the first mode (0/0 by the definition) (entry
         bipartite_modularity)
 
-cx_cfb_subset_nx_as_networkx:
-  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, rule: networkx_current_flow_subset}
-  applies_to: undirected
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition with each end of a pair credited half the unit current, then 1 / (n - 2)
-        subtracted from every node (F095); a loop at v adds, at v, the current an edge from v to the
-        node NetworkX grounds would carry, the first of its reverse Cuthill-McKee ordering
-        (flow_matrix.py, BSD) (entry cx_cfb_subset_nx)
-
-nxo_directed_clustering_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering, tool: bctpy, with: {undefined: zero}}
-  applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        Fagiolo's coefficient, 0 at a node with fewer than two partners, as the Brain Connectivity
-        Toolbox and bctpy write it (entry nxo_directed_clustering)
-
 ergm_terms_stats_undirected_as_ergm:
   params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {written: ergm}}
   applies_to: undirected
@@ -2945,20 +2922,6 @@ ergm_terms_change_sums_bipartite_as_ergm:
       random_graphs: [small, twomode]
       undefined_when: [null_graph, one_node]
       undefined_reason: As for the definition of ergm_terms_change_sums_bipartite, whose undefined_reason says why.
-
-network_autocorrelation_correlation_sna_as_sna:
-  params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        what sna's nacf(type = 'correlation') writes, found from its output: 1 at lag 0, 0 at a lag
-        without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of
-        squares, the autocovariance over the variance with divisor n - 1 (entry
-        network_autocorrelation_correlation_sna)
-      undefined_when: [one_node]
-      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
 
 centralization_closeness_as_igraph:
   params: {fn: reading, of: centralization_closeness, tool: igraph, with: {convention: igraph}}

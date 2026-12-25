@@ -80,11 +80,12 @@ def flow_hierarchy(fx, weighted):
     return [float(1 - inner / total)]
 
 
-def directed_clustering(fx, weighted, empty=math.nan):
+def directed_clustering(fx, weighted):
     """Fagiolo's (2007) coefficient. Weighted, W holds the total weight of the arcs of an ordered
     pair (whatever the order of the rows, as the undirected Onnela entry reads parallel edges) over
     the largest of these totals; a loop is no side of a triangle and is out of W and of its scale.
-    A node with fewer than two partners has no pair of them to close: 0/0, no value (`undefined: zero`, a tool's reading, writes 0)."""
+    A node with fewer than two partners has no pair of them to close: 0/0, and 0 by the convention
+    the entry names."""
     n = fx.n
     succ = [dict() for _ in range(n)]
     pred = [dict() for _ in range(n)]
@@ -118,7 +119,7 @@ def directed_clustering(fx, weighted, empty=math.nan):
                                 t += (wij * ends[k] * wjk) ** (1 / 3) if weighted else 1.0
         dt, db = len(P) + len(S), len(P & S)
         pairs = dt * (dt - 1) - 2 * db
-        out.append(empty if pairs == 0 else t / (2 * pairs))
+        out.append(0.0 if pairs == 0 else t / (2 * pairs))
     return out
 
 
@@ -175,7 +176,7 @@ def prominent_value(fx, k):
         return [NA]
     best, _, _, _ = _best_groups(fx, k)
     n = fx.n
-    return [two_decimals(best / ((n - k) * (n - k - 1)))]
+    return [float(best / ((n - k) * (n - k - 1)))]
 
 
 def prominent_group(fx, k):
@@ -188,7 +189,7 @@ def prominent_group(fx, k):
     if len(arg) != 1:
         return None
     n = fx.n
-    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
+    return [float(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
 
 
 def _path_counts(fx):
@@ -277,15 +278,7 @@ def prominent_greedy(fx, k):
         group.append(arg[0])
     through, _ = _group_betweenness(adj, searches, set(group))
     n = fx.n
-    return [two_decimals(through / ((n - k) * (n - k - 1))), tuple(group)]
-
-
-def two_decimals(value):
-    """The exact value rounded to two decimals, a half rounded up (29/40 = 0.725 gives
-    0.73); the float of the exact value would round a half by its binary error instead
-    (float(29/40) is just below 0.725 and formats as 0.72)."""
-    value = Fraction(value)
-    return float(Fraction(math.floor(value * 100 + Fraction(1, 2)), 100))
+    return [float(through / ((n - k) * (n - k - 1))), tuple(group)]
 
 
 def first_seen_lists(n, arcs):
@@ -571,7 +564,7 @@ def prominent_weighted_value(fx, k):
     x, y, z in that order are the ones through x then z with y on a shortest x-z path. Summed over
     the pairs (s, t) first, each group costs O(k!) lookups. The search runs in floating point;
     every group within 1e-9 (relative) of its maximum is then recomputed in exact fractions and
-    the largest is written, to two decimals as NetworkX reports it."""
+    the largest is written."""
     if k != 3:
         raise ValueError("the weighted search is written for k = 3")
     if fx.n < k:
@@ -690,7 +683,7 @@ def prominent_weighted_value(fx, k):
     scores = {c: fgroup(c) for c in itertools.combinations(range(n), k)}
     top = max(scores.values())
     best = max(group(c) for c, v in scores.items() if v >= top - 1e-9 * max(1.0, abs(top)))
-    return [two_decimals(best)]
+    return [float(best)]
 
 
 def _rows(values):
@@ -713,7 +706,7 @@ def cell(variant, v, fx):
     elif e["fn"] == "nxo_directed_clustering":
         if e.get("weighted") and any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b):
             raise unit.Declined("a negative weight: a negative product has no real geometric mean")
-        vals = directed_clustering(fx, bool(e.get("weighted")), 0.0 if e.get("undefined") == "zero" else math.nan)
+        vals = directed_clustering(fx, bool(e.get("weighted")))
         why = "every weight 0: no largest one to share by"
     elif e["fn"] == "nxo_successor_transitivity":
         vals = successor_transitivity(fx)

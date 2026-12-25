@@ -54,6 +54,16 @@ The comparison depends on the kind of output, and is fixed per measure before th
 | Rankings and orderings with ties | A ranking is compared through the scores it is derived from (vectors indexed by node), so nodes with equal scores are equal by value and no order among them is imposed. Where the definition itself leaves a choice open (equally good merges, equally valid ancestors or independent sets), a tool's different valid answer is a convention (*several valid answers*): the reference answer is verified against the definition by a separate validity check instead of being matched node by node. |
 | Random and approximate algorithms | Compared by seed where the tool exposes its generator and the procedure is the same (the same seed and the same sampling procedure). Otherwise the comparison is statistical: the quality of the result (for example modularity) is averaged over several seeds (20 to 100) and compared with the tool's own average within a tolerance that only asserts that neither is meaningfully better. Heuristic optimizers are compared one-sidedly: the reference value must be at least as good as the tool's within the tolerance. Monte Carlo estimates are compared within several standard errors. |
 
+### Where a formula divides by zero {#division-by-zero}
+
+A formula can meet a divisor of 0: a clustering coefficient of a node with one neighbor, a correlation where nothing varies, a mean over no pair. The definition of an entry then takes, in this order:
+
+1. the value its cited source fixes for that case, and the text says so;
+2. else the value of a convention that is written down and that at least two independent tools share, and the text names it as a convention and says who shares it;
+3. else no value (NaN).
+
+What a single tool writes there is never the definition's value: it is recorded as that tool's convention. A factor that is 0 settles a value only where it is part of the formula as written, as in the closeness of Wasserman and Faust with its share of the nodes reached; the same quotient without the factor has no value. The reciprocal of a sum over nothing (1/0, the closeness of a node that reaches no other) has no value either; infinity stands only where it is what the formula means, as the harmonic mean of distances that are all infinite. `python scripts/zero_division.py check` runs every definition on small networks where divisors vanish and refuses an entry that gives a number or no value there while its text does not say so; `harness/zero_division.tsv` lists the entries that give a number, each with its rule and who shares it.
+
 ### Tolerances {#tolerances}
 
 The tolerance of every record is stored in `data/conventions.json` (`tolerance`: `abs` and `rel`, where 0 means exact). It is set per measure when the measure is added to the comparison, fixed before a tool is run, and recorded with the measure:
