@@ -298,7 +298,6 @@ against = ["definition", "pyigraph"]
 # one node whose loops weigh 0 (graph f0eb558584c9 of teeth.json): the definition declines every weight of 0, and
 # nobody but python-igraph answers. The cause computes its value from the graph by Borgatti's equation 14: 1, the node itself
 alone = ["pyigraph"]
-when = ["isolates"]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "nobody_reached"

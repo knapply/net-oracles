@@ -55,7 +55,12 @@ gmx_adjacency:
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. Without such a loop the two agree.
     rustworkx:
-      call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
+      call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_as_rustworkx}]
+      reason: >-
+        rustworkx adds the second and every further self-loop of a node of an undirected graph twice
+        (F210, a defect). With one loop at a node, and on every directed network, the two agree.
 
 gmx_adjacency_weighted:
   params: {fn: matrix_operators, kind: adjacency, weighted: true}
@@ -77,7 +82,12 @@ gmx_adjacency_weighted:
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. Without such a loop the two agree.
     rustworkx:
-      call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
+      call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_weighted_as_rustworkx}]
+      reason: >-
+        rustworkx adds the second and every further self-loop of a node of an undirected graph twice
+        (F210, a defect). With one loop at a node, and on every directed network, the two agree.
 
 gmx_laplacian:
   params: {fn: matrix_operators, kind: laplacian}
@@ -225,7 +235,12 @@ gmx_modularity:
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. Without such a loop the two agree.
     pyigraph:
-      call: "Graph.modularity_matrix(directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
+      call: "Graph.modularity_matrix(directed) of the graph as it is"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_as_pyigraph}]
+      reason: >-
+        igraph enters an undirected self-loop twice in the matrix and in the degree (Newman's
+        convention), the entry once. Without such a loop the two agree.
 
 gmx_modularity_weighted:
   params: {fn: matrix_operators, kind: modularity, weighted: true}
@@ -256,7 +271,12 @@ gmx_modularity_weighted:
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. Without such a loop the two agree.
     pyigraph:
-      call: "Graph.modularity_matrix(weights, directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
+      call: "Graph.modularity_matrix(weights, directed) of the graph as it is"
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_weighted_as_pyigraph}]
+      reason: >-
+        igraph enters an undirected self-loop twice in the matrix and in the degree (Newman's
+        convention), the entry once. Without such a loop the two agree.
 
 gmx_signless:
   params: {fn: matrix_operators, kind: signless_laplacian}

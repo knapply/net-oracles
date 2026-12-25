@@ -509,7 +509,7 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
             block = (spec.get("oracles") or {}).get(name) or {}
             if "expect" not in block or g in block.get("pending_on", []) or S["partial"]:
                 return True, ""
-            docs[name] = block["expect"]
+            docs[name] = dmod.forms_on(block["expect"], g)
     if mode == "distribution" or side_a[1]["partial"] or side_b[1]["partial"]:
         return True, ""
 

@@ -82,6 +82,8 @@ The `oracles` workflow runs it before any group.
 
 from __future__ import annotations
 
+import functools
+import json
 import re
 import sys
 from pathlib import Path
@@ -582,6 +584,29 @@ def catalog_problems(every: dict) -> list[str]:
     return out
 
 
+@functools.lru_cache(maxsize=1)
+def fixture_tags() -> dict:
+    """{network of the small corpus: its tags and direction}."""
+    out = {}
+    for p in sorted((Path(__file__).resolve().parent / "fixtures").glob("*/meta.json")):
+        m = json.loads(p.read_text())
+        out[p.parent.name] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return out
+
+
+def bare_networks(ospec: dict, covered: set) -> list[str]:
+    """What is left without a form where a `within` lists its networks (`only_on`): a network the difference covers that no
+    list names, or the networks outside the corpus that carry a tag."""
+    forms = [f for f in ospec["expect"] if isinstance(f, dict)] if isinstance(ospec["expect"], list) else []
+    lists = [declared.networks(f, None) for f in forms]
+    if not lists or None in lists:
+        return []
+    left = sorted(covered - {g for x in lists if isinstance(x, list) for g in x if isinstance(g, str)})
+    if left:
+        return [f"expect: no form holds on {', '.join(left)}, which the difference covers"]
+    return ["expect: no form holds on a network outside the corpus with a tag of differs_when"] if ospec.get("differs_when") else []
+
+
 def held_on_problems(spec: dict, oracle: str, ospec: dict) -> list[str]:
     """`held_on`: networks on which the tags of differs_when do not speak, because the method leaves no choice there
     and the definition gives the answer (harness/forced.py; the lists are recomputed by scripts/tests/test_forced.py).
@@ -998,9 +1023,12 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                 if "expect" in ospec:
                     if "differs_when" not in ospec and "differs_on" not in ospec:
                         problems.append(f"{q}: expect without differs_when or differs_on")
+                    covered = {g for g, t in fixture_tags().items()
+                               if g in (ospec.get("differs_on") or []) or t & declared.difference_tags(ospec, g)}
                     for why in declared.problems(ospec["expect"], set(spec["oracles"]),
-                                                 spec.get("compare", "values")):
+                                                 spec.get("compare", "values"), covered):
                         problems.append(f"{q}: {why}")
+                    problems += [f"{q}: {p}" for p in bare_networks(ospec, covered)]
                     for nm in declared.same_as(ospec["expect"]) if isinstance(ospec["expect"], list) else []:
                         if not isinstance(nm, str):
                             continue

@@ -3358,7 +3358,7 @@ References: [butts2008sna](references.html#butts2008sna)
 
 Tool: [NetworkX](tools/networkx.html) 3.7. Kind: defect. Status: reproduced.
 
-**You are affected if** you use resistance\_distance: about 1 dense graph in 40 of 12 nodes is off by up to 1 percent, which graph depends on the CPU.
+**You are affected if** you use resistance\_distance: about 1 dense graph in 40 of 12 nodes is off by up to 1 percent, which graph depends on the CPU; with edge resistances and self-loops of small resistance about every second small graph is off, by up to 5 percent.
 
 Last tested: 3.7, 2026-12-24.
 
@@ -3390,7 +3390,7 @@ Prints (environment `main`):
 some of 2000 graphs of 12 nodes off by more than 1e-9: True
 ```
 
-**Notes:** NetworkX calls numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). The zero eigenvalue comes out as -1.42e-14, outside the cutoff, so it is inverted and adds about -6e12 to every entry; the resistances cancel that only to about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right. Of 2,000 random connected graphs 51 were off by more than 1e-6, the worst by 1.8e-3.
+**Notes:** NetworkX calls numpy.linalg.pinv(L, hermitian=True) with the default cutoff of 1e-15 times the largest eigenvalue (1.2e-14 here). The zero eigenvalue comes out as -1.42e-14, outside the cutoff, so it is inverted and adds about -6e12 to every entry; the resistances cancel that only to about 1e-3. The size of the stray eigenvalue follows the BLAS kernel, so on another CPU the same graph may come out right. Of 2,000 random connected graphs 51 were off by more than 1e-6, the worst by 1.8e-3. A self-loop changes no resistance, but its conductance is added to the degree of its node and taken off again, and what that rounds is left in the eigenvalue 0: two nodes joined by one resistance of 2.35864, with three loops at one and one of 0.00577436 at the other, get 2.375. Of 2,000 random connected networks of 2 to 8 nodes with resistances from 0.01 to 100 none was off by more than 1e-6; with three loops of 1e-5 to 1 added 985 were, the worst by 5.4e-2 of its largest distance.
 
 ## F103 Betweenness of an edge of weight 0 is outside the documented domain and is not refused {#f103}
 

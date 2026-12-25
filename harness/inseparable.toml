@@ -13,7 +13,7 @@
 
 # 72 to 62: the first values of the four newest networks part 18 pairs; 8 more are here since those networks have
 # values, each a reading of a tool that the next network with parallel edges in the right place parts.
-open_pairs = 62
+open_pairs = 59
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -681,15 +681,6 @@ reason = "One linear system, an undirected loop counted once in both."
 entries = ["gb_edge_disjoint_as_networkx"]
 with = ["gb_edge_disjoint", "conn_local_edge"]
 reason = "The reading takes parallel edges as one: a network where a smallest edge cut between node 0 and the last node holds parallel edges."
-
-[[open]]
-entries = ["gb_maxflow_as_networkx"]
-with = ["gb_maxflow", "flow_max_value"]
-reason = "The reading keeps the last of parallel edges: a network where a smallest cut between node 0 and the last node holds parallel edges."
-
-[[open]]
-entries = ["gb_stoer_wagner", "gb_stoer_wagner_as_networkx"]
-reason = "The reading keeps the last of parallel edges: a connected network whose every least cut holds parallel edges."
 
 [[open]]
 entries = ["nxp_hits", "nxp_hits_as_networkx"]

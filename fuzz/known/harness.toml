@@ -287,6 +287,18 @@ cause = "other_is_modularity"
 within = {derived = "modularity_matrix_digits_loops_twice"}
 what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
 
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_pyigraph"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which igraph enters twice: what is left of their rounding is held to its own reading"
+
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.
 [[key]]
 entry = "gmx_modularity_weighted"
@@ -310,6 +322,18 @@ reading = "definition/gm_modularity_weighted_as_graphtool"
 cause = "other_is_modularity"
 within = {derived = "modularity_matrix_digits_loops_twice"}
 what = "The same two terms on a network with self-loops, which graph-tool enters twice: what is left of their rounding is held to its own reading"
+
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "pyigraph"
+class = "harness"
+group = "H18"
+against = ["definition", "graphtool", "networkx"]
+when = ["loops"]
+reading = "definition/gm_modularity_weighted_as_pyigraph"
+cause = "other_is_modularity"
+within = {derived = "modularity_matrix_digits_loops_twice"}
+what = "The same two terms on a network with self-loops, which igraph enters twice: what is left of their rounding is held to its own reading"
 
 # Found in batch 4 of seed 20261225000; fuzz.md, H19 and H20.
 [[key]]

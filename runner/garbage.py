@@ -71,7 +71,7 @@ def readings(spec):
     """Every form a hostile author could state for the measure."""
     out = [{"scale": 2}]
     for name, o in (spec.get("oracles") or {}).items():
-        for f in [{"same_as": name}] + list((o or {}).get("expect") or []):
+        for f in [{"same_as": name}] + [declared.bare(f) for f in (o or {}).get("expect") or []]:
             if f not in out:
                 out.append(f)
     return out

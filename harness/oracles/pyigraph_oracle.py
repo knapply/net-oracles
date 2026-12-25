@@ -292,24 +292,16 @@ def key_player(fx, e):
 
 def random_walk_ends(fx, weighted, walks=20000, steps=4):
     """Share of the end nodes of `walks` walks of `steps` moves from node 0 by igraph's
-    random_walk (stuck = "return": a walk ends at a node with no way out). igraph is given
-    the arcs as a directed graph: an undirected edge is two arcs and an undirected loop one,
-    as the measure counts them (undirected, igraph would take a loop twice); arcs of weight 0
-    are left out, as igraph would still take them at a node whose arcs all weigh 0. None with a
+    random_walk (stuck = "return": a walk ends at a node with no way out) on the network as it is.
+    An undirected self-loop is two of the ways out of its node to igraph, one to the entry: declared
+    (definition/rw_end_as_pyigraph). Edges of weight 0 are left out, as igraph would still take them
+    at a node whose edges all weigh 0, where a step has no probabilities (0/0). Declined with a
     negative weight, which igraph refuses (no transition probability)."""
-    arcs, w = [], []
-    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        x = fx.weights[i] if weighted else 1.0
-        if x == 0:
-            continue       # an arc of weight 0 is never taken; a node left without arcs is a sink
-        arcs.append((a, b))
-        w.append(x)
-        if not fx.directed and a != b:
-            arcs.append((b, a))
-            w.append(x)
-    if weighted and any(x < 0 for x in w):
+    w = list(fx.weights) if weighted else [1.0] * len(fx.src)
+    if any(x < 0 for x in w):
         raise unit.Declined("a negative weight is no step probability")
-    g = ig.Graph(n=fx.n, edges=arcs, directed=True)
+    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b, x in zip(fx.src, fx.tgt, w) if x != 0], directed=fx.directed)
+    w = [x for x in w if x != 0]
     count = [0] * fx.n
     for _ in range(walks):
         count[g.random_walk(0, steps, mode="out", stuck="return",
@@ -511,26 +503,14 @@ def generator_cases(variant):
     raise ValueError(variant)
 
 
-def symmetric_digraph(fx):
-    """An undirected fixture as a digraph: two arcs for an edge, one for a self-loop."""
-    ends = list(zip(fx.src, fx.tgt, fx.weights if fx.weighted else [1.0] * len(fx.src)))
-    arcs = ends + [(b, a, w) for a, b, w in ends if a != b]
-    g = ig.Graph(n=fx.n, edges=[(a, b) for a, b, _ in arcs], directed=True)
-    g.es["weight"] = [float(w) for _, _, w in arcs]
-    return g
-
-
 def modularity_matrix(fx, weighted):
     """Graph.modularity_matrix of the fixture as it is. igraph enters an undirected self-loop twice
-    in the matrix and in the degree (Newman's convention), the entries once: an undirected graph
-    with loops is given as its symmetric digraph, two arcs for an edge and one for a loop, whose
-    directed matrix A - k_out k_in' / m is the entries' A - k k' / 2m."""
-    g, directed = build(fx), fx.directed
-    if not directed and any(a == b for a, b in zip(fx.src, fx.tgt)):
-        g, directed = symmetric_digraph(fx), True
+    in the matrix and in the degree (Newman's convention), the entries once: the difference is
+    declared (definition/gm_modularity_as_pyigraph)."""
+    g = build(fx)
     if weighted and fx.src and math.fsum(g.es["weight"]) == 0:
         return None  # k k' / 0: igraph writes infinities
-    m = g.modularity_matrix(weights="weight" if weighted and fx.weighted else None, directed=directed)
+    m = g.modularity_matrix(weights="weight" if weighted and fx.weighted else None, directed=fx.directed)
     return [float(x) for row in m for x in row]
 
 
@@ -538,15 +518,13 @@ def strength_assortativity(fx):
     """Graph.assortativity with igraph's own strengths as the node values: Newman's (2003)
     coefficient of a scalar property, every edge counted once whatever its weight; the
     out-strength at the tail and the in-strength at the head of an arc when directed. An undirected
-    graph is given as its symmetric digraph: igraph's undirected coefficient counts a self-loop in
-    both orientations, the entries once. A self-loop counts twice in the strength of its node."""
+    self-loop counts twice in the strength of its node, and igraph counts it in both orientations among
+    the pairs, the entries once: declared (definition/assort_degree_weighted_as_pyigraph)."""
     g = build(fx)
     if fx.directed:
-        out, into, arcs = g.strength(mode="out", weights="weight"), g.strength(mode="in", weights="weight"), g
-    else:
-        out = into = g.strength(weights="weight")
-        arcs = symmetric_digraph(fx)
-    return [float(arcs.assortativity(out, into, directed=True))]
+        return [float(g.assortativity(g.strength(mode="out", weights="weight"),
+                                      g.strength(mode="in", weights="weight"), directed=True))]
+    return [float(g.assortativity(g.strength(weights="weight"), directed=False))]
 
 
 def compute(variant: str, spec: dict, fx):

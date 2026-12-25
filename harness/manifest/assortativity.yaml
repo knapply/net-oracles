@@ -227,14 +227,16 @@ assort_degree_weighted:
         assortativity_wei(flag = 0) is the undirected coefficient; directed
         fixtures are not passed to it.
     pyigraph:
-      call: "Graph.assortativity(out-strength, in-strength, directed) with igraph's own strengths as the values, every edge counted once whatever its weight; an undirected graph as its symmetric digraph, a self-loop one arc, because igraph's undirected coefficient counts a loop in both orientations"
+      call: "Graph.assortativity(out-strength, in-strength, directed) with igraph's own strengths as the values, every edge counted once whatever its weight"
       expect: [{same_as: definition/assort_degree_weighted_as_pyigraph}]
       witness: [assort_degree_weighted--pyigraph--36a355cb]
-      differs_when: [fractional_weights]
+      differs_when: [fractional_weights, loops]
       reason: >-
         Where every arc starts, or every arc ends, at one strength the coefficient is 0/0 and has no value.
         igraph tests for no such case: with strengths that are no whole numbers it divides one rounding by
         another and returns an infinity or a number (F361, a defect).
+        An undirected self-loop counts in both orientations, as every edge does; the entry counts it
+        once.
 
 assort_degree_subset:
   non_numbers: [nan]

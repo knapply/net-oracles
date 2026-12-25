@@ -108,6 +108,31 @@ class StrengthAssortativity(unittest.TestCase):
         self.assertEqual(cell("readings_definition_oracle", "assort_degree_weighted_as_pyigraph", fx), got)
 
 
+class LoopsAsTheToolCountsThem(unittest.TestCase):
+    """The tools get an undirected network with self-loops as it is: each differs from the entry there and gives its reading.
+    Before, the scripts handed over arcs both ways, or a node's loops as one, and the tools seemed to agree."""
+    LOOPED = dict(n=3, edges=[(0, 0), (0, 1), (1, 2), (2, 2), (2, 2)], weights=[0.5, 1.5, 2.0, 0.25, 0.7])
+    CASES = (("pyigraph", "gm_modularity_weighted", "graph_matrices"), ("pyigraph", "assort_degree_weighted", "assortativity"),
+             ("pyigraph", "assortativity_degree_weighted", "spectral"), ("rustworkx", "gm_adjacency_weighted", "graph_matrices"),
+             ("rustworkx", "gm_adjacency", "graph_matrices"))
+
+    def test_the_tool_gives_its_reading_and_not_the_entry(self):
+        for tool, entry, area in self.CASES:
+            with self.subTest(entry):
+                fx = graph(**self.LOOPED)
+                got = cell(f"{tool}_oracle", entry, fx)
+                close(self, got, cell("readings_definition_oracle", f"{entry}_as_{tool}", fx))
+                right = cell(f"{area}_definition_oracle", entry, fx)
+                self.assertGreater(max(abs(x - y) for x, y in zip(got, right)), 0.01)
+
+    def test_walks_leave_by_both_ends_of_a_loop(self):
+        fx = graph(**self.LOOPED)
+        got = cell("pyigraph_oracle", "rw_end", fx)
+        near = lambda name, area: max(abs(x - y) for x, y in zip(got, cell(f"{area}_definition_oracle", name, fx)))  # noqa: E731
+        self.assertLess(near("rw_end_as_pyigraph", "readings"), 0.018)
+        self.assertGreater(near("rw_end", "random_walks"), 0.018)
+
+
 class KComponents(unittest.TestCase):
     def test_splitting_at_cuts_gives_what_every_subset_gives(self):
         import random

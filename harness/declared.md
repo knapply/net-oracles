@@ -23,7 +23,7 @@ implementation all lanes read). Write t for the block's own value and x for the 
 | form | meaning | use |
 |---|---|---|
 | `scale: k` | t = k x, one factor for the whole output; k is neither 0 nor 1 | another normalization (ordered pairs counted twice: `scale: 2`) |
-| `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size |
+| `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size; `within: {abs: 0.0038, only_on: [real_small_activsg200]}` holds on the networks listed and is no form on any other |
 | `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
 | `ge: true`, `le: true` | t[i] never below, never above x[i], and both within the measure's range (harness/value_ranges.tsv) | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
@@ -35,6 +35,11 @@ A one-sided form on numbers alone would take a modularity of -7 or a clique of -
 early, so it also holds the range the definition gives the measure, its ends evaluated for the graph
 (runner/ranges.py: `n - 1`, `m`, the sum of the weights). A block with `ge` needs a high end in
 harness/value_ranges.tsv, one with `le` a low end; scripts/declared.py refuses it without.
+
+A bound that one network's conditioning calls for says nothing of the others the block covers by a tag, so it lists its
+networks (`only_on`). harness/check_manifest.py holds that the difference covers each of them and that every other network it
+covers keeps a form; scripts/declared.py check that on each the tool differs by more than the row's tolerance, by no more
+than the bound, and fits no other form of the block.
 
 `scale` is read for the whole output: either every element is k times its x[i], or none is, so an output in
 which some elements equal x and others are k times x fits neither (0 fits both). `within`, `values`, `ge` and `le`

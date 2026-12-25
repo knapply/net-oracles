@@ -1410,6 +1410,50 @@ def zero_eigenvalue_inverted(c) -> bool:
     return bool(unit > 1e-9 and np.abs(np.array(c.o) - right).max() <= 1e-9 and np.abs(t - right).max() <= 6 * unit)
 
 
+def _resistance_laplacian(n: int, edges):
+    """The Laplacian of the network whose weights are resistances, loops left out, parallel conductances added; None where
+    a weight is no resistance or the network falls apart."""
+    import numpy as np
+    from fuzz import compare
+    g = np.zeros((n, n))
+    for u, v, w in edges:
+        if u != v:
+            if not 0 < w < math.inf:
+                return None
+            g[u, v] += 1 / w
+            g[v, u] += 1 / w
+    return np.diag(g.sum(axis=1)) - g if n > 1 and max(compare._labels(g)) == 0 else None
+
+
+def inverted_zero_digits(n: int, directed: bool, edges) -> float:
+    """How far NetworkX's resistance distances may lie from the right ones where it inverts the eigenvalue 0 of the Laplacian
+    (F102): six of the last digit of 1 / (n z), z = 1e-15 of the largest eigenvalue, the least that is not cut off. 0 where
+    the weights are no resistances of a connected network."""
+    import numpy as np
+    lap = None if directed else _resistance_laplacian(n, edges)
+    return 0.0 if lap is None else 6 * math.ulp(1 / (n * 1e-15 * float(np.linalg.eigvalsh(lap)[-1])))
+
+
+@cause
+def zero_eigenvalue_inverted_weighted(c) -> bool:
+    """As zero_eigenvalue_inverted, the weights resistances. NetworkX takes a self-loop into the degree and off again, so the
+    eigenvalue 0 comes out as far from 0 as the largest degree is rounded, and is inverted more often than without loops.
+    The other side's distances are those of the Laplacian inverted in decimal arithmetic."""
+    import numpy as np
+    from fuzz import compare
+    if c.directed or len(c.t) != c.n or len(c.o) != c.n or any(len(r) != c.n for r in c.t + c.o) or c.n > compare.EXACT_INVERSE:
+        return False
+    lap = _resistance_laplacian(c.n, c.edges)
+    if lap is None:
+        return False
+    y, t = compare._exact_pseudo_inverse(np.diag(np.diag(lap)) - lap), np.array(c.t)
+    right = np.add.outer(y.diagonal(), y.diagonal()) - y - y.T
+    unit, least = inverted_zero_digits(c.n, False, c.edges) / 6, 1e-9 * right.max()
+    while unit > least and np.isfinite(t).all() and (t / unit != np.round(t / unit)).any():
+        unit /= 2
+    return bool(unit > least and np.abs(np.array(c.o) - right).max() <= least and np.abs(t - right).max() <= 6 * unit)
+
+
 @cause
 def adjacency_eigenvalue_repeated(c) -> bool:
     """One of the three largest eigenvalues is repeated, and the three the tool gives are eigenvalues of the
@@ -4087,6 +4131,8 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
                 math.exp((k + 1) * math.log(norm) - math.lgamma(k + 2)) * 2 <= eta:
             return float("inf")
     pairs = g[joined]
+    if not len(pairs):
+        return 0.0                  # loops alone: no pair of nodes communicates
     if pairs.min() <= eta:
         return float("inf")
     return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
@@ -4376,6 +4422,7 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
            "information_digits": _digits_lost("closeness", "information_centrality"),
            "resistance_digits": _digits_lost("resistance", "cx_resistance"),
+           "inverted_zero_digits": inverted_zero_digits,
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
            "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
            "potential_digits": potential_digits, "potential_digits_pairs": potential_digits_pairs,

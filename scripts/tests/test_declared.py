@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "harness"))
 import declared as dc  # noqa: E402
 import yaml  # noqa: E402
 from runner import declared as dmod, objects, references as refs  # noqa: E402
@@ -16,13 +17,60 @@ K = ("e", "x")
 
 
 def cell(state, how="tags", **more):
-    return dict({"fixture": "g", "state": state, "how": how}, **more)
+    return {"fixture": "g", "state": state, "how": how, **more}
 
 
 def probs(block, cells=(), listed=None, pin=None, cases=None, undefined=None):
     listed = {} if listed is None else listed
     return dc.problems({K: block}, {K: list(cells)}, listed, len(listed) if pin is None else pin,
                        cases or {}, undefined or {})
+
+
+class BoundsOnListedNetworks(unittest.TestCase):
+    B = {"differs_when": ["loops"], "differs_on": ["g"], "expect": [{"values": [0]}, {"within": {"abs": 0.5, "only_on": ["g"]}}]}
+
+    def test_the_form_holds_on_its_networks_alone(self):
+        there, elsewhere = dmod.forms_on(self.B["expect"], "g"), dmod.forms_on(self.B["expect"], "h")
+        self.assertEqual(there, [{"values": [0]}, {"within": {"abs": 0.5}}])
+        self.assertEqual(elsewhere, [{"values": [0]}])
+        self.assertIsNone(dmod.forms_on(None, "g"))
+        self.assertTrue(dmod.holds(there, [1.4], [1.0], {})[0])
+        self.assertFalse(dmod.holds(there, [1.6], [1.0], {})[0])
+        self.assertIs(dmod.holds(elsewhere, [1.4], [1.0], {})[0], False)
+
+    def test_a_reader_that_forgets_the_network_stops(self):
+        with self.assertRaisesRegex(ValueError, "forms_on"):
+            dmod.holds(self.B["expect"], [1.4], [1.0], {})
+
+    def test_malformed_lists(self):
+        def bad(on, covered=("g", "h")):
+            return dmod.problems([{"within": {"abs": 0.5, "only_on": on}}], covered=covered)
+        self.assertEqual(bad(["g"]), [])
+        for on in ([], "g", ["g", "g"]):
+            self.assertIn("a list of networks, each once", bad(on)[0])
+        self.assertIn("no network that the block's difference covers", bad(["nowhere"])[0])
+        self.assertIn("belongs to a block of the manifest", bad(["g"], None)[0])
+        self.assertIn("finite, not negative, not all zero", dmod.problems([{"within": {"only_on": ["g"]}}], covered=("g",))[0])
+
+    def test_a_network_where_nothing_needs_the_bound(self):
+        ok = [cell("differs", "fixtures", fits=True, detail="", needless=False), cell("differs", fixture="h", fits=True, detail="")]
+        self.assertEqual(probs(self.B, ok), [])
+        for c, said in ((cell("agrees", "fixtures"), "the tool agrees there"),
+                        (cell("no_comparator", "fixtures"), "nothing to compare there"),
+                        (cell("no_output", "fixtures"), "nothing to compare there"),
+                        (cell("differs", "fixtures", fits=True, detail="", needless=True), "another form of the block")):
+            self.assertIn(said, "".join(probs(self.B, [c, ok[1]])))
+        self.assertIn("not the declared difference", probs(self.B, [cell("differs", "fixtures", fits=False, detail="", needless=False), ok[1]])[0])
+        # no output of the tool is committed yet, on any network
+        self.assertEqual(probs(self.B, [cell("no_output", "fixtures"), cell("no_output", fixture="h")]), [])
+
+    def test_every_other_network_keeps_a_form(self):
+        import check_manifest as cm
+        self.assertEqual(cm.bare_networks(self.B, {"g", "h"}), [])
+        alone = dict(self.B, expect=self.B["expect"][1:])
+        self.assertIn("no form holds on h", cm.bare_networks(alone, {"g", "h"})[0])
+        self.assertIn("outside the corpus", cm.bare_networks(alone, {"g"})[0])
+        self.assertEqual(cm.bare_networks({"differs_on": ["g"], "expect": alone["expect"]}, {"g"}), [])
 
 
 class Declared(unittest.TestCase):

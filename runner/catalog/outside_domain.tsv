@@ -71,6 +71,7 @@ cx_effective_resistance_weighted	definition	real_small_senate_month	the source o
 cx_effective_resistance_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_kemeny_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_kemeny_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_kemeny_weighted_as_graphtool	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_laplacian_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_laplacian_weighted	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
 cx_laplacian_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
@@ -204,6 +205,7 @@ fast_greedy_weighted	networkx	real_small_senate_month	the source of the measure 
 gm_normalized_laplacian_weighted	definition	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
 gm_normalized_laplacian_weighted	graspologic	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
 gm_normalized_laplacian_weighted	networkx	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+gm_normalized_laplacian_weighted_as_graphtool	definition	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
 gmx_normalized_laplacian_weighted	definition	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
 gmx_normalized_laplacian_weighted	networkx	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
 group_closeness_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one

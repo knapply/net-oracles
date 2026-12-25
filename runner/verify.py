@@ -332,7 +332,7 @@ def own_reading_problems(declared, manifest):
         if bad:
             out += [f"{rid}: reading: {x}" for x in bad]
             continue
-        known = [f for o in (spec.get("oracles") or {}).values() for f in (o.get("expect") or [])]
+        known = [f for o in (spec.get("oracles") or {}).values() for f in map(declmod.bare, o.get("expect") or [])]
         for f in reading:
             k = next(iter(f))
             if k not in OWN_FORMS and f not in known:
@@ -744,7 +744,7 @@ def listed_reading(form, spec):
     documents it (`expect`), or it names, without a factor, an oracle of the entry or an output that one
     of its blocks names. Any other form can be tested and is still its author's own convention."""
     blocks = spec.get("oracles") or {}
-    known = [f for o in blocks.values() for f in (o or {}).get("expect") or []]
+    known = [f for o in blocks.values() for f in map(declmod.bare, (o or {}).get("expect") or [])]
     return form in known or form.get("same_as") in set(blocks) | set(declmod.same_as(known))
 
 
@@ -757,7 +757,7 @@ def held_forms(spec, os_, key, gid, declaration, decl, waiver, special, tags, g,
     the manifest knows (listed_reading), with the outputs the same_as forms name and the measure's range
     where a form is read with it. `value_side`: the reference is an established value of the measure, no
     documented difference, whatever the candidate declares."""
-    expect = os_.get("expect") if waiver in ("tag", "cell") and decl == "differs" else None
+    expect = declmod.forms_on(os_.get("expect"), gid) if waiver in ("tag", "cell") and decl == "differs" else None
     own = getattr(declaration, "reading", None) if waiver == "file" else None
     forms = [f for f in own or expect or [] if isinstance(f, dict)]
     return {"expect": expect, "own_reading": own, "own_listed": [f for f in forms if listed_reading(f, spec)] if own else None,

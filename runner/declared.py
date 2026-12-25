@@ -11,7 +11,9 @@ element t[i] must equal x[i] within the comparison's tolerance or fit one of the
                           which every x fits): the factor is taken first, then each element equals the
                           scaled one or fits another form, so no element may be left unscaled
     within: {rel, abs}    |t[i] - x[i]| <= abs + rel * max(|t[i]|, |x[i]|) (the size of a tool's own
-                          rounding or stopping error, stated; not the comparison's tolerance)
+                          rounding or stopping error, stated; not the comparison's tolerance).
+                          With `only_on: [network, ...]` it holds on those networks alone, the ones whose conditioning
+                          its cause speaks of: every reader takes a block's forms through `forms_on`
     values: [c, ...]      t[i] is one of these constants (a degenerate case the tool fills in:
                           0, nan, inf, -inf, 1, -1, ...)
     ge: true              t[i] >= x[i], both finite (the tool never falls below the value)
@@ -81,15 +83,36 @@ def _number(x):
     raise ValueError(f"{x!r} is not a number")
 
 
+def forms_on(expect, fixture):
+    """The forms of a block's `expect` that hold on one network, without their `only_on`: a `within` that lists its networks
+    is no form on any other. None for a block without an `expect`."""
+    if expect is None:
+        return None
+    return [bare(f) for f in expect if fixture in networks(f, (fixture,))]
+
+
+def networks(form, everywhere=()):
+    """The networks a form lists in its `only_on`, or `everywhere` for one without."""
+    w = form.get("within")
+    return w["only_on"] if isinstance(w, dict) and "only_on" in w else everywhere
+
+
+def bare(form) -> dict:
+    """A form without its list of networks."""
+    w = form.get("within")
+    return {"within": {k: v for k, v in w.items() if k != "only_on"}} if isinstance(w, dict) else form
+
+
 def _output(x):
     """A cell of a whole output (`instead`): a number as `_number` reads it, or NA, no value."""
     return cells.NA if x == "NA" else _number(x)
 
 
-def problems(expect, oracles=(), mode="values") -> list[str]:
+def problems(expect, oracles=(), mode="values", covered=None) -> list[str]:
     """What is wrong with an `expect` value, as text (empty: well formed). `oracles`: the names of
     the entry's oracles (a bare `same_as` must be one of them); `mode`: the entry's comparison
-    mode (FORMS_OF)."""
+    mode (FORMS_OF); `covered`: the networks the block's difference speaks on, which an `only_on` may name (None: the
+    list is of one network, as a candidate's, and no form names any)."""
     if not isinstance(expect, list) or not expect:
         return ["expect is not a non-empty list of forms"]
     out = []
@@ -104,6 +127,16 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
                 if not math.isfinite(s) or s in (0.0, 1.0):
                     out.append(f"expect scale {v!r}: a finite factor other than 0 and 1")
             elif k == "within":
+                on = v.get("only_on") if isinstance(v, dict) else None
+                if isinstance(v, dict) and "only_on" in v:
+                    v = bare(f)["within"]
+                    if covered is None:
+                        out.append("expect within: `only_on` belongs to a block of the manifest")
+                    elif not isinstance(on, list) or not on or len(set(map(str, on))) < len(on):
+                        out.append(f"expect within only_on {on!r}: a list of networks, each once")
+                    else:
+                        out += [f"expect within only_on {g!r}: no network that the block's difference covers"
+                                for g in on if g not in covered]
                 if not (isinstance(v, dict) and v and set(v) <= {"rel", "abs"}
                         and all(_number(x) >= 0 and math.isfinite(_number(x)) for x in v.values())
                         and any(_number(x) > 0 for x in v.values())):
@@ -290,6 +323,8 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
     entry's parameters, both read by its check). `mode`: how the entry is compared (FORMS_OF).
     `rng`: (low, high) of the measure on the graph (runner/ranges.py), which a one-sided form of numbers
     also holds; scripts/declared.py check refuses such a form on a measure without one."""
+    if any(networks(f, None) is not None for f in expect):
+        raise ValueError("a form with `only_on` was not read for its network (forms_on)")
     mode = "values" if mode in ("ge", "le") else mode
     tol = dict(judgemod.DEFAULT_TOL, **tol)
     if judgemod._same(tool, other, tol):

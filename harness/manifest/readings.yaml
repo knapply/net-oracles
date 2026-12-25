@@ -1126,7 +1126,8 @@ assort_degree_weighted_as_pyigraph:
       call: >-
         igraph's coefficient of the strengths in its own floating-point order: five running sums over the
         arcs, then their quotient, which is one of roundings where every arc starts or ends at one
-        strength (finding F361). Fitted to its output, to the last bit. (entry assort_degree_weighted)
+        strength (finding F361); undirected, Newman's formula over the edges, a self-loop in both
+        orientations. Fitted to its output, to the last bit. (entry assort_degree_weighted)
 
 assortativity_degree_weighted_as_pyigraph:
   params: {fn: reading, of: assortativity_degree_weighted, tool: pyigraph, rule: igraph_strength_assortativity}
@@ -1139,7 +1140,8 @@ assortativity_degree_weighted_as_pyigraph:
       call: >-
         igraph's coefficient of the strengths in its own floating-point order: five running sums over the
         arcs, then their quotient, which is one of roundings where every arc starts or ends at one
-        strength (finding F361). Fitted to its output, to the last bit. (entry assortativity_degree_weighted)
+        strength (finding F361); undirected, Newman's formula over the edges, a self-loop in both
+        orientations. Fitted to its output, to the last bit. (entry assortativity_degree_weighted)
 
 swap_double_as_networkx:
   params: {fn: reading, of: swap_double, tool: networkx, rule: networkx_double_swap}
@@ -2955,6 +2957,73 @@ gm_adjacency_weighted_as_graphtool:
       call: >-
         the definition of gm_adjacency_weighted on the network as graph-tool documents reading it:
         an undirected self-loop entered twice
+
+gm_modularity_as_pyigraph:
+  params: {fn: reading, of: gm_modularity, tool: pyigraph, graph: [loops_twice]}
+  non_numbers: [nan]
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_modularity on the network as igraph reads it: an undirected
+        self-loop entered twice
+
+gm_modularity_weighted_as_pyigraph:
+  params: {fn: reading, of: gm_modularity_weighted, tool: pyigraph, graph: [loops_twice]}
+  conditioned: modularity_matrix
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_modularity_weighted on the network as igraph reads it: an undirected
+        self-loop entered twice
+
+gm_adjacency_as_rustworkx:
+  params: {fn: reading, of: gm_adjacency, tool: rustworkx, graph: [further_loops_twice]}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_adjacency on the network as rustworkx reads it: the second and
+        every further self-loop of a node of an undirected graph entered twice (finding F210)
+
+rw_end_as_pyigraph:
+  params: {fn: reading, of: rw_end, tool: pyigraph, graph: [loops_twice]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0.018}
+  oracles:
+    definition:
+      call: >-
+        the definition of rw_end on the network as igraph walks it: an undirected self-loop
+        two of the ways out of its node
+
+gm_adjacency_weighted_as_rustworkx:
+  params: {fn: reading, of: gm_adjacency_weighted, tool: rustworkx, graph: [further_loops_twice]}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_adjacency_weighted on the network as rustworkx reads it: the second and
+        every further self-loop of a node of an undirected graph entered twice (finding F210)
+
+rw_end_weighted_as_pyigraph:
+  params: {fn: reading, of: rw_end_weighted, tool: pyigraph, graph: [loops_twice]}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 0, abs: 0.018}
+  oracles:
+    definition:
+      call: >-
+        the definition of rw_end_weighted on the network as igraph walks it: an undirected self-loop
+        two of the ways out of its node
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of rw_end_weighted, whose undefined_reason says why.
 
 gm_modularity_as_graphtool:
   params: {fn: reading, of: gm_modularity, tool: graphtool, graph: [loops_twice]}

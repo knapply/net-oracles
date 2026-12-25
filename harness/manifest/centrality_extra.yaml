@@ -798,7 +798,7 @@ cx_cfb_approx:
         NetworkX defines these measures for connected simple graphs and raises an error otherwise
         (on a disconnected network no current flows between the components, so the sum over all
         pairs is not defined).
-      expect: [{within: {rel: 1.7e-11}}, {instead: [0]}, {instead: [0, 0]}]
+      expect: [{within: {rel: 1.7e-11, only_on: [real_small_senate_month]}}, {instead: [0]}, {instead: [0, 0]}]
       differs_when: [one_node, two_nodes]
       differs_on: [real_small_senate_month]
       reason: >-
@@ -1068,13 +1068,13 @@ cx_cbc:
         graph_tool.centrality.communicability_betweenness(g), g the network without parallel edges
       differs_when: [loops]
       differs_on: [real_small_activsg200]
-      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.01}}]
+      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.0038, only_on: [real_small_activsg200]}}]
       reason: >-
         graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
         says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts
         G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
         exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
-        up to 0.0037 off, 0.0502 for 0.0538 at node 73. No closer form: the numerator is
+        up to 0.00367 off, 0.0502 for 0.0538 at node 73. No closer form: the numerator is
         made of that rounding error, so no rule gives the tool's digits.
 
 cx_resistance:
@@ -1141,6 +1141,9 @@ cx_resistance_weighted:
         nodes 0 and 2 and 0.5 between 0 and 1.
     networkx:
       call: "nx.resistance_distance(G, weight = 'weight', invert_weight = True)"
+      note: >-
+        F102: with self-loops of small resistance the zero eigenvalue of the Laplacian is often inverted
+        and the distances keep two to six digits, as for cx_resistance; no fixture meets it.
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
         graphs, where the resistance between components is infinite and Kemeny's constant is
