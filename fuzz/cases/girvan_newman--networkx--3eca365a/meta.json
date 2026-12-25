@@ -1,0 +1,14 @@
+{
+  "n": 8,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "multi_edges",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "fuzz small 20261231157 gnm (seed 20261231131, s026_gnm)"
+}

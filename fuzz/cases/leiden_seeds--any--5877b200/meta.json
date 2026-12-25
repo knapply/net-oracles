@@ -1,0 +1,15 @@
+{
+  "n": 10,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "fuzz small 20261231184 isolates (seed 20261231131, s053_isolates)"
+}

@@ -786,9 +786,9 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O42"
 against = ["leidenalg", "pyigraph"]
-# (quality, number of groups) at equal ranks: twice the largest seen on 82 graphs of two fuzz seeds (0.087 and 11) for the
-# quality; the cause holds the means to 0.06 and the numbers of groups to 11
-within = {abs = [0.174, 11]}
+# no more than that two divisions of n nodes have at most n - 1 groups more or less; the cause computes NetworkX's row
+# for every seed
+within = {derived = "group_number_span"}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
 
@@ -1118,3 +1118,47 @@ group = "O50"
 within = {abs = 1.0}
 cause = ["capacities_rounded", "cut_left_open_largest_multi"]
 what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
+
+# Triaged from the deep fuzz of seed 20261231131 (s026_gnm); fuzz.md, O51.
+[[key]]
+entry = "cyc_chordless"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {shape = true}
+cause = "chord_beside_start"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_bound5"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {shape = true}
+cause = "chord_beside_start_five"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_digest"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {peak = 1.7}
+cause = "chord_beside_start_digest"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# As above.
+[[key]]
+entry = "cyc_chordless_bound5_digest"
+tool = "networkx"
+class = "oracle_bug"
+group = "O51"
+when = ["multi_edges"]
+within = {peak = 1.7}
+cause = "chord_beside_start_digest_five"
+what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"

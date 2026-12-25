@@ -955,7 +955,7 @@ def _modularity_matrix_bound(n, edges, directed, params, cap=CONDITIONED_MAX):
             out.append((1 + 1e-6) * (p * (_gamma(row[i][2]) + _gamma(col[j][2]) + _gamma(q) * ratio + _gamma(3))
                                      + _gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0) + U * abs(b)))
             peak = max(peak, abs(b))
-    if not max(out) <= cap * peak:
+    if max(out) > cap * peak if math.isfinite(cap) else not math.isfinite(max(out)):      # inf * 0 is no number
         return None
     return out
 
