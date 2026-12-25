@@ -232,12 +232,20 @@ through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
 What a verdict says. A row that passes agreed with the established answer,
-differs as the manifest documents, differs by the candidate's own declaration,
-was not judged or was declined, and the last line of a run counts each apart: "gate passes
-with A rows agreed with the established answer, B differ as the manifest
-documents, C differ by the candidate's own tested declaration, D unverified by
-its author's word, E not judged, F declined by the candidate", then the same by
-cell (fixture, measure). A row is declined where the candidate refuses a kind of
+agrees in part, differs as the manifest documents, differs by the candidate's own
+declaration, was not judged or was declined, and the last line of a run counts each
+apart: "gate passes with A rows agreed with the established answer, B agree in part,
+C differ as the manifest documents (T of them tested against its stated form), D
+differ by the candidate's own tested declaration (P% of the rows held to a value, at
+most 10% in a pass), E unverified by its author's word, F not judged, G declined by
+the candidate", then the same by cell (fixture, measure). "Agreed" counts the rows
+checked by value alone; "in part" are a partial table (its published entries match),
+a match on a measure that is one constant everywhere, a match with a tool that departs
+from the established value there, and a value between two proven bounds. A row the
+manifest documents as a tool's departure is held to the established value where the
+corpus has one for that graph and measure; without one, to the documented form if
+that form reads the candidate's value; a form that reads only the tool, or that
+takes in every possible answer, tests nothing, and the row is said to be `untested`. A row is declined where the candidate refuses a kind of
 input that `expect/declined.toml` says it does not take, with its reason
 (`runner/declined.py`): a limitation, as for the tools compared here, so it fails
 nothing, and never an agreement, so its share of the rows is printed; a value or
@@ -252,19 +260,41 @@ graph out and nothing shows the measure has no value there
 or its tolerance exceeds its reference's spread, so that a constant matches it
 too (`cannot_tell`). A candidate's own declaration (`expect/documented.toml`)
 names a `reading` the runner tests on every run, a factor or another source's
-output (`reading = [{scale = 2}]`, `[{same_as = "networkx"}]`); one without a
-reading is allowed and is its author's word: the run then says "gate does not
-pass: no row failed, and D rows rest on their author's word alone", and the
-gate exits 3. The exit codes of `verify`: 0 the run passes, 1 a row or a check
+output (`reading = [{scale = 2}]`, `[{same_as = "networkx"}]`). A factor is not 0
+and is one factor for the whole answer: elements that equal the reference and
+elements that are scaled do not mix (0 fits both).
+
+What a candidate cannot pass on. Its own declarations explain a difference; they do
+not make a pass, whatever its budget allows. The limits are in the runner
+(`runner/verify.py` not_a_pass) and no file of a candidate moves them. A gate in
+which no row failed is still no pass, and exits 3, when any row rests on its
+author's word (a declaration without a reading, with one that tests nothing, or with
+one the manifest does not know for that measure: a reading is known when an oracle of
+the measure documents that form, or it is `same_as` an oracle of the measure or an
+output its blocks name); when more than 10% of the rows held to a value (agreed, or
+differing by the candidate's own tested reading) are of the second kind; when no row
+agreed with an established answer; or when the candidate declined more than half of
+the rows. The line begins "gate does not pass: no row failed, and" and gives each
+reason with its number. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
-files), 3 (gate only) no row failed and rows rest on their author's word. A
+files), 3 (gate only) no row failed and one of these limits is passed. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),
 and the budget, pins, declarations and base it was held to, each with its
 sha256, and whose they are: the candidate's own unless `--held-by WHO` names
 the party that keeps them (the first base, budget and pins of a candidate are
-its author's, and nothing in a run can show otherwise).
+its author's, and nothing in a run can show otherwise). What the manifest lists
+and the plan gives no row (a measure not meant for that kind of graph, a reference
+tool not run at that size) is counted by reason in the line "listed by the manifest
+and given no row" and in `summary.json` (`unplanned`).
+
+How much a candidate that knows nothing can hold is measured: `python3 -m
+runner.garbage` answers every small cell that carries a documented difference with a
+vector that is no answer, pins it and declares every form there is. No cell may be
+held on it, and the cells left without a failing row, those for which no
+source gives a value to hold it to, are pinned in `runner/garbage_pin.toml`: the
+number may only fall.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too

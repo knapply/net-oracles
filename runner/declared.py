@@ -7,7 +7,9 @@ form the judges can test (harness/declared.md): a list of forms, each a one-key 
 Element forms. The tool's vector t and the established vector x have the same length, and every
 element t[i] must equal x[i] within the comparison's tolerance or fit one of the forms:
 
-    scale: k              t[i] = k * x[i] (a normalization the tool takes differently)
+    scale: k              t = k * x over the whole answer (a normalization the tool takes differently; not 0,
+                          which every x fits): the factor is taken first, then each element equals the
+                          scaled one or fits another form, so no element may be left unscaled
     within: {rel, abs}    |t[i] - x[i]| <= abs + rel * max(|t[i]|, |x[i]|) (the size of a tool's own
                           rounding or stopping error, stated; not the comparison's tolerance)
     values: [c, ...]      t[i] is one of these constants (a degenerate case the tool fills in:
@@ -47,6 +49,7 @@ has no one meaning there):
     distribution     same_as, instead, property
 
 A vector passes when it equals x, or fits a vector form, or every element fits an element form.
+What passes is not yet tested: `holding` gives the forms that say something of the one vector in question.
 `same_as` needs the named output: where the judge has none (a candidate's row, a graph the named
 oracle did not run on) that form cannot hold, and the judge says so instead of deciding; so it is
 for `property` where the judge has no graph at hand.
@@ -98,8 +101,8 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
         try:
             if k == "scale":
                 s = _number(v)
-                if not math.isfinite(s) or s == 1.0:
-                    out.append(f"expect scale {v!r}: a finite factor other than 1")
+                if not math.isfinite(s) or s in (0.0, 1.0):
+                    out.append(f"expect scale {v!r}: a finite factor other than 0 and 1")
             elif k == "within":
                 if not (isinstance(v, dict) and v and set(v) <= {"rel", "abs"}
                         and all(_number(x) >= 0 and math.isfinite(_number(x)) for x in v.values())
@@ -136,6 +139,38 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
 def one_sided(expect) -> bool:
     """Whether an expect list has a form that states a direction alone."""
     return any(k in ONE_SIDED for f in expect or [] if isinstance(f, dict) for k in f)
+
+
+def ranged(expect) -> bool:
+    """Whether a form of the list is read together with the measure's range (one-sided, or a distance)."""
+    return one_sided(expect) or any("within" in f for f in expect or [])
+
+
+def holding(expect, side, ref, rng=None) -> list:
+    """The forms of a list that hold a candidate's value, where `ref` is the row's other vector; a value that fits
+    none of them has not been tested, whatever else it fits. `side` says which vector is the candidate's:
+
+        "value"  x, against a tool's documented output: `scale`, `within`, `permutation`. The others read the
+                 tool's output alone (`values`, `instead`, `same_as`, `property`), or one direction.
+        "tool"   t, under its author's own reading: also `same_as`. A constant (`values`, `instead`) reads
+                 nothing of the reference, a direction admits everything on its side, and a `property` is a
+                 necessary condition that wrong answers can have.
+
+    A `within` that reaches both ends of the measure's range from some element of `ref` takes in every
+    possible answer there, and so does one with rel >= 1: no test."""
+    def wide(v):
+        reach = {"abs": _number(v.get("abs", 0)), "rel": _number(v.get("rel", 0))}
+        return reach["rel"] >= 1 or rng is not None and all(map(math.isfinite, rng)) and any(
+            judgemod._eq(rng[0], r, reach) and judgemod._eq(rng[1], r, reach) for r in ref if r == r)
+    names = ("scale", "within", "permutation") + (("same_as",) if side == "tool" else ())
+    return [f for f in expect or [] for k, v in f.items() if k in names and not (k == "within" and wide(v))]
+
+
+def bounding(expect, tool, rng=None) -> list:
+    """The one-sided forms of a list that leave something out: `ge` on a tool's output that is everywhere at the
+    top of the measure's range admits every value, and so does `le` at the bottom."""
+    lo, hi = rng or (-math.inf, math.inf)
+    return [f for f in expect or [] if "ge" in f and any(t < hi for t in tool) or "le" in f and any(t > lo for t in tool)]
 
 
 def _named(v: str) -> tuple[float, str]:
@@ -199,9 +234,6 @@ def _fits(t, x, forms, tol, rng=None) -> bool:
                 return True
         elif t != t or x != x:
             continue
-        elif k == "scale":
-            if judgemod._eq(t, _number(v) * x, tol):
-                return True
         elif k == "within":
             if judgemod._eq(t, x, {"abs": _number(v.get("abs", 0)), "rel": _number(v.get("rel", 0))}):
                 return True
@@ -210,6 +242,20 @@ def _fits(t, x, forms, tol, rng=None) -> bool:
         elif (k == "ge" and t >= x) or (k == "le" and t <= x):
             return True
     return False
+
+
+def _factors(forms):
+    return [_number(f["scale"]) for f in forms if "scale" in f]
+
+
+def _scaled(forms, other):
+    """The vectors the element forms are read against: `other` where no factor is declared, else `other`
+    times each declared factor, whole."""
+    return [[k * x for x in other] for k in _factors(forms)] or [other]
+
+
+def _unfit(tool, other, forms, tol, rng):
+    return [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng)]
 
 
 def holds(expect, tool, other, tol, named=None, mode="values", graph=None, params=None, rng=None
@@ -250,7 +296,11 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
                 said.append(d)
         elif k in ("ge", "le") and mode in GROUPS:
             small, large = (tool, other) if k == "le" else (other, tool)
-            i = inside(groups_of(small, mode), groups_of(large, mode))
+            try:
+                i = inside(groups_of(small, mode), groups_of(large, mode))
+            except objmod.ObjectError as e:                 # a vector that spells no groups
+                said.append(str(e))
+                continue
             if i is None:
                 return True, "every group inside one of " + ("the established value's" if k == "le" else "the tool's")
             said.append(f"group {i + 1} of {'the tool' if k == 'le' else 'the established value'} lies in no group of "
@@ -265,7 +315,7 @@ def holds(expect, tool, other, tol, named=None, mode="values", graph=None, param
         if len(tool) != len(other):
             why = "; ".join(said + [f"length {len(tool)} against {len(other)}"])
         else:
-            bad = [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng)]
+            bad = min((_unfit(tool, xs, forms, tol, rng) for xs in _scaled(forms, other)), key=len)
             if not bad:
                 return True, "every element as declared"
             i = bad[0]
@@ -338,8 +388,9 @@ def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng
     fa = [f for f in ea if next(iter(f)) in ELEMENT]
     fb = [f for f in eb if next(iter(f)) in ELEMENT]
     full = dict(judgemod.DEFAULT_TOL, **tol)
-    if mode == "values" and (fa or fb) and len(a) == len(b) and all(
-            _fits(x, y, fa, full, rng) or _fits(y, x, fb, full, rng) for x, y in zip(a, b)):
+    if mode == "values" and (fa or fb) and len(a) == len(b) and any(all(
+            _fits(x, y * ka / kb, fa, full, rng) or _fits(y, x * kb / ka, fb, full, rng) for x, y in zip(a, b))
+            for ka in _factors(fa) or [1.0] for kb in _factors(fb) or [1.0]):
         return True, "every element as one of the two sides declares"
     if va is None or vb is None:
         return None, "; ".join(x for x in (da, db) if x)
