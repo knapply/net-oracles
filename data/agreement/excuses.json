@@ -22,38 +22,38 @@
    "elsewhere": 3594
   },
   "sides": {
-   "value": 103414,
+   "value": 103408,
    "bound": 1143,
    "tested": 4400,
    "untested": 776,
    "missing": 502,
    "not_computed": 2641,
    "outside": 303,
-   "undefined": 6704,
+   "undefined": 6710,
    "elsewhere": 8752
   }
  },
  "readings": {
   "cells": {
-   "value": 6050,
+   "value": 6048,
    "bound": 0,
    "tested": 0,
    "untested": 0,
    "missing": 108,
    "not_computed": 30,
    "outside": 47,
-   "undefined": 284,
+   "undefined": 286,
    "elsewhere": 71
   },
   "sides": {
-   "value": 6050,
+   "value": 6048,
    "bound": 0,
    "tested": 0,
    "untested": 0,
    "missing": 108,
    "not_computed": 30,
    "outside": 47,
-   "undefined": 284,
+   "undefined": 286,
    "elsewhere": 71
   }
  }

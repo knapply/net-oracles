@@ -113,10 +113,13 @@ class SwapBudget(unittest.TestCase):
         self.assertEqual(rd.compute(g, e), [(1, 1, 1, 83)])
 
     def test_none_where_none_exists(self):
+        import rewiring_definition_oracle as rd
         import rewiring_networkx_oracle as rn
-        star = graph(5, [(0, i) for i in range(1, 5)], True)
-        got = rn.compute(star, {"fn": "swap_contract", "procedure": "directed"})
-        self.assertEqual([is_na(x) for x in got], [True])
+        import unit
+        star, e = graph(5, [(0, i) for i in range(1, 5)], True), {"fn": "swap_contract", "procedure": "directed"}
+        self.assertEqual([is_na(x) for x in rd.compute(star, e)], [True])
+        with self.assertRaises(unit.Refused):       # out of tries: the tool cannot say so
+            rn.compute(star, e)
 
 
 class GreedyWithTies(unittest.TestCase):
@@ -1776,6 +1779,94 @@ class AFailureIsNoValue(unittest.TestCase):
         with unittest.mock.patch.object(nx, "pagerank", side_effect=ZeroDivisionError("planted")), \
                 self.assertRaisesRegex(unit.Refused, "planted"):
             power.compute(network(3, [(0, 1)], True), e)
+
+    def test_out_of_tries_is_no_value_of_a_swap(self):
+        """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""
+        import networkx as nx
+        import readings_definition_oracle as readings
+        import rewiring_definition_oracle as definition
+        import rewiring_networkx_oracle as nx_side
+        import unit
+        from common import NA
+        complete = [(a, b) for a in range(5) for b in range(5) if a != b]
+        for procedure, tool, directed, edges in (
+                ("double", "double_edge_swap", False, [(a, b) for a, b in complete if a < b]),
+                ("directed", "directed_edge_swap", True, complete)):
+            e = {"fn": "swap_contract", "procedure": procedure}
+            path = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+            self.assertEqual(nx_side.compute(network(5, edges[:1], directed), e), [NA])         # too few edges
+            self.assertEqual(nx_side.compute(network(3, path[:2], directed), e), [NA])          # too few nodes
+            self.assertEqual(definition.compute(network(5, edges, directed), e), [NA])          # no swap exists
+            with self.assertRaisesRegex(unit.Refused, "Maximum number of swap attempts"):
+                nx_side.compute(network(5, edges, directed), e)
+            self.assertNotEqual(nx_side.compute(network(6, path, directed), e), [NA])
+            for planted in (nx.NetworkXAlgorithmError("Maximum number of swap attempts (7) exceeded"),
+                            nx.NetworkXError("planted"), ValueError("Graph has fewer than four nodes.")):
+                with unittest.mock.patch.object(nx, tool, side_effect=planted), \
+                        self.assertRaisesRegex(unit.Refused, type(planted).__name__):
+                    nx_side.compute(network(6, path, directed), e)
+        with self.assertRaisesRegex(unit.Declined, "out of tries"):
+            readings.networkx_double_swap(network(5, [(a, b) for a, b in complete if a < b]), {})
+        for g in (network(3, [(0, 1), (1, 2)]), network(5, [(0, 1)])):
+            self.assertEqual(readings.networkx_double_swap(g, {}), [NA])
+
+    def test_a_core_that_fails_is_not_an_empty_core(self):
+        import networkx as nx
+        import cores_networkx_oracle as cores
+        for which, tool in (("core", "k_core"), ("shell", "k_shell"), ("crust", "k_crust"), ("corona", "k_corona")):
+            e = {"fn": "core_subset", "which": which, "k": 1}
+            with unittest.mock.patch.object(nx, tool, side_effect=ValueError("planted")):
+                self.assertEqual(cores.compute(network(0, []), e), [])
+                with self.assertRaisesRegex(ValueError, "planted"):
+                    cores.compute(network(3, [(0, 1), (1, 2)]), e)
+
+    def test_only_a_network_without_a_cycle_has_no_cycle_ratio(self):
+        """Boost gives an infinity where there is no cycle. The function of the driver that writes the ratios is compiled
+        with a stand-in for Boost that gives a planted number: a NaN of the tool is written as nan, not as NA."""
+        source = (ROOT / "harness/oracles/system/boost/oracle.cpp").read_text()
+
+        def cut(start, end):
+            return source[source.index(start):source.index(end, source.index(start)) + len(end)]
+        code = """
+        #include <cmath>
+        #include <cstdint>
+        #include <cstdlib>
+        #include <cstring>
+        #include <iomanip>
+        #include <iostream>
+        #include <limits>
+        #include <sstream>
+        #include <string>
+        #include <vector>
+        struct Fx { bool weighted; int n; std::vector<int> s, t; std::vector<double> w; };
+        struct CRG {
+          struct edge_property_type { struct next_type { next_type(double, int) {} }; edge_property_type(double, next_type) {} };
+          CRG(int) {}
+        };
+        static double planted;
+        enum { vertex_index, edge_weight, edge_weight2, edge_index };
+        static int get(int, CRG&) { return 0; }
+        static void add_edge(int, int, CRG::edge_property_type, CRG&) {}
+        static double maximum_cycle_ratio(CRG&, int, int, int) { return planted; }
+        static double minimum_cycle_ratio(CRG&, int, int, int) { return planted; }
+        static double maximum_cycle_mean(CRG&, int, int, int) { return planted; }
+        static double minimum_cycle_mean(CRG&, int, int, int) { return planted; }
+        template <class G, class F> static void attempt(const Fx&, const std::string&, F f) { f(); }
+        """ + cut("static const std::uint64_t NA_BITS", "static const double NAV = na_value();") + "\n" \
+            + cut("static std::string fmt(double x)", "\n}\n") + """
+        static void put1(const Fx&, const std::string&, const std::vector<double>& xs) { std::cout << fmt(xs.at(0)) << " "; }
+        """ + cut("static void cycle_ratios(const Fx& f)", "\n}\n") + """
+        int main(int, char** argv) {
+          planted = std::strtod(argv[1], nullptr);
+          cycle_ratios(Fx{true, 2, {0, 1}, {1, 0}, {1.0, 2.0}});
+        }
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "ratios.cpp").write_text(textwrap.dedent(code))
+            subprocess.run(["g++", "-std=c++17", "-o", f"{tmp}/ratios", f"{tmp}/ratios.cpp"], check=True)
+            for planted, written in (("nan", "nan"), ("inf", "NA"), ("-inf", "NA"), ("1.5", "1.5")):
+                out = subprocess.run([f"{tmp}/ratios", planted], capture_output=True, text=True, check=True).stdout
+                self.assertEqual(out.split(), [written] * 6)
 
     def test_every_algorithm_of_cpnet_counts(self):
         """The bound is the best of three coreness vectors. The tool is a stand-in here, for it has an environment of its own."""
