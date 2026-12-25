@@ -357,7 +357,7 @@ def betweenness(fx, e):
     p = Paths(fx, weighted, distinct)
     if p.negative_cycle:
         return [UNDEFINED] * (len(fx.src) if e.get("output", "nodes") == "edges" else n)
-    if p.too_many:
+    if p.too_many or (p.cyclic and e.get("edge_split") == "networkx"):    # the split walks predecessors
         return None
     sampled = None
     if "sample" in e:

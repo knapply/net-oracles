@@ -2194,7 +2194,7 @@ avg_deg_conn_weighted_as_graphtool:
   oracles:
     definition:
       call: >-
-        graph-tool's avg_neighbor_corr with one bin per degree (its documentation): the mean over
+        graph-tool's avg_neighbor_corr with one bin per degree, read off its values: the mean over
         the edges whose source has degree k, each by its weight: the sums w_ij k_j of the nodes of
         degree k added up, over their strengths added up. (entry avg_deg_conn_weighted)
 

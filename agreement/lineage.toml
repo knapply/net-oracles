@@ -588,8 +588,8 @@ corroborated_by = "the entries of the published index (ei_index_group, ei_index_
 area = "positions"
 lineage = "sna"
 entries = ["structural_equivalence_correlation"]
-why = "the paper leaves open which cells enter a profile and what a constant profile correlates to; leaving out the two nodes' own cells and writing 0 for the undefined correlation are sna's choices"
-corroborated_by = "R's own cor on the networks where every profile varies; elsewhere structural_equivalence_correlation_missing, which gives no value for a constant profile and holds every other pair (the 0 itself stays sna's choice)"
+why = "the paper leaves open which cells enter a profile; leaving out the two nodes' own cells is sna's choice (a constant profile has no correlation here, where sna writes 0)"
+corroborated_by = "R's own cor, which gives the same correlations and none for a constant profile"
 
 [[restated]]
 area = "resilience"

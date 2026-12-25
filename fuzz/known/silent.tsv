@@ -1704,4 +1704,11 @@ pyigraph	spinglass_energy_of_partition		0	without an edge the null model does no
 rustworkx	dag_longest_path		0	several longest paths tie: the script writes the path only where there is one
 rustworkx	dag_longest_path_weighted	weighted	0	several longest paths tie: the script writes the path only where there is one
 sknetwork	wl_subgraph_classes	null_graph	0	the script or the tool gives no value on the graph without nodes
-stats	structural_equivalence_correlation		0	a profile that does not vary has no correlation, and the script writes no value for the entry that puts 0 there
+definition	betweenness_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	edge_betweenness_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	cx_bc_all_distinct_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	cx_bc_subset_nx_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	cx_bc_sampled_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	cx_percolation_weighted	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, and there can be more than the 2 million steps of the listing
+definition	cx_load_weighted_definition	zero_weights	0	arcs of length 0 close a cycle of shortest-path arcs, and what goes back from predecessor to predecessor has no end
+definition	cx_ebc_subset_nx_weighted	zero_weights	0	arcs of length 0 close a cycle of shortest-path arcs, and what goes back from predecessor to predecessor has no end

@@ -390,12 +390,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.attribute_assortativity_coefficient(G, 'label')",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "Without edges the coefficient is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -409,12 +413,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.attribute_assortativity_coefficient(G, 'label', nodes = even nodes)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "Where no edge leaves a node of the set the coefficient is 0/0 and the reference value undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1425,7 +1433,8 @@
   "call": "nx.average_degree_connectivity(G)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1433,7 +1442,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A degree without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1449,7 +1458,8 @@
   "call": "nx.average_degree_connectivity(G, source = 'in', target = 'in')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1457,7 +1467,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A degree without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1473,7 +1483,8 @@
   "call": "nx.average_degree_connectivity(G, source = 'out', target = 'out')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1481,7 +1492,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A degree without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1497,7 +1508,8 @@
   "call": "nx.average_degree_connectivity(G, nodes = even nodes)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1505,7 +1517,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A degree without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1521,15 +1533,17 @@
   "call": "nx.average_degree_connectivity(G, weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "directed",
+   "undirected"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "multi_edges",
-   "normalization"
+   "normalization",
+   "weights"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. The reference value is the mean over the nodes of degree k (Barrat et al. 2004); NetworkX adds up the sums and the strengths of these nodes before it divides, a mean over their edges (F390).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1545,7 +1559,8 @@
   "call": "nx.average_neighbor_degree(G)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1553,7 +1568,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1569,7 +1584,8 @@
   "call": "nx.average_neighbor_degree(G, source = 'in', target = 'in')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1577,7 +1593,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1593,7 +1609,8 @@
   "call": "nx.average_neighbor_degree(G, source = 'out', target = 'in')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1601,7 +1618,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1617,7 +1634,8 @@
   "call": "nx.average_neighbor_degree(G, nodes = even nodes)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1625,7 +1643,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1641,7 +1659,8 @@
   "call": "nx.average_neighbor_degree(G, source = 'in+out', target = 'in+out')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1649,7 +1668,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -1665,7 +1684,8 @@
   "call": "nx.average_neighbor_degree(G, weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "isolates"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -1673,7 +1693,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.",
+  "note": "On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both. A node without neighbours has no mean, and the reference value is undefined; NetworkX gives 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -3252,7 +3272,8 @@
   "outcome": "differs",
   "differs_when": [
    "disconnected",
-   "two_nodes"
+   "two_nodes",
+   "edgeless"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -3260,7 +3281,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "On a disconnected graph the leading eigenvalue need not be simple, so the eigenvector (and its centralization) depends on the eigensolver's start; on two nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where the reference reports undefined.",
+  "note": "On a disconnected graph the leading eigenvalue need not be simple, so the eigenvector (and its centralization) depends on the eigensolver's start; on two nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where the reference reports undefined. Without edges there are no scores to compare and the reference value is undefined; igraph gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -9173,17 +9194,14 @@
   "call": "summary(nw ~ edges) / possible pairs",
   "outcome": "differs",
   "differs_when": [
-   "loops",
    "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "multi_edges",
-   "self_loops",
-   "ties"
+   "multi_edges"
   ],
-  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that the reference value's edge count keeps. ergm gives no density for a network of one node.",
+  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so parallel edges collapse to one; the reference value counts each. The value is that of the simplified network (density_simple). ergm gives no density for a network of one node.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9200,12 +9218,17 @@
   "scope": "any",
   "weights_required": false,
   "call": "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network) (oracles/system/gephi/Oracle.java)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "one_node"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "self_loops"
+  ],
+  "note": "Gephi counts loops among the edges and divides by the pairs of distinct nodes; the reference value leaves loops out of both.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9219,12 +9242,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "igraph::edge_density(g, loops = FALSE)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "self_loops"
+  ],
+  "note": "With loops = FALSE igraph counts loops among the edges and divides by the pairs of distinct nodes; the reference value leaves loops out of both.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9240,14 +9267,16 @@
   "call": "nx.density(MultiGraph/MultiDiGraph)",
   "outcome": "differs",
   "differs_when": [
-   "edge_case"
+   "edge_case",
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "defaults"
+   "defaults",
+   "self_loops"
   ],
-  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and the reference value report the density as undefined.",
+  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and the reference value report the density as undefined. NetworkX counts loops among the edges and divides by the pairs of distinct nodes; the reference value leaves loops out of both.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9261,12 +9290,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "python-igraph: [g.density(loops=False)]",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "self_loops"
+  ],
+  "note": "igraph counts loops among the edges and divides by the pairs of distinct nodes; the reference value leaves loops out of both.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9282,16 +9315,14 @@
   "call": "sna::gden(m, mode = 'digraph' | 'graph', diag = FALSE)",
   "outcome": "differs",
   "differs_when": [
-   "loops",
    "multi_edges"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "multi_edges",
-   "self_loops"
+   "multi_edges"
   ],
-  "note": "sna works on adjacency matrices, so parallel edges collapse to one and self-loops are ignored; the reference value's density of the simplified network (density_simple) matches it.",
+  "note": "sna works on adjacency matrices, so parallel edges collapse to one; the reference value counts each. The value is that of the simplified network (density_simple).",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -16215,12 +16246,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "igraph::harmonic_centrality(g, mode = 'out', weights = NA, normalized = TRUE)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "On one node the normalized value is 0/0 and the reference value undefined; igraph gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -16256,12 +16291,16 @@
   "scope": "any",
   "weights_required": false,
   "call": "python-igraph: g.harmonic_centrality(mode=\"out\", weights=None, normalized=True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "one_node"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "On one node the normalized value is 0/0 and the reference value undefined; igraph gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -16275,17 +16314,12 @@
   "scope": "any",
   "weights_required": false,
   "call": "sna::closeness(m, gmode, cmode = 'suminvdir' | 'suminvundir')",
-  "outcome": "differs",
-  "differs_when": [
-   "edge_case"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "defaults",
-   "normalization"
-  ],
-  "note": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -21152,7 +21186,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge.",
+  "note": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference value adds up their weights.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -21168,16 +21202,17 @@
   "call": "nx.clustering(nx.DiGraph(G), weight = 'weight')",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "loops"
   ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
-   "direction",
    "multi_edges",
+   "self_loops",
    "weights"
   ],
-  "note": "nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the reference keeps the first.",
+  "note": "nx.DiGraph(G) keeps the last of a pair's parallel arcs; the reference value adds up their weights. NetworkX divides the weights by the largest of the network, a self-loop's included; the reference value by the largest between two distinct nodes.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -28909,12 +28944,17 @@
   "scope": "any",
   "weights_required": false,
   "call": "sna::sedist(m, method = 'correlation')",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "sna::sedist() fails on a network with one node.",
+  "dimensions": [
+   "defaults"
+  ],
+  "note": "The correlation with a profile that does not vary is 0/0 and the reference value undefined; sna gives 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
