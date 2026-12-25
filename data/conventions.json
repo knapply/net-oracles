@@ -30849,7 +30849,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -30885,7 +30885,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30922,7 +30922,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30959,7 +30959,7 @@
    "ties",
    "weights"
   ],
-  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F-SIZES-1) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
+  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30995,7 +30995,7 @@
    "ties",
    "weights"
   ],
-  "note": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F-SIZES-1) as for walktrap",
+  "note": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F010) as for walktrap",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -31030,7 +31030,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F-SIZES-1), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

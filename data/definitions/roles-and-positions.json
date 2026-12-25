@@ -624,7 +624,7 @@
      "tools": {
       "blockmodeling": {
        "status": "differs",
-       "behaviour": "On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees with the reference.",
+       "behaviour": "On an asymmetric matrix blockmodeling::sedist keeps the entries for the two nodes themselves in the profiles, where the reference leaves them out: 2 for nodes 0 and 1 of the directed cycle of 7 nodes against sqrt(2). On a symmetric matrix the two agree.",
        "source": "conventions.json structural_equivalence / structural_equivalence_euclidean",
        "measure": "structural_equivalence",
        "finding": "F084"
@@ -1027,15 +1027,13 @@
        "status": "differs",
        "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops.",
        "source": "conventions.json effective_size / effective_size",
-       "measure": "effective_size",
-       "finding": "F025"
+       "measure": "effective_size"
       },
       "manynet": {
        "status": "differs",
        "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json effective_size / effective_size",
-       "measure": "effective_size",
-       "finding": "F082"
+       "measure": "effective_size"
       }
      }
     },

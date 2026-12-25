@@ -390,8 +390,7 @@
        "status": "differs",
        "behaviour": "NetworkX sums over every citer published up to the end of the window, including citers published before the focal node, and counts in the pool n every citer of a reference whatever its time; Funk and Owen-Smith (and the reference value's default) count only the papers published after the focal paper and at most delta after it. NetworkX 1, reference undefined, since the only citer predates the focal paper). The tolerance is NetworkX's rounding of the index to two decimals.",
        "source": "conventions.json nxs_cd_index / nxs_cd_index_delta0",
-       "measure": "nxs_cd_index",
-       "finding": "F032"
+       "measure": "nxs_cd_index"
       }
      }
     }

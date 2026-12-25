@@ -34,6 +34,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import symtable
@@ -241,6 +242,12 @@ def jar_file(name: str) -> str:
     return next(ln.split()[0] for ln in lines if re.match(rf"{re.escape(name)}-[\d.]+(-all)?\.jar\s", ln))
 
 
+def octave_home() -> Path | None:
+    """The prefix of the octave on the PATH: the directory above its bin."""
+    found = shutil.which("octave")
+    return Path(found).absolute().parent.parent if found else None
+
+
 def fetched(name: str) -> str:
     """The path of a file of downloads.txt, fetched and checked against its sha256."""
     return subprocess.run([sys.executable, str(ROOT / "harness" / "tools" / "pinned_fetch.py"), name],
@@ -277,6 +284,8 @@ def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[b
         path.write_text(f["reproduction"] + "\n")
         # one BLAS thread and one hash seed: the program must print the same everywhere
         e = dict(os.environ, PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1", BCT=str(Path(d) / "bct"))
+        if env == "octave" and octave_home():     # conda's Octave needs its prefix told, or it finds none of its own functions
+            e["OCTAVE_HOME"] = str(octave_home())
         try:
             p = subprocess.run(command(env, path, python), cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:

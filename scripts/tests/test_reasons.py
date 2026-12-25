@@ -1,6 +1,7 @@
 """The versions and counts in data/reasons.json come from the data, and a page cannot cite a finding the data
 lacks (scripts/reasons.py, scripts/build.py)."""
 import contextlib
+import copy
 import csv
 import io
 import json
@@ -86,6 +87,39 @@ class Build(unittest.TestCase):
         (d / "tools" / "networkx.md").write_text("[a defect](../findings.html#f028)\n")
         self.assertEqual(build.check_citations({"F001"}, str(d)),
                          ["findings.md cites F027, which is not a finding", "tools/networkx.md cites F028, which is not a finding"])
+        (d / "tools" / "networkx.md").unlink()
+        (d / "findings.md").write_text("replayed (finding F-SIZES-1); the option -F-X\n")      # a working name, never an id
+        self.assertEqual(build.check_citations({"F001"}, str(d)), ["findings.md cites F-SIZES-1, which is not a finding"])
+
+
+class EdgeCases(unittest.TestCase):
+    """A finding cited beside an edge case of data/definitions is about that tool, measure and case. HITS of igraph on
+    disconnected networks once cited F040, which is about networks without edges."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = build.load_all()
+
+    def errors(self, concept, case, tool, **new):
+        d = copy.deepcopy({k: self.data[k] for k in ("definitions",)}) | {k: v for k, v in self.data.items() if k != "definitions"}
+        hit = [e["tools"][tool] for df in d["definitions"].values() for c, x in df["concepts"].items() if c == concept
+               for e in x.get("edge_cases", []) if e["case"] == case]
+        hit[0].update(new)
+        return " ".join(build.check_definitions(d))
+
+    def test_the_repository_holds(self):
+        self.assertEqual(build.check_definitions(self.data), [])
+
+    def test_plants(self):
+        for (concept, case, tool), new, why in (
+                (("hits", "disconnected", "igraph"), dict(finding="F040"), "F040 does not speak of the case"),
+                (("walktrap", "self_loops", "igraph"), dict(finding="F010"), "F010 does not speak of the case"),
+                (("pagerank", "self_loops", "gephi"), dict(finding="F007"), "F007 is about networkx"),
+                (("pagerank", "self_loops", "gephi"), dict(finding="F019"), "F019 is about the measure hits"),
+                (("pagerank", "self_loops", "gephi"), dict(finding="F105"), "unknown finding F105"),       # retired
+                (("pagerank", "self_loops", "gephi"), dict(finding="F999"), "unknown finding F999"),
+                (("pagerank", "self_loops", "gephi"), dict(behaviour="Rank is lost (F105)."), "the text cites F105")):
+            self.assertIn(why, self.errors(concept, case, tool, **new))
 
 
 if __name__ == "__main__":

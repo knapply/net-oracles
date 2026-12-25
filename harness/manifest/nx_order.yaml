@@ -273,7 +273,7 @@ nxo_directed_clustering_weighted:
       reason: >-
         nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the definition adds
         them up. NetworkX divides by the largest weight of the network, a self-loop's included (its
-        documentation: "normalized by the maximum weight in the network"), as in clustering_onnela:
+        documentation: "normalized by the maximum weight in the network", F403), as in clustering_onnela:
         on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives
         0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
         the largest weight is a loop (3,356,273 against 93,970 between two states), so its values

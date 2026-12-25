@@ -655,8 +655,7 @@
        "status": "differs",
        "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1). Undirected fixtures without parallel edges or loops agree.",
        "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "measure": "ei_index"
       }
      }
     },
@@ -672,8 +671,7 @@
        "status": "differs",
        "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
        "source": "conventions.json ei_index / ei_index_node",
-       "measure": "ei_index",
-       "finding": "F073"
+       "measure": "ei_index"
       }
      }
     },
@@ -683,7 +681,7 @@
      "tools": {
       "egor": {
        "status": "differs",
-       "behaviour": "Undirected fixtures without parallel edges or loops agree.",
+       "behaviour": "egor's comp_ei() counts alters, each neighbour once whatever the number or direction of the ties to it, and no self-loop; the reference value's node E-I index counts ties (each edge, in either direction, separately, a self-loop as an internal tie), and an ego without alters has no value in egor where the reference reports undefined (-1).",
        "source": "conventions.json ei_index / ei_index_node",
        "measure": "ei_index",
        "finding": "F073"

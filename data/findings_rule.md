@@ -2,7 +2,7 @@
 
 A finding is judged by two texts: the published definition of the measure and the tool's own documentation. The questions are asked in this order, and the first that applies decides.
 
-1. **Does the documentation describe the behaviour, or, where it is silent, is it another reading in use?** Then it is a *convention*, also where the published definition reads otherwise: a documented formula, a factor that is the same for every node, what a self-loop counts for, a value for 0 / 0.
+1. **Does the documentation describe the behaviour, or, where it is silent, is it another reading in use?** Then it is a *convention*, also where the published definition reads otherwise: a documented formula, a factor that is the same for every node, what a self-loop counts for, a value for 0 / 0. Where the documentation says two things, a value that follows one of them is a convention, and the finding quotes both.
 2. **Does the input or the precision lie outside what the documentation or the definition covers?** Then it is a *limitation*, whether the tool refuses the input or accepts it without a word.
    - *A missing input check* is a limitation: negative lengths for a method that needs lengths of 0 or more, a negative cycle, sets that overlap where a partition is asked for.
    - *Self-loops and parallel edges* are outside where the documentation says so or the measure is defined for simple graphs only. Where the tool's graphs support them and the page of the function does not exclude them, they are covered.

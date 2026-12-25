@@ -207,14 +207,14 @@
   "measure": "cx_communicability_betweenness",
   "kind": "defect",
   "status": "reproduced",
-  "title": "communibet() says that an installed expm is missing, unless expm is already loaded",
-  "affected_if": "you call communibet() in a session that has not loaded expm; library(expm) before the call makes it work",
-  "reproduction": "library(igraph)\ncat(\"expm is installed:\", \"expm\" %in% rownames(installed.packages()), \"\\n\")\ncat(tryCatch(centiserve::communibet(make_ring(4)), error = conditionMessage), \"\\n\")\ninvisible(loadNamespace(\"expm\"))\ncat(\"with expm loaded:\", tryCatch(centiserve::communibet(make_ring(4)), error = conditionMessage), \"\\n\")",
+  "title": "communibet() says that an installed expm is missing",
+  "affected_if": "you call communibet() of centiserve 1.0.0",
+  "reproduction": "library(igraph)\ncat(\"expm is installed:\", \"expm\" %in% rownames(installed.packages()), \"\\n\")\ncat(tryCatch(centiserve::communibet(make_ring(4)), error = conditionMessage), \"\\n\")",
   "reproduction_env": "r",
-  "reproduction_output": "expm is installed: TRUE \nThe 'expm' package needed for this function to work. Please install it. \nwith expm loaded: 2.128777 2.128777 2.128777 2.128777 ",
-  "observed": "In a fresh session with expm installed: \"The 'expm' package needed for this function to work. Please install it.\" After loadNamespace(\"expm\") the same call gives a value.",
-  "expected": "The value in both cases: the package is installed.",
-  "evidence": "The message comes from a call of requireNamespace that fails for another reason than a missing package. With expm loaded the values are the definition's on connected networks.",
+  "reproduction_output": "expm is installed: TRUE \nThe 'expm' package needed for this function to work. Please install it. ",
+  "observed": "With expm 1.0-1 installed: \"The 'expm' package needed for this function to work. Please install it.\"",
+  "expected": "A value: the package is installed.",
+  "evidence": "A trace of requireNamespace shows the call it is given: with logical.return, warn.conflicts and verbose, which are arguments of library() and which it cannot use, so it reports the package as missing. In R 4.3.3 the call works once expm is loaded, in R 4.6.2 not even then. With a requireNamespace that drops the three arguments the same function gives the definition's values on connected networks. Run as a black box.",
   "references": [],
   "last_tested": {
    "version": "1.0.0",
@@ -1576,13 +1576,13 @@
   "kind": "defect",
   "status": "reproduced",
   "title": "PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank",
-  "affected_if": "you use PageRank with the default solver (or 'bicgstab') on a graph with a node without out-links; the solvers 'diteration' and 'RH' are right",
-  "reproduction": "import numpy as np\nfrom scipy import sparse\nfrom sknetwork.ranking import PageRank\nA = sparse.csr_matrix(np.array([[0.0, 1.0], [0.0, 0.0]]))     # one arc 0 -> 1; node 1 has no way out\nfor solver in ('piteration', 'bicgstab', 'diteration', 'RH'):\n    x = PageRank(damping_factor=0.85, solver=solver, n_iter=100000, tol=1e-12).fit_predict(A)\n    print(solver, \"%.6f %.6f\" % tuple(x))\nG = 0.85 * np.array([[0, 1], [0.5, 0.5]]) + 0.15 / 2          # the Google matrix: node 1 jumps anywhere\nprint(\"Google matrix %.6f %.6f\" % tuple(np.linalg.matrix_power(G, 1000)[0]))",
+  "affected_if": "you use PageRank with the default solver (or 'bicgstab') on a graph with a node without out-links; the solver 'RH' is right",
+  "reproduction": "import numpy as np\nfrom scipy import sparse\nfrom sknetwork.ranking import PageRank\nA = sparse.csr_matrix(np.array([[0.0, 1.0], [0.0, 0.0]]))     # one arc 0 -> 1; node 1 has no way out\nfor solver in ('piteration', 'bicgstab', 'RH'):\n    x = PageRank(damping_factor=0.85, solver=solver, n_iter=100000, tol=1e-12).fit_predict(A)\n    print(solver, \"%.6f %.6f\" % tuple(x))\nG = 0.85 * np.array([[0, 1], [0.5, 0.5]]) + 0.15 / 2          # the Google matrix: node 1 jumps anywhere\nprint(\"Google matrix %.6f %.6f\" % tuple(np.linalg.matrix_power(G, 1000)[0]))",
   "reproduction_env": "sknetwork",
-  "reproduction_output": "piteration 0.111918 0.888082\nbicgstab 0.117417 0.882583\nditeration 0.350877 0.649123\nRH 0.350877 0.649123\nGoogle matrix 0.350877 0.649123",
-  "observed": "0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'diteration' and 'RH' of the same class give the expected values.",
+  "reproduction_output": "piteration 0.111918 0.888082\nbicgstab 0.117417 0.882583\nRH 0.350877 0.649123\nGoogle matrix 0.350877 0.649123",
+  "observed": "0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'RH' of the same class gives the expected values.",
   "expected": "0.350877, 0.649123, the stationary distribution of the Google matrix, in which a node without out-links jumps to every node alike (Page et al. 1999; Langville and Meyer 2004)",
-  "evidence": "The scores of the default solver are the stationary vector of d P^T + b 1^T with b_i = (1 - d) y_i at a node with out-links and b_i = y_i at one without; it agrees with the definition where every node has an out-link.",
+  "evidence": "The scores of the default solver are the stationary vector of d P^T + b 1^T with b_i = (1 - d) y_i at a node with out-links and b_i = y_i at one without; it agrees with the definition where every node has an out-link. 'diteration' treats such nodes rightly too, but has a fault of its own (F402).",
   "references": [],
   "last_tested": {
    "version": "0.33.5",
@@ -3765,6 +3765,47 @@
   "references": [],
   "last_tested": {
    "version": "0.6.1",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F402",
+  "tool": "sknetwork",
+  "version": "0.33.5",
+  "measure": "pagerank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "PageRank with solver='diteration' loses rank at random where it runs on several threads",
+  "affected_if": "you use PageRank with solver='diteration' on a machine with more than one processor; with OMP_NUM_THREADS=1 it is right",
+  "reproduction": "import os\nimport subprocess\nimport sys\n\nprogram = \"\"\"\nimport numpy as np\nfrom scipy import sparse\nfrom sknetwork.ranking import PageRank\nrng = np.random.default_rng(0)\nA = sparse.csr_matrix((np.ones(20000), (rng.integers(0, 2000, 20000), rng.integers(0, 2000, 20000))), shape=(2000, 2000))\nright = PageRank(solver=\"RH\", n_iter=200).fit_predict(A)\nworst = 0\nfor call in range(3000):\n    x = PageRank(solver=\"diteration\", n_iter=200, tol=1e-6).fit_predict(A)\n    worst = max(worst, abs(x - right).sum())\n    if worst > 0.01:\n        break\nprint(\"scores of some call more than 0.01 off in sum:\", bool(worst > 0.01))\n\"\"\"\nfor threads in (\"1\", \"4\"):\n    env = dict(os.environ, OMP_NUM_THREADS=threads, OMP_WAIT_POLICY=\"passive\")\n    p = subprocess.run([sys.executable, \"-c\", program], env=env, capture_output=True, text=True)\n    print(threads, \"thread(s),\", p.stdout.strip())",
+  "reproduction_env": "sknetwork",
+  "reproduction_output": "1 thread(s), scores of some call more than 0.01 off in sum: False\n4 thread(s), scores of some call more than 0.01 off in sum: True",
+  "observed": "On a random directed graph of 2,000 nodes 9 of 300 calls with 4 threads were more than 0.01 off in the sum over the nodes, the worst 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -> 1 a call returned 0.5, 0.5 for 0.350877, 0.649123.",
+  "expected": "The scores that one thread gives on every call, 1.7e-7 from those of the solver 'RH' in sum.",
+  "evidence": "The source was read (BSD, sknetwork/linalg/diteration.pyx): the loop over the nodes runs in parallel (prange), and each step reads the rank waiting at a node and then sets it to 0, while other threads add to the same array without a lock. What arrives between the read and the reset is lost, and the scores are scaled to sum 1 afterwards, which hides the loss. How often it happens depends on the machine and its load.",
+  "references": [],
+  "last_tested": {
+   "version": "0.33.5",
+   "date": "2026-12-25"
+  }
+ },
+ {
+  "id": "F403",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "clustering",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "Weighted clustering is scaled by the largest weight, a self-loop's included",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_weighted_edges_from([(0, 1, 1), (1, 2, 1), (2, 0, 1)])\nprint(nx.clustering(G, weight='weight'))\nG.add_edge(0, 0, weight=8)\nprint(nx.clustering(G, weight='weight'))",
+  "reproduction_env": "main",
+  "reproduction_output": "{0: 1.0, 1: 1.0, 2: 1.0}\n{0: 0.125, 1: 0.125, 2: 0.125}",
+  "observed": "A loop of weight 8 at one corner of a triangle with weights 1 takes the coefficient of every node from 1 to 0.125.",
+  "expected": "1 at every node where the weights are scaled by the largest weight between two distinct nodes, a loop being no side of a triangle.",
+  "evidence": "The documentation gives the formula: the weights are \"normalized by the maximum weight in the network\", and the value follows it, so this is a convention. A note on the same page says \"Self loops are ignored\", which holds for the triangles and the degrees and not for this maximum. average_clustering does the same. Onnela et al. (2005) do not speak of loops. On a table of migration between states, whose largest entry is on the diagonal, the values are 35.7 times smaller than without it.",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
    "date": "2026-12-25"
   }
  }

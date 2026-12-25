@@ -3,9 +3,12 @@ prints, and the version of the lock that ran it. On 22 December 2026, 23 of 55 d
 program, one was prose and two lacked an import; each of those is planted here."""
 import copy
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -62,6 +65,15 @@ class Reproductions(unittest.TestCase):
         for names in rp.JARS.values():
             for n in names:
                 self.assertTrue(rp.jar_file(n).startswith(n + "-"))
+        with tempfile.TemporaryDirectory() as d:        # Octave finds its own functions through its prefix
+            (Path(d) / "bin").mkdir()
+            exe = Path(d) / "bin" / "octave"
+            exe.write_text("#!/bin/sh\n")
+            exe.chmod(0o755)
+            with mock.patch.dict(os.environ, PATH=str(exe.parent)):
+                self.assertEqual(rp.octave_home(), Path(d))
+            with mock.patch.dict(os.environ, PATH=d):
+                self.assertIsNone(rp.octave_home())
         self.assertEqual(rp.lock_version("bct", "octave"), "2019-03-03")
         self.assertIn("an Octave reproduction", problems(tool="bct", version="2019-03-03", reproduction_env="octave"))
         self.assertIn("a class Repro", problems(tool="jgrapht", version="1.5.2", reproduction_env="jgrapht"))

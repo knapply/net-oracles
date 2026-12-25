@@ -470,7 +470,7 @@ clustering_onnela:
       differs_when: [loops]
       reason: >-
         NetworkX divides every weight by the largest edge weight of the network, a self-loop's
-        included (its documentation: "normalized by the maximum weight in the network"); the
+        included (its documentation: "normalized by the maximum weight in the network", F403); the
         definition, after Onnela et al. (2005), reads clustering over ties between distinct
         nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
         On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,
@@ -512,7 +512,7 @@ average_clustering_onnela:
       differs_when: [loops]
       reason: >-
         NetworkX divides every weight by the largest edge weight of the network, a self-loop's
-        included (its documentation: "normalized by the maximum weight in the network"); the
+        included (its documentation: "normalized by the maximum weight in the network", F403); the
         definition, after Onnela et al. (2005), reads clustering over ties between distinct
         nodes and takes the largest of those, as bctpy does on the matrix without its diagonal.
         On s032_messy of fuzz seed 20261216202 (edges 3-1 2.001446, 4-1 2.669365, 1-0 2.974064,

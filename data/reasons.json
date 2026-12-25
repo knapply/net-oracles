@@ -16283,12 +16283,12 @@
   "measure": "cx_communicability_betweenness",
   "tool": "centiserve",
   "state": "checked-defect",
-  "reason": "centiserve gives a wrong result on some inputs. communibet() says that an installed expm is missing, unless expm is already loaded (F013). Each finding has a program that shows it, with what it prints and the versions it was run on. centiserve 1.0.0 was run for the comparisons. Of 17 comparisons with the reference value 17 agree and 0 differ.",
-  "short": "Wrong on some inputs: communibet() says that an installed expm is missing, unless expm is already loaded (F013).",
+  "reason": "centiserve gives a wrong result on some inputs. communibet() says that an installed expm is missing (F013). Each finding has a program that shows it, with what it prints and the versions it was run on. centiserve 1.0.0 was run for the comparisons. Of 17 comparisons with the reference value 17 agree and 0 differ.",
+  "short": "Wrong on some inputs: communibet() says that an installed expm is missing (F013).",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
-  "observed": "F013: In a fresh session with expm installed: \"The 'expm' package needed for this function to work. Please install it.\" After loadNamespace(\"expm\") the same call gives a value.",
-  "expected": "F013: The value in both cases: the package is installed.",
+  "observed": "F013: With expm 1.0-1 installed: \"The 'expm' package needed for this function to work. Please install it.\"",
+  "expected": "F013: A value: the package is installed.",
   "findings": [
    "F013"
   ],
@@ -29465,14 +29465,15 @@
   "measure": "pagerank",
   "tool": "sknetwork",
   "state": "checked-defect",
-  "reason": "scikit-network gives a wrong result on some inputs. PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087). Each finding has a program that shows it, with what it prints and the versions it was run on. scikit-network 0.33.5 was run for the comparisons. Of 150 comparisons with the reference value 105 agree and 45 differ.",
-  "short": "Wrong on some inputs: PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087).",
+  "reason": "scikit-network gives a wrong result on some inputs. PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087); PageRank with solver='diteration' loses rank at random where it runs on several threads (F402). Each finding has a program that shows it, with what it prints and the versions it was run on. scikit-network 0.33.5 was run for the comparisons. Of 150 comparisons with the reference value 105 agree and 45 differ.",
+  "short": "Wrong on some inputs: PageRank's default solver gives a node without out-links a larger restart weight instead of spreading its rank (F087); PageRank with solver='diteration' loses rank at random where it runs on several threads (F402).",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
-  "observed": "F087: 0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'diteration' and 'RH' of the same class give the expected values.",
-  "expected": "F087: 0.350877, 0.649123, the stationary distribution of the Google matrix, in which a node without out-links jumps to every node alike (Page et al. 1999; Langville and Meyer 2004)",
+  "observed": "F087: 0.111918, 0.888082 for the arc 0 -> 1 with damping 0.85 from the default solver 'piteration'; 'bicgstab' gives 0.117417, 0.882583. 'RH' of the same class gives the expected values. F402: On a random directed graph of 2,000 nodes 9 of 300 calls with 4 threads were more than 0.01 off in the sum over the nodes, the worst 0.04, and the same call gives different scores from one time to the next. On the graph of one arc 0 -> 1 a call returned 0.5, 0.5 for 0.350877, 0.649123.",
+  "expected": "F087: 0.350877, 0.649123, the stationary distribution of the Google matrix, in which a node without out-links jumps to every node alike (Page et al. 1999; Langville and Meyer 2004) F402: The scores that one thread gives on every call, 1.7e-7 from those of the solver 'RH' in sum.",
   "findings": [
-   "F087"
+   "F087",
+   "F402"
   ],
   "comparisons": {
    "agreeing": 105,

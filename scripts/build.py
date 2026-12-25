@@ -250,6 +250,32 @@ def balanced(latex):
     return depth == 0
 
 
+# What a finding must speak of to stand beside an edge case (`finding` of data/definitions): words of its texts.
+# A finding cited because its tool and measure are those of the row says nothing of the case.
+CASE_WORDS = {
+    "empty_graph": r"no nodes|null graph|empty graph", "edgeless": r"without (?:edges|arcs|ties)|edgeless|no (?:edges|arcs|ties)",
+    "single_node": r"(?:one|single) node|single_node|every node|all[- ]singleton", "two_nodes": r"two[- ]nodes?|3 nodes|two groups|singleton",
+    "small_n": r"nodes", "isolates": r"isolate|without (?:edges|in-links|out-links|links|neighbours)", "self_loops": r"loop",
+    "multi_edges": r"parallel|multi[- ]?(?:graph|edge)|doubled|twice|each neighbour once|each tie once",
+    "disconnected": r"disconnect|not connected|component|reach|isolate", "directed_unreachable": r"reach|unreachable|strongly",
+    "direction": r"direct(?:ed|ion)|digraph|symmetric", "weights": r"weight|strength|length", "zero_weights": r"weigh(?:t|s)?.{0,20}\b0\b|zero",
+    "negative_weights": r"negative", "ties": r"\bties?\b|equal|repeat|float", "complete_graph": r"complete|symmetric", "star": r"\bstar",
+    "bipartite": r"bipartite|two-mode", "parameter_domain": r"alpha|damping|decay|beta|converge|parameter", "group_input": r"group|target|\bset\b"}
+
+
+def finding_beside_case(f, case, tool, concept, concept_of):
+    """Why finding `f` does not belong beside edge case `case` of `concept` and `tool`; '' when it does."""
+    if f["tool"] != tool: return "is about " + f["tool"]
+    if f.get("measure") and concept_of.get(f["measure"]) != concept and f["id"] not in ANY_MEASURE:
+        return "is about the measure %s" % f["measure"]
+    text = " ".join(str(f.get(k) or "") for k in ("title", "affected_if", "observed", "expected", "evidence"))
+    if not re.search(CASE_WORDS[case], text, re.I): return "does not speak of the case"
+    return ""
+
+
+ANY_MEASURE = ("F042", "F059")   # what a matrix can hold, for every measure of sna and of the Brain Connectivity Toolbox
+
+
 def check_definitions(d):
     """definitions/<family-slug>.json: structure, vocabulary, tool ids, measure ids, bibliography keys, LaTeX braces."""
     errs = []
@@ -259,7 +285,8 @@ def check_definitions(d):
     for k, v in vocab.items():
         if not re.fullmatch(r"[a-z][a-z0-9_]*", k): errs.append("vocabulary: bad id " + k)
         if not v.get("label") or len(v.get("description", "")) < 20: errs.append("vocabulary: %s needs a label and a description" % k)
-    tools = {t["id"] for t in d["tools"]}; bib = set(d["bib"]); findings = {f["id"] for f in d["findings"]}
+    tools = {t["id"] for t in d["tools"]}; bib = set(d["bib"]); findings = {f["id"]: f for f in d["findings"]}
+    errs += ["vocabulary: no words for case %s in CASE_WORDS" % k for k in vocab if k not in CASE_WORDS]
     meas_of = collections.defaultdict(set); fam_of = {}
     for m in d["measures"]: meas_of[m["concept"]].add(m["id"])
     for c in d["concepts"]: fam_of[c["id"]] = c["family"]
@@ -310,7 +337,13 @@ def check_definitions(d):
                     if x.get("status") not in ("agrees", "differs", "no_value", "documented", "not_recorded"): errs.append(w3 + ": bad status")
                     if "measure" in x and (x["measure"], t) not in rsn: errs.append("%s: no reason entry for %s/%s" % (w3, x["measure"], t))
                     if "measure" in x and mconcept.get(x["measure"]) != cid: errs.append("%s: measure %s is not in the concept" % (w3, x["measure"]))
-                    if "finding" in x and x["finding"] not in findings: errs.append("%s: unknown finding %s" % (w3, x["finding"]))
+                    if "finding" in x:
+                        if x["finding"] not in findings: errs.append("%s: unknown finding %s" % (w3, x["finding"]))
+                        elif e["case"] in CASE_WORDS:
+                            why = finding_beside_case(findings[x["finding"]], e["case"], t, cid, mconcept)
+                            if why: errs.append("%s: finding %s %s" % (w3, x["finding"], why))
+                    for i in re.findall(r"\bF\d{3}\b", str(x.get("behaviour", ""))):
+                        if i not in findings: errs.append("%s: the text cites %s, which is no finding or a retired one" % (w3, i))
             for k in c.get("references", []):
                 if k not in bib: errs.append("%s: missing bib key %s" % (w2, k))
     return errs
@@ -333,6 +366,7 @@ def check_citations(known, root=ROOT):
             if not os.path.isfile(fp): continue
             with open(fp, encoding="utf-8") as f: text = f.read()
             seen = {m.group(0) for m in re.finditer(r"(?<![\w.\-])F\d{3}(?!\w)", text)} | {"F" + x for x in re.findall(r"#f(\d{3})\b", text)}
+            seen |= set(re.findall(r"(?<![\w-])F-[A-Z]+-\d+\b", text))      # working names such as F-SIZES-1 were never ids
             for i in sorted(seen - known): errs.append("%s cites %s, which is not a finding" % (os.path.relpath(fp, root), i))
     return errs
 
