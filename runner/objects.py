@@ -85,6 +85,18 @@ class Graph:
         return adj
 
 
+def written(w):
+    """A weight as the decimal it is written as in the network's file: 0.1 is one tenth, and 0.1 + 0.4 is 0.5, where
+    the sums of the binary fractions nearest to them differ in the last digit."""
+    return Fraction(repr(float(w)))
+
+
+def no_more(x, y):
+    """Whether x is at most y, to a relative 1e-9: what a tool adds up in floating point is right to its rounding, and
+    of two sums of one length it may answer either."""
+    return x <= y or (x - y) * 10**9 <= max(abs(x), abs(y))
+
+
 # ------------------------------------------------------------------ decoding
 
 def lines_of(flat):
@@ -575,8 +587,8 @@ def _inside_components(adj, lab):
 def _fixed_point(g, params, lines):
     """[the share of nodes whose label is dominant among their neighbours] in the candidate's
     partition of the simple graph (loops dropped; with `weighted`, a neighbour's label scores the
-    total weight of the parallel edges to it, summed exactly, else 1): a node with no neighbour,
-    or whose own label scores the most (ties included), counts. The null graph's empty labelling is
+    total weight of the parallel edges to it, in the decimals they are written as, else 1): a node with no
+    neighbour, or whose own label scores the most (ties included, to a relative 1e-9 when weighted), counts. The null graph's empty labelling is
     trivially a fixed point: 1. A label is passed from neighbour to neighbour, so an answer with one on
     two components is none of the method's: 0. Object: one line per node, its label."""
     if g.n == 0:
@@ -592,7 +604,7 @@ def _fixed_point(g, params, lines):
         if a == b_:
             continue
         key = (min(a, b_), max(a, b_))
-        w[key] = w.get(key, Fraction(0)) + (Fraction(x) if weighted and g.weighted else Fraction(1))
+        w[key] = w.get(key, Fraction(0)) + (written(x) if weighted and g.weighted else Fraction(1))
     if not weighted:
         w = {k: Fraction(1) for k in w}
     score = [dict() for _ in range(g.n)]
@@ -601,7 +613,7 @@ def _fixed_point(g, params, lines):
         score[b_][lab[a]] = score[b_].get(lab[a], Fraction(0)) + x
     if not _inside_components(g.simple_adj(), lab):
         return [0.0]
-    ok = sum(1 for v in range(g.n) if not score[v] or score[v].get(lab[v], Fraction(0)) == max(score[v].values()))
+    ok = sum(1 for v in range(g.n) if not score[v] or no_more(max(score[v].values()), score[v].get(lab[v], Fraction(0))))
     return [ok / g.n]
 
 
@@ -611,16 +623,20 @@ def connected(adj, group_):
 
 
 def leiden_pairs(g, params):
-    """The quality a Leiden entry names, on the simple graph and on the graph as written (loops and
-    parallel edges counted, as igraph reads it): the one of the two the tool worked on is not stated."""
+    """The quality a Leiden entry names, in each reading of the edge list that a tool may take, which none of them
+    states: the simple graph, the graph as written (a loop counts twice in the degree of its node), and the
+    graph with its parallel edges and without its loops, which is what igraph's Leiden improves: no two groups
+    it returned could be merged for a larger quality there on any of 98,000 random graphs with loops, where in
+    igraph's own modularity(), which counts them, two could on 442 of 32,000."""
     adj = g.simple_adj()
     potts = params.get("resolution", 1) if params.get("objective") == "cpm" else None
     plain = [(a, c) for a in adj for c in adj[a]]
-    written = [e for a, c, _w in g.edges for e in ((a, c), (c, a))]
-    out = [optima.Pairs(g.n, plain, potts=potts)]
-    if sorted(plain) != sorted(written):
-        out.append(optima.Pairs(g.n, written, potts=potts))
-    return out
+    as_given = [e for a, c, _w in g.edges for e in ((a, c), (c, a))]
+    kept = []
+    for arcs in (sorted(plain), sorted(as_given), sorted((a, c) for a, c in as_given if a != c)):
+        if arcs not in kept:
+            kept.append(arcs)
+    return [optima.Pairs(g.n, arcs, potts=potts) for arcs in kept]
 
 
 @check("groups_connected")
@@ -628,8 +644,8 @@ def _groups_connected(g, params, lines):
     """[the share of groups that are connected and that no merger with another group improves] in the
     answered Leiden partition: both hold after every iteration of the method (Traag, Waltman and van
     Eck 2019, gamma-connectivity and gamma-separation), for the entry's objective, modularity or the
-    constant Potts model, on the simple graph or on the graph with its loops and parallel edges (either
-    may be read; the larger share counts). A group of one node is connected. The null graph's empty
+    constant Potts model, on the simple graph, the graph as written or that without its loops (any
+    may be read, leiden_pairs; the largest share counts). A group of one node is connected. The null graph's empty
     labelling has no group to fail: 1. Object: one line per node, its group."""
     if g.n == 0:
         if lines:
@@ -964,7 +980,7 @@ def _steiner(g, params, lines):
     cut = _removed_arcs(g, lines)
     if cut is None:
         return [0.0, 0.0]
-    weigh = Fraction if params.get("weighted") else (lambda _w: Fraction(1))
+    weigh = written if params.get("weighted") else (lambda _w: Fraction(1))
     terms = list(range(0, g.n, 3))
     tree = [g.edges[i] for i in sorted(cut)]
     nodes = {x for a, c, _w in tree for x in (a, c)}
@@ -982,7 +998,7 @@ def _steiner(g, params, lines):
         total += x
         joined.add(t)
         rest.remove(t)
-    return [b(ok), b(sum((weigh(w) for _a, _c, w in tree), Fraction(0)) <= total)]
+    return [b(ok), b(no_more(sum((weigh(w) for _a, _c, w in tree), Fraction(0)), total))]
 
 
 def _tree_of_bags(g, bags, links):
@@ -1144,7 +1160,7 @@ def _first_weights(g):
     near = {v: {} for v in range(g.n)}
     for a, c, w in g.edges:
         if a != c and c not in near[a]:
-            near[a][c] = near[c][a] = Fraction(w)
+            near[a][c] = near[c][a] = written(w)
     total, seen, heap = Fraction(0), set(), [(Fraction(0), 0)] if g.n else []
     while heap:
         x, v = heapq.heappop(heap)
@@ -1172,7 +1188,7 @@ def _tour_walks(g, params, lines):
         raise ObjectError("the lines are not three walks")
     good = [bool(w) and None not in w and set(w) == set(range(g.n)) and all(c in near[a] for a, c in zip(w, w[1:]))
             and (k == 2 or w[0] == w[-1]) for k, w in enumerate(walks)]
-    short = good[0] and twice is not None and sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])) <= twice
+    short = good[0] and twice is not None and no_more(sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])), twice)
     return [b(x) for x in good + [short]]
 
 
@@ -1190,7 +1206,7 @@ def _christofides(g, params, lines):
     for a, c in zip(tour, tour[1:]):
         total += _distances(near, a)[c]
     stated = Fraction(flat[0]) if math.isfinite(flat[0]) else Fraction(-1)
-    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(total <= twice)]
+    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * total), b(no_more(total, twice))]
 
 
 def _distances(near, s):
@@ -1353,19 +1369,19 @@ def _two_matchings(g, params, lines):
         return used if len(used) == 2 * len(at) else None
     greedy, growing = (ends(x) for x in _counted(lines, 2))
     led = greedy is not None and all(max(greedy.get(a, 0), greedy.get(c, 0)) >= w for a, c, w in g.edges if a != c)
-    half = growing is not None and (greedy is None or 2 * sum(map(Fraction, growing.values()))
-                                    >= sum(map(Fraction, greedy.values())))
+    half = growing is not None and (greedy is None or no_more(sum(map(written, greedy.values())),
+                                                              2 * sum(map(written, growing.values()))))
     return [b(greedy is not None), b(led), b(half)]
 
 
 def closure(g):
-    """The shortest-path distances of the weighted graph (the lightest of parallel edges, loops dropped) in
-    whole numbers and the factor that made them so (optima.whole), or None where a pair has no path."""
+    """The shortest-path distances of the weighted graph (the lightest of parallel edges, loops dropped; the
+    weights as they are written, in decimals) in whole numbers and the factor that made them so (optima.whole), or None where a pair has no path."""
     if "closure" not in g.found:
         near = {v: {} for v in range(g.n)}
         for a, c, w in g.edges:
             if a != c:
-                near[a][c] = near[c][a] = min(Fraction(w), near[a].get(c, Fraction(w)))
+                near[a][c] = near[c][a] = min(written(w), near[a].get(c, written(w)))
         rows = [_distances(near, s) for s in near]
         g.found["closure"] = (None if any(len(r) < g.n for r in rows)
                               else optima.whole([[r[v] for v in range(g.n)] for r in rows]))
@@ -1415,13 +1431,14 @@ def _closed_tour(g, params, lines):
     """[1] when the answer is a closed tour with its true length, and no shorter one is known: node 0,
     every other node once, node 0 again, the length the sum of the shortest-path distances between
     consecutive nodes. Up to 12 nodes the runner has the length of a shortest tour (Held and Karp 1962),
-    beyond them that of a tour of its own (runner/optima.py), which an exact answer cannot exceed. Object:
+    beyond them that of a tour of its own (runner/optima.py), which an exact answer cannot exceed; the lengths
+    are compared to a relative 1e-9 (no_more), as the stated one is. Object:
     the length, then the n + 1 nodes."""
     tour, = _stated_tours(g, lines, 1)
     if tour is None:
         return [0.0]
     d, _unit = closure(g)
-    return [b(optima.length_of(d, tour) <= shortest_known(g, d))]
+    return [b(no_more(optima.length_of(d, tour), shortest_known(g, d)))]
 
 
 # Two distances this close, as one part in TIED, may change places in a tool's order: it adds the weights of a path
@@ -1498,7 +1515,7 @@ def _five_closed_tours(g, params, lines):
     d, _unit = closure(g)
     least = min([optima.length_of(d, t) for t in tours if t is not None] + [shortest_known(g, d)])
     rules = (_greedy_edge, _two_optimal, lambda d, t: True, _nearest_neighbour, lambda d, t:
-             optima.length_of(d, t) <= 2 * optima.tree_length(d) and 2 * optima.length_of(d, t) <= 3 * least)
+             no_more(optima.length_of(d, t), 2 * optima.tree_length(d)) and no_more(2 * optima.length_of(d, t), 3 * least))
     return [b(t is not None and rule(d, t)) for rule, t in zip(rules, tours)]
 
 
@@ -1986,15 +2003,21 @@ def _energy_of_partition(g, params, lines):
 
 # ------------------------------------------------------------------ evaluation
 
-MOST_NUMBERS = 20_000_000
+FREE_NUMBERS = 100_000           # an answer up to this length is read whatever it should be: that takes no time
+READ_NUMBERS = 20_000_000        # and none beyond this one, right or not
 
 
-def most_numbers(graph):
-    """More numbers than an object of the graph can have (a cycle basis has at most m - n + c cycles of n
-    nodes; the fixed cases of degree_realization_valid read no graph)."""
+def most_numbers(graph, check=""):
+    """No right object of the graph has more numbers. The longest are a cycle basis, at most m - n + c cycles
+    of n nodes, a tree decomposition, n bags of n nodes, and 55 trees of n - 1 edges; and every maximal
+    clique twice, of which there are at most 3^(n/3) (Moon and Moser 1965), each of at most n nodes. The
+    fixed cases of degree_realization_valid read no graph."""
     if graph is None:
-        return 100_000
-    return min(max(100_000, 8 * (graph.n + 1) * (graph.n + len(graph.edges) + 1)), MOST_NUMBERS)
+        return FREE_NUMBERS
+    n = graph.n + 1
+    if check == "maximal_cliques_twice":
+        return max(FREE_NUMBERS, 2 + 2 * n * math.ceil(3 ** (min(n, 300) / 3)))      # 3^100: no answer is as long
+    return max(FREE_NUMBERS, 8 * n * (n + len(graph.edges)), 64 * n)
 
 
 def evaluate(spec, graph, params, flat):
@@ -2004,8 +2027,11 @@ def evaluate(spec, graph, params, flat):
     fn = CHECKS.get((spec or {}).get("check"))
     if fn is None:
         raise ObjectError(f"no object check {spec!r}")
-    if len(flat) > most_numbers(graph):
-        raise TooLarge(f"answer too large, {len(flat)} numbers where {most_numbers(graph)} are more than any has")
+    most = most_numbers(graph, spec["check"])
+    if len(flat) > most:
+        raise TooLarge(f"answer too large, {len(flat)} numbers where no right one has more than {most}")
+    if len(flat) > READ_NUMBERS:
+        raise NotDecided(f"an answer of {len(flat)} numbers, more than the {READ_NUMBERS} the runner reads")
     return fn(graph, params or {}, lines_of(flat))
 
 

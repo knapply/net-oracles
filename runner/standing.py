@@ -255,10 +255,10 @@ def _tour(g, d, tour, known, factor):
     """"" where the tour is shown to be a shortest one, or, with `factor`, is within twice the shortest and is not
     the index order."""
     length = optima.length_of(d, tour)
-    if factor and not is_index_tour(tour) and (length <= 2 * optima.tree_length(d) or
-                                              length <= 2 * _at_least(g, d, known)):
+    if factor and not is_index_tour(tour) and (objects.no_more(length, 2 * optima.tree_length(d)) or
+                                              objects.no_more(length, 2 * _at_least(g, d, known))):
         return ""                                  # a tour is no shorter than a spanning tree
-    if length <= known and (g.n <= 12 or _at_least(g, d, known) >= length):
+    if objects.no_more(length, known) and (g.n <= 12 or objects.no_more(length, _at_least(g, d, known))):
         return ""
     if factor:
         return ("the nodes in index order, a tour that takes no search" if is_index_tour(tour) else

@@ -262,6 +262,10 @@ gt_match_valid:
         (Preis 1999; Drake and Hougardy 2003)
     jgrapht:
       call: "JGraphT 1.5.2: [GreedyWeightedMatching shares no endpoint, it leaves no positive-weight non-loop edge with both ends free, PathGrowingWeightedMatching (no heuristics) shares no endpoint] (oracles/system/jgrapht/Oracle.java)"
+      note: >-
+        JGraphT compares weights with an absolute 1e-9, so its greedy matching leaves out edges as
+        light as that (one of weight 1.3e-10, say), and the runner's check, which has no smallest
+        weight, finds it wrong where weights are near 1e-9. No network here has such weights.
 
 gt_match_half_bound:
   params: {fn: gt_match_half_bound}
@@ -561,6 +565,11 @@ gt_tsp_heuristics_valid:
         only (runner/standing.py); the oracle checks
         no answer and writes [1, 1, 1, 1, 1], or NA (no tour) if disconnected
         or under three nodes
+      note: >-
+        JGraphT's 2-opt stops at an exchange that gains less than an absolute 1e-9, so its tour can
+        still be shortened where the distances are near that (weights near 1e-9; one of 181 random
+        networks with weights near 1e-6), and the runner's check, relative to the tour's length,
+        finds it wrong there. No network here has such weights.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights: on an undirected network an edge of negative weight is a cycle of
