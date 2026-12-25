@@ -111,6 +111,8 @@ def recursive_cycles(fx, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if not D.small(fx):
         raise unit.Refused("not enumerated above twelve nodes")
+    if D.more_cycles([[b for a, b in zip(s.src, s.tgt) if a == v] for v in range(s.n)], D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     found = [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
     if ordered:
         return found
@@ -413,6 +415,8 @@ def cell(variant, spec, fx):
     try:
         values = compute(spec["params"], fx)
         return objects.of_fixture(spec, fx, values) if spec.get("object") else values
+    except (unit.Declined, unit.Refused):
+        raise
     except Exception as exc:  # NetworkX rejects this input
         raise unit.Refused(f"{type(exc).__name__}: {str(exc)[:120]}")
 

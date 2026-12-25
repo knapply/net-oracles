@@ -187,7 +187,9 @@ def scaling(fx, e):
 
 def two_sides(fx):
     ok, side = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt))).is_bipartite(return_types=True)
-    return [int(x) for x in side] if ok else None
+    if not ok:
+        raise unit.Declined("an odd cycle: no two sides")
+    return [int(x) for x in side]
 
 
 def compute(variant, spec, fx):

@@ -144,7 +144,10 @@ def romney_batchelder(rep, tol=1e-12, max_iter=100000):
 
 def compute(fx, e):
     if e["fn"] == "oracle_only" and e.get("method") == "romney_batchelder" and fx.n > 1:
-        return romney_batchelder(reports(fx))
+        table = romney_batchelder(reports(fx))
+        if table is None:
+            raise unit.Declined("a posterior of 1/2: the model does not say whether that dyad is a tie")
+        return table
     if e["fn"] != "css_accuracy" or fx.n == 0:
         return None
     rep = reports(fx)

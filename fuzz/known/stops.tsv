@@ -246,7 +246,10 @@ networkit_oracle.py	^refused: ValueError: Group size must be between 1 and the n
 r_inference.R	^refused: (argument mu must be a numeric vector|'size' cannot exceed nrow)	two_nodes	0	sna::netlogit draws from the dyads, and two nodes have too few of them
 r_inference.R	^refused: NA/NaN/Inf in foreign function call		0	sna::lnam gets no finite value from its search on a few very small graphs
 r_inference.R	^refused: singular matrix 'a' in solve$		0	sna::lnam inverts a matrix that is singular on the graph
-r_inference.R	^refused: reached elapsed time limit$		0	the script gives each fit 300 seconds; sna::lnam runs into it on some graphs from two nodes on, sna::netlogit on larger ones (seen at 160 to 517 nodes)
+r_inference.R	^refused: netlogit reached the limit of 300 s$		61	each fit has 300 seconds; netlogit fits the model once per draw over all dyads, and was within them on every graph of up to 60 nodes
+r_inference.R	^refused: lnam on four nodes or fewer reached the limit of 300 s$		0	sna::lnam fits four numbers to at most four observations: the likelihood has no maximum, and its search does not end
+r_inference.R	^refused: lnam reached the limit of 300 s$	complete	0	on a complete network every node's neighbours have the same mean but for its own value, and the search of sna::lnam does not end
+r_inference.R	^refused: lnam reached the limit of 300 s$		61	each fit has 300 seconds; sna::lnam was within them on every other graph of 5 to 60 nodes
 r_css.R	^refused: cannot allocate vector of size		200	n reports of n x n ties: 187 GB on 2,928 nodes
 bipartite_nx_definition_oracle.py	^declined: every two disjoint edges lie in a perfect matching: a larger k is not searched$		0	sets of three and more edges are searched on the smaller graphs only
 bipartite_nx_definition_oracle.py	^declined: no edges: no perfect matching to extend to$		0	the measure is of what the graph lacks
@@ -409,3 +412,36 @@ sknetwork_oracle.py	^declined: no nodes$		0	the measure is of what the graph lac
 sknetwork_oracle.py	^declined: fewer than three nodes$		0	the measure is of what the graph lacks
 sknetwork_oracle.py	^declined: fewer than three nodes, or one without ties$		0	the measure is of what the graph lacks
 r_inference.R	^declined: a draw of netlogit equals the observed statistic up to rounding, or the estimate is not finite$		0	netlogit compares its draws with the statistic exactly, so its own p-values hang on the last bit there
+nx_shims_networkx_oracle.py	^refused: one node: there is no second node to contract into it$		0	the measure is of what the graph lacks
+nx_shims_definition_oracle.py	^refused: one node: there is no second node to contract into it$		0	the measure is of what the graph lacks
+nx_shims_networkx_oracle.py	^declined: more than 100000 cycles$		0	every cycle is listed, up to the limit in derived/nx_shims.py; dense digraphs of ten nodes have more
+nx_shims_definition_oracle.py	^declined: more than 100000 cycles$		0	every cycle is listed, up to the limit in derived/nx_shims.py; dense digraphs of ten nodes have more
+graph_theory_pyigraph_oracle.py	^refused: (no degree above the cut-off: the likelihood has no maximum|no cut-off with two distinct degrees in its tail)$		0	too few distinct degrees for a power law: its likelihood has no maximum
+graph_theory_pyigraph_oracle.py	^refused: igraph: Error at src/misc/power_law_fit\.c:\d+: alpha must be greater than one		0	igraph corrects the exponent for the size of the sample, and for a tail of one observation the corrected one is 1
+communities_definition_oracle.py	^refused: the measure has no value on this input$	null_graph	0	the measure is of what the graph lacks
+communities_definition_oracle.py	^refused: the measure has no value on this input$	zero_weights	0	the code length and the modularity divide by the total weight, which is 0
+trees_random_definition_oracle.py	^refused: one spanning tree, or more than 3000: no test over the enumerated trees$		0	the drawn trees are tested against the list of all of them, and one tree is always drawn
+structure_nx_definition_oracle.py	^refused: a limit of this script: the sum over edge subsets is not run above 20 edges$		0	the polynomials take twice as long for each edge more
+nx_shims_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+nx_shims_definition_oracle.py	^declined: more than one component: no walk covers every node$		0	the measure is of a connected graph
+trees_random_definition_oracle.py	^declined: a negative weight: no distribution over the trees$		0	a weight below 0 is no probability
+trees_random_definition_oracle.py	^declined: every spanning tree has weight 0$		0	a quotient 0 / 0
+css_definition_oracle.py	^declined: a posterior of 1/2: the model does not say whether that dyad is a tie$		0	which side a float lands on is rounding
+community_nx_definition_oracle.py	^declined: tied edges: several partitions fit the scheme, or the search was cut short$		0	the partition is not fixed by the scheme, or was not decided within the limits of the search
+relations_pyigraph_oracle.py	^declined: an odd cycle: no two sides$		0	the graph is not bipartite
+community_nx_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: each removal solves a linear system in exact integers
+positions_definition_oracle.py	^declined: no partition: a missing correlation, or one that rounding decides$		0	CONCOR splits by the signs of correlations, and one of them does not exist or is a rounding
+nx_order_definition_oracle.py	^declined: several groups reach the largest value$		0	the group is not fixed by the measure
+nx_shims_networkx_oracle.py	^refused: not enumerated above twelve nodes$		13	size limit of the script: every cycle or order is listed
+networkit_oracle.py	^refused: \S*ArpackNoConvergence: ARPACK error -1: No convergence		13	NetworKit asks ARPACK for the smallest eigenvalues of the Laplacian without a shift, and its limit of rounds is met where they lie close together
+nx_order_definition_oracle.py	^declined: a negative weight: the shares a node passes on divide by its strength$		0	the root of a negative strength does not exist
+communities_definition_oracle.py	^refused: the measure has no value on this input$	edgeless	0	the code length and the modularity divide by the total weight, which is 0
+graphtool_core_oracle.py	^declined: the weights at some degree add up to 0: a mean of nothing$		0	the formula divides by the value
+graphtool_core_oracle.py	^declined: two components share the leading eigenvalue: no one vector$		0	the measure is not one value there
+graphtool_core_oracle.py	^declined: no edges: graph-tool's iteration has nothing to scale$		0	the measure is of what the graph lacks
+graphtool_core_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_more_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
+graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
+graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
+graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes

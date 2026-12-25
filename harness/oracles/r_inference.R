@@ -210,8 +210,10 @@ compute <- function(variant, spec, fx) {
       w[rs != 0, ] <- w[rs != 0, ] / rs[rs != 0]
       y <- num7(n)
       x <- cbind(1, (3 * (seq_len(n) - 1)) %% 5)
-      fit <- if (identical(e$model, "error")) limited("lnam", sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
-             else limited("lnam", sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
+      # two coefficients, rho and sigma: four numbers fitted to n
+      what <- if (n <= 4) "lnam on four nodes or fewer" else "lnam"
+      fit <- if (identical(e$model, "error")) limited(what, sna::lnam(y, x = x, W2 = w, control = list(maxit = 30)))
+             else limited(what, sna::lnam(y, x = x, W1 = w, control = list(maxit = 30)))
       rho <- if (identical(e$model, "error")) fit$rho2 else fit$rho1
       list(as.numeric(fit$beta), c(rho, fit$sigma, fit$lnlik.model))
     },

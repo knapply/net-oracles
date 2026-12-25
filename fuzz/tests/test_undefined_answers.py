@@ -117,9 +117,11 @@ class TreesThroughZeroWeights(NeedsNumpy):
 
     def test_no_distribution(self):
         import trees_random_definition_oracle as tr
+        import unit
         for stat in ("edge_freq", "pair_freq"):
             spec = {"stat": stat, "weighted": True}
-            self.assertIsNone(tr.compute(graph(3, [(0, 1), (1, 2)], weights=[1.0, 0.0]), spec))
+            with self.assertRaisesRegex(unit.Declined, "every spanning tree has weight 0"):
+                tr.compute(graph(3, [(0, 1), (1, 2)], weights=[1.0, 0.0]), spec)
             kept = tr.compute(graph(3, [(0, 1), (1, 2), (0, 2)], weights=[1.0, 0.0, 1.0]), spec)
             want = [1, 0, 1] if stat == "edge_freq" else [0, 1, 0]
             self.assertTrue(all(abs(x - y) < 1e-12 for x, y in zip(kept, want)), kept)

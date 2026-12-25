@@ -1177,6 +1177,59 @@ class HomophilyNodeMixingFold(unittest.TestCase):
                                                      other, "definition", "homophily")[0], "differs", (name, other))
 
 
+class FitsThatDoNotEnd(unittest.TestCase):
+    """One line of stops.tsv excused every fit of r_inference.R that ran into its limit, on any graph: a netlogit
+    slower by a hundred times would have passed. The refusal names the function, and the lines the sizes."""
+
+    def test_a_slowdown_on_a_small_graph_is_not_excused(self):
+        import triage
+        stops, _silent = triage.load_silences(triage.KNOWN)
+        refused = "refused: {} reached the limit of 300 s"
+        for what, tags, n, want in (("netlogit", set(), 60, False), ("netlogit", set(), 61, True),
+                                    ("lnam", set(), 60, False), ("lnam", {"complete"}, 8, True),
+                                    ("lnam", set(), 61, True), ("nacf", set(), 500, False),
+                                    ("lnam on four nodes or fewer", set(), 4, True)):
+            self.assertEqual(triage.listed(stops, "r_inference.R", refused.format(what), tags, n), want, (what, n))
+
+    def test_the_script_names_what_was_stopped(self):
+        text = (ROOT / "harness" / "oracles" / "r_inference.R").read_text(encoding="utf-8")
+        body = text[text.index("limited <- function"):text.index("# ---- end of shared plumbing")]
+        try:
+            r = subprocess.run(["Rscript", "-e", "FIT_LIMIT <- 0.2\n" + body + 'cat(tryCatch(limited("netlogit", repeat Sys.sleep(0.01)),'
+                                ' error = conditionMessage))'], capture_output=True, text=True, timeout=60)
+        except FileNotFoundError:
+            self.skipTest("R")
+        self.assertEqual(r.stdout, "netlogit reached the limit of 0.2 s", r.stderr)
+
+
+class LoopsOfATwoColouring(unittest.TestCase):
+    """bipartite_nx_networkx_oracle.py left the loops out before it asked NetworkX for two colours, and got a
+    colouring of a graph that has none (its own check then gave 0 for it)."""
+
+    def test_networkx_gets_the_loop(self):
+        import bipartite_nx_networkx_oracle as bn
+        import unit
+        with self.assertRaisesRegex(unit.Refused, "Graph is not bipartite"):
+            bn._bc(graph(3, [(0, 1), (1, 1), (1, 2)], False), {})
+        self.assertEqual(sorted(bn._bc(graph(2, [(0, 1)], False), {})), [0, 1])
+
+
+class ListsOfTooManyCycles(unittest.TestCase):
+    """nxs_recursive_cycles lists every cycle of a digraph of up to twelve nodes: a dense one of twelve has over a
+    hundred million, and the script ran out of time or memory with every later answer lost."""
+
+    def test_the_count_before_the_list(self):
+        import nx_shims_definition_oracle as sd
+        import unit
+        full = [[w for w in range(5) if w != v] for v in range(5)]
+        self.assertEqual([sd.D.more_cycles(full, k) for k in (83, 84)], [True, False])    # 10 + 20 + 30 + 24
+        self.assertFalse(sd.D.more_cycles([], 0))
+        dense = graph(12, [(a, b) for a in range(12) for b in range(12) if a != b], True)
+        dense.name = "dense"
+        with self.assertRaisesRegex(unit.Declined, "more than 100000 cycles"):
+            sd.recursive_cycles(dense, False)
+
+
 class SmallCapacityBesideALargeOne(unittest.TestCase):
     """The minimum cut's sides are read from the residual arcs of python-igraph's flow, and an arc counted as
     full where less than 1e-9 of the largest capacity was left: beside an edge of weight 7e5 an arc of

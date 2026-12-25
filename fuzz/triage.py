@@ -154,6 +154,7 @@ import re
 import sys
 import tomllib
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -164,6 +165,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
+from harness.run_oracles import ENTRIES_RE  # noqa: E402
 from runner import declared as dmod, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
 
@@ -567,11 +569,22 @@ def saved_laws(graphs, cases: Path | None = None) -> set[tuple[str, str]]:
     return out
 
 
+@lru_cache(maxsize=None)
+def entries_of(script: str) -> tuple[str, tuple[str, ...]]:
+    """The oracle and the areas of a script's `# oracle-entries:` line, ("", ()) where it has none."""
+    path = ROOT / "harness" / "oracles" / script
+    line = ENTRIES_RE.search("\n".join(path.read_text().splitlines()[:10])) if path.exists() else None
+    return (line[1], tuple((line[2] or "").split())) if line else ("", ())
+
+
 def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]:
     """The oracle scripts of the run that write this oracle's values of an entry of the area; none when the
-    fuzz does not run the oracle there. `here`: the oracles that wrote a VERSION in the run, the R
-    packages the area's R script calls among them."""
-    out = [s for s in (f"{area}_{oracle}_oracle.py", f"{oracle}_oracle.py") if s in ran]
+    fuzz does not run the oracle there: the one named after the area, the tool's general one, and those whose
+    `# oracle-entries: ORACLE in AREA ...` line names the area. `here`: the oracles that wrote a VERSION in the
+    run, the R packages the area's R script calls among them."""
+    named = (f"{area}_{oracle}_oracle.py", f"{oracle}_oracle.py")
+    out = [s for s in named if s in ran]
+    out += [s for s in sorted(ran) if s not in named and entries_of(s)[0] == oracle and area in entries_of(s)[1]]
     if out:
         return out
     if f"r_{area}.R" in ran and oracle in here and oracle not in PYTHON_SIDES:

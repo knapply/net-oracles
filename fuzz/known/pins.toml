@@ -6,7 +6,9 @@ unstable_cases = 7
 not_runnable_cases = 3
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
-alone_keys = 18
+# 18 to 19: igraph's cohesive blocks above the 20 nodes of the definition (O32), where the key's cause shows each set that
+# igraph lacks to be k-connected; without it every such graph is an unknown difference
+alone_keys = 19
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 5

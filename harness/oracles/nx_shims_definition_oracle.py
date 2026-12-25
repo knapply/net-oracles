@@ -235,6 +235,8 @@ def recursive_cycles(fx, ordered):
         raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     adj = D.rows(s)
+    if D.more_cycles(adj, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     found = []
 
     def extend(start, path, on_path):
@@ -867,6 +869,8 @@ def recursive_cycles_order(fx):
         raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     succ = D.rows(s)
+    if D.more_cycles(succ, D.MOST_CYCLES):
+        raise unit.Declined("more than 100000 cycles")
     result = [[v] for v in range(s.n) if v in succ[v]]
     succ = [[w for w in r if w != v] for v, r in enumerate(succ)]
 
@@ -980,7 +984,7 @@ def euler_circuit_order(fx):
     node 0 would then cover only node 0's component, and NetworkX refuses such a graph."""
     e = D.eulerian(fx)
     if e.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     root = list(range(e.n))
 
     def find(x):
@@ -992,7 +996,7 @@ def euler_circuit_order(fx):
     for a, b in zip(e.src, e.tgt):
         root[find(a)] = find(b)
     if len({find(x) for x in range(e.n)}) > 1:
-        return None
+        raise unit.Declined("more than one component: no walk covers every node")
     adj = [dict() for _ in range(e.n)]
     for a, b in zip(e.src, e.tgt):
         k = 0

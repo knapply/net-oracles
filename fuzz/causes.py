@@ -2690,7 +2690,8 @@ def blocks_not_maximal(c) -> bool:
     """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
     the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
     components (k = 1) are right; deeper down the tool may miss a set altogether (86 of the 402 differences on 1500 random
-    graphs of 5 to 70 nodes)."""
+    graphs of 5 to 70 nodes). Every set the tool lacks is shown to be k-connected by its node connectivity, a flow
+    computation of its own, so that a larger set than the tool's stands without a third side."""
     import networkx as nx
     g = nx.Graph()
     g.add_nodes_from(range(c.n))
@@ -2702,6 +2703,8 @@ def blocks_not_maximal(c) -> bool:
                 if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
     t, o = sets(c.t), sets(c.o)
     if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o) or set(o) != right:
+        return False
+    if any(nx.node_connectivity(g.subgraph(s)) < k for k, s in right - set(t)):
         return False
     return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
         any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k

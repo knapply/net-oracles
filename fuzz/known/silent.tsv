@@ -1380,3 +1380,46 @@ stats	lr_qap_null	null_graph	0	the script or the tool gives no value on the grap
 stats	lr_qap_null	one_node	0	the script or the tool gives no value on one node
 stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weights of 0
 tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
+graphtool	average_clustering_onnela	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	average_clustering_zero	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter_all	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter_connected	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter_in	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter_weighted	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	diameter_weighted_strength	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	distances_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	distances_weighted_strength	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	dm_global_efficiency_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	dm_local_efficiency	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	dm_local_efficiency_definition	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eccentricity	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eccentricity_in	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eccentricity_out	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eccentricity_weighted	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eccentricity_weighted_strength	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eigenvector	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eigenvector_undirected	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	eigenvector_weighted	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance_all	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance_connected	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance_in	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance_weighted	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	mean_distance_weighted_strength	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	paths_all_shortest_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_all_shortest_weighted	zero_weights	0	a cycle of length 0 on the shortest paths: graph-tool lists them without an end, so the script does not ask it
+graphtool	paths_count_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_count_weighted	zero_weights	0	a cycle of length 0 on the shortest paths: graph-tool lists them without an end, so the script does not ask it
+graphtool	paths_multi_source_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_predecessors_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_predecessors_weighted_no_source	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_predecessors_weighted_tight	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_sssp_strength	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	paths_sssp_weighted	negative_weights	0	graph-tool refuses edges of negative length, or the script does not call it there (F125, F126, F127)
+graphtool	radius	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	vf2pp_iso	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	vf2pp_iso_labels	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	walks_ppr_exact	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	walks_ppr_push	null_graph	0	graph-tool or the script gives no value on the graph without nodes
+graphtool	walks_ppr_push_weighted	null_graph	0	graph-tool or the script gives no value on the graph without nodes

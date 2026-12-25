@@ -177,7 +177,9 @@ def cell(variant, v, fx):
         # the share of connected groups in an answer is 1. The runner computes that share from
         # the labels a tool answers with (the entry's `object`); this is the value it must equal
         # (harness/constant_references.tsv), on a graph with a node.
-        return [1.0] if fx.n else None
+        if not fx.n:
+            raise unit.Declined("no nodes")
+        return [1.0]
     if e.get("output") == "value_and_labels":
         # A stated value is that of the stated partition or it is wrong: 1, which the runner computes
         # from the value and the labels answered (the entry's `object`). Nothing where no value exists:

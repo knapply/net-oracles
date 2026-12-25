@@ -51,8 +51,10 @@ NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition
 
 @measure("bipartite_color")
 def _bc(fx, e):
+    g = simple(fx)
+    g.add_edges_from((a, a) for a, b in zip(fx.src, fx.tgt) if a == b)      # a loop is an odd cycle
     try:
-        c = nx.bipartite.color(simple(fx))
+        c = nx.bipartite.color(g)
     except nx.NetworkXError as exc:
         raise unit.Refused(f"NetworkXError: {exc}") from None
     return [c[v] for v in range(fx.n)]

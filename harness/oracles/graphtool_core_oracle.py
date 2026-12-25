@@ -226,7 +226,7 @@ def neighbour_degrees(fx, e):
         used = {int(at[v]) for v in nodes if g.vertex(v).out_degree()}
         mean = {k: float(mean[k]) for k in used}
         if not all(math.isfinite(x) for x in mean.values()):
-            return None                     # the weights at some degree add up to 0: 0/0
+            raise unit.Declined("the weights at some degree add up to 0: a mean of nothing")
     return [mean.get(k, 0.0) if per_node else (k, mean.get(k, 0.0)) for k in here]
 
 
@@ -243,11 +243,11 @@ def centralization(fx, e):
         lead = sorted((float(gt.eigenvector(gt.GraphView(g, vfilt=part.a == c), epsilon=EPS, max_iter=MAX_ITER)[0])
                        for c, size in enumerate(sizes) if size > 1), reverse=True)
         if len(lead) > 1 and lead[0] - lead[1] <= 1e-8 * lead[0]:
-            return None                     # two components share the leading eigenvalue: no one vector
+            raise unit.Declined("two components share the leading eigenvalue: no one vector")
         _lam, x = gt.eigenvector(g, epsilon=EPS, max_iter=MAX_ITER)
         c = np.abs(np.array(x.a[:n], dtype=float))
         if not c.max() > 0:
-            return None                     # no edges: graph-tool's iteration has nothing to scale
+            raise unit.Declined("no edges: graph-tool's iteration has nothing to scale")
         return float((1 - c / c.max()).sum() / (n - 2))
     if e.get("convention") == "sna":
         g = build(fx, edges=simple_edges(fx))
@@ -321,7 +321,9 @@ def compute(variant, spec, fx):
                 return [sum(kept) / len(kept) if kept else math.nan]
             return c
         if fn == "average_clustering":
-            return [sum(c) / n] if n else None
+            if n == 0:
+                raise unit.Declined("no nodes")
+            return [sum(c) / n]
         return c
     if fn == "distances":
         return [tuple(r) for r in distance_matrix(fx, e)]
@@ -329,7 +331,7 @@ def compute(variant, spec, fx):
         mode = e.get("mode", "out")
         h, w = lengths(view(fx, mode), e)
         if n == 0:
-            return None
+            raise unit.Declined("no nodes")
         if fn == "eccentricity":
             return vals(gt.eccentricity(h, weights=w), n)
         if fn == "radius":

@@ -414,6 +414,8 @@ def cell(variant, spec, fx):
                                         math.nan if e.get("undefined") == "missing" else 0.0)
     elif e.get("undefined") == "missing":
         values = concor_missing(fx, e["depth"])
+        if values is None:
+            raise unit.Declined("no partition: a missing correlation, or one that rounding decides")
     else:
         values = concor(fx, e["depth"], e.get("weighted", False),
                         e.get("tolerance", 1e-7), e.get("max_iter", 100))

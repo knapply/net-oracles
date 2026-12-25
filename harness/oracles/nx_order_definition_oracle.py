@@ -712,6 +712,7 @@ def cell(variant, v, fx):
         vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
     elif e["fn"] == "nxo_label_spreading":
         vals = label_spreading_steps(fx, e) if "steps" in e else label_spreading(fx, e)
+        why = "a negative weight: the shares a node passes on divide by its strength"
     elif e["fn"] == "nxo_prominent" and e.get("weighted"):
         if not (e.get("value_only") and e.get("endpoints") and e.get("normalized") is False):
             return None  # the weighted search is written for this one set of options
@@ -724,6 +725,7 @@ def cell(variant, v, fx):
         vals = prominent_value(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent" and e.get("members") == "sorted":
         vals = prominent_group(fx, e.get("k", 2))
+        why = "several groups reach the largest value"
     else:
         return None
     if vals is None and why:

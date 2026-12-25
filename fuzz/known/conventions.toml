@@ -1012,7 +1012,7 @@ entry = "assort_numeric_subset"
 tool = "networkx"
 class = "convention"
 group = "O29"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # only on a graph where such an edge exists, and only as the coefficient of the edges NetworkX keeps, which
 # the named entry computes; `within` (two coefficients in [-1, 1]) bounds nothing beside them
 cause = "subset_value_missing"
