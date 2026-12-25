@@ -298,6 +298,18 @@ def entry_directions(harness: Path = HARNESS) -> dict:
             if isinstance(s, dict) and s.get("applies_to") in BOTH}
 
 
+def cell_problems(k: tuple, b: dict, c: dict) -> list[str]:
+    """What the check says of one cell of a declaration: a value that is not the declared difference, or one
+    that no form at hand explains while a reading (`same_as`) has no output here to compare it with. The
+    plants ask this function, so a plant is refused exactly where the check would fail."""
+    q = f"{k[0]}/{k[1]} on {c['fixture']}: "
+    if c["state"] in ("differs", "alone") and c.get("fits") is False:
+        return [f"{q}not the declared difference ({dmod.text(b['expect'])}): {c['detail']}"]
+    if c["state"] == "differs" and "fits" in c and c["fits"] is None:
+        return [q + c["detail"]]
+    return []
+
+
 def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dict, undefined: dict,
              directions: dict | None = None) -> list[str]:
     """`directions`: {entry: {"undirected"}} or directed, for the entries of one kind of graph (entry_directions)."""
@@ -322,11 +334,7 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
         q = f"{k[0]}/{k[1]}"
         cs = cells.get(k, [])
         for c in cs:
-            if c["state"] in ("differs", "alone") and c.get("fits") is False:
-                out.append(f"{q} on {c['fixture']}: not the declared difference ({dmod.text(b['expect'])}): "
-                           f"{c['detail']}")
-            if c["state"] == "differs" and "fits" in c and c["fits"] is None:
-                out.append(f"{q} on {c['fixture']}: {c['detail']}")
+            out += cell_problems(k, b, c)
         tagged = [c for c in cs if c["how"] == "tags"]
         seen = [c for c in tagged if c["state"] in ("differs", "agrees")]
         witness = b.get("witness") or []
@@ -479,7 +487,9 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
     for k, b in sorted(decls.items()):
         if "expect" not in b:
             continue
-        for c in cells.get(k, []):
+        # a cell whose readings are all at hand first: there the comparison refuses the value, not its absence
+        at_hand = sorted(cells.get(k, []), key=lambda c: any(v is None for v in (c.get("named") or {}).values()))
+        for c in at_hand:
             if c["state"] in ("differs", "alone") and c.get("fits") is True:
                 graph = graph_of(tree, c["fixture"]) if dmod.property_of(b["expect"]) else None
                 w = wrong(c["tool"], next(iter(c["others"].values()), None), b["expect"], c["mode"], graph,
@@ -487,7 +497,7 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
                 if w is not None:
                     target[k] = (c["fixture"], w)
                     break
-        for c in cells.get(k, []):
+        for c in at_hand:
             if c["state"] == "differs" and c.get("fits") is True and c["mode"] == "values":
                 w = between(c, b["expect"])
                 if w is not None:
@@ -516,15 +526,13 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
     missed, n = [], 0
     for k, (g, _w) in sorted(target.items()):
         n += 1
-        c = next(c for c in planted[k] if c["fixture"] == g)
-        if not (c["state"] in ("differs", "alone") and c.get("fits") is False):
+        if not cell_problems(k, decls[k], next(c for c in planted[k] if c["fixture"] == g)):
             missed.append(f"{k[0]}/{k[1]} on {g}: a wrong value under its expect was not refused")
     _d, planted_near = survey(harness, lambda e, o, g, t, others: near[(e, o)][1]
                               if near.get((e, o), ("",))[0] == g else t)
     for k, (g, _w) in sorted(near.items()):
         n += 1
-        c = next(c for c in planted_near[k] if c["fixture"] == g)
-        if not (c["state"] == "differs" and c.get("fits") is False):
+        if not cell_problems(k, decls[k], next(c for c in planted_near[k] if c["fixture"] == g)):
             missed.append(f"{k[0]}/{k[1]} on {g}: a value between one and two of its row's tolerances was not refused")
     if target and not near:
         n += 1

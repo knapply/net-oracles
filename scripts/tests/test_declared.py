@@ -128,6 +128,51 @@ class Plants(unittest.TestCase):
                 n, flagged, missed = dc.plants(decls, cells, h)
                 self.assertEqual((n, flagged, missed), (count, count, []))
 
+    def test_a_reading_that_is_not_at_hand_excuses_no_wrong_value(self):
+        """The two declarations whose plant was counted as missed: the tool's own value fits a plain form, the
+        reading beside it has no output yet, and a wrong value is then undecided, which fails the check too."""
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": [4]}]})
+            decls, cells = dc.survey(h)
+            self.assertEqual([c["fits"] for c in cells[("a", "networkx")]], [True])
+            _d, planted = dc.survey(h, lambda e, o, g, t, others: [0.0, 9.0])
+            got = dc.problems(decls, planted, {}, 0, {}, {})
+            self.assertEqual(len(got), 1)
+            self.assertIn("a/networkx on g: ", got[0])
+            self.assertIn("not at hand: definition/a_as_n", got[0])
+            # a block that never differs, for the tags plant to leave the wrong value where it is
+            self.assertNotIn("a wrong value under its expect was not refused", json.dumps(dc.plants(decls, cells, h)[2]))
+
+    def test_the_plant_goes_where_the_reading_is_at_hand(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            h = self.tree(d, {"a": [{"same_as": "definition/a_as_n"}, {"values": [4]}], "b": [{"values": [4]}]})
+            for root in (h / "fixtures", h / "golden" / "definition", h / "golden" / "networkx"):
+                shutil.copytree(root / "g", root / "h")
+            (h / "golden" / "definition" / "h" / "a_as_n.csv").write_text("value\n0\n4\n")
+            decls, cells = dc.survey(h)
+            seen = []
+            real = dc.cell_problems
+            dc.cell_problems = lambda k, b, c: seen.append((k[0], c["fixture"], c.get("fits", ""))) or real(k, b, c)
+            try:
+                self.assertEqual(dc.plants(decls, cells, h)[2], [])
+            finally:
+                dc.cell_problems = real
+            self.assertIn(("a", "h", False), seen)
+            self.assertNotIn(("a", "g", None), seen)
+
+    def test_a_plant_that_the_check_does_not_name_is_missed(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = self.tree(d, {"a": [{"scale": 2}], "b": [{"values": [4]}]})
+            decls, cells = dc.survey(h)
+            real = dc.cell_problems
+            dc.cell_problems = lambda k, b, c: []
+            try:
+                self.assertTrue(dc.plants(decls, cells, h)[2])
+            finally:
+                dc.cell_problems = real
+
     def test_wrong_values_by_mode(self):
         sets = refs.mode_values([(0.0, 1.0), (2.0,)], "sets")
         g = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
