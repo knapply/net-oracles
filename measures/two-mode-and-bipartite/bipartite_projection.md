@@ -28,6 +28,14 @@ One-mode projection of a two-mode network onto either mode, with count, Newman o
 
 <div class="formula-block"><p class="formula-name"><strong>Newman collaboration weights (Newman 2001)</strong> <span class="applies">applies to: bipartite, two_mode</span></p><div class="formula">\[P_{uv}=\sum_{e:\,k_e\ge2}\frac{B_{ue}B_{ve}}{k_e-1}\]</div><p class="formula-where">Each shared node \(e\) contributes \(1/(k_e-1)\), so a large group dilutes the tie. Nodes with \(k_e=1\) join no pair and are skipped (the term would be 0/0).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with x, b with x, b with y, c with y.
+
+Projected on a, b and c: a and b share x, b and c share y, and a and c share nothing. The projection is ab, bc, each with weight 1.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#project">Project</a></td><td><code>project</code></td><td>5</td><td>One-mode projection onto either class with count, Newman or product weights, as in the three formulas; the projected class is chosen by the call.</td></tr></tbody></table></div>

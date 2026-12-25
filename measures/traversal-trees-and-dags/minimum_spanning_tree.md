@@ -22,6 +22,14 @@ Minimum or maximum spanning forest of an undirected network.
 
 <div class="formula-block"><p class="formula-name"><strong>Minimum spanning forest (Boruvka 1926; Kruskal 1956; Prim 1957)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[T^{*}=\arg\min_{T\ \text{spanning forest}}\sum_{e\in T}w(e),\qquad W(T^{*})=\sum_{e\in T^{*}}w(e)\]</div><p class="formula-where">The tree edges have \(n-c\) edges for \(c\) components. The weight \(W\) is unique; the tree is unique when the weights are distinct. The maximum spanning forest is the same with \(\max\), or with \(-w\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c.
+
+With the weights ab 1, ac 2 and bc 2 the least total is 3. ab with ac and ab with bc both reach it, so tools can return different trees with the same weight.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#spanning_tree">Spanning tree</a></td><td><code>spanning_tree</code></td><td>7</td><td>The edge set of a minimum or maximum spanning forest, by input edge positions.</td></tr><tr><td><a href="#spanning_weight">Spanning weight</a></td><td><code>spanning_weight</code></td><td>5</td><td>The total weight of the minimum (or maximum) spanning forest.</td></tr><tr><td><a href="#gb_mst_weight">Weight of a minimum spanning tree</a></td><td><code>gb_mst_weight</code></td><td>1</td><td>The total weight \(W\) (computed by Prim's algorithm on every component).</td></tr></tbody></table></div>

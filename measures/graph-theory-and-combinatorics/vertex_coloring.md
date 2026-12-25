@@ -28,6 +28,14 @@ A color for every node such that tied nodes differ. The fewest colors are hard t
 
 <div class="formula-block"><p class="formula-name"><strong>Equitable colouring (Kierstead et al. 2010)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\bigl||c^{-1}(i)|-|c^{-1}(j)|\bigr|\le1\ \ \forall i,j,\ \text{with }k\ge\Delta+1\text{ colours}\]</div><p class="formula-where">Colour classes differ in size by at most one; always possible with \(\Delta+1\) colours (Hajnal and Szemeredi).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+2 colors are enough: a and c in one, b and d in the other. A greedy coloring that takes a, d, b, c in this order needs 3.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_coloring">Coloring</a></td><td><code>st_coloring</code></td><td>1</td><td>Colour of every node under largest-first greedy, greedy with interchange (Kosowski and Manuszewski 2004), DSATUR and equitable colouring with \(\Delta+1\) and \(\Delta+3\) colours.</td></tr><tr><td><a href="#greedy_color">Greedy color</a></td><td><code>greedy_color</code></td><td>7</td><td>A greedy colouring from 0 under one of seven node-order strategies (largest first, smallest last, independent set, connected sequential BFS or DFS, saturation largest first, random sequential); different orders give different colourings, the first-fit rule is the same.</td></tr></tbody></table></div>

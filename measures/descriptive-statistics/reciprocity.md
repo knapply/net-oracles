@@ -30,6 +30,14 @@ Family: [Descriptive statistics](index.html). Subfamily: Reciprocity, dyad and t
 
 <div class="formula-block"><p class="formula-name"><strong>Node reciprocity</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[r(v)=\frac{|\mathrm{in}(v)\cap\mathrm{out}(v)|\cdot 2}{|\mathrm{in}(v)|+|\mathrm{out}(v)|}\]</div><p class="formula-where">Share of the arcs at \(v\) that are reciprocated; defined when \(v\) has at least one arc.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to a, a to c.
+
+Of 3 edges, 2 are answered: 2/3 (0.6667). Of the 2 tied pairs, 1 is mutual: 1/2 (0.5). Both are called reciprocity.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#reciprocity">Reciprocity</a></td><td><code>reciprocity</code></td><td>7</td><td>The graph-level reciprocity: the arc ratio \(r\) in most tools, with dyadic, ratio and correlation forms selected by an option (sna), computed on the simple directed reading.</td></tr><tr><td><a href="#nxo_node_reciprocity">Node reciprocity</a></td><td><code>nxo_node_reciprocity</code></td><td>3</td><td>The node form \(r(v)\): the share of the arcs at \(v\) that are reciprocated.</td></tr></tbody></table></div>

@@ -22,6 +22,14 @@ Mean over the nodes of the global efficiency of the subgraph induced by each nod
 
 <div class="formula-block"><p class="formula-name"><strong>Local efficiency (Latora and Marchiori 2001)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[E_{\mathrm{loc}}(G)=\frac1n\sum_{v\in V}E_{\mathrm{glob}}\bigl(G[N(v)]\bigr)\]</div><p class="formula-where">Mean over nodes of the global efficiency of the subgraph induced by each node's neighbours, with \(v\) itself removed. A neighbourhood of fewer than two nodes has \(n(n-1)=0\) pairs, taken as 0.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+The neighbors of a (b and c) are tied: 1. The same holds for b. Of the 3 pairs of neighbors of c one is tied: 1/3 (0.3333). d has one neighbor: 0. The mean is 7/12 (0.5833).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dm_local_efficiency">Local efficiency</a></td><td><code>dm_local_efficiency</code></td><td>2</td><td>The mean over nodes of the global efficiency of each neighbourhood subgraph; a self-loop can make a node one of its own neighbours (a convention that departs from the definition, which excludes it).</td></tr></tbody></table></div>

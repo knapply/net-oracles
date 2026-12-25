@@ -26,6 +26,14 @@ Family: [Descriptive statistics](index.html). Subfamily: Density and degree dist
 
 <div class="formula-block"><p class="formula-name"><strong>Two-mode density</strong> <span class="applies">applies to: two_mode, bipartite</span></p><div class="formula">\[\Delta_{12}=\frac{m}{n_1n_2}\]</div><p class="formula-where">Ties between the classes over the possible \(n_1n_2\); defined when both classes are non-empty.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with a, a with b, b with c.
+
+Without the loop: 2 edges of 3 possible, 2/3 (0.6667). With loops allowed: 3 of 6, 1/2 (0.5).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#density">Density</a></td><td><code>density</code></td><td>9</td><td>The simple-graph density \(\Delta\) (distinct ties over possible dyads, with or without the loop convention); on a multigraph the edge count is that of the tool's reading.</td></tr><tr><td><a href="#twomode-density">Twomode / density</a></td><td><code>twomode:density</code></td><td>2</td><td>The two-mode form \(m/(n_1n_2)\) on the incidence matrix, for graphs with node types.</td></tr></tbody></table></div>

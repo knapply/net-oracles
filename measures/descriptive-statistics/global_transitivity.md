@@ -24,6 +24,14 @@ Transitivity of the simple undirected reading of the network: closed triples ove
 
 <div class="formula-block"><p class="formula-name"><strong>Transitivity (Wasserman and Faust 1994; Newman 2003)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[T=\frac{3\,\tau(G)}{\theta(G)}=\frac{\text{closed ordered paths }i\!-\!j\!-\!k}{\text{ordered paths }i\!-\!j\!-\!k}\]</div><p class="formula-where">Fraction of connected triples (two edges sharing a node) that close into a triangle; each triangle contains three connected triples. Defined when \(\theta&gt;0\), i.e. some node has degree at least 2; for directed graphs the neighbourhood is read as undirected.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+5 connected triples (one at a, one at b, three at c), of which the triangle closes 3: 3/5 (0.6). The mean of the local coefficients is another number, 7/12 (0.5833).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#transitivity">Transitivity</a></td><td><code>transitivity</code></td><td>11</td><td>The ratio \(3\tau/\theta\) of the simple undirected reading (direction ignored, parallel edges merged, loops dropped).</td></tr><tr><td><a href="#sna_transitivity">Weak and strong transitivity; directed and weighted clustering conventions</a></td><td><code>sna_transitivity</code></td><td>1</td><td>Documented for sna as weak and strong transitivity and clustering conventions for directed and weighted data; the definitions are not recorded in the sources.</td></tr></tbody></table></div>

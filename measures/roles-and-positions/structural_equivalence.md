@@ -30,6 +30,14 @@ Pairwise structural equivalence of all nodes: Euclidean distance, correlation or
 
 <div class="formula-block"><p class="formula-name"><strong>Hamming distance</strong> <span class="applies">applies to: any</span></p><div class="formula">\[h_{ij}=\sum_{k\in K_{ij}}\bigl[\mathbb 1(x_{ik}\ne x_{jk})+\mathbb 1(x_{ki}\ne x_{kj})\bigr]\]</div><p class="formula-where">Number of disagreeing entries.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with c, b with c, c with d.
+
+a, b and d have the same neighbor, c, and are equivalent: the distance between their profiles is 0. If a and b were also tied to each other, their rows would differ in the places of a and b themselves, and tools differ on whether these places count.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#structural_equivalence">Structural equivalence</a></td><td><code>structural_equivalence</code></td><td>3</td><td>The pairwise dissimilarity or similarity of all node pairs (Euclidean, correlation or Hamming) over the profiles with the two nodes' own entries excluded.</td></tr><tr><td><a href="#equivalence_extra">Equivalence measures: matches, positive matches, overlaps, cross-products, coverage</a></td><td><code>equivalence_extra</code></td><td>1</td><td>UCINET's matches, positive matches, overlaps, cross-products and coverage measures between profiles; documented only.</td></tr><tr><td><a href="#cat_correlation_diagonal_distance_equivalence_etc_euclidean_hamming_jaccard_manhattan_matches_measures_options_profile_row_similarities_structural">Structural equivalence: profile (correlation, Euclidean, etc ), similarities and distance measures (Jaccard, matches, Hamming, Manhattan), diagonal options (Row</a></td><td><code>cat_correlation_diagonal_distance_equivalence_etc_euclidean_hamming_jaccard_manhattan_matches_measures_options_profile_row_similarities_structural</code></td><td>1</td><td>UCINET's structural equivalence menu: profile correlation and Euclidean distance, similarity and distance measures (Jaccard, matches, Hamming, Manhattan) and diagonal options; documented only.</td></tr></tbody></table></div>

@@ -28,6 +28,14 @@ Family: [Mixing and assortativity](index.html). Subfamily: Assortativity. Concep
 
 <div class="formula-block"><p class="formula-name"><strong>Weighted version</strong> <span class="applies">applies to: weighted</span></p><div class="formula">\[e_{jk}=\frac{\sum_{(u,v)}w_{uv}\,[x_u=j][y_v=k]}{\sum_{(u,v)}w_{uv}}\]</div><p class="formula-where">Each edge counts with its weight in the mixing fractions (and the degree values are strengths when strength assortativity is scored); weights non-negative and not all 0.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+Correlation of the degrees at the two ends of an edge: -5/7 (-0.7143). In a network where every degree is equal the correlation has no value (0/0).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#assort">Assort</a></td><td><code>assort</code></td><td>3</td><td>The scalar-property coefficient of Newman 2002 (degree) computed on a generic assortativity entry point (the binary or weighted adjacency matrix in BCT, with direction flags); the formula is the Pearson form above.</td></tr><tr><td><a href="#assortativity_degree">Assortativity degree</a></td><td><code>assortativity_degree</code></td><td>3</td><td>The Pearson formula with the property fixed to node degree (out-degree at the source, in-degree at the target for directed graphs, or the degree itself for undirected ones), optionally with direction ignored.</td></tr><tr><td><a href="#assortativity_nominal">Assortativity nominal</a></td><td><code>assortativity_nominal</code></td><td>3</td><td>The categorical formula: \(r=(\mathrm{Tr}\,e-\sum a_ib_i)/(1-\sum a_ib_i)\) over a vertex partition or attribute, with optional directedness and edge weights.</td></tr><tr><td><a href="#assortativity_values">Assortativity values</a></td><td><code>assortativity_values</code></td><td>5</td><td>The Pearson formula for any numeric vertex property (not only degree), optionally weighted and directed; the correlation is taken over edge ends of the values.</td></tr></tbody></table></div>

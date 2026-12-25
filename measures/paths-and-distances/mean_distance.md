@@ -22,6 +22,14 @@ Mean shortest-path distance over ordered pairs of distinct nodes joined by a pat
 
 <div class="formula-block"><p class="formula-name"><strong>Mean distance (characteristic path length, Watts and Strogatz 1998)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\bar d=\frac{1}{|P|}\sum_{(s,t)\in P}d(s,t)\]</div><p class="formula-where">Mean shortest-path distance over ordered pairs of distinct nodes joined by a path; defined when \(P\ne\emptyset\), i.e. when at least one edge connects two distinct nodes. For a connected graph \(P\) is all \(n(n-1)\) ordered pairs.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, d with e.
+
+4 pairs are joined by a path, with distances 1, 1, 2, 1: the mean is 5/4 (1.25). The other 6 pairs have no path; a tool that counts those as infinite has no finite mean.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#mean_distance">Mean distance</a></td><td><code>mean_distance</code></td><td>6</td><td>The mean over connected ordered pairs (unconnected pairs dropped, not counted as infinite); for undirected graphs the same as the mean over unordered pairs.</td></tr></tbody></table></div>

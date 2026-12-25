@@ -26,6 +26,14 @@ How often an edge lies on shortest paths: over all pairs of nodes, the share of 
 
 <div class="formula-block"><p class="formula-name"><strong>Accumulation (Brandes)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\delta_s(e)=\frac{\sigma_{sv}}{\sigma_{sw}}\bigl(1+\delta_s(w)\bigr)\ \text{for } e=(v,w)\text{ with } v\in P_s(w)\]</div><p class="formula-where">The dependency of source \(s\) on edge \(e=(v,w)\); \(C_B(e)=\sum_s\delta_s(e)\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+ab lies on the paths of 3 pairs (a with b, c and d), bc on 4, cd on 3. Divided by the 6 pairs of nodes, bc has 2/3 (0.6667).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#edge_betweenness">Edge betweenness</a></td><td><code>edge_betweenness</code></td><td>7</td><td>Shortest-path betweenness of edges: the formulas above for every edge, optionally with weights as lengths.</td></tr></tbody></table></div>

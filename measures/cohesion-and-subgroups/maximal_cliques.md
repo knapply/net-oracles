@@ -24,6 +24,14 @@ Every set of nodes that are all tied to each other and that no further node coul
 
 <div class="formula-block"><p class="formula-name"><strong>Maximal cliques (Bron and Kerbosch 1973)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathcal M(G)=\{S\subseteq V: S\text{ is a clique and no }S'\supsetneq S\text{ is a clique}\}\]</div><p class="formula-where">Cliques that cannot be extended by any node. The set is determined by the graph; the order of listing and the minimum-size filter are conventions of the tool. The number of maximal cliques can be exponential (\(3^{n/3}\) at most). Isolated nodes are maximal cliques of size 1.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+abc and cd. ab is a clique too, but not maximal: c could join.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_clique_detect">Clique Detect</a></td><td><code>cat_clique_detect</code></td><td>1</td><td>Documented for NetworKit as clique detection (maximal cliques); not run, options not recorded.</td></tr><tr><td><a href="#max_cliques">Max cliques</a></td><td><code>max_cliques</code></td><td>8</td><td>The set \(\mathcal M(G)\) listed in lexicographic order with an optional minimum size (maximal cliques of at least 3 members is the usual filter).</td></tr></tbody></table></div>

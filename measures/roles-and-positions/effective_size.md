@@ -24,6 +24,14 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 <div class="formula-block"><p class="formula-name"><strong>Effective size of a binary undirected graph (Borgatti 1997)</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathrm{ES}_i=d_i-\frac{2t_i}{d_i}\]</div><p class="formula-where">The special case of the formula above: the number of contacts minus the average degree of the contacts within the ego network (counting only their ties to other contacts).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+c has 3 neighbors with 1 tie among them: 3 - 2\*1/3 = 7/3 (2.333). Divided by 3, its efficiency is 7/9 (0.7778).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#effective_size">Effective size</a></td><td><code>effective_size</code></td><td>3</td><td>\(\mathrm{ES}_i\) per node, binary (the closed form) or with valued ties (the weighted form, with loops excluded as ties to others).</td></tr></tbody></table></div>

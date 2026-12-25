@@ -22,6 +22,14 @@ The smallest eccentricity of any node.
 
 <div class="formula-block"><p class="formula-name"><strong>Radius (Harary 1969)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{rad}(G)=\min_{v\in V}\varepsilon(v)\]</div><p class="formula-where">Smallest eccentricity. With the connected-graph eccentricity it is infinite for a disconnected graph; with the reached-nodes eccentricity isolated nodes contribute 0. Not defined for the empty graph (minimum over no nodes).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+The eccentricities are 3, 2, 2, 3, so the radius is 2. It is not half the diameter, which is 3.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#radius">Radius</a></td><td><code>radius</code></td><td>6</td><td>The minimum of the node eccentricities (a network without nodes has none, so NaN is reported).</td></tr></tbody></table></div>

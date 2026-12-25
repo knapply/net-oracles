@@ -24,6 +24,14 @@ The share of time a random surfer spends at each node: at every step the surfer 
 
 <div class="formula-block"><p class="formula-name"><strong>Personalized PageRank</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\pi=d\Bigl(P^{\mathsf T}\pi+\bigl(\textstyle\sum_{w\in D}\pi_w\bigr)u\Bigr)+(1-d)\,v,\quad v=\text{seed distribution}\]</div><p class="formula-where">The same with a non-uniform teleport distribution \(v\); the local push method of Andersen, Chung and Lang (2006) approximates it from below by at most the residual.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to c.
+
+With d = 0.85: a 0.1844, b 0.3412, c 0.4744. c has no outgoing edge, so the surfer jumps from it to any node; a tool that drops such a surfer gives scores that do not sum to 1.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#pagerank">Pagerank</a></td><td><code>pagerank</code></td><td>11</td><td>The stationary distribution above for the tool's damping, weights, dangling rule and tolerance.</td></tr><tr><td><a href="#nxp_google">Google</a></td><td><code>nxp_google</code></td><td>1</td><td>The Google matrix \(dP+(1-d)\mathbf 1v^{\mathsf T}\) built explicitly (Brin and Page 1998); its principal eigenvector is the PageRank vector.</td></tr><tr><td><a href="#local_pagerank">Local and approximate PageRank</a></td><td><code>local_pagerank</code></td><td>1</td><td>Local and approximate PageRank: estimates of the personalized vector computed by pushing probability mass locally, with a tolerance on the residual.</td></tr><tr><td><a href="#nxp_pagerank">PageRank by NetworkX's iteration</a></td><td><code>nxp_pagerank</code></td><td>2</td><td>The power iteration as implemented step for step in one tool, stopping when the \(L^1\) change falls below \(n\) times a tolerance, so values carry an error of that order.</td></tr><tr><td><a href="#walks_ppr">Personalized PageRank by local push</a></td><td><code>walks_ppr</code></td><td>2</td><td>Personalized PageRank by random-walk push (exact and push variants): estimates below the exact value by at most the residual.</td></tr></tbody></table></div>

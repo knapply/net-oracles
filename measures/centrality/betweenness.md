@@ -26,6 +26,14 @@ How often a node lies on shortest paths between other nodes: over all pairs, the
 
 <div class="formula-block"><p class="formula-name"><strong>Accumulation of dependencies (Brandes 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\delta_s(v)=\sum_{w:\,v\in P_s(w)}\frac{\sigma_{sv}}{\sigma_{sw}}\bigl(1+\delta_s(w)\bigr),\qquad C_B(v)=\sum_{s\ne v}\delta_s(v)\]</div><p class="formula-where">Computes the same values as the first formula with one shortest-path search per source; the sum over \(s\) runs over ordered pairs, so an undirected graph's value is halved. Weighted graphs use Dijkstra's search with positive lengths.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+As a count of pairs: a 0, b 2, c 2, d 0. b lies between a and c and between a and d. Divided by the 3 pairs of other nodes, b has 2/3 (0.6667). A tool that counts each pair in both directions gives 4 for b.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#betweenness">Betweenness</a></td><td><code>betweenness</code></td><td>15</td><td>The formulas above, for every node, with unit edge lengths unless weights are given as lengths.</td></tr><tr><td><a href="#betweenness_approx">Approximate betweenness (sampling)</a></td><td><code>betweenness_approx</code></td><td>5</td><td>Same quantity, with the sum over sources \(s\) restricted to a random sample of size \(k\) and rescaled by \(n/k\); the value is an estimate, equal to the exact value when every node is a source.</td></tr><tr><td><a href="#betweenness_simple">Betweenness simple</a></td><td><code>betweenness_simple</code></td><td>3</td><td>Same formula, tool-specific entry point (a call that returns the raw or simple version of the computation).</td></tr><tr><td><a href="#cx_betweenness_subset">Betweenness subset</a></td><td><code>cx_betweenness_subset</code></td><td>2</td><td>Sums over \(s\) in a source set \(S\) and \(t\) in a target set \(T\) only (Brandes 2008): \(\sum_{s\in S,t\in T}\sigma_{st}(v)/\sigma_{st}\); with \(S=T=V\) it is the formula above up to the pair-counting factor.</td></tr><tr><td><a href="#twomode-betweenness">Twomode / betweenness</a></td><td><code>twomode:betweenness</code></td><td>3</td><td>Betweenness on a two-mode graph (Borgatti and Everett 1997): the same sum, normalized by the largest value possible for a node of its mode given the sizes of the two modes, instead of by \((n-1)(n-2)/2\).</td></tr></tbody></table></div>

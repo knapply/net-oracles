@@ -30,6 +30,14 @@ Sum of the distances over unordered pairs (ordered pairs in a directed network);
 
 <div class="formula-block"><p class="formula-name"><strong>Harmonic diameter (Marchiori and Latora 2000)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[H(G)=\frac{n(n-1)}{\sum_{s\ne t}1/d(s,t)}\]</div><p class="formula-where">Harmonic mean distance over ordered pairs; unreachable pairs contribute \(1/\infty=0\), so it is defined on disconnected graphs when at least one pair is reachable.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+The distances of the 6 pairs are 1, 1, 1, 2, 2, 3: the sum is 10. A tool that counts each pair in both directions gives 20.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dm_index">Index</a></td><td><code>dm_index</code></td><td>2</td><td>The distance-sum indices: Wiener (unordered pairs, ordered for directed networks), Schultz, Gutman and hyper-Wiener (including the factor 1/2), the harmonic diameter, with edge lengths in the weighted forms, and the global efficiency as the mean reciprocal distance.</td></tr></tbody></table></div>

@@ -24,6 +24,14 @@ Stephenson and Zelen's information centrality of every node.
 
 <div class="formula-block"><p class="formula-name"><strong>Current-flow closeness (Brandes and Fleischer 2005)</strong> <span class="applies">applies to: undirected, connected</span></p><div class="formula">\[c_{CC}(v)=\frac{n-1}{\sum_{u\ne v}R_{vu}}\]</div><p class="formula-where">Inverse of the mean resistance distance; equal to Stephenson and Zelen's index up to scale.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c.
+
+The resistances are 1 between neighbors and 2 between a and c. Current-flow closeness, 2 over the sum: a 2/3 (0.6667), b 1, c 2/3 (0.6667).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#information_centrality">Information centrality</a></td><td><code>information_centrality</code></td><td>4</td><td>Stephenson and Zelen's index, first formula.</td></tr><tr><td><a href="#cx_current_flow_closeness">Current flow closeness</a></td><td><code>cx_current_flow_closeness</code></td><td>3</td><td>Current-flow closeness, second formula.</td></tr></tbody></table></div>

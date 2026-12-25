@@ -24,6 +24,14 @@ Longest shortest-path distance.
 
 <div class="formula-block"><p class="formula-name"><strong>Diameter over reachable pairs</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathrm{diam}_R(G)=\max\{d(s,t):d(s,t)&lt;\infty\}\]</div><p class="formula-where">Longest finite shortest path: unreachable pairs are ignored, so it is defined for every graph with at least one node and is 0 when no two nodes are connected.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, d with e.
+
+Within the components the longest distance is 2 (a to c). The network is not connected: read strictly the diameter is infinite, and tools return 2, infinity or an error.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#diameter">Diameter</a></td><td><code>diameter</code></td><td>9</td><td>The longest finite shortest path of the graph (direction followed or ignored, unit or weighted lengths); some tools return infinity or an overflow value when a pair is unreachable.</td></tr></tbody></table></div>

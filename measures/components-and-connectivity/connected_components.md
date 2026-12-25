@@ -22,6 +22,14 @@ Weak or strong components: a label for every node and the size of each component
 
 <div class="formula-block"><p class="formula-name"><strong>Connected components</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathcal C=\{[v]:v\in V\},\quad [v]=\{u:u\leftrightarrow v\}\]</div><p class="formula-where">The classes of the equivalence relation \(\leftrightarrow\): weak components (direction ignored; the components of an undirected graph) and strong components (mutually reachable by directed paths, Tarjan 1972; Kosaraju-Sharir 1981). Every node is in exactly one component; an isolate is a component of size 1.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to c, c to b.
+
+Weakly, all three nodes form 1 component. Strongly there are 2: b with c, and a alone, since no path leads back to a.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#components">Components</a></td><td><code>components</code></td><td>12</td><td>A component label per node and the size of each component, weak or strong.</td></tr><tr><td><a href="#cat_component_count">Count components</a></td><td><code>cat_component_count</code></td><td>1</td><td>Documented for igraph as the number of components; the count \(|\mathcal C|\).</td></tr><tr><td><a href="#nxo_kosaraju">Kosaraju</a></td><td><code>nxo_kosaraju</code></td><td>1</td><td>The strong components found by the Kosaraju-Sharir two-pass search; the partition equals the other strong-component outputs. The order in which the search lists them is a separate statement about one tool.</td></tr><tr><td><a href="#cat_component_connected_parallel">Parallel Connected Components</a></td><td><code>cat_component_connected_parallel</code></td><td>1</td><td>Documented for NetworKit as a parallel version of the component computation; options not recorded.</td></tr><tr><td><a href="#strong_partition">Strong partition</a></td><td><code>strong_partition</code></td><td>2</td><td>The strong components of a directed graph as a partition of the nodes.</td></tr></tbody></table></div>

@@ -24,6 +24,14 @@ The k-truss: the edges in at least k - 2 triangles of the subgraph, and the node
 
 <div class="formula-block"><p class="formula-name"><strong>Truss number of an edge</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\tau(e)=\max\{k:e\in T_k\}\]</div><p class="formula-where">The largest \(k\) whose truss contains the edge; at least 2 for every edge of a simple graph.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+The edges of the triangle lie in one triangle each and form the 3-truss; cd is only in the 2-truss. Some authors number by triangles and call these 1 and 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#k_truss">K truss</a></td><td><code>k_truss</code></td><td>1</td><td>The edges (and nodes touched by them) of the \(k\)-truss \(T_k\) for a given \(k\), on the simple undirected graph.</td></tr><tr><td><a href="#truss">Truss</a></td><td><code>truss</code></td><td>1</td><td>The truss number \(\tau(e)\) of every edge of the simple undirected graph.</td></tr></tbody></table></div>

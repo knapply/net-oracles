@@ -26,6 +26,14 @@ Number of edge ends at a node; in a directed network counted as in-degree, out-d
 
 <div class="formula-block"><p class="formula-name"><strong>Normalized degree</strong> <span class="applies">applies to: normalized, simple</span></p><div class="formula">\[C_D'(v)=\frac{k(v)}{n-1}\]</div><p class="formula-where">Share of the other nodes that \(v\) is joined to; lies in \([0,1]\) for simple graphs only. Needs \(n\ge 2\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with a, a with b, b with c.
+
+b has degree 2 and c has 1. The loop at a has both its ends there, so a has degree 3; a tool that counts a loop once gives 2.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#degree">Degree</a></td><td><code>degree</code></td><td>11</td><td>The degree formulas above, for total, in- or out-degree, raw or normalized.</td></tr><tr><td><a href="#degree_simple">Degree simple</a></td><td><code>degree_simple</code></td><td>1</td><td>A tool's simple form of degree (counts adjacent nodes in an adjacency matrix, so parallel edges count once and the diagonal is ignored unless requested).</td></tr><tr><td><a href="#twomode-degree">Twomode / degree</a></td><td><code>twomode:degree</code></td><td>3</td><td>Degree in a two-mode graph, normalized by the size of the other mode: \(k(v)/|V_{\text{other}}|\) (Borgatti and Everett 1997).</td></tr></tbody></table></div>

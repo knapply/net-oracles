@@ -24,6 +24,14 @@ Number of walks of every length that end at a node, each step of a walk discount
 
 <div class="formula-block"><p class="formula-name"><strong>Fixed-point form</strong> <span class="applies">applies to: any</span></p><div class="formula">\[x=\alpha A^{\mathsf T}x+\beta\mathbf 1\ \Longleftrightarrow\ x=\beta\,(I-\alpha A^{\mathsf T})^{-1}\mathbf 1\]</div><p class="formula-where">Adds the constant \(\beta\) to every node, so it equals \(\beta\mathbf 1\) plus the sum above (for \(\beta=1\)). Solved by iteration or by a linear system; converges when \(\alpha&lt;1/\lambda_1\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c.
+
+With alpha 0.1 and the constant 1: a 1.122, b 1.224, c 1.122. Scaled to length 1, b has 0.6108. Without the constant's own 1, b has 0.2245.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#katz">Katz</a></td><td><code>katz</code></td><td>10</td><td>The fixed-point form, with options for \(\alpha\), \(\beta\), weights and normalization.</td></tr><tr><td><a href="#nxp_katz">Katz centrality by NetworkX's iteration</a></td><td><code>nxp_katz</code></td><td>1</td><td>The fixed-point iteration as implemented step for step in one tool, with a stopping rule on a tolerance; reports when it does not converge.</td></tr></tbody></table></div>

@@ -24,6 +24,14 @@ Each node's largest distance to the nodes it reaches.
 
 <div class="formula-block"><p class="formula-name"><strong>Eccentricity over reached nodes</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\varepsilon_R(v)=\max_{u\in R(v)\cup\{v\}}d(v,u)\]</div><p class="formula-where">The largest finite distance: unreachable nodes are ignored, so it is defined on disconnected graphs and is 0 for a node that reaches nobody.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, c with d.
+
+a 3, b 2, c 2, d 3. The smallest, 2, is the radius and the largest, 3, the diameter.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eccentricity">Eccentricity</a></td><td><code>eccentricity</code></td><td>8</td><td>The largest finite distance from each node (the reached-nodes form \(\varepsilon_R\)), with direction followed or ignored, and unit or weighted lengths.</td></tr></tbody></table></div>

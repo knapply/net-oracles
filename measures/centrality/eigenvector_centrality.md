@@ -26,6 +26,14 @@ A node is central when its neighbors are: its score is proportional to the sum o
 
 <div class="formula-block"><p class="formula-name"><strong>Two-mode version</strong> <span class="applies">applies to: two_mode, bipartite</span></p><div class="formula">\[BB^{\mathsf T}u=\sigma_1^2u,\qquad B^{\mathsf T}Bv=\sigma_1^2v\]</div><p class="formula-where">Leading singular vectors of the incidence matrix \(B\), each mode scaled to length 1 (Borgatti and Everett 1997).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+With the largest score set to 1: a 0.8546, b 0.8546, c 1, d 0.4608. With length 1, c has 0.6116; with sum 1, 0.3154. The ratios are the same, only the scale differs.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#eigenvector">Eigenvector</a></td><td><code>eigenvector</code></td><td>11</td><td>The principal eigenvector and its eigenvalue; scaling and direction are options.</td></tr><tr><td><a href="#nxp_eigenvector">Eigenvector centrality by NetworkX's iteration</a></td><td><code>nxp_eigenvector</code></td><td>1</td><td>The power iteration above as implemented step for step in one tool, with its stopping rule on a tolerance; reports when it does not converge.</td></tr><tr><td><a href="#twomode-eigenvector">Twomode / eigenvector</a></td><td><code>twomode:eigenvector</code></td><td>2</td><td>The singular-vector version for the two modes.</td></tr></tbody></table></div>

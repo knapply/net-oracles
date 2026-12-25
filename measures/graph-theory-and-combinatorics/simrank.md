@@ -22,6 +22,14 @@ SimRank similarity of every pair of nodes: two nodes are similar when their in-n
 
 <div class="formula-block"><p class="formula-name"><strong>SimRank (Jeh and Widom 2002)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[s(u,u)=1,\qquad s(u,v)=\frac{C}{|I(u)|\,|I(v)|}\sum_{a\in I(u)}\sum_{b\in I(v)}s(a,b)\ \ (u\ne v),\quad s(u,v)=0\ \text{if }I(u)=\emptyset\text{ or }I(v)=\emptyset\]</div><p class="formula-where">Two nodes are similar when their in-neighbours are similar; defined by a fixed-point equation, computed by iteration (Jacobi) from \(s=I\) until the change falls below a tolerance or an iteration cap is reached, so values depend on the stopping rule.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, a to c.
+
+With the constant 0.8, b and c have the one in-neighbor a, so their similarity is 0.8\*1 = 0.8. a has no in-neighbor, and its similarity to b is 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#simrank">Simrank</a></td><td><code>simrank</code></td><td>1</td><td>The similarity of every pair of nodes, for a decay constant \(C\) (default 0.8 in common use) and a stopping rule.</td></tr></tbody></table></div>

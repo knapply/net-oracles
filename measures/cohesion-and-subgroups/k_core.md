@@ -26,6 +26,14 @@ Family: [Cohesion and subgroups](index.html). Subfamily: Cores, trusses and cohe
 
 <div class="formula-block"><p class="formula-name"><strong>Core subsets</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\text{shell}_k=\{v:c(v)=k\},\quad \text{crust}_k=\{v:c(v)\le k\},\quad \text{corona}_k=\{v:c(v)=k,\ \deg_{H_k}(v)=k\}\]</div><p class="formula-where">The \(k\)-shell, \(k\)-crust and \(k\)-corona derived from core numbers; \(k\)-core = \(\{v:c(v)\ge k\}\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+a 2, b 2, c 2, d 1. c has degree 3, but only the triangle keeps two ties for each of its members, so its core number is 2.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_core_decomposition_sequence">Core Decomposition Sequence</a></td><td><code>cat_core_decomposition_sequence</code></td><td>1</td><td>Documented for NetworKit as the core decomposition sequence; not recorded in detail.</td></tr><tr><td><a href="#core_subset">Core subset</a></td><td><code>core_subset</code></td><td>1</td><td>A node subset derived from the core numbers: the \(k\)-core, \(k\)-shell, \(k\)-crust or \(k\)-corona (with default \(k\) the maximum core number for the core and shell).</td></tr><tr><td><a href="#coreness">Coreness</a></td><td><code>coreness</code></td><td>11</td><td>The core number \(c(v)\) of every node; for directed graphs the degree in the peeling is the in-, out- or in-plus-out degree.</td></tr></tbody></table></div>

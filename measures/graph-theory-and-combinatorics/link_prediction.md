@@ -34,6 +34,14 @@ A score for a pair of nodes from the neighbors they share: common neighbors, Jac
 
 <div class="formula-block"><p class="formula-name"><strong>Common neighbour and centrality (Ahmad et al. 2020)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[s_{CCPA}(u,v)=\alpha\,|\mathrm{CN}|+(1-\alpha)\frac{n}{d(u,v)}\]</div><p class="formula-where">Mixes the number of common neighbours with the inverse shortest-path distance; needs \(u,v\) connected (\(d&lt;\infty\)).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+a and d share one neighbor, c. Common neighbors 1; Jaccard 1 of 2 = 1/2 (0.5); Adamic-Adar 1/ln 3 = 0.9102; resource allocation 1/3 (0.3333).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#link_prediction">Link prediction</a></td><td><code>link_prediction</code></td><td>6</td><td>The score of each listed node pair under the chosen index above; the same function name covers all of them.</td></tr></tbody></table></div>

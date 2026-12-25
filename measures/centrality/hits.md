@@ -22,6 +22,14 @@ Two scores for every node of a directed network: a good hub points to good autho
 
 <div class="formula-block"><p class="formula-name"><strong>Hubs and authorities (Kleinberg 1999)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[a=\frac{1}{\sigma_1}A^{\mathsf T}h,\qquad h=\frac1{\sigma_1}A\,a\quad\Longleftrightarrow\quad A^{\mathsf T}A\,a=\sigma_1^2a,\ \ AA^{\mathsf T}h=\sigma_1^2h\]</div><p class="formula-where">Authorities are pointed to by good hubs; hubs point to good authorities. Both are the leading singular vectors of \(A\); the scaling (maximum 1 or unit length) is a convention.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to c, a to d, b to d.
+
+Scaled to sum 1, the hubs are a 0.618, b 0.382 and the authorities c 0.382, d 0.618. d is pointed to by both hubs. Tools also scale to length 1 or to a largest score of 1.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#hits">Hits</a></td><td><code>hits</code></td><td>8</td><td>The singular-vector definition above, with scaling options.</td></tr><tr><td><a href="#nxp_hits">HITS by NetworkX's method</a></td><td><code>nxp_hits</code></td><td>1</td><td>The alternating iteration \(a\leftarrow A^{\mathsf T}h,\ h\leftarrow Aa\) as implemented step for step in one tool, with a tolerance and an iteration limit; reports when it does not converge.</td></tr></tbody></table></div>

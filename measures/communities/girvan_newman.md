@@ -24,6 +24,14 @@ Communities found by removing the edge of highest betweenness again and again, s
 
 <div class="formula-block"><p class="formula-name"><strong>Current-flow variant</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[e^\star=\arg\max_eB_{\mathrm{cf}}(e)\]</div><p class="formula-where">Edge betweenness replaced by current-flow betweenness; removal repeats until at least \(k\) components exist.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d, d with e, d with f, e with f.
+
+cd lies on the shortest paths of 9 pairs, more than any other edge. Removing it leaves the groups abc and def.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#girvan_newman">Girvan newman</a></td><td><code>girvan_newman</code></td><td>4</td><td>Girvan-Newman clustering by removing the highest-betweenness edge one at a time; returns the best level, its modularity and the removal order.</td></tr><tr><td><a href="#girvan_newman_cut">Girvan newman cut</a></td><td><code>girvan_newman_cut</code></td><td>2</td><td>The same dendrogram cut at a requested number of groups.</td></tr><tr><td><a href="#cnx_girvan_newman">Levels of the Girvan-Newman method</a></td><td><code>cnx_girvan_newman</code></td><td>1</td><td>The sequence of partitions as edges are removed (each level of the dendrogram).</td></tr><tr><td><a href="#cnx_edge_betweenness">Partition by edge betweenness</a></td><td><code>cnx_edge_betweenness</code></td><td>1</td><td>Component labels after removing the most central edges one at a time until at least \(k\) components exist.</td></tr><tr><td><a href="#cnx_current_flow">Partition by edge current-flow betweenness</a></td><td><code>cnx_current_flow</code></td><td>1</td><td>Component labels after removing the edges of largest current-flow betweenness until at least \(k\) components exist.</td></tr></tbody></table></div>

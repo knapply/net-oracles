@@ -22,6 +22,14 @@ The largest amount that can be sent from a source to a sink when no edge carries
 
 <div class="formula-block"><p class="formula-name"><strong>Maximum flow (Ford and Fulkerson 1956)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\max_f\ \sum_{e\text{ out of }S}f(e)-\sum_{e\text{ into }S}f(e)\quad\text{s.t. capacity and conservation}\]</div><p class="formula-where">The maximum value equals the minimum cut capacity (max-flow min-cut theorem). The value is unique, the flow on individual edges is not. Algorithms: augmenting paths (Edmonds and Karp 1972), blocking flows (Dinic 1970). A multi-source, multi-sink problem is reduced to one source and one sink with infinite-capacity arcs. An unbounded value results when an \(S\)-\(T\) path has infinite capacity.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, a to c, b to d, c to d, b to c.
+
+With capacity 1 on every edge, 2 units go from a to d, one by b and one by c. A method that first sends a unit along a, b, c and d has to take it back from bc to reach 2.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#max_flow">Max flow</a></td><td><code>max_flow</code></td><td>6</td><td>The maximum flow value and one flow on every edge (the value is determined, the edge flows are not).</td></tr><tr><td><a href="#gb_maxflow">Maxflow</a></td><td><code>gb_maxflow</code></td><td>2</td><td>The maximum flow value between two nodes on the simple graph with edge weights as capacities.</td></tr></tbody></table></div>

@@ -32,6 +32,14 @@ The share of the pairs of a node's neighbors that are tied to each other (Watts 
 
 <div class="formula-block"><p class="formula-name"><strong>Directed clustering (Fagiolo 2007)</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[C_i^{D}=\frac{\bigl[(A+A^{\mathsf T})^3\bigr]_{ii}}{2\bigl[d_i^{\mathrm{tot}}(d_i^{\mathrm{tot}}-1)-2d_i^{\leftrightarrow}\bigr]}\]</div><p class="formula-where">Counts all directed triangle types through \(i\) relative to the possible ones; the denominator is 0 when \(i\) has fewer than two distinct partners.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+a and b have 1; c has 1/3 (0.3333), since one of its 3 pairs of neighbors is tied; d has one neighbor and no value. The mean is 7/9 (0.7778) over the three nodes that have a value, and 7/12 (0.5833) with 0 for d.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#average_clustering">Average clustering</a></td><td><code>average_clustering</code></td><td>9</td><td>The mean of the node coefficients, over the nodes where it is defined or with 0 for nodes below two neighbours (the two conventions give different means).</td></tr><tr><td><a href="#clustering">Clustering</a></td><td><code>clustering</code></td><td>12</td><td>The node coefficient \(C_i\) (or its weighted forms) for every node.</td></tr><tr><td><a href="#nxo_directed_clustering">Directed clustering</a></td><td><code>nxo_directed_clustering</code></td><td>3</td><td>Fagiolo's directed coefficient \(C_i^D\) in place of \(C_i\), from the directed adjacency matrix.</td></tr><tr><td><a href="#cat_clustering_extended">Extended clustering</a></td><td><code>cat_clustering_extended</code></td><td>1</td><td>Documented for graph-tool as an extended clustering coefficient; the definition is not recorded in the sources.</td></tr></tbody></table></div>

@@ -22,6 +22,14 @@ Number of triangles at each node of the simple undirected reading of the network
 
 <div class="formula-block"><p class="formula-name"><strong>Triangles at a node</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[t_i=\tfrac12\,(A^3)_{ii}=\bigl|\{\{j,h\}\subseteq N(i): a_{jh}=1\}\bigr|\]</div><p class="formula-where">Number of triangles that contain node \(i\); every triangle is counted once at each of its three nodes, so the total is \(\tfrac13\sum_i t_i\). Defined for every graph (0 when there are none); triangle listing algorithms are due to Chiba and Nishizeki 1985.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+One triangle in the network, abc. Counted at each node: a 1, b 1, c 1, d 0, which sums to 3.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#nxo_triangles">Triangles</a></td><td><code>nxo_triangles</code></td><td>6</td><td>The vector of \(t_i\) for every node of the simple undirected reading (direction ignored, loops and parallel edges dropped).</td></tr></tbody></table></div>

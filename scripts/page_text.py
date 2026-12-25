@@ -178,3 +178,11 @@ def uncited(concepts, written, entries) -> list[str]:
             if not found: errs.append("definitions: %s: names %s %s, which references.bib does not hold" % (c["id"], authors, year))
             elif not listed & set(found): errs.append("definitions: %s: names %s %s and does not list it (%s)" % (c["id"], authors, year, " or ".join(found)))
     return errs
+
+
+def example(x, esc) -> str:
+    """The worked example of a concept (data/examples.json) as a section of its page."""
+    words = x["network"].split()
+    links = ", ".join(("%s to %s" % (w[0], w[2]) if ">" in w else "%s with %s" % (w[0], w[1])) if len(w) > 1 else w for w in words)
+    kind = "directed edges" if ">" in x["network"] else "edges"
+    return "\n## Worked example {#concept-example}\n\nA network with the %s %s.\n\n%s\n\nThe numbers are worked out from the definition, not taken from a tool.\n" % (kind, links, esc(x["text"]))

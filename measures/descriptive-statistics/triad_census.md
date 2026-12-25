@@ -22,6 +22,14 @@ The 16 triad counts in MAN order (Holland and Leinhardt), one value per triad ty
 
 <div class="formula-block"><p class="formula-name"><strong>Triad census (Holland and Leinhardt 1976)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[N_t=\bigl|\{\{i,j,k\}\subseteq V:\mathrm{type}(i,j,k)=t\}\bigr|,\qquad \sum_{t\in T}N_t=\binom n3\]</div><p class="formula-where">Counts of each triad class over all unordered node triples; defined for \(n\ge3\) (for \(n&lt;3\) there are no triples and all counts are 0). Batagelj and Mrvar 2001 compute it in subquadratic time.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to c, c to a.
+
+There is one set of three nodes, a cycle: type 030C has count 1 and the other 15 types 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#triad_census">Triad census</a></td><td><code>triad_census</code></td><td>6</td><td>The 16 counts in MAN order of the simple directed reading: each dyad is classified as tied or not in each direction, so parallel arcs count once.</td></tr><tr><td><a href="#st_triads">Triads</a></td><td><code>st_triads</code></td><td>1</td><td>The census restricted to the triples that meet a given node subset (the subset forms the subset-restricted triad census of the directed graph); parallel arcs count once.</td></tr></tbody></table></div>

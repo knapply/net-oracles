@@ -24,6 +24,14 @@ Family: [Roles and positions](index.html). Subfamily: Structural holes and broke
 
 <div class="formula-block"><p class="formula-name"><strong>Aggregate constraint (Burt 1992)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[C_i=\sum_{j\in N(i)}c_{ij}\]</div><p class="formula-where">Sum over the contacts of \(i\). Defined for nodes with at least one contact; for a node without contacts the sum is empty and \(p_{ij}\) has a 0 denominator, so it is not defined. For a binary graph, with one contact the value is 1.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, a with c, b with c, c with d.
+
+c has 11/18 (0.6111); a and b, who are tied to c and to each other, have 145/144 (1.007); d has 1. The sum counts how far a node's contacts lead to the same people.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#constraint">Constraint</a></td><td><code>constraint</code></td><td>4</td><td>The aggregate constraint \(C_i\) per node, from binary ties or from valued ties (strengths), with loops excluded as ties to others.</td></tr></tbody></table></div>

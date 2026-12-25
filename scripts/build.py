@@ -78,7 +78,7 @@ def load_all():
         "capabilities": load_csv("capabilities.csv"), "results": load_csv("benchmarks/results.csv"),
         "hosted": load_csv("benchmarks/hosted.csv") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted.csv")) else [],
         "hosted_env": load_json("benchmarks/hosted-environments.json") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted-environments.json")) else [],
-        "entries": load_csv("entries.csv"),
+        "entries": load_csv("entries.csv"), "examples": load_json("examples.json"),
         "reasons": load_json("reasons.json"), "fixtures": load_json("fixtures.json"),
         "imported": load_json("imported.json") if os.path.exists(os.path.join(DATA, "imported.json")) else None,
         "harness_export": json.load(open(os.path.join(HARNESS, "EXPORT.json"), encoding="utf-8")) if os.path.exists(os.path.join(HARNESS, "EXPORT.json")) else None,
@@ -279,6 +279,7 @@ def check_definitions(d):
         if r["state"] != "reported-in-docs": ran[mconcept[r["measure"]]].add((r["measure"], r["tool"]))
     written = {cid: c for df in d["definitions"].values() for cid, c in df.get("concepts", {}).items()}
     documented = [x["name"] for x in d["tools"] if x["role"] == "documented-only"]
+    errs += ["examples.json: %s is no concept" % k for k in d["examples"] if k not in fam_of]
     errs += d["bib_faults"] + page_text.uncited(d["concepts"], written, d["bib"])
     for cid in sorted(fam_of): errs += ["definitions: " + e for e in page_text.untrue_notes(cid, written.get(cid), ran[cid], meas_of[cid], documented)]
     for fn, df in d["definitions"].items():
@@ -686,7 +687,7 @@ A comparison says something about the networks and the version of the tool that 
 
 {cards_html}
 
-To check a library of your own against the same networks and values, in any language, follow [Judge your own library](https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md). The words used on these pages are explained [here](method.html#words).
+To check a library of your own against the same networks and values, in any language, follow [Judge your own library](https://github.com/knapply/net-oracles/blob/main/runner/JUDGE_YOUR_LIBRARY.md). The best known measures have a worked example with numbers on their pages, for instance [betweenness](measures/centrality/betweenness.html#concept-example). The words used on these pages are explained [here](method.html#words).
 
 ## How entries are labelled
 
@@ -715,6 +716,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("benchmarks/results.csv", "Withdrawn: timing rows that contradict their own repeats (`benchmarks.md` says how). Kept as they were; nothing is built from them."),
         ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
+        ("examples.json", "One worked example for each of the best known concepts: a small network (`ab` is an undirected edge, `a>b` a directed one) and its values, computed from the definition by `scripts/examples.py`."),
         ("references.bib", "BibTeX for every cited key.")]]
     body = "# Data and schemas\n\n" + table(["File", "Content"], schema_rows) + """
 
@@ -804,6 +806,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             esc(c["name"]), esc(c["family"]), esc(c["subfamily"]), code(c["id"]), len(ms_), "" if len(ms_) == 1 else "s")
         if dr["notation"]: body += "\n## Notation {#concept-notation}\n" + dr["notation"]
         body += "\n## Definition {#concept-definition}\n\n%s\n" % esc(page_text.opening(c)) + dr["formulas"]
+        if c["id"] in d["examples"]: body += page_text.example(d["examples"][c["id"]], esc)
         if dr["variants"]: body += "\n## Variants {#concept-variants}\n" + dr["variants"]
         elif len(ms_) > 1:
             body += "\n## Variants {#concept-variants}\n\n" + table(["Variant", "Measure id", "Tools"], [
@@ -1016,6 +1019,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): withdrawn: the rows contradict their own repeats (bench/results/hosted-changes.json); do not use them. Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
 - data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, `first_call_seconds` (wall time of the first call on the graph with nothing kept from earlier calls, a conversion included), `cores_used` (CPU time over wall time of the timed calls, measured) `job` (the workflow job the row was measured in, group/replicate), `replicates` (how many of the planned replicates finished) and `flag` (the worst thing wrong with any planned replicate, with its count; empty when all are clean), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call; baseline_megabytes is what they held then, and a figure under 1 is below what the method resolves. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.
+- data/examples.json: object keyed by concept id. Per concept: network (edges as `ab`, undirected, or `a>b`, directed) and text (the values worked out from the definition, and what a tool with another convention gives).
 - data/references.bib: BibTeX for every key used above.
 
 ## Joins

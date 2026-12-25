@@ -22,6 +22,14 @@ Family: [Descriptive statistics](index.html). Subfamily: Reciprocity, dyad and t
 
 <div class="formula-block"><p class="formula-name"><strong>Dyad census (Holland and Leinhardt 1976)</strong> <span class="applies">applies to: directed, simple</span></p><div class="formula">\[M+A+N=\binom n2\]</div><p class="formula-where">Every unordered pair of distinct nodes is in exactly one of three states; \(M\) is the number of reciprocated pairs, \(A\) the asymmetric ones.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the directed edges a to b, b to a, a to c.
+
+Of the 3 pairs, ab is mutual, ac is one-way and bc is null: 1, 1, 1.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#dyad_census">Dyad census (mutual, asymmetric, null)</a></td><td><code>dyad_census</code></td><td>4</td><td>The triple \((M,A,N)\) of dyad counts on the simple directed reading; parallel arcs count once and loops are ignored.</td></tr></tbody></table></div>

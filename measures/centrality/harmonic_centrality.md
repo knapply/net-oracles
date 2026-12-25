@@ -24,6 +24,14 @@ Harmonic centrality of every node: the sum of 1/d over the other nodes (0 for an
 
 <div class="formula-block"><p class="formula-name"><strong>Normalized harmonic centrality</strong> <span class="applies">applies to: normalized</span></p><div class="formula">\[H'(v)=\frac{H(v)}{n-1}\]</div><p class="formula-where">Mean inverse distance; 1 when \(v\) is adjacent to all nodes. Needs \(n\ge 2\).</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, d with e.
+
+a has 1/1 + 1/2 = 3/2 (1.5), b has 2, d has 1: a node that cannot be reached adds 0. Divided by the 4 other nodes, a has 3/8 (0.375).
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#harmonic">Harmonic</a></td><td><code>harmonic</code></td><td>9</td><td>The formulas above, with distances out of \(v\), into \(v\) or ignoring direction, with unit or weighted lengths, raw or normalized.</td></tr></tbody></table></div>

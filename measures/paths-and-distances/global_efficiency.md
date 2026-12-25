@@ -24,6 +24,14 @@ Family: [Paths and distances](index.html). Subfamily: Efficiency and reachabilit
 
 <div class="formula-block"><p class="formula-name"><strong>Global efficiency (Latora and Marchiori 2001)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[E_{\mathrm{glob}}(G)=\frac{1}{n(n-1)}\sum_{s\ne t}\frac{1}{d(s,t)}\qquad\Bigl(\tfrac1\infty=0\Bigr)\]</div><p class="formula-where">Mean reciprocal distance over ordered pairs; defined for \(n\ge2\), 0 for an edgeless graph and 1 for a complete graph. Unreachable pairs contribute 0, so no connectivity assumption is needed.</p></div>
 
+## Worked example {#concept-example}
+
+A network with the edges a with b, b with c, d with e.
+
+The sum of 1/distance over the pairs is 1 + 1 + 1/2 + 1 = 7/2; divided by all 10 pairs: 7/20 (0.35). A pair without a path adds 0.
+
+The numbers are worked out from the definition, not taken from a tool.
+
 ## Variants {#concept-variants}
 
 <div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#efficiency_global">Global and local efficiency</a></td><td><code>efficiency_global</code></td><td>4</td><td>The mean of \(1/d\) over ordered pairs of distinct nodes (the local efficiency is the mean of this quantity over neighbourhood subgraphs); with edge lengths for the weighted form.</td></tr><tr><td><a href="#cat_efficiency_swan">Swan efficiency</a></td><td><code>cat_efficiency_swan</code></td><td>1</td><td>Documented for netrankr as the Swan efficiency; not recorded in detail.</td></tr></tbody></table></div>
