@@ -663,14 +663,10 @@ def _sna_load(n, directed, edges):
     arcs are gone through again. Every arc that then ties adds the node once more to the predecessors of the next, and
     the pass back over the nodes meets it twice. Of a digraph with a single arc both ends lack one credit (F101)."""
     held: dict = {}
-    for u, v, w in edges:                   # a matrix: of parallel edges the last one counts
-        if u != v:
-            held[u, v] = w
-    if not directed:
-        for u, v, w in edges:
-            if u != v:
-                held[v, u] = w
-        held = {e: held[max(e), min(e)] or held[min(e), max(e)] for e in held}      # the lower half, or the upper where that is 0
+    for u, v, w in edges:                   # the matrix the script gives it: of parallel edges the shortest
+        for a, b in ((u, v),) if directed else ((u, v), (v, u)):
+            if a != b:
+                held[a, b] = min(w, held.get((a, b), math.inf))
     held = {e: w for e, w in held.items() if w != 0}
     if directed and len(held) == 1:
         (ends,) = held
