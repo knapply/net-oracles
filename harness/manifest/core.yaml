@@ -635,6 +635,7 @@ triad_census:
       call: "summary(nw ~ triadcensus(0:15))"
       undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_und, pair, path10, real_weights_und, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und,
         real_small_activsg200, real_small_senate_month]
+      undefined_when: [undirected]
       undefined_reason: >-
         The census is computed for directed networks with at least three nodes
         only.

@@ -172,7 +172,7 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                 continue
             how = "fixtures" if g in (block.get("differs_on") or []) else "tags"
             if how == "tags" and (g in (block.get("pending_on") or [])
-                                  or not r_tags(tree, g) & set(block.get("differs_when") or [])):
+                                  or not r_tags(tree, g) & dmod.difference_tags(block, g)):
                 continue                                   # a pending_on cell of the block: not this declaration
             cell = {"fixture": g, "how": how}
             cells[(e, o)].append(cell)

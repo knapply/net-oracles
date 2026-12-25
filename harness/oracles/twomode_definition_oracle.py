@@ -43,7 +43,8 @@ SIMPLE_GAP = 1e-8
 
 
 def node_types(fx):
-    return json.loads((FIXTURES / fx.name / "meta.json").read_text()).get("type")
+    """The modes of the network's nodes; a network read another way (readings_definition_oracle.renamed) has those of its own."""
+    return json.loads((FIXTURES / fx.name.split("'")[0] / "meta.json").read_text()).get("type")
 
 
 # ---- Adjacency ----------------------------------------------------------------
@@ -203,7 +204,7 @@ def incidence(fx, types, weighted=False):
         if types[s] == types[t]:
             raise ValueError(f"edge {e} joins one mode")
         u, v = (s, t) if types[s] == 0 else (t, s)
-        w = Fraction(fx.weights[e]) if weighted else Fraction(1)
+        w = Fraction(fx.weights[e]) if weighted and fx.weights is not None else Fraction(1)
         if weighted:
             b[r[u]][c[v]] += w
         else:

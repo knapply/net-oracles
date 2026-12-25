@@ -1,6 +1,8 @@
 """The replay candidate's faults: the protocol faults of runner/adapters/fault_proxy.py added for it,
 the raw faults of runner/adapters/replay.py, and the planted values of runner/replay.py."""
 import json
+import os
+import tempfile
 import unittest
 
 from runner import references as refs, replay
@@ -114,6 +116,56 @@ class Unanswerable(unittest.TestCase):
 
     def test_the_committed_list_reads(self):
         self.assertTrue(all(len(w.split()) >= 5 for _r, _k, w in replay.load_list(replay.LIST)))
+
+
+class Shards(unittest.TestCase):
+    HARNESS = os.path.join(replay.REPO, "harness")
+
+    def test_every_network_is_in_one_shard_and_nothing_else_is(self):
+        """The folder of the networks holds other files (LICENCES.txt): a list of its names asked for a network
+        of that name."""
+        names = refs.fixture_names(self.HARNESS)
+        got = [x for k in range(4) for x in replay.shard_fixtures(self.HARNESS, f"{k}/4")]
+        self.assertEqual((sorted(got), len(set(got))), (names, len(got)))
+        self.assertTrue({"karate", "pair"} <= set(names))
+        self.assertGreater(len(set(os.listdir(os.path.join(self.HARNESS, "fixtures"))) - set(names)), 0)
+        with tempfile.TemporaryDirectory() as d:
+            for x in ("a", "b", "empty"):
+                os.makedirs(os.path.join(d, "fixtures", x))
+            for x in ("a/meta.json", "b/meta.json", "NOTES.txt"):
+                open(os.path.join(d, "fixtures", x), "w").close()
+            self.assertEqual(refs.fixture_names(d), ["a", "b"])
+            for bad in ("2/2", "1", "a/b", "-1/2", "2/3"):
+                with self.assertRaises(ValueError):
+                    replay.shard_fixtures(d, bad)
+
+
+class Coverage(unittest.TestCase):
+    def cover(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            info = {f"{g}/e/{o}": ["scalar", "exact"] for g in ("a", "b") for o in ("x", "y")}
+            for name, obj in (("rowinfo.json", info), ("unanswerable.json", [{"id": "b/e/y", "reason": "none"}])):
+                with open(os.path.join(d, name), "w") as f:
+                    json.dump(obj, f)
+            if rows is not None:
+                with open(os.path.join(d, "rows.jsonl"), "w") as f:
+                    f.writelines(json.dumps({"id": i, "klass": k, "canary": False, "class": "match", "outcome": "o",
+                                             "detail": ""}) + "\n" for i, k in rows.items())
+            out = []
+            return replay.coverage(d, [d], emit=out.append), "\n".join(out)
+
+    def test_every_planned_row_is_judged(self):
+        good = {"a/e/x": "pass", "a/e/y": "pass", "b/e/x": "pass", "b/e/y": "fail"}
+        self.assertEqual(self.cover(good)[0], 0)
+        for change, said in ((lambda r: r.update({"b/e/x": "fail"}), "FAIL b/e/x"),
+                             (lambda r: r.pop("a/e/y"), "judged 3"),
+                             (lambda r: (r.pop("b/e/x"), r.pop("b/e/y")), "not run: b")):
+            rows = dict(good)
+            change(rows)
+            code, text = self.cover(rows)
+            self.assertEqual((code, said in text, "coverage fails" in text), (1, True, True), text)
+        code, text = self.cover(None)
+        self.assertEqual((code, "verify did not finish" in text), (1, True))
 
 
 class Choose(unittest.TestCase):

@@ -393,6 +393,13 @@ project_first:
       call: "igraph::bipartite_projection(g, types, multiplicity = TRUE)$proj1"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
+      expect: [{same_as: definition/project_first_as_igraph}]
+      differs_when: [multi_edges]
+      reason: >-
+        igraph's multiplicity counts the paths of two edges between two nodes, so parallel edges to a
+        shared partner count it several times: a partner tied by 2 and by 1 edges counts 2. The
+        definition counts shared partners. On 800 random projections igraph's weights equal the
+        product of the matrix of edge counts with its transpose.
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
       only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]
@@ -416,6 +423,13 @@ project_second:
       call: "igraph::bipartite_projection(g, types, multiplicity = TRUE)$proj2"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
+      expect: [{same_as: definition/project_second_as_igraph}]
+      differs_when: [multi_edges]
+      reason: >-
+        igraph's multiplicity counts the paths of two edges between two nodes, so parallel edges to a
+        shared partner count it several times: a partner tied by 2 and by 1 edges counts 2. The
+        definition counts shared partners. On 800 random projections igraph's weights equal the
+        product of the matrix of edge counts with its transpose.
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
       only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]

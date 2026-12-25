@@ -21,6 +21,8 @@ ENTRY = """e:
     b:
       call: "g()"
 """
+HELD = ENTRY.replace("differs_when: [loops]", "differs_when: [loops]\n      held_on: [kite, star8]")
+NOWHERE = "e:\n  applies_to: undirected\n  oracles:\n    a:\n      undefined_when: [undirected]\n"
 KEY = '[[key]]\nentry = "e"\ntool = "a"\ngroup = "O1"\nwhen = ["loops"]\nwithin = {abs = 0.01}\nwhat = "r"\n'
 SUITE = "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        pass\n\n    def test_b(self):\n        pass\n"
 FLOW = """on:
@@ -43,6 +45,11 @@ PLANTS = [
     ("harness/manifest/core.yaml", ENTRY, '    b:\n      call: "g()"\n', ""),
     ("harness/manifest/core.yaml", ENTRY, '      call: "g()"\n', '      call: "g()"\n      undefined_when: [directed]\n'),
     ("harness/manifest/core.yaml", ENTRY, '      call: "g()"\n', '      call: "g()"\n      tolerance: {rel: 1.0e-3, abs: 0}\n'),
+    ("harness/manifest/core.yaml", HELD, "[kite, star8]", "[kite]"),
+    ("harness/manifest/core.yaml", HELD, "      held_on: [kite, star8]\n", ""),
+    ("harness/manifest/core.yaml", NOWHERE.replace("undefined_when: [undirected]", "only_on: [kite]"), "only_on: [kite]",
+     "undefined_when: [undirected]"),
+    ("harness/manifest/core.yaml", NOWHERE.replace("undirected]", "loops]"), "undefined_when: [loops]", "only_on: [kite]"),
     ("fuzz/known/oracle_bugs.toml", KEY, "abs = 0.01", "abs = 1.0"),
     ("fuzz/known/oracle_bugs.toml", KEY, "within = {abs = 0.01}\n", ""),
     ("fuzz/known/oracle_bugs.toml", KEY, 'when = ["loops"]\n', ""),
@@ -71,6 +78,9 @@ TIGHTER = [
     ("harness/manifest/core.yaml", ENTRY, "1.0e-9", "1.0e-12"),
     ("harness/manifest/core.yaml", ENTRY, "differs_when: [loops]\n", "differs_when: []\n"),
     ("harness/manifest/core.yaml", ENTRY, "reason: because", "reason: another word"),
+    ("harness/manifest/core.yaml", ENTRY, "[loops]\n", "[loops]\n      held_on: [kite]\n"),
+    ("harness/manifest/core.yaml", HELD, "      differs_when: [loops]\n      held_on: [kite, star8]\n", ""),
+    ("harness/manifest/core.yaml", NOWHERE, "undefined_when: [undirected]", "only_on: [kite]"),      # it had no value anywhere
     ("fuzz/known/oracle_bugs.toml", KEY, "0.01", "0.001"),
     ("harness/declared_pin.toml", "unchecked = 5\n", "5", "4"),
     ("scripts/tests/test_x.py", SUITE, "class T", "class U(unittest.TestCase):\n    def test_c(self):\n        pass\n\n\nclass T"),

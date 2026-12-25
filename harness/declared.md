@@ -127,6 +127,14 @@ A block whose `differs_when` or `undefined_when` names both `directed` and `undi
 every fixture there is. It needs `everywhere`: a sentence saying why no narrower set exists (ties
 that no tag marks; a heuristic with no definition to evaluate).
 
+A heuristic, or a problem with several right answers, still has one answer on some networks: no two
+gains tie on the way, there is one maximum matching, one embedding. There every correct implementation
+must return it. The definition block then lists those networks in `only_on` and gives the value, and the
+tool's block lists the ones it is held to in `held_on`: the tags do not cover them, and a disagreement is
+an error of the tool, not its convention. Both lists are found by the rules of harness/forced.py and held
+to them (`python3 scripts/forced_answers.py check`, scripts/tests/test_forced.py); a tool that differs on such a
+network is listed in `differs_on`, with what it does.
+
 ## 4. What is not checkable yet
 
 A declaration without an `expect` is listed in harness/declared_unchecked.tsv (entry, oracle,

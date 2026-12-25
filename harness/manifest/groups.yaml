@@ -407,17 +407,19 @@ leading_eigen:
         0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
         groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
         starts are one. scripts/tests/test_leading_division.py holds both statements.
-      undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
-        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli, large_gnm_und_300k]
+      undefined_on: [kite, two_triangles_isolate, large_messy_und_int_200k]
       undefined_reason: >-
+        On large_messy_und_int_200k igraph refuses: "ARPACK did not converge. No eigenvalues to
+        sufficient accuracy", from each of 20 starts (igraph 2.3.4).
         Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
-        one division, and the script declines, whatever the network: it divides from two of ARPACK's
-        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
         mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
-        leading vectors, so the values once committed there were one draw each and are withdrawn.
-        So are three more, each with the first division whose community has a repeated eigenvalue, the
+        leading vectors, so the values once committed there were one draw each and are gone.
+        So are those of three more, each with the first division whose community has a repeated eigenvalue, the
         gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
         give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
         mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
@@ -458,22 +460,24 @@ leading_eigen_membership:
       undefined_reason: >-
         On gnp_und_sparse, multi_loops_und, kite and two_triangles_isolate the side of a node of
         component zero is not defined (see the definition).
+        On large_messy_und_int_200k igraph refuses: "ARPACK did not converge. No eigenvalues to
+        sufficient accuracy", from each of 20 starts (igraph 2.3.4).
         Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
-        one division, and the script declines, whatever the network: it divides from two of ARPACK's
-        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
         mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
-        leading vectors, so the values once committed there were one draw each and are withdrawn.
-        So are three more, each with the first division whose community has a repeated eigenvalue, the
+        leading vectors, so the values once committed there were one draw each and are gone.
+        So are those of three more, each with the first division whose community has a repeated eigenvalue, the
         gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
         give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
         mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
         104 groups by the start; real_mid_string_ecoli, 11 nodes with no tie among them,
         0.00379211005938033, gap 2.6e-18, d 0.23, 28 to 30 groups; real_mid_clics3, 128 nodes in 68
         components, 0.0869205298013249, gap 3.2e-16, d 0.62.
-      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, mid_islands_3000,
-        mid_plc_und_real_3000, mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli, large_gnm_und_300k]
+      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, large_messy_und_int_200k]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -511,19 +515,19 @@ leading_eigen_weighted:
         les_miserables one pair does (0.5404499 against 0.5404514). With every community of two nodes
         left whole Newman's method gives igraph's value on both, and on 1,491 random networks with
         loops and parallel edges. A loop of weight w counts 2w on the diagonal on both sides.
-      undefined_on: [mid_gnm_und_int_2500, real_mid_clics3]
       undefined_when: [negative_weights]
       undefined_reason: >-
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
         vector', senate_month, whose votes against are -1): the null model of modularity needs
         non-negative strengths.
         Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
-        one division, and the script declines, whatever the network: it divides from two of ARPACK's
-        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        one division, and the script declines by that computation, not by a list of networks: it divides
+        from two of ARPACK's random starts and compares the leading vectors step by step, and it declines
+        with igraph's message where ARPACK converges from none of 20 starts (r_groups.R, leading_division). On
         mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_gnm_und_int_2500 with its weights the starts give different leading vectors, so the
-        value once committed there was one draw and is withdrawn.
+        value once committed there was one draw and is gone.
         So is real_mid_clics3's: 71 nodes in 51 components have the eigenvalue 0.0624661430119176,
         4.9e-16 above the next by a dense eigensolver (LAPACK), the leading vectors of two starts
         differ there by 0.86 in a component, and the division ends at 1439, 1442 or 1443 groups
@@ -598,7 +602,6 @@ fast_greedy_membership:
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
-      witness: [centralization_eigenvector--definition--75f6dd2d]
       differs_when: [directed, undirected]
       reason: >-
         For generated networks only: exactly tied mergers can end at another partition (on the
@@ -1028,9 +1031,9 @@ core_periphery_vs_cpnet:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
       undefined_when: [null_graph, one_node, two_nodes, edgeless]
-      undefined_on: [complete5_dir, complete6, real_small_state_migration, twomode_split]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, cut_node_multi, twomode_split]
       undefined_reason: >-
-        On twomode_split the core set cpnet returns makes the ideal pattern constant, so it has no
+        On cut_node_multi and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has no
         correlation and bounds nothing.
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
         pattern constant: the definition has no value there, so there is nothing to bound.
@@ -1064,9 +1067,9 @@ core_periphery_zeros_vs_cpnet:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
       undefined_when: [null_graph, one_node, two_nodes, edgeless]
-      undefined_on: [complete5_dir, complete6, real_small_state_migration, les_miserables]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, les_miserables, cut_node_multi]
       undefined_reason: >-
-        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        On les_miserables and cut_node_multi the core set cpnet returns makes the ideal pattern constant, so it has
         no correlation and bounds nothing; the script wrote -1, which every candidate passes,
         until 24 December 2026.
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
@@ -1085,9 +1088,9 @@ core_periphery_weighted_vs_cpnet:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
       undefined_when: [null_graph, one_node, two_nodes, edgeless]
-      undefined_on: [les_miserables, twomode_split]
+      undefined_on: [les_miserables, cut_node_multi, twomode_split]
       undefined_reason: >-
-        On les_miserables and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has
+        On les_miserables, cut_node_multi and twomode_split the core set cpnet returns makes the ideal pattern constant, so it has
         no correlation and bounds nothing; the script wrote -1, which every candidate passes,
         until 24 December 2026.
         The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal

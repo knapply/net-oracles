@@ -226,7 +226,6 @@ pagerank_weighted:
         are NaN at every node (undirected) or its iteration does not end (directed); no tag tells
         these graphs from the others with a weight of 0. Negative weights are no transition
         probabilities, as the definition declares.
-      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops, isolates]
       reason: >-
         NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
@@ -237,7 +236,6 @@ pagerank_weighted:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-13 / n, max_iter = 100000)"
       expect: [{same_as: definition/pagerank_weighted_as_rustworkx}]
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop twice (loops: twice);
@@ -271,7 +269,6 @@ pagerank_weighted:
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability (the graphblas
         oracle writes no value on bea_use71 and senate_month).
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, loops, multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
@@ -282,7 +279,6 @@ pagerank_weighted:
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{same_as: definition/pagerank_weighted_as_jgrapht}]
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop twice (loops: twice); JGraphT counts it once.
@@ -531,7 +527,6 @@ katz_weighted:
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/katz_weighted_as_graphblas}]
-      witness: [assort_degree_weighted--networkx--85595196]
       differs_when: [isolates, multi_edges, not_strongly_connected]
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes without in-links (see
@@ -549,7 +544,6 @@ katz_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -593,14 +587,14 @@ katz_igraph:
       call: "centiserve::katzcent(g without loops, alpha = 0.5 / lambda_max)"
       undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
+                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir, repeated_arc_dir]
       undefined_reason: >-
         centiserve::katzcent refuses two kinds of input, and both are its own checks, not the
         script's (the script's alpha is 0.5 / max |eigenvalue|, taken with Mod, and is real).
         (1) It accepts only alpha in 0.0 to 0.2 ("Valid alpha is between 0.0-0.2"): on graphs
         without a cycle the largest eigenvalue is 0 and the call's alpha is the bare fraction 0.5
         (empty, pair, path10, single_node, two_triangles_isolate, glottolog_chibchan, go_slim), and
-        on cycle7_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
+        on cycle7_dir and repeated_arc_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
         eigenvalues it stops with "invalid comparison with complex values" (R's error for ordering
         complex numbers). Measured with numpy on the loop-free adjacency matrix (run 48761203031):
         largest |imaginary part| 3.02 on gnp_dir_dense, 1.52 gnp_dir_sparse, 2.17 multi_loops_dir,
@@ -2060,7 +2054,6 @@ pagerank_weighted_networkx_damping_060:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -2144,7 +2137,6 @@ katz_alpha_080_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts

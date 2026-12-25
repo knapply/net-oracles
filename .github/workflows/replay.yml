@@ -3,7 +3,7 @@ name: replay
 # The runner and the judge proven on hosted runners with no real tool (runner/replay.py):
 # - replay: the replay candidate (runner/adapters/replay.py) answers every manifest entry on every
 #   small-tier fixture from the committed goldens; the real verify lane judges it, in four shards
-#   of the fixtures, canaries included. Every row must be judged and pass, except the rows no
+#   of the fixtures (each prepared for its own, runner.replay fixtures), canaries included. Every row must be judged and pass, except the rows no
 #   single answer can satisfy (two oracles' goldens disagree beyond the row's tolerance with no
 #   declaration), which are listed by name with the reason;
 # - coverage: rows judged per output kind and per tolerance class, from the four shards;
@@ -25,6 +25,7 @@ on:
       - "runner/**"
       - "harness/**"
       - "examples/**"
+      - "scripts/refpack.py"
       - ".github/workflows/replay.yml"
 
 permissions:
@@ -57,20 +58,29 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
-      - name: The replay candidate
-        run: python -m runner.replay prepare --out cand
+      - name: The replay candidate (for the fixtures of this shard)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          fx=$(python -m runner.replay fixtures --shard "$SHARD/4")
+          echo "fixtures: $fx"
+          echo "FX=$fx" >> "$GITHUB_ENV"
+          python -m runner.replay prepare --out cand --fixtures "$fx"
       - name: Verify (the fixtures of this shard)
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          fx=$(ls harness/fixtures | awk -v s="$SHARD" 'NR % 4 == s' | paste -sd, -)
-          echo "fixtures: $fx"
-          set +e
-          python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$fx" \
-            --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt"
-          echo "verify exit $?"
-          set -e -o pipefail
-          # judged here: coverage decides (every row judged, failures only on the listed rows)
+          rc=0
+          python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$FX" \
+            --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt" || rc=$?
+          echo "verify exit $rc"
+          # 1 is a row that fails: coverage decides (every row judged, failures only on the listed rows). Anything
+          # else is a run that judged nothing or broke off, and there is nothing to cover.
+          if [ "$rc" -gt 1 ]; then
+            echo "::error title=replay::verify stopped with $rc: $(grep -h '^INFRA' "verify-$SHARD.txt" "verify-$SHARD.log" | head -n 1)"
+            tail -n 20 "verify-$SHARD.log"
+            exit "$rc"
+          fi
           python -m runner.replay coverage --candidate cand --verify-out "verify-$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
@@ -206,6 +216,7 @@ jobs:
         run: python -m unittest runner.tests.test_candidate_agnostic -v
       - name: The pinned reference pack
         id: pin
+        if: ${{ !cancelled() }}      # the test before it says nothing about the pack
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -232,6 +243,10 @@ jobs:
           SHA: ${{ steps.pin.outputs.sha }}
         run: |
           set -o pipefail
+          if [ -z "$TAG" ] || [ -z "$SHA" ] || [ ! -f "dist/refpack-$TAG.tar.zst" ]; then
+            echo "::error title=example::no pack to verify against: the step 'The pinned reference pack' gave none"
+            exit 1
+          fi
           python -m runner verify --candidate examples/candidate-networkx --build example-1 --jobs 4 \
             --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" --out example-out 2>example.log \
             | tee -a "$GITHUB_STEP_SUMMARY"

@@ -97,7 +97,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: modularity, modularity_resolution).",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: nx_modularity_nx, modularity, modularity_resolution).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -118,7 +118,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: modularity, modularity_resolution; single_node: modularity, modularity_resolution).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nx_modularity_nx, modularity, modularity_resolution; single_node: nx_modularity_nx, modularity, modularity_resolution).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {

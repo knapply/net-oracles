@@ -284,7 +284,7 @@ class JgraphtTransitivity(unittest.TestCase):
 class InPlaceOfABound(unittest.TestCase):
     """Rules that stand where a declaration said only "at most", "at least" or "within 1" of the reference."""
     NETWORKS = ("multi_loops_dir", "multi_loops_und", "real_small_bea_use71", "davis_twomode", "gnp_dir_sparse",
-                "karate", "path10", "weighted_dir")
+                "karate", "path10", "weighted_dir", "twomode_split")
     READINGS = {
         "avg_nbr_deg_as_networkx": "networkx", "avg_nbr_deg_total_as_networkx": "networkx",
         "avg_deg_conn_in_in_as_networkx": "networkx", "strength_all_as_tnet": "tnet",
@@ -338,6 +338,8 @@ class InPlaceOfABound(unittest.TestCase):
                 plain = "definition" if "definition" in entries[of]["oracles"] else "igraph"
                 if (common.GOLDEN / plain / network / f"{of}.csv").exists():
                     moved += self.apart(common.read_values(plain, network, of), want, tol, ordered)
+                else:                           # only the reading judges the tool there
+                    moved += common.declared_undefined(entries[of], plain, fx)
             self.assertGreater(seen, 0, name)
             if not moved:
                 still.add((of, tool))

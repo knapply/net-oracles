@@ -31,6 +31,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -76,31 +77,12 @@ def directed_arcs(fx, mode, simple=False):
 # ---- Distances by Floyd-Warshall in exact arithmetic ------------------------
 
 def distances(n, arc_list, weighted, strength=False):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
+    lengths = []
     for a, b, w in arc_list:
-        if a == b:
-            continue
         if weighted and strength and w == 0:
             continue  # length 1/0 = +infinity: no path uses the edge
-        length = (1 / w if strength else w) if weighted else Fraction(1)
-        if d[a][b] is INF or length < d[a][b]:
-            d[a][b] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
+        lengths.append((a, b, (1 / w if strength else w) if weighted else Fraction(1)))
+    return exact_lengths.distances(n, lengths)
 
 
 def negative_loops(arc_list, weighted):
@@ -282,11 +264,14 @@ def betweenness(fx, simple):
     distinct paths unless simple. Halved for undirected graphs."""
     n = fx.n
     a = arcs(fx, simple)
-    d = distances(n, a, weighted=False)
+    _, d = exact_lengths.whole_distances(n, [(s, t, 1) for s, t, _ in a])
     mult = {}
     for s, t, _ in a:
         if s != t:
             mult[(s, t)] = mult.get((s, t), 0) + 1
+    into = [[] for _ in range(n)]
+    for (s, t), k in mult.items():
+        into[t].append((s, k))
     sigma = [[0] * n for _ in range(n)]
     for s in range(n):
         sigma[s][s] = 1
@@ -294,8 +279,7 @@ def betweenness(fx, simple):
         for t in order:
             if t == s:
                 continue
-            sigma[s][t] = sum(sigma[s][u] * k for (u, w), k in mult.items()
-                              if w == t and d[s][u] is not INF and d[s][u] + 1 == d[s][t])
+            sigma[s][t] = sum(sigma[s][u] * k for u, k in into[t] if d[s][u] is not INF and d[s][u] + 1 == d[s][t])
     bc = [Fraction(0)] * n
     for s in range(n):
         for t in range(n):

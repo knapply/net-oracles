@@ -451,8 +451,6 @@ group_betweenness_raw:
       expect: [{same_as: definition/group_betweenness_raw_as_networkx}]
       differs_when: [multi_edges]
       reason: NetworkX counts parallel edges as one path.
-      undefined_on: [single_node, pair]
-      undefined_reason: NetworkX requires at least two non-members.
 
 group_betweenness_weighted:
   params: {fn: group, measure: betweenness, normalized: false, weighted: true}

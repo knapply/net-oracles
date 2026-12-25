@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -612,6 +613,61 @@ def simple_adj(fx):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+# The answers of procedures with ties or draws, where these cannot change the partition (forced.py). The
+# communities are numbered by their first node; the entries compare partitions.
+
+def neighbours(fx):
+    return forced.simple(fx.n, fx.src, fx.tgt)
+
+
+@measure("cnx_greedy_modularity")
+def _greedy_forced(fx, e):
+    return forced.merges(neighbours(fx), e["resolution"])
+
+
+@measure("cnx_naive_greedy_nx")
+def _naive_forced(fx, e):
+    return forced.merges(neighbours(fx), zero_is_open=False)
+
+
+@measure("cnx_label_propagation")
+def _propagation_forced(fx, e):
+    return forced.label_propagation(neighbours(fx))
+
+
+@measure("cnx_louvain_seeded")
+def _louvain_forced(fx, e):
+    return forced.one_quality(fx.n, fx.src, fx.tgt, fx.directed)
+
+
+@measure("cnx_kernighan_lin")
+def _kernighan_lin_forced(fx, e):
+    """From the first floor(n / 2) nodes and the rest; a pair joined twice has the weight of its last line."""
+    if fx.n < 2:
+        raise unit.Declined("fewer than two nodes have no bisection")
+    weights = forced.whole(fx.weights) if fx.weighted else [1] * len(fx.src)
+    w = {(min(a, b), max(a, b)): x for a, b, x in zip(fx.src, fx.tgt, weights) if a != b}
+    return forced.kernighan_lin(fx.n, w, set(range(fx.n // 2)))
+
+
+@measure("cnx_kernighan_lin_valid")
+def _kernighan_lin_valid(fx, e):
+    """What every end of the method has (runner/objects.py kernighan_lin_valid)."""
+    if fx.n < 2:
+        raise unit.Declined("fewer than two nodes have no bisection")
+    return [1, 1, 1]
+
+
+@measure("cnx_leiden_seeded")
+@measure("cnx_seeded_labels")
+def _one_node(fx, e):
+    """One node is one community, number 0; with more, the numbers themselves are the procedure's."""
+    if fx.n != 1:
+        raise forced.Open("the numbering of the communities is open")
+    return [(0,) * (2 if e["fn"] == "cnx_leiden_seeded" else 3)]
+
 
 
 def cell(variant, spec, fx):

@@ -187,6 +187,7 @@ gb_maxflow:
     networkx:
       call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight"
       expect: [{same_as: definition/gb_maxflow_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         The function takes no multigraph, so the script hands it the simple graph, which keeps
@@ -201,6 +202,7 @@ gb_maxflow:
     pyigraph:
       call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
       expect: [{same_as: definition/gb_maxflow_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         The script hands it, as it hands NetworkX, the simple graph, which keeps
@@ -241,6 +243,12 @@ gb_cycle_count:
       call: "len(list(nx.simple_cycles(M)))"
     ergm:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
+      expect: [{same_as: definition/gb_cycle_count_as_ergm}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        The network our script builds has neither loops nor parallel edges, and the term counts cycles
+        from length 2 (directed) or 3: a loop and a pair joined by parallel undirected edges, one
+        cycle each by the definition, are not in its count.
 
 gb_mcb_weight:
   non_numbers: [NA]
@@ -288,6 +296,7 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
@@ -296,6 +305,7 @@ gb_edge_disjoint:
     pyigraph:
       call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         The script hands igraph the simple graph, so parallel edges count as one: two parallel
@@ -333,6 +343,7 @@ gb_stoer_wagner:
     networkx:
       call: "nx.stoer_wagner(nx.Graph(M))"
       expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
+      witness: [gb_stoer_wagner--networkx--ae0dd4bf]
       differs_when: [multi_edges]
       reason: >-
         Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
@@ -349,6 +360,7 @@ gb_stoer_wagner:
     pyigraph:
       call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
       expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
+      witness: [gb_stoer_wagner--networkx--ae0dd4bf]
       differs_when: [multi_edges]
       reason: >-
         Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of

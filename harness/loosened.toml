@@ -463,7 +463,7 @@ why = "The rows say which reference values that look like the marker -1 are genu
 items = [
   "harness/inband_markers.tsv: rows of bct: + bct / assortativity_degree / -1",
   "harness/inband_markers.tsv: rows of bctpy: + bctpy / assort_degree / -1",
-  "harness/inband_markers.tsv: rows of definition: + definition / assort_degree / -1, definition / assort_degree_pearson / -1, definition / assort_degree_subset / -1, definition / assort_degree_subset_both_ends / -1, definition / assortativity_degree / -1, definition / assortativity_degree_networkx / -1 and 3 more (de8fe4fe3e)",
+  "harness/inband_markers.tsv: rows of definition: + definition / assort_degree / -1, definition / assort_degree_as_bctpy / -1, definition / assort_degree_pearson / -1, definition / assort_degree_subset / -1, definition / assort_degree_subset_both_ends / -1, definition / assortativity_degree / -1 and 6 more (85fe4715e4)",
   "harness/inband_markers.tsv: rows of graphtool: + graphtool / assortativity_degree / -1, graphtool / assortativity_degree_networkx / -1, graphtool / assortativity_nominal_undirected / -1",
   "harness/inband_markers.tsv: rows of homophily: + homophily / assortativity_degree / -1, homophily / assortativity_nominal_undirected / -1",
   "harness/inband_markers.tsv: rows of igraph: + igraph / assortativity_degree / -1, igraph / assortativity_nominal_undirected / -1, igraph / bonacich_sna / -1, igraph / bonacich_unit / -1",
@@ -1028,9 +1028,7 @@ items = [
 from = "item"
 why = "The networks are new. The tool's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py."
 items = [
-  "st_chordal_order/networkx: differs_on: + cut_node_multi, two_cliques, twomode_split",
   "st_hampath/networkx: differs_on: + repeated_arc_dir",
-  "st_mwm_pairs/networkx: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques, twomode_split",
 ]
 
 [[loosened]]
@@ -1089,13 +1087,6 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Each of these entries has no second source, for the reason written beside it. Of the 35 added, 25 rows of NetworkX lost their value when its answer stopped being the reference where the definition singles none out (differs_on: renaming the nodes changes it). A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source."
-items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=ap_nx_ramsey kind=heuristic, entry=ap_tw_min_degree kind=heuristic, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house and 29 more (2cf623e20d)",
-]
-
-[[loosened]]
-from = "item"
 why = "The four planted faults now start from the true counts and must bring a problem that the unplanted check does not have. The old lines took the committed pin, so a count standing below it let one plant pass unseen, and a count standing above it made another look caught though it did nothing (scripts/tests/test_corroboration.py WorkflowPlants)."
 items = [
   "corroboration.yml: commands: - grep -q '^problem: uncorroborated_entries rose to' planted.txt",
@@ -1108,10 +1099,55 @@ items = [
 
 [[loosened]]
 from = "item"
+why = "ergm's triad census is written for directed networks and its transitivity ratio for undirected ones, as the list of networks and its reason said before. Four networks came later and were not on the lists; the tag names the condition, so the next network needs no line. No network that had a value loses it."
+items = [
+  "transitivity/ergm: undefined_when: + directed",
+  "transitivity_networkx/ergm: undefined_when: + directed",
+  "triad_census/ergm: undefined_when: + undirected",
+]
+
+[[loosened]]
+from = "item"
+why = "These rows had no reference: NetworkX's answer in NetworkX's order was compared with nothing. Where the answer is unique up to the order in which it is written or the numbers its groups carry, the definition now gives it (harness/forced.py), and the comparison leaves that order out: the maximal cliques as sets, a matching's (node, mate) pairs and a triple's nodes in increasing order, the communities as a partition."
+items = [
+  "nx_cliques_order: compare: none -> sets",
+  "nx_eppstein: compare: none -> sorted",
+  "nx_louvain_seeded: compare: none -> partition",
+  "nx_naive_greedy_exact: compare: none -> partition",
+  "st_asteroidal: compare: none -> sorted",
+  "st_chordal_order: compare: none -> sets",
+]
+
+[[loosened]]
+from = "item"
+why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
+items = [
+  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
+  "st_chordal_order/networkx: differs_on: + twomode_split",
+  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
+]
+
+[[loosened]]
+from = "item"
+why = "The step called its fixtures by `ls`, which took LICENCES.txt for a network, and it went on to the coverage whatever verify answered. The names come from the runner now (runner.replay fixtures), verify's own exit code is read, and anything above 1 (nothing judged) ends the step with verify's sentence."
+items = [
+  "replay.yml: commands: - echo \"verify exit $?\"",
+  "replay.yml: commands: - python -m runner verify --candidate cand --refs harness --pin --jobs 4... (b6ae04c11e)",
+]
+
+[[loosened]]
+from = "item"
 why = "Where no weight is above 0 graph-tool divides by the largest weight as if it were 0 and gives -inf at every node in a triangle: 9,604 nodes of real_mid_fem_mesh2d, a stiffness matrix of weights -1/2 and -1/4. The block of graph-tool declares that value with its reason and a witness; the list lets the file hold it. The definition and NetworkX give numbers there, and a -inf of theirs still differs from them."
 items = [
   "average_clustering_onnela: non_numbers: + -inf",
   "clustering_onnela: non_numbers: + -inf",
+]
+
+[[loosened]]
+from = "item"
+why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
+items = [
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 5 more (8befab12c0)",
 ]
 
 [[loosened]]
@@ -1179,6 +1215,7 @@ items = [
   "avg_nbr_deg_total/networkx: differs_when: + isolates",
   "avg_nbr_deg_weighted/networkx: differs_when: + isolates, loops, negative_weights, not_strongly_connected, zero_weights",
   "bb_disparity_kept/backbone: differs_when: + undirected",
+  "bb_lans_directed/backbone: differs_when: + multi_edges",
   "bb_mlf/definition: undefined_when: + fractional_weights",
   "bb_mlf_directed/definition: undefined_when: + fractional_weights",
   "betweenness/bct: differs_when: + multi_edges",
@@ -1272,11 +1309,11 @@ items = [
   "core_periphery_minres_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node",
   "core_periphery_ones_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration",
   "core_periphery_ones_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration, twomode_split",
+  "core_periphery_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, cut_node_multi, real_small_state_migration, twomode_split",
   "core_periphery_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_weighted_vs_cpnet/cpnet: undefined_on: + les_miserables, twomode_split",
+  "core_periphery_weighted_vs_cpnet/cpnet: undefined_on: + cut_node_multi, les_miserables, twomode_split",
   "core_periphery_weighted_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_zeros_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, les_miserables, real_small_state_migration",
+  "core_periphery_zeros_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, cut_node_multi, les_miserables, real_small_state_migration",
   "core_periphery_zeros_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
   "coreness_all/bct: differs_when: + loops, multi_edges",
   "coreness_all/bctpy: differs_when: + loops",
@@ -1297,6 +1334,7 @@ items = [
   "cx_cbc/centiserve: differs_when: + disconnected",
   "cx_cfb/networkx: undefined_when: + one_node, two_nodes",
   "cx_cfb_approx/networkx: differs_when: + one_node, two_nodes",
+  "cx_cfb_raw/netrankr: differs_when: + multi_edges",
   "cx_cfb_subset/networkx: undefined_when: + one_node, two_nodes",
   "cx_cfb_subset_nx/networkx: differs_when: + undirected",
   "cx_cfb_subset_nx/networkx: undefined_when: + one_node, two_nodes",
@@ -1403,6 +1441,7 @@ items = [
   "effective_size_weighted/definition: undefined_when: + negative_weights",
   "effective_size_weighted/networkx: undefined_when: + negative_weights",
   "eig_normalized_embedding/definition: undefined_when: + one_node",
+  "eig_normalized_embedding/sknetwork: undefined_when: + isolates",
   "eigenvector/definition: undefined_on: + pair, real_small_glottolog_chibchan, real_small_go_slim",
   "eigenvector/definition: undefined_when: + edgeless",
   "eigenvector/gephi: differs_when: + directed, undirected",
@@ -1504,6 +1543,7 @@ items = [
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_bound5_digest: + cyc_chordless_bound5_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_digest: + cyc_chordless_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of pagerank_networkx: + pagerank_networkx / jgrapht / undeclared",
+  "gb_cycle_count/ergm: differs_when: + loops, multi_edges",
   "gb_edge_disjoint/networkx: differs_when: + multi_edges",
   "gb_edge_disjoint/pyigraph: differs_when: + multi_edges",
   "gb_maxflow/networkx: differs_when: + multi_edges",
@@ -1624,7 +1664,9 @@ items = [
   "infomap_native_weighted/infomap: undefined_when: + edgeless",
   "infomap_partition/infomap: undefined_when: + edgeless",
   "infomap_partition_weighted/infomap: undefined_when: + edgeless",
-  "information_centrality/sna: undefined_on: + real_small_go_slim",
+  "information_centrality/sna: undefined_on: + real_small_go_slim, twomode_split",
+  "information_centrality_weighted/sna: undefined_on: + twomode_split",
+  "katz_igraph/centiserve: undefined_on: + repeated_arc_dir",
   "katz_weighted/graphblas: differs_when: + isolates, multi_edges, not_strongly_connected",
   "katz_weighted/graphblas: undefined_when: + negative_weights",
   "known key assort_degree/networkx/O1: + known",
@@ -1783,10 +1825,9 @@ items = [
   "layout_stress_vs_kamada_kawai/networkx: rerun rel: none -> 1e-06",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun abs: none -> 1e-09",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun rel: none -> 0.001",
-  "leading_eigen/igraph: undefined_on: + large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, real_mid_clics3, real_mid_string_ecoli",
+  "leading_eigen/igraph: undefined_on: + large_messy_und_int_200k",
   "leading_eigen_membership/definition: undefined_on: + gnp_und_sparse, multi_loops_und",
-  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, multi_loops_und and 2 more (2c0f00e99b)",
-  "leading_eigen_weighted/igraph: undefined_on: + mid_gnm_und_int_2500, real_mid_clics3",
+  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_messy_und_int_200k, multi_loops_und",
   "leiden_cpm/definition: only_on: everywhere -> complete6, kite, path10, star8, two_cliques, two_triangles_isolate",
   "leiden_cpm/pyigraph: differs_on: + karate, les_miserables, twomode_random, twomode_weighted, uniform_weights",
   "leiden_cpm/pyigraph: size_limit: none -> {\"nodes\": 500}",
@@ -1806,6 +1847,7 @@ items = [
   "leiden_seeds_weighted/pyigraph: differs_on: + uniform_weights",
   "louvain_quality/gephi: differs_when: + loops",
   "louvain_quality_weighted/gephi: differs_on: + real_small_activsg200",
+  "louvain_quality_weighted/gephi: differs_when: + loops",
   "louvain_seeds/networkx: differs_on: + twomode_weighted",
   "louvain_seeds/pyigraph: differs_on: + twomode_weighted",
   "lp_jaccard_all/networkx: differs_when: + isolates",
@@ -1835,8 +1877,6 @@ items = [
   "modularity_weighted/sknetwork: undefined_when: + edgeless",
   "network_error_model/sna: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques",
   "network_lag_model_weighted/definition: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "nx_cliques_order/networkx: differs_on: + cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more (fedfd2ce90)",
-  "nx_cliques_order/networkx: differs_when: + undirected",
   "nx_edge_betweenness_partition/definition: undefined_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_bea_use71 and 9 more (d6c76da5f1)",
   "nx_edge_betweenness_partition/definition: undefined_when: + null_graph, one_node, two_nodes",
   "nx_edge_betweenness_partition/networkx: undefined_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_bea_use71 and 9 more (d6c76da5f1)",
@@ -1864,7 +1904,6 @@ items = [
   "nx_hk_mates/networkx: differs_when: + undirected",
   "nx_hk_mates/networkx: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "nx_hk_mates/networkx: undefined_when: + loops",
-  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, twomode_weighted and 2 more (83dd19aa27)",
   "nx_kernighan_lin/networkx: differs_when: + undirected",
   "nx_kernighan_lin/networkx: undefined_when: + null_graph, one_node",
   "nx_label_propagation/networkx: differs_on: + cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse and 19 more (d4aea1bd50)",
@@ -1968,6 +2007,7 @@ items = [
   "pl_layout_valid/definition: undefined_when: + one_node, two_nodes",
   "pl_layout_valid/networkx: undefined_when: + one_node, two_nodes",
   "project_first/definition: undefined_when: + onemode",
+  "project_first/igraph: differs_when: + multi_edges",
   "project_first/igraph: undefined_when: + onemode",
   "project_first/networkx: undefined_when: + onemode",
   "project_first_correlation/definition: undefined_when: + onemode",
@@ -1987,6 +2027,7 @@ items = [
   "project_first_product/definition: undefined_when: + onemode",
   "project_first_product/networkx: undefined_when: + onemode",
   "project_second/definition: undefined_when: + onemode",
+  "project_second/igraph: differs_when: + multi_edges",
   "project_second/igraph: undefined_when: + onemode",
   "project_second/networkx: undefined_when: + onemode",
   "project_second_correlation/definition: undefined_when: + onemode",
@@ -2012,11 +2053,18 @@ items = [
   "radius/jgrapht: undefined_when: + null_graph",
   "rem_cyclic/remstats: undefined_when: + edgeless",
   "rem_cyclic_binary/remstats: undefined_when: + edgeless",
+  "rem_fit_activity/remstats: differs_on: + cut_node_multi, repeated_arc_dir",
+  "rem_fit_activity/remstats: undefined_on: + twomode_split",
   "rem_fit_activity/remstats: undefined_when: + edgeless",
+  "rem_fit_basic/remstats: undefined_on: + twomode_split",
   "rem_fit_basic/remstats: undefined_when: + edgeless",
+  "rem_fit_closure/remstats: undefined_on: + twomode_split",
   "rem_fit_closure/remstats: undefined_when: + edgeless",
+  "rem_fit_decay/remstats: undefined_on: + twomode_split",
   "rem_fit_decay/remstats: undefined_when: + edgeless",
   "rem_fit_recency/remstats: undefined_when: + edgeless",
+  "rem_fit_ties/remstats: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques",
+  "rem_fit_ties/remstats: undefined_on: + twomode_split",
   "rem_fit_ties/remstats: undefined_when: + edgeless",
   "rem_fit_window/remstats: undefined_when: + edgeless",
   "rem_inertia/remstats: undefined_when: + edgeless",
@@ -2029,6 +2077,7 @@ items = [
   "rem_receiver_in_window/remstats: undefined_when: + edgeless",
   "rem_receiver_out/remstats: undefined_when: + edgeless",
   "rem_recency_dyad/remstats: undefined_when: + edgeless",
+  "rem_recency_dyad_ties/remstats: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques, twomode_split",
   "rem_recency_dyad_ties/remstats: undefined_when: + edgeless",
   "rem_recency_receiver_in/remstats: undefined_when: + edgeless",
   "rem_recency_receiver_out/remstats: undefined_when: + edgeless",
@@ -2173,5 +2222,6 @@ items = [
   "walktrap_merges/igraph: undefined_on: + large_plc_und_300k",
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
+  "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
   "worlds_closeness/networkx: differs_when: + directed, undirected",
 ]

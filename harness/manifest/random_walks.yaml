@@ -115,7 +115,6 @@ rws_visits:
     networkx:
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = None, tol = 1e-14)"
       expect: [{same_as: definition/rws_visits_as_networkx}]
-      witness: [cx_cfb_raw--netrankr--cbbc628d]
       differs_when: [multi_edges]
       reason: >-
         NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker

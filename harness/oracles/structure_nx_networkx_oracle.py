@@ -15,6 +15,7 @@ import networkx as nx
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "structure_nx"
@@ -200,10 +201,16 @@ def _mwm(fx, e):
     return [x for m in ms for x in (sum(g[u][v]["weight"] for u, v in m), len(m))]
 
 
+def listed(pairs):
+    """Unordered pairs: their count, then the pairs in increasing order, each smaller end first."""
+    ps = sorted((min(p), max(p)) for p in pairs)
+    return [len(ps)] + [v for p in ps for v in p]
+
+
 @measure("st_mwm_pairs")
 def _mwm_pairs(fx, e):
     _, ms = _three(fx)
-    return [x for m in ms for x in [len(m)] + [y for p in sorted(m) for y in p]]
+    return [x for m in ms for x in listed(m)]
 
 
 def _kf(fx, k):
@@ -223,7 +230,7 @@ def _kfactor_edges(fx, e):
     out = []
     for k in (1, 2):
         f = _kf(fx, k)
-        out += [NA] if f is None else [f.number_of_edges()] + [y for p in f.edges() for y in p]
+        out += [NA] if f is None else listed(f.edges())
     return out
 
 
@@ -334,6 +341,7 @@ def _asteroidal_valid(fx, e):
     return [NA] if nx.find_asteroidal_triple(sorted_graph(fx)) is None else [1]
 
 
+@measure("st_hampath_valid")
 @measure("st_hampath")
 def _hampath(fx, e):
     return list(nx.tournament.hamiltonian_path(sorted_graph(fx, True)))
@@ -406,7 +414,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    return objects.of_fixture(spec, fx, values) if spec["params"]["fn"] == "st_hampath_valid" else values
 
 
 if __name__ == "__main__":

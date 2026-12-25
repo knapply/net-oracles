@@ -704,7 +704,6 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -723,7 +722,6 @@ closeness_wf_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
@@ -1369,7 +1367,6 @@ eigenvector_weighted_networkx:
         eigenvector with entries of one sign, and a power iteration goes to the eigenvalue largest
         in size, which need not be the largest one that the entry takes (fuzz group C21 declares the
         same for every side).
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, zero_weights, loops, not_strongly_connected]
       reason: >-
         Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
@@ -1439,11 +1436,11 @@ eigenvector_undirected:
       call: >-
         gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
-      differs_when: [edgeless]
-      reason: >-
-        Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). graph-tool documents the zero vector there and writes it for a directed
-        network, but for an undirected one an arbitrary unit vector (Defect F406).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges every vector is an eigenvector of the zero matrix, and the definition and igraph
+        have no value either. graph-tool documents the zero vector there and writes it for a directed
+        network, but for the undirected reading taken here an arbitrary unit vector (Defect F406).
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
   applies_to: any

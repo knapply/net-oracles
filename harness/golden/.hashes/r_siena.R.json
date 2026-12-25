@@ -1,6 +1,19 @@
 {
- "inputs": "51e0568e0223d31b065674bf60350ccfb5675e929cb1596001fae31c3092ce01",
+ "inputs": "7ab0014fa65696de9e79ed8b7722452c37ae464d14d122eb45f7646eccfd4149",
  "oracles": [
   "rsiena"
+ ],
+ "parts": {
+  "script": "96031d58e777f7c1ae19f11c6e99e3e96435f451cc85b0fa5c5d7e85fb1b6a45",
+  "helpers": "931ce04a0814e665c92014583b48b738de3412c4c04df8f6a0ca6c1662aaaada",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "eadf6d3318442a96d45d375ce61d8bc3d8cfc5c5240b5e7b54d2f663d81b305d"
+ },
+ "tools": [
+  "--args==missing",
+  "RSiena==1.6.6",
+  "igraph==2.3.4",
+  "yaml==2.3.12"
  ]
 }

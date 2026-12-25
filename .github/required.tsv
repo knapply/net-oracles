@@ -213,9 +213,10 @@ replay.yml	mutants	push,workflow_dispatch	python -m runner.replay prepare --out 
 replay.yml	mutants	push,workflow_dispatch	python -m unittest runner.tests.test_replay -v
 replay.yml	mutants	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 replay.yml	mutants	push,workflow_dispatch	python scripts/opened.py check replay.yml
-replay.yml	replay	push,workflow_dispatch	python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$fx" --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt"
+replay.yml	replay	push,workflow_dispatch	fx=$(python -m runner.replay fixtures --shard "$SHARD/4")
+replay.yml	replay	push,workflow_dispatch	python -m runner verify --candidate cand --refs harness --pin --jobs 4 --fixtures "$FX" --out "verify-$SHARD" 2>"verify-$SHARD.log" | tee "verify-$SHARD.txt" || rc=$?
 replay.yml	replay	push,workflow_dispatch	python -m runner.replay coverage --candidate cand --verify-out "verify-$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
-replay.yml	replay	push,workflow_dispatch	python -m runner.replay prepare --out cand
+replay.yml	replay	push,workflow_dispatch	python -m runner.replay prepare --out cand --fixtures "$fx"
 replay.yml	replay	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 replay.yml	replay	push,workflow_dispatch	python scripts/opened.py check replay.yml
 reproductions.yml	plan	push,workflow_dispatch	echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
