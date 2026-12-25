@@ -3654,5 +3654,27 @@
    "version": "3.7",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F360",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "assortativity_values",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value",
+  "reproduction": "import networkx as nx\n# three arcs that all start at node 0, whose value is 1\nfor ends in ((0, 1, 2), (0, 2, 4), (0, 2, 3)):\n    G = nx.DiGraph([(0, 1), (0, 2), (0, 3)])\n    nx.set_node_attributes(G, dict(enumerate((1, *ends))), \"value\")\n    print(nx.numeric_assortativity_coefficient(G, \"value\"))",
+  "observed": "The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "expected": "NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
+  "evidence": "NetworkX's source was read (BSD, assortativity/correlation.py, _numeric_ac): the numerator is a sum of x y (e_xy - a_x b_y), whose terms cancel only up to rounding, and it is divided by the square root of the product of the variances without a test for 0. Where the variance comes out 0 and the numerator does not, the result is an infinity with the sign of the rounding; a variance that is itself a residue gives a number near 0 (1.9e-8 seen). An infinity passes for a value where a caller tests for NaN only, and no correlation lies outside [-1, 1].",
+  "references": [
+   "newman2003mixing"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "nan\ninf\n-inf",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
  }
 ]

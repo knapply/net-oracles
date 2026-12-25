@@ -131,17 +131,6 @@ outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
-entry = "cx_cfb_approx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-against = ["definition"]
-when = ["loops"]
-within = {abs = 0.068}
-cause = "has_loops"
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
 entry = "cx_cfb_raw"
 tool = "networkx"
 class = "convention"

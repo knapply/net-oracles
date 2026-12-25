@@ -8,9 +8,10 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition"]
-within = {nonfinite = "other"}
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
 other = [nan]
-cause = "value_variance_zero"
+cause = "value_residue_over_variance_zero"
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]

@@ -1,0 +1,13 @@
+{
+  "n": 7,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case flow_min_cut_largest_multi--networkx--fe579805"
+}

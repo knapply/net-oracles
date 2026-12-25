@@ -4,6 +4,7 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import json
 import math
 import shutil
 import subprocess
@@ -1151,6 +1152,53 @@ class HomophilyNodeMixingFold(unittest.TestCase):
             for other in ({"isolates", "undirected"}, {"symmetric_nodes", "undirected"}):
                 self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g",
                                                      other, "definition", "homophily")[0], "differs", (name, other))
+
+
+def saved(name):
+    """The graph of a case of fuzz/cases."""
+    d = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((d / "meta.json").read_text())
+    rows = [x.split(",") for x in (d / "edges.csv").read_text().split()[1:]]
+    g = graph(meta["n"], [(int(r[0]), int(r[1])) for r in rows], meta["directed"])
+    g.weighted, g.weights, g.name, g.tags = True, [float(r[2]) for r in rows], name, meta["tags"]
+    return g
+
+
+class MinimumCutsAreExact(unittest.TestCase):
+    """Cuts within 1e-9 of the least capacity were taken for minimum cuts, so a node whose arc adds 0.00016 to a cut
+    of a million was put on the source side (seed 20261230727)."""
+
+    def side(self, g, side, multi=False):
+        import flow_definition_oracle as fd
+        return fd.compute({"params": {"fn": "min_cut", "side": side, "multi": multi}}, g)
+
+    def test_a_small_arc_beside_large_ones(self):
+        g = saved("flow_min_cut_largest_multi--networkx--fe579805")
+        self.assertEqual(self.side(g, "largest", True), [1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0])
+
+    def test_ties_in_the_decimals_stay_ties(self):
+        # 0 -> 1 of 0.3 or the two arcs 1 -> 2 of 0.1 and 0.2: equal as written, 5.6e-17 apart in double precision
+        g = graph(3, [(0, 1), (1, 2), (1, 2)], True)
+        g.weighted, g.weights = True, [0.3, 0.1, 0.2]
+        self.assertEqual(self.side(g, "largest"), [1.0, 1.0, 0.0])
+        self.assertEqual(self.side(g, "smallest"), [1.0, 0.0, 0.0])
+        g.weights = [0.3, 0.1, 0.2000000000001]
+        self.assertEqual(self.side(g, "largest"), [1.0, 0.0, 0.0])
+
+
+class SampledPairsOnLoops(unittest.TestCase):
+    """The pairs of cx_cfb_approx were drawn from an ordering of the graph without its loops, NetworkX's from one with
+    them, and a known key excused the difference (seed 20261230727)."""
+
+    def test_the_two_sides_agree_with_a_loop(self):
+        import centrality_extra_definition_oracle as cd
+        import centrality_extra_networkx_oracle as cn
+        e = {"fn": "cx_current_flow_approx", "seed": 1, "epsilon": 0.5}
+        for name in ("cx_cfb_approx--networkx--7b6ee4fc", "cx_cfb_approx--networkx--079b68b6"):
+            g = saved(name)
+            self.assertIn("loops", g.tags)
+            for x, y in zip(cd.current_flow(g, e), cn.compute({"params": e}, g), strict=True):
+                self.assertAlmostEqual(x, y, delta=1e-12)
 
 
 if __name__ == "__main__":

@@ -545,6 +545,17 @@ class Cause(unittest.TestCase):
         self.assertEqual(status([row(60)] * 200), "unknown")                                       # one group: far below
         self.assertEqual(status([(less[0], 0.0)] * 200), "unknown")
 
+    def test_an_infinite_assortativity_is_known_only_where_the_formula_leaves_it(self):
+        """O1: the values (7 v) % 5 along the arcs; NetworkX divides a rounding residue by a variance of 0."""
+        name = "assort_numeric--networkx--b293f0a3"                                  # three arcs, all out of node 3
+        for right, tool, want in ((NAN, math.inf, "known"), (NAN, -math.inf, "unknown"), (NAN, 0.0, "unknown"),
+                                  (NAN, 1.9e-8, "unknown"), (NAN, 0.5, "unknown"), (0.5, math.inf, "unknown"),
+                                  (math.inf, NAN, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [right], "networkx": [tool]}), want, (right, tool))
+        got = committed("assort_numeric", {"definition": [NAN], "networkx": [math.inf]},
+                        [(3, 0, 2.5), (3, 2, 0.4), (2, 1, 0.7)], 4, directed=True)                # both ends vary
+        self.assertEqual(set(got.values()), {"unknown"})
+
     def test_a_negative_loop_out_of_reach_is_known_and_one_in_reach_is_not(self):
         """O39: NetworkX's mark of a negative cycle (nan) against the distances from node 0."""
         name, far = "paths_goldberg_radzik_potential--networkx--3c717642", [0.0] + [math.inf] * 10

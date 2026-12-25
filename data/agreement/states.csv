@@ -26,7 +26,7 @@ assortativity_nominal,networkx,checked-convention,35,2,0,2,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,pyigraph,checked-defect,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,igraph,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-assortativity_values,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+assortativity_values,networkx,checked-defect,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,pyigraph,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 attracting,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 attracting_flags,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0

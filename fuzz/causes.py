@@ -558,7 +558,6 @@ def loop_rows(c) -> bool:
     return c.rows({i for i, (u, v, _w) in enumerate(c.edges) if u == v})
 
 
-@cause
 def has_loops(c) -> bool:
     return any(u == v for u, v, _w in c.edges)
 
@@ -691,6 +690,32 @@ def strength_variance_zero(c) -> bool:
 def value_variance_zero(c) -> bool:
     """Every edge starts, or every edge ends, at the same node value (7 v) % 5: the coefficient is 0/0."""
     return _constant_ends(c, lambda v, _end: (7 * v) % 5) and _rounding_of_nothing(c)
+
+
+@cause
+def value_residue_over_variance_zero(c) -> bool:
+    """As value_variance_zero, with the infinity that NetworkX's formula leaves: over the joint shares e of the values
+    0 to 4, the residue of the covariance divided by the root of the two variances. Where the formula leaves a
+    number, the tool's is one near 0; where it leaves nan, there is no such difference."""
+    import numpy as np
+
+    if not value_variance_zero(c) or len(c.t) != 1 or not c.edges:
+        return False
+    arcs = [((7 * u) % 5, (7 * v) % 5) for u, v, _w in c.edges]
+    if not c.directed:
+        arcs += [(y, x) for (x, y), (u, v, _w) in zip(arcs, c.edges) if u != v]
+    x = np.array(sorted({(7 * v) % 5 for v in range(c.n)}))
+    e = np.zeros((len(x), len(x)))
+    for s, t in arcs:
+        e[np.searchsorted(x, s), np.searchsorted(x, t)] += 1
+    for _once_more in range(2):                 # the shares of a rounded sum are divided by theirs again
+        e = e / e.sum()
+    ends = [e.sum(axis=0), e.sum(axis=1)]
+    var = [(p * x**2).sum() - (p * x).sum() ** 2 for p in ends]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        want = (np.outer(x, x) * (e - np.outer(*ends))).sum() / np.sqrt(var[0] * var[1])
+    got = c.flat(c.t)[0]
+    return bool(got == want if np.isinf(want) else np.isfinite(want) and math.isfinite(got))
 
 
 @cause

@@ -449,6 +449,24 @@
   }
  },
  {
+  "measure": "assortativity_values",
+  "tool": "networkx",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value (F360). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 37 comparisons with the reference value 37 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value (F360).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F360: The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "expected": "F360: NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
+  "findings": [
+   "F360"
+  ],
+  "comparisons": {
+   "agreeing": 37,
+   "differing": 0
+  }
+ },
+ {
   "measure": "attribute_matrix",
   "tool": "ucinet",
   "state": "reported-in-docs",
