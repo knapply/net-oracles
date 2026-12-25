@@ -1,6 +1,16 @@
 {
- "inputs": "4681b99e45406e882f8651a79d95b9ae2241c72a378247df6ea5c1930a141b9a",
+ "inputs": "10482d71b15da3676bfb4c415d34d3922f396e62e35453de5ebdafd1316627b9",
  "oracles": [
   "pyigraph"
+ ],
+ "parts": {
+  "script": "4f34b5520fb3816edbff60b3cf8af32649d3f11ea103a551e51791416354499c",
+  "helpers": "2299f8a9690cdf00031fca4628a6a07097b5595bd38795efb703335bf526b58c",
+  "lock": "e3438cce7f9332b0ac621a3cd9205b1014f7c7a715972d8ec2a54a03af76dcd1",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "55d8ba84675f190e180cb4b4734b7e40eb837a19fc5076ec97a7d1b8d02b9ba6"
+ },
+ "tools": [
+  "igraph==1.0.0"
  ]
 }

@@ -1,6 +1,17 @@
 {
- "inputs": "e8e4b9be7da004c668f5ad4b41c09c74024c55a297e9ca21b71c23c822a9ce0c",
+ "inputs": "781f68b214277a6086b3eaaff0e3b30b8cd8637864aee020425436c232285081",
  "oracles": [
   "scipy"
+ ],
+ "parts": {
+  "script": "eb18e448ae5b04d776d96f224943df5aca6fd7329debb4a36a3c675b401c6b22",
+  "helpers": "41582cb9166afc7f6551312f8b30d579e3752c503ee544e10ce67209b9d897c7",
+  "lock": "eb9e9556d08a88fe02f196d962997a51b140f4a1b3738b437996a3f04c88ad63",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "718ebc5e194249b061e85553a253c09256184e0176a49c547eb95267ec368198"
+ },
+ "tools": [
+  "numpy==2.5.5",
+  "scipy==1.18.1"
  ]
 }

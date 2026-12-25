@@ -1,6 +1,17 @@
 {
- "inputs": "7a03aaba7bdddbd736d5751a09e14b5c5c47b4e364938c36e3a8353c7ccde1ac",
+ "inputs": "2b2f4bdb949ee1dd97568c6df8fca4e9751623c48df47a13946ce9156f92b9a5",
  "oracles": [
   "cdlib"
+ ],
+ "parts": {
+  "script": "bb86499301160af02866a7c5febf12f7d5ef77e2418f51bddf9ea0585d2c79ff",
+  "helpers": "06612fb16ae2d7d38b8569cc95dc5cff78d43da671b2c76cb507d7ed14d25dd3",
+  "lock": "2ec046d4cbdd884a22f861d548257c5d6a9838fb8c5469eeae1966e830f03712",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "3dd9036bb36359bd3f82d0ad52f126b34d05ae08708862840ec5c85751d997cf"
+ },
+ "tools": [
+  "cdlib==0.4.1",
+  "networkx==3.7"
  ]
 }

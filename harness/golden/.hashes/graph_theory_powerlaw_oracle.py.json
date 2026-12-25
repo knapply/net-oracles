@@ -1,6 +1,17 @@
 {
- "inputs": "c2ebd31c8e7fb567d5b87ab76e0004d4ac92d94ae0f3b76ee838dc86c076b96b",
+ "inputs": "7f545bf429ed5b8acad0be79c811e388077e7b876a066f6868fedad9d120a0ed",
  "oracles": [
   "powerlaw"
+ ],
+ "parts": {
+  "script": "4a588b3d378cfe911fd5aa5e7bb94cb5b23bc3d31755873f2890d19c747ef5fa",
+  "helpers": "2299f8a9690cdf00031fca4628a6a07097b5595bd38795efb703335bf526b58c",
+  "lock": "4772f4bce852b633e4963d631779b3c449e7aba73d58a21dc31b3d155ea8beb8",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "51a8419223b3fb89b657d14a32ac798bef2e487fff7e0c5fa79db6d930aaf7c1"
+ },
+ "tools": [
+  "numpy==2.5.5",
+  "powerlaw==2.0.0"
  ]
 }
