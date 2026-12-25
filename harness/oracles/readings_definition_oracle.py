@@ -1027,6 +1027,8 @@ def networkx_subsets(fx, e):
         for w in reversed(order):
             whole = share[w] + (w in targets and (of_edges or w != s))
             for v in back.get(w, []):
+                if of_edges:                # read again for every predecessor: a loop of length 0 has added to it
+                    whole = share[w] + (w in targets)
                 part = (share[w] / len(back[w]) if of_edges and w not in targets
                         else paths[v] / paths[w] * whole)
                 share[v] += part

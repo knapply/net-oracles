@@ -3426,7 +3426,7 @@
     },
     {
      "case": "isolates",
-     "definition_gives": "\\(R(v)=\\emptyset\\): the raw and reachable-nodes forms are undefined (division by zero); the improved form is 0; residual closeness is 0.",
+     "definition_gives": "\\(R(v)=\\emptyset\\): the raw, reachable-nodes and improved forms are 0/0 or a division by zero and have no value (the improved form is a share times the reciprocal of a mean over no distance; tools write 0); residual closeness is 0.",
      "tools": {
       "networkx": {
        "status": "differs",

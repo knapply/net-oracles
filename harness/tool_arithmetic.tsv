@@ -138,6 +138,7 @@ graphtool_core_oracle.py	return [sum(c) / n] if n else None	formula	-	mean over 
 graphtool_core_oracle.py	return [sum(kept) / len(kept) if kept else math.nan]	formula	-	mean over the nodes with two neighbours or more
 graphtool_core_oracle.py	return float((1 - c / c.max()).sum() / (n - 2))	formula	-	centralization: sum of the distances to the largest score over n - 2
 graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-	centralization: sum of the distances to the largest score over the entry's divisor
+graphtool_core_oracle.py	top = math.fsum(1 - 2 * (n - 1) / ((i + 1) * (2 * n - 2 - i)) for i in range(1, n))	formula	-	the entry's divisor, the largest sum of differences of a digraph
 graphtool_core_oracle.py	value = sum(f[i] for i, (a, _, _) in enumerate(arcs) if a == s) - \	formula	-	value of the flow: out less in at the source
 graphtool_core_oracle.py	x = -x # an eigenvector's sign is free: the one whose entries sum to >= 0	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	signed to a positive sum
 graphtool_core_oracle.py	zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))	input	-	no value is written where graph-tool gives inf or nan (the call or fuzz/known/silent.tsv says so); none is replaced
@@ -167,7 +168,6 @@ graphtool_oracle.py	sums[t, j] += share[x] if x is not None else 1.0 - sum(share
 graphtool_search_oracle.py	d[v] = d[u] + 1	formula	-	depth of a node: one more than that of its parent in the tool's tree
 graphtool_search_oracle.py	h = digraph(n + 1, [(int(u), int(v)) for u, v in g.iter_edges()] + [(n, v) for v in roots])	input	-	the network with one node added, given to the tool
 graphtool_search_oracle.py	return [(v, d[v] * step, *into) for v, *into in unit_dijkstra(r, True)]	scale	ord_bellman_ford@graphtool	number of steps times that length
-graphtool_search_oracle.py	return [int(c) if fn == "condensation" or closed[int(c)] else NA for c in label.a]	scale	conn_attracting	NA for a component that is no attractor
 graphtool_search_oracle.py	return rows if preds else [(v, d * step, u) for v, d, u in rows]	scale	ord_dijkstra_weighted@graphtool	number of steps times that length
 groups_networkx_oracle.py	a[s][s] += 2 * w	formula	-	modularity of the partition, or a merge's gain in it
 groups_networkx_oracle.py	gains[(x, y)] = two_m * w - gamma * sum(k[u] for u in x) * sum(k[v] for v in y)	formula	-	modularity of the partition, or a merge's gain in it
@@ -245,16 +245,13 @@ pyigraph_oracle.py	"reachability_in": lambda: [x - 1 for x in gu.neighborhood_si
 pyigraph_oracle.py	"transitivity": lambda: (None if sum(k * (k - 1) for k in su.degree()) == 0	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	[(7 * v) % 11 for v in v0], [(3 * v) % 5 for v in v0], directed=True)],	input	-	attribute or weight given to the tool
 pyigraph_oracle.py	[(7 * v) % 11 for v in v0], directed=True, normalized=False)],	input	-	attribute or weight given to the tool
-pyigraph_oracle.py	at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else x	scale	cx_ebc_sampled	over 7 (n - 1)
-pyigraph_oracle.py	big = n - 1	input	-	count in the divisor of the line that divides
+pyigraph_oracle.py	at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan	scale	cx_ebc_sampled	over 7 (n - 1)
 pyigraph_oracle.py	cr = sum(h.transitivity_undirected() for h in refs) / len(refs)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	directed=d, weights=[1 / x for x in g.es["weight"]]),	input	-	edge lengths given to the tool: reciprocal weights
 pyigraph_oracle.py	everything = max(n, 1)	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	frac[v] += lost / f	formula	-	flow betweenness, from maximum flows
 pyigraph_oracle.py	h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	h.rewire(n=int(e["q"]) * g.ecount(), allowed_edge_types="simple")	input	-	input, numbering or bound: no answer is changed
-pyigraph_oracle.py	here = k - 1 if "sample" in e and not e.get("endpoints") and v in src else k	input	-	count in the divisor of the line that divides
-pyigraph_oracle.py	k, src = n - 1, [v for v in range(n) if v % 2 == 0]	input	-	the source nodes given to the tool, and a count in the divisor
 pyigraph_oracle.py	lost = f - g.maxflow_value(i, j, capacity=without[v])	formula	-	flow betweenness, from maximum flows
 pyigraph_oracle.py	lr = sum(h.average_path_length() for h in refs) / len(refs)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	m = len(colour) - 1	input	-	size, count or bound
@@ -265,14 +262,16 @@ pyigraph_oracle.py	mult[key(a, b)] = mult.get(key(a, b), 0) + 1	input	-	input, n
 pyigraph_oracle.py	mult[key] = mult.get(key, 0) + 1	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	norm = [raw[v] / (total - involved[v]) if total - involved[v] > 0 else math.nan	formula	-	flow betweenness, from maximum flows
 pyigraph_oracle.py	out.append(2 * ek / (nk * (nk - 1)))	formula	-	rich-club coefficient, from edge counts
-pyigraph_oracle.py	out.append(x / (here * (big - 1)) if e.get("normalized") else x * big / (here * twice))	scale	cx_bc_subset_nx_normalized,cx_bc_sampled,cx_bc_sampled_raw,cx_bc_sampled_endpoints,cx_bc_sampled_weighted	divided by (n - 1)(n - 2) | over k (n - 2) | times (n - 1)(n - 2) | over 7 (n - 1) | as cx_bc_sampled
+pyigraph_oracle.py	pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)	input	-	count in the divisor of the line that divides
 pyigraph_oracle.py	r = sum(vals) / len(vals)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	return (len(members) + sum(1 / x for x in near if x != math.inf)) / n	formula	-	key player measure, from distances
 pyigraph_oracle.py	return 1 - total / (len(rest) * (len(rest) - 1))	formula	-	key player measure, from distances
 pyigraph_oracle.py	return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]	scale	cx_ebc_subset_nx	split equally among its parallel edges
 pyigraph_oracle.py	return [a / b for a, b in zip(rc, mean)]	formula	-	rich-club coefficient over its mean on rewired copies
-pyigraph_oracle.py	return [at.get(p, 0.0) / ends.count(p) for p in ends] # split among parallel edges	scale	cx_ebc_sampled	split equally among its parallel edges
+pyigraph_oracle.py	return [at.get(p, loop) / ends.count(p) for p in ends] # split among parallel edges	scale	cx_ebc_sampled,cx_ebc_subset_nx	split equally among its parallel edges
 pyigraph_oracle.py	return [c / walks for c in count]	formula	-	share of the walks
+pyigraph_oracle.py	return [x * n / k / pairs if pairs > 0 else math.nan for x in total]	scale	cx_bc_subset_nx_normalized,cx_bc_sampled,cx_bc_sampled_endpoints,cx_bc_sampled_weighted	divided by (n - 1)(n - 2) | times n / k over (n - 1)(n - 2) | times n / k over n (n - 1) | as cx_bc_sampled
+pyigraph_oracle.py	return [x / twice * n / k for x in total]	scale	cx_bc_sampled_raw	times n / k
 pyigraph_oracle.py	return max(abs(np.linalg.eigvals(a))) if n else 0.0	input	-	the spectral radius of the input, for the damping
 pyigraph_oracle.py	total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]	input	-	an undirected sum over ordered pairs; the line that divides halves it again
 pyigraph_oracle.py	total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)	formula	-	key player measure, from distances
@@ -592,4 +591,5 @@ trees_random_networkx_oracle.py	y[e][f] = (w[e] * w[f]) ** 0.5 * cross	formula	-
 twomode_networkx_oracle.py	m = shared / np.outer(norm, norm)	formula	-	cosine, from the biadjacency matrix
 twomode_networkx_oracle.py	out.append(nx.density(h) if h.number_of_nodes() > 1 else UNDEFINED)	input	-	no density of one node
 twomode_networkx_oracle.py	return sum(g[u][e]["weight"] * g[v][e]["weight"] for e in set(g[u]) & set(g[v]))	formula	-	cosine, from the biadjacency matrix
+worlds_networkx_oracle.py	out.append([float(xs.mean()), float(xs.std(ddof=1)) if len(xs) > 1 else np.nan, len(xs)] + [float(q) for q in qs])	formula	-	mean, standard deviation, count and quantiles of one node's values over the worlds
 worlds_networkx_oracle.py	return [float(len(nx.node_connected_component(g, v)) - 1) for v in range(n)]	scale	worlds_reach	minus 1

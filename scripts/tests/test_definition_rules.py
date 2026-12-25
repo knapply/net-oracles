@@ -329,6 +329,11 @@ class ToolProcedures(Base):
         self.same(value(NX, "cx_ebc_subset_nx", fx), [2, 2, 2])
         self.same(reading("cx_ebc_subset_nx_as_networkx", fx), [1, 1, 1])
         self.same(reading("cx_ebc_subset_nx_weighted_as_networkx", fx), [1, 1, 1])
+        # An edge and a loop of length 0 on two nodes, sources and targets both {0}: no pair. NetworkX's node 0 comes before
+        # itself: the loop passes 1 back, and the edge half of 1 + 1 (F103); both are halved.
+        zero = net([(1, 0, 0), (0, 0, 0)], 2)
+        self.same(value(NX, "cx_ebc_subset_nx_weighted", zero), [0, 0])
+        self.same(reading("cx_ebc_subset_nx_weighted_as_networkx", zero), [1 / 2, 1 / 2])
         # The current: the same paths. NetworkX adds 1/2 for each end (node 0 ends 2 pairs, 2 ends 2, 3 ends 2), over 6, less 1/2.
         self.same(value(NX, "cx_cfb_subset_nx", fx), [0, 1 / 3, 1 / 6, 0])
         self.same(reading("cx_cfb_subset_nx_as_networkx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])

@@ -357,7 +357,8 @@ def betweenness_of_pairs(fx, e):
         for edge, x in zip(g.get_edgelist(), total):
             at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan
         ends = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
-        return [at.get(p, 0.0) / ends.count(p) for p in ends]       # split among parallel edges
+        loop = 0.0 if n > 1 else math.nan                           # one node has no pair: 0/0
+        return [at.get(p, loop) / ends.count(p) for p in ends]      # split among parallel edges
     total = [twice * x for x in g.betweenness(directed=fx.directed, weights=w, sources=src, targets=tgt)]
     pairs = n * (n - 1) if e.get("endpoints") else (n - 1) * (n - 2)
     if e.get("endpoints"):

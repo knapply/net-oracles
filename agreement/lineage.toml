@@ -474,7 +474,7 @@ area = "roles"
 lineage = "igraph"
 what = "convention"
 entries = ["centralization_eigenvector"]
-why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, the largest value of a network without loops, which Freeman does not print and the star does not attain"
+why = "igraph's convention: direction ignored, a loop counted twice, with the divisor n - 2, which is Freeman's general form (the largest value over the networks of n nodes without loops, enumerated on 4 and 5 nodes by scripts/tests/test_centralization_maxima.py; one edge beside isolated nodes attains it, the star does not)"
 corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
 
 [[restated]]

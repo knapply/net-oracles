@@ -237,13 +237,12 @@ cx_ebc_subset_nx_weighted:
       everywhere: the split and the halving follow from the shortest paths, which no tag describes
       expect: [{same_as: definition/cx_ebc_subset_nx_weighted_as_networkx}]
     definition:
-      call: "NetworkX's subset accumulation re-derived in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path predecessor, any other node delta_w in equal parts; each parallel edge of the shortest length gets its pair's whole value (centrality_extra_definition_oracle.py)"
+      call: "as cx_ebc_subset_nx with weighted lengths; each parallel edge of the shortest length gets an equal part"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: a zero-length arc between two nodes at the same
-        distance makes each a shortest-path predecessor of the other, so the accumulation goes round
-        a cycle and has no value; bea_use71 has 118, senate_month 70, state_migration 254
-        zero-weight edges.
+        As cx_bc_subset_nx_weighted: on state_migration the shortest paths over arcs of length 0 are
+        too many to list, and a cycle of negative length leaves no shortest path.
 
 cx_bc_sampled:
   non_numbers: [nan]
