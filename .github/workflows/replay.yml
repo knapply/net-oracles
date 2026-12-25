@@ -25,6 +25,7 @@ on:
       - "runner/**"
       - "harness/**"
       - "examples/**"
+      - "scripts/refpack.py"
       - ".github/workflows/replay.yml"
 
 permissions:
