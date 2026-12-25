@@ -477,17 +477,6 @@ what = "Negative weights: outside the measure's domain (lengths, capacities or t
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
 [[key]]
-entry = "cx_cfb_subset_nx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-when = ["loops"]
-within = {abs = 1.001, nodes = 0.083334}
-cause = "loops_carry_current_subset_credited"
-outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures; its declared scaling of the entry comes on top"
-
-[[key]]
 entry = "cx_cfb_subset"
 tool = "networkx"
 class = "convention"
@@ -673,7 +662,7 @@ against = ["definition", "networkx"]
 when = ["zero_weights"]
 within = {abs = 1.2, nonfinite = "other"}
 cause = "information_of_part"
-what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna keeps it in its singular matrix, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
+what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna leaves it out of its matrix but still divides by the number of all nodes, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
 
 [[key]]
 entry = "bb_lans_directed"

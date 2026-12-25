@@ -182,9 +182,9 @@ density_simple:
     networkit:
       call: "nk.graphtools.density(G simple)"
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [null_graph, one_node]
       reason: >-
-        With one node there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
+        Without two nodes there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
         convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
@@ -846,6 +846,10 @@ harmonic_normalized:
         One node has no other to average over (0/0, nan); python-igraph gives 0.
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = True)"
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no other to average over (0/0, nan); NetworKit gives 0.
     graphtool:
       call: "gt.closeness(g, harmonic = True, norm = True) (graphtool_core_oracle.py)"
 

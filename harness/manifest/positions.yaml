@@ -112,6 +112,8 @@ constraint_weighted:
         igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16.
         A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined;
         igraph reports 0.
+        A node whose ties all weigh 0 has shares 0 / 0: a node joined to it and to a contact of it
+        gets nan.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       undefined_on: [real_small_senate_month]
@@ -133,6 +135,8 @@ constraint_weighted:
         python-igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to
         4e-16. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is
         undefined; python-igraph reports 0.
+        A node whose ties all weigh 0 has shares 0 / 0: a node joined to it and to a contact of it
+        gets nan.
 
 effective_size:
   non_numbers: [nan]
