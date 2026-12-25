@@ -114,6 +114,7 @@ flow_max_flow_valid:
         flows it answers with respect the capacities, conserve flow at every
         node but the terminals and carry that value (derived/flow_check.py),
         0 otherwise]
+      note: on some directed networks with fractional capacities NetworkX's default method ends in an error (F351); on none of these
       undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:

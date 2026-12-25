@@ -27062,6 +27062,24 @@
  },
  {
   "measure": "max_flow",
+  "tool": "networkx",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 140 comparisons with the reference value 140 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: maximum_flow ends in a ValueError or an IndexError on some directed networks with fractional capacities (F351).",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "observed": "F351: ValueError: min() iterable argument is empty, from the default method (preflow_push), on five nodes and five arcs with capacities 0.2, 0.1, 0.3, 0.2 and 0.1; with the capacities ten times as large, whole numbers, it answers. The order in which the arcs are added matters. On larger networks also IndexError: list index out of range. maximum_flow_value and minimum_cut answer on all of them, and so do the other methods. It showed on 13 of about 27,700 directed ones of 5 to 30 nodes with fractional capacities, on none of 27,800 undirected ones and on none with whole numbers. No smaller case was found: 609,000 random directed networks of 4 nodes and 108,000 of 5 nodes with 3 or 4 arcs, capacities in tenths, all answer.",
+  "expected": "F351: The flow of value 0.1, which edmonds_karp, dinitz, boykov_kolmogorov and shortest_augmenting_path give. The documentation says that floating point values can cause round-off errors which change results, and recommends whole numbers; an exception is no such change.",
+  "findings": [
+   "F351"
+  ],
+  "comparisons": {
+   "agreeing": 140,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "max_flow",
   "tool": "sna",
   "state": "reported-in-docs",
   "reason": "Not compared yet. sna 2.8 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: R package sna: exported functions and help titles.",
