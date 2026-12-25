@@ -24,7 +24,7 @@ A JSON text cannot carry a NaN's payload: the canonical text of a value vector (
 spells NA as `null`, and an adapter sends no value as `null` in an inline vector or as these bits
 in a side file (runner/adapters/host.py).
 
-Reference format 1 (a directory without golden/FORMAT: the packs up to 2026.12.4) spelt NaN and
+Reference format 1 (a directory without golden/FORMAT: the packs up to 2026.12.5) spelt NaN and
 infinity as in-band numbers chosen per area (-999, -1000, -1001, -1, -1e9, -2e9, an empty line) beside `nan`,
 `NaN`, `NA` (read as NaN), `inf` and `Inf`; it is read as it always was (`parse_text(text, 1)`),
 so a cell of it is a number or a plain NaN or an infinity, never NA.
@@ -142,6 +142,12 @@ def format_of(golden_dir):
     if text not in ("1", "2"):
         raise CellError(f"{golden_dir}/{FORMAT_FILE}: unknown reference format {text[:20]!r}")
     return int(text)
+
+
+def write_format(golden_dir, fmt=FORMAT):
+    """Mark a golden/ directory with its reference format."""
+    with open(os.path.join(golden_dir, FORMAT_FILE), "w") as f:
+        f.write(f"{fmt}\n")
 
 
 def golden_dir_of(path):

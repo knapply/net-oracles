@@ -7,7 +7,7 @@ parallel edges into one edge whose capacity is their sum and drops
 self-loops (which carry no flow); minimum-cost flows use the multigraph,
 which NetworkX's network simplex accepts. The flow problem of a fixture is
 the one documented in the area's definition oracle. Results that do not
-exist are written as -1.
+exist are refused (no flow problem) or NA (adjacent terminals of a node cut).
 
     python3 oracles/flow_networkx_oracle.py
 """
@@ -20,11 +20,13 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
+from derived.flow_check import is_flow  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "flow"
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
 
 
 def problem(fx, multi=False):
@@ -68,6 +70,16 @@ def with_terminals(g, s, t):
     return h, "S", "T"
 
 
+def carried(g, flow, s, t, value):
+    """Whether NetworkX's edge flows are a flow of that value on the network: `flow` holds one number
+    per direction of an undirected edge; arcs to and from the super-terminals are left out, so the
+    terminals are the ends."""
+    between = [(a, b, d["capacity"]) for a, b, d in g.edges(data=True) if "capacity" in d]
+    both = not g.is_directed()
+    arcs = [(a, b, c, flow[a][b] - (flow[b][a] if both else 0), not both) for a, b, c in between]
+    return is_flow(sum(isinstance(v, int) for v in g), arcs, s, t, value)
+
+
 def simple_graph(fx):
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
@@ -90,7 +102,7 @@ def compute(spec, fx):
     if fn == "max_flow_min_cost":
         p = problem(fx)
         if p is None:
-            return [MISSING, MISSING]
+            raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
         s, t, cap, cost = p
         value = nx.maximum_flow_value(flow_graph(fx, cap), s[0], t[0], capacity="capacity")
         mg = nx.MultiDiGraph()
@@ -102,16 +114,16 @@ def compute(spec, fx):
         return [value, nx.min_cost_flow_cost(mg)]
     if fn == "min_node_cut":
         if fx.n < 2:
-            return [MISSING]
+            raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
         s, t = 0, fx.n - 1
         if not e.get("weighted"):
             g = simple_graph(fx)
-            if g.has_edge(s, t):
-                return [MISSING]
-            return [float(len(nx.connectivity.minimum_st_node_cut(g, s, t)))]
+            cut = nx.connectivity.minimum_st_node_cut(g, s, t)
+            if not cut and g.has_edge(s, t):
+                # the documented answer for adjacent terminals and for terminals no path joins alike
+                raise unit.Refused("adjacent terminals: NetworkX answers the empty set, which is no cut")
+            return [float(len(cut))]
         g = simple_graph(fx)
-        if g.has_edge(s, t):
-            return [MISSING]
         h = nx.DiGraph()
         for v in range(fx.n):
             h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))
@@ -119,16 +131,20 @@ def compute(spec, fx):
             h.add_edge(f"{a}B", f"{b}A")
             if not fx.directed:
                 h.add_edge(f"{b}B", f"{a}A")
-        return [nx.minimum_cut_value(h, f"{s}B", f"{t}A", capacity="capacity")]
+        try:
+            return [nx.minimum_cut_value(h, f"{s}B", f"{t}A", capacity="capacity")]
+        except nx.NetworkXUnbounded:
+            return [MISSING]     # NetworkX's own answer: "Infinite capacity path, flow unbounded above."
     p = problem(fx, e.get("multi", False))
     if p is None:
-        return [MISSING, MISSING] if fn == "max_flow_check" else [MISSING]
+        raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
     s, t, cap, _ = p
     g, src, snk = with_terminals(flow_graph(fx, cap), s, t)
     if fn == "max_flow":
         return [nx.maximum_flow_value(g, src, snk, capacity="capacity")]
     if fn == "max_flow_check":
-        return [nx.maximum_flow_value(g, src, snk, capacity="capacity"), 1.0]
+        value, flow = nx.maximum_flow(g, src, snk, capacity="capacity")
+        return [value, 1.0 if carried(g, flow, s, t, value) else 0.0]
     if fn == "min_cut":
         if e["side"] == "largest":
             side = nx.minimum_cut(g, src, snk, capacity="capacity")[1][0]

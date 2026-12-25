@@ -41,6 +41,7 @@
 # (agreement/lineage.toml), so their 25 rows on the real small networks rest on one source.
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
+row	real_small_activsg200	krackhardt_dimensions
 row	real_small_activsg200	nxo_prominent_value_options
 row	real_small_bea_use71	core_periphery_correlation
 row	real_small_bea_use71	ergm_terms_stats_directed_contested
@@ -53,6 +54,7 @@ row	real_small_glottolog_chibchan	ergm_terms_stats_directed_contested
 row	real_small_go_slim	ergm_terms_stats_directed_contested
 row	real_small_osm_village	ei_index_node
 row	real_small_osm_village	ergm_terms_stats_directed_contested
+row	real_small_osm_village	krackhardt_dimensions
 row	real_small_osm_village	nxo_prominent_value_options
 row	real_small_senate_month	core_periphery_correlation
 row	real_small_state_migration	core_periphery_correlation
@@ -61,7 +63,6 @@ row	real_weights_dir	nxo_prominent_value_options
 row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	balanced_triads
-row	real_small_activsg200	bb_mlf
 row	real_small_activsg200	css_consensus_romney_batchelder
 row	real_small_activsg200	cx_cfb_approx
 row	real_small_activsg200	cx_reaching_global_weighted
@@ -76,10 +77,8 @@ row	real_small_activsg200	flow_betweenness_normalized
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy
 row	real_small_activsg200	gt_match_path_growing
-row	real_small_activsg200	gt_plfit_alpha_continuous
 row	real_small_activsg200	k_plexes_2
 row	real_small_activsg200	kpp_distance_fragmentation_optimum_k2
-row	real_small_activsg200	kpp_distance_fragmentation_single_weighted
 row	real_small_activsg200	kpp_m_reach_optimum_k3
 row	real_small_activsg200	latent_loglik_case_control_all
 row	real_small_activsg200	latent_loglik_d1
@@ -130,12 +129,11 @@ row	real_small_bea_use71	gt_match_path_growing
 row	real_small_bea_use71	gt_voronoi_cells
 row	real_small_bea_use71	gt_voronoi_distance
 row	real_small_bea_use71	infomap_codelength
-row	real_small_bea_use71	katz_weighted
 row	real_small_bea_use71	kpp_distance_fragmentation_optimum_k2
+row	real_small_bea_use71	krackhardt_dimensions
 row	real_small_bea_use71	latent_loglik_d3
 row	real_small_bea_use71	mean_distance_weighted
 row	real_small_bea_use71	mean_distance_weighted_strength
-row	real_small_bea_use71	nx_edge_current_flow_partition
 row	real_small_bea_use71	nx_greedy_modularity_res
 row	real_small_bea_use71	nx_label_propagation
 row	real_small_bea_use71	nxo_directed_clustering_weighted
@@ -152,7 +150,6 @@ row	real_small_bea_use71	ord_dijkstra_weighted
 row	real_small_bea_use71	ord_mcs_order
 row	real_small_bea_use71	ord_mcs_width
 row	real_small_bea_use71	paths_all_shortest_weighted
-row	real_small_bea_use71	paths_astar_half
 row	real_small_bea_use71	paths_count_weighted
 row	real_small_bea_use71	paths_sssp_cutoff_weighted
 row	real_small_bea_use71	pn_centrality
@@ -167,8 +164,6 @@ row	real_small_bea_use71	rem_fit_closure
 row	real_small_bea_use71	rem_fit_ties
 row	real_small_bea_use71	rem_recency_dyad_ties
 row	real_small_bea_use71	rem_shared_in_binary_decay
-row	real_small_bea_use71	rw_end_weighted
-row	real_small_bea_use71	rws_visits_weighted
 row	real_small_bea_use71	simrank_weighted
 row	real_small_bea_use71	st_kl
 row	real_small_bea_use71	st_triads
@@ -188,12 +183,12 @@ row	real_small_bea_use71	voronoi_all_radius1
 row	real_small_bea_use71	voronoi_radius1
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	ergm_terms_change_sums_directed
-row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
 row	real_small_borders_africa	information_centrality
 row	real_small_borders_africa	k_plexes_2
 row	real_small_borders_africa	k_plexes_3_min5
 row	real_small_borders_africa	kpp_distance_fragmentation_optimum_k2
+row	real_small_borders_africa	krackhardt_dimensions
 row	real_small_borders_africa	nxs_cd_index_delta3_weighted
 row	real_small_borders_africa	nxs_contracted_loops_input
 row	real_small_borders_africa	nxs_contracted_noloops_input
@@ -215,6 +210,7 @@ row	real_small_borders_europe	infomap_codelength
 row	real_small_borders_europe	k_plexes_2
 row	real_small_borders_europe	k_plexes_3_min5
 row	real_small_borders_europe	kpp_distance_fragmentation_optimum_k2
+row	real_small_borders_europe	krackhardt_dimensions
 row	real_small_borders_europe	nxs_cd_index_delta3_weighted
 row	real_small_borders_europe	nxs_contracted_loops_input
 row	real_small_borders_europe	nxs_contracted_noloops_input
@@ -234,11 +230,11 @@ row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
-row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
 row	real_small_glottolog_chibchan	infomap_codelength
 row	real_small_glottolog_chibchan	k_plexes_2
 row	real_small_glottolog_chibchan	k_plexes_3_min5
 row	real_small_glottolog_chibchan	kpp_distance_fragmentation_optimum_k2
+row	real_small_glottolog_chibchan	krackhardt_dimensions
 row	real_small_glottolog_chibchan	nx_greedy_modularity
 row	real_small_glottolog_chibchan	nx_naive_greedy_exact
 row	real_small_glottolog_chibchan	nxs_cd_index_delta3_weighted
@@ -261,13 +257,12 @@ row	real_small_go_slim	cx_trophic_incoherence_cannibalism
 row	real_small_go_slim	ergm_terms_stats_directed
 row	real_small_go_slim	flow_betweenness_all_pairs
 row	real_small_go_slim	flow_betweenness_normalized
-row	real_small_go_slim	grpcl_greedy
 row	real_small_go_slim	gt_match_path_growing
-row	real_small_go_slim	gt_plfit_alpha_continuous
 row	real_small_go_slim	infomap_codelength
 row	real_small_go_slim	information_centrality
 row	real_small_go_slim	k_plexes_2
 row	real_small_go_slim	kpp_distance_fragmentation_optimum_k2
+row	real_small_go_slim	krackhardt_dimensions
 row	real_small_go_slim	nx_greedy_modularity
 row	real_small_go_slim	nx_greedy_modularity_res
 row	real_small_go_slim	nx_leiden_seeded
@@ -341,6 +336,7 @@ row	real_small_senate_month	infomap_codelength
 row	real_small_senate_month	katz_weighted
 row	real_small_senate_month	kpp_distance_fragmentation_optimum_k2
 row	real_small_senate_month	kpp_m_reach_optimum_k3
+row	real_small_senate_month	krackhardt_dimensions
 row	real_small_senate_month	label_prop_semisync
 row	real_small_senate_month	latent_loglik_d2
 row	real_small_senate_month	latent_loglik_d3
@@ -361,8 +357,6 @@ row	real_small_senate_month	rem_shared_in_binary_decay
 row	real_small_senate_month	rem_transitive_type1
 row	real_small_senate_month	rich_club_normalized
 row	real_small_senate_month	rst_edge_freq_nx
-row	real_small_senate_month	rw_end_weighted
-row	real_small_senate_month	rws_visits_weighted
 row	real_small_senate_month	small_world_omega
 row	real_small_senate_month	small_world_sigma
 row	real_small_senate_month	spinglass_energy_simple
@@ -403,6 +397,7 @@ row	real_small_state_migration	hierarchy_weighted
 row	real_small_state_migration	infomap_codelength
 row	real_small_state_migration	kpp_distance_fragmentation_optimum_k2
 row	real_small_state_migration	kpp_distance_reach_single_weighted
+row	real_small_state_migration	krackhardt_dimensions
 row	real_small_state_migration	latent_loglik_case_control_all
 row	real_small_state_migration	latent_loglik_d1
 row	real_small_state_migration	latent_loglik_d2
@@ -432,8 +427,6 @@ row	real_small_state_migration	rem_fit_basic
 row	real_small_state_migration	rem_fit_closure
 row	real_small_state_migration	rem_fit_ties
 row	real_small_state_migration	rem_recency_dyad_ties
-row	real_small_state_migration	saom_sim_density
-row	real_small_state_migration	saom_sim_reciprocity
 row	real_small_state_migration	st_coloring
 row	real_small_state_migration	st_kfactor
 row	real_small_state_migration	st_kfactor_edges
@@ -541,7 +534,6 @@ row	real_small_activsg200	nxs_fw_tree_pred
 row	real_small_activsg200	nxs_fw_tree_pred_negative
 row	real_small_activsg200	nxs_greedy_branching_max
 row	real_small_activsg200	nxs_greedy_branching_min
-row	real_small_activsg200	nxs_topological_sorts
 row	real_small_activsg200	nxs_tree_lca
 row	real_small_activsg200	ord_bellman_ford
 row	real_small_activsg200	ord_bidir_bfs
@@ -568,7 +560,7 @@ row	real_small_bea_use71	ap_node_connectivity_any
 row	real_small_bea_use71	ap_node_connectivity_any_networkx
 row	real_small_bea_use71	ap_treewidth
 row	real_small_bea_use71	ap_vertex_cover
-row	real_small_bea_use71	color_largest_first
+row	real_small_bea_use71	color_largest_first_successors
 row	real_small_bea_use71	cx_ebc_subset_nx
 row	real_small_bea_use71	cx_edge_load
 row	real_small_bea_use71	cx_edge_load_cutoff
@@ -593,8 +585,6 @@ row	real_small_bea_use71	nxs_fw_tree_pred
 row	real_small_bea_use71	nxs_fw_tree_pred_negative
 row	real_small_bea_use71	nxs_greedy_branching_max
 row	real_small_bea_use71	nxs_greedy_branching_min
-row	real_small_bea_use71	nxs_recursive_cycles
-row	real_small_bea_use71	nxs_topological_sorts
 row	real_small_bea_use71	nxs_tree_lca
 row	real_small_bea_use71	nxs_v_structures_order
 row	real_small_bea_use71	ord_bidir_bfs
@@ -621,7 +611,7 @@ row	real_small_borders_africa	ap_node_connectivity_any
 row	real_small_borders_africa	ap_node_connectivity_any_networkx
 row	real_small_borders_africa	ap_treewidth
 row	real_small_borders_africa	ap_vertex_cover
-row	real_small_borders_africa	color_largest_first
+row	real_small_borders_africa	color_largest_first_successors
 row	real_small_borders_africa	cx_ebc_subset_nx
 row	real_small_borders_africa	cx_edge_load
 row	real_small_borders_africa	cx_edge_load_cutoff
@@ -646,8 +636,6 @@ row	real_small_borders_africa	nxs_fw_tree_pred
 row	real_small_borders_africa	nxs_fw_tree_pred_negative
 row	real_small_borders_africa	nxs_greedy_branching_max
 row	real_small_borders_africa	nxs_greedy_branching_min
-row	real_small_borders_africa	nxs_recursive_cycles
-row	real_small_borders_africa	nxs_topological_sorts
 row	real_small_borders_africa	nxs_tree_lca
 row	real_small_borders_africa	nxs_v_structures_order
 row	real_small_borders_africa	ord_astar
@@ -676,7 +664,7 @@ row	real_small_borders_europe	ap_node_connectivity_any
 row	real_small_borders_europe	ap_node_connectivity_any_networkx
 row	real_small_borders_europe	ap_treewidth
 row	real_small_borders_europe	ap_vertex_cover
-row	real_small_borders_europe	color_largest_first
+row	real_small_borders_europe	color_largest_first_successors
 row	real_small_borders_europe	cx_ebc_subset_nx
 row	real_small_borders_europe	cx_edge_load
 row	real_small_borders_europe	cx_edge_load_cutoff
@@ -700,8 +688,6 @@ row	real_small_borders_europe	nxs_fw_tree_pred
 row	real_small_borders_europe	nxs_fw_tree_pred_negative
 row	real_small_borders_europe	nxs_greedy_branching_max
 row	real_small_borders_europe	nxs_greedy_branching_min
-row	real_small_borders_europe	nxs_recursive_cycles
-row	real_small_borders_europe	nxs_topological_sorts
 row	real_small_borders_europe	nxs_tree_lca
 row	real_small_borders_europe	nxs_v_structures_order
 row	real_small_borders_europe	ord_astar
@@ -730,14 +716,11 @@ row	real_small_glottolog_chibchan	ap_node_connectivity_any
 row	real_small_glottolog_chibchan	ap_node_connectivity_any_networkx
 row	real_small_glottolog_chibchan	ap_treewidth
 row	real_small_glottolog_chibchan	ap_vertex_cover
-row	real_small_glottolog_chibchan	color_largest_first
+row	real_small_glottolog_chibchan	color_largest_first_successors
 row	real_small_glottolog_chibchan	cx_ebc_subset_nx
 row	real_small_glottolog_chibchan	cx_edge_load
 row	real_small_glottolog_chibchan	cx_edge_load_cutoff
 row	real_small_glottolog_chibchan	cx_voterank
-row	real_small_glottolog_chibchan	cyc_find_cycle
-row	real_small_glottolog_chibchan	cyc_find_cycle_ignore
-row	real_small_glottolog_chibchan	cyc_find_cycle_reverse
 row	real_small_glottolog_chibchan	dag_all_topological
 row	real_small_glottolog_chibchan	dag_longest_path
 row	real_small_glottolog_chibchan	nxo_successor_transitivity
@@ -756,8 +739,6 @@ row	real_small_glottolog_chibchan	nxs_fw_tree_pred
 row	real_small_glottolog_chibchan	nxs_fw_tree_pred_negative
 row	real_small_glottolog_chibchan	nxs_greedy_branching_max
 row	real_small_glottolog_chibchan	nxs_greedy_branching_min
-row	real_small_glottolog_chibchan	nxs_recursive_cycles
-row	real_small_glottolog_chibchan	nxs_topological_sorts
 row	real_small_glottolog_chibchan	nxs_tree_lca
 row	real_small_glottolog_chibchan	nxs_v_structures_order
 row	real_small_glottolog_chibchan	st_counterexample
@@ -783,14 +764,12 @@ row	real_small_go_slim	ap_node_connectivity_any
 row	real_small_go_slim	ap_node_connectivity_any_networkx
 row	real_small_go_slim	ap_treewidth
 row	real_small_go_slim	ap_vertex_cover
-row	real_small_go_slim	color_largest_first
+row	real_small_go_slim	color_largest_first_successors
 row	real_small_go_slim	cx_ebc_subset_nx
 row	real_small_go_slim	cx_edge_load
 row	real_small_go_slim	cx_edge_load_cutoff
 row	real_small_go_slim	cx_voterank
-row	real_small_go_slim	cyc_find_cycle
 row	real_small_go_slim	cyc_find_cycle_ignore
-row	real_small_go_slim	cyc_find_cycle_reverse
 row	real_small_go_slim	dag_all_topological
 row	real_small_go_slim	dag_longest_path
 row	real_small_go_slim	nxo_successor_transitivity
@@ -808,8 +787,6 @@ row	real_small_go_slim	nxs_fw_tree_pred
 row	real_small_go_slim	nxs_fw_tree_pred_negative
 row	real_small_go_slim	nxs_greedy_branching_max
 row	real_small_go_slim	nxs_greedy_branching_min
-row	real_small_go_slim	nxs_recursive_cycles
-row	real_small_go_slim	nxs_topological_sorts
 row	real_small_go_slim	nxs_tree_lca
 row	real_small_go_slim	nxs_v_structures_order
 row	real_small_go_slim	st_counterexample
@@ -832,7 +809,7 @@ row	real_small_osm_village	ap_node_connectivity_any
 row	real_small_osm_village	ap_node_connectivity_any_networkx
 row	real_small_osm_village	ap_treewidth
 row	real_small_osm_village	ap_vertex_cover
-row	real_small_osm_village	color_largest_first
+row	real_small_osm_village	color_largest_first_successors
 row	real_small_osm_village	cx_ebc_subset_nx
 row	real_small_osm_village	cx_ebc_subset_nx_weighted
 row	real_small_osm_village	cx_edge_load
@@ -863,8 +840,6 @@ row	real_small_osm_village	nxs_fw_tree_pred
 row	real_small_osm_village	nxs_fw_tree_pred_negative
 row	real_small_osm_village	nxs_greedy_branching_max
 row	real_small_osm_village	nxs_greedy_branching_min
-row	real_small_osm_village	nxs_recursive_cycles
-row	real_small_osm_village	nxs_topological_sorts
 row	real_small_osm_village	nxs_tree_lca
 row	real_small_osm_village	nxs_v_structures_order
 row	real_small_osm_village	ord_bellman_ford
@@ -915,7 +890,6 @@ row	real_small_senate_month	nxs_find_cycle_none_source
 row	real_small_senate_month	nxs_fw_tree_pred_negative
 row	real_small_senate_month	nxs_greedy_branching_max
 row	real_small_senate_month	nxs_greedy_branching_min
-row	real_small_senate_month	nxs_topological_sorts
 row	real_small_senate_month	nxs_tree_lca
 row	real_small_senate_month	st_cds
 row	real_small_senate_month	st_counterexample
@@ -939,7 +913,7 @@ row	real_small_state_migration	ap_node_connectivity
 row	real_small_state_migration	ap_node_connectivity_any_networkx
 row	real_small_state_migration	ap_treewidth
 row	real_small_state_migration	ap_vertex_cover
-row	real_small_state_migration	color_largest_first
+row	real_small_state_migration	color_largest_first_successors
 row	real_small_state_migration	cx_ebc_subset_nx
 row	real_small_state_migration	cx_edge_load
 row	real_small_state_migration	cx_edge_load_cutoff
@@ -966,8 +940,6 @@ row	real_small_state_migration	nxs_fw_tree_pred
 row	real_small_state_migration	nxs_fw_tree_pred_negative
 row	real_small_state_migration	nxs_greedy_branching_max
 row	real_small_state_migration	nxs_greedy_branching_min
-row	real_small_state_migration	nxs_recursive_cycles
-row	real_small_state_migration	nxs_topological_sorts
 row	real_small_state_migration	nxs_tree_lca
 row	real_small_state_migration	nxs_v_structures_order
 row	real_small_state_migration	ord_astar
@@ -1004,8 +976,6 @@ row	real_small_activsg200	gt_match_greedy
 row	real_small_activsg200	gt_plfit_alpha_continuous_small
 row	real_small_activsg200	gt_plfit_alpha_small
 row	real_small_activsg200	gt_plfit_loglik_small
-row	real_small_activsg200	nxo_harmonic_function_30_steps
-row	real_small_activsg200	nxo_local_global_weighted_12_steps
 row	real_small_activsg200	pl_kuratowski_nx
 row	real_small_activsg200	reference_lattice
 row	real_small_activsg200	reference_random
@@ -1075,7 +1045,6 @@ row	real_small_senate_month	gt_match_greedy
 row	real_small_senate_month	gt_plfit_alpha_continuous_small
 row	real_small_senate_month	gt_plfit_alpha_small
 row	real_small_senate_month	gt_plfit_loglik_small
-row	real_small_senate_month	nxo_harmonic_function_30_steps
 row	real_small_senate_month	pl_kuratowski_nx
 row	real_small_senate_month	reference_lattice
 row	real_small_senate_month	reference_random
@@ -1092,40 +1061,24 @@ row	real_small_state_migration	pl_kuratowski_nx
 row	real_small_state_migration	structural_equivalence_correlation
 # batch-3, merge of corroborate-7: concorR's rule for a missing correlation and signnet's coupled system,
 # each written out from the one tool that has it (agreement/lineage.toml, [[restated]]). No measure lost a source.
-row	real_small_activsg200	concor_missing
-row	real_small_activsg200	concor_missing_depth2
-row	real_small_bea_use71	concor_missing
-row	real_small_bea_use71	concor_missing_depth2
 row	real_small_bea_use71	pn_centrality_coupled
 row	real_small_bea_use71	pn_centrality_signed_coupled
 row	real_small_bea_use71	pn_centrality_signed_in_coupled
-row	real_small_borders_africa	concor_missing
-row	real_small_borders_africa	concor_missing_depth2
 row	real_small_borders_africa	pn_centrality_coupled
 row	real_small_borders_africa	pn_centrality_signed_coupled
 row	real_small_borders_africa	pn_centrality_signed_in_coupled
-row	real_small_borders_europe	concor_missing
-row	real_small_borders_europe	concor_missing_depth2
 row	real_small_borders_europe	pn_centrality_coupled
 row	real_small_borders_europe	pn_centrality_signed_coupled
 row	real_small_borders_europe	pn_centrality_signed_in_coupled
-row	real_small_glottolog_chibchan	concor_missing
-row	real_small_glottolog_chibchan	concor_missing_depth2
 row	real_small_glottolog_chibchan	pn_centrality_coupled
 row	real_small_glottolog_chibchan	pn_centrality_signed_coupled
 row	real_small_glottolog_chibchan	pn_centrality_signed_in_coupled
-row	real_small_go_slim	concor_missing
-row	real_small_go_slim	concor_missing_depth2
 row	real_small_go_slim	pn_centrality_coupled
 row	real_small_go_slim	pn_centrality_signed_coupled
 row	real_small_go_slim	pn_centrality_signed_in_coupled
-row	real_small_osm_village	concor_missing
-row	real_small_osm_village	concor_missing_depth2
 row	real_small_osm_village	pn_centrality_coupled
 row	real_small_osm_village	pn_centrality_signed_coupled
 row	real_small_osm_village	pn_centrality_signed_in_coupled
-row	real_small_senate_month	concor_missing
-row	real_small_senate_month	concor_missing_depth2
 row	real_small_state_migration	pn_centrality_coupled
 row	real_small_state_migration	pn_centrality_signed_coupled
 row	real_small_state_migration	pn_centrality_signed_in_coupled
@@ -1194,11 +1147,9 @@ row	real_small_activsg200	group_shares
 row	real_small_activsg200	hierarchy
 row	real_small_activsg200	hierarchy_weighted
 row	real_small_activsg200	kpp_distance_reach_optimum_k2
-row	real_small_activsg200	kpp_distance_reach_single_weighted
 row	real_small_activsg200	kpp_fragmentation_single
 row	real_small_activsg200	layout_stress_value
 row	real_small_activsg200	layout_stress_value_weighted
-row	real_small_activsg200	network_autocorrelation_correlation
 row	real_small_activsg200	rem_cyclic_product
 row	real_small_activsg200	rem_shared_in_product
 row	real_small_activsg200	rem_shared_out_product
@@ -1268,7 +1219,6 @@ row	real_small_bea_use71	kpp_fragmentation_single
 row	real_small_bea_use71	kpp_fragmentation_single_all
 row	real_small_bea_use71	kpp_m_reach_optimum_k3
 row	real_small_bea_use71	layout_stress_value
-row	real_small_bea_use71	network_autocorrelation_correlation
 row	real_small_bea_use71	rem_cyclic_product
 row	real_small_bea_use71	rem_shared_in_product
 row	real_small_bea_use71	rem_shared_out_product
@@ -1337,7 +1287,6 @@ row	real_small_borders_africa	kpp_fragmentation_single
 row	real_small_borders_africa	kpp_fragmentation_single_all
 row	real_small_borders_africa	kpp_m_reach_optimum_k3
 row	real_small_borders_africa	layout_stress_value
-row	real_small_borders_africa	network_autocorrelation_correlation
 row	real_small_borders_africa	rem_cyclic_product
 row	real_small_borders_africa	rem_shared_in_product
 row	real_small_borders_africa	rem_shared_out_product
@@ -1407,7 +1356,6 @@ row	real_small_borders_europe	kpp_fragmentation_single
 row	real_small_borders_europe	kpp_fragmentation_single_all
 row	real_small_borders_europe	kpp_m_reach_optimum_k3
 row	real_small_borders_europe	layout_stress_value
-row	real_small_borders_europe	network_autocorrelation_correlation
 row	real_small_borders_europe	rem_cyclic_product
 row	real_small_borders_europe	rem_shared_in_product
 row	real_small_borders_europe	rem_shared_out_product
@@ -1477,7 +1425,6 @@ row	real_small_glottolog_chibchan	kpp_fragmentation_single
 row	real_small_glottolog_chibchan	kpp_fragmentation_single_all
 row	real_small_glottolog_chibchan	kpp_m_reach_optimum_k3
 row	real_small_glottolog_chibchan	layout_stress_value
-row	real_small_glottolog_chibchan	network_autocorrelation_correlation
 row	real_small_glottolog_chibchan	pl_outerplanar_valid
 row	real_small_glottolog_chibchan	rem_cyclic_product
 row	real_small_glottolog_chibchan	rem_shared_in_product
@@ -1548,7 +1495,6 @@ row	real_small_go_slim	kpp_fragmentation_single
 row	real_small_go_slim	kpp_fragmentation_single_all
 row	real_small_go_slim	kpp_m_reach_optimum_k3
 row	real_small_go_slim	layout_stress_value
-row	real_small_go_slim	network_autocorrelation_correlation
 row	real_small_go_slim	pl_outerplanar_valid
 row	real_small_go_slim	rem_cyclic_product
 row	real_small_go_slim	rem_shared_in_product
@@ -1622,7 +1568,6 @@ row	real_small_osm_village	kpp_fragmentation_single_all
 row	real_small_osm_village	kpp_m_reach_optimum_k3
 row	real_small_osm_village	layout_stress_value
 row	real_small_osm_village	layout_stress_value_weighted
-row	real_small_osm_village	network_autocorrelation_correlation
 row	real_small_osm_village	rem_cyclic_product
 row	real_small_osm_village	rem_shared_in_product
 row	real_small_osm_village	rem_shared_out_product
@@ -1682,7 +1627,6 @@ row	real_small_senate_month	hierarchy
 row	real_small_senate_month	kpp_distance_reach_optimum_k2
 row	real_small_senate_month	kpp_fragmentation_single
 row	real_small_senate_month	layout_stress_value
-row	real_small_senate_month	network_autocorrelation_correlation
 row	real_small_senate_month	project_first_correlation
 row	real_small_senate_month	project_first_cosine
 row	real_small_senate_month	project_first_covariance
@@ -1751,15 +1695,12 @@ row	real_small_state_migration	fragmentation_strong
 row	real_small_state_migration	gmx_non_backtracking_ones
 row	real_small_state_migration	group_geometry_lonlat
 row	real_small_state_migration	group_geometry_planar
-row	real_small_state_migration	gt_plfit_xmin
-row	real_small_state_migration	gt_plfit_xmin_bounded
 row	real_small_state_migration	hierarchy
 row	real_small_state_migration	kpp_distance_fragmentation_single
 row	real_small_state_migration	kpp_fragmentation_single
 row	real_small_state_migration	kpp_fragmentation_single_all
 row	real_small_state_migration	kpp_m_reach_optimum_k3
 row	real_small_state_migration	layout_stress_value
-row	real_small_state_migration	network_autocorrelation_correlation
 row	real_small_state_migration	rem_cyclic_product
 row	real_small_state_migration	rem_shared_in_product
 row	real_small_state_migration	rem_shared_out_product
@@ -1895,7 +1836,6 @@ row	real_small_borders_europe	could_be_iso_d_perturbed
 row	real_small_borders_europe	flow_min_node_cut_weighted
 row	real_small_borders_europe	gt_voronoi_cells
 row	real_small_borders_europe	kpp_distance_reach_optimum_k2
-row	real_small_borders_europe	krackhardt_lubness
 row	real_small_borders_europe	lambda_sets
 row	real_small_borders_europe	n_clans_2
 row	real_small_borders_europe	n_cliques_2
@@ -1921,7 +1861,6 @@ row	real_small_glottolog_chibchan	could_be_iso_d_perturbed
 row	real_small_glottolog_chibchan	flow_min_node_cut_weighted
 row	real_small_glottolog_chibchan	gt_voronoi_cells
 row	real_small_glottolog_chibchan	kpp_distance_reach_optimum_k2
-row	real_small_glottolog_chibchan	krackhardt_lubness
 row	real_small_glottolog_chibchan	lambda_sets
 row	real_small_glottolog_chibchan	n_clans_2
 row	real_small_glottolog_chibchan	n_cliques_2
@@ -1946,7 +1885,6 @@ row	real_small_go_slim	bmatching_cardinality
 row	real_small_go_slim	could_be_iso_d_perturbed
 row	real_small_go_slim	flow_min_node_cut_weighted
 row	real_small_go_slim	gt_voronoi_cells
-row	real_small_go_slim	krackhardt_lubness
 row	real_small_go_slim	lambda_sets
 row	real_small_go_slim	n_clans_2
 row	real_small_go_slim	n_cliques_2
@@ -2139,3 +2077,73 @@ row	real_small_glottolog_chibchan	nxo_kosaraju_order
 row	real_small_go_slim	classical_mds_stress
 row	real_small_osm_village	classical_mds_stress
 row	real_small_senate_month	classical_mds_stress
+# Added by alarms-fix: agreement/lineage.toml now gives rustworkx's eigenvector, Katz and PageRank and
+# graphblas-algorithms' iterative measures NetworkX's lineage (rustworkx's docstrings say its
+# implementation is based on NetworkX's; the backend runs NetworkX's iteration). On empty and
+# single_node the three had been the agreeing sources of eigenvector_networkx against graph-tool,
+# which differs there; they are one source, so the two rows are split. Nothing lost a source: the
+# count was too low before. 42 more rows of the ten entries fall from two outside sources to the
+# definition and one, and stay corroborated.
+scope	entry	eigenvector_networkx
+row	empty	eigenvector_networkx
+row	single_node	eigenvector_networkx
+# Two rows of flow_min_node_cut (real_small_senate_month, real_small_state_migration): the terminals are
+# adjacent there, NetworkX answers the empty set for that and for terminals no path joins alike, and the
+# NA counted as its answer was the script's. python-igraph's unbounded flow is the one source left.
+# Added by wrap-fix: mixing_expansion_weighted was the seventh value of cut_measures_weighted, where our
+# script had divided NetworkX's weighted cut by the total weight in NetworkX's name, so the row counted two
+# sources. NetworkX divides by the number of edges (F280, a convention), so 10 rows have the definition
+# alone; the other two have a value worked by hand (answers/families/cut_measures_by_hand.toml). Nothing
+# lost a source: the count was too low before.
+scope	entry	mixing_expansion_weighted
+row	les_miserables	mixing_expansion_weighted
+row	real_small_activsg200	mixing_expansion_weighted
+row	real_small_bea_use71	mixing_expansion_weighted
+row	real_small_osm_village	mixing_expansion_weighted
+row	real_small_senate_month	mixing_expansion_weighted
+row	real_small_state_migration	mixing_expansion_weighted
+row	real_weights_dir	mixing_expansion_weighted
+row	real_weights_und	mixing_expansion_weighted
+row	weighted_dir	mixing_expansion_weighted
+row	weighted_und	mixing_expansion_weighted
+# Added by single-fix with batch-5: 16 rows of ord_dijkstra_unit, ord_dijkstra_weighted and ord_bidir_dijkstra
+# wait for graph-tool's values under the present definition (NA for the parent of the source and for a path that
+# does not exist); the values with the old marker were taken out, and these rows leave the list with the hosted
+# update. On the disconnected networks dm_center, dm_periphery and dm_barycenter have the definition's empty set
+# alone, now that NetworkX's error there is no answer (15 rows); on two directed networks no tool gives
+# cx_trophic_differences where the definition writes nan (2), and one row of eigenvector has two sources that
+# differ, each as declared.
+row	real_small_activsg200	ord_dijkstra_unit
+row	real_small_activsg200	ord_dijkstra_weighted
+row	real_small_bea_use71	cx_trophic_differences
+row	real_small_bea_use71	dm_barycenter
+row	real_small_bea_use71	dm_center
+row	real_small_bea_use71	dm_periphery
+row	real_small_bea_use71	ord_dijkstra_unit
+row	real_small_borders_africa	dm_barycenter
+row	real_small_borders_africa	dm_center
+row	real_small_borders_africa	dm_periphery
+row	real_small_borders_africa	ord_dijkstra_unit
+row	real_small_borders_africa	ord_dijkstra_weighted
+row	real_small_borders_europe	dm_barycenter
+row	real_small_borders_europe	dm_center
+row	real_small_borders_europe	dm_periphery
+row	real_small_borders_europe	ord_dijkstra_unit
+row	real_small_borders_europe	ord_dijkstra_weighted
+row	real_small_glottolog_chibchan	dm_barycenter
+row	real_small_glottolog_chibchan	dm_center
+row	real_small_glottolog_chibchan	dm_periphery
+row	real_small_glottolog_chibchan	ord_bidir_dijkstra
+row	real_small_glottolog_chibchan	ord_dijkstra_unit
+row	real_small_glottolog_chibchan	ord_dijkstra_weighted
+row	real_small_go_slim	dm_barycenter
+row	real_small_go_slim	dm_center
+row	real_small_go_slim	dm_periphery
+row	real_small_go_slim	eigenvector
+row	real_small_go_slim	ord_bidir_dijkstra
+row	real_small_go_slim	ord_dijkstra_unit
+row	real_small_go_slim	ord_dijkstra_weighted
+row	real_small_osm_village	ord_dijkstra_unit
+row	real_small_senate_month	ord_dijkstra_unit
+row	real_small_state_migration	cx_trophic_differences
+row	real_small_state_migration	ord_dijkstra_unit

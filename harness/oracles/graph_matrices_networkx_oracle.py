@@ -88,7 +88,7 @@ def compute(fx, e):
                                        weight=w).toarray())
     if fn == "gm_bethe_hessian":
         if G.number_of_edges() == 0:
-            return [NA]
+            raise unit.Refused("without edges the r passed to NetworkX is 0 / 0")
         # r is passed: the papers' regularizer sqrt(sum d^2 / sum d - 1) (Le and Levina 2015). The
         # function's default leaves the square root out (finding F136), so its default matrix is
         # the Bethe Hessian at another r, and what NetworkX contributes here is the matrix at the r
@@ -139,9 +139,10 @@ def compute(fx, e):
         return enc(nx.attr_matrix(G, edge_attr="weight" if e.get("weighted") else None,
                                   node_attr=lambda v: v % 3, rc_order=[0, 1, 2]))
     if fn == "gm_aperiodic":
-        if fx.n == 0 or not nx.is_strongly_connected(G):
-            return [NA]
-        return [1.0 if nx.is_aperiodic(G) else 0.0]
+        try:
+            return [1.0 if nx.is_aperiodic(G) else 0.0]
+        except nx.NetworkXException:
+            return [NA]      # NetworkX's own answer: "Graph is not strongly connected.", "Graph has no nodes."
     raise ValueError(fn)
 
 

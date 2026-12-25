@@ -4,92 +4,96 @@
 # graphs (Sporns and Zwi 2004), the small-world coefficients sigma
 # (Humphries and Gurney 2008) and omega (Telesford et al. 2011), and the
 # rich-club coefficient (Zhou and Mondragon 2004; Colizza et al. 2006), as
-# NetworkX 3.7 implements them. Format: see ../README.md; runners and
-# encodings in the area's definition oracle.
+# NetworkX 3.7 implements them. Format: see ../../README.md; runners and
+# encodings in a candidate's adapter.
 #
-# The entry and NetworkX draw from different random generators, so the
+# Two tools draw from different random generators, so the
 # swaps are compared through the contract every result must satisfy
-# (degrees kept, simple, connected where required, the number of edges),
-# which the NetworkX oracle checks on its own rewired graph and the
-# definition oracle states; [-1] where both fail (too few nodes or edges,
-# a disconnected input, no possible swap). Means over random graphs (sigma,
+# (degrees kept, no self-loop or parallel edge added, connected where required,
+# the number of edges), which the NetworkX oracle checks on its own rewired graph and the
+# definition oracle states; where both fail (too few nodes or edges, a
+# disconnected input, no possible swap) all write NA. Means over random graphs (sigma,
 # omega, the normalized rich club) are compared with a tolerance a few
 # times the spread of NetworkX's estimates across seeds. Every oracle reads
 # the fixture as a simple Graph or DiGraph.
 
 swap_double:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: double}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py)"
+      call: "the contract: degrees kept, no self-loop that G lacks (a loop of G may stay), as many edges, which a parallel edge would lower (rewiring_definition_oracle.py); NA where no swap exists"
     networkx:
-      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result"
+      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes"
 
 swap_connected:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: connected}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; -1 on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
+      call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; NA on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
     networkx:
-      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result"
+      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)"
 
 swap_directed:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: directed}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, simple, as many arcs; -1 where no such swap exists (every path of three arcs tried)"
+      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, no self-loop that G lacks, as many arcs; NA where no such swap exists (every path of three arcs tried)"
       note: >-
         The entry is this move, not degree-preserving rewiring in general: two disjoint arcs
-        0 -> 1, 2 -> 3 have no path of three arcs, so the value is -1 although exchanging their
+        0 -> 1, 2 -> 3 have no path of three arcs, so there is no value although exchanging their
         heads (0 -> 3, 2 -> 1) keeps every degree. That two-arc move is another procedure and
         would be another entry.
     networkx:
-      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result"
-      expect: [{instead: [-1]}]
+      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 100000, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (100,000 tries without 5 swaps, fewer than four nodes or three arcs)"
+      expect: [{instead: [NA]}]
       differs_when: [three_nodes]
-      differs_on: [real_small_bea_use71, real_small_borders_africa]
       reason: >-
-        A budgeted random search: NetworkX gives up after 500 tries without 5 valid swaps
-        (NetworkXAlgorithmError; the oracle writes -1) where the definition finds that a swap
-        exists. Measured: on bea_use71 (3,817 of the 4,970 possible arcs) under every seed 0 to
-        7, on borders_africa under seed 7 and 2 of the 7 others; whether the budget suffices is
-        a property of the draw, not of the network. On three nodes NetworkX raises ('DiGraph has
-        fewer than four nodes'; -1) whatever the arcs, though the directed triangle 0 -> 1 -> 2
-        -> 0 has a swap, its reversal (a -> c -> b -> a), which the definition finds.
+        On three nodes NetworkX raises ('DiGraph has fewer than four nodes'; NA) whatever the arcs,
+        though the directed triangle 0 -> 1 -> 2 -> 0 has a swap, its reversal
+        (a -> c -> b -> a), which the definition finds.
+      note: >-
+        A random search with a budget of tries, which our script sets: with 500 it gave up on
+        bea_use71 (3,881 of the 4,970 possible arcs) and borders_africa, where a try succeeds with
+        probability 0.0008 and 0.004, though a swap exists.
 
 reference_random:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: random}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; -1 on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
+      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; NA on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
     networkx:
       call: "nx.random_reference(G, niter = 2, seed = 7), contract checked on its result"
       undefined_on: [star8]
       undefined_reason: >-
-        every draw on a star is rejected and NetworkX redraws forever; the
-        entry stops each round after 100 (m + 1) rejected draws
+        every draw on a star is rejected and NetworkX redraws forever, so its call never
+        returns
 
 reference_lattice:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: lattice}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; -1 on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
+      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; NA on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
     networkx:
       call: "nx.lattice_reference(G, niter = 2, seed = 7), contract checked on its result"
       undefined_on: [star8]
       undefined_reason: >-
-        every draw on a star is rejected and NetworkX redraws forever; the
-        entry stops each round after 100 (m + 1) rejected draws
+        every draw on a star is rejected and NetworkX redraws forever, so its call never
+        returns
 
 small_world_sigma:
   non_numbers: [nan]
@@ -98,20 +102,21 @@ small_world_sigma:
   tolerance: {rel: 0, abs: 0.15}
   oracles:
     networkx:
-      call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)"
+      call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9"
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,
         twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
-        The means over random graphs are compared on the small networks
-        only, to keep the NetworkX oracle fast; on a star NetworkX's
-        random_reference redraws forever (every draw is rejected), where
-        no other graph with its degrees exists.
-        senate_month is a size skip: the ten seeds took 623 s, measured
-        alone on an idle machine, beyond the protocol's 600 s cell limit
-        (python-igraph's mean stays the reference there).
+        The means over random graphs are compared on the small networks only, to keep the NetworkX
+        oracle fast; on a star NetworkX's random_reference redraws forever (every draw is
+        rejected). senate_month is a size skip: the ten seeds took 623 s, measured alone on an
+        idle machine, beyond the protocol's 600 s cell limit (python-igraph's mean stays the
+        reference there). A disconnected network has no finite mean distance, and one node has no
+        pair, so the coefficient is not defined there.
     pyigraph:
-      call: "mean over seeds 0..9 (random.seed) of (C / C_r) / (L / L_r), transitivity and mean distance, C_r and L_r over 20 connected copies rewired by Graph.rewire(n = 40 m, allowed_edge_types = 'simple') (pyigraph_oracle.py); -1 when disconnected"
+      call: "mean over seeds 0..9 (random.seed) of (C / C_r) / (L / L_r), transitivity and mean distance, C_r and L_r over 20 connected copies rewired by Graph.rewire(n = 40 m, allowed_edge_types = 'simple') (pyigraph_oracle.py)"
+      undefined_when: [disconnected, null_graph, one_node]
       size_limit: {nodes: 500}
       size_reason: "a mean over random graphs, compared on the small networks"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
@@ -120,23 +125,37 @@ small_world_sigma:
       undefined_reason: >-
         as for NetworkX (the means over random graphs are compared on the small networks only). On
         activsg200 the script finds no connected rewiring in 100 draws.
+        A disconnected network has no finite mean distance, and one node has no pair, so the
+        coefficient is not defined there.
 
 small_world_omega:
-  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 10}
+  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 160}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.05}
   note: >-
-    Seeds are fixed on both sides, so the comparison is repeatable; the
-    tolerance (was 0.15) is about twice the largest difference seen (0.022).
+    Two means over 160 random draws are compared, each draw a mean over nrand = 10 rewired
+    graphs (1 600 random and 1 600 lattice references a value). Tolerance: 3.9 times the standard
+    error of the difference of two such means, sd sqrt(2 / 160) (the normal quantile at which the
+    networks compared all pass with probability above 0.999). The standard deviation of one draw
+    is widest on florentine, 0.111 over 600 seeds of nx.omega (kite 0.070, activsg200 0.009, karate
+    0.007), so 0.0124 for the difference and 0.048 for the bound, taken as 0.05 for the 3 % to
+    which 600 draws know a standard deviation. The draws are raised and not nrand, because C_l is
+    the largest clustering among a draw's nrand lattices, so nrand changes the value itself. The
+    script then takes 978 s (200 draws) to 1,271 s (160 draws, another runner) against 281 s with 10
+    draws, nearly all of it on real_small_senate_month.
   oracles:
     networkx:
-      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)"
+      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..159"
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
         multi_loops_und, path10, real_weights_und, southern_women, star8, twomode_random,
         twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         As for small_world_sigma; on path10 every clustering coefficient
-        is 0, so the value is 0 / 0, and NetworkX raises ZeroDivisionError.
+        is 0, so NetworkX divides 0 by 0 and raises
+        ZeroDivisionError.
+        A disconnected network has no finite mean distance, and one node has no pair, so the
+        coefficient is not defined there.
       note: >-
         No second tool computes this value. omega with niter 2 depends on
         NetworkX's own rewiring procedures stopped after two rounds per
@@ -155,9 +174,17 @@ rich_club:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "2 E_k / (N_k (N_k - 1)) for every k with N_k > 1, by direct counting; -1 with self-loops"
+      call: "2 E_k / (N_k (N_k - 1)) for every k with N_k > 1, by direct counting"
+      undefined_when: [loops]
+      undefined_reason: >-
+        The coefficient is defined on simple graphs (Zhou and Mondragon 2004): a self-loop is no
+        tie between two members of the club, and NetworkX refuses it.
     networkx:
-      call: "nx.rich_club_coefficient(G, normalized = False); -1 where it raises (self-loops)"
+      call: "nx.rich_club_coefficient(G, normalized = False)"
+      undefined_when: [loops]
+      undefined_reason: >-
+        The coefficient is defined on simple graphs (Zhou and Mondragon 2004): a self-loop is no
+        tie between two members of the club, and NetworkX refuses it.
 
 rich_club_normalized:
   params: {fn: rich_club, normalized: true, q: 20, n_samples: 200}
@@ -168,20 +195,23 @@ rich_club_normalized:
       size_limit: {nodes: 500}
       size_reason: >-
         the normalization averages 200 randomly rewired graphs drawn with NetworkX's own
-        generator, so a value is a sample mean: on networks of thousands of nodes it
-        differs from the entry's by sampling error (up to 0.4 on the coefficient at one degree)
-      call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
-        real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+        generator, so a value is a sample mean: on networks of thousands of nodes two such means
+        differ by sampling error (up to 0.4 on the coefficient at one degree)
+      call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7)"
+      undefined_when: [loops]
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
+        multi_loops_und, real_small_senate_month, real_weights_und, southern_women, star8,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und, complete6, single_node]
       undefined_reason: >-
         as for small_world_sigma (the normalization averages 200 rewired graphs). senate_month
         has 2,791 of the 2,856 possible ties between its 102 and 28 nodes, so few
         degree-preserving swaps exist: NetworkX's double_edge_swap does not reach its Q m =
         55,820 swaps within its 558,200 tries and raises (measured), while python-igraph's
         rewiring leaves the network nearly as it is (ratios 1 within 3e-15).
+        complete6 has no degree-preserving swap and single_node no pair of nodes: NetworkX
+        raises.
     pyigraph:
-      call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py); -1 where a mean is 0"
+      call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py)"
       size_limit: {nodes: 500}
       size_reason: "as for NetworkX: a sample mean over 200 rewired graphs, compared on the small networks"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
@@ -190,9 +220,7 @@ rich_club_normalized:
       undefined_reason: >-
         The small networks only, as for NetworkX; single_node has no pair of nodes, where igraph
         returns no coefficient.
-      expect: [{instead: [1, 1, 1, 1, 1]}]
-      differs_on: [complete6]
-      reason: >-
-        complete6 has no degree-preserving swap: igraph's rewire returns the graph unchanged, so
-        every rewired copy has the graph's own coefficients and the ratio is 1 at each of the five
-        degrees; NetworkX raises there (it finds no swap), which its side writes as -1.
+      note: >-
+        complete6 has no degree-preserving swap: igraph's rewire returns the graph unchanged, the
+        only graph with its degrees, and the ratio is 1 at each of the five degrees. NetworkX
+        raises there (it finds no swap).

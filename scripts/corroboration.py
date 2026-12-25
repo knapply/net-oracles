@@ -35,6 +35,14 @@ or validity companion row, an exact known answer, a second external tool);
 `restated_review` holds the tables to that form, and an entry of one that has
 no other source carries the reason kind `restated` from there.
 
+Readings. A [[restated]] table marked `reading = true` holds entries that are no measure at all: each
+computes what one tool returns under its own reading, so that the tool's declared difference in the
+measure's own entry can be held to a value (harness/declared.md). The entries of
+harness/manifest/readings.yaml are such a table by one line (`entries = "*"`, the tool of each being its
+`params.tool`: readings_tables writes them out). They carry the tool's lineage by the same rule, take no
+side of another lineage (restated_review), and their rows have the status `reading`: counted apart,
+never a source of a value and never waiting for one.
+
 Rows. A row is one (fixture, entry) of the small corpus whose sides are built
 as the reference packs build them (scripts/refpack.py rows). A side has a
 value when its class is `value` or `documented` and its golden exists; `bound`
@@ -59,6 +67,9 @@ being exact, agrees with a side within that side's own tolerance. The row's
     single         one lineage has a value
     split          two or more lineages have values and none agree (documented
                    conventions, or a difference the agreement lane reports)
+    reading        the entry computes a tool's own reading ([[restated]] with `reading = true`): the
+                   definition oracle restates that tool there, so the row checks the tool against
+                   its documentation and establishes no value
     constant       every side's reference is one constant on every fixture: no
                    value check (counted apart, never corroborated); summary.json says how many
                    the runner computes from the answered object, where a wrong object fails
@@ -176,9 +187,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import agreement as agr  # noqa: E402
+import golden_audit  # noqa: E402
 import refpack  # noqa: E402
 from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 
@@ -193,6 +206,7 @@ NO_VALUE = ROOT / "agreement" / "no_value.toml"
 LANES_MD = ROOT / "answers" / "lanes.md"
 ANSWERS = ROOT / "answers" / "families"
 DEFINITION = "definition"
+READING_TOOL = "params.tool"   # the `lineage` of a [[restated]] table whose entries each name their tool
 VALUED = ("value", "documented")
 
 # Second-source lanes of the lock plan, by manifest area. N11a and N11b are named
@@ -401,6 +415,23 @@ def steps_reasons(ent: dict, manifest: dict, lin: dict) -> dict:
 MIN_RESTATED_WORDS = 12
 
 
+def readings_tables(lin: dict, manifest: dict, area: dict) -> dict:
+    """`lin` with every [[restated]] table of lineage READING_TOOL written out: one table per tool,
+    with the entries of its area that name the tool in `params.tool` and that tool's lineage."""
+    out = []
+    for r in lin.get("restated", []):
+        if r.get("lineage") != READING_TOOL:
+            out.append(r)
+            continue
+        by = collections.defaultdict(list)
+        for e, s in manifest.items():
+            if area[e] == r.get("area") and _covers(r.get("entries", ()), e):
+                by[str((s.get("params") or {}).get("tool"))].append(e)
+        out += [dict(r, lineage=lineage_of({**lin, "restated": []}, t, es[0], r["area"]), entries=es, alone=True)
+                for t, es in sorted(by.items())]
+    return {**lin, "restated": out}
+
+
 def restated_of(lin: dict) -> dict:
     """{entry: its [[restated]] table} of agreement/lineage.toml."""
     return {e: r for r in lin.get("restated", []) for e in r.get("entries", [])}
@@ -433,19 +464,27 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
     """Problems of the [[restated]] tables: each names an area, the lineage of the tool whose
     procedure the definition restates (a tool that is an oracle of every listed entry), why, and
     what would corroborate the entries (`corroborated_by`); an entry is listed once, is an entry
-    of that area with a definition oracle, and is not also [[shared]]. every_area False (a
+    of that area with a definition oracle, and is not also [[shared]]. A table marked `reading = true`
+    holds no measure: its entries take no side of another lineage, and where each names its own tool
+    (`alone`, set by readings_tables) no side but the definition's; an entry that evaluates a reading
+    (params.fn) outside such a table fails. every_area False (a
     harness other than the repository's own, as the tests build): a table of an area the
     manifest does not hold is passed over."""
     problems = []
     seen = {}
     known = set(area.values())
+    marked = {e for r in lin.get("restated", []) if r.get("reading") for e in r.get("entries", ())}
+    for e, s in sorted(manifest.items()):
+        if (s.get("params") or {}).get("fn") == "reading" and e not in marked:
+            problems.append(f"agreement/lineage.toml: {e} computes a tool's reading and is in no [[restated]] table "
+                            f"with reading = true: it would count as a source")
     for i, r in enumerate(lin.get("restated", [])):
         where = f"agreement/lineage.toml: [[restated]] {i + 1} ({r.get('area', 'no area')})"
         if not every_area and r.get("area") not in known:
             continue
         keys = {"area", "lineage", "what", "entries", "why", "corroborated_by"}
-        if set(r) != keys:
-            problems.append(f"{where}: takes exactly {sorted(keys)}")
+        if set(r) - {"reading", "alone"} != keys or r.get("reading", True) is not True:
+            problems.append(f"{where}: takes exactly {sorted(keys)}, and `reading = true` for a tool's reading")
             continue
         if not isinstance(r["entries"], list) or not r["entries"]:
             problems.append(f"{where}: entries must be a list of manifest entries (no '*': each is reviewed)")
@@ -467,7 +506,15 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
             if DEFINITION not in {agr.base(o) for o in oracles}:
                 problems.append(f"{where}: {e} has no definition oracle, so nothing restates a tool there")
             tools = {lineage_of({**lin, "restated": []}, o, e, r["area"]) for o in oracles if agr.base(o) != DEFINITION}
-            if r["lineage"] not in tools:
+            extra = sorted(o for o in oracles if agr.base(o) != DEFINITION)
+            if r.get("alone"):
+                if extra:
+                    problems.append(f"{where}: {e} is a reading of {r['lineage']}; it takes no other oracle "
+                                    f"({', '.join(extra)}): the tool is held to it by the entry it reads")
+            elif r.get("reading") and tools - {r["lineage"]}:
+                problems.append(f"{where}: {e} is a reading of {r['lineage']} and has a side of another lineage "
+                                f"({', '.join(sorted(tools - {r['lineage']}))}): a reading is no value to corroborate")
+            elif r["lineage"] not in tools:
                 problems.append(f"{where}: {e} has no oracle of lineage {r['lineage']}, the tool it is said to restate")
             if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and _covers(s["entries"], e)
                    for s in lin["shared"]):
@@ -775,6 +822,14 @@ def area_of(manifest_rows) -> dict:
     return {key: Path(f).stem for f, key, _s in manifest_rows}
 
 
+def tags_of(harness: Path, fixture: str, cache: dict) -> set:
+    """The tags of a fixture with its direction, as the manifest's differs_when and undefined_when name them."""
+    if fixture not in cache:
+        m = json.loads((harness / "fixtures" / fixture / "meta.json").read_text())
+        cache[fixture] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return cache[fixture]
+
+
 def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = None, no_value: Path = NO_VALUE):
     lin = load_lineage()
     tree = Tree(harness)
@@ -792,6 +847,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     marker_rows = collections.Counter()
     restated = restated_of(lin)
 
+    lin = readings_tables(lin, manifest, area)
+    reads = {e for r in lin["restated"] if r.get("reading") for e in r["entries"]}
     areas_tools = collections.defaultdict(set)
     for e, s in manifest.items():
         for o in s.get("oracles") or {}:
@@ -834,6 +891,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             cases[(g, c["entry"])].append((f, c))
 
     cache: dict = {}
+    tags: dict = {}
     checks = []
     table = []
     disagreements = []
@@ -885,18 +943,22 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                 if A["lin"] == B["lin"]:
                     continue
                 tol = agr.pair_tol(A["row"], B["row"], agr.precision(spec, a), agr.precision(spec, b))
-                oc, detail = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"], tol)
+                laws = randomized.seed_pair(str(harness), manifest, spec, a, b, g, tags_of(harness, g, tags))
+                if laws:            # two means over seeds: judged by the laws of the seeds, not by a window
+                    oc, detail = agr.compare_distribution(*laws[:3])
+                else:
+                    oc, detail = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"], tol)
                 # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
                 # class value that both write no entry (no cut point, no bridge, an empty center)
                 if oc in ("agree", "vacuous") and not (a in ours and b in ours):
                     agrees[a].add(B["lin"])
                     agrees[b].add(A["lin"])
                 both_values = A["row"]["class"] == "value" and B["row"]["class"] == "value"
-                if oc == "differs" and both_values:
+                if oc == "differs" and both_values and not (laws and laws[3]):    # a law of its own is declared
                     disagreements.append({"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"],
                                           "rel": tol["rel"], "detail": detail})
                 # plants: one agreeing pair of value sides per area, compared by values
-                if (oc == "agree" and both_values and area[e] not in planted_areas and plant is None
+                if (oc == "agree" and both_values and area[e] not in planted_areas and plant is None and not laws
                         and spec.get("compare", "values") == "values" and not (A["partial"] or B["partial"])):
                     zero = tol["abs"] + tol["rel"] == 0
                     for name, factor, want in ((("ulp", 0, "differs"),) if zero
@@ -971,6 +1033,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         agreeing = max((len(a) for a in agrees.values()), default=0)
         if not valued:
             status = "unchecked"
+        elif e in reads:
+            status = "reading"
         elif ours == set(sides):
             status = "no_value"
         elif (all(Path(s["row"]["golden"]).stem in constant for s in sides.values())
@@ -982,7 +1046,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             status = "single"
         else:
             status = "split"
-        for o in (valued if status not in ("constant", "no_value") else []):
+        for o in (valued if status not in ("constant", "no_value", "reading") else []):
             tool = agr.base(o)
             vec_count[tool] += 1
             if len(agrees[o]) < 2:
@@ -1030,7 +1094,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             d["constant_rows"] += 1
         if t["status"] == "no_value":
             d["no_value_rows"] += 1
-        if t["status"] in ("unchecked", "constant", "no_value"):
+        if t["status"] == "reading":
+            d["lineages"] |= set(t["lineages"].split(";")) - {""}
+        if t["status"] in ("unchecked", "constant", "no_value", "reading"):
             continue
         d["rows"] += 1
         d[{"corroborated": "corroborated_rows", "single": "single_rows", "split": "split_rows"}[t["status"]]] += 1
@@ -1044,7 +1110,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             if c["entry"] in ent:
                 ent[c["entry"]]["answers"].add(f["id"])
     for d in ent.values():
-        d["status"] = (("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
+        d["status"] = ("reading" if d["entry"] in reads
+                       else ("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
                        else "corroborated" if d["corroborated_rows"] == d["rows"]
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
 
@@ -1089,7 +1156,7 @@ def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
             runs[m].add(t)
     out = []
     for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
-        if d["status"] in ("corroborated", "constant"):
+        if d["status"] in ("corroborated", "constant", "reading"):
             continue
         have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
         m = entry_measure.get(e, "")
@@ -1194,16 +1261,16 @@ def raise_problems(raised: dict, table: list[dict], ent: dict, where: str) -> li
 # Named reasons (agreement/no_second_source.toml): an entry that is uncorroborated or no-reference
 # by design says why, in one of these kinds. The lock needs `unexplained_entries` at zero.
 REASON_KINDS = {
-    "contract": "the value is a check of the candidate's own output (each property a correct output has, "
+    "contract": "the value is a check of an answer's own output (each property a correct output has, "
                 "one by construction); no other tool's output is what is checked, so no tool can give it",
     "refusal": "the row asks a tool to refuse inputs outside a stated domain (the reason of each is given beside "
                "it); tools differ in what they do there, so there is no common value to corroborate",
-    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is "
+    "bound": "every side is compared as a bound (compare le or ge): its value limits an answer's and is "
              "not an answer of its own, so there is no value to corroborate",
     "undefined": "no input of the corpus has a value: every side declares the measure undefined on every "
                  "fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
     "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
-                 "every fixture and the definition has no value of its own; the candidate's output is checked "
+                 "every fixture and the definition has no value of its own; an answer's output is checked "
                  "by its property entries instead",
     "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular "
               "to that tool (a rewiring run stopped short of convergence); another implementation draws other "
@@ -1331,8 +1398,16 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         reasons.setdefault(e, {"kind": "steps", "reason": why})
     unexplained = sorted(e for e, d in ent.items()
                          if d["status"] in ("uncorroborated", "no-reference") and e not in reasons)
+    if unexplained:             # waiting for the next run of a script is no reason, but the pages say it
+        due = {e for _o, _g, e in golden_audit.missing(
+            ROOT, {e: res["manifest"][e] for e in unexplained if e in res.get("manifest", {})},
+            golden_audit.small_metas(ROOT))}
+        for e in due:
+            ent[e] = dict(ent[e], waits=True)
     est = collections.Counter(d["status"] for d in ent.values())
     rst = collections.Counter(t["status"] for t in table)
+    readings = sorted(e for e, d in ent.items() if d["status"] == "reading")
+    restated = {e: r for e, r in restated.items() if e not in set(readings)}
     by_area = collections.defaultdict(collections.Counter)
     for d in ent.values():
         by_area[d["area"]][d["status"]] += 1
@@ -1424,6 +1499,9 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
                          ent[e]["status"] for e in restated if e in ent).items())),
                      "rows_one_source": sum(1 for t in table if t["entry"] in restated
                                             and t["status"] in ("single", "split"))},
+        "readings": {"entries": len(readings), "rows": rst["reading"],
+                     "by_lineage": dict(sorted(collections.Counter(
+                         res["restated"][e]["lineage"] for e in readings).items()))},
         "families": [{"id": f["id"], "measure": f["measure"], "cases": len(f["cases"]), "path": f["path"],
                       "graphs": sorted({c["graph"] for c in f["cases"]}), "verified_by": f["verified_by"],
                       "signed_by": f.get("signed_by", [])} for f in res["families"]],
@@ -1458,6 +1536,7 @@ PLAIN = {
     "undefined": "no network compared has a value",
 }
 REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a known answer the oracles compute
+WAITS = "a value of it is still to be written by the next run of the tools"
 NOTHING = "the reference is the same on every network, so a match says nothing about the tool"
 STATES = ("established", "one_source", "no_reference", "nothing_checked")
 
@@ -1470,7 +1549,7 @@ def plain_reason(e: str, d: dict, reasons: dict, restated: dict, names: dict) ->
     if kind == "restated":
         r = restated[e]
         return ONE_TOOL[r["what"]].format(tool=names.get(r["lineage"], r["lineage"]))
-    return PLAIN.get(kind, "no second source is named")
+    return PLAIN.get(kind, WAITS if d.get("waits") else "no second source is named")
 
 
 def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: dict) -> list[dict]:
@@ -1481,7 +1560,7 @@ def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: di
     for (e, _t), m in links.items():
         of[e].add(m)
     for e, d in sorted(ent.items()):
-        if d["status"] in ("corroborated", "partial") or constants.get(e, ("",))[0] in REAL_CONSTANT:
+        if d["status"] in ("corroborated", "partial", "reading") or constants.get(e, ("",))[0] in REAL_CONSTANT:
             continue
         state = {"uncorroborated": "one_source", "no-reference": "no_reference", "constant": "nothing_checked"}[d["status"]]
         detail = constants[e][1] if state == "nothing_checked" else reasons.get(e, {}).get("reason", "")
@@ -1502,6 +1581,8 @@ def measure_states(ent: dict, reasons: dict, lin: dict, links: dict, outcomes: d
         why, partial, good, seen = collections.defaultdict(list), [], 0, set()
         for e in sorted(of[m]):
             d = ent[e]
+            if d["status"] == "reading":        # a tool's own reading: it establishes no value and needs none
+                continue
             if d["status"] in ("corroborated", "partial"):
                 good += 1
                 if d["status"] == "partial":
@@ -1515,8 +1596,10 @@ def measure_states(ent: dict, reasons: dict, lin: dict, links: dict, outcomes: d
             else:
                 why[plain_reason(e, d, reasons, restated, names)].append(e)
                 seen.add("one_source" if d["status"] == "uncorroborated" else "no_reference")
+        if not (good or seen):
+            continue
         state = "established" if good else next(s for s in STATES if s in seen)
-        out.append({"measure": m, "state": state, "established_entries": good,
+        out.append({"measure": m, "state": state, "established_entries": good, "waits": not good and set(why) == {WAITS},
                     "open": [{"why": w, "entries": es} for w, es in sorted(why.items())], "partial": partial,
                     "unsettled": [{k: r[k] for k in ("on", "why", "settled_by")} for r in lin.get("unsettled", [])
                                   if set(r["entries"]) & of[m]]})

@@ -1,5 +1,5 @@
 # Density, components, fragmentation, centralization, closeness, harmonic
-# centrality, and eigenvector centrality. Format: see ../README.md.
+# centrality, and eigenvector centrality. Format: see ../../README.md.
 #
 # Undefined results (NaN) are written as nan by every oracle
 # (reference format 2:
@@ -18,8 +18,8 @@
 #                     `convention` argument of degree() and betweenness() in R.
 #
 # Entries named *_ucinet check the convention that follows UCINET's published
-# documentation (see the entry's documentation) against the definition
-# oracle; UCINET is never run (docs/drafts/direction.md).
+# documentation against the definition oracle; UCINET is never run
+# (../../method.md).
 
 degree_sna:
   params: {fn: degree_simple, mode: all, simple: max}
@@ -81,6 +81,12 @@ density:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
+      expect: [{values: [inf]}]
+      witness: [kpp_distance_reach_single--keyplayer--737241fd]
+      differs_when: [one_node]
+      reason: >-
+        Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition
+        has no value.
     definition:
       call: "edges / possible edges, counted directly (density_definition_oracle.py)"
     networkx:
@@ -88,9 +94,8 @@ density:
       expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: >-
-        NetworkX returns 0 for a graph with one node, where there are no
-        possible edges; igraph, sna, and the entry report the density as
-        undefined.
+        NetworkX returns 0 for a graph with one node, where there are no possible edges;
+        igraph and sna report the density as undefined.
     igraph:
       call: "igraph::edge_density(g, loops = FALSE)"
     sna:
@@ -98,9 +103,8 @@ density:
       expect: [{same_as: ergm}]
       differs_when: [loops, multi_edges]
       reason: >-
-        sna works on adjacency matrices, so parallel edges collapse to one
-        and self-loops are ignored; the entry's density of the simplified
-        network (density_simple) matches it.
+        sna works on adjacency matrices, so parallel edges collapse to one and self-loops
+        are ignored; the density of the simplified network (density_simple) matches it.
     pyigraph:
       call: "python-igraph: [g.density(loops=False)]"
     ergm:
@@ -108,9 +112,8 @@ density:
       expect: [{same_as: sna}]
       differs_when: [loops, multi_edges]
       reason: >-
-        A network object holds each tie once and no loops (multiple = FALSE,
-        loops = FALSE), so the edge count drops parallel edges and loops that
-        the entry's edge count keeps.
+        A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE),
+        so the edge count drops the parallel edges and loops that the measure counts.
       undefined_on: [single_node]
       undefined_reason: >-
         ergm gives no density for a network of one node.
@@ -156,26 +159,20 @@ density_simple:
         ergm gives no density for a network of one node.
     networkit:
       call: "nk.graphtools.density(G simple)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        With one node there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
+        convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
-      undefined_on: [single_node]
+      undefined_when: [one_node]
       undefined_reason: >-
         density_und() divides by n (n - 1) / 2 = 0 for one node
         (ZeroDivisionError).
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: density_und / density_dir, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{values: [nan]}]
-      differs_on:
-      - single_node
-      reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the entry
-        its undefined marker -1.'
 
 components_weak:
   params: {fn: components, kind: weak}
@@ -199,7 +196,7 @@ components_weak:
       call: "rx.weakly_connected_components(G) (connected_components when undirected)"
     sknetwork:
       call: "sknetwork.topology.get_connected_components(A, connection = 'weak')"
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
@@ -228,7 +225,7 @@ components_strong:
       call: "rx.strongly_connected_components(G) (connected_components when undirected)"
     sknetwork:
       call: "sknetwork.topology.get_connected_components(A, connection = 'strong')"
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
@@ -250,7 +247,7 @@ fragmentation:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the definition's value is exact to rounding.
+        on a 2500-node network).
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'weak')$csize"
 
 fragmentation_strong:
@@ -265,7 +262,7 @@ fragmentation_strong:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the definition's value is exact to rounding.
+        on a 2500-node network).
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'strong')$csize"
 
 closeness:
@@ -289,94 +286,48 @@ closeness:
         oracle writes nothing for a directed fixture) and has no value for a
         single node.
       reason: >-
-        netrankr takes 1 over the sum of the finite and infinite distances, so
-        a node that does not reach every other node gets 0 (an isolated node
-        too); the entry (and igraph) sum over the nodes reached, and leave a
-        node that reaches none undefined.
+        netrankr takes 1 over the sum of the finite and infinite distances, so a node that does
+        not reach every other node gets 0 (an isolated node too); the definition and igraph sum
+        over the nodes reached, and leave a node that reaches none undefined.
       expect: [{values: [0]}]
       differs_when: [disconnected]
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD) divided by n - 1 (NetworKit 11 returns the normalized value whatever the flag says)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        two_triangles_isolate, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_gnm_und_int_2500, mid_islands_3000, mid_messy_dir_int_2000, mid_messy_und_2000,
-        mid_plc_dir_4000, mid_sbm_dir_3000, mid_twomode_2500, real_mid_biogrid_pombe,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_minnesota,
-        real_mid_openflights_routes, real_mid_osm_town, real_mid_us_counties]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
-        The sized networks named here have an unreachable pair, and NetworKit refuses them: 'the
-        standard definition of closeness is not defined on disconnected graphs' (sized run
-        51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and the 0
+        it gives a single node cannot be divided by n - 1 = 0, the step from its normalized value
+        to this one.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
-        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
-        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
-        listed were checked by re-running that reading over breadth-first distances: it gives the
-        tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets Infinity (1 / 0); the definition uses the reachable nodes only
+        (unreachable: ignore) and marks a node that reaches no other as undefined.
     boost:
       call: 'Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 /
         (sum of distances) (oracles/system/boost/oracle.cpp)'
-      expect: [{same_as: jgrapht}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{values: [0, inf]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
-        distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively 0),
-        and the lone node of a one-node network gets Infinity (1/0); the entry uses the
-        reachable nodes only (unreachable: ignore) and marks a node reaching no other as undefined.
-        Listed fixtures contain such nodes. The real networks listed were checked by re-running that
-        reading over breadth-first distances: it gives the tool's values exactly (within 1e-12).
+        BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable distance,
+        so a node that cannot reach every other node gets about 5.6e-309 (effectively 0), and the lone
+        node of a one-node network gets Infinity (1 / 0); the definition uses the reachable nodes only
+        (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g, norm = False) (graphtool_core_oracle.py)"
       expect: [{values: [inf]}]
       differs_when: [isolates, not_strongly_connected]
       reason: >-
         At a node that reaches no other node the entry's closeness is undefined (nan; 1 over an
-        empty sum); graph-tool's documented convention takes the distance to an unreachable node as
-        0, so it writes 1/0 = inf there. Such a node is an isolate, or a node without out-arcs of a
-        network that is not strongly connected. Checked on the 13 fixtures where it differs: inf
-        exactly at the nodes whose reachability is 0, and equal to the definition (1e-9) at every
-        other node.
+        empty sum); graph-tool's documented convention takes the distance to an unreachable node
+        as 0, so it writes 1/0 = inf there. Such a node is an isolate, or a node without out-arcs
+        of a network that is not strongly connected. Checked on the 13 fixtures where it differs:
+        inf exactly at the nodes whose reachability is 0, and equal to the definition (1e-9) at
+        every other node.
 
 closeness_normalized:
   non_numbers: [nan, NA]
@@ -387,17 +338,14 @@ closeness_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       expect: [{values: [0]}]
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair,
-                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                   two_triangles_isolate, weighted_dir]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         Gephi's closeness is (nodes reached) / (sum of distances to them), the entry's
-        unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated,
-        or a sink in a directed network); the entry leaves closeness undefined there (reported
-        -1). setNormalized does not change it. The real networks listed were checked by re-running
-        that reading over breadth-first distances: it gives the tool's values exactly (within
-        1e-12).
+        unreachable: ignore reading, but it gives 0 to a node that reaches no other node
+        (isolated, or a sink in a directed network); closeness is undefined there (-1).
+        setNormalized does not change it. The real networks listed were checked by
+        re-running that reading over breadth-first distances: it gives the tool's values
+        exactly (within 1e-12).
     definition:
       call: "reached / sum of exact distances"
     igraph:
@@ -406,39 +354,29 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        two_triangles_isolate, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_gnm_und_int_2500, mid_islands_3000, mid_messy_dir_int_2000, mid_messy_und_2000,
-        mid_plc_dir_4000, mid_sbm_dir_3000, mid_twomode_2500, real_mid_biogrid_pombe,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_minnesota,
-        real_mid_openflights_routes, real_mid_osm_town, real_mid_us_counties]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
-        The sized networks named here have an unreachable pair, and NetworKit refuses them: 'the
-        standard definition of closeness is not defined on disconnected graphs' (sized run
-        51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs').
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       expect: [{values: [0]}]
-      differs_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_europe, real_small_glottolog_chibchan, weighted_dir]
+      differs_when: [not_strongly_connected]
       reason: >-
         Closeness() sets the score of every node that does not reach all others to 0
-        (ranking/closeness.py); the entry ignores unreachable nodes and leaves a node that
+        (ranking/closeness.py); the definition ignores unreachable nodes and leaves a node that
         reaches none undefined. The real networks listed were checked by re-running that reading
         over breadth-first distances: it gives the tool's values exactly (within 1e-12).
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa,
-                     real_small_go_slim, single_node, two_triangles_isolate]
+      undefined_when: [disconnected, edgeless, one_node]
       undefined_reason: >-
-        Closeness() requires a connected graph ('The graph is expected to be connected') or rejects
-        an empty matrix. scikit-network refuses a graph that is not connected ('The graph is
+        Closeness() requires a connected graph ('The graph is expected to be connected') and rejects
+        an empty matrix (loops are left out, so one node has none). scikit-network refuses a graph that is not connected ('The graph is
         expected to be connected'): borders_africa and go_slim have several components.
     published:
       call: closeness as printed (Krackhardt 1990; Zachary karate; Florentine)
@@ -450,28 +388,12 @@ closeness_normalized:
       undefined_reason: the literature tables cover only the classic networks
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{values: [0, nan]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
-        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
-        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
-        listed were checked by re-running that reading over breadth-first distances: it gives the
-        tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g, norm = True) (graphtool_core_oracle.py)"
 
@@ -489,42 +411,24 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
-        real_small_go_slim, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_messy_dir_int_2000, mid_plc_dir_4000, mid_sbm_dir_3000,
-        real_mid_commuting_counties, real_mid_copenhagen, real_mid_glottolog_full,
-        real_mid_hemibrain_mb, real_mid_openflights_routes, real_mid_osm_town]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
-        The sized networks named here have an unreachable pair, and NetworKit refuses them: 'the
-        standard definition of closeness is not defined on disconnected graphs' (sized run
-        51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs').
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - weighted_dir
+      expect: [{values: [0, nan]}]
+      differs_when: [not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
-        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
-        reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
-        listed were checked by re-running that reading over breadth-first distances: it gives the
-        tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g with arcs reversed, norm = True) (graphtool_core_oracle.py)"
 
@@ -537,10 +441,10 @@ closeness_all:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality' (oracles/system/gephi/Oracle.java)"
       expect: [{values: [0]}]
-      differs_on: [empty, real_small_borders_africa, real_small_go_slim]
+      differs_when: [isolates]
       reason: >-
-        Gephi gives 0 to a node that reaches no other node; the entry leaves closeness undefined
-        there (reported -1). The real networks listed were checked by re-running that reading over
+        Gephi gives 0 to a node that reaches no other node; closeness is undefined there
+        (-1). The real networks listed were checked by re-running that reading over
         breadth-first distances: it gives the tool's values exactly (within 1e-12).
     definition:
       call: "reached / sum of exact distances, direction ignored"
@@ -550,18 +454,16 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, real_small_borders_africa, real_small_go_slim, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_openflights_routes,
-        real_mid_osm_town]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
-        The sized networks named here have an unreachable pair, and NetworKit refuses them: 'the
-        standard definition of closeness is not defined on disconnected graphs' (sized run
-        51437316063).
+        NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
+        closeness is not defined on disconnected graphs'), here the undirected reading.
     graphtool:
       call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
@@ -576,12 +478,6 @@ closeness_wf:
       call: "nx.closeness_centrality(G) (wf_improved = True, the default)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
 
@@ -679,31 +575,36 @@ closeness_weighted:
         tool; the definition, NetworKit, JGraphT and graph-tool agree there.
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month,
-        weighted_dir, mid_gnm_dir_real_2500, mid_gnm_und_int_2500, mid_messy_dir_int_2000,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_hemibrain_mb,
-        real_mid_osm_town]
-      undefined_when: [negative_weights]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see weights taken as path lengths. Lengths of
-        0 belong to the domain: the distance is still the shortest, 0 is a term of the sum like any
-        other, and only a node whose whole sum is 0 has no reciprocal. A negative length does not.
-        On bea_use71 one arc has the length -156 and no cycle is negative, so the distances exist,
-        but a node's sum can be negative, whose reciprocal ranks the nearest node as the farthest,
-        or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive, igraph and
-        graph-tool refuse. On senate_month cycles of negative length leave no shortest distance at
-        all (NetworKit's search did not end there). The tag negative_weights declares the same on
-        every input with a negative weight, so the real networks of the sized tier are covered too.
-        The sized networks named here have an unreachable pair, and NetworKit refuses them: 'the
-        standard definition of closeness is not defined on disconnected graphs' (sized run
-        51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'). Lengths of 0 belong to the domain: the distance is still the shortest, 0 is
+        a term of the sum like any other, and only a node whose whole sum is 0 has no reciprocal. A
+        negative length does not. On bea_use71 one arc has the length -156 and no cycle is negative,
+        so the distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest
+        node as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not
+        positive, igraph and graph-tool refuse. On senate_month cycles of negative length leave no
+        shortest distance at all (NetworKit's search did not end there). The tag negative_weights
+        declares the same on every input with a negative weight, so the real networks of the sized
+        tier are covered too.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      expect: [{values: [0, nan]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
+      reason: >-
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
         Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
         sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
@@ -714,13 +615,6 @@ closeness_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - weighted_dir
-      reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks
-        a node reaching no other as undefined. Fixtures listed are those with such nodes.'
     graphtool:
       call: "gt.closeness(g, weight = g.ep.weight, norm = True) (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -864,12 +758,6 @@ harmonic:
         centiserve rejects a graph of one node.
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = False)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     jgrapht:
       call: 'JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     graphtool:
@@ -884,17 +772,14 @@ harmonic_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       expect: [{ge: true}]
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und,
-                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the entry
-        by n - 1 (the standard normalization); the two agree when every node reaches every other.
-        Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in
-        docs/drafts/correctness_findings.md. The real networks listed were checked by re-running that
-        reading over breadth-first distances: it gives the tool's values exactly (within 1e-12). A node
-        reaches at most n - 1 others, so Gephi's divisor is never the larger and its value never the
-        smaller.
+        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the
+        definition by n - 1 (the standard normalization); the two agree when every node reaches
+        every other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. The
+        real networks listed were checked by re-running that reading over breadth-first distances:
+        it gives the tool's values exactly (within 1e-12). A node reaches at most n - 1 others, so
+        Gephi's divisor is never the larger and its value never the smaller.
     definition:
       call: "sum of 1 / distance, divided by n - 1"
     igraph:
@@ -904,18 +789,12 @@ harmonic_normalized:
       expect: [{values: [nan]}]
       differs_when: [edge_case]
       reason: >-
-        For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph
-        and the entry report 0, since there are no other nodes.
+        For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the
+        definition give 0, since there are no other nodes.
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = True)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     graphtool:
       call: "gt.closeness(g, harmonic = True, norm = True) (graphtool_core_oracle.py)"
       expect: [{values: [nan]}]
@@ -1057,34 +936,29 @@ eigenvector:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
+      tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+      note: the tolerance is that of the reading, which the tool's rounding over a million steps needs
+      everywhere: the tool's iteration has not converged on most networks of any kind, and no fixture tag marks those
+      expect: [{same_as: definition/eigenvector_as_gephi}]
+      differs_when: [directed, undirected]
+      reason: >-
+        Defect F014: Gephi's value is an iterate that has not converged, and nothing in its output says
+        so. Its power iteration never clears its sums (z = z + A x, x = z / max z), so what is left of
+        another eigenvalue falls as a power of the number of steps, not geometrically: after the 10^6
+        steps asked for here the value is about 1e-3 from the eigenvector on most of the corpus, 0.013
+        on les_miserables, 0.42 on osm_village and 0.50 on activsg200, where igraph, python-igraph and
+        the definition agree to 1e-14. It also counts an undirected self-loop once, where the entry
+        counts it twice, and returns 0 on a network without edges. The reading gives its value on every
+        fixture.
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
-        The largest eigenvalue of the adjacency matrix is repeated (2 and 2: the two triangles are
-        identical components), so the principal eigenvector is not unique, as the definition, igraph
-        and python-igraph declare. Gephi's iterate from all ones gives 1 to the six triangle nodes
-        and 0 to the isolate, one of the leading eigenvectors; igraph's and python-igraph's are
-        others.
-      differs_when: [edgeless]
-      differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
-                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village]
-      reason: >-
-        Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a
-        convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
-        of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02
-        (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the
-        entry returns the all-ones vector (any vector is an eigenvector of the zero matrix).
-        Gephi counts an undirected self-loop once in the adjacency matrix; the entry's default
-        counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und). On the real
-        networks listed Gephi's vector is 0.026 (borders_africa) to 0.5 (activsg200) from the
-        converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
-        directed three it lies closest (0.003 to 0.15) to the power iterate from all ones after 6 to
-        14 steps, so it is an unconverged iterate; its stopping rule is not identified. go_slim is
-        acyclic (every eigenvalue 0, so no principal eigenvector: the definition has no value):
-        igraph and python-igraph give 1 to the 92 nodes without an outgoing tie in the mode's
-        direction and 0 to the rest, while Gephi's iterate has decayed to near 0 there.
+        two_triangles_isolate: the largest eigenvalue of the adjacency matrix is repeated (2 and 2: the
+        two triangles are identical components), so the principal eigenvector is not unique, as the
+        definition, igraph and python-igraph declare; Gephi's iterate from all ones gives 1 to the six
+        triangle nodes and 0 to the isolate, one of the leading eigenvectors; igraph's and
+        python-igraph's are others.
     definition:
-      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue"
+      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py)"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -1108,11 +982,10 @@ eigenvector:
       witness: [eigenvector--igraph--11156c9e]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        When several components (strong components of a digraph) share the
-        largest eigenvalue the principal eigenvector is not unique, and the
-        split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call). Graphs
-        where the leading eigenvalue is simple must match.
+        When several components (strong components of a digraph) share the largest
+        eigenvalue the principal eigenvector is not unique, and the split between them
+        depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where
+        the leading eigenvalue is simple must match.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=None)"
       undefined_on: [two_triangles_isolate]
@@ -1123,31 +996,48 @@ eigenvector:
         vector and the library version.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs looked at show none. What had been declared:
-        When several components (strong components of a digraph) share the
-        largest eigenvalue the principal eigenvector is not unique, and the
-        split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call). Graphs
-        where the leading eigenvalue is simple must match.
+        established value, and the fuzz runs looked at show none. What had been declared: When
+        several components (strong components of a digraph) share the largest eigenvalue the
+        principal eigenvector is not unique, and the split between them depends on the starting
+        vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is
+        simple must match.
     graphtool:
-      call: "gt.eigenvector(g, epsilon = 1e-15)[1], scaled to largest 1 (graphtool_core_oracle.py)"
+      call: "gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
+        (graphtool_core_oracle.py)"
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
         Two components share the largest eigenvalue, so there is no unique leading eigenvector (as
         the definition declares).
       differs_when: [edgeless, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
-        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). On a directed network that is not strongly connected the leading eigenvector
-        need not be singled out or well conditioned: when every eigenvalue is 0 (an acyclic network,
-        such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's
-        direction, while graph-tool's shifted power iteration ends concentrated on a few of them;
-        and when two strong components linked by arcs share the leading eigenvalue (a Jordan block)
-        the eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
-        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver is
-        6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the other
-        such fixtures graph-tool agrees.
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
+        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
+        ones (as igraph). On a directed network that is not strongly connected the leading
+        eigenvector need not be singled out or well conditioned: when every eigenvalue is 0 (an
+        acyclic network, such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie
+        in the mode's direction, while graph-tool's shifted power iteration ends concentrated on a
+        few of them; and when two strong components linked by arcs share the leading eigenvalue (a
+        Jordan block) the eigenvector is unique but the power iteration approaches it only as 1 /
+        k in k steps (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a
+        dense solver is 6e-9 from it). The tag not_strongly_connected holds wherever either
+        applies; on the other such fixtures graph-tool agrees.
+    networkit:
+      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), in absolute value, scaled to largest 1"
+      expect: [{same_as: definition/eigenvector_as_networkit}]
+      undefined_when: [directed]
+      undefined_reason: >-
+        On a directed graph the iteration need not end: the lengths of the iterates of the arcs 0 ->
+        1 of weight 5 and 1 -> 0 of weight 3 alternate for ever, and NetworKit does not return
+        (F064).
+      differs_when: [undirected]
+      reason: >-
+        NetworKit stops its power iteration when the lengths of two successive iterates differ by at
+        most tol (1e-9, its default), whatever the vector still does: 1e-9 to 1e-4 from the eigenvector on most fixtures and 0.26 on activsg200 weighted, and on a bipartite graph, where the length settles at once,
+        it returns one of the two vectors the iteration alternates between (the path of three nodes:
+        0.408, 0.816, 0.408 for 0.5, 0.707, 0.5; F064, a defect). It counts an undirected self-loop
+        once, the entry twice. The reading, the same iteration with the same test, agrees with it to
+        3e-15 on 500 random graphs.
+
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1171,39 +1061,33 @@ eigenvector_networkx:
         igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
         rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     networkx:
-      call: "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim]
+      call: "nx.eigenvector_centrality_numpy(G, max_iter = 100000, tol = 0)"
+      undefined_when: [disconnected, not_strongly_connected, one_node]
       undefined_reason: >-
-        NetworkX raises an error: its power iteration does not converge on
-        these networks (disconnected, or without a unique leading
-        eigenvector).
-        Real small networks: bea_use71, borders_africa, borders_europe, glottolog_chibchan and
-        go_slim are not strongly connected, and nx.eigenvector_centrality_numpy raises
-        AmbiguousSolution ('does not give consistent results for disconnected graphs'): the leading
-        eigenvector of a reducible matrix need not be unique or positive.
+        NetworkX refuses a graph that is not (strongly) connected, where the leading eigenvector
+        need not be unique (AmbiguousSolution: 'does not give consistent results for disconnected
+        graphs'), and on one node ARPACK is given no room for a vector (TypeError).
     rustworkx:
-      call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_house_session, real_mid_minnesota]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_glottolog_full, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
-        x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
-        FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
-        rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
-        On copenhagen, glottolog_full, house_session and minnesota the script's stopping rule, tol =
-        1e-14 within 100000 steps, is not met either (FailedToConverge, sized run 51437316063). That is
-        the rule of the script, not a vector left undefined: rustworkx converges on copenhagen and
-        glottolog_full at tol = 1e-13 and on house_session at 1e-12.
+        rustworkx raises FailedToConverge. Without a directed cycle (pair, one arc;
+        glottolog_chibchan, go_slim, glottolog_full) A is nilpotent and the shifted power iteration
+        x <- x + A^T x (rustworkx-core centrality.rs) converges only like 1/k. On copenhagen
+        (parallel contacts, eigenvalues 1440.419 and -1440.307) and house_session (bipartite, 553.09
+        and -553.09) the step stops shrinking at the rounding of sums of that size, above the
+        threshold n 1e-14: a numpy copy of the iteration stays at a step of 1.1e-10 on house_session
+        from 9,000 to 60,000 steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen
+        at tol 1e-13 but not at 3e-14.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/eigenvector_networkx_as_graphblas}]
       power_tol: 1.0e-14
       differs_when: [multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the entry counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge.
       undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         On the single arc A is nilpotent and the power iteration converges only like 1/k;
@@ -1212,7 +1096,7 @@ eigenvector_networkx:
         (PowerIterationFailedConvergence).
     graphtool:
       call: >-
-        gt.eigenvector(g, epsilon = 1e-15)[1], scaled to unit length (graphtool_core_oracle.py)
+        gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length (graphtool_core_oracle.py)
       differs_when: [edgeless, loops, not_strongly_connected]
       reason: >-
         graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
@@ -1247,7 +1131,6 @@ eigenvector_weighted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)) on the weighted network, node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
       expect: [{same_as: gephi/eigenvector}]
       differs_when: [weighted]
       reason: "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights."
@@ -1275,15 +1158,13 @@ eigenvector_weighted:
       witness: [blockmodel_criterion_structural--blockmodeling--778adfb6]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        When several components (strong components of a digraph) share the
-        largest eigenvalue the principal eigenvector is not unique, and the
-        split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call). Graphs
-        where the leading eigenvalue is simple must match.
-        On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
-        returns 0 at every node (F104); python-igraph gives the Perron vector.
-        Where only arcs of weight 0 close the cycles igraph also returns 0 at
-        every node, as python-igraph does (F113).
+        When several components (strong components of a digraph) share the largest
+        eigenvalue the principal eigenvector is not unique, and the split between them
+        depends on the starting vector (degree-based in igraph's ARPACK call). Graphs where
+        the leading eigenvalue is simple must match. On osm_village, strongly connected but
+        with eigenvalues 72.34 and -72.34, igraph returns 0 at every node (F104);
+        python-igraph gives the Perron vector. Where only arcs of weight 0 close the cycles
+        igraph also returns 0 at every node, as python-igraph does (F113).
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=w)"
       undefined_on: [real_mid_fem_mesh2d]
@@ -1294,39 +1175,55 @@ eigenvector_weighted:
       witness: [clustering_barrat--any--24805561]
       differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        When several components (strong components of a digraph) share the
-        largest eigenvalue the principal eigenvector is not unique, and the
-        split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call). Graphs
-        where the leading eigenvalue is simple must match. Where the arcs of
-        positive weight form no cycle but an arc of weight 0 closes one,
-        python-igraph returns 0 at every node, which is no eigenvector (F113);
-        no fixture has such a graph.
+        When several components (strong components of a digraph) share the largest eigenvalue the
+        principal eigenvector is not unique, and the split between them depends on the starting
+        vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is
+        simple must match. Where the arcs of positive weight form no cycle but an arc of weight 0
+        closes one, python-igraph returns 0 at every node, which is no eigenvector (F113); no
+        fixture has such a graph.
     graphtool:
       call: >-
-        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to largest 1
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
-        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the same
-        for every side).
+        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the
+        same for every side).
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [edgeless, zero_weights, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
-        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the fuzz
-        run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
-        directed network that is not strongly connected the leading eigenvector need not be singled
-        out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as go_slim)
-        the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction, while
-        graph-tool's shifted power iteration ends concentrated on a few of them; and when two strong
-        components linked by arcs share the leading eigenvalue (a Jordan block) the eigenvector is
-        unique but the power iteration approaches it only as 1 / k in k steps (5.5e-6 from it after
-        10^6 steps on a 10-node graph of the fuzz run, where a dense solver is 6e-9 from it). The
-        tag not_strongly_connected holds wherever either applies; on the other such fixtures
-        graph-tool agrees.
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
+        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
+        ones (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the
+        fuzz run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
+        directed network that is not strongly connected the leading eigenvector need not be
+        singled out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as
+        go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction,
+        while graph-tool's shifted power iteration ends concentrated on a few of them; and when
+        two strong components linked by arcs share the leading eigenvalue (a Jordan block) the
+        eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
+        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver
+        is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
+        other such fixtures graph-tool agrees.
+    networkit:
+      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), in absolute value, scaled to largest 1"
+      expect: [{same_as: definition/eigenvector_weighted_as_networkit}]
+      undefined_when: [directed, negative_weights]
+      undefined_reason: >-
+        On a directed graph the iteration need not end: the lengths of the iterates of the arcs 0 ->
+        1 of weight 5 and 1 -> 0 of weight 3 alternate for ever, and NetworKit does not return
+        (F064). With negative weights no eigenvector of one sign is singled out, and on senate_month
+        NetworKit does not return either.
+      differs_when: [undirected]
+      reason: >-
+        NetworKit stops its power iteration when the lengths of two successive iterates differ by at
+        most tol (1e-9, its default), whatever the vector still does: 1e-9 to 1e-4 from the eigenvector on most fixtures and 0.26 on activsg200 weighted, and on a bipartite graph, where the length settles at once,
+        it returns one of the two vectors the iteration alternates between (the path of three nodes:
+        0.408, 0.816, 0.408 for 0.5, 0.707, 0.5; F064, a defect). It counts an undirected self-loop
+        once, the entry twice. The reading, the same iteration with the same test, agrees with it to
+        3e-15 on 500 random graphs.
+
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1349,20 +1246,19 @@ eigenvector_weighted_networkx:
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
       tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
-      undefined_on: [weighted_dir, real_small_bea_use71, real_mid_fem_mesh2d]
+      undefined_on: [real_mid_fem_mesh2d]
+      undefined_when: [disconnected, not_strongly_connected, one_node]
       undefined_reason: >-
-        weighted_dir: NetworkX's power iteration does not converge on this network.
-        Real small networks: bea_use71 is not strongly connected, and
-        nx.eigenvector_centrality_numpy raises AmbiguousSolution ('does not give consistent results
-        for disconnected graphs'): the leading eigenvector of a reducible matrix need not be unique
-        or positive.
+        As for eigenvector_networkx: NetworkX refuses a graph that is not (strongly) connected,
+        where the leading eigenvector need not be unique (AmbiguousSolution: 'does not give
+        consistent results for disconnected graphs').
         real_mid_fem_mesh2d: the two leading eigenvalues lie 8e-7 apart (4.5101517 and 4.5101510,
         inverse iteration on the factored matrix), and nx.eigenvector_centrality_numpy calls ARPACK
         from a random start vector, so the vector it returns is another mixture in every run: two
         hosted runs of the same script differed by 2.8e-5 where the largest entry is 0.020 (396
         summary cells, scheduled verify run 50643147449). One run's vector is no reference.
     rustworkx:
-      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
@@ -1383,47 +1279,48 @@ eigenvector_weighted_networkx:
         by r = 2.35440 / 2.36399 per step give at most n x tol x r / (1 - r) = 4.9e-10.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/eigenvector_weighted_networkx_as_graphblas}, {within: {abs: 1.0e-09}}]
       power_tol: 1.0e-14
       differs_when: [multi_edges]
       differs_on: [real_small_activsg200]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the entry counts each edge. On
-        activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74
-        and 76 (40-digit inverse iteration), which the dense eigendecomposition of the
-        definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power
-        iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step,
-        the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there,
-        above the pair tolerance.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge. On activsg200: the Perron vector
+        has components of 9.96e-14 and 9.24e-14 at nodes 74 and 76 (40-digit inverse iteration),
+        which the dense eigendecomposition of the definition oracle (0 below 1e-13) and NetworkX's
+        ARPACK vector reproduce; the power iterations of rustworkx and graphblas-algorithms (to
+        tol 1e-14 on the change per step, the second eigenvalue 2.35440 against 2.36399) stop with
+        2.77e-10 and 2.58e-10 there, above the pair tolerance.
     graphtool:
       call: >-
-        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to unit length
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
-        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the same
-        for every side).
+        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the
+        same for every side).
       witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, zero_weights, loops, not_strongly_connected]
       reason: >-
-        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
-        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the fuzz
-        run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
-        directed network that is not strongly connected the leading eigenvector need not be singled
-        out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as go_slim)
-        the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction, while
-        graph-tool's shifted power iteration ends concentrated on a few of them; and when two strong
-        components linked by arcs share the leading eigenvalue (a Jordan block) the eigenvector is
-        unique but the power iteration approaches it only as 1 / k in k steps (5.5e-6 from it after
-        10^6 steps on a 10-node graph of the fuzz run, where a dense solver is 6e-9 from it). The
-        tag not_strongly_connected holds wherever either applies; on the other such fixtures
-        graph-tool agrees. The entry counts an undirected self-loop once (loops: once); graph-tool's
-        adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On
-        multi_loops_und its value is the entry's with loops counted twice: it agrees there with the
-        definition of the twice-counting entry (or, for Katz, which has none, with the definition
-        oracle run with loops: twice, to 2e-16); a directed loop counts once either way.
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation
+        says so), where every vector is an eigenvector of the zero matrix and the entry takes all
+        ones (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the
+        fuzz run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
+        directed network that is not strongly connected the leading eigenvector need not be
+        singled out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as
+        go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction,
+        while graph-tool's shifted power iteration ends concentrated on a few of them; and when
+        two strong components linked by arcs share the leading eigenvalue (a Jordan block) the
+        eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
+        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver
+        is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
+        other such fixtures graph-tool agrees. The entry counts an undirected self-loop once
+        (loops: once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for
+        an undirected loop). On multi_loops_und its value is the entry's with loops counted twice:
+        it agrees there with the definition of the twice-counting entry (or, for Katz, which has
+        none, with the definition oracle run with loops: twice, to 2e-16); a directed loop counts
+        once either way.
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
@@ -1432,24 +1329,16 @@ eigenvector_undirected:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
-      differs_when: [edgeless]
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                   real_weights_dir, weighted_dir]
+      tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+      note: the tolerance is that of the reading, which the tool's rounding over a million steps needs
+      expect: [{same_as: definition/eigenvector_undirected_as_gephi}]
+      differs_when: [directed]
       reason: >-
-        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge;
-        the entry's undirected reading counts each arc (the symmetric reading reproduces Gephi,
-        a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The
-        iteration is not converged (see eigenvector), so values are compared to 0.02; on a network
-        without edges Gephi returns 0, the entry the all-ones vector. Real networks: on
-        bea_use71 the power iteration on the union graph with each self-loop counted once reproduces
-        Gephi exactly (the entry counts a loop twice). On borders_africa, borders_europe,
-        glottolog_chibchan (a tree: bipartite, so the plain iteration never settles) and osm_village
-        Gephi lies 0.021 to 0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an
-        unconverged iterate (F014). On go_slim it gives 0.040 to node 13, where igraph and the
-        definition give 0 (node 13 is outside the component of the leading eigenvalue).
+        Defect F014: the tool's value is an iterate that has not converged (see eigenvector): up to 0.86
+        from the eigenvector of the network it reads (osm_village). Its undirected view of a directed
+        network merges a pair of opposite arcs into one edge and counts a self-loop once, where the
+        entry counts each arc and a loop twice; without edges it returns 0. The reading gives its value
+        on every fixture.
     definition:
       call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue"
       undefined_when: [edgeless]
@@ -1475,7 +1364,7 @@ eigenvector_undirected:
         leading eigenvalue; a closer pair is still reported.
     graphtool:
       call: >-
-        gt.eigenvector(g read undirected, epsilon = 1e-15)[1], scaled to largest 1
+        gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
       expect: [{values: [0]}]
       differs_when: [edgeless]
@@ -1504,10 +1393,11 @@ eigenvector_sna:
         rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     sna:
       call: >-
-        sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks;
-        sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for
-        undirected ones, with the sign chosen so the scores sum to a positive
-        number (sna leaves the sign of the eigenvector arbitrary)
+        sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed
+        networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen =
+        TRUE) for undirected ones, with the sign chosen so the scores sum to
+        a positive number (sna leaves the sign of the eigenvector
+        arbitrary), at unit length
       undefined_on: [empty, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         sna returns missing values when the leading eigenvector is
@@ -1619,6 +1509,7 @@ centralization_betweenness:
       call: "igraph::centr_betw(g, directed = TRUE, normalized = TRUE)$centralization"
     sna:
       call: "sna::centralization(m, sna::betweenness, mode = gmode)"
+      expect: [{same_as: definition/centralization_betweenness_as_sna}]
       differs_when: [multi_edges]
       reason: sna collapses parallel edges, which changes shortest-path counts.
     published:
@@ -1668,14 +1559,7 @@ centralization_closeness_ucinet:
       call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
-      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [two_nodes, one_node]
-      undefined_reason: >-
-        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
-        node there is no closeness. On the real networks listed some node does not reach another,
-        and they are not run: sna would answer by the convention of `reason`, and no reference
-        output is kept for them.
       expect: [{same_as: definition/centralization_closeness_ucinet_zero}]
       differs_when: [not_strongly_connected, disconnected]
       reason: >-
@@ -1685,6 +1569,9 @@ centralization_closeness_ucinet:
         infinite, so sna's centralization is 0 there (empty, gnp_dir_sparse, gnp_und_sparse,
         multi_loops_dir, multi_loops_und, two_triangles_isolate), or the sum over its own closeness
         values where only some distances are infinite (0.1955 on weighted_dir).
+      undefined_reason: >-
+        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
+        node there is no closeness.
 
 centralization_closeness_ucinet_zero:
   non_numbers: [nan, inf]
@@ -1724,7 +1611,10 @@ harmonic_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight set to 1 / w"
+      call: >-
+        nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight
+        set to 1 / w; an edge of weight 0 is left out of the graph NetworkX
+        is given (length 1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

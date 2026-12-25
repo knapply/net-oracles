@@ -24,7 +24,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -198,9 +198,9 @@ def _nc_any(fx, e):
 @measure("ap_local_connectivity")
 def _lc(fx, e):
     """The greedy count from 0 to n - 1, then from n - 1 to 1 capped at 2, on the
-    simple undirected graph ([-1, -1] below three nodes)."""
+    simple undirected graph."""
     if fx.n < 3:
-        return [-1, -1]
+        raise unit.Refused("fewer than three nodes: a source would be its own target")
     g = Graph(fx)
     return [disjoint_paths(g, 0, fx.n - 1), disjoint_paths(g, fx.n - 1, 1, 2)]
 
@@ -375,16 +375,7 @@ def _nx_ramsey_valid(fx, e):
     return [1, 1, 1, 1, 1, 1]
 
 
-@measure("ap_nx_random_valid")
-def _nx_random_valid(fx, e):
-    # Each procedure's output satisfies its definition by construction.
-    return [-1] if fx.n == 0 else [1, 1, 1, 1, 1]
-
-
-@measure("ap_nx_anneal_valid")
-def _nx_anneal_valid(fx, e):
-    # Every move keeps a tour a permutation of the nodes; connected fixtures
-    # with three or more nodes give four valid tours.
+def connected(fx):
     adj = {v: set() for v in range(fx.n)}
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
@@ -395,7 +386,23 @@ def _nx_anneal_valid(fx, e):
         for y in adj[stack.pop()] - seen:
             seen.add(y)
             stack.append(y)
-    return [-1] if fx.n < 3 or len(seen) < fx.n else [1, 1, 1, 1]
+    return len(seen) == fx.n
+
+
+@measure("ap_nx_random_valid")
+def _nx_random_valid(fx, e):
+    # Each procedure's output satisfies its definition by construction; a
+    # disconnected graph has no diameter to bound.
+    return None if fx.n == 0 else [1, 1, 1 if connected(fx) else NA, 1, 1]
+
+
+@measure("ap_nx_anneal_valid")
+def _nx_anneal_valid(fx, e):
+    # Every move keeps a tour a permutation of the nodes; connected fixtures
+    # with three or more nodes give four valid tours.
+    if fx.n < 3 or not connected(fx):
+        return [NA]         # no tour
+    return [1, 1, 1, 1]
 
 
 

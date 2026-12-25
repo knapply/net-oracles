@@ -19,7 +19,7 @@ and Swart 2008).
   correct label propagation ends at a fixed point, so the value is 1; this is
   that property shown on another lineage's procedure.
 - Fluid communities, number of groups: the groups of `asyn_fluidc(G, k,
-  seed = 1)` on connected simple graphs of at least k nodes, -1 where NetworkX
+  seed = 1)` on connected simple graphs of at least k nodes, NA where NetworkX
   finds the network disconnected or too small (the method does not apply).
 - Girvan-Newman cut: the first partition of `girvan_newman` with the asked
   number of groups (removal of the edge of highest betweenness, the first in
@@ -59,6 +59,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -153,6 +154,8 @@ def seed_sample(e, fx):
         elif e["fn"] == "label_propagation" and e.get("variant") == "fast":
             groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
         elif e["fn"] == "fluid_communities":
+            if int(e["k"]) > fx.n:
+                raise unit.Refused("fewer nodes than communities to start")
             groups = [set(c) for c in nx.community.asyn_fluidc(g, int(e["k"]), seed=s)]
             out.append((float(nx.community.modularity(g, groups)),))
             continue
@@ -201,10 +204,11 @@ def compute(spec: dict, fx):
             return labels_of(groups, fx.n)
         return None
     if fn == "fluid_communities" and e.get("output") == "groups":
-        g = simple(fx)
-        if fx.n < e["k"] or not nx.is_connected(g):
-            return [-1.0]
-        return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
+        try:
+            return [len(list(nx.community.asyn_fluidc(simple(fx), e["k"], seed=1)))]
+        except nx.NetworkXException:
+            return [NA]     # NetworkX's own answer: "Fluid Communities require connected Graphs.",
+            #                 "k cannot be bigger than the number of nodes."
     if fn == "louvain_modularity" and "output" not in e:
         # layer (a) of the randomized lane on NetworkX's own partition: its Louvain partition with
         # seed 1 of the fixture's network (loops and parallel edges kept), and NetworkX's modularity

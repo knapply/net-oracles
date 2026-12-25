@@ -6,7 +6,9 @@ rotation system, the Kuratowski subgraph) and chrobak_payne_straight_line_
 drawing after make_connected, make_biconnected_planar and make_maximal_planar.
 The driver writes raw results; the checks of ../planarity_check.py turn them
 into validity values (Boost's embeddings, certificates and drawings are
-checked, never compared coordinate by coordinate). Needs the private tool
+checked, never compared coordinate by coordinate). Whether a returned
+subgraph is planar is decided by the path addition of
+structure_nx_definition_oracle.py, no other tool's test. Needs the private tool
 prefix (tools/oracle_env.sh: Boost headers); without it the script is
 skipped and the committed goldens stay. Inputs and encodings:
 the area's definition oracle.
@@ -19,19 +21,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-import networkx as nx
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import planarity_check as C  # noqa: E402
 import system_run as sr  # noqa: E402
-from common import fixture_names, load_fixture  # noqa: E402
+from common import NA, fixture_names, load_fixture  # noqa: E402
 import unit  # noqa: E402
+from structure_nx_definition_oracle import kuratowski_by_deletion  # noqa: E402
 
 ORACLE = "boost"
 AREA = "planarity"
 ORACLE_INPUTS = ["fixtures", "oracles/system/boost/planarity.cpp",
                  "oracles/system_run.py", "oracles/planarity_boost_oracle.py",
+                 "oracles/structure_nx_definition_oracle.py",
                  "planarity_check.py"]
 
 
@@ -42,11 +44,11 @@ def parse(text):
         if not parts:
             continue
         if parts[0] == "fixture":
-            cur = out.setdefault(parts[1], {"ring": {}, "point": {}, "kur": [], "error": None})
+            cur = out.setdefault(parts[1], {"ring": {}, "drawn": {}, "point": {}, "kur": [], "error": None})
         elif parts[0] == "planar":
             cur["planar"] = int(parts[1])
-        elif parts[0] == "ring":
-            cur["ring"][int(parts[1])] = [int(x) for x in parts[3:]]
+        elif parts[0] in ("ring", "drawn"):
+            cur[parts[0]][int(parts[1])] = [int(x) for x in parts[3:]]
         elif parts[0] == "point":
             cur["point"][int(parts[1])] = (int(parts[2]), int(parts[3]))
         elif parts[0] == "kuratowski":
@@ -69,15 +71,16 @@ def _results() -> dict:
         src = sr.ROOT / "oracles" / "system" / "boost" / "planarity.cpp"
         fixtures = {name: load_fixture(name) for name in fixture_names()}
         with tempfile.TemporaryDirectory() as tmp:
-            exe, inp, raw = Path(tmp) / "planarity", Path(tmp) / "in.txt", Path(tmp) / "out.txt"
-            sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
+            inp, raw = Path(tmp) / "in.txt", Path(tmp) / "out.txt"
             lines = [str(len(fixtures))]
             for name, fx in fixtures.items():
                 pairs = C.simple_pairs(fx.src, fx.tgt)
                 lines.append(f"{name} {fx.n} {len(pairs)}")
                 lines += [f"{a} {b}" for a, b in pairs]
             inp.write_text("\n".join(lines) + "\n")
-            _RUN["version"] = sr.run([str(exe), str(inp), str(raw)]).stdout.strip()
+            with sr.built("planarity", lambda d: sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include",
+                                                         str(src), "-o", str(d / "planarity")])) as d:
+                _RUN["version"] = sr.run([str(d / "planarity"), str(inp), str(raw)]).stdout.strip()
             _RUN["results"] = parse(raw.read_text())
     return _RUN["results"]
 
@@ -85,6 +88,23 @@ def _results() -> dict:
 def version() -> str:
     _results()
     return _RUN["version"]
+
+
+def drawing_values(n, pairs, res) -> list:
+    """check_drawing on Boost's points, against the embedding Boost drew: it embeds the graph again
+    after each round of added edges, so that rotation (the added edges left out), not the first one,
+    is what the drawing has to show. A rotation that is no embedding of the graph fails the last check."""
+    near = [{b if a == v else a for a, b in pairs if v in (a, b)} for v in range(n)]
+    rings = [[w for w in res["drawn"][v] if w in near[v]] for v in range(n)]
+    got = C.check_drawing(n, [res["point"][v] for v in range(n)], pairs, rings)
+    return got[:3] + [int(got[3] and C.check_simple_embedding(n, pairs, rings))]
+
+
+def contained_values(n, pairs, edges) -> list:
+    """[the returned edges are distinct input edges, the subgraph they form holds a subdivision of K5 or
+    K3,3]: the edges are deleted one by one while what is left stays non-planar."""
+    k = kuratowski_by_deletion(n, sorted({(min(a, b), max(a, b)) for a, b in edges}))
+    return [C.distinct_input_edges(pairs, edges), int(k is not None and C.certificate_kind(k) in (5, 33))]
 
 
 def _values(fx) -> dict:
@@ -102,24 +122,14 @@ def _values(fx) -> dict:
             rings = [res["ring"][v] for v in range(fx.n)]
             values["pl_embedding_valid"] = [C.check_simple_embedding(fx.n, pairs, rings)]
             if len(res["point"]) == fx.n and fx.n >= 3:
-                pts = [res["point"][v] for v in range(fx.n)]
-                values["pl_layout_valid"] = C.check_drawing(fx.n, pts, pairs, rings)[:3] + [1]
+                values["pl_layout_valid"] = drawing_values(fx.n, pairs, res)
             elif fx.n >= 3:
                 print(f"   {name}: no drawing ({res['error']})", file=sys.stderr)
+            values["pl_kuratowski_contained"] = [NA]
         else:
-            values["pl_embedding_valid"] = [-1]
-            values["pl_layout_valid"] = [-1]
-            # Boost's isolator returns a non-planar subgraph that need not
-            # be minimal (pendant paths, extra chords): check that it is
-            # a non-planar subgraph of the input.
-            edges = {(min(a, b), max(a, b)) for a, b in res["kur"]}
-            g = nx.Graph(sorted(edges))
-            good = edges <= set(pairs) and not nx.is_planar(g)
-            values["pl_kuratowski_valid"] = [int(good), 1]
-            if not good:
-                print(f"   {name}: Boost's Kuratowski edges are planar or not input edges", file=sys.stderr)
-        if planar == 1:
-            values["pl_kuratowski_valid"] = [-1]
+            values["pl_embedding_valid"] = [NA]
+            values["pl_layout_valid"] = [NA]
+            values["pl_kuratowski_contained"] = contained_values(fx.n, pairs, res["kur"])
     _VALUES[name] = values
     return values
 

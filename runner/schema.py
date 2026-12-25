@@ -43,6 +43,9 @@ class Outcome(enum.StrEnum):
     match = "match"
     documented = "documented"
     undefined = "undefined"
+    declined = "declined"                # refused, as expect/declined.toml says (runner.declined)
+    answered_where_declined = "answered_where_declined"
+    not_judged = "not_judged"            # no value to hold the row to, outside a gate run (verify.first_look)
     mismatch_value = "mismatch.value"
     mismatch_shape = "mismatch.shape"
     mismatch_permuted = "mismatch.permuted"
@@ -57,7 +60,8 @@ class Outcome(enum.StrEnum):
 
 NO_VERDICT_REASONS = ("unequal_work", "clock", "threads", "implausible", "unresolved",
                       "noisy", "stale", "adapter_unproven")
-PASSING = frozenset({Outcome.match, Outcome.documented, Outcome.undefined})
+PASSING = frozenset({Outcome.match, Outcome.documented, Outcome.undefined, Outcome.not_judged,
+                     Outcome.declined})
 
 
 def blocked(status):

@@ -344,10 +344,12 @@ def compute(params):
             out.append((int(D.bigraphical_reference(rows, columns)),))
     elif family == "havel_hakimi":
         for sequence in D.realization_cases(family):
-            out += havel_hakimi(sequence)
+            (nodes, _), *edges = havel_hakimi(sequence)
+            out.append(D.realization_checks(sequence, nodes, edges, False))
     elif family == "kleitman_wang":
         for inn, outd in D.realization_cases(family):
-            out += kleitman_wang(inn, outd)
+            (nodes, _), *arcs = kleitman_wang(inn, outd)
+            out.append(D.realization_checks((inn, outd), nodes, arcs, True))
     elif family == "gale_ryser":
         for rows, columns in D.realization_cases(family):
             out += gale_ryser(rows, columns)

@@ -4,8 +4,8 @@
 # `eppstein2004fast`), `closeness_top_k` (Bergamini et al. 2019,
 # `bergamini2019computing`) and `group_closeness` (Everett and Borgatti 1999,
 # `everett1999centrality`; greedy as in Bergamini et al. 2018,
-# `bergamini2018scaling`). Format: see ../README.md; runners in
-# the area's definition oracle (through the generic net_run), definition
+# `bergamini2018scaling`). Format: see ../../README.md; runners in
+# a candidate's adapter (through the generic net_run), definition
 # oracle approx_centrality_definition_oracle.py, NetworkX oracle
 # approx_centrality_networkx_oracle.py.
 #
@@ -32,10 +32,10 @@
 # implementation's measured values and had no derivation. The runner's own
 # all-sources run supplies the exact value, validated by the `all` entries.
 #
-# Conventions. The entry counts the paths through each parallel edge of a
-# network (betweenness), and so does the definition oracle. NetworkX reads the fixture as a simple graph: parallel edges
-# collapse to one, the entry counts paths through each parallel edge
-# (betweenness only; closeness and group closeness are distances and agree).
+# Conventions. The definition counts the paths through each parallel edge of a
+# network (betweenness). NetworkX reads the fixture as a simple graph: parallel
+# edges collapse to one (betweenness
+# only; closeness and group closeness are distances and agree).
 # NetworkX's closeness and harmonic centrality use the distances INTO a
 # node in directed graphs: the runners use mode `in` there. Group closeness
 # reads directed networks as undirected; NetworkX's directed version is not
@@ -60,7 +60,7 @@ bcapprox_all:
       expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the entry counts the paths
+        NetworkX's simple graph keeps one edge of a parallel pair; the definition counts the paths
         through each parallel edge. The definition with parallel edges counted once is the entry
         betweenness_networkx.
     pyigraph:
@@ -76,23 +76,24 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        lengths must be positive, and NetworkX's path counts
-        at zero weights follow another convention. bea_use71, senate_month, state_migration: zero
-        weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive
-        lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'):
-        zero-length arcs make the number of shortest paths between two nodes undefined (a
-        zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has
-        70, state_migration has 254 zero-weight edges).
+        lengths must be positive: with negative weights no shortest path need exist, and NetworkX's
+        path counts at zero weights follow another convention than igraph's. bea_use71,
+        senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths
+        (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight
+        vector must be positive'): zero-length arcs make the number of shortest paths between two
+        nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has
+        118, senate_month has 70, state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
       reason: >-
         NetworkX's simple graph keeps one edge of a parallel pair, with the weight of the last one read
         (not the lightest: on a 6-node digraph of the fuzz run its value is neither the multigraph's nor
-        that of the lightest edges); the entry counts the paths through each parallel edge.
+        that of the lightest edges); the definition counts the paths through each parallel edge.
     pyigraph:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]
-      undefined_reason: "lengths must be positive: with a negative length a shortest path need not exist, and with a length of 0 it need not be simple"
+      undefined_reason: >-
+        lengths must be positive: with negative weights no shortest path need exist
 
 bcapprox_mean:
   params: {fn: betweenness_approx, stat: mean}
@@ -104,6 +105,26 @@ bcapprox_mean:
       call: "bounds for [|sum of the mean estimate / sum of the exact values - 1|, sum |mean estimate - exact| / sum of exact] of the mean of 400 Brandes-Pich estimates, each n / k times the dependencies of k = max(1, n // 2) sources drawn without replacement: Bernstein's inequality on the exact dependencies of the network, each statistic passed by a correct sampler with probability at least 1 - 1e-6 (betweenness_mean_bounds); no row where the exact values sum to 0"
       # open side: both statistics are absolute values (|ratio - 1|, a relative L1
       # deviation), never negative
+      other_side: {abs: 0, rel: 1}
+
+bcapprox_spread:
+  params: {fn: betweenness_approx, stat: spread}
+  applies_to: any
+  compare: le
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    bcapprox_mean judges the average of the 400 estimates, which a sampler that draws one source
+    and counts it k times gets right as well: its average is unbiased too, and it passes both
+    statistics on most fixtures (scripts/tests/test_definition_cases.py). Its single estimates
+    scatter k (n - 1) / (n - k) times as widely as those of k distinct sources, which this entry
+    bounds: the statistic of such a sampler is 1.8 (star8) to 7 times (gnp_dir_sparse) the bound on
+    the twelve fixtures tried, that of a correct one 0.07 to 0.6 of it. Not caught: k
+    sources drawn with replacement, whose scatter is (n - 1) / (n - k) times the correct one,
+    about twice, inside the room Bernstein's inequality leaves at this risk.
+  oracles:
+    definition:
+      call: "bound for the mean over the 400 Brandes-Pich estimates of bcapprox_mean of sum over nodes of (estimate - exact)^2 / sum of exact^2: its exact expectation under sampling k = max(1, n // 2) sources without replacement, sum of sigma_v^2 (n - k) / (k (n - 1)) over the nodes, plus Bernstein's upper deviation with the largest single-source distance as range, passed by a correct sampler with probability at least 1 - 1e-6 (betweenness_spread_bound); no row where the exact values sum to 0"
+      # open side: the statistic is a mean of squares, never negative
       other_side: {abs: 0, rel: 1}
 
 bcapprox_threads:
@@ -153,7 +174,7 @@ cltopk_nodes:
     definition:
       call: "the nodes of the 5 largest exact harmonic closenesses, ties to the smallest id"
     networkx:
-      call: "nx.harmonic_centrality(G) ranked by value rounded to 9 places, then id"
+      call: "nx.harmonic_centrality(G) is NetworkX's; the choice of the 5 nodes is ours: its values rounded to 9 places, the largest first, ties to the smallest id"
 
 grpcl_greedy:
   params: {fn: group_closeness, stat: nodes}
@@ -161,26 +182,33 @@ grpcl_greedy:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "greedy: k times add the node minimizing the sum over all nodes of the distance to the group (undirected reading), ties to the smallest id; empty when not connected"
-    networkit:
-      call: "nk.centrality.GroupCloseness(G, k = min(3, n - 1)).groupMaxCloseness() on the simple undirected reading, one thread: the nodes in the order it adds them"
+      call: "greedy: k times add the node minimizing the sum over all nodes of the distance to the group (undirected reading), ties to the smallest id"
       undefined_when: [disconnected, one_node]
       undefined_reason: >-
-        No group reaches every node of a graph that is not connected; the manifest's answer
-        there is the empty group, a convention of the entry, not a value NetworKit gives.
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.
+    networkit:
+      call: "nk.centrality.GroupCloseness(G, k = min(3, n - 1)).groupMaxCloseness() on the simple undirected reading, one thread: the nodes in the order it adds them"
+      expect: [{property: group_closeness_cut}]
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        NetworKit is not run there: the script tests with NetworKit's own components that the
+        graph is connected, as no group reaches every node of one that is not, and one node
+        leaves none outside the group, whose size min(3, n - 1) would be 0.
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_und_dense,
                    karate, kite, multi_loops_dir, path10, real_small_activsg200, real_small_bea_use71,
                    real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
-                   real_small_state_migration, real_weights_und, star8, twomode_random,
-                   twomode_weighted, weighted_dir]
+                   real_small_state_migration, real_weights_und, star8, twomode_random, twomode_weighted, weighted_dir]
       reason: >-
         Ties: on these networks two or more nodes give the same least distance sum at some step,
         and NetworKit takes another of them than the smallest id (complete6: 0, 5, 4 against 0,
-        1, 2; path10: 4, 8, 1 against 4, 7, 1); each of its picks is a least-sum choice of the
-        greedy at its step (measured on every one of these networks), except on
-        real_small_borders_europe, where NetworKit's first node is 0 (distance sum 141) and the
-        least sum is node 3's (119), also with k = 1: not the greedy's first step; the cause in
-        NetworKit is not established.
+        1, 2; path10: 4, 8, 1 against 4, 7, 1). borders_europe is a defect of NetworKit, not a tie
+        (F170): its first node is 0 (distance sum 141) where the least sum is node 3's (119). The
+        search for the first node stops at a node as soon as a lower bound of its distance sum
+        reaches the least sum found, and a bound equal to that sum is then taken for the node's own
+        sum. The object check group_closeness_cut allows that first node and no other beside the
+        least-sum ones; every other pick, on every network listed, has to be a least-sum choice of
+        the greedy at its step.
 
 grpcl_value:
   params: {fn: group_closeness, stat: value}
@@ -189,5 +217,13 @@ grpcl_value:
   oracles:
     definition:
       call: "(n - k) / sum of the distances from the greedy group to the other nodes"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.
     networkx:
-      call: "nx.group_closeness_centrality(G, S) for the definition oracle's greedy group S"
+      call: "nx.group_closeness_centrality(G, S), NetworkX's number for a group S that is ours: the definition oracle's greedy group (NetworkX has no group closeness maximization)"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.

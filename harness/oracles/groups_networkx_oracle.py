@@ -23,8 +23,8 @@ which uses directed distances on directed fixtures.
   NetworkX's merge sequence is therefore replayed in exact arithmetic:
   when every merger it made was a best merger at the time (a pure
   tie-break difference) and its modularity differs from the one the
-  entry's rule gives, no golden file is written and the fixture is
-  reported, so that the manifest can list it under `undefined_on`. A
+  entry's rule gives, the value is written on the fixtures the manifest
+  lists under `differs_on` and refused, with that reason, on any other. A
   merger that was not a best merger would be a NetworkX error, and the
   golden file is written so that the comparison fails loudly.
 - Compactness: `nx.global_efficiency` on undirected unweighted fixtures;
@@ -122,9 +122,9 @@ class TieBreak(Exception):
 def greedy_with_tie_check(fx, weighted: bool, gamma: float):
     """NetworkX's greedy modularity partition, checked in exact arithmetic:
     every merger NetworkX makes must be a best merger at that step. Returns
-    (partition, consistent), where partition is the one
-    `greedy_modularity_communities` returns (the first at which no merger
-    would raise modularity)."""
+    (partition, consistent); the partition (the first at which no merger
+    would raise modularity) must be the one `greedy_modularity_communities`
+    returns, whose answer is what is recorded."""
     mg = multigraph(fx, weighted)
     n = fx.n
     gamma = Fraction(gamma)
@@ -283,11 +283,17 @@ def compute(spec: dict, fx):
             return list(range(fx.n)) if e.get("output") == "membership" else [math.nan]
         gamma = e.get("resolution", 1.0)
         groups, consistent = greedy_with_tie_check(fx, e.get("weighted", False), gamma)
+        returned = nx.community.greedy_modularity_communities(mg, weight=weight, resolution=float(gamma))
+        if {frozenset(c) for c in returned} != set(groups):
+            raise AssertionError(f"{fx.name}: the mergers checked are not those of greedy_modularity_communities")
         if e.get("output") == "membership":
             return membership_of(groups, fx.n)
         q = nx.community.modularity(mg, groups, weight=weight, resolution=gamma)
-        if consistent and abs(q - engine_rule_modularity(fx, e.get("weighted", False),
-                                                         gamma)) > 1e-9:
+        # Every merger was a best one and yet the value is another: a tied merger decided it. The
+        # manifest lists such fixtures (differs_on) and their value is written; on any other graph
+        # the value is not unique and the entry has no tag that says so.
+        if (consistent and fx.name not in spec["oracles"][ORACLE].get("differs_on", [])
+                and abs(q - engine_rule_modularity(fx, e.get("weighted", False), gamma)) > 1e-9):
             raise TieBreak
         return [q]
     if fn == "compactness":
@@ -297,11 +303,7 @@ def compute(spec: dict, fx):
         if e.get("local", False):
             c = nx.average_clustering(g) if fx.n else math.nan
         else:
-            c = nx.transitivity(g)
-            # NetworkX reports 0 when there are no connected triples; the
-            # entry reports the value as undefined.
-            if sum(d * (d - 1) for _, d in g.degree()) == 0:
-                c = math.nan
+            c = nx.transitivity(g)      # 0 without connected triples (declared in the manifest)
         total, pairs = 0, 0
         for v, dist in nx.shortest_path_length(g):
             for u, d in dist.items():
@@ -324,7 +326,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TieBreak:
-        raise unit.Refused("tie-break difference (list under undefined_on)")
+        raise unit.Refused("a tied merger decides the value (list the fixture under differs_on)")
 
 
 if __name__ == "__main__":

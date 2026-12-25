@@ -26,11 +26,11 @@ Measure id: `cat_hysteresis`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/gergm.html">GERGM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: GERGM is documented-only in this survey; listed in its documentation. <a href="#why-cat_hysteresis-gergm">details</a></td><td><code>hysteresis</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/gergm.html">GERGM</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: GERGM was never run here; only its documentation was read. <a href="#why-cat_hysteresis-gergm">details</a></td><td><code>hysteresis</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_hysteresis-gergm"></a>**[GERGM](../../tools/gergm.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. GERGM (archived 2020-03) is a documented-only tool in this survey: no comparison has been set up for it (not yet wired up), so its values are not compared with the reference value. Documentation source: GERGM manual pages (matthewjdenny/GERGM, man/); the package was removed from CRAN.
+- <a id="why-cat_hysteresis-gergm"></a>**[GERGM](../../tools/gergm.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: only the documentation of GERGM archived 2020-03 was read. Listed in: GERGM manual pages (matthewjdenny/GERGM, man/); the package was removed from CRAN.
 
 **Tools cited:** [tool_gergm](../../references.html#tool_gergm)
 {% endraw %}

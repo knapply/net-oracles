@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
-# conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in the area's definition oracle.
+# conventions of NetworkX 3.7's linalg package. Format: see ../../README.md;
+# runners and encodings in a candidate's adapter.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -166,8 +166,10 @@ gm_bethe_hessian:
       call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
       call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
+      undefined_when: [multi_edges, edgeless]
+      undefined_reason: >-
+        NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
+        passed to it is 0 / 0, so there is nothing to call it with.
 
 gm_bethe_hessian_weighted:
   params: {fn: gm_bethe_hessian, weighted: true}
@@ -179,8 +181,10 @@ gm_bethe_hessian_weighted:
       call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (the papers define r for graphs without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
       call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
+      undefined_when: [multi_edges, edgeless]
+      undefined_reason: >-
+        NetworkX does not implement the Bethe Hessian for multigraphs. Without edges the r that is
+        passed to it is 0 / 0, so there is nothing to call it with.
 
 gm_modularity:
   non_numbers: [nan]
@@ -258,20 +262,21 @@ gm_fiedler_vector:
     definition:
       call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
     networkx:
-      call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1),
+        negated where its sign is not this entry's (the first entry of the
+        exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the
-        vector lies within 1e-11 of the dense eigenvector on every fixture
-        (7.1e-12 the largest seen). The default tracemin_pcg stops at a
-        residual of 1e-8, which left entries up to 2e-6 from the eigenvector
-        and, its iterates following the BLAS kernel, reruns on two runner CPUs
-        3e-4 apart (relative) from the same seed. The side's tolerance is
+        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the vector lies
+        within 1e-11 of the dense eigenvector on every fixture (7.1e-12 the largest seen).
+        The default tracemin_pcg stops at a residual of 1e-8, which left entries up to 2e-6
+        from the eigenvector and, its iterates following the BLAS kernel, reruns on two
+        runner CPUs 3e-4 apart (relative) from the same seed. The side's tolerance is
         unchanged.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the entry
-        returns the unit vector with its first entry negative (the backend
-        returns NetworkX's [1, -1]).
+        For two nodes NetworkX returns [1, -1] without solving; the definition
+        gives the unit vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
     networkit:
@@ -291,7 +296,10 @@ gm_fiedler_vector_normalized:
     definition:
       call: "as gm_fiedler_vector for the normalized Laplacian"
     networkx:
-      call: "nx.fiedler_vector(G, normalized = True, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, normalized = True, tol = 1e-12, method =
+        'tracemin_lu', seed = 1), negated where its sign is not this entry's
+        (the first entry of the exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         As gm_fiedler_vector: within 1e-11 of the dense eigenvector on every
@@ -300,8 +308,8 @@ gm_fiedler_vector_normalized:
         until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
         two runner CPUs.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the entry
-        returns the unit vector with its first entry negative.
+        For two nodes NetworkX returns [1, -1] without solving; the definition returns the unit
+        vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
     sknetwork:
@@ -321,7 +329,7 @@ gm_aperiodic:
     definition:
       call: "some power of the adjacency matrix is positive (Wielandt's bound)"
     networkx:
-      call: "nx.is_aperiodic(G) on strongly connected graphs"
+      call: "nx.is_aperiodic(G); NA where NetworkX raises 'Graph is not strongly connected.'"
 
 gm_class_matrix:
   params: {fn: gm_class_matrix}

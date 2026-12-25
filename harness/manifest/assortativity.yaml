@@ -2,12 +2,12 @@
 # computes it: mixing dicts, assortativity coefficients over node subsets,
 # average neighbour degree (Barrat et al. 2004), and average degree
 # connectivity (Pastor-Satorras, Vazquez, and Vespignani 2001). Format:
-# see ../README.md; runners, derived inputs, and encodings in
-# the area's definition oracle.
+# see ../../README.md; runners, derived inputs, and encodings in
+# a candidate's adapter.
 #
 # The NetworkX oracle reads each fixture as a Graph or DiGraph, or a
 # MultiGraph or MultiDiGraph when it has parallel edges (pairs then come
-# once per edge, as the entry counts them). NaN is written as nan
+# once per edge). NaN is written as nan
 # (reference format 2: ../../README.md, "Reference files").
 
 mixing_degree:
@@ -67,7 +67,7 @@ mixing_degree_subset:
       call: "graph_tool.correlations.corr_hist(h, out-degree, in-degree), one bin per value: h the arcs that leave an even node, the degrees those of the whole graph (degree_property_map)"
 
 # NetworkX's readings of `nodes`, which its declared differences in mixing_degree_subset,
-# assort_degree_subset and assort_numeric_subset are held to (finding F133).
+# assort_degree_subset and assort_numeric_subset are held to.
 mixing_degree_subset_both_ends:
   params: {fn: mixing, kind: degree, subset: true, keep: both_ends}
   applies_to: any
@@ -142,17 +142,18 @@ assort_degree:
       call: "nx.degree_assortativity_coefficient(G)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the definition oracle agree on to 1e-12. Oracle
-        quirk of the tool only: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
     bctpy:
       call: "bct.assortativity_bin(A binary, flag = 0)"
-      differs_when: [multi_edges]
+      expect: [{same_as: definition/assort_degree_as_bctpy}]
+      differs_when: [loops, multi_edges]
       reason: >-
-        BCT works on the binary matrix, so parallel edges collapse and degrees
-        count distinct neighbours; NetworkX and the entry count every edge.
+        BCT works on the binary matrix without its diagonal, so parallel edges collapse, loops are left
+        out and degrees count distinct neighbours; NetworkX and the definition count every edge.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_bin(flag = 0) is the undirected coefficient; directed
@@ -170,11 +171,11 @@ assort_degree_in_in:
       call: "nx.degree_assortativity_coefficient(G, x = 'in', y = 'in')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the definition oracle agree on to 1e-12. Oracle
-        quirk of the tool only: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
 
 assort_degree_out_out:
   non_numbers: [nan]
@@ -188,11 +189,11 @@ assort_degree_out_out:
       call: "nx.degree_assortativity_coefficient(G, x = 'out', y = 'out')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the definition oracle agree on to 1e-12. Oracle
-        quirk of the tool only: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
 
 assort_degree_weighted:
   params: {fn: assort, coefficient: degree, weighted: true}
@@ -206,19 +207,21 @@ assort_degree_weighted:
       call: "nx.degree_assortativity_coefficient(G, weight = 'weight')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the definition oracle agree on to 1e-12. Oracle
-        quirk of the tool only: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
     bctpy:
-      call: "bct.assortativity_wei(W summed, flag = 0)"
-      differs_on: [real_small_senate_month]
+      call: "bct.assortativity_wei(W, flag = 0), W the matrix of summed weights with its diagonal removed by the oracle script (BCT's functions take a matrix without self-connections)"
+      expect: [{same_as: definition/assort_degree_weighted_as_bctpy}]
+      differs_when: [loops, multi_edges, negative_weights, zero_weights]
       reason: >-
-        On a signed network BCT pairs strengths only along the ties of positive weight, while
-        the definition and NetworkX take every tie: on senate_month (836 ties of -1, 70 of 0)
-        Newman's coefficient of the summed strengths over the positive ties alone gives
-        -0.388159, BCT's value to 1e-15, against -0.250436 over every tie.
+        BCT pairs strengths only along the ties of positive weight, while the definition and NetworkX
+        take every tie: on senate_month (836 ties of -1, 70 of 0) Newman's coefficient of the summed
+        strengths over the positive ties alone gives -0.388159, BCT's value to 1e-15, against -0.250436
+        over every tie. Its matrix has no diagonal, so loops are left out, and one entry per pair, the
+        sum of the parallel edges, which counts as one tie.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_wei(flag = 0) is the undirected coefficient; directed
@@ -271,10 +274,10 @@ assort_degree_pearson:
       call: "nx.degree_pearson_correlation_coefficient(G)"
       tolerance: {rel: 1.0e-12, abs: 1.0e-14}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        large multigraphs (79 nodes, 6164 edges) that leaves it 2e-9
-        (relative) from the exact value, which the definition
-        oracle agree on to 1e-12, hence the looser tolerance for the tool.
+        The tool sums degree products in floating point in its own order; on large
+        multigraphs (79 nodes, 6164 edges) that leaves it 2e-9 (relative) from the exact
+        value, which the definition oracle gives in exact arithmetic, hence the looser
+        tolerance for the tool.
 
 assort_attribute:
   params: {fn: assort, coefficient: attribute}
@@ -323,7 +326,7 @@ assort_numeric_subset:
         NetworkX builds its table of values from the nodes of the set alone,
         and an edge that leaves one of them for a node whose value no node of
         the set holds falls out of the mixing matrix without a message
-        (finding F133): on complete6 the even nodes hold 0, 4 and 3, and the
+        (documented: "only for attributes of nodes in container"): on complete6 the even nodes hold 0, 4 and 3, and the
         edges to the nodes holding 2 and 1 are lost (-0.320 against -0.241).
         On the larger fixtures the even nodes hold all five values and
         nothing is lost.
@@ -343,8 +346,8 @@ avg_nbr_deg:
       differs_when: [multi_edges, loops]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
     graphtool:
@@ -363,8 +366,8 @@ avg_nbr_deg_in_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; 0 without neighbours"
 avg_nbr_deg_total:
@@ -380,8 +383,8 @@ avg_nbr_deg_total:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (both ways) and the degrees those of the whole graph; 0 without neighbours"
 avg_nbr_deg_out_in:
@@ -397,8 +400,8 @@ avg_nbr_deg_out_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; 0 without neighbours"
 avg_nbr_deg_weighted:
@@ -411,12 +414,13 @@ avg_nbr_deg_weighted:
       call: "weight times target degree, over the weighted source degree (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, weight = 'weight')"
+      expect: [{same_as: definition/avg_nbr_deg_weighted_as_networkx}]
       differs_when: [multi_edges, loops]
       witness: [cx_cfb_weighted--networkx--079b68b6]
       reason: >-
         On a multigraph NetworkX does not see the weights: for each neighbour it asks the dictionary of
         parallel edges, not an edge, for its weight and falls back to 1, so it sums the neighbours'
-        degrees unweighted and divides by the weighted degree (finding F131). The entry weighs every
+        degrees unweighted and divides by the weighted degree (finding F131). The definition weighs every
         parallel edge.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
@@ -434,8 +438,8 @@ avg_nbr_deg_subset:
       differs_when: [multi_edges, loops]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
     graphtool:
@@ -450,18 +454,17 @@ avg_deg_conn:
       call: "per total degree k: sum of the neighbours' total degrees (successors and predecessors when directed) over the sum of degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G)"
+      expect: [{same_as: definition/avg_deg_conn_as_networkx}]
       differs_when: [multi_edges, directed, loops]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the definition counts every
-        parallel edge in both. On a directed graph, with the default source
-        and target "in+out", NetworkX sums the total degrees of a node's
-        successors only and divides by its total degree, in and out (finding
-        F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
-        0.5, where the average total degree of the neighbours (Pastor-Satorras,
-        Vazquez and Vespignani 2001), predecessors and successors alike, is
-        k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2)
-        and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the definition counts every parallel edge in both. On a directed graph, with
+        the default source and target "in+out", NetworkX sums the total degrees of a node's
+        successors only and divides by its total degree, in and out (finding F139): on the arcs 0
+        -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the
+        neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors
+        alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and
+        k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
     graphtool:
@@ -480,8 +483,8 @@ avg_deg_conn_out_out:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(g, out-degree, degree), one bin per degree, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; 0 without neighbours"
 avg_deg_conn_in_in:
@@ -497,8 +500,8 @@ avg_deg_conn_in_in:
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
-        multiplicity; the entry counts every parallel edge in both. The sum over distinct neighbours
-        is never above the sum over every parallel edge, and the divisor is the same.
+        multiplicity; the definition counts every parallel edge in both. The sum over distinct
+        neighbours is never above the sum over every parallel edge, and the divisor is the same.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(g, in-degree, degree), one bin per degree, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; 0 without neighbours"
 avg_deg_conn_weighted:
@@ -511,6 +514,7 @@ avg_deg_conn_weighted:
       call: "weighted sums over weighted degrees, successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, weight = 'weight')"
+      expect: [{same_as: definition/avg_deg_conn_weighted_as_networkx}]
       differs_when: [multi_edges, directed, loops]
       reason: >-
         On a multigraph NetworkX's numerator ignores the weights (each
@@ -541,18 +545,17 @@ avg_deg_conn_subset:
       call: "the even nodes only, their successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, nodes = even nodes)"
+      expect: [{same_as: definition/avg_deg_conn_subset_as_networkx}]
       differs_when: [multi_edges, directed, loops]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the definition counts every
-        parallel edge in both. On a directed graph, with the default source
-        and target "in+out", NetworkX sums the total degrees of a node's
-        successors only and divides by its total degree, in and out (finding
-        F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
-        0.5, where the average total degree of the neighbours (Pastor-Satorras,
-        Vazquez and Vespignani 2001), predecessors and successors alike, is
-        k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2)
-        and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the definition counts every parallel edge in both. On a directed graph, with
+        the default source and target "in+out", NetworkX sums the total degrees of a node's
+        successors only and divides by its total degree, in and out (finding F139): on the arcs 0
+        -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) = 0.5, where the average total degree of the
+        neighbours (Pastor-Satorras, Vazquez and Vespignani 2001), predecessors and successors
+        alike, is k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2) and
+        k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
     graphtool:

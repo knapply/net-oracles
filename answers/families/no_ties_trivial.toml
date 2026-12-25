@@ -16,7 +16,7 @@ harness/manifest/descriptive.yaml, topography.yaml, roles.yaml and cycles.yaml."
 method = """A ratio whose denominator counts ties or pairs that do not exist is 0/0 and undefined (nan). A
 graph without a cycle has infinite girth, written -2. UCINET's closeness centralization needs every
 node to reach every other and n >= 3. Information centrality gives an isolate 0."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

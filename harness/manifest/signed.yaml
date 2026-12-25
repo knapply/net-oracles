@@ -1,9 +1,9 @@
 # Signed ties and balanced triads: positive-negative (PN) centrality
 # (Everett and Borgatti 2014) and the number of balanced triads (ergm's
-# `balance` term; Holland and Leinhardt 1970). Format: see ../README.md;
-# runners in the area's definition oracle.
+# `balance` term; Holland and Leinhardt 1970). Format: see ../../README.md;
+# runners in a candidate's adapter.
 #
-# Signs. The entry reads the sign of each edge's weight (an unweighted
+# Signs. The sign of an edge is that of its weight (an unweighted
 # edge is positive). The tie of a pair is the sign of the sum of the
 # weights of its parallel edges (0: no tie); self-loops are dropped. With
 # `signs: rule` the runner and the oracles give edge (u, v) the weight -1
@@ -26,13 +26,14 @@ pn_centrality:
         oracle writes nothing.
     signnet:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign)"
+      expect: [{same_as: definition/pn_centrality_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1
-        (I + A / (2n - 2)) 1. The definition and the entry apply eq. 3 of
+        (I + A / (2n - 2)) 1. The definition applies eq. 3 of
         Everett and Borgatti (2014) to the directed matrix: out = 1 + A out /
         (2n - 2). On the directed 7-cycle the coupled system gives every node
         1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie. The
@@ -57,13 +58,14 @@ pn_centrality_signed:
         oracle writes nothing.
     signnet:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign by rule)"
+      expect: [{same_as: definition/pn_centrality_signed_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1
-        (I + A / (2n - 2)) 1. The definition and the entry apply eq. 3 of
+        (I + A / (2n - 2)) 1. The definition applies eq. 3 of
         Everett and Borgatti (2014) to the directed matrix: out = 1 + A out /
         (2n - 2). On the directed 7-cycle the coupled system gives every node
         1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie. The
@@ -84,13 +86,14 @@ pn_centrality_signed_in:
       call: "(I - A' / (2n - 2))^-1 1 (received ties), signs by rule (signed_definition_oracle.py)"
     signnet:
       call: "signnet::pn_index(g, mode = 'in') on the signed simple graph (E(g)$sign by rule)"
+      expect: [{same_as: definition/pn_centrality_signed_in_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1
-        (I + A / (2n - 2)) 1. The definition and the entry apply eq. 3 of
+        (I + A / (2n - 2)) 1. The definition applies eq. 3 of
         Everett and Borgatti (2014) to the directed matrix: out = 1 + A out /
         (2n - 2). On the directed 7-cycle the coupled system gives every node
         1 / (1 - a_i / (2n - 2)), a_i the value of the node's one tie. The
@@ -101,8 +104,7 @@ pn_centrality_signed_in:
 
 # PN centrality as signnet computes it on a directed graph: sent and received
 # ties coupled (out = 1 + A in / (2n - 2), in = 1 + A' out / (2n - 2)), where
-# pn_centrality applies eq. 3 to the directed matrix. Oracle-only: the entry
-# has no such option. The entries are those of pn_centrality, pn_centrality_signed
+# pn_centrality applies eq. 3 to the directed matrix. Oracle-only. The entries are those of pn_centrality, pn_centrality_signed
 # and pn_centrality_signed_in on the directed fixtures.
 pn_centrality_coupled:
   params: {fn: oracle_only, kind: pn_centrality, system: coupled, signs: weights, mode: out}
@@ -110,7 +112,7 @@ pn_centrality_coupled:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   note: >-
     Oracle-only: the coupled system of sent and received ties (signnet's
-    directed PN index); the entry's pn_centrality solves eq. 3 on the
+    directed PN index); pn_centrality solves eq. 3 on the
     directed matrix.
     No value exists where every ordered pair is a negative tie (the largest
     eigenvalue of A A' is then (2n - 2)^2 and the system is singular): the

@@ -16,6 +16,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -111,7 +112,7 @@ def compute(fx, e):
         kept = [v for v in g if g.degree(v) > 0]
         r = nx.panther_similarity(g, src, k=len(kept) - 1, eps=float(e["eps"]),
                                   seed=int(e.get("seed", 1)))
-        out = [-1.0] * fx.n
+        out = [NA] * fx.n
         for v, x in r.items():
             out[v] = x
         return out

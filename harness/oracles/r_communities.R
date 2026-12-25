@@ -7,8 +7,7 @@
 # Requires the igraph and yaml packages (cluster_optimal() needs igraph
 # built with GLPK). Run from the repository root. Undefined modularity
 # (no edges) is written as -1, as every oracle script of the area does. A call that
-# igraph rejects, or an argument this igraph version lacks, writes nothing
-# for that fixture.
+# igraph rejects writes nothing for that fixture, and its message is reported.
 
 suppressPackageStartupMessages(library(igraph))
 

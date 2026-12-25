@@ -17,7 +17,8 @@
    "observed",
    "expected",
    "evidence",
-   "references"
+   "references",
+   "last_tested"
   ],
   "properties": {
    "id": {
@@ -28,7 +29,8 @@
     "type": "string"
    },
    "version": {
-    "type": "string"
+    "type": "string",
+    "description": "Version of the tool in which the finding was observed; for a defect the version in the lock."
    },
    "measure": {
     "type": [
@@ -42,7 +44,7 @@
      "convention",
      "limitation"
     ],
-    "description": "defect: wrong under the published definition; convention: differs by a documented or inferable convention; limitation: refuses or cannot represent the input."
+    "description": "defect: the value is wrong under the published definition or the tool's own documentation, or the tool fails on an input both cover; convention: the value follows another stated or inferable reading; limitation: the input lies outside what the tool or the definition covers, and the tool refuses it or accepts it without a meaningful value. A defect carries a runnable reproduction (scripts/reproductions.py check)."
    },
    "status": {
     "enum": [
@@ -59,30 +61,80 @@
     "type": [
      "string",
      "null"
-    ]
+    ],
+    "description": "A complete program that shows the finding: its imports and its input are in it, and it prints reproduction_output."
+   },
+   "reproduction_env": {
+    "type": "string",
+    "description": "What runs the program: main (harness/tools/locks/main.txt), an environment of harness/oracles/envs, r (harness/tools/locks/r.txt), or gephi (the pinned toolkit on the JVM). Present exactly when reproduction is."
+   },
+   "reproduction_output": {
+    "type": "string",
+    "description": "What the program prints with the locked versions, held by the reproductions workflow: text exactly, numbers within a relative 1e-6."
    },
    "observed": {
-    "type": [
-     "string",
-     "null"
-    ]
+    "type": "string",
+    "minLength": 1,
+    "description": "What the tool gives."
    },
    "expected": {
-    "type": [
-     "string",
-     "null"
-    ]
+    "type": "string",
+    "minLength": 1,
+    "description": "What the definition or the documentation gives, or the other reading for a convention."
    },
    "evidence": {
-    "type": [
-     "string",
-     "null"
-    ]
+    "type": "string",
+    "minLength": 1,
+    "description": "Where it was seen and how it was established."
    },
    "references": {
     "type": "array",
     "items": {
      "type": "string"
+    }
+   },
+   "last_tested": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "date"
+    ],
+    "description": "The newest version of the tool in which the observation was made again, and the day: that of the finding's program or of a call that repeats the observation, otherwise that of the tool's latest reference outputs; null where neither is recorded.",
+    "properties": {
+     "version": {
+      "type": "string"
+     },
+     "date": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    }
+   },
+   "fixed_in": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "date",
+     "evidence"
+    ],
+    "description": "Present when a later version of the tool no longer shows the finding: that version, the day it was run, and what it gave.",
+    "properties": {
+     "version": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "evidence": {
+      "type": "string",
+      "minLength": 10
+     }
     }
    }
   }

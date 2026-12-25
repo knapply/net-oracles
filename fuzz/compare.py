@@ -150,7 +150,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
                "path_sums", "modularity_matrix")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
@@ -169,14 +169,19 @@ CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
 # ||A||_2) is n 1.1e-8, up to 4.4e-6 at their 400 nodes: a cap of 1e-6 would leave a band of
-# vectors the definition calls unique but no bound could judge, and 1e-5 closes it.
+# vectors the definition calls unique but no bound could judge, and 1e-5 closes it: the next power of
+# ten above 4.4e-6. A cap decides which graphs get a bound, never how wide a bound is.
 CONDITIONED_MAX_EIGEN = 1e-5
 EIGEN_MAX_NODES = 2500
 U = EPS / 2
 
 
-# The multiple of u allowed below 32 unknowns: on graphs of 3 and 4 nodes LAPACK's dsyevr (SciPy's
-# eigh, driver evr) left eigenvectors 14 u from the exact ones, beyond n u (fuzz.md).
+# The multiple of u allowed below 32 unknowns. This constant is calibrated, not derived: on graphs of 3
+# and 4 nodes LAPACK's dsyevr (SciPy's eigh, driver evr) left eigenvectors 14 u from the exact ones,
+# beyond n u, and 32 was chosen after seeing that (fuzz.md). What is proved is looser: the backward
+# error of a dense symmetric eigensolver is bounded by c n^2 u with a small c that no reference
+# fixes (Higham 2002, section 19.3, for the Householder reductions it is made of), so n u, and 32 u
+# below 32 nodes, are what the methods are held to in practice, not a guarantee.
 TAU_FLOOR = 32
 
 
@@ -202,22 +207,26 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
 
 def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
                       power_tol: float | None = None, candidate: bool = False, power_step: float | None = None,
-                      offset: float = 0.0):
+                      offset: float = 0.0, cap: float = CONDITIONED_MAX):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
     method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
-    `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
+    `tol`, or the function's default). power_step: for kinds hits, pagerank and nx_power (HITS), the
     threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
-    for kind path_sums, the number the side adds to every distance."""
+    for kind path_sums, the number the side adds to every distance. cap: for the kinds of the Laplacian, the
+    largest bound relative to the measure's scale that is given (infinite: whatever the size, for a known key that
+    names the lost digits: fuzz/causes.py)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
     try:
         if kind == "pagerank":
-            return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
+            step = power_step if power_step is not None else (
+                None if power_tol is None else n * float(power_tol))
+            return _pagerank_bound(n, edges, directed, params, step, candidate)
         if kind == "nx_power":
             return _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate)
         if kind == "hits":
@@ -238,7 +247,9 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _modularity_matrix_bound(n, edges, directed, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
-        return _laplacian_bound(kind, n, edges, directed, params)
+        if kind in ("current_flow", "second_order", "kemeny"):
+            return _walk_bound(kind, n, edges, directed, params, cap)
+        return _laplacian_bound(kind, n, edges, directed, params, cap)
     except (ArithmeticError, ValueError):
         return None
 
@@ -415,7 +426,7 @@ def _path_sums_bound(n, edges, directed, params, offset):
     return bounds
 
 
-def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
+def _pagerank_bound(n, edges, directed, params, step, candidate):
     """Personalized PageRank (walks_ppr: damping d = 1 - alpha, a restart distribution p; the
     values sum to 1), an absolute bound on every element.
 
@@ -424,7 +435,7 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     pagerank, its documented rule): the error e_k = x_k - x obeys e_k = d M e_{k-1}, so ||e_k||_1
     <= d ||e_{k-1}||_1, and ||e_{k-1}||_1 <= ||x_k - x_{k-1}||_1 + ||e_k||_1 gives ||e_{k-1}||_1 <=
     n tol / (1 - d); the returned x_k is within d n tol / (1 - d) in the 1-norm, so on every
-    element. The local push of Andersen, Chung and Lang (the candidate's method push, parameter
+    element. step is that threshold n tol (`power_tol` times n, or a side's `power_step`: tol divided by n). The local push of Andersen, Chung and Lang (the candidate's method push, parameter
     eps) keeps x = q + PPR(r) exactly, q its estimate and r >= 0 its residual, and stops when r(u) <
     eps d(u) at every node (d(u) the out-degree, or out-strength weighted; a node without one is
     taken as 1); PPR maps a nonnegative r to a vector of 1-norm at most ||r||_1, so the error is at
@@ -443,8 +454,8 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     if weighted and any(w < 0 for _a, _b, w in edges):
         return None
     rounding = tau(n) * (1 + d) / (1 - d)
-    if power_tol is not None:
-        return [d * n * float(power_tol) / (1 - d) + rounding] * n
+    if step is not None:
+        return [d * float(step) / (1 - d) + rounding] * n
     if not candidate:
         return [0.0] * n
     if params.get("method") != "push":
@@ -754,7 +765,8 @@ def _group_endpoints_bound(n, edges, directed, params):
     the pair tolerance of 2e-12: 3.75e-13 absolute, 6.6 units in the last place of 966 halved, where
     the bound is 8.7e-12 per side. An exact side (the definition oracle's rationals) is far inside it.
     Weighted group betweenness is not bounded here: NetworkX compares floating-point path lengths
-    exactly, which is a convention difference (differs_when: fractional_weights), not rounding."""
+    exactly, so a path can be counted or dropped: a defect (finding F001; declared by differs_when:
+    fractional_weights), whose size is a whole path share, not rounding a bound could cover."""
     if params.get("fn") != "group" or params.get("measure") != "betweenness" or params.get("weighted"):
         return None
     c = group_members(n)
@@ -923,7 +935,7 @@ def _modularity_matrix_bound(n, edges, directed, params):
     return out
 
 
-def _laplacian_bound(kind, n, edges, directed, params):
+def _laplacian_bound(kind, n, edges, directed, params, cap):
     """Resistance distances R_ij = (e_i - e_j)^T L^+ (e_i - e_j) per connected component (kind
     resistance, row i element j; infinite between components, judged exactly), and the
     Kirchhoff index (effective graph resistance) sum_{i<j} R_ij (kind kirchhoff, one number,
@@ -1012,7 +1024,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 ssum = r.sum(axis=1)
                 gm = m * U / (1 - m * U)
                 ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
-                if not np.all(ds <= CONDITIONED_MAX * ssum):
+                if not np.all(ds <= cap * ssum):
                     return None
                 scale = float(m) if params.get("fn") == "information_centrality" else 1.0
                 val = scale / ssum
@@ -1020,7 +1032,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 close[nodes] = np.maximum(close[nodes], bc)
                 continue
             if kind == "resistance":
-                if not (b.max() <= CONDITIONED_MAX * max(rmax, 1e-300)):
+                if not (b.max() <= cap * max(rmax, 1e-300)):
                     return None
                 idx = np.ix_(nodes, nodes)
                 out[idx] = np.maximum(out[idx], b)
@@ -1031,7 +1043,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 npairs = m * (m - 1) // 2
                 gam = npairs * U / (1 - npairs * U)
                 kf_bound = (m * t * lmax * (fyp * fy + 1) + gam * kf + float(np.sum(np.triu(form, 1)))) * pad
-                if not kf_bound <= CONDITIONED_MAX * kf:
+                if not kf_bound <= cap * kf:
                     return None
         total = max(total, kf_bound)
     if kind == "kirchhoff":
@@ -1039,6 +1051,95 @@ def _laplacian_bound(kind, n, edges, directed, params):
     if kind == "closeness":
         return [float(v) for v in close]
     return [tuple(float(v) for v in row) for row in out]
+
+
+def _walk_bound(kind, n, edges, directed, params, cap):
+    """Current-flow betweenness, normalized (kind current_flow), the standard deviation of the return time (kind
+    second_order) and Kemeny's constant (kind kemeny) of a connected undirected network of m = n nodes with weights as
+    conductances, computed in double precision by the methods of NetworkX 3.7 (BSD, read) or a better one. L is the
+    Laplacian, lam_max its largest eigenvalue, d its diagonal, R the resistance distances, g_k = k u / (1 - k u).
+
+    Current flow. One node is grounded and L_1, the rest, inverted. The factors of L_1 satisfy L_1 + E, ||E|| <= t
+    lam_max. For a source s the potentials are at most max R, so ||x_s|| <= sqrt(m) max R, and E moves the current
+    through an edge e by c_e |b_e' G E x_s| <= sqrt(m) t lam_max ||x_s||, since every c_e |b_e' G e_k| is the current
+    a unit from k to the ground sends through e, at most 1. L_1 is a diagonally dominant M-matrix: its factors have
+    no positive element off the diagonal, so the solves with a unit vector add numbers of one sign and are exact to
+    g_4m of each element, which c_e (x_u - x_v) carries as 2 c_e max R g_4m. The error of one source is then eps = m
+    t lam_max max R + 2 c_max max R g_(4m + 4), of a pair of sources 2 eps, of the current through v (half the sum over its
+    q_v edges) q_v eps, and of the measure, the mean over the pairs without v times m / (m - 2) at most, q_v eps m /
+    (m - 2). Its sums, q_v m terms of at most m, round by 2 q_v g_(q_v m + 4) m^2 / ((m - 1) (m - 2)).
+
+    Second order. The walk is on weights raised to d_max at every node by self-loops, P its matrix; for each i the
+    times h_i solve (I - P_i) h_i = 1, P_i being P with column i zero, and the variance is 2 sum_s h_i(s) - m (m +
+    1). The forming and the solve leave (I - P_i + E) h = 1 with |E| <= 2 t as a norm (||I - P_i|| <= 2). The
+    transpose maps 1 to the row of column sums, sum_s (I - P_i)^-1_sk, and the inverse of a reversible walk with
+    equal node weights has those equal to h_i(k) + 1 for k != i (one visit to k before the walk from i returns), and
+    1 for k = i, less than h_i(i) = m. So the sum moves by at most 2 t ||h_i + 1|| ||h_i||, over 1 - 2 t ||(I - P_i)^-1|| for the higher orders, that norm being at most sqrt(m) max h
+    (its row sums are h_i). h_i(s) = d_max / 2 (m R_si + S_i - S_s), S the row sums of R. A square root moves by the
+    variance's error over the root.
+
+    Kemeny's constant is the sum of 1 / mu over the nonzero eigenvalues mu of I - H, H = D^-1/2 A D^-1/2 of norm 1
+    (loops in A once): a symmetric eigensolver moves each by t, forming H and 1 - lambda by 5 u. The mu used here
+    have that error themselves, so mu - 2 (t + 5 u) stands for them, and the constant moves by at most the sum of (t
+    + 5 u) / (mu (mu - t - 5 u)), and g_m of itself."""
+    import numpy as np
+    if directed or n < 2:
+        return None
+    c = _closeness_conductances(n, edges, directed, params)
+    if c is None or max(_labels(c)) != 0:
+        return None
+    t = tau(n)
+    a = c.copy()
+    for u, v, w in edges:
+        if u == v:
+            a[u, u] += w if params.get("weighted") else 1.0
+    if kind == "kemeny":
+        s = 1 / np.sqrt(a.sum(axis=1))
+        e = t + 5 * U
+        mu = 1 - np.linalg.eigvalsh(s[:, None] * a * s[None, :])[:-1] - 2 * e
+        if not mu.min() > 2 * e:
+            return None
+        k = float((1 / mu).sum())
+        b = float((e / (mu * (mu - e))).sum()) + n * U / (1 - n * U) * k
+        return [b] if b <= cap * k else None
+    d = c.sum(axis=1)
+    lap = np.diag(d) - c
+    lam = np.linalg.eigvalsh(lap)
+    lmax = lam[-1] * (1 + n * EPS)
+    lam2 = lam[1] - n * EPS * lam[-1]
+    if not lam2 > 0 or t * lmax / lam2 >= 0.5:
+        return None
+    pad = 1 / (1 - t * lmax / lam2)
+    y = np.linalg.inv(lap + 1.0 / n) - 1.0 / n
+    dy = np.abs(np.diag(y))
+    r = np.maximum(dy[:, None] + dy[None, :] - y - y.T, 0.0)
+    rmax = float(r.max())
+
+    def g(k):
+        return k * U / (1 - k * U)
+    if kind == "current_flow":
+        if n < 3:
+            return [0.0] * n
+        q = (c > 0).sum(axis=1)
+        eps = (n * t * lmax * rmax + 2 * float(c.max()) * rmax * g(4 * n + 4)) * pad
+        b = [float(k) * (eps * n / (n - 2) + 2 * g(int(k) * n + 4) * n * n / ((n - 1) * (n - 2))) for k in q]
+        return b if max(b) <= cap else None
+    sums = r.sum(axis=1)
+    dmax = float(a.sum(axis=1).max())
+    out = []
+    for i in range(n):
+        h = np.maximum(dmax / 2 * (n * r[:, i] + sums[i] - sums), 0.0)
+        h[i] = n
+        var = 2 * float(h.sum()) - n * (n + 1)
+        big = 2 * t * math.sqrt(n) * float(h.max())
+        if big >= 0.5 or not var > 0:
+            return None
+        dv = (4 * t * float((h + 1) @ (h + 1)) / (1 - big) + 2 * g(n + 4) * float(h.sum())) * pad
+        b = dv / math.sqrt(var) + 2 * U * math.sqrt(var)
+        if not b <= cap * math.sqrt(var):
+            return None
+        out.append(b)
+    return out
 
 
 def _closeness_conductances(n, edges, directed, params):
@@ -1369,32 +1470,54 @@ def between_of(spec: dict, n: int, edges, directed: bool):
     return components_and_scale(n, edges)
 
 
-def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None):
-    """The graph's runner.hits_spectrum Spectrum when the entry declares `uniqueness` and the value is
-    not unique on this graph (its leading singular value is repeated, or tied within double
-    precision), else None. `params` overrides the entry's (an oracle's own `convention`)."""
+def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None, weights=None):
+    """The freedom of the entry's value on this graph when the entry declares `uniqueness` and the value
+    is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
+    repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
+    zero; `weights` are the edges', read by a weighted entry). `params` overrides the entry's (an
+    oracle's own `convention`)."""
     kind = spec.get("uniqueness")
     if kind is None:
         return None
-    from runner import hits_spectrum
+    from runner import hits_spectrum, leading_eigen
+    if kind == leading_eigen.KIND:
+        return leading_eigen.of_graph(dict(spec.get("params") or {}, **(params or {})), n, list(edges), weights,
+                                      directed)
     if kind not in hits_spectrum.KINDS:
         raise ValueError(f"unknown uniqueness {kind!r}")
     sp = hits_spectrum.spectrum_of(n, directed, list(edges), dict(spec.get("params") or {}, **(params or {})))
     return sp if sp.cls in ("not_unique", "unresolved") else None
 
 
-def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
+def subspace_valid(spec: dict, ospec: dict, sp, values, other=None) -> tuple[bool, str]:
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
-    valid vector of the oracle's convention: in the leading singular subspace, nonnegative, with its
-    scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check)."""
-    from runner import hits_spectrum
+    valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
+    with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
+    the nodes of zero component allow (runner.leading_eigen.check).
+
+    `other`: (entry, oracle block, values) of the same tool's other HITS vector on the graph. Hubs and
+    authorities that are each valid must also be one answer (runner.hits_spectrum.pair_check), else
+    neither passes; a tool that has no call for the pair (`pair: separate`) is judged vector by vector,
+    and an `other` that is no valid vector is its own entry's finding."""
+    from runner import hits_spectrum, leading_eigen, not_unique
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
+    if spec["uniqueness"] == leading_eigen.KIND:
+        return leading_eigen.check(sp, params, values, rel, abs_)
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"
-    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_,
-                                        power_residual(ospec, sp))
+    residual = power_residual(ospec, sp)
+    ok, why = hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_, residual)
+    if not ok or other is None or not not_unique.joint(ospec, other[1]):
+        return ok, why
+    if not subspace_valid(other[0], other[1], sp, other[2])[0]:
+        return True, ""
+    second = [v[0] if isinstance(v, tuple) else v for v in other[2]]
+    hubs, authorities = (flat, second) if params["which"] == "hubs" else (second, flat)
+    rel2, abs2 = tolerance(other[0], other[1])
+    return hits_spectrum.pair_check(sp, hubs, authorities, max(rel, rel2), max(abs_, abs2),
+                                    max(residual, power_residual(other[1], sp)))
 
 
 def power_residual(ospec: dict, sp) -> float:

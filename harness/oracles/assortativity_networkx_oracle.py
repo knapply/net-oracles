@@ -66,8 +66,8 @@ def compute(fx, e):
                     r = nx.attribute_assortativity_coefficient(g, "label", nodes=nodes)
                 else:
                     r = nx.numeric_assortativity_coefficient(g, "value", nodes=nodes)
-            except (ZeroDivisionError, ValueError, IndexError):
-                r = math.nan
+            except (ZeroDivisionError, ValueError, IndexError) as exc:
+                raise unit.Refused(f"NetworkX raises {type(exc).__name__}: {exc}") from exc
         return [UNDEFINED if math.isnan(r) else r]
     if fn == "avg_nbr_deg":
         kw = {}

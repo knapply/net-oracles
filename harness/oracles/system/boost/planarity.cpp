@@ -9,6 +9,8 @@
 //   fixture <name>
 //   planar 0|1
 //   ring <v> <k> <neighbours in embedding order>      (planar, every node)
+//   drawn <v> <k> <neighbours in the order of the embedding the drawing was made from, the edges
+//         Boost added included>                        (planar, n >= 3)
 //   point <v> <x> <y>                                  (planar, n >= 3)
 //   kuratowski <u> <v>                                 (non-planar, per edge)
 //   error <text>
@@ -91,6 +93,11 @@ int main(int argc, char** argv) {
       make_maximal_planar(g, emb);
       reindex(g);
       embed(g, emb);
+      for (int v = 0; v < n; v++) {
+        out << "drawn " << v << " " << storage[v].size();
+        for (const Edge& e : storage[v]) out << " " << (source(e, g) == (unsigned)v ? target(e, g) : source(e, g));
+        out << "\n";
+      }
       std::vector<graph_traits<PG>::vertex_descriptor> ordering;
       planar_canonical_ordering(g, emb, std::back_inserter(ordering));
       struct Coord { std::size_t x, y; };

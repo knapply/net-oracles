@@ -1,0 +1,11 @@
+# Tolerances with no derived bound (check_manifest.py): a window chosen by judgement, or set from the
+# differences seen, so a row judged by one shows only that two values are close, not that both are
+# right. The list may only shrink (check_manifest.py UNBOUNDED_ROWS pins its length): derive the
+# bound from the method and the graph, state it in the entry's note, and remove the line. oracle *
+# is the entry's own tolerance.
+entry	oracle	why
+leiden_cpm_quality	*	window on the mean quality of two randomized heuristics, kept where no pair of seed samples judges them: on loops, parallel edges, weights of 0 or below, real_small_activsg200 and the sized networks (harness/randomized.md)
+leiden_quality	*	window on the mean quality of two randomized heuristics, kept where no pair of seed samples judges them: on loops, parallel edges, weights of 0 or below, the three networks where leiden_seeds declares two laws, and the sized networks (harness/randomized.md)
+louvain_quality	*	window on the mean quality of two randomized heuristics, kept where no pair of seed samples judges them: against Gephi everywhere, and on loops, parallel edges, weights of 0 or below, florentine and twomode_random (two laws, louvain_seeds) and the sized networks (harness/randomized.md)
+louvain_quality_weighted	*	window on the mean quality of two randomized heuristics, kept where no pair of seed samples judges them: against Gephi everywhere, and on loops, parallel edges, weights of 0 or below and the sized networks (harness/randomized.md)
+spinglass_quality	*	window on the mean quality of a randomized heuristic; one library, so no second law to test against (harness/randomized.md)

@@ -46,7 +46,7 @@ regenerates what is judged from them. P changes nothing under `harness/`, and
        python3 scripts/sized_agreement.py judge --assets DIR --tables TABLES
 
    Nothing is written while a problem stands. A pair that comes out `differs` is a convention (declared in
-   the manifest), a tool's defect (a finding, and `agreement/defects.toml` or a known key), or a value that
+   the manifest), a tool's defect (a finding of kind defect, named in the reason of the manifest's `differs_on` or in a known key), or a value that
    is not uniquely defined; on the sized tiers the reason goes in `agreement/sized_explained.toml`. A tolerance is never widened for it. **lock**: no pair and no unit is
    `differs`.
 7. Regenerate the example candidate's expectations and read the difference before committing it:

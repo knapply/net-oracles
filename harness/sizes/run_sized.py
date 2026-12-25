@@ -88,7 +88,6 @@ WORK = HARNESS / "golden-sized-work"
 # `  refused (declared|undeclared): ENTRY on FIXTURE: why` (unit.py) and
 # `  declined: ENTRY on FIXTURE: the condition` (oracle_driver.py, unit.R decline).
 REJECT = re.compile(r"^\s+(?:(refused) \([a-z]+\): |(declined): )?(\S+) on (\S+): (.*)$")
-AREA_RE = re.compile(r"^AREA\s*=\s*([\"'][a-z0-9_]+[\"']|\([^)]*\))", re.M)
 MEM_GB = float(os.environ.get("SIZES_MEM_GB", "10"))
 # oracle_driver.py and r_timed.R print this line to stderr when the script first asks
 # applies() and gets TRUE, that is when it starts computing an entry. A failure
@@ -189,33 +188,42 @@ def scripts_for(oracles: set[str] | None, words: list[str]):
     return out
 
 
-def script_areas(script: Path, areas: list[str]) -> frozenset[str] | None:
-    """The areas a script serves: the one it is named after (`core_networkx_oracle.py`, `r_core.R`) or
-    those its AREA names, one or several (graphtool_core_oracle.py; harness/unit.py manifest_of). None
-    for a tool script such as networkit_oracle.py, which serves every area. The scripts of one tool that
-    name their areas are each planned on their own only: asked for another's entry, a script writes
-    nothing and has no reason to give."""
+def script_areas(script: Path, areas: list[str]) -> set[str] | None:
+    """The manifest areas a script serves, None for every area: what a unit declares in AREA
+    (layout_random_networkx_oracle.py: "layout"), or its `# oracle-entries: ORACLE in AREA ...` line,
+    or else the area the script is named after.
+    A script planned for areas it does not serve writes nothing for their pairs, which then
+    reads as a silent decline of the tool."""
+    if script.suffix == ".py":
+        for node in ast.parse(script.read_text()).body:
+            if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == ["AREA"]:
+                declared = ast.literal_eval(node.value)
+                if declared is not None:
+                    return {declared} if isinstance(declared, str) else set(declared)
+    line = run_oracles.ENTRIES_RE.search("\n".join(script.read_text().splitlines()[:10]))
+    if line and line.group(2):
+        return set(line.group(2).split())
+    named = script_area(script, areas)
+    return None if named is None else {named}
+
+
+def script_area(script: Path, areas: list[str]) -> str | None:
+    """The one area a script is named after, if any (`core_networkx_oracle.py`,
+    `r_core.R`); tool scripts such as networkit_oracle.py serve every area."""
     stem = script.stem.removeprefix("r_").removesuffix("_oracle")
     stem = stem.removesuffix("_networkx").removesuffix("_definition")
-    if stem in areas:
-        return frozenset({stem})
-    # a second script of an area (layout_random_networkx_oracle.py) names it in its AREA
-    named = AREA_RE.search(script.read_text()) if script.suffix == ".py" else None
-    if not named:
-        return None
-    given = ast.literal_eval(named.group(1))
-    return (frozenset({given} if isinstance(given, str) else given) & frozenset(areas)) or None
+    return stem if stem in areas else None
 
 
 def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set[str],
-          own: frozenset[str] | None, area_filter: list[str]) -> dict[str, list[str]]:
+          area: set[str] | None, area_filter: list[str]) -> dict[str, list[str]]:
     """{oracle: [entry]} admitted for the fixture, for the oracles a script
-    serves (and its `own` areas: script_areas)."""
+    serves (and its areas)."""
     n, m, tier = meta["n"], meta["m"], meta["size"]
     tags = set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
     out: dict[str, list[str]] = {o: [] for o in serves}
     for key, spec in manifest.items():
-        if own and areas_of[key] not in own:
+        if area and areas_of[key] not in area:
             continue
         if area_filter and areas_of[key] not in area_filter:
             continue
@@ -232,12 +240,27 @@ def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set
     return {o: v for o, v in out.items() if v}
 
 
+def unserved_pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, scripts: list,
+                   served_areas: dict, area_filter: list[str]) -> list[str]:
+    """The admitted pairs of a fixture that no oracle script serves ("ORACLE FIXTURE: entries"):
+    planned comparisons nothing would ever run."""
+    out = []
+    for o in sorted({o for _, serves in scripts for o in serves}):
+        every = pairs(manifest, areas_of, meta, name, fx, {o}, None, area_filter).get(o, [])
+        reached = [served_areas[s] for s, serves in scripts if o in serves]
+        lost = [k for k in every if not any(a is None or areas_of[k] in a for a in reached)]
+        if lost:
+            out.append(f"{o} {name}: {', '.join(lost)}")
+    return out
+
+
 class Task:
     def __init__(self, script: Path, fixture: str, tier: str, wanted: dict[str, list[str]],
                  timeout: float, manifests: dict, n: int, m: int):
         self.script, self.fixture, self.tier = script, fixture, tier
         self.n, self.m = n, m
         self.wanted = wanted
+        self.planned = {o: list(vs) for o, vs in wanted.items()}    # wanted loses the pairs not started
         self.timeout = timeout
         self.manifests = manifests          # file stem -> its entries
         self.id = f"{fixture}/{script.stem}"
@@ -262,7 +285,7 @@ def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str
     os.symlink(gen.OUT / task.fixture, d / "fixtures" / task.fixture)
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(d / "fixtures"),
                NETORACLES_GOLDEN_DIR=str(task.dir / "golden"), PYTHONHASHSEED="0",
-               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", **run_oracles.CPU_KERNEL)
     if times_file:
         env["SIZES_TIMES"] = str(task.dir / "times.jsonl")
     for o in set(task.wanted) | ({"igraph", "sna"} if task.script.suffix == ".R" else set()):
@@ -330,15 +353,23 @@ def timed_pairs(path: str) -> set[tuple[str, str, str]]:
     return out
 
 
-def decline(said: str) -> str:
+def decline(said: str, spec: dict | None = None) -> str:
     """The record of a pair the script ran and wrote nothing for: the condition it declined on, as
     oracle_driver.py traced it or the R script gave it (unit.R decline), else unexplained, which is a
-    script error (sized.skip_state) and fails the group."""
+    script error (sized.skip_state) and fails the group. A script that tests on the network itself
+    whether the value is unique says `no one answer: WHY`: a reason, where the entry (`spec`) declares
+    `uniqueness`; anywhere else it is a condition like any other."""
+    if said.startswith("no one answer: ") and (spec or {}).get("uniqueness"):
+        return said
     return f"declined: {said}" if said else sized.UNEXPLAINED
 
 
 def have_golden(task: Task, oracle: str, variant: str) -> bool:
     return (task.dir / "golden" / oracle / task.fixture / f"{variant}.csv").exists()
+
+
+def spec_of(task: Task, entry: str) -> dict:
+    return next((es[entry] for es in task.manifests.values() if entry in es), {})
 
 
 def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
@@ -415,9 +446,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         for o, vs in todo.items():
             for v in vs:
                 if not have_golden(task, o, v) and v not in task.skipped[o]:
-                    task.skipped[o][v] = decline(declined.get(v, ""))
-                    if task.skipped[o][v].startswith(sized.UNEXPLAINED):
-                        task.script_errors.append(f"{o} {v}: {task.skipped[o][v]}")
+                    task.skipped[o][v] = decline(declined.get(v, ""), spec_of(task, v))
         return
     state, why = failure(status, err) if status != "timeout" else ("size", "")
     if status != "timeout" and STARTED not in err:
@@ -482,20 +511,40 @@ def still_planned(oracle: str, entry: str, name: str, meta: dict) -> bool:
                 or ("only_on" in ospec and name not in ospec["only_on"]))
 
 
+def silence(why: str) -> bool:
+    """Whether a skip record says only that the script wrote nothing: with the condition it fell on
+    (`declined: ...`) or with none (sized.UNEXPLAINED). Neither is a declared reason or a limit."""
+    return why.startswith("declined") or why == sized.UNEXPLAINED
+
+
 NO_CASE = "the script has no case for this entry"       # oracle_driver.py _guard
 
 
-def merge_skipped(old: dict[str, str], new: dict[str, str]) -> dict[str, str]:
-    """The reasons of two scripts of one tool on one network: the later one, but that a script has no case
-    for an entry never replaces what the script that has one said of it."""
-    return {**old, **{k: v for k, v in new.items() if k not in old or NO_CASE not in v}}
+def merge_skips(old: dict[str, str], new: dict[str, str]) -> dict[str, str]:
+    """The skip records of a pack after one more script ran: the newer reason, but "wrote nothing"
+    (silence) never replaces a reason, since several scripts serve one tool and one that has no
+    code for a pair knows nothing about why the other gave none; nor does a script without a case
+    for the entry replace the condition the script with one fell on."""
+    return {**old, **{k: v for k, v in new.items()
+                      if k not in old or not silence(v) or silence(old[k]) and NO_CASE not in v}}
+
+
+def silent(oracle: str, fixture: str, entries) -> list[str]:
+    """The pairs of a finished pack without a value, a declared reason or a limit among `entries`:
+    every script of the tool ran and wrote nothing (silence), or the pack holds no record."""
+    pack = sized.read_pack(oracle, fixture, sized.GOLDEN_SIZED) or {"entries": {}, "skipped": {}}
+    return sorted(k for k in entries
+                  if k not in pack["entries"] and silence(pack["skipped"].get(k, "declined")))
 
 
 def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
     """Folds the golden files and skip records of a finished task into the
     packs of its oracles."""
     task.told = task.told or 0
-    for oracle, variants in task.wanted.items():
+    # A tool none of whose pairs was started (each is over a time limit learned on a smaller fixture)
+    # is no longer in task.wanted, and its reasons are packed all the same.
+    left = {o: [] for o, why in task.skipped.items() if why and o not in task.wanted}
+    for oracle, variants in {**left, **task.wanted}.items():
         gdir = task.dir / "golden" / oracle / task.fixture
         entries, skipped = {}, dict(task.skipped[oracle])
         for v in variants:
@@ -513,7 +562,7 @@ def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
             if sized.stale(old, task.source_sha):
                 old = {"entries": {}, "skipped": {}}
             merged_entries = {**old["entries"], **entries}
-            merged_skipped = {k: v for k, v in merge_skipped(old["skipped"], skipped).items()
+            merged_skipped = {k: v for k, v in merge_skips(old["skipped"], skipped).items()
                               if k not in merged_entries}
             if entries or skipped or old["entries"]:
                 sized.write_pack(oracle, task.fixture, version or old.get("version") or "unknown",
@@ -607,7 +656,9 @@ def main(argv: list[str]) -> int:
     modes = {k: v.get("compare", "values") for k, v in manifest.items()}
     common.FIXTURES = gen.OUT
     scripts = scripts_for(oracles, words)
+    served_areas = {s: script_areas(s, area_names) for s, _ in scripts}
     tasks = []
+    unserved: list[str] = []    # admitted pairs that no oracle script serves
     admitted = 0        # pairs the plan admits, before a resumed run drops the done ones
     for name in names:
         meta = json.loads((gen.OUT / name / "meta.json").read_text())
@@ -617,11 +668,13 @@ def main(argv: list[str]) -> int:
         fx = common.Fixture(name, meta["n"], meta["directed"], meta["weighted"],
                             meta["tags"], [], [], [0.0] if meta["weighted"] else None)
         per = timeout or (120 if meta["size"] == "mid" else 600)
+        if not words:
+            unserved += unserved_pairs(manifest, areas_of, meta, name, fx, scripts, served_areas, areas)
         for script, serves in scripts:
-            own = script_areas(script, area_names)
-            if areas and own is not None and not own & set(areas):
+            area = served_areas[script]
+            if areas and area is not None and not area & set(areas):
                 continue
-            wanted = pairs(manifest, areas_of, meta, name, fx, serves, own, areas)
+            wanted = pairs(manifest, areas_of, meta, name, fx, serves, area, areas)
             admitted += sum(len(v) for v in wanted.values())
             if times_file:
                 wanted = {o: [v for v in vs if (o, v, name) not in done]
@@ -636,10 +689,12 @@ def main(argv: list[str]) -> int:
                 wanted = {o: v for o, v in wanted.items() if v}
             if not wanted:
                 continue
-            ms = {a: e for a, e in manifests.items() if not own or a in own}
+            ms = {a: e for a, e in manifests.items() if not area or a in area}
             tasks.append(Task(script, name, meta["size"], wanted, per, ms, meta["n"], meta["m"]))
             tasks[-1].source_sha = meta.get("source_sha256")
             tasks[-1].tags = set(meta.get("tags", []))
+    for line in unserved:
+        log(f"FAILED no script: {line}")
     total = sum(len(v) for t in tasks for v in t.wanted.values())
     log(f"{len(tasks)} script runs, {total} (entry, oracle, fixture) pairs")
     if not admitted:
@@ -742,7 +797,13 @@ def main(argv: list[str]) -> int:
     for (o, r), c in sorted(why.items(), key=lambda kv: -kv[1])[:40]:
         log(f"skipped {c:>4} {o}: {r}")
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min")
-    return max(verdict(tasks, unavailable), 0 if times_file else unreported(tasks))
+    ran: dict[tuple[str, str], set[str]] = {}
+    for t in tasks:
+        for o, vs in t.planned.items():
+            ran.setdefault((o, t.fixture), set()).update(vs)
+    quiet = [] if times_file else [f"{o} {f}: {k}" for (o, f), ks in sorted(ran.items())
+                                   for k in silent(o, f, ks)]
+    return max(verdict(tasks, unavailable, unserved, quiet), 0 if times_file else unreported(tasks))
 
 
 def unreported(tasks: list[Task]) -> int:
@@ -756,7 +817,8 @@ def unreported(tasks: list[Task]) -> int:
     return 1
 
 
-def verdict(tasks: list[Task], unavailable: list[str]) -> int:
+def verdict(tasks: list[Task], unavailable: list[str], unserved: list[str] = (),
+            quiet: list[str] = ()) -> int:
     """1 when a script did not run: it failed before computing any entry (a script
     error, sized.skip_state) or its tool or environment is not installed; and 1 when a
     failure escaped the script after an entry started (`tool error`): on the small corpus
@@ -770,7 +832,10 @@ def verdict(tasks: list[Task], unavailable: list[str]) -> int:
     tool, so the rejection is undeclared, as 16 of R igraph were in the committed packs
     (negative weights taken as lengths, negative cycles, parallel edges under Barrat's
     clustering, one ARPACK run that did not converge) until each was declared. The skip is
-    recorded either way. A size limit (time, memory) is recorded and does not fail."""
+    recorded either way. A size limit (time, memory) is recorded and does not fail.
+    1 also when an admitted pair has no script at all (`unserved`), and when a pair ended with
+    neither a value nor a reason (`quiet`: the scripts ran and wrote nothing for it, 867 pairs of
+    the packs before each was answered or declared)."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
     silent: dict[str, list[str]] = {}       # one line a script for the pairs it said nothing of
     for tid, why in errors:
@@ -790,9 +855,14 @@ def verdict(tasks: list[Task], unavailable: list[str]) -> int:
             f"manifest, with the tool's message)")
     for line in unavailable:
         log(f"FAILED not installed {line}")
-    if errors or unavailable or uncaught or undeclared:
+    for line in quiet:
+        log(f"FAILED silent {line}: the script wrote no value and no refusal of the tool (make it answer, or "
+            f"declare the input undefined for the tool in the manifest)")
+    if errors or unavailable or uncaught or undeclared or unserved or quiet:
         log(f"FAILED: {len(errors)} script error(s), {len(uncaught)} uncaught tool failure(s), "
-            f"{len(undeclared)} undeclared rejection(s), {len(unavailable)} script(s) not installed")
+            f"{len(undeclared)} undeclared rejection(s), {len(unavailable)} script(s) not installed, "
+            f"{len(unserved)} oracle and fixture pair(s) with entries no script serves, "
+            f"{len(quiet)} silent pair(s)")
         return 1
     return 0
 

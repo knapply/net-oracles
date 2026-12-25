@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -335,7 +336,71 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class HitsPair(unittest.TestCase):
+    """A rewritten HITS vector must be one answer with the other vector of the same run, not only valid:
+    on the directed cycle of 7 nodes every nonnegative vector is valid, and hubs h go with the
+    authorities a[i + 1] = h[i]."""
+    A = [1, 0.5, 0, 0, 0, 0, 0.25]
+    B = [0, 0, 1, 0, 0.5, 0, 0]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        oracle_jobs.entries()               # the real manifest and fixture, on outputs of a scratch tree
+        p = mock.patch.object(oracle_jobs, "ROOT", self.root)
+        p.start()
+        self.addCleanup(p.stop)
+        self.git("init", "-q")
+
+    git = Compare.git
+
+    @staticmethod
+    def shifted(h):
+        return [h[-1], *h[:-1]]
+
+    def outcomes(self, oracle, old, new):
+        d = self.root / f"harness/golden/{oracle}/cycle7_dir"
+        d.mkdir(parents=True, exist_ok=True)
+        s = "_networkx" if oracle in ("networkx", "sknetwork") else ""
+        scale = sum if s else max
+
+        def write(pair):
+            for name, v in zip(("hubs", "authorities"), pair):
+                (d / f"hits_{name}{s}.csv").write_text("value\n" + "".join(f"{x / scale(v)!r}\n" for x in v))
+        write(old)
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", "x")
+        write(new)
+        return [oracle_jobs.classify(f"harness/golden/{oracle}/cycle7_dir/hits_{n}{s}.csv") for n in ("hubs", "authorities")]
+
+    def test_another_pair_passes_and_a_planted_mismatch_fails(self):
+        a, b = self.A, self.B
+        good, other = (a, self.shifted(a)), (b, self.shifted(b))
+        self.assertEqual(self.outcomes("networkx", good, other), ["subspace"] * 2)
+        self.assertEqual(self.outcomes("networkx", good, (b, self.shifted(a))), ["differs", "identical"])
+        self.assertEqual(self.outcomes("networkx", good, (b, a)), ["differs"] * 2)
+
+    def test_a_committed_mismatch_is_replaced_not_put_back(self):
+        a, b = self.A, self.B
+        got = self.outcomes("networkx", (a, self.shifted(b)), (b, self.shifted(b)))
+        self.assertEqual(got, [oracle_jobs.MENDED, "identical"])
+        self.assertNotIn(oracle_jobs.MENDED, oracle_jobs.KEEP_COMMITTED)
+
+    def test_the_blocks_that_say_why_their_vectors_do_not_pair(self):
+        a, b = self.A, self.B
+        apart = [0, 0, 0, 1, 0, 0, 0]
+        self.assertEqual(self.outcomes("pyigraph", (a, a), (b, a)), ["subspace", "identical"])
+        self.assertEqual(self.outcomes("sknetwork", (a, self.shifted(a)), (apart, self.shifted(b))), ["subspace"] * 2)
+        self.assertEqual(self.outcomes("sknetwork", (b, self.shifted(b)), (a, self.shifted(a[::-1]))), ["differs"] * 2)
+
+
 class PrecisionRule(unittest.TestCase):
+    # A value (not a bound) whose rerun may move more than 1e-7: an optimizer of the tool that stops
+    # where the processor's kernels lead it. The band is held to the side's own tolerance against
+    # the definition, so a rerun is never accepted that the judge would refuse. The list only shrinks.
+    FOLLOWS_THE_PROCESSOR = {("core_periphery_minres_coreness", "psych")}
+
     def test_a_rerun_of_an_exact_side_is_held_to_1e_9(self):
         tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/definition/karate/rst_edge_freq.csv")
         # the rerun rule (TOL, 1e-9), far below the old pinv's 5e-5 on karate's first edge
@@ -361,6 +426,10 @@ class PrecisionRule(unittest.TestCase):
                         side = oe.get("tolerance") or e.get("tolerance") or {}
                         for k, t in zip(("abs", "rel"), tol):
                             self.assertLessEqual(t, max(1e-7, float(side.get(k, 0)) / 10), (key, oracle, k))
+                    elif (key, oracle) in self.FOLLOWS_THE_PROCESSOR:
+                        side = oe.get("tolerance") or {}
+                        for k, t in zip(("abs", "rel"), tol):
+                            self.assertLessEqual(t, max(oracle_jobs.TOL, float(side.get(k, 0))), (key, oracle, k))
                     else:
                         self.assertLessEqual(max(tol), 1e-7, (key, oracle))
                 elif not (isinstance(oe, dict) and oe.get("sampled")):

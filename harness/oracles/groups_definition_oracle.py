@@ -53,7 +53,7 @@ How each is computed:
   triples directly, mean local clustering from the same counts, and mean
   distance over connected pairs.
 
-Results that are undefined are written as -1.
+Results that are undefined are written as nan.
 
     python3 oracles/groups_definition_oracle.py
 """
@@ -509,7 +509,9 @@ class Degenerate(Exception):
     pass
 
 
-def leading_eigen(fx, weighted, output):
+def leading_eigen(fx, weighted, output, smallest=2):
+    """Newman (2006). `smallest`: a group of fewer nodes is not divided (2: every group is tried; the
+    readings give 3, igraph's)."""
     a = np.array([[float(x) for x in row] for row in modularity_matrix(fx, weighted, False)])
     n = fx.n
     k = a.sum(axis=1)
@@ -522,7 +524,7 @@ def leading_eigen(fx, weighted, output):
         queue = deque([list(range(n))])
         while queue:
             g = queue.popleft()
-            if len(g) < 2:
+            if len(g) < smallest:
                 continue
             b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / two_m
             b -= np.diag(b.sum(axis=1))
@@ -541,23 +543,18 @@ def leading_eigen(fx, weighted, output):
             if gap < 1e-7 * scale:
                 raise Degenerate
             u = vecs[:, -1]
-            big = int(np.argmax(np.abs(u)))
-            top = abs(u[big])
+            top = np.abs(u).max()
+            # The first of the largest components is positive, so that the rounding does not choose the
+            # sign where several have the same size.
+            big = int(np.flatnonzero(np.abs(u) > (1 - 1e-9) * top)[0])
             u = u if u[big] > 0 else -u
             # Components between 1e-12 and 1e-7 of the largest could fall on
             # either side of a threshold for zero.
             if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
-            # Nodes with zero components go to the non-positive side, as in
-            # Newman's physics/0602124 (physics/0605087 puts them on the
-            # other); the threshold for zero is this script's. The side
-            # depends on the sign normalization; it is ambiguous when two
-            # components of opposite sign have nearly the largest size.
-            zero = np.abs(u) < 1e-12 * top
-            rivals = (np.abs(np.abs(u) - top) < 1e-9 * top) & (u < 0)
-            if zero.any() and rivals.any():
-                raise Degenerate
-            s = np.where(u > 1e-12 * abs(u[big]), 1.0, -1.0)
+            # A node with a zero component may go to either side (runner/leading_eigen.py,
+            # the entry's `uniqueness`); here to the non-positive one.
+            s = np.where(u > 1e-12 * top, 1.0, -1.0)
             gain = s @ b @ s
             if gain <= 1e-10 * scale * len(g):
                 if abs(gain - 1e-10 * scale * len(g)) < 1e-12 * scale * len(g):
@@ -981,7 +978,9 @@ def cell(variant, spec, fx):
     name = fx.name
     if spec["params"]["fn"] not in MEASURES:
         return None
-    if name in spec["oracles"][ORACLE].get("undefined_on", []):
+    # where the value is not unique (`uniqueness`) this is one of the valid answers, judged by the
+    # entry's own check and never compared
+    if name in spec["oracles"][ORACLE].get("undefined_on", []) and not spec.get("uniqueness"):
         return None
     try:
         return compute(spec, fx)

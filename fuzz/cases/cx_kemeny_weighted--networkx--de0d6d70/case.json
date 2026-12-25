@@ -1,7 +1,8 @@
 {
  "also": [
   "cx_cfc_weighted",
-  "cx_second_order_weighted"
+  "cx_second_order_weighted",
+  "information_centrality_weighted"
  ],
  "class": "convention",
  "entry": "cx_kemeny_weighted",

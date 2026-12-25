@@ -59,6 +59,8 @@ explains, so that one that grows past the size recorded is no longer known:
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
+               some of the other side's and holds nothing that is not there
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
@@ -113,7 +115,9 @@ others decline the input) and that value is the case's `value`; `unstable` when 
 has a value and no other two sides, nor the tool beyond its key's `within`, disagree (the
 value is not unique, or the tool's answer is not reproducible, so the tools may or may not differ from run to run);
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
-graph is `subspace` (below). An unstable or not runnable case holds for the tool versions it was
+graph is `subspace` (below). `settled` says how the cause of the case's disagreement was removed, on our side or in
+the comparison: the case passes when no two sides differ any more, two of them having values or every one being
+declared undefined there. An unstable or not runnable case holds for the tool versions it was
 measured with (`versions`: {tool: the VERSION it wrote}): a new release may have fixed the bug or learned
 to run the input, and only a measurement tells, so the case fails until it is measured again. fuzz/known/pins.toml
 holds how many cases, keys and silences are of these kinds that excuse without a comparison: more than
@@ -127,7 +131,15 @@ returns the one its start picks. There two sides are not compared value by
 value: each side is checked against the subspace within its tolerance
 (compare.subspace_valid), and the pair is `subspace` when both pass (counted,
 like `agree`, as no disagreement), else `documented` or `differs`, naming the
-side that is off the subspace, and triaged as any difference.
+side that is off the subspace, and triaged as any difference. Hubs and authorities of one tool, each in
+the subspace, must also be one answer (the hubs a multiple of A times the authorities): where they are
+not, both entries differ, unless the tool has no call that returns both (`pair: separate`); `pair: opposite_signs` documents hubs and
+authorities that share no block, a tool's own defect, and no other mismatch. On an entry with
+`uniqueness: leading_eigen` (runner/leading_eigen.py) the freedom is another
+one: a node with component zero in the leading eigenvector of a division may go
+to either side. The outcome has the same name and the same rule: a side passes
+with a partition (or the modularity of one) that those nodes allow, and with no
+other.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -139,7 +151,7 @@ import json
 import re
 import sys
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -150,7 +162,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
-from runner import declared as dmod  # noqa: E402
+from runner import declared as dmod, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -281,8 +293,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer"}:
         return "has an unknown part"
+    if "fewer" in w and w != {"fewer": True}:
+        return "has fewer that is not true, or stands beside another bound"
     if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
         return f"has a derived bound that is not one of {sorted(cmod.DERIVED)} or stands beside another bound of size"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
@@ -404,25 +418,50 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                               look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
                               base_mode, rng() if rng is not None and any(
                                   dmod.one_sided(o.get("expect")) for o in docs.values()) else None)
+    if ok is False and hasattr(named, "bounds") and mode == "values":
+        # equal to the named output within the rounding that the graph's conditioning leaves both
+        for n, o, v in (side_a, side_b):
+            for nm in [f["same_as"] for f in o["expect"] if "*" not in f.get("same_as", "*")] if n in docs else ():
+                bounds, w = named.bounds(nm, o), named(nm)
+                if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
+                                                                          (n, nm), None, bounds)[0]:
+                    return True, ""
     return ok is not False, why
 
 
-def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
-    compare.subspace_of): `subspace` when both are valid vectors of the leading singular subspace
-    (two different answers there are no disagreement), else `documented` (a side's own convention
-    difference) or `differs`, naming the side that is off the subspace."""
-    bad = []
+    compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
+    subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
+    difference) or `differs`, naming the side whose value is no answer. `other(name)`: the oracle's other
+    HITS vector on the graph (other_vector), with which its value must be one answer."""
+    bad, known = [], True
     for name, o, v in ((a, oa, va), (b, ob, vb)):
-        ok, why = subspace_valid(spec, o, sp, v)
+        ok, why = subspace_valid(spec, o, sp, v, other(name) if other is not None else None)
         if not ok:
             bad.append(f"{name} {why}")
+            known = known and not_unique.known_apart(o, why)
     if not bad:
         return "subspace", ""
     detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
-    if documented(oa, graph, tags) or documented(ob, graph, tags):
+    if known or documented(oa, graph, tags) or documented(ob, graph, tags):
         return "documented", detail
     return "differs", detail
+
+
+def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path):
+    """A function giving (entry, oracle block, values) of an oracle's other HITS vector on the graph (the
+    authorities of an entry of hubs, runner/not_unique.py partner), None where it has none."""
+    key = not_unique.partner(manifest, entry)
+    if key is None:
+        return None
+    spec = manifest[key]
+    st = side_states(spec, graph, tags, vdir, key)
+
+    def other(name: str):
+        v = st.get(name)
+        return (spec, spec["oracles"][name] or {}, v) if isinstance(v, list) else None
+    return other
 
 
 def side_states(spec, graph, tags, vdir: Path, entry: str):
@@ -440,7 +479,48 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
     return out
 
 
-def named_fn(vdir: Path, graph: str, entry: str, st: dict):
+READ_STEPS = ([], ["last_edge"])     # the graphs a reading may take and still be bounded as the entry it reads
+
+
+def last_edges(text: str, directed: bool) -> str:
+    """The edges.csv text with parallel edges once, the weight of the last (step last_edge of the readings' script)."""
+    head, *rows = text.strip().splitlines()
+    kept: dict = {}
+    for r in rows:
+        u, v = r.split(",")[:2]
+        kept.setdefault((u, v) if directed or int(u) <= int(v) else (v, u), []).append(r)
+    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[-1].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
+                               for rs in kept.values()]) + "\n"
+
+
+def bounds_fn(gpath: Path, meta: dict, manifest: dict, cache: dict):
+    """bounds(name, side): the conditioned bounds on the graph (cond_of) of the entry that a `same_as` ORACLE/ENTRY
+    names, for a tool of block `side` against a dense solve; None where the entry is not `conditioned` or the graph
+    leaves none. A reading is bounded as the entry it reads, with its own parameters. One that follows no rule of the
+    tool but takes the parallel edges once is the entry on another graph, and is bounded on that graph by the entry's
+    own `conditioned`: the tool's stopping rule leaves there what it leaves anywhere."""
+    def bounds(name: str, side=None):
+        spec = manifest.get(name.split("/", 1)[1]) if "/" in name else None
+        if spec is None:
+            return None
+        p = spec.get("params") or {}
+        if p.get("fn") != "reading":
+            return cond_of(gpath, meta, spec, cache)(side, {}) if spec.get("conditioned") else None
+        of, steps = manifest.get(p.get("of")) or {}, p.get("graph") or []
+        if spec.get("conditioned"):
+            return cond_of(gpath, meta, dict(spec, params=of.get("params")), cache)(side, {})
+        if not of.get("conditioned") or p.get("rule") or steps not in READ_STEPS:
+            return None
+        k = ("reading", name, power_tol_of(side), power_step_of(side))
+        if k not in cache:
+            text = (gpath / "edges.csv").read_text()
+            cache[k] = conditioned_of(dict(of, params={**of.get("params", {}), **(p.get("with") or {})}), meta["n"],
+                                      last_edges(text, meta["directed"]) if steps else text, meta["directed"], (side, {}))
+        return cache[k]
+    return bounds
+
+
+def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None):
     """named(name) for as_declared: the values on `graph` of the oracle a `same_as` names, an
     oracle of the entry (its side) or `oracle/entry` (that oracle's file for another entry)."""
     def named(name: str):
@@ -449,6 +529,7 @@ def named_fn(vdir: Path, graph: str, entry: str, st: dict):
             return v if isinstance(v, list) else None
         src, var = name.split("/", 1)
         return read_values(vdir / src / graph / f"{var}.csv")
+    named.bounds = bounds or (lambda _name, _side=None: None)
     return named
 
 
@@ -465,6 +546,19 @@ def law_pairs(graphs, gdir: Path, vdir: Path, manifest: dict) -> int:
             k = sum(1 for s in side_states(spec, g, tags, vdir, entry).values() if isinstance(s, list))
             total += k * (k - 1) // 2
     return total
+
+
+def saved_laws(graphs, cases: Path | None = None) -> set[tuple[str, str]]:
+    """(graph, entry) of the saved cases among the graphs that hold a disagreement: not of a settled one, whose
+    sides are to agree at the level of the run."""
+    out = set()
+    for g in graphs:
+        p = (cases or CASES) / g.removeprefix("case-") / "case.json"
+        if g.startswith("case-") and p.exists():
+            case = json.loads(p.read_text())
+            if not case.get("settled"):
+                out |= {(g, e) for e in (case["entry"], *case.get("also", []))}
+    return out
 
 
 def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]:
@@ -530,7 +624,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
     # seed-sample pairs (Bonferroni; Holm within a pair), so the run raises a false alarm on a
     # law with probability at most LAW_ALPHA, however many graphs it draws (fuzz.md, Seed samples).
+    # A saved case names its graph and entry before the run, so that pair is a hypothesis of its own
+    # and is tested at LAW_ALPHA, whatever else the run draws.
     law_alpha = LAW_ALPHA / max(1, law_pairs(graphs, gdir, vdir, manifest))
+    named_laws = saved_laws(graphs)
     counts: dict[str, int] = defaultdict(int)
     sides: dict[str, int] = defaultdict(int)
     keys: dict[tuple[str, str, str], dict] = {}
@@ -557,11 +654,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                 between = blocks[kind]
             sub = None
             if spec.get("uniqueness"):
-                kind = ("uniqueness", (spec.get("params") or {}).get("loops", "twice"))
-                if kind not in blocks:
-                    blocks[kind] = subspace_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
-                                               meta["directed"])
-                sub = blocks[kind]
+                sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+            other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
             if g.startswith("case-"):
                 states[(g, entry)] = dict(st)
             for o, s in st.items():
@@ -577,11 +671,13 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
                     if sub is not None:
-                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub)
+                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
+                                                         other)
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st), law_alpha,
+                                                        named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks)),
+                                                        LAW_ALPHA if (g, entry) in named_laws else law_alpha,
                                                         range_fn(gdir / g, meta, entry, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
@@ -654,6 +750,26 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
     return {"silent_rows": qrows, "stops": srows, "silences": [keys[k] for k in sorted(keys)]}
 
 
+def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: str, tags):
+    """compare.subspace_of of the graph, computed once per graph and reading of it, for an entry that
+    declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each: they are asked for
+    only where two sides differ as the entry compares them."""
+    prm = spec.get("params") or {}
+    if spec["uniqueness"] == "leading_eigen":
+        have = sorted(o for o, s in st.items() if isinstance(s, list))
+        if all(pair_outcome(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, st[a], st[b], graph, tags,
+                            a, b)[0] == "agree" for i, a in enumerate(have) for b in have[i + 1:]):
+            return None
+        kind = ("uniqueness", spec["uniqueness"], bool(prm.get("weighted")), prm.get("output"))
+    else:
+        kind = ("uniqueness", spec["uniqueness"], prm.get("loops", "twice"))
+    if kind not in cache:
+        rows = weighted_edges((gpath / "edges.csv").read_text())
+        cache[kind] = subspace_of(spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
+                                  weights=[w for _a, _b, w in rows])
+    return cache[kind]
+
+
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     """None for an entry without `conditioned`, else a function giving compare.conditioned_of of the
     graph, computed once per graph, kind, parameters and the sides' power_tol, power_step and distance_offset (only when a pair
@@ -710,6 +826,14 @@ def equals_fn(named, spec: dict):
     return equals
 
 
+def left_out(tool, other, mode: str) -> bool:
+    """Whether the tool's rows (sets in mode `sets`) are all rows of the other side, as often at most."""
+    base = "values" if mode in BOUNDS else mode
+    mine, theirs = (Counter(v if isinstance(v, tuple) else (v,) for v in canonical(uniform(x, base), base))
+                    for x in (tool, other))
+    return mode != "partition" and mine < theirs
+
+
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
               equals=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
@@ -741,6 +865,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
 
     def fits(r: dict) -> bool:
         w = r["within"]
+        if w.get("fewer"):
+            return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         rel = float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)
@@ -892,9 +1018,24 @@ def load_case(path: Path) -> dict:
     if case.get("not_runnable") or case.get("unstable"):
         if not case.get("versions"):
             raise ValueError(f"{path.parent.name}: unstable or not runnable without `versions`")
+    if case.get("settled") and any(case.get(k) for k in ("not_runnable", "unstable", "not_unique")):
+        raise ValueError(f"{path.parent.name}: a settled case has no other excuse")
     if case.get("not_runnable") and set(case.get("value", {})) != set(entries):
         raise ValueError(f"{path.parent.name}: not runnable without the `value` the tool gives on {entries}")
     return case
+
+
+def settled(case: dict, rows: list[dict], sides: dict) -> str:
+    """The result of a case whose disagreement was removed at its cause (`settled` says how): the graph stays to
+    hold that no two sides differ on it, two of them having values or every one of them being declared undefined."""
+    if rows:
+        return "not reproduced: settled, and the sides differ again: " + "; ".join(
+            f"{r['a']}/{r['b']} {r['outcome']} {r.get('detail', '')}" for r in rows)[:300]
+    if sum(isinstance(s, list) for s in sides.values()) >= 2:
+        return "settled: " + case["settled"]
+    if sides and all(s == "undefined" for s in sides.values()):
+        return "settled (no value on any side): " + case["settled"]
+    return "not reproduced: settled, and fewer than two sides ran"
 
 
 def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, tols=None) -> list[dict]:
@@ -919,12 +1060,13 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 hit += [r for r in rows if r["outcome"] == "documented"
                         and case["tool"] in r.get("documented_by", [])]
             sides = (states or {}).get((g, case["entry"]), {})
-            reason = None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
+            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides) \
+                if case.get("settled") else None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
                                               versions or {}, (tols or {}).get(entry, (0.0, 0.0)))
-            if hit:
-                res = "reproduced"
-            elif reason is not None:
+            if reason is not None:
                 res = reason
+            elif hit:
+                res = "reproduced"
             elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 and not rows:
                 res = "not unique: " + case["not_unique"]
             elif rows:
@@ -979,7 +1121,7 @@ def check_witnesses(graphs, per_graph, manifest: dict, states=None) -> list[dict
 
 
 def passed(case: dict) -> bool:
-    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:"))
+    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:", "settled"))
 
 
 def areas_of(mdir: Path) -> dict[str, str]:

@@ -28,7 +28,7 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#network_autocorrelation">Network autocorrelation: lag/error model, Moran, Geary</a></td><td><code>network_autocorrelation</code></td><td>2</td><td>Lag or error model estimated by maximum likelihood; the Moran and Geary indices are not covered.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#network_autocorrelation">Network autocorrelation: lag/error model, Moran, Geary</a></td><td><code>network_autocorrelation</code></td><td>2</td><td>Lag or error model estimated by maximum likelihood. The function nacf of sna is run as well: its covariance, Moran and Geary types are compared with their formulas, the undefined value written by our script at a lag without pairs, where nacf reports 0. Its type correlation is recorded as it returns it: 1 at lag 0 and otherwise the covariance over the variance with divisor n - 1, which is (n - 1) / n times Moran's I and not the covariance over the one at lag 0 that its help page describes.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -40,7 +40,7 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 ## Network autocorrelation: lag/error model, Moran, Geary {#network_autocorrelation}
 
-**One source on some networks:** `network_autocorrelation_correlation` on 36 of 37, `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_moran_exact` on 1 of 8.
+**One source on some networks:** `network_autocorrelation_geary_exact` on 1 of 8, `network_autocorrelation_moran_exact` on 1 of 8.
 
 Measure id: `network_autocorrelation`. Original family: Inference (QAP, null models).
 
@@ -48,11 +48,11 @@ Measure id: `network_autocorrelation`. Original family: Inference (QAP, null mod
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>lnam; nacf</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not run: UCINET is proprietary Windows software, never run here; listed in its documentation. <a href="#why-network_autocorrelation-ucinet">details</a></td><td><code>Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr</code></td><td>published documentation</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/sna.html">sna</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>lnam; nacf</code></td><td></td></tr><tr><td><a href="../../tools/ucinet.html">UCINET</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared: UCINET is commercial software for Windows and was never run here. <a href="#why-network_autocorrelation-ucinet">details</a></td><td><code>Geary; Network autocorrelation (continuous, 6.753): Moran, Geary; lautocorr</code></td><td>published documentation</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-network_autocorrelation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
+- <a id="why-network_autocorrelation-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna)
 {% endraw %}

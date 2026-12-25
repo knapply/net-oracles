@@ -7,6 +7,7 @@ approximation package (inputs and encodings: the area's definition oracle).
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import networkx as nx
 from networkx.algorithms import approximation as apx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -60,7 +62,7 @@ def _nc_any(fx, e):
 @measure("ap_local_connectivity")
 def _lc(fx, e):
     if fx.n < 3:
-        return [-1, -1]
+        raise unit.Refused("fewer than three nodes: a source would be its own target")
     g = sorted_graph(fx)
     return [apx.local_node_connectivity(g, 0, fx.n - 1),
             apx.local_node_connectivity(g, fx.n - 1, 1, cutoff=2)]
@@ -154,7 +156,7 @@ def _nx_random_all(fx):
     try:
         d = ap.diameter(g, seed=7)
     except nx.NetworkXError:
-        d = -1
+        d = NA              # disconnected: no diameter
     rs, (rc, _) = ap.randomized_partitioning(g, seed=7)
     os_, (oc, _) = ap.one_exchange(g, seed=7)
     return mis, closed, d, (int(rs), sorted(rc)), (int(os_), sorted(oc))
@@ -164,7 +166,7 @@ def _nx_random_all(fx):
 def _nx_random(fx, e):
     r = _nx_random_all(fx)
     if r is None:
-        return [-1]
+        return None
     mis, closed, d, rp, oe = r
     return [len(mis)] + mis + [closed, d] + [rp[0], len(rp[1])] + rp[1] + [oe[0], len(oe[1])] + oe[1]
 
@@ -173,22 +175,23 @@ def _nx_random(fx, e):
 def _nx_random_valid(fx, e):
     r = _nx_random_all(fx)
     if r is None:
-        return [-1]
+        return None
     mis, closed, d, rp, oe = r
     g = sorted_graph(fx)
     s = set(mis)
     ok_mis = not any(g.has_edge(a, b) for a in s for b in s if a < b) and \
         all(v in s or set(g[v]) & s for v in g)
     connected = nx.is_connected(g)
-    ok_d = (d == -1 and not connected) or (connected and d <= nx.diameter(g))
-    return [int(ok_mis), int(0 <= closed <= 200), int(ok_d),
+    # a disconnected graph has no diameter to bound: NA when the procedure gives none, 0 if it does
+    ok_d = (NA if math.isnan(d) else 0) if not connected else int(d <= nx.diameter(g))
+    return [int(ok_mis), int(0 <= closed <= 200), ok_d,
             int(nx.cut_size(g, set(rp[1])) == rp[0]), int(nx.cut_size(g, set(oe[1])) == oe[0])]
 
 
 def _anneal_all(fx):
     g = sorted_graph(fx)
     if fx.n < 3 or not nx.is_connected(g):
-        return None
+        raise unit.Refused("no closed tour: fewer than three nodes, or not connected; the annealers are not called")
     dist = dict(nx.all_pairs_shortest_path_length(g))
     k = nx.complete_graph(fx.n)
     for i, j in k.edges():
@@ -204,16 +207,12 @@ def _anneal_all(fx):
 @measure("ap_nx_anneal")
 def _nx_anneal(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [-1]
     return [x for t in tours for x in [len(t)] + list(t)]
 
 
 @measure("ap_nx_anneal_valid")
 def _nx_anneal_valid(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [-1]
     return [int(t[0] == t[-1] and sorted(t[:-1]) == list(range(fx.n))) for t in tours]
 
 

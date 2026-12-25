@@ -256,6 +256,12 @@ def autocorrelation(dist, y, kind, lag):
     zz = sum(v * v for v in z)
     pairs = [(i, j) for i in range(n) for j in range(n) if dist[i][j] == lag]
     s0 = len(pairs)
+    if kind == "correlation":
+        # What sna's nacf(type = "correlation") writes, seen from its output: 1 at lag 0, 0 at a lag
+        # without pairs, else the autocovariance over the variance of y with divisor n - 1.
+        if lag == 0:
+            return Fraction(1)
+        return Fraction(n - 1, s0) * sum(z[i] * z[j] for i, j in pairs) / zz if s0 else Fraction(0)
     if s0 == 0:
         return None
     if kind == "geary":
@@ -268,15 +274,18 @@ def autocorrelation(dist, y, kind, lag):
         return cross / s0
     if zz == 0:
         return None
-    if kind == "correlation":
-        # the autocovariance at the lag over the autocovariance at lag 0, zz / n: 1 at lag 0 by itself
-        return (cross / s0) / (zz / n)
+    # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
+    # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so it is a second
+    # name of this one and no entry of its own; the kind "correlation" is the number sna's function of
+    # that name returns, which is another (manifest/inference.yaml).
     return Fraction(n, s0) * cross / zz
 
 
 def nacf(fx, e):
     if fx.n == 0:
         return None
+    if e["kind"] == "correlation" and fx.n == 1:
+        raise unit.Refused("one node: nacf's divisor n - 1 is 0")
     dist = distances(fx, e.get("neighborhood", "out"))
     y = num7(fx.n)
     out = []
@@ -442,7 +451,7 @@ def compute(fx, e: dict):
             if fx.n > MAX_EXACT:
                 return None
             return lr_qap_exact(fx, e.get("method", "dsp"))
-        if e.get("part") == "p":
+        if e.get("part") in ("p", "p_reported"):
             return lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
         fit = lr_qap_fit(fx)
         if fit is None:

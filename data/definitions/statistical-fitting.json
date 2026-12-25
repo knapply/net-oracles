@@ -583,9 +583,9 @@
      "definition_gives": "The model is for simple graphs: parallel edges collapse to one tie before any statistic is computed.",
      "tools": {
       "ergm": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -594,9 +594,9 @@
      "definition_gives": "The model has no loops; loops are dropped.",
      "tools": {
       "ergm": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -606,8 +606,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (weighted_und, weighted_dir, real_weights_und, real_weights_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (weighted_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -698,8 +698,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -709,8 +709,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -720,8 +720,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -819,8 +819,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -830,8 +830,8 @@
      "tools": {
       "ergm": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -1643,7 +1643,7 @@
      "tools": {
       "rsiena": {
        "status": "differs",
-       "behaviour": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value, 5.4), where the reference and the exact definition oracle relax from 20 ties to 9.3 within the period; one tie removed gives 8.9 under RSiena, in line with the reference. Cause not identified.",
+       "behaviour": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
        "source": "reasons.json saom_sim_mean",
        "measure": "saom_sim_mean",
        "finding": "F085"

@@ -48,7 +48,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 import partitions_exact  # noqa: E402  (Walktrap, Voronoi, exact modularity, comparison)
 
@@ -198,8 +198,12 @@ def cell(variant, v, fx):
     values = partitions_exact.compute(e, fx)
     if values is None:
         return None
-    # a value that is not defined: the entry's non-number where it declares one, else -1
-    undefined = math.nan if "nan" in v.get("non_numbers", []) else -1.0
+    # a value that is not defined: the entry's non-number where it declares one; an entry that
+    # declares none is undefined on this input (undefined_when), and the cell is declined
+    declared = v.get("non_numbers", [])
+    if None in values and not declared:
+        raise unit.Refused("the measure has no value on this input")
+    undefined = math.nan if "nan" in declared else NA
     return [undefined if x is None else x for x in values]
 
 

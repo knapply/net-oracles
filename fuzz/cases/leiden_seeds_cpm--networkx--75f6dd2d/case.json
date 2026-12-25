@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "leiden_seeds_cpm",
+ "group": "O42",
+ "tool": "networkx"
+}

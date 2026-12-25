@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("harness", "harness/oracles"):
+for p in ("", "harness", "harness/oracles"):
     sys.path.insert(0, str(ROOT / p))
 import common  # noqa: E402
 import groups_definition_oracle as groups  # noqa: E402
@@ -25,6 +25,8 @@ import matching_definition_oracle as matching  # noqa: E402
 SMALL = ("complete6", "florentine", "kite", "path10", "star8", "two_triangles_isolate", "twomode_random",
          "twomode_weighted")
 TRIES = 12
+DIRECTED = ("pair", "cycle7_dir", "complete5_dir", "gnp_dir_sparse", "gnp_dir_dense", "weighted_dir",
+            "multi_loops_dir")
 
 
 def classes(labels):
@@ -102,6 +104,62 @@ class Ties(unittest.TestCase):
         self.assertNotIn(whole, got)
         # the entry of NetworkX's rule (color_saturation_whole_degree) gives them
         self.assertEqual(tuple(matching.dsatur(fx, among="all")), whole)
+
+
+class DirectedColourings(unittest.TestCase):
+    """A colouring gives the two ends of every arc different colours, whichever way the arc points."""
+
+    def setUp(self):
+        saved = common.FIXTURES
+        self.addCleanup(setattr, common, "FIXTURES", saved)
+        common.FIXTURES = ROOT / "harness" / "fixtures"
+
+    def improper(self, fx, colours):
+        return sum(colours[a] == colours[b] for a, b in zip(fx.src, fx.tgt) if a != b)
+
+    def test_the_definition_colours_the_underlying_undirected_graph(self):
+        seen = 0
+        for name in DIRECTED:
+            fx = common.load_fixture(name)
+            self.assertTrue(fx.directed, name)
+            seen += 1
+            for params in ({"strategy": "largest_first"}, {"strategy": "saturation_largest_first"},
+                           {"strategy": "smallest_last"}, {"strategy": "independent_set"}):
+                got = matching.compute(fx, {"fn": "greedy_color", **params})
+                self.assertEqual(self.improper(fx, got), 0, f"{params['strategy']} on {name}")
+                self.assertEqual(matching.compute(fx, {"fn": "greedy_color_valid", **params})[0], 1)
+        self.assertGreater(seen, 3)
+
+    def test_avoiding_successors_only_is_caught(self):
+        """The planted mistake: a node that avoids the colours of the nodes it points to only (what
+        NetworkX's greedy_color does on a DiGraph, F220). One arc 0 -> 1 gets one colour; the
+        runner's check of a candidate's colouring answers 0 for it (runner/tests/test_objects.py)."""
+        arc = common.Fixture("arc", 2, True, False, [], [0], [1], None)
+        for strategy in ("largest_first", "saturation_largest_first"):
+            wrong = matching.compute(arc, {"fn": "greedy_color", "strategy": strategy, "avoid": "successors"})
+            self.assertEqual(wrong, [0, 0])
+            self.assertEqual(matching.compute(arc, {"fn": "greedy_color", "strategy": strategy}), [0, 1])
+        cycle = common.load_fixture("cycle7_dir")
+        wrong = matching.compute(cycle, {"fn": "greedy_color", "strategy": "largest_first", "avoid": "successors"})
+        self.assertEqual(self.improper(cycle, wrong), 5)
+
+    def test_the_declared_tie_admits_a_colouring_and_not_the_successor_rule(self):
+        """color_largest_first is no unique answer on the listed graphs: another proper colouring within the
+        bound is the declared difference, and what NetworkX gives on a digraph is not."""
+        from runner import declared, objects
+        spec = common.load_area("matching")["color_largest_first"]
+        forms = spec["oracles"]["definition"]["expect"]
+        fx = common.load_fixture("cycle7_dir")
+        g = objects.Graph(fx.n, True, [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt)])
+        x = [float(c) for c in matching.compute(fx, {"fn": "greedy_color", "strategy": "largest_first"})]
+        wrong = [float(c) for c in matching.compute(fx, {"fn": "greedy_color", "strategy": "largest_first", "avoid": "successors"})]
+        near = [{b for a, b in zip(fx.src + fx.tgt, fx.tgt + fx.src) if a == v} for v in range(fx.n)]
+        other = [-1.0] * fx.n
+        for v in reversed(range(fx.n)):            # the highest-numbered node first among equals
+            other[v] = float(next(c for c in range(fx.n) if c not in {other[u] for u in near[v]}))
+        self.assertNotEqual(other, x)
+        for answer, ok in ((other, True), (wrong, False)):
+            self.assertEqual(declared.holds(forms, answer, x, spec["tolerance"], graph=g, params=spec["params"])[0], ok)
 
 
 if __name__ == "__main__":

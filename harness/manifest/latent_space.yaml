@@ -2,11 +2,11 @@
 # gradient (Hoff, Raftery, and Handcock 2002, `hoff2002latent`), the
 # case-control estimate with every non-tie sampled (Raftery et al. 2012,
 # `raftery2012fast`; it then equals the exact value), and the incremental
-# update of one node's move. Format: see ../README.md.
+# update of one node's move. Format: see ../../README.md.
 #
 # Every fixture is read as its simple graph (loops dropped, repeated edges
 # once, weights ignored) with the positions of derived/
-# models.py. The entry adapters are in the area's definition oracle; the
+# models.py. The runners are in a candidate's adapter; the
 # oracle oracles/latent_definition_oracle.py evaluates every
 # pair with dense numpy arrays.
 #

@@ -17,7 +17,7 @@ SCRIPT_CHECKS = ("check_manifest.py", "sizes/catalogue/schema.py", "sizes/catalo
                  "sizes/selftest.py", "golden_audit.py orphans", "golden_audit.py missing", "golden_audit.py constant", "golden_audit.py unwritten", "golden_audit.py nonnumbers", "golden_audit.py sized",
                  "golden_audit.py ranges", "pins.py check", "sized_agreement.py check", "key_teeth.py check",
                  "-m runner selftest", "runner.known check", "corroboration.py check", "known_bugs.py check", "version_lock.py check",
-                 "declared.py check", "nightly.py check")
+                 "declared.py check", "nightly.py check", "pip_lock.py check", "reproductions.py check")
 
 
 def commands(workflows: Path) -> str:

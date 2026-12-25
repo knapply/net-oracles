@@ -46,7 +46,7 @@ class Pages(unittest.TestCase):
         self.assertTrue(any(p in e for e in b.check_pages(self.d, wrong)))
 
     def test_plant_an_agreement_on_one_source(self):
-        m = next(m for m, x in self.d["standing"].items() if x["state"] == "one_source")
+        m = next(m for m, x in self.d["standing"].items() if x["state"] == "one_source" and not x["waits"])
         d = dict(self.d, capabilities=[{"measure": m, "tool": "networkx", "state": "checked-agrees"}])
         self.assertEqual(len(b.check_standing(d)), 1)
 

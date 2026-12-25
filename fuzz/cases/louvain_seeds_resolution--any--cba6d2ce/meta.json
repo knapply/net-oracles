@@ -1,0 +1,10 @@
+{
+  "n": 15,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "unsorted_edges"
+  ],
+  "source": "case louvain_seeds_resolution--any--cba6d2ce"
+}

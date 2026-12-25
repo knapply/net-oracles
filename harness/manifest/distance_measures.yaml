@@ -1,10 +1,11 @@
 # Center, periphery, barycenter; the Wiener, Schultz, Gutman, and
 # hyper-Wiener indices; harmonic diameter; global and local efficiency; and
-# closeness vitality. Format: see ../README.md; candidate adapters in
-# the area's definition oracle.
+# closeness vitality. Format: see ../../README.md; runners in a
+# candidate's adapter.
 #
-# Node sets are compared as sorted node indices (empty when a measure needs
-# a strongly connected network). NaN is written as nan, infinity as inf,
+# Node sets are compared as sorted node indices (the definition's is empty
+# when a measure needs a strongly connected network; where a tool raises
+# there, the refusal is declared and nothing is written). NaN is written as nan, infinity as inf,
 # and minus infinity as -inf, by the runner and every oracle (reference format 2: ../../README.md, "Reference files").
 #
 # Oracles: `definition` is distance_measures_definition_oracle.py (exact
@@ -19,7 +20,12 @@ dm_center:
     definition:
       call: "nodes of smallest eccentricity from exact distances; empty unless strongly connected"
     networkx:
-      call: "nx.center(G) (empty when NetworkX raises on a disconnected network)"
+      call: "nx.center(G)"
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_reason: >-
+        Not (strongly) connected: nx.center raises NetworkXError
+        ('Found infinite path length because the graph is not connected'), and on a graph without nodes
+        NetworkXPointlessConcept. It has no answer there; the empty node set is the definition's alone.
     graphtool:
       call: >-
         gt.center(g) (graphtool_more_oracle.py)
@@ -46,8 +52,10 @@ dm_center_weighted:
     networkx:
       call: "nx.center(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [negative_weights]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, negative_weights]
       undefined_reason: >-
+        Not (strongly) connected, or without nodes: nx.center raises (as for dm_center) and has no
+        answer; the empty node set is the definition's alone.
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
@@ -122,6 +130,11 @@ dm_periphery:
       call: "nodes of largest eccentricity; empty unless strongly connected"
     networkx:
       call: "nx.periphery(G)"
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_reason: >-
+        Not (strongly) connected: nx.periphery raises NetworkXError
+        ('Found infinite path length because the graph is not connected'), and on a graph without nodes
+        NetworkXPointlessConcept. It has no answer there; the empty node set is the definition's alone.
     graphtool:
       call: >-
         gt.periphery(g) (graphtool_more_oracle.py)
@@ -147,15 +160,11 @@ dm_periphery_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "nx.periphery(G, weight = 'weight')"
-      witness: [dm_periphery_weighted--definition--b5120f67]
-      differs_when: [fractional_weights]
-      reason: >-
-        Eccentricities are sums of floating-point lengths and are compared exactly: two that are
-        equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
-        definition, in exact arithmetic, lists both.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [negative_weights]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, negative_weights]
       undefined_reason: >-
+        Not (strongly) connected, or without nodes: nx.periphery raises (as for dm_periphery) and has no
+        answer; the empty node set is the definition's alone.
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
@@ -163,6 +172,12 @@ dm_periphery_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+      differs_when: [fractional_weights]
+      reason: >-
+        Eccentricities are sums of floating-point lengths and are compared exactly: two that are
+        equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
+        definition, in exact arithmetic, lists both.
+      witness: [dm_periphery_weighted--definition--b5120f67]
     graphtool:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)
@@ -234,7 +249,12 @@ dm_barycenter:
     definition:
       call: "nodes of smallest total distance; empty unless strongly connected"
     networkx:
-      call: "nx.barycenter(G) (empty on NetworkXNoPath)"
+      call: "nx.barycenter(G)"
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
+      undefined_reason: >-
+        Not (strongly) connected: nx.barycenter raises NetworkXNoPath
+        ('Input graph ... is disconnected, so every induced subgraph has infinite barycentricity'), and on a graph without nodes
+        NetworkXPointlessConcept. It has no answer there; the empty node set is the definition's alone.
     graphtool:
       call: >-
         gt.barycenter(g) (graphtool_more_oracle.py)
@@ -268,8 +288,10 @@ dm_barycenter_weighted:
         in exact arithmetic (weighted path 2-1-0-7-5-4-3-6: nodes 5 and 7) can differ in the last
         bit, so NetworkX lists one where the definition, in exact arithmetic, lists both.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [negative_weights]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, negative_weights]
       undefined_reason: >-
+        Not (strongly) connected, or without nodes: nx.barycenter raises (as for dm_barycenter) and has no
+        answer; the empty node set is the definition's alone.
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
@@ -301,13 +323,17 @@ dm_wiener:
       call: "sum of exact distances over unordered (directed: ordered) pairs; Inf unless strongly connected"
     networkx:
       call: "nx.wiener_index(G)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
     graphtool:
       call: >-
         gt.wiener_index(g) (graphtool_more_oracle.py)
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
 
 dm_wiener_weighted:
   non_numbers: [inf]
@@ -326,7 +352,9 @@ dm_wiener_weighted:
     networkx:
       call: "nx.wiener_index(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
+      undefined_when: [null_graph]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
         paths found: negative weights?' or return values that are not shortest-path lengths
@@ -338,7 +366,8 @@ dm_wiener_weighted:
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -368,9 +397,14 @@ dm_wiener_strength:
         shortest paths with the weights as lengths are not defined: relaxation never settles
         on a minimum.
     networkx:
-      call: "nx.wiener_index(G, weight = 'length') with length = 1 / weight"
+      call: >-
+        nx.wiener_index(G, weight = 'length') with length = 1 / weight; an
+        edge of weight 0 is left out of the graph NetworkX is given (length
+        1/0: on no path)
       undefined_on: [real_small_senate_month]
+      undefined_when: [null_graph]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
         paths found: negative weights?' or return values that are not shortest-path lengths
@@ -382,7 +416,8 @@ dm_wiener_strength:
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -403,8 +438,9 @@ dm_schultz:
       call: "sum over unordered pairs of (deg u + deg v) d(u, v)"
     networkx:
       call: "nx.schultz_index(G)"
-      undefined_when: [multi_edges]
+      undefined_when: [null_graph, multi_edges]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's schultz_index, gutman_index, and hyper_wiener_index are
         not implemented for multigraphs.
     graphtool:
@@ -413,7 +449,8 @@ dm_schultz:
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
 
 dm_schultz_weighted:
   params: {fn: dm_index, index: schultz, weighted: true}
@@ -432,20 +469,22 @@ dm_schultz_weighted:
       call: "nx.schultz_index(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's schultz_index, gutman_index, and hyper_wiener_index are not implemented
         for multigraphs. senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (senate_month has 836 negative edges (on an undirected network
         each is a negative cycle)).
-      undefined_when: [multi_edges]
+      undefined_when: [null_graph, multi_edges]
     graphtool:
       call: >-
         gt.schultz_index(g, weights = w) on the multigraph (graphtool_more_oracle.py)
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -466,8 +505,9 @@ dm_gutman:
       call: "sum over unordered pairs of deg u deg v d(u, v)"
     networkx:
       call: "nx.gutman_index(G)"
-      undefined_when: [multi_edges]
+      undefined_when: [null_graph, multi_edges]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's schultz_index, gutman_index, and hyper_wiener_index are
         not implemented for multigraphs.
     graphtool:
@@ -476,7 +516,8 @@ dm_gutman:
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
 
 dm_gutman_weighted:
   params: {fn: dm_index, index: gutman, weighted: true}
@@ -495,20 +536,22 @@ dm_gutman_weighted:
       call: "nx.gutman_index(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's schultz_index, gutman_index, and hyper_wiener_index are not implemented
         for multigraphs. senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (senate_month has 836 negative edges (on an undirected network
         each is a negative cycle)).
-      undefined_when: [multi_edges]
+      undefined_when: [null_graph, multi_edges]
     graphtool:
       call: >-
         gt.gutman_index(g, weights = w) on the multigraph (graphtool_more_oracle.py)
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -528,21 +571,26 @@ dm_hyper_wiener:
     definition:
       call: "(1/2) sum over unordered pairs of d + d^2 (Randic 1993; Klein, Lukovits, and Gutman 1995)"
     networkx:
-      call: "0.5 * nx.hyper_wiener_index(G)"
-      undefined_when: [multi_edges]
+      call: "0.5 * nx.hyper_wiener_index(G); the halving is ours (NetworkX returns twice the published index, finding F023)"
+      undefined_when: [null_graph, multi_edges]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's hyper_wiener_index is not implemented for multigraphs.
-      # NetworkX sums d + d^2 over unordered pairs, which is twice the
-      # published index (see dm_hyper_wiener_networkx, which checks that
-      # value as NetworkX defines it); the call halves it.
+      # NetworkX takes half the sum of d + d^2 over ordered pairs, which is
+      # twice the published index (its own number: dm_hyper_wiener_networkx).
     graphtool:
       call: >-
         gt.hyper_wiener_index(g) on the multigraph (graphtool_more_oracle.py)
       expect: [{instead: [0]}]
       differs_when: [null_graph]
       reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX raises
+        NetworkXPointlessConcept.
 
+# NetworkX's own reading (finding F023): no other tool computes it, and the
+# definition here only restates NetworkX's documented formula, so the entry has
+# one source. graph-tool returns the published index and is a source of
+# dm_hyper_wiener alone.
 dm_hyper_wiener_networkx:
   non_numbers: [inf]
   params: {fn: dm_index, index: hyper_wiener_networkx}
@@ -550,21 +598,14 @@ dm_hyper_wiener_networkx:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of d + d^2: what NetworkX returns, twice the published index of dm_hyper_wiener (Randic 1993; Klein, Lukovits, and Gutman 1995 have the factor 1/2)"
+      call: "NetworkX's reading restated: sum over unordered pairs of d + d^2, twice the published index of dm_hyper_wiener (Randic 1993; Klein, Lukovits, and Gutman 1995 have the factor 1/2)"
     networkx:
       call: "nx.hyper_wiener_index(G)"
-      undefined_when: [multi_edges]
+      undefined_when: [null_graph, multi_edges]
       undefined_reason: >-
+        On a graph without nodes NetworkX raises (NetworkXPointlessConcept).
         NetworkX's schultz_index, gutman_index, and hyper_wiener_index are
         not implemented for multigraphs.
-    graphtool:
-      call: >-
-        2 * gt.hyper_wiener_index(g) on the multigraph (NetworkX's sum runs over ordered pairs)
-        (graphtool_more_oracle.py)
-      expect: [{instead: [0]}]
-      differs_when: [null_graph]
-      reason: >-
-        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_harmonic_diameter:
   non_numbers: [nan, inf]
@@ -650,17 +691,16 @@ dm_global_efficiency:
         NetworkX's global_efficiency is not implemented for directed graphs.
     bctpy:
       call: "bct.efficiency_bin(A binary, local = False)"
-      undefined_on: [single_node]
+      undefined_when: [one_node]
       undefined_reason: >-
-        With one node efficiency_bin() divides by n (n - 1) = 0 and returns
-        NaN; the entry, like NetworkX, takes 0.
+        With one node efficiency_bin() divides by n (n - 1) = 0 and returns NaN; NetworkX
+        and the definition give 0, a sum over no pairs.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{values: [nan]}]
-      differs_on:
-      - single_node
-      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the entry 0.'
+      differs_when: [one_node]
+      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the definition 0.'
     graphtool:
       call: >-
         gt.global_efficiency(g) (graphtool_more_oracle.py)
@@ -687,16 +727,12 @@ dm_global_efficiency_weighted:
         on a minimum.
     bctpy:
       call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
-      undefined_on: [real_small_senate_month]
-      undefined_when: [zero_weights]
+      undefined_when: [negative_weights, one_node, zero_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
-        undirected network is a negative cycle, so shortest paths are not defined (see the
-        definition); the tool's number there (0.592) is not the measure's. Zero weights: a
-        length of 0 has no reciprocal to hand BCT as a strength, the script hands it 0, which
-        BCT reads as no connection, and the measure is undefined there (the definition's
-        reason): the number BCT returns for the network without those edges is not the
-        measure's.
+        A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
+        hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
+        network. On one node efficiency_wei() divides by n (n - 1) = 0 and returns NaN, where the
+        definition gives 0.
     graphtool:
       call: >-
         gt.global_efficiency(g, weight = w) (graphtool_more_oracle.py)
@@ -716,6 +752,9 @@ dm_local_efficiency:
       call: "mean over nodes of the global efficiency of the subgraph induced by its neighbors, a looped node among its own neighbors"
     networkx:
       call: "nx.local_efficiency(G)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        On a graph without nodes NetworkX raises (ZeroDivisionError).
     bctpy:
       call: "bct.efficiency_bin(A binary, local = True)"
       expect: [{same_as: definition/dm_local_efficiency_definition}]
@@ -728,11 +767,10 @@ dm_local_efficiency:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(efficiency_bin(A, 1)), on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/dm_local_efficiency_definition}]
-      differs_on:
-      - multi_loops_und
+      differs_when: [loops]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
-        driver keeps one arc per ordered pair and drops loops, while the entry counts every edge.
+        driver keeps one arc per ordered pair and drops loops, while the definition counts every edge.
         The definition without that rule, on simple neighbour sets, is the entry
         dm_local_efficiency_definition.
     graphtool:
@@ -766,7 +804,11 @@ dm_closeness_vitality:
     definition:
       call: "Wiener index of G minus that of G without the node, from exact distances"
     networkx:
-      call: "nx.closeness_vitality(G) (an error is undefined)"
+      call: "nx.closeness_vitality(G)"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        On a graph of one node or none NetworkX raises (NetworkXPointlessConcept): no other node is
+        left when the node is removed.
     graphtool:
       call: >-
         gt.closeness_vitality(g) (graphtool_more_oracle.py)
@@ -791,7 +833,10 @@ dm_closeness_vitality_weighted:
     networkx:
       call: "nx.closeness_vitality(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
+      undefined_when: [null_graph, one_node]
       undefined_reason: >-
+        On a graph of one node or none NetworkX raises (NetworkXPointlessConcept): no other node is
+        left when the node is removed.
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory
         paths found: negative weights?' or return values that are not shortest-path lengths

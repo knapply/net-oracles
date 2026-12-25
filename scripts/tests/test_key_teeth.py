@@ -67,6 +67,15 @@ class Teeth(unittest.TestCase):
         self.assertIn("may only shrink", kt.loose_problems([wide], [line], 0)[0])
         self.assertIn("remove the line", kt.loose_problems([tight], [line], 1)[0])
 
+    def test_keys_of_one_group_explain_their_graphs_between_them(self):
+        """Two keys of one entry, tool and group: a recorded graph is out of date only where neither explains it."""
+        teeth = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},
+                     defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]})
+        for second, stale in ((0, []), (0.5, ["g:x/definition"])):
+            keys = [dict(KEY, gives=[g], other=[0.6]) for g in (1, second)]
+            (r,) = kt.survey({(ENTRY, "x"): keys}, {ENTRY: SPEC}, teeth, "defects")
+            self.assertEqual((r["stale"], r["graphs"]), (stale, int(not stale)))
+
     def test_defect_plants_are_neither_the_defect_nor_the_right_value(self):
         t, o = [(0.0,), (0.5,), (0.25,)], [(1.0,), (0.5,), (0.25,)]
         got = kt.defect_plants(t, o, "values", (0.0, 1.0))
@@ -90,6 +99,12 @@ class Teeth(unittest.TestCase):
                 self.assertFalse(kt.same(w, v))
         self.assertEqual(dict(kt.plants([0.5], "values", (0.0, 1.0)))["out"], [1.01])
 
+    def test_a_sample_of_two_columns_has_an_error_planted_in_each(self):
+        v = [(0.5, 2.0), (0.4, 3.0)]
+        wrong = [[any(r[c] != s[c] for r, s in zip(w, v)) for c in (0, 1)] for _n, w in kt.plants(v, "distribution", None)]
+        self.assertIn([True, False], wrong)
+        self.assertIn([False, True], wrong)
+
     def test_a_graph_is_recorded_only_where_the_cause_is_absent_and_the_sides_agree(self):
         with tempfile.TemporaryDirectory() as tmp:
             # the sides agree on a and c, and c has the cause
@@ -106,6 +121,12 @@ class Teeth(unittest.TestCase):
             got = kt.build([Path(tmp)], known, {ENTRY: SPEC})
             self.assertEqual([g["edges"] for g in got["graphs"].values()], [["from,to,weight", "0,1,1.0", "1,2,1.0"]])
             self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got | {"defects": {}})))
+
+    def test_the_sides_another_key_refers_to_stay(self):
+        graph = {"meta": {}, "edges": []}
+        old = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "y": [2.0]}}}, "keys": {"e/x/C1": [["g", "x", "y"]]}}
+        new = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "z": [3.0]}}}, "keys": {"e/x/C2": [["g", "x", "z"]]}}
+        self.assertEqual(kt.merged(old, new)["values"], {"g": {"e": {"x": [1.0], "y": [2.0], "z": [3.0]}}})
 
 
 if __name__ == "__main__":

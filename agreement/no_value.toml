@@ -44,7 +44,8 @@ why = "not planar: the tool's planarity test says so and there is no embedding"
 
 [[marker]]
 kind = "answer"
-entries = ["pl_kuratowski_nx", "pl_kuratowski_valid", "st_counterexample", "st_kuratowski"]
+entries = ["pl_kuratowski_nx", "pl_kuratowski_contained", "pl_kuratowski_valid", "st_counterexample",
+           "st_kuratowski"]
 why = "planar: the tool's planarity test says so and there is no Kuratowski subgraph"
 
 [[marker]]
@@ -100,21 +101,14 @@ why = "Lukes's method partitions trees: the script tests for a tree and does not
 
 [[marker]]
 kind = "undefined"
-entries = ["flow_max_flow_valid", "flow_max_flow_valid_multi", "flow_max_value", "flow_max_value_multi",
-           "flow_min_cut_largest", "flow_min_cut_largest_multi", "flow_min_cut_smallest",
-           "flow_min_node_cut", "flow_min_node_cut_weighted"]
+entries = ["flow_min_node_cut", "flow_min_node_cut_weighted"]
 why = "the entry's source and sink do not both exist (fewer than two nodes, or than four for two sources and two sinks), or for a node cut an arc joins them; each script sees to it before it asks its tool"
 
 [[marker]]
 kind = "undefined"
-entries = ["ap_nx_anneal", "ap_nx_anneal_valid", "gt_tsp_christofides_tour", "gt_tsp_heuristics_valid", "gt_tsp_nn_tour",
+entries = ["ap_nx_anneal_valid", "gt_tsp_christofides_tour", "gt_tsp_heuristics_valid", "gt_tsp_nn_tour",
            "st_cds", "st_tsp", "st_tsp_valid"]
 why = "a disconnected network, or too few nodes for a tour: no tour and no connected dominating set, seen by the script before it asks the tool"
-
-[[marker]]
-kind = "undefined"
-entries = ["ap_local_connectivity"]
-why = "the entry's two pairs need three nodes"
 
 [[marker]]
 kind = "undefined"
@@ -123,14 +117,7 @@ why = "a disconnected network or fewer than three nodes: the script sees it befo
 
 [[marker]]
 kind = "undefined"
-entries = ["nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_kernighan_lin"]
-why = "fewer nodes than parts asked for: the script writes the marker and does not ask NetworkX"
-
-[[marker]]
-kind = "undefined"
-entries = ["infomap_codelength", "leiden_cpm", "leiden_modularity",
-           "nx_leiden_seeded", "nx_leiden_seeded_valid", "nx_louvain_seeded", "nx_louvain_seeded_valid",
-           "nx_naive_greedy_exact", "optimal_modularity_resolution", "walktrap_cut2"]
+entries = ["optimal_modularity_resolution", "walktrap_cut2"]
 why = "a network without edges has no modularity and no flow to code: the script writes the marker and does not ask the tool"
 
 [[marker]]
@@ -140,18 +127,13 @@ why = "NetworkX raised an error (too few nodes or edges, a disconnected network,
 
 [[marker]]
 kind = "refused"
-entries = ["rich_club", "rich_club_normalized"]
+entries = ["rich_club"]
 why = "NetworkX raises (on a self-loop, on one node, or where no swap exists) and its script writes the marker, which the definition repeats"
 
 [[marker]]
 kind = "refused"
-entries = ["small_world_omega", "small_world_sigma"]
+entries = ["small_world_sigma"]
 why = "a disconnected network or too few nodes: NetworkX raises, the igraph script tests for it, and both write the marker"
-
-[[marker]]
-kind = "limit"
-entries = ["st_polynomials"]
-why = "more than 20 edges: both scripts write the marker and compute no polynomial"
 
 [[marker]]
 kind = "answer"
@@ -256,12 +238,7 @@ why = "the script tests by its own rule whether NetworkX would have an answer, w
 
 [[marker]]
 kind = "undefined"
-entries = ["grpcl_value"]
-why = "a disconnected network or one node: our own group function gives no group, so NetworkX has nothing to score"
-
-[[marker]]
-kind = "undefined"
-entries = ["steiner_kou", "steiner_kou_weighted", "steiner_mehlhorn", "steiner_mehlhorn_weighted"]
+entries = ["steiner_kou", "steiner_mehlhorn"]
 why = "both tools' scripts ask the definition's own test whether a tree exists and write the empty list themselves"
 
 [[marker]]
@@ -281,7 +258,7 @@ why = "more than 40 nodes: both scripts write NA and count no walk"
 
 [[marker]]
 kind = "limit"
-entries = ["nxs_recursive_cycles_set", "nxs_topological_sorts_set"]
+entries = ["nxs_recursive_cycles_set"]
 why = "more than 12 nodes: both scripts write the empty list, though cycles and orders exist there"
 
 [[marker]]

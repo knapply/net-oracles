@@ -696,8 +696,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -877,7 +877,7 @@
     },
     {
      "name": "Contract of a result",
-     "latex": "\\deg_{E'}(v)=\\deg_E(v)\\ \\forall v,\\qquad |E'|=|E|,\\qquad E'\\ \\text{simple}\\ (\\text{and connected for the connected variant})",
+     "latex": "\\deg_{E'}(v)=\\deg_E(v)\\ \\forall v,\\qquad |E'|=|E|,\\qquad E'\\ \\text{without a loop or parallel edge that } E \\text{ lacks}\\ (\\text{and connected for the connected variant})",
      "applies_to": [
       "any",
       "simple"

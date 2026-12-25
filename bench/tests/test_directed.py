@@ -139,16 +139,14 @@ class CensusDigest(unittest.TestCase):
     def test_census_is_an_exact_check_key(self):
         import verdict
         meas = measures()
-        self.assertEqual(meas["measures"]["triad_census"]["work"]["check"]["census"], 0)
+        self.assertEqual(meas["measures"]["triad_census"]["work"]["reference"]["census"]["keys"], ["census"])
         self.assertEqual(meas["measures"]["triad_census"]["applies_to"], "directed")
         a = common.census_digest([5] * 16)
         b = common.census_digest([5] * 15 + [6])
-        self.assertTrue(verdict.close(a["census"], list(a["census"]), 0))
-        self.assertFalse(verdict.close(a["census"], b["census"], 0))
 
         def cell(name, census):
             return {"status": "ok", "entry": "triad_census", "work": "", "subject": {"adapter": name, "name": name},
-                    "digest": {"census": census, "triads": sum(census)}}
+                    "digest": {"census": census, "triads": sum(census)}, "reference": {"census": {"census": a["census"], "rtol": 0}}}
         good = [cell(t, a["census"]) for t in ("networkx", "pyigraph", "igraph")]
         off = cell("sna", b["census"])
         flags = verdict.work_flags(good + [off], meas)
@@ -217,7 +215,6 @@ class Direction(unittest.TestCase):
         w = meas["measures"]["closeness"]["work"]
         for cls in [w["default"]] + list(w.get("tools", {}).values()):
             self.assertIn("out-arcs", cls)
-        self.assertEqual(w["check"], {"unreached": 0, "unreached_id_sum": 0})
         import tomllib
         with open(os.path.join(BENCH, "example_candidate", "candidate.toml"), "rb") as f:
             cand = tomllib.load(f)
@@ -235,9 +232,9 @@ class Direction(unittest.TestCase):
         self.assertTrue(all(s in tails for s in src))
 
     def test_closeness_digest(self):
-        d = common.closeness_digest([0.5, 0.0, float("nan"), 0.25])
+        d = common.closeness_digest([0.5, 0.0, float("nan"), 0.25], common.Context(4, True, [], [3], 1), "reachable")
         self.assertEqual((d["unreached"], d["unreached_id_sum"]), (2, 3))
-        self.assertEqual(d["sum"], 0.75)
+        self.assertEqual((d["sum"], d["id_sum"], d["at_sources"], d["form"]), (0.75, 0.75, [0.25], "reachable"))
 
     def test_unreached_out_definition(self):
         arcs = [(0, 1), (1, 2), (3, 2)]  # 2 has no out-arc

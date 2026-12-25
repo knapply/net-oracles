@@ -109,6 +109,14 @@ def compute(params):
             eg, hh = nx.is_graphical(sequence, "eg"), nx.is_graphical(sequence, "hh")
             assert eg == hh
             out.append((int(eg),))
+    elif family == "havel_hakimi":
+        for sequence in D.realization_cases(family):
+            g = nx.havel_hakimi_graph(sequence)
+            out.append(D.realization_checks(sequence, g.number_of_nodes(), list(g.edges()), False))
+    elif family == "kleitman_wang":
+        for inn, outd in D.realization_cases(family):
+            g = nx.directed_havel_hakimi_graph(inn, outd)
+            out.append(D.realization_checks((inn, outd), g.number_of_nodes(), list(g.edges()), True))
     elif family == "digraphical":
         for inn, outd in D.DIGRAPHICAL:
             out.append((int(nx.is_digraphical(inn, outd)),))

@@ -9,6 +9,8 @@ coefficient (see the area's definition oracle for the contracts and encodings).
 from __future__ import annotations
 
 import math
+import multiprocessing
+import os
 import sys
 import warnings
 from collections import Counter
@@ -17,6 +19,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -30,8 +33,20 @@ def simple(fx):
     return g
 
 
+# What NetworkX raises on an input it cannot take. Any other exception (a wrong parameter name, an
+# error of this script) stops the cell: written as "no result" it would agree with the definition's.
+REFUSALS = (nx.NetworkXException, ZeroDivisionError, IndexError, ValueError, StopIteration)
+
+
+def adds_no_loop(before, after):
+    """Whether every self-loop of the result was in the input: the part of `simple` a result can
+    fail. A Graph or DiGraph holds no parallel edges; a swap that would make one loses an edge, and
+    the number of edges in the contract shows it."""
+    return set(nx.nodes_with_selfloops(after)) <= set(nx.nodes_with_selfloops(before))
+
+
 def contract(fx, procedure, before, after):
-    simple_ok = True  # a NetworkX Graph or DiGraph has no parallel edges
+    simple_ok = adds_no_loop(before, after)
     if procedure == "directed":
         return (int(dict(before.in_degree) == dict(after.in_degree)),
                 int(dict(before.out_degree) == dict(after.out_degree)), int(simple_ok),
@@ -47,6 +62,29 @@ def contract(fx, procedure, before, after):
     return (int(same), int(keeps), m)
 
 
+def draw(job):
+    f, g, niter, nrand, s = job
+    return f(g, niter=niter, nrand=nrand, seed=s)
+
+
+def draws(f, g, niter, nrand, seeds):
+    """f(g) at the seeds 0 to seeds - 1, over the cores the process may use: a draw depends on its
+    seed alone, so the values and their order are those of one core. The first draw runs here, so a
+    network that the tool refuses is refused at once.
+
+    The cost, measured for this whole script on hosted runners of 4 CPUs: 281 s with 10 draws of
+    small_world_omega on one core (16 December 2026), 978 s with 200 draws (run 51607684548), 1,271 s
+    with 160 draws on another runner (run 51620419142). Nearly all of the rise is
+    real_small_senate_month (2,791 edges, about 12 CPU seconds a draw)."""
+    first = draw((f, g, niter, nrand, 0))
+    jobs = [(f, g, niter, nrand, s) for s in range(1, seeds)]
+    cores = len(os.sched_getaffinity(0))
+    if cores < 2 or seeds < 50:
+        return [first] + [draw(j) for j in jobs]
+    with multiprocessing.get_context("fork").Pool(cores) as pool:
+        return [first] + pool.map(draw, jobs, chunksize=1)
+
+
 def compute(fx, e):
     g = simple(fx)
     fn = e["fn"]
@@ -57,11 +95,13 @@ def compute(fx, e):
                 p = e["procedure"]
                 h = g.copy()
                 if p == "double":
-                    nx.double_edge_swap(h, nswap=10, max_tries=1000, seed=7)
+                    # a dense graph takes about 1 try in 90, so 1000 are too few for 10 swaps
+                    nx.double_edge_swap(h, nswap=10, max_tries=100000, seed=7)
                 elif p == "connected":
                     nx.connected_double_edge_swap(h, nswap=20, seed=7)
                 elif p == "directed":
-                    nx.directed_edge_swap(h, nswap=5, max_tries=500, seed=7)
+                    # a dense digraph takes up to 1 try in 7,000 (11 nodes, 103 of 110 arcs)
+                    nx.directed_edge_swap(h, nswap=5, max_tries=100000, seed=7)
                 elif p == "random":
                     h = nx.random_reference(g, niter=2, seed=7)
                 else:
@@ -69,8 +109,7 @@ def compute(fx, e):
                 return [contract(fx, p, g, h)]
             if fn == "small_world":
                 f = nx.sigma if e["coefficient"] == "sigma" else nx.omega
-                vals = [f(g, niter=e["niter"], nrand=e["nrand"], seed=s)
-                        for s in range(e.get("seeds", 1))]
+                vals = draws(f, g, e["niter"], e["nrand"], e.get("seeds", 1))
                 r = sum(vals) / len(vals)
                 return [r]                   # NaN written nan
             if fn == "rich_club":
@@ -78,8 +117,10 @@ def compute(fx, e):
                                               Q=e.get("q", 100), n_samples=e.get("n_samples", 1),
                                               seed=7)
                 return [rc[k] for k in range(len(rc))]
-    except (nx.NetworkXError, nx.NetworkXAlgorithmError, nx.NetworkXUnfeasible, Exception):
-        return [-1]
+    except REFUSALS as ex:                   # NetworkX refuses the input
+        if fn != "swap_contract":
+            raise unit.Refused(f"NetworkX raises {type(ex).__name__}: {ex}") from ex
+        return [NA]                          # no result: the entry's own mark for it
     return None
 
 

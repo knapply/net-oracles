@@ -23,6 +23,8 @@ How each is computed:
   normalized mean unit vector with the mean height (longitude and
   latitude); its dispersion is the mean and root mean square of the
   distances from it, under the entry's metric.
+  Where the unit vectors of a group cancel (antipodal points), the mean has
+  no direction: the centre and the dispersion are NaN.
 
 Rules for ties, stated once for every oracle of these entries: a pair at
 exactly the distance r is within it (distance <= r), and neighbours at
@@ -256,14 +258,23 @@ def group_geometry(fx, spec):
     return out
 
 
-def group_line(spec, members, n):
+def group_line(spec, members, n, rows=None):
     crs = spec["crs"]
-    rows = points(spec, n)
+    rows = points(spec, n) if rows is None else rows
     dim = len(rows[0])
     if crs == "lonlat":
         vecs = [unit_vector(rows[i][0], rows[i][1]) for i in members]
         mean = [sum((v[c] for v in vecs), D(0)) / len(vecs) for c in range(3)]
         norm = sum((c * c for c in mean), D(0)).sqrt()
+        if norm < D(10) ** -40:
+            # The unit vectors cancel (two antipodal points, or any set whose mean is the centre
+            # of the sphere): the mean has no direction, so the group has no centre on the sphere
+            # and no distances from it. Only its size and mean height exist. The components are
+            # computed to about 58 digits, so what is left of a mean that cancels is rounding (near
+            # 1e-58), and a length below 1e-40 is read as zero.
+            height = [float(sum((D(rows[i][2]) for i in members), D(0)) / len(members))] if dim == 3 else []
+            nan = float("nan")
+            return tuple([float(len(members)), nan, nan] + height + [nan, nan])
         lon = atan2_signed(mean[1], mean[0]) * 180 / PI
         lat = atan2_signed(mean[2], (mean[0] ** 2 + mean[1] ** 2).sqrt()) * 180 / PI
         center = [lon, lat]

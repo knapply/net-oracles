@@ -2,8 +2,7 @@
 # Koren, and North 2004; Kamada and Kawai 1989) and Fruchterman-Reingold
 # (1991). A layout is unique only up to rotation, reflection, translation and
 # local optima, so no coordinates are compared; each entry compares a number
-# that does not depend on those. Format: see ../README.md; candidate adapters and
-# encodings in the area's definition oracle. The full property checks stay in
+# that does not depend on those. Format: see ../../README.md; runners and encodings in a candidate's adapter. The full property checks stay in
 # ../layout_check.py.
 #
 # layout_stress_value: the stress sum over pairs of (|x_i - x_j| - d_ij)^2 /
@@ -11,7 +10,7 @@
 #   weights) in the undirected skeleton (loops dropped, parallel edges keep
 #   their smallest weight), over pairs in one component.
 # layout_stress_vs_kamada_kawai: the same after the optimal scaling of the
-#   layout, for the entry's default stress layout of the largest component;
+#   layout, for a tool's default stress layout of the largest component;
 #   it must be at most that of NetworkX's Kamada-Kawai layout (both minimise
 #   this energy).
 # layout_random_properties: (inside the box, the same call twice identical, the
@@ -194,11 +193,11 @@ layout_random_distribution:
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     networkx:
-      call: "the five tests on nx.random_layout of 20000 isolated nodes"
+      call: "the five tests on nx.random_layout of 20000 isolated nodes, mapped to the box [-1, 1)"
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     rustworkx:
-      call: "the five tests on rustworkx.random_layout of 20000 isolated nodes"
+      call: "the five tests on rustworkx.random_layout of 20000 isolated nodes, mapped to the box [-1, 1)"
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     boost:

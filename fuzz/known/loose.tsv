@@ -26,8 +26,8 @@ gm_modularity_weighted	networkx	C33	none	the case graph is newer than the fuzz r
 gmx_modularity_weighted	networkx	C33	none	the case graph is newer than the fuzz run the graphs were taken from: build --defects --add with the next one
 hits_authorities	igraph	O27	other:zero	igraph gives no number and python-igraph 0, 0: the pair of the two tools is explained too, so the other one's defect passes for the definition's value
 hits_authorities	pyigraph	O27	other:nan	igraph gives no number and python-igraph 0, 0: the pair of the two tools is explained too, so the other one's defect passes for the definition's value
-leiden_seeds	leidenalg	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
-leiden_seeds_weighted	leidenalg	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
+leiden_seeds	*	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
+leiden_seeds_weighted	*	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
 lr_qap	sna	C16	none	only sna answers on an edgeless network, so there is no pair
 nxo_directed_clustering_weighted	*	C21	none	the cube root of a negative weight is outside the domain: the definition is undefined there, and no graph of the packs has two other sides with values
 nxo_prominent_group_members	networkx	H15	none	the case graph is newer than the fuzz run the graphs were taken from: build --defects --add with the next one

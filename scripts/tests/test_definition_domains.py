@@ -220,7 +220,8 @@ class Domains(unittest.TestCase):
         spec = {"fn": "swap_contract", "procedure": "directed"}
         triangle = Graph(3, [(0, 1), (1, 2), (2, 0)], True)
         self.assertEqual(rewiring.compute(triangle, spec), [(1, 1, 1, 3)])
-        self.assertEqual(rewiring.compute(Graph(4, [(0, 1), (2, 3)], True), spec), [-1])
+        none, = rewiring.compute(Graph(4, [(0, 1), (2, 3)], True), spec)
+        self.assertNotEqual(none, none)         # no contraction exists: no value
         self.assertEqual(rewiring.compute(Graph(4, [(0, 1), (1, 2), (2, 3)], True), spec),
                          [(1, 1, 1, 3)])
 

@@ -1,6 +1,7 @@
 # Named graphs, graph complement and products, degree-sequence realization
-# and Pruefer coding (Pruefer 1918, Havel 1955 and Hakimi 1962, Gale 1957 and Ryser 1957): each family on a table of cases (derived/generators_ext.py) against the
-# defining rule and NetworkX. Runners and encodings: the area's definition oracle;
+# and Pruefer coding: each family on a table of cases
+# (derived/generators_ext.py) against the
+# defining rule and NetworkX. Runners and encodings: a candidate's adapter;
 # oracles generators_ext_definition_oracle.py and generators_ext_networkx_oracle.py.
 #
 # The cases do not use the fixture graph, so every entry runs on the fixture
@@ -12,17 +13,21 @@
 # Node numbering is NetworkX's integer numbering. The hexagonal and
 # triangular lattices label nodes by (column, row) pairs in NetworkX; here
 # the integer is the rank of the pair among the surviving pairs in
-# lexicographic order. A product node (u, x) is u * |H| + x. NetworkX labels the
-# nodes of its `havel_hakimi_graph` by their rank among the positive degrees and
-# breaks ties its own way, so the realizations are built by the rule each entry
-# states and checked for exact degrees and
-# simplicity, and graphicality against NetworkX and exhaustive search.
+# lexicographic order. A product node (u, x) is u * |H| + x. Every family here is
+# a simple graph: the edges a rule names twice (the inner cycle of a generalized
+# Petersen graph with k = n / 2, a chord of an LCF graph met from both ends) and
+# those a tool returns are written once (derived/generators_ext.py normalize),
+# except for the realizations of a degree sequence, where a repeated edge is a
+# fault and is kept for the check to see. gen_havel_hakimi and
+# gen_kleitman_wang are judged by the property (their `object`), since the
+# choice among equal degrees is free; graphicality against NetworkX and
+# exhaustive search.
 # NetworkX's complement never has loops (`op_complement_loops` is definition
 # only). The random models of these families are checked in
 # ../generators_check.py.
 #
-# gen_invalid lists parameters outside the domain; the candidate must refuse
-# each (1 = refused; derived/generators_ext.py gives the reason of each, and no wording is asked for).
+# gen_invalid lists parameters outside the domain; an answer must refuse each
+# with a message that says why (1 = refused with the expected words).
 
 gen_barbell:
   params: {fn: cat_barbell, family: barbell}
@@ -194,21 +199,50 @@ gen_bigraphical:
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_havel_hakimi:
-  params: {fn: gen_degree_realization, family: havel_hakimi}
+  # A graphical sequence has several realizations and the rule picks one by the
+  # order in which equal degrees are taken, which no source fixes: the answer is
+  # judged by what every realization has, not by its edges.
+  params:
+    fn: gen_degree_realization
+    family: havel_hakimi
+    cases: [[], [0], [0, 0], [1, 1], [2, 2, 2], [3, 3, 3, 3], [3, 2, 2, 2, 1], [4, 1, 1, 1, 1], [4,
+            4, 4, 4, 4], [5, 5, 5, 5, 5, 5], [6, 3, 3, 3, 3, 3, 3], [2, 2, 2, 2, 2, 2], [5, 5, 4, 3,
+            2, 2, 2, 1], [3, 3, 2, 2, 2], [7, 7, 7, 7, 7, 7, 7, 7]]
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: degree_realization_valid
+    lines: "for each sequence in order its line (node count, edge count), then one line per edge (two node indices): any realization, whatever its choice among equal degrees"
   oracles:
     definition:
-      call: "the construction of Havel (1955) and Hakimi (1962): the node of largest residual degree joined to the next largest, the smallest index first among equals (a choice of this harness: the theorem gives one realization of several); degrees and simplicity checked"
+      call: "the runner's checks of the answered graphs (runner/objects.py degree_realization_valid), one line per sequence: every node has the degree asked for; no loop and no edge twice. The oracle builds one realization by the construction of Havel (1955) and Hakimi (1962) and writes what the same checks give on it"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    networkx:
+      call: "the same checks, ours, on nx.havel_hakimi_graph(sequence) of every sequence"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_kleitman_wang:
-  params: {fn: gen_degree_realization, family: kleitman_wang}
+  # As gen_havel_hakimi; a case is a pair (in-degrees, out-degrees).
+  params:
+    fn: gen_degree_realization
+    family: kleitman_wang
+    cases: [[[], []], [[0], [0]], [[1, 1], [1, 1]], [[1, 2, 1, 0], [2, 0, 1, 1]], [[1, 1, 1], [1,
+            1, 1]], [[2, 2, 2], [2, 2, 2]], [[3, 0, 0, 0], [0, 1, 1, 1]], [[0, 1, 1, 1], [3, 0, 0,
+            0]], [[2, 1, 1, 0], [1, 1, 1, 1]], [[1, 1, 1, 1], [2, 2, 0, 0]], [[1, 0, 1], [0, 1, 1]],
+            [[2, 2, 1, 1], [1, 2, 2, 1]]]
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: degree_realization_valid
+    lines: "for each sequence in order its line (node count, edge count), then one line per edge (two node indices): any realization, whatever its choice among equal degrees"
   oracles:
     definition:
-      call: "the construction of Kleitman and Wang (1973): the node of largest residual out-degree joined to the largest residual in-degrees, the smallest index first among equals (a choice of this harness: the theorem gives one realization of several); degrees and simplicity checked"
+      call: "the runner's checks of the answered digraphs (runner/objects.py degree_realization_valid), one line per case: every node has the in-degree and the out-degree asked for; no loop and no arc twice. The oracle builds one realization by the construction of Kleitman and Wang (1973) and writes what the same checks give on it"
+      only_on: [pair]
+      undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
+    networkx:
+      call: "the same checks, ours, on nx.directed_havel_hakimi_graph(in-degrees, out-degrees) of every case"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"
 gen_gale_ryser:

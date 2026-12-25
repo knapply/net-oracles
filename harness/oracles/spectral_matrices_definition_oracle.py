@@ -14,7 +14,8 @@ New here, from the definitions:
                   with form: ones, the positions (row, column) of its ones
   ihara           the Ihara-Bass side: [1, log] of (1 - u^2)^(m - n)
                   det(I - u A + u^2 (D - I)) at u = 0.1, 0.2 (sign, log of
-                  the absolute value), for simple undirected networks
+                  the absolute value; 0 and -inf where the determinant is 0,
+                  decided in whole numbers), for simple undirected networks
   spectra         numpy's symmetric eigensolver (LAPACK) on the matrices
                   above, increasing; written only once the residuals and
                   the orthonormality of the computed eigenpairs bound every
@@ -42,6 +43,7 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "spectral_matrices"
 U_VALUES = (0.1, 0.2)
+U_INVERSE = (10, 5)     # 1 / u, whole
 CAPI = {"adjacency": ("gm_adjacency", {}), "laplacian": ("gm_laplacian", {}),
         "normalized_laplacian": ("gm_laplacian", {"normalized": True}),
         "incidence": ("gm_incidence", {}),
@@ -111,16 +113,57 @@ def non_backtracking_ones(tail, head):
             if head[j] != tail[i]]
 
 
+def primes_below(top):
+    """Primes from `top` down."""
+    for p in range(top - 1, 1, -1):
+        if all(p % d for d in range(2, math.isqrt(p) + 1)):
+            yield p
+
+
+def singular_mod(m, p) -> bool:
+    """Whether a matrix of whole numbers is singular modulo the prime p < 2^31, by elimination."""
+    m = m % p
+    for k in range(len(m)):
+        below = np.flatnonzero(m[k:, k])
+        if not len(below):
+            return True
+        if below[0]:
+            m[[k, k + below[0]]] = m[[k + below[0], k]]
+        lead = m[k, k:] * pow(int(m[k, k]), -1, p) % p
+        m[k + 1:, k:] = (m[k + 1:, k:] - m[k + 1:, k, None] * lead % p) % p
+    return False
+
+
+def determinant_is_zero(m) -> bool:
+    """Exact, for a matrix of whole numbers: a determinant that is not 0 modulo some prime is not 0; one that is
+    0 modulo primes whose product passes Hadamard's bound of its size (the product of the rows' norms) is 0."""
+    bound = 1
+    for row in m.tolist():
+        bound *= math.isqrt(sum(x * x for x in row)) + 1
+    seen = 1
+    for p in primes_below(2 ** 31):
+        if not singular_mod(m, p):
+            return False
+        seen *= p
+        if seen > bound:
+            return True
+
+
 def ihara(fx):
     if not simple_undirected(fx):
-        return []
+        raise unit.Refused("the Ihara-Bass formula with the simple adjacency matrix holds on simple graphs only")
     n, m = fx.n, len(fx.src)
     A = np.zeros((n, n))
     for a, b in zip(fx.src, fx.tgt):
         A[a][b] = A[b][a] = 1.0
     D = np.diag(A.sum(axis=1))
     out = []
-    for u in U_VALUES:
+    for u, q in zip(U_VALUES, U_INVERSE):
+        # q^2 (I - u A + u^2 (D - I)) is whole: where its determinant is 0 (on a k-regular component at
+        # u = 1 / (k - 1), among others) floating point would give the sign and the log of a rounding residue
+        if determinant_is_zero(((q * q - 1) * np.eye(n) - q * A + D).astype(np.int64)):
+            out += [0.0, -math.inf]
+            continue
         sign, logabs = np.linalg.slogdet(np.eye(n) - u * A + u * u * (D - np.eye(n)))
         factor = 1.0 - u * u
         out += [float(sign * (1 if factor > 0 or (m - n) % 2 == 0 else -1)),
@@ -129,10 +172,12 @@ def ihara(fx):
 
 
 def spectrum(fx, kind, weighted):
-    if fx.n == 0 or (kind == "modularity" and not fx.src):
+    if fx.n == 0:
         return []
+    if kind == "modularity" and not fx.src:
+        raise unit.Refused("the modularity matrix A - k k' / 2m divides by zero without edges")
     if kind == "normalized_laplacian" and weighted and fx.weighted and any(w < 0 for w in fx.weights):
-        return []
+        raise unit.Refused("a negative weight can make a degree negative, whose square root is not real")
     flat = np.array(dense(fx, kind, weighted), dtype=float).reshape(fx.n, fx.n)
     flat = (flat + flat.T) / 2
     return [float(x) for x in certified_eigvalsh(flat)]

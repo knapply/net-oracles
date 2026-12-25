@@ -10,6 +10,8 @@ nav_exclude: true
 
 # Panther {#concept-top}
 
+**Not established: one source.** [Panther](#panther): see the first lines there.
+
 Family: [Graph theory and combinatorics](index.html). Subfamily: Similarity and link prediction. Concept id: `panther`. 1 measure.
 
 ## Notation {#concept-notation}
@@ -40,6 +42,8 @@ The k nodes most similar to a source by Panther: how often random paths contain 
 
 ## Panther {#panther}
 
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`panther`).
+
 Measure id: `panther`. Original family: Graph theory and combinatorics.
 
 **Definition.** The k nodes most similar to a source by Panther: how often random paths contain both (Zhang et al. 2015).
@@ -50,7 +54,7 @@ Measure id: `panther`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>panther</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.015, rel 0</td><td><code>nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)</code></td><td>as for the definition oracle</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>panther</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0.00115, rel 0.0526</td><td><code>nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.004, seed = 1), a share of 207 016 drawn paths; NA for the nodes it returns no value for (the source, the isolated nodes)</code></td><td>as for the direct evaluation of the definition</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/similarity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/similarity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

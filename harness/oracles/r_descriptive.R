@@ -115,13 +115,7 @@ igraph_values <- function(variant, g, gu, meta) {
     cut_points = sort(as.integer(igraph::articulation_points(su))) - 1,
     bridges = {
       u <- to_undirected(gu, "each")
-      # Compared only where the undirected reading has no parallel edges
-      # (see the manifest).
-      if (!any(igraph::which_multiple(u) & !igraph::which_loop(u))) {
-        edge_pairs(u, igraph::bridges(u))
-      } else {
-        decline("parallel edges in the undirected reading, on which bridges are not compared")
-      }
+      edge_pairs(u, igraph::bridges(u))
     },
     NULL
   )

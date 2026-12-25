@@ -192,7 +192,57 @@ def fewer_than_three_nodes(c) -> bool:
     return c.n < 3
 
 
+@cause
+def hits_stopped_between(c) -> bool:
+    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8) stops within sigma_1^2 1e-8 of an
+    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it
+    returns may be any mixture of the two; and both of the tool's vectors do satisfy the rule (the residuals of
+    fuzz/compare.py _hits_bound), the other side's to the rounding of an exact solver."""
+    import numpy as np
+    from runner import hits_spectrum
+    if len(c.t) != 2 * c.n or len(c.o) != 2 * c.n or c.n < 2:
+        return False
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", [w for *_e, w in c.edges])
+    s = np.linalg.svd(a, compute_uv=False)
+    x, o = np.array(c.flat(c.t)), np.array(c.flat(c.o))
+    if not (np.isfinite(x).all() and np.isfinite(o).all()) or min(x.min(), o.min()) < 0:
+        return False
+    exact = 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
+    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + exact
+    if not s[0] ** 2 - s[1] ** 2 <= 2 * r:
+        return False
+    for m, y, far in ((a @ a.T, x[:c.n], r), (a.T @ a, x[c.n:], r), (a @ a.T, o[:c.n], exact), (a.T @ a, o[c.n:], exact)):
+        z = m @ y
+        if abs(y.max() - 1) > 1e-12 or np.linalg.norm(z - (y @ z) / (y @ y) * y) > far * np.linalg.norm(y):
+            return False
+    return True
+
+
 # ------------------------------------------------------------ ties of weight 0
+
+@cause
+def few_scores_above_zero(c) -> bool:
+    """At most half of the scores are not 0: a vector whose sign is taken by counting entries can then be turned
+    the wrong way (F120). The tool then clips every one of those scores to 0 and scales the residue left on the
+    others to sum 1. The nodes with a score are read from the graph, the ones with an arc out (hubs) or in
+    (authorities) in the one block of the hub-authority graph that holds the other side's scores: a side that
+    iterates leaves a residue on the others, which is no score."""
+    from runner import hits_spectrum
+    o, t = c.flat(c.o), c.flat(c.t)
+    if not o or len(t) != len(o) or len(o) != c.n or not all(map(math.isfinite, o + t)) or min(o) < 0 or min(t) < 0 \
+            or not any(o):
+        return False
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once")
+    held = [set(s) for b in hits_spectrum.blocks_of(a) for s in (b.rows, b.cols)
+            if math.fsum(o[i] for i in s) >= (1 - 1e-9) * math.fsum(o)]
+    return abs(math.fsum(t) - 1) <= 1e-6 and any(len(s) <= c.n / 2 and all(t[i] <= 1e-12 for i in s) for s in held)
+
+
+@cause
+def zero_loop_rows(c) -> bool:
+    """Per edge: only the loops of weight 0 differ."""
+    return c.rows({i for i, (u, v, w) in enumerate(c.edges) if u == v and w == 0})
+
 
 @cause
 def zero_tie_rows(c) -> bool:
@@ -202,10 +252,9 @@ def zero_tie_rows(c) -> bool:
     return c.rows(zero) and all(c.t[i][0] != c.t[i][0] and c.o[i] == (1.0,) for i in zero)
 
 
-@cause
-def zero_ties_in_constraint(c) -> bool:
-    """Burt's constraint on the summed strengths: each side's is the one that sums over the contacts of strength 0 as
-    well, or the one that does not (a node of no strength has none)."""
+def _constraints(c) -> tuple:
+    """Burt's constraint on the summed strengths, over the contacts of strength 0 as well and without them (a node of
+    no strength has none)."""
     z = [[0.0] * c.n for _ in range(c.n)]
     linked = c.nbrs(c.ties, False)
     for u, v, w in c.ties:
@@ -218,7 +267,29 @@ def zero_ties_in_constraint(c) -> bool:
         return math.fsum((p[i][j] + math.fsum(p[i][q] * p[q][j] for q in linked[i] if q != j)) ** 2
                          for j in linked[i] if not real or z[i][j])
     every, real = ([over(i, k) if sums[i] else math.nan for i in range(c.n)] for k in (False, True))
+    return every, real
+
+
+@cause
+def zero_ties_in_constraint(c) -> bool:
+    """Burt's constraint (_constraints): each side's is the one that sums over the contacts of strength 0 as well, or
+    the one that does not."""
+    every, real = _constraints(c)
     return bool(c.zero) and all(_is(c, every, s) or _is(c, real, s) for s in (c.t, c.o))
+
+
+@cause
+def empty_contact_rows(c) -> bool:
+    """Per node: a node tied only by ties of weight 0 has no proportion p = 0/0 to give. The tool has no number at
+    its neighbours, whose sums take that proportion, and at no other node with a value. Everywhere else both sides
+    give Burt's constraint, over the contacts of strength 0 as well or without them (_constraints)."""
+    alone = {x for x in range(c.n) if any(x in e[:2] for e in c.ties) and all(w == 0 for u, v, w in c.ties if x in (u, v))}
+    beside = {b for u, v, _w in c.ties for a, b in ((u, v), (v, u)) if a in alone}
+    if not beside or len(c.t) != c.n:
+        return False
+    every, real = _constraints(c)
+    given = [[math.nan if i in beside or i in alone else x for i, x in enumerate(r)] for r in (every, real)]
+    return any(_is(c, r, c.t) for r in given) and any(_is(c, r, c.o) for r in (every, real))
 
 
 @cause
@@ -283,39 +354,52 @@ def paths_repeated(c) -> bool:
 
 @cause
 def paths_counted_again(c) -> bool:
-    """The tool counts the paths from node 0 to each node in the walk that NetworkX's all_shortest_paths makes back
-    along the predecessors, which lists a path again for every predecessor of the source; the other side counts the
-    simple paths of that walk once each."""
-    return zero_length_cycle(c) and _is(c, _listed_paths(c, True)) and _is(c, _listed_paths(c, False), c.o)
+    """Both counts of the shortest paths from node 0 are what the graph gives: the other side's counts each path once,
+    the tool's once and again for every predecessor of node 0 (a node an edge of length 0 leads from) that is not on
+    the path (_paths_listed)."""
+    listed = _paths_listed(c.n, c.directed, tuple(c.edges)) if zero_length_cycle(c) else None
+    return listed is not None and c.flat(c.o) == [float(x) for x, _ in listed] and \
+        c.flat(c.t) == [float(y) for _, y in listed]
 
 
-@per_graph
-def _listed_paths(c, again) -> list[float]:
-    adj: list[dict] = [{} for _ in range(c.n)]
-    for u, v, w in c.edges:
-        adj[u][v] = min(w, adj[u].get(v, math.inf))
-        if not c.directed:
-            adj[v][u] = min(w, adj[v].get(u, math.inf))
-    dist, pred, seen, heap = {}, defaultdict(list), {0: 0.0}, [(0.0, 0)]
+@lru_cache(maxsize=64)
+def _paths_listed(n, directed, edges, steps=200_000):
+    """For every node, (its shortest paths from node 0, the entries of the list of NetworkX's all_shortest_paths).
+    That list is built from the node back along predecessors not on the path so far; at node 0 the path is given,
+    and given again each time the search comes back from a predecessor of node 0. None past `steps`, or where a
+    length is negative."""
+    import heapq
+    adj: list[dict] = [{} for _ in range(n)]
+    for u, v, w in edges:
+        if not w >= 0:
+            return None
+        for a, b in ((u, v),) if directed else ((u, v), (v, u)):
+            adj[a][b] = min(adj[a].get(b, math.inf), Fraction(w))
+    dist, heap = {}, [(Fraction(0), 0)]
     while heap:
         d, u = heapq.heappop(heap)
         if u in dist:
             continue
         dist[u] = d
         for v, w in adj[u].items():
-            if v in dist:
-                if d + w == dist[v]:
-                    pred[v].append(u)
-            elif v not in seen or d + w < seen[v]:
-                seen[v], pred[v] = d + w, [u]
+            if v not in dist:
                 heapq.heappush(heap, (d + w, v))
-            elif d + w == seen[v]:
-                pred[v].append(u)
-
-    def back(v, on):
-        ahead = [u for u in pred[v] if u not in on]
-        return (v == 0) * (1 + len(ahead) * again) + sum(back(u, on | {u}) for u in ahead)
-    return [float(back(v, {v})) if v in dist else 0.0 for v in range(c.n)]
+    before = [[u for u in dist if u != v and v in adj[u] and v in dist and dist[u] + adj[u][v] == dist[v]] for v in range(n)]
+    out = []
+    for t in range(n):
+        paths = entries = 0
+        todo = [(t, frozenset((t,)))] if t in dist else []
+        while todo:
+            steps -= 1
+            if steps < 0:
+                return None
+            v, on = todo.pop()
+            if v == 0:
+                paths, entries = paths + 1, entries + 1 + sum(u not in on for u in before[0])
+            else:
+                todo += [(u, on | {u}) for u in before[v] if u not in on]
+        out.append((paths, entries))
+    return out
 
 
 @cause
@@ -341,6 +425,13 @@ def every_arc_a_tie(c) -> bool:
     return len(positive) < len(c.edges) and any(
         t == count(c.edges, k) and o == count(positive, k)
         for k in (("nul", "com"), ("nul", "reg"), ("nul", "com", "reg", "rre", "cre")))
+
+
+@cause
+def arcs_both_ways(c) -> bool:
+    """Some pair of nodes is tied by an arc each way, which one tool counts as two ties and another as one."""
+    arcs = {(u, v) for u, v, _w in c.ties}
+    return c.directed and any((v, u) in arcs for u, v in arcs)
 
 
 # ------------------------------------------------------------ negative weights
@@ -468,7 +559,6 @@ def loop_rows(c) -> bool:
     return c.rows({i for i, (u, v, _w) in enumerate(c.edges) if u == v})
 
 
-@cause
 def has_loops(c) -> bool:
     return any(u == v for u, v, _w in c.edges)
 
@@ -546,6 +636,46 @@ def degree_variance_zero(c) -> bool:
     return _constant_ends(c, d) and _rounding_of_nothing(c)
 
 
+def _even_pairs(c, both) -> list:
+    """(degree at the start, degree at the end) of the arcs that leave an even node; `both`: and end at one."""
+    out, into = [0] * c.n, [0] * c.n
+    for u, v, _w in c.edges:
+        out[u] += 1
+        into[v] += 1
+    if not c.directed:
+        out = into = [x + y for x, y in zip(out, into)]
+    ends = [(u, v) for u, v, _w in c.edges]
+    if not c.directed:
+        ends += [(v, u) for u, v in ends if u != v]
+    return [(out[u], into[v]) for u, v in ends if u % 2 == 0 and not (both and v % 2)]
+
+
+def _correlation(pairs) -> float:
+    """Pearson's, from integer sums; nan where a variance is 0."""
+    m, sx, sy = len(pairs), sum(x for x, _ in pairs), sum(y for _, y in pairs)
+    vx, vy = m * sum(x * x for x, _ in pairs) - sx * sx, m * sum(y * y for _, y in pairs) - sy * sy
+    return (m * sum(x * y for x, y in pairs) - sx * sy) / math.sqrt(vx) / math.sqrt(vy) if vx and vy else math.nan
+
+
+@cause
+def even_ends_variance_zero(c) -> bool:
+    """The arcs between even nodes all start, or all end, at the same degree: their coefficient is 0/0."""
+    pairs = _even_pairs(c, True)
+    return bool(pairs) and math.isnan(_correlation(pairs)) and _rounding_of_nothing(c)
+
+
+@cause
+def even_ends_variance_zero_kept(c) -> bool:
+    """As even_ends_variance_zero, against the entry that counts every arc that leaves an even node: NetworkX keeps
+    those between even nodes alone (F133) and leaves the rounding of their 0/0, and the other side's value is the
+    coefficient of the arcs it counts."""
+    pairs = _even_pairs(c, True)
+    if not pairs or not math.isnan(_correlation(pairs)) or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    x, y, r = c.t[0][0], c.o[0][0], _correlation(_even_pairs(c, False))
+    return (math.isinf(x) or abs(x) <= 1e-6) and (y != y if r != r else abs(y - r) <= 1e-9)
+
+
 @cause
 def strength_variance_zero(c) -> bool:
     """As degree_variance_zero, with the weights."""
@@ -561,6 +691,32 @@ def strength_variance_zero(c) -> bool:
 def value_variance_zero(c) -> bool:
     """Every edge starts, or every edge ends, at the same node value (7 v) % 5: the coefficient is 0/0."""
     return _constant_ends(c, lambda v, _end: (7 * v) % 5) and _rounding_of_nothing(c)
+
+
+@cause
+def value_residue_over_variance_zero(c) -> bool:
+    """As value_variance_zero, with the infinity that NetworkX's formula leaves: over the joint shares e of the values
+    0 to 4, the residue of the covariance divided by the root of the two variances. Where the formula leaves a
+    number, the tool's is one near 0; where it leaves nan, there is no such difference."""
+    import numpy as np
+
+    if not value_variance_zero(c) or len(c.t) != 1 or not c.edges:
+        return False
+    arcs = [((7 * u) % 5, (7 * v) % 5) for u, v, _w in c.edges]
+    if not c.directed:
+        arcs += [(y, x) for (x, y), (u, v, _w) in zip(arcs, c.edges) if u != v]
+    x = np.array(sorted({(7 * v) % 5 for v in range(c.n)}))
+    e = np.zeros((len(x), len(x)))
+    for s, t in arcs:
+        e[np.searchsorted(x, s), np.searchsorted(x, t)] += 1
+    for _once_more in range(2):                 # the shares of a rounded sum are divided by theirs again
+        e = e / e.sum()
+    ends = [e.sum(axis=0), e.sum(axis=1)]
+    var = [(p * x**2).sum() - (p * x).sum() ** 2 for p in ends]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        want = (np.outer(x, x) * (e - np.outer(*ends))).sum() / np.sqrt(var[0] * var[1])
+    got = c.flat(c.t)[0]
+    return bool(got == want if np.isinf(want) else np.isfinite(want) and math.isfinite(got))
 
 
 @cause
@@ -617,6 +773,37 @@ def leading_modulus_tied(c) -> bool:
 def leading_modulus_tied_weighted(c) -> bool:
     """As leading_modulus_tied, of the weight matrix."""
     return _leading_modulus_tied(_matrix(c, True))
+
+
+def _chained_root(m):
+    """How many strongly connected parts of the digraph (m[u, v] > 0 an arc) have the leading eigenvalue for their
+    own root, where they feed one another so that one eigenvector is left (harness/perron.py): that eigenvalue is
+    then defective. 0 otherwise."""
+    import numpy as np
+    from harness import perron
+    n = m.shape[0]
+    down = [set(perron.reached(m, [v])) for v in range(n)]
+    parts = {frozenset(x for x in down[v] if v in down[x]) for v in range(n)}
+    roots = {p: max(abs(np.linalg.eigvals(m[np.ix_(sorted(p), sorted(p))]))) for p in parts}
+    rho = max(roots.values(), default=0.0)
+    tied = [sorted(p) for p, x in roots.items() if x > 0 and rho - x <= 1e-12 * rho]
+    return len(tied) if len(tied) > 1 and len(perron.final_classes(m, tied)) == 1 else 0
+
+
+@cause
+def chained_root_residual(c) -> bool:
+    """The leading eigenvalue is shared by parts of the digraph that feed one another (_chained_root), and the
+    tool's vector is an eigenvector of the matrix to working precision: its residual is the backward error allowed
+    a correct solver, n u ||A||. On a defective eigenvalue that leaves an error of the root of that size."""
+    import numpy as np
+    from fuzz import compare
+    if not c.directed or c.n > 400 or len(c.t) != c.n or not all(map(math.isfinite, c.flat(c.t))):
+        return False
+    m, x = _matrix(c, False), np.array(c.flat(c.t))
+    if not (m >= 0).all() or abs(x.max() - 1) > 1e-12 or x.min() < 0 or not _chained_root(m):
+        return False
+    r = m.T @ x
+    return bool(np.linalg.norm(r - (x @ r) / (x @ x) * x) <= compare.tau(c.n) * np.linalg.norm(m, 2) * np.linalg.norm(x))
 
 
 @cause
@@ -725,10 +912,23 @@ def adjacency_eigenvalue_repeated(c) -> bool:
 
 
 @cause
-def determinant_zero_row(c) -> bool:
-    """Only the last row differs, the log of a determinant that is 0 in exact arithmetic: on both sides the log
-    of a rounding residue."""
-    return c.rows({len(c.t) - 1}) and c.flat(c.t[-1:])[0] < -25 and c.flat(c.o[-1:])[0] < -25
+def negative_loop_unreached(c) -> bool:
+    """A loop of negative length at a node that node 0 does not reach, and no negative cycle that it does: the tool
+    writes its mark of a negative cycle, the other side the distances from node 0 (lengths w + u % 5 - v % 5, which
+    leave a loop its weight)."""
+    if not (len(c.t) == 1 and c.t[0][0] != c.t[0][0]) or len(c.o) != c.n or not any(u == v and w < 0 for u, v, w in c.edges):
+        return False
+    d: list = [Fraction(0)] + [None] * (c.n - 1)
+    for step in range(c.n + 1):
+        moved = False
+        for u, v, w in c.edges:
+            for a, b in ((u, v),) if c.directed else ((u, v), (v, u)):
+                far = None if d[a] is None else d[a] + Fraction(w) + a % 5 - b % 5
+                if far is not None and (d[b] is None or far < d[b]):
+                    d[b], moved = far, True
+        if not moved:
+            break
+    return not moved and all(c.same(float(x) if x is not None else math.inf, y) for x, y in zip(d, c.flat(c.o)))
 
 
 # ------------------------------------------------------------ the defect's own arithmetic
@@ -922,9 +1122,10 @@ def division_tie(c) -> bool:
 
 
 def _same_group_counts(c) -> bool:
+    """Both sides number as many groups at each level, 0, 1, 2, ... without a gap."""
     if len(c.t) != len(c.o) or any(len(a) != len(b) for a, b in zip(c.t, c.o)):
         return False
-    return all(len(set(x)) == len(set(y)) for x, y in zip(zip(*c.t), zip(*c.o)))
+    return all(set(x) == set(y) == set(range(len(set(x)))) for x, y in zip(zip(*c.t), zip(*c.o)))
 
 
 def division_tie_three_groups(c) -> bool:
@@ -1009,34 +1210,56 @@ def division_into_three(c) -> bool:
 @cause
 def equal_votes(c) -> bool:
     """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
-    rounding of it, and the list stops where no score is left."""
-    return _votes(c, c.t) and _votes(c, c.o)
+    rounding of it, and the list stops where no score is left (a tie taken the other way may end it sooner)."""
+    return _votes(c, c.t, False) and _votes(c, c.o, False)
 
 
-def _votes(c, rows) -> bool:
+@cause
+def votes_of_rounding(c) -> bool:
+    """The other side's list is a run of VoteRank, the tool's is one that goes on past the round where no score is
+    left, electing nodes whose votes are what rounding leaves of a voting ability of 0 (F261)."""
+    return _votes(c, c.t, True) and not _votes(c, c.t, False) and _votes(c, c.o, False)
+
+
+def _votes(c, rows, dust) -> bool:
+    """`dust`: past the round where every score is 0, a pick may be one with the largest score in the abilities as
+    double precision has them: a vote less 1 / <k> for every elected node that reaches it, 1 - 1/3 - 1/3 - 1/3 =
+    1.1e-16 (each ability is a run of equal subtractions, the same in any order), and the list then stops where these
+    are 0 too."""
     if any(len(r) != 1 or r[0] != int(r[0]) or not 0 <= r[0] < c.n for r in rows) or len(set(rows)) != len(rows):
         return False
     m = len(c.edges)
     if not m or not c.n:
         return False
     avg, able, done = Fraction(m if c.directed else 2 * m, c.n), [Fraction(1)] * c.n, set()
-    for pick in [int(r[0]) for r in rows] + [None]:
-        score = [Fraction(0)] * c.n
+    kept = [1.0] * c.n
+    past = False
+
+    def scores(ability, zero):
+        score = [zero] * c.n
         for u, v, _w in c.edges:
-            score[u] += able[v]
+            score[u] += ability[v]
             if not c.directed:
-                score[v] += able[u]
-        top = max((s for v, s in enumerate(score) if v not in done), default=Fraction(0))
-        if pick is None:
-            return top <= Fraction(1, 10 ** 12)
-        if score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
+                score[v] += ability[u]
+        return score, max((s for v, s in enumerate(score) if v not in done), default=zero)
+    for pick in [int(r[0]) for r in rows] + [None]:
+        score, top = scores(able, Fraction(0))
+        if top == 0 and dust and pick is not None:
+            past = True
+            score, top = scores(kept, 0.0)
+            if top == 0 or score[pick] < top * (1 - 1e-9):
+                return False
+        elif pick is None:
+            return top <= Fraction(1, 10 ** 12) and not (past and scores(kept, 0.0)[1])
+        elif score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
             return False
         done.add(pick)
-        able[pick] = Fraction(0)
+        able[pick], kept[pick] = Fraction(0), 0.0
         for u, v, _w in c.edges:
             if u == pick or not c.directed and v == pick:
                 x = v if u == pick else u
                 able[x] = max(able[x] - 1 / avg, Fraction(0))
+                kept[x] = max(kept[x] - 1 / float(avg), 0.0)
     return False
 
 
@@ -1167,74 +1390,66 @@ def authority_of_one_arc(c) -> bool:
                                  or _is(c, none) and (_is(c, [1.0, 0.0], c.o) or _is(c, zero, c.o)))
 
 
-def _unlinked_pairs(c):
-    e = _simple(c)
-    deg = [0] * c.n
-    for u, v in e:
-        deg[u] += 1
-        deg[v] += 1
-    return e, deg
+def _pair_divisions(c, weighted):
+    """Newman's division of the graph, and the same with every community of two nodes left whole, igraph's
+    (F110): runner/leading_eigen.py, exact values. Where nodes without ties can sit with the pair igraph
+    divides the three or more, so both outcomes stand."""
+    from runner.leading_eigen import Divisions
+
+    class PairsWhole(Divisions):
+        def _reach(self, g):
+            if len(g) == 2 and g not in self._values and self.signs(g) is not None:
+                self._values[g] = {self.part(g)} | (super()._reach(g) if self.isolates else set())
+            return super()._reach(g)
+
+        def _valid(self, g, labels):
+            if len(g) == 2 and self.signs(g) is not None:
+                whole = len({labels[v] for v in g}) == 1
+                if whole or not self.isolates:
+                    return whole, "" if whole else "a community of two nodes is divided"
+            return super()._valid(g, labels)
+    edges, ws = [(u, v) for u, v, _w in c.edges], [w for _u, _v, w in c.edges] if weighted else None
+    return Divisions(c.n, edges, ws), PairsWhole(c.n, edges, ws)
+
+
+def _pair_left_whole(c, weighted) -> bool:
+    from runner.leading_eigen import Unresolved
+    if c.directed or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    t, o = c.t[0][0], c.o[0][0]
+    near = lambda x, div: any(abs(x - float(v)) <= 1e-12 for v in div.values())
+    try:
+        method, pairs = _pair_divisions(c, weighted)
+        return near(o, method) and near(t, pairs) and not near(t, method)
+    except Unresolved:
+        return False
 
 
 @cause
-def divided_from_components(c) -> bool:
-    """The tool's modularity is that of Newman's division started from the connected components, the other side's
-    that of the division started from the whole network, whose first split can cut through one."""
-    e, deg = _unlinked_pairs(c)
-    if not e or len(c.t) != 1 or len(c.o) != 1:
-        return False
-    parts = defaultdict(list)
-    for v, x in enumerate(_components(c.n, e)):
-        parts[x].append(v)
-    return len(parts) > 1 and abs(_divided(c.n, e, deg, list(parts.values())) - c.t[0][0]) <= 1e-9 \
-        and abs(_divided(c.n, e, deg, [list(range(c.n))]) - c.o[0][0]) <= 1e-9
-
-
-def _divided(n, e, deg, queue) -> float:
-    """The modularity of Newman's repeated division by the leading eigenvector, started from the groups `queue`."""
-    import numpy as np
-    a, k, m2, done = np.zeros((n, n)), np.array(deg, dtype=float), 2.0 * len(e), []
-    for u, v in e:
-        a[u, v] = a[v, u] = 1.0
-    while queue:
-        g = queue.pop()
-        b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / m2
-        b -= np.diag(b.sum(axis=1))
-        vals, vecs = np.linalg.eigh(b)
-        scale, u = np.abs(b).sum() / len(g), vecs[:, -1]
-        u = u if u[np.argmax(np.abs(u))] > 0 else -u
-        s = np.where(u > 1e-12 * np.abs(u).max(), 1.0, -1.0)
-        if vals[-1] <= 1e-10 * scale or abs(s.sum()) == len(g) or s @ b @ s <= 1e-10 * scale * len(g):
-            done.append(g)
-        else:
-            queue += [[g[i] for i in range(len(g)) if s[i] == z] for z in (1.0, -1.0)]
-    return math.fsum(a[np.ix_(g, g)].sum() / m2 - (k[g].sum() / m2) ** 2 for g in done)
+def pair_left_whole(c) -> bool:
+    """The tool's modularity is that of Newman's division with every community of two nodes left whole, the other
+    side's that of the division itself."""
+    return _pair_left_whole(c, False)
 
 
 @cause
-def unlinked_pair_cost(c) -> bool:
-    """The tool's modularity is below the other side's by no more than two unlinked nodes left together cost,
-    k_i k_j / (2 m^2)."""
-    e, deg = _unlinked_pairs(c)
-    if not e:
-        return False
-    cost = max((deg[i] * deg[j] for i in range(c.n) for j in range(i) if (j, i) not in e), default=0) / (2 * len(e) ** 2)
-    return 0 < c.o[0][0] - c.t[0][0] <= cost * (1 + 1e-9)
+def pair_left_whole_weighted(c) -> bool:
+    """As pair_left_whole, with the weights."""
+    return _pair_left_whole(c, True)
 
 
 @cause
-def unlinked_pair_kept(c) -> bool:
-    """The tool's groups are the other side's, but for groups of two unlinked nodes that the other side splits."""
-    e, _deg = _unlinked_pairs(c)
-    a, b = defaultdict(set), defaultdict(set)
-    if len(c.t) != len(c.o) or len(c.t) != c.n:
+def pair_left_whole_groups(c) -> bool:
+    """As pair_left_whole, for the groups themselves."""
+    from runner.leading_eigen import Unresolved
+    if c.directed or len(c.t) != c.n or len(c.o) != c.n:
         return False
-    for v in range(c.n):
-        a[c.t[v]].add(v)
-        b[c.o[v]].add(v)
-    ours, theirs = {frozenset(x) for x in a.values()}, {frozenset(x) for x in b.values()}
-    return all(len(g) == 2 and (min(g), max(g)) not in e and all(frozenset({v}) in theirs for v in g)
-               for g in ours - theirs)
+    t, o = [x[0] for x in c.t], [x[0] for x in c.o]
+    try:
+        method, pairs = _pair_divisions(c, False)
+        return method.valid(o)[0] and pairs.valid(t)[0] and not method.valid(t)[0]
+    except Unresolved:
+        return False
 
 
 @cause
@@ -1506,12 +1721,17 @@ def _communicability(n, edges):
 @cause
 def zero_ties_not_communicating(c) -> bool:
     """Communicability betweenness: the tool's is that of the network without its edges (loops too) of weight 0,
-    the other side's that of all of them (to six digits)."""
-    if all(w != 0 for *_e, w in c.edges):
+    the other side's that of all of them (to six digits). Where the lost edges part two nodes, the tool divides 0 by
+    0 for them: nan at every node but the two themselves."""
+    left = [e[:2] for e in c.edges if e[2] != 0]
+    if len(left) == len(c.edges) or len(c.t) != c.n or len(c.o) != c.n:
         return False
-    near = [(c.t, [e[:2] for e in c.edges if e[2] != 0]), (c.o, [e[:2] for e in c.edges])]
-    return all(len(rows) == c.n and all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(rows), _communicability(c.n, e)))
-               for rows, e in near)
+    apart = [set(range(c.n)) - {v} - set(r) for v, r in enumerate(Case(c.n, [(*e, 1) for e in left], False, [], []).reach(left))]
+    # nan at r: two nodes other than r that no walk joins
+    lost = [any(p != r and apart[p] - {r} for p in range(c.n)) for r in range(c.n)]
+    return all(x != x if gone else abs(x - y) <= 1e-6
+               for x, y, gone in zip(c.flat(c.t), _communicability(c.n, left), lost)) and \
+        all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(c.o), _communicability(c.n, [e[:2] for e in c.edges])))
 
 
 @per_graph
@@ -2076,11 +2296,42 @@ def two_consensus_fits(c) -> bool:
 @cause
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
-    three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus."""
-    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 for r in c.t + c.o):
+    three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
+    number of groups one a partition of the nodes has."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
         return False
     return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+
+
+@cause
+def one_iteration_of_leiden(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups), the tool's of one iteration of the Leiden method and the
+    other's of iterations until nothing changes. Every row of both is what some division of this graph into that many
+    connected groups can give (_cpm_of_connected). One iteration falls short: the tool's mean quality is the lower one, by
+    at most 0.06, twice the largest on the corpus (0.030, harness/randomized.md; 0.022 on 82 graphs of two fuzz seeds), and at
+    equal ranks the numbers of groups are at most 11 apart, the largest on those."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
+            or not c.edges or c.directed:
+        return False
+    short = (sum(r[0] for r in c.o) - sum(r[0] for r in c.t)) / len(c.t)
+    return 0 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
+        and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+
+
+def _cpm_of_connected(c, q, k) -> bool:
+    """Whether q = (2 e - S / 10) / 2m, with e the edges inside k connected groups of the n nodes and S the sum of the
+    squares of their sizes, for some whole e and S such groups can have: e at least n - k and at most one per pair inside,
+    S of n's parity and between k groups of equal size and one large group with k - 1 single nodes."""
+    n, m = c.n, len(c.edges)
+    if k != k // 1 or not 1 <= k <= n:
+        return False
+    for e in range(int(n - k), m + 1):
+        s = 10 * (2 * e - 2 * m * q)
+        w = round(s)
+        if abs(s - w) <= 1e-4 and (w - n) % 2 == 0 and n * n <= w * k and w <= (n - k + 1) ** 2 + k - 1 and 2 * e <= w - n:
+            return True
+    return False
 
 
 @lru_cache(maxsize=256)
@@ -2143,7 +2394,7 @@ def lost_ties(c) -> bool:
 @cause
 def subset_value_missing(c) -> bool:
     """An arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set and the
-    values of the assort_*_subset entries): the arc NetworkX drops (F133). From 9 nodes on the even nodes have
+    values of the assort_*_subset entries): the arc NetworkX drops, as it documents. From 9 nodes on the even nodes have
     all five values."""
     held = {(7 * v) % 5 for v in range(0, c.n, 2)}
     arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges])
@@ -2178,6 +2429,279 @@ def period_iterate(c) -> bool:
         power /= max(power.max(), 1e-300)
     x = a @ x
     return bool(np.abs(x / np.linalg.norm(x) - t).max() <= 1e-6)
+
+
+# ------------------------------------------------------------ Boost, JGraphT, Gephi, python-igraph
+
+def _one_loop(c, costs, slack=0.0) -> bool:
+    """Whether all the cost but `slack` lies on one loop: only then can a cycle's ratio reach the bound, the
+    sum of |cost| over the least time, at which Boost says that there is no cycle (F201)."""
+    loops = (abs(x) for x, (u, v, _w) in zip(costs, c.edges) if u == v)
+    return sum(map(abs, costs)) - max(loops, default=0) <= slack
+
+
+@cause
+def one_loop_all_cost(c) -> bool:
+    """One loop holds all the cost under the costs ((7 e + 3) % 11) - 3 of the cr_* entries (e the arc's
+    position), or every cost is 0."""
+    return _one_loop(c, [((7 * i + 3) % 11) - 3 for i in range(len(c.edges))])
+
+
+@cause
+def one_loop_all_weight(c) -> bool:
+    """As one_loop_all_cost with the weights as costs, up to the 1e-8 by which Boost lowers its bound."""
+    return _one_loop(c, [w for *_e, w in c.edges], 1e-8)
+
+
+def _other_is_ratio_of_loop(c, costs, times, least) -> bool:
+    """Whether the other side is the least (or largest) ratio where one loop holds all the cost: the loop's own, or
+    0 where the other arcs close a cycle; no value without a cycle."""
+    at = max((i for i, (u, v, _w) in enumerate(c.edges) if u == v), key=lambda i: abs(costs[i]), default=None)
+    rest = [e for i, e in enumerate(c.edges) if i != at]
+    down = c.reach(rest, True)
+    found = [costs[at] / times[at]] if at is not None else []
+    if any(u in down[v] for u, v, _w in rest):
+        found.append(0.0)
+    o = c.flat(c.o)
+    if len(o) != 1 or not found:
+        return False
+    return abs(o[0] - (min if least else max)(found)) <= 1e-7
+
+
+def _pattern(c) -> list[float]:
+    return [((7 * i + 3) % 11) - 3 for i in range(len(c.edges))]
+
+
+@cause
+def other_is_least_mean(c) -> bool:
+    """The other side is the right least mean cost under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1] * len(c.edges), True)
+
+
+@cause
+def other_is_largest_mean(c) -> bool:
+    """The other side is the right largest mean cost under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1] * len(c.edges), False)
+
+
+@cause
+def other_is_least_ratio(c) -> bool:
+    """The other side is the right least ratio of cost to time (1 + e % 3) under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1 + i % 3 for i in range(len(c.edges))], True)
+
+
+@cause
+def other_is_largest_ratio(c) -> bool:
+    """The other side is the right largest ratio of cost to time (1 + e % 3) under one_loop_all_cost."""
+    return _other_is_ratio_of_loop(c, _pattern(c), [1 + i % 3 for i in range(len(c.edges))], False)
+
+
+@cause
+def other_is_least_mean_weight(c) -> bool:
+    """The other side is the right least mean weight under one_loop_all_weight."""
+    return _other_is_ratio_of_loop(c, [w for *_e, w in c.edges], [1] * len(c.edges), True)
+
+
+@cause
+def other_is_largest_mean_weight(c) -> bool:
+    """The other side is the right largest mean weight under one_loop_all_weight."""
+    return _other_is_ratio_of_loop(c, [w for *_e, w in c.edges], [1] * len(c.edges), False)
+
+
+def _other_is_pagerank(c, weighted: bool, loop: float) -> bool:
+    """Whether the other side sums to 1 and satisfies PageRank's equation at damping 0.85: a node without weight
+    passes its score to every node, an undirected loop counts `loop` times."""
+    o = c.flat(c.o)
+    if len(o) != c.n or not all(map(math.isfinite, o)) or abs(math.fsum(o) - 1) > 1e-8:
+        return False
+    links: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.edges:
+        w = w if weighted else 1.0
+        links[u].append((v, w * (loop if u == v and not c.directed else 1)))
+        if not c.directed and u != v:
+            links[v].append((u, w))
+    total = [math.fsum(w for _v, w in out) for out in links]
+    score = [(0.15 + 0.85 * math.fsum(x for x, s in zip(o, total) if s == 0)) / c.n] * c.n
+    for x, s, out in zip(o, total, links):
+        for v, w in out if s else ():
+            score[v] += 0.85 * x * w / s
+    return all(abs(x - y) <= 1e-8 for x, y in zip(o, score))
+
+
+@cause
+def other_is_pagerank(c) -> bool:
+    """The other side is the PageRank with every edge at weight 1 and a loop counted once."""
+    return _other_is_pagerank(c, False, 1.0)
+
+
+@cause
+def other_is_pagerank_weighted(c) -> bool:
+    """The other side is the weighted PageRank, an undirected loop counted twice."""
+    return _other_is_pagerank(c, True, 2.0)
+
+
+def _first_step(c, weighted: bool) -> tuple[list[float], bool, bool]:
+    """(the scores JGraphT's PageRank at damping 0.85 returns where one of its steps divides 0 by 0, whether
+    some node's edges all weigh 0, whether node 0 of an undirected graph has no weight and some node a
+    loop). The iteration ends after its first step from 1 / n; NaN are the heads of the arcs of a node
+    whose arcs weigh 0 in total (F202) and, behind a first node without weight, every node with a loop
+    (F203). Exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2."""
+    links: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.edges:
+        w = w if weighted else 1.0
+        links[u].append((v, w))
+        if not c.directed and u != v:
+            links[v].append((u, w))
+    total = [sum(w for _v, w in out) for out in links]
+    idle = sum(1 for out in links if not out) / c.n
+    score = [(0.15 + 0.85 * idle) / c.n] * c.n
+    for u, out in enumerate(links):
+        for v, w in out:
+            score[v] += 0.85 / c.n * (w / total[u] if total[u] else math.nan)
+    loops = {u for u, v, _w in c.edges if u == v}
+    behind = not c.directed and bool(loops) and total[0] == 0
+    if behind:
+        for u in loops:
+            score[u] = math.nan
+    return score, any(out and not t for out, t in zip(links, total)), behind
+
+
+def _is_first_step(c, score) -> bool:
+    got = c.flat(c.t)
+    return len(got) == len(score) and all(
+        x != x and y != y or abs(x - y) <= 1e-9 for x, y in zip(got, score))
+
+
+@cause
+def weightless_node(c) -> bool:
+    """Some node's edges all weigh 0, and the tool's scores are those of the first step (_first_step)."""
+    score, weightless, _behind = _first_step(c, True)
+    return weightless and _is_first_step(c, score)
+
+
+@cause
+def loop_after_first_without_weight(c) -> bool:
+    """The first node of an undirected graph has no weight and some node a loop, and the tool's scores are
+    those of the first step (_first_step)."""
+    score, _weightless, behind = _first_step(c, True)
+    return behind and _is_first_step(c, score)
+
+
+@cause
+def loop_after_isolated_first(c) -> bool:
+    """As loop_after_first_without_weight with every edge at weight 1."""
+    score, _weightless, behind = _first_step(c, False)
+    return behind and _is_first_step(c, score)
+
+
+@cause
+def cycle_entered_late(c) -> bool:
+    """The graph is directed and a depth-first walk (from each node in turn that it has not met, to the
+    neighbours in the order of their numbers) meets some cycle first at another node than its smallest:
+    every cycle that python-igraph's simple_cycles leaves out is of this kind (F206), not every cycle of
+    this kind is left out. Two nodes on one closed walk count as on one cycle."""
+    if not c.directed:
+        return False
+    after = c.nbrs(c.edges)
+    before: list[set] = [set() for _ in range(c.n)]
+    for u, v, _w in c.edges:
+        before[v].add(u)
+    met: dict[int, int] = {}
+    for root in range(c.n):
+        if root in met:
+            continue
+        met[root] = len(met)
+        walk = [iter(sorted(after[root]))]
+        while walk:
+            v = next((v for v in walk[-1] if v not in met), None)
+            if v is None:
+                walk.pop()
+            else:
+                met[v] = len(met)
+                walk.append(iter(sorted(after[v])))
+
+    def reached(a: int, step: list[set]) -> set:
+        seen, todo = {a}, [a]
+        while todo:
+            new = {v for v in step[todo.pop()] if met[v] >= met[a]} - seen
+            seen |= new
+            todo += new
+        return seen
+    return any(min(reached(a, after) & reached(a, before)) < a for a in range(c.n))
+
+
+def _cycles_left_out(c, bound) -> bool:
+    """Whether the other side lists every simple cycle (of at most `bound` edges) once, from its smallest node, parallel
+    edges apart, and the tool some of them and nothing else."""
+    import networkx as nx
+    g = nx.MultiDiGraph()
+    g.add_nodes_from(range(c.n))
+    g.add_edges_from((u, v) for u, v, _w in c.edges)
+    every: Counter = Counter()
+    for k, cycle in enumerate(nx.simple_cycles(g, length_bound=bound)):
+        if k >= 10_000:
+            return False
+        i = cycle.index(min(cycle))
+        every[tuple(map(float, cycle[i:] + cycle[:i]))] += 1
+    return Counter(c.o) == every and not Counter(c.t) - every
+
+
+@cause
+def cycles_left_out(c) -> bool:
+    """The tool leaves out some of the simple cycles, the other side none (_cycles_left_out)."""
+    return _cycles_left_out(c, None)
+
+
+@cause
+def cycles_left_out_four(c) -> bool:
+    """As cycles_left_out for the cycles of at most four edges."""
+    return _cycles_left_out(c, 4)
+
+
+@cause
+def blocks_not_maximal(c) -> bool:
+    """The other side's sets (k * 1000 + node) are the maximal k-connected ones of the simple graph for every k; each of
+    the tool's that is none of them has more than k nodes, is k-connected and lies inside one for the same k. The
+    components (k = 1) are right; deeper down the tool may miss a set altogether (86 of the 402 differences on 1500 random
+    graphs of 5 to 70 nodes)."""
+    import networkx as nx
+    g = nx.Graph()
+    g.add_nodes_from(range(c.n))
+    g.add_edges_from((u, v) for u, v, _w in c.ties)
+    right = {(k, frozenset(s)) for k, parts in nx.k_components(g).items() for s in parts if len(s) > k}
+
+    def sets(rows) -> list:
+        return [(int(r[0]) // 1000, frozenset(int(x) % 1000 for x in r)) for r in rows
+                if len({int(x) // 1000 for x in r}) == 1 and len(set(r)) == len(r)]
+    t, o = sets(c.t), sets(c.o)
+    if len(t) != len(c.t) or len(set(t)) != len(t) or len(o) != len(c.o) or len(set(o)) != len(o) or set(o) != right:
+        return False
+    return {x for x in t if x[0] == 1} == {x for x in right if x[0] == 1} and all(
+        any(k == j and a <= b for j, b in right) and len(a) > k and nx.node_connectivity(g.subgraph(a)) >= k
+        for k, a in set(t) - right)
+
+
+@cause
+def other_is_best_cutoff(c) -> bool:
+    """The other side is the cut-off whose discrete power law, fitted to the degrees from it on by maximum likelihood, has
+    the least Kolmogorov-Smirnov distance; cut-offs whose distances are equal to nine digits all pass."""
+    from scipy.optimize import minimize_scalar
+    from scipy.special import zeta
+    degree = Counter(x for u, v, _w in c.edges for x in (u, v))
+    values = sorted(degree.values())
+    found = {}
+    for low in sorted(set(values))[:-1]:
+        tail = [x for x in values if x >= low]
+        logs, n = math.fsum(map(math.log, tail)), len(tail)
+        a = minimize_scalar(lambda a: a * logs + n * math.log(zeta(a, low)), bounds=(1.0001, 50), method="bounded",  # noqa: B023
+                            options={"xatol": 1e-11}).x
+        norm, far, seen = zeta(a, low), 0.0, 0
+        for x, k in sorted(Counter(tail).items()):
+            far = max(far, abs(seen / n - 1 + zeta(a, x) / norm), abs((seen + k) / n - 1 + zeta(a, x + 1) / norm))
+            seen += k
+        found[float(low)] = far
+    o = c.flat(c.o)
+    return len(o) == 1 and o[0] in found and found[o[0]] <= min(found.values()) + 1e-7
 
 
 # ------------------------------------------------------------ bounds computed from the graph
@@ -2225,8 +2749,72 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
     return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
 
 
+def _digits_lost(kind, fn):
+    """The conditioned bound `kind` (fuzz/compare.py) without its cap, where the cap refuses it: the largest element.
+    0 where the graph is well enough conditioned for the comparison itself to allow the rounding, or too badly for
+    any bound."""
+    def bound(n: int, directed: bool, edges) -> float:
+        from fuzz import compare
+        params = {"fn": fn, "weighted": True}
+        if compare.conditioned_bound(kind, n, edges, directed, params) is not None:
+            return 0.0
+        b = compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf)
+        return max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+    return bound
+
+
+def paths_listed_again(n: int, directed: bool, edges) -> float:
+    """Half the most entries NetworkX's all_shortest_paths repeats for a node (`within` allows twice the bound)."""
+    listed = _paths_listed(n, directed, tuple((int(u), int(v), float(w)) for u, v, w in edges))
+    return max((entries - paths for paths, entries in listed or []), default=0) / 2
+
+
+def chained_root(n: int, directed: bool, edges) -> float:
+    """Where the leading eigenvalue is shared by k parts of the digraph in a chain (_chained_root), the most an
+    element (largest 1) moves when every element of the matrix is raised by the backward error e = n u ||A|| of a
+    correct solver: raising them all moves the leading root further than any error of that size (Perron-Frobenius).
+    It is measured at e' = 1e-8, where double precision resolves it, and grows as e^(1/k)."""
+    import numpy as np
+    from fuzz import compare
+    if not directed or not 1 < n <= 400:
+        return 0.0
+    m = _matrix(Case(n, edges, directed, [], []), False)
+    k = _chained_root(m) if (m >= 0).all() else 0
+    if not k:
+        return 0.0
+
+    def lead(a):
+        vals, vecs = np.linalg.eig(a)
+        x = np.abs(vecs[:, int(np.argmax(vals.real))].real)
+        return x / x.max()
+    e, shift = compare.tau(n) * float(np.linalg.norm(m, 2)), 1e-8
+    near, far = lead(m.T + shift / 2 ** k), lead(m.T + shift)
+    # an element grows as (1 + c e^(1/k)): twice the difference of the two is the whole of it
+    return float(2 * np.abs(far - near).max() * (e / shift) ** (1 / k))
+
+
+def shifted_weight_digits(n: int, directed: bool, edges) -> float:
+    """What NetworkX's shift of the weights can cost a branching (F270): it replaces w by s - w, s = 2 max - min + 1,
+    or by w + 1 + max - 2 min, and takes the shift off again in the result. Each of the two roundings is at most u
+    times the largest shifted weight x = 2 (max - min) + 1 + max |w|, on each of at most n - 1 arcs; and the branching
+    taken is the best one for weights moved by the first, so at most 2 (n - 1) u x from the best."""
+    ws = [w for *_e, w in edges]
+    if n < 2 or not ws or not all(map(math.isfinite, ws)):
+        return 0.0
+    return 3 * (n - 1) * 2.0 ** -53 * (2 * (max(ws) - min(ws)) + 1 + max(map(abs, ws)))
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
-DERIVED = {"communicability_rounding": communicability_rounding}
+DERIVED = {"paths_listed_again": paths_listed_again,
+           "communicability_rounding": communicability_rounding,
+           "chained_root": chained_root,
+           "shifted_weight_digits": shifted_weight_digits,
+           "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
+           "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
+           "information_digits": _digits_lost("closeness", "information_centrality"),
+           "resistance_digits": _digits_lost("resistance", "cx_resistance"),
+           "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
+           "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 
 @lru_cache(maxsize=256)

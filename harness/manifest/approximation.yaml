@@ -6,8 +6,8 @@
 # (Bodlaender and Koster 2010, `bodlaender2010treewidth`), Greedy++ densest
 # subgraphs (Boob et al. 2020, `boob2020flowless`), Ramsey clique removal
 # (Boppana and Halldorsson 1992, `boppana1992approximating`), and the
-# greedy clique size bound. Format: see ../README.md; runners, inputs, and
-# encodings in the area's definition oracle. Candidate and oracles read the
+# greedy clique size bound. Format: see ../../README.md; runners, inputs, and
+# encodings in a candidate's adapter. Every tool reads the
 # simple undirected graph with edges sorted by (u, v), where NetworkX's
 # adjacency and set orders are node order.
 ap_node_connectivity:
@@ -35,8 +35,13 @@ ap_node_connectivity_any:
       undefined_reason: node connectivity is undefined for a graph without nodes
     networkx:
       call: "nx.approximation.node_connectivity(G) on the fixture as given (directed kept, loops kept, parallel edges merged)"
+      expect: [{same_as: definition/ap_node_connectivity_any_networkx}]
       differs_when: [directed, loops]
-      reason: NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree in a digraph), which can exceed the node connectivity; the entry starts from the least loop-free degree (`simple`). The `networkx` start reproduces NetworkX (ap_node_connectivity_any_networkx).
+      reason: >-
+        NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree
+        in a digraph), which can exceed the node connectivity; the definition's `simple`
+        start is the least loop-free degree. The entry ap_node_connectivity_any_networkx
+        takes NetworkX's start and holds it to its value.
       undefined_when: [null_graph]
       undefined_reason: NetworkX raises for the null graph
 
@@ -60,13 +65,21 @@ ap_local_connectivity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the greedy count of node-independent paths of ap_node_connectivity from 0 to n - 1, then from n - 1 to 1 capped at 2; [-1, -1] below three nodes"
+      call: "the greedy count of node-independent paths of ap_node_connectivity from 0 to n - 1, then from n - 1 to 1 capped at 2"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Below three nodes nodes 0, 1 and n - 1 are not all distinct: one of the two pairs is a
+        node and itself, which no path joins.
       note: >-
         A heuristic's result is defined by its procedure and tie rules; the definition
         oracle states them and is written apart from NetworkX's code
         (oracles/approximation_definition_oracle.py).
     networkx:
       call: "[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Below three nodes nodes 0, 1 and n - 1 are not all distinct: one of the two pairs is a
+        node and itself, which no path joins.
 
 ap_dominating_set:
   params: {fn: ap_dominating_set}
@@ -145,11 +158,7 @@ ap_clique_removal:
       reason: >-
         NetworkX's ramsey_R2 recurses on subgraphs whose nodes come in Python
         set order, so its arbitrary node, and the cliques and independent sets
-        it finds, differ from the entry's, which takes the first node in node
-        order; any graph with a choice can differ. ap_clique_removal_valid
-        checks the candidate's sets, and the convention check
-        ap_clique_removal__networkx reproduces NetworkX through the candidate's
-        set-order kernel.
+        it finds, follow that order; taking the first node in node order gives others, and any graph with a choice can differ. ap_clique_removal_valid checks any answer by its properties, whatever the order, and the convention check ap_clique_removal__networkx holds the set-order reading to NetworkX.
       everywhere: a graph with a choice of first node can differ, and no fixture tag marks one
       differs_when: [directed, undirected]
 
@@ -159,7 +168,7 @@ ap_clique_removal_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: clique_removal_valid
-    lines: "the candidate's clique_removal independent set as the first line, then one line per clique"
+    lines: "the answer's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
       call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
@@ -189,8 +198,7 @@ ap_large_clique_size:
       call: "nx.approximation.large_clique_size(G_sorted)"
       reason: >-
         NetworkX picks the node of largest degree from a Python set, so
-        ties go to a different node than the entry's first in node order, on
-        any graph with tied degrees.
+        among nodes of tied degree its choice follows the hash order of the labels; taking the first in node order gives another clique, and any graph with tied degrees can differ.
       everywhere: degrees tie on any kind of graph, and no fixture tag marks a tie
       differs_when: [directed, undirected]
 
@@ -210,6 +218,7 @@ ap_nx_ramsey:
       undefined_reason: which clique and independent sets are found follows NetworkX's iteration over Python sets; ap_nx_ramsey_valid checks them
     networkx:
       call: "ramsey_R2, clique_removal, max_clique, maximum_independent_set, large_clique_size on G_sorted: each set sorted with its size first"
+      expect: [{property: nx_ramsey_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
@@ -226,7 +235,7 @@ ap_nx_ramsey:
         renamed and its answer mapped back, gives another answer
         (scripts/order_dependence.py names the renaming), so several answers fit the
         procedure and none may stand as the reference. On the fixtures not listed no
-        renaming changed it. ap_nx_ramsey_valid checks the candidate's sets (a clique,
+        renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique,
         independent sets, a cover by disjoint cliques).
 
 ap_nx_ramsey_valid:
@@ -235,20 +244,21 @@ ap_nx_ramsey_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: nx_ramsey_valid
-    lines: "ap_nx_ramsey's answer (the candidate's sets in its own order)"
+    lines: "ap_nx_ramsey's answer (the answer's sets in its own order)"
   oracles:
     definition:
       call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 
-# Procedures that draw from Python's random generator, with seed 7 (the
-# entry replays Python's Mersenne Twister, `matsumoto1998mersenne`, from
+# Procedures that draw from Python's random generator, with seed 7 (Python's
+# Mersenne Twister, `matsumoto1998mersenne`, from
 # random.Random(7).getstate()): a random maximal independent set
 # (`luby1986simple`), the sampled average clustering
 # (`schank2005approximating`, 200 trials), the two-sweep diameter bound
 # (`magnien2009fast`), and the max-cut heuristics.
 ap_nx_random:
+  non_numbers: [NA]
   params: {fn: ap_nx_random}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -259,7 +269,7 @@ ap_nx_random:
       undefined_when: [directed, undirected]
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
-      call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (-1 if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
+      call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
         kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
         real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
@@ -276,12 +286,13 @@ ap_nx_random:
         every answer has.
 
 ap_nx_random_valid:
+  non_numbers: [NA]
   params: {fn: ap_nx_random_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for each check: the set is independent and maximal; the estimate lies in [0, 1]; the bound is at most the diameter (or the graph is disconnected); each cut size is the number of edges leaving the cut"
+      call: "1 for each check: the set is independent and maximal; the estimate lies in [0, 1]; the bound is at most the diameter (NA on a disconnected graph, which has none); each cut size is the number of edges leaving the cut"
     networkx:
       call: "the same checks on NetworkX's results"
 
@@ -300,7 +311,12 @@ ap_nx_anneal:
       undefined_when: [directed, undirected]
       undefined_reason: the tours are defined by the draws of NetworkX's generator; ap_nx_anneal_valid checks them
     networkx:
-      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; [-1] if disconnected or under three nodes"
+      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first"
+      undefined_when: [disconnected, null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Disconnected or under three nodes there is no closed tour of the nodes over finite
+        distances: the script does not call the annealers, and nothing is written.
+      expect: [{property: anneal_tours_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
         southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -316,14 +332,22 @@ ap_nx_anneal:
         candidate's tours are tours.
 
 ap_nx_anneal_valid:
+  non_numbers: [NA]
   params: {fn: ap_nx_anneal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: anneal_tours_valid
+    lines: "ap_nx_anneal's answer: each of the four tours as its number of nodes, then the nodes in order; NA where there is no tour"
   oracles:
     definition:
-      call: "1 for each tour that starts and ends at the same node and visits every node once; [-1] if disconnected or under three nodes"
+      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once; the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
     networkx:
-      call: "the same checks on NetworkX's tours"
+      call: "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)"
+      undefined_when: [disconnected, null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Disconnected or under three nodes there is no closed tour of the nodes over finite
+        distances: the script does not call the annealers, and nothing is written.
 
 ap_tw_min_degree:
   params: {fn: ap_tw_min_degree}
@@ -337,6 +361,7 @@ ap_tw_min_degree:
       undefined_reason: the elimination order breaks degree ties by NetworkX's Python set order
     networkx:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
+      expect: [{property: tree_decomposition_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
@@ -350,8 +375,8 @@ ap_tw_min_degree:
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
-        On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks the
-        candidate's decomposition (bags cover every node and edge, a tree with the running
+        On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an
+        answer's decomposition (bags cover every node and edge, a tree with the running
         intersection property, the width its largest bag less one).
 
 ap_tw_min_degree_valid:

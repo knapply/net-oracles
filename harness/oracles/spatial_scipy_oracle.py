@@ -17,7 +17,9 @@ as a black box:
   sqrt(gc^2 + dz^2) is not a tree metric, so there the great-circle part is
   numpy's atan2 of |u x v| and u . v on the unit vectors and the height
   difference comes from scipy.spatial.distance.cdist; pairs are compared
-  by brute force.
+  by brute force. SciPy gives those entries |dz| and nothing else.
+- Our script's in every entry: the coordinates (R + h) u of the chord entries,
+  the choice of the k nearest, the centroids, and the means over a group.
 
     python3 oracles/spatial_scipy_oracle.py
 """
@@ -182,7 +184,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > 400:
+    if not fx.n or fx.n > 400:
         return None
     return evaluate(fx, spec["params"])
 

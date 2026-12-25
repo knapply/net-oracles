@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 
-from runner import config, graphio, plan as pm, selftest
+from runner import config, graphio, known, plan as pm, selftest
 
 
 class PlanTests(unittest.TestCase):
@@ -117,6 +117,7 @@ class GraphIoTests(unittest.TestCase):
         self.assertEqual(graphio.read_canonical(p), [(0, 1), (1, 2)])
         a = graphio.degree_digest([1, 2, 1])
         self.assertEqual(a, graphio.degree_digest([2, 1, 1]))
+        self.assertEqual(a, known.digest_degrees([1, 2, 1]))      # one digest in the whole runner
         self.assertEqual(graphio.degree_sequence(3, [(0, 0), (0, 1)]), [3, 1, 0])
         shutil.rmtree(d)
 

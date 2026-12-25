@@ -1,0 +1,13 @@
+{
+  "n": 12,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "negative_weights",
+    "onemode",
+    "symmetric_nodes",
+    "weighted"
+  ],
+  "source": "case hierarchy_weighted--networkx--5b21a4f9"
+}

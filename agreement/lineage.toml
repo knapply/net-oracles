@@ -8,7 +8,10 @@
 # 2. An oracle that is not a tool of data/tools.json is named here under
 #    [[source]], with its lineage and why.
 # 3. A wrapper whose measures call another library is that library under
-#    [[wrapper]] (all its entries, or the entries listed).
+#    [[wrapper]] (all its entries, or the entries listed). So is a tool on the
+#    entries where its own documentation says its implementation is based on
+#    another library's, or is that library's procedure behind its interface:
+#    a port agreeing with its original is one source.
 # 4. The definition oracle (harness/oracles/AREA_definition_oracle.py) is this
 #    repository's own code: lineage `definition`. When the script of an area
 #    imports the Python package of a tool that is also an oracle of that area,
@@ -21,12 +24,17 @@
 #    lineage on the entries a [[restated]] table lists, with why and with what
 #    would corroborate them (`corroborated_by`): the pair is one source. An
 #    entry of such a table with no other source is uncorroborated, with the
-#    named reason `restated`.
+#    named reason `restated`. A table marked `reading = true` holds no measure
+#    but one tool's own reading of one, written out so that the tool's declared
+#    difference can be held to a value (harness/declared.md): its entries take
+#    no side of another lineage and their rows are counted apart (`reading`),
+#    never as a source of a value. All entries of
+#    harness/manifest/readings.yaml are one such table, each the lineage of the
+#    tool it names (`params.tool`).
 # 5. A known-answer case (answers/families/*.toml) is its own lineage,
 #    `answers:FAMILY`: a value derived by hand with the derivation printed,
 #    independent of every tool. A second script written here would not be
 #    (owner rule of 10 December 2026): it would be `definition` again.
-#
 # 6. An area that holds one tool's functions, where the definition oracle
 #    evaluates the procedure that tool documents (its order of results, its
 #    iteration, its heuristic) and not a definition published apart from the
@@ -84,11 +92,6 @@ lineage = "cdindex"
 why = "the cdindex package of Funk (Funk and Owen-Smith 2017), the CD index's authors' own C code"
 
 [[source]]
-id = "eon"
-lineage = "eon"
-why = "EoN, Epidemics on Networks (Miller and Ting 2019), its own Gillespie simulation code"
-
-[[source]]
 id = "reticula"
 lineage = "reticula"
 why = "reticula (Badie-Modiri and Kivela), its own C++ temporal clusters and event graphs"
@@ -108,6 +111,28 @@ tool = "manynet"
 lineage = "igraph"
 entries = "*"
 why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+
+[[wrapper]]
+tool = "cdlib"
+lineage = "scikit-learn"
+entries = ["compare_nmi", "compare_adjusted_rand", "compare_ami"]
+why = "cdlib.evaluation's normalized_mutual_information, adjusted_rand_index and adjusted_mutual_information call scikit-learn's metrics (cdlib 0.4.1, BSD, source read); its rand_index and variation_of_information are its own code"
+
+[[wrapper]]
+tool = "rustworkx"
+lineage = "networkx"
+entries = ["eigenvector_networkx", "eigenvector_weighted_networkx", "katz", "katz_weighted", "pagerank",
+           "pagerank_networkx", "pagerank_weighted", "pagerank_personalized", "pagerank_personalized_networkx",
+           "pagerank_uniform_dangling"]
+why = "rustworkx 0.18.1 says so in its own docstrings: eigenvector_centrality and katz_centrality, 'The implementation of this algorithm is based on the NetworkX' function of the same name; pagerank, 'The implementation of this algorithm tries to match NetworkX's pagerank() implementation'. A port of NetworkX's iteration agreeing with NetworkX is one source. Its other functions (betweenness, closeness, distances, components, core numbers, HITS, spanning trees, the DAG and Steiner routines) carry no such statement and stay rustworkx"
+
+[[wrapper]]
+tool = "graphblas"
+lineage = "networkx"
+entries = ["eigenvector_networkx", "eigenvector_weighted_networkx", "katz", "katz_weighted", "pagerank",
+           "pagerank_networkx", "pagerank_weighted", "pagerank_personalized", "pagerank_personalized_networkx",
+           "pagerank_uniform_dangling", "hits_authorities_networkx", "hits_hubs_networkx"]
+why = "graphblas-algorithms 2023.10.0 describes itself as 'Graph algorithms written in GraphBLAS and backend for NetworkX': the manifest calls it as nx.FUNCTION(..., backend = 'graphblas'), and NetworkX dispatches the call 'to the equivalent version in graphblas-algorithms'. For the iterative measures the equivalent version is NetworkX's own iteration (its start vector, normalization, stopping rule and treatment of dangling nodes, under NetworkX's signature and defaults; the package's README sets it against igraph, which 'may use different algorithms for PageRank'), written with sparse matrix products: the arithmetic is its own, the procedure is NetworkX's, and the two agreeing say the port is faithful. Counted as networkx, the weaker reading. Its triangle and square counts, clustering, reciprocity, generalized degree and unweighted distances are closed-form quantities computed by its own linear algebra, with no procedure of NetworkX's to follow, and stay graphblas"
 
 [[shared]]
 area = "centrality_extra"
@@ -292,11 +317,20 @@ why = "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 wi
 corroborated_by = "the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
 
 [[restated]]
+area = "descriptive_more"
+lineage = "sna"
+what = "convention"
+entries = ["krackhardt_dimensions"]
+why = "the three formulas are the ones sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was not read, so the definition oracle restates sna's statement of them, and on an undirected graph it takes sna's reading (an edge as two arcs) where a second reading (an edge once, every tree efficient) exists"
+corroborated_by = "the chapter read and its own worked numbers reproduced, or a tool of another lineage whose documentation derives the formulas from the chapter"
+
+[[restated]]
 area = "matching"
 lineage = "networkx"
 what = "order"
 entries = ["matching_check_maximal", "color_largest_first",
-    "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree"]
+    "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree",
+    "color_largest_first_successors"]
 why = "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
 corroborated_by = "a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
 
@@ -369,9 +403,9 @@ corroborated_by = "the pair convention stated in the entry (unordered pairs) wit
 area = "centrality_extra"
 lineage = "networkx"
 what = "convention"
-entries = ["cx_second_order", "cx_second_order_weighted"]
-why = "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml)"
-corroborated_by = "the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
+entries = ["cx_second_order_weighted"]
+why = "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights"
+corroborated_by = "nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
 
 [[restated]]
 area = "centrality_extra"
@@ -593,6 +627,25 @@ what = "convention"
 entries = ["nxo_harmonic_function_30_steps", "nxo_local_global_weighted_12_steps"]
 why = "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
+reading = true
+
+[[restated]]
+area = "inference"
+lineage = "sna"
+what = "convention"
+entries = ["network_autocorrelation_correlation_sna"]
+why = "nacf's type correlation returns 1 at lag 0, 0 at a lag without pairs, and otherwise the autocovariance over the variance with divisor n - 1, found from its outputs; its help page describes another number, which network_autocorrelation_moran holds"
+corroborated_by = "nothing needs to: the entry records what the function reports, and network_autocorrelation_moran and network_autocorrelation_covariance are the measures a tool should be held to"
+reading = true
+
+[[restated]]
+area = "inference"
+lineage = "sna"
+what = "convention"
+entries = ["lr_qap_p_netlogit", "lr_qap_y_p_netlogit"]
+why = "the p-values netlogit prints, from the same draws as lr_qap_p and lr_qap_y_p, which count them again with ties settled; a second agreement on the same draws is not a second finding"
+corroborated_by = "nothing needs to: lr_qap_p, lr_qap_y_p and the exact entries are the measures a tool should be held to"
+reading = true
 
 [[restated]]
 area = "positions"
@@ -601,6 +654,7 @@ what = "convention"
 entries = ["concor_missing", "concor_missing_depth2"]
 why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs because Breiger, Boorman and Arabie (1975) give none (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test concorR's declared difference, and concor and concor_depth2 are the measures a tool should be held to"
+reading = true
 
 [[restated]]
 area = "signed"
@@ -713,3 +767,12 @@ why = "both check a cycle basis of the simple graph; cyc_basis keeps the loops, 
 [[same]]
 entries = ["nxs_euler_circuit", "nxs_euler_valid"]
 why = "the same check of the same circuit"
+
+[[restated]]
+area = "readings"
+lineage = "params.tool"
+what = "convention"
+entries = "*"
+why = "each entry of harness/manifest/readings.yaml computes what the one tool it names returns, by the tool's documentation, its source where the licence permits, or the finding named, so that the tool's declared difference in the entry it reads (`of`) is held to a value"
+corroborated_by = "nothing needs to: a reading is the tool's convention and no measure; the entry it reads is the measure a tool should be held to, and that entry's own rows say what corroborates it"
+reading = true

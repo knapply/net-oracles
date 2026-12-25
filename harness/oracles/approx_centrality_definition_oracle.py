@@ -3,7 +3,8 @@
 manifest/approx_centrality.yaml), from the definitions, in exact arithmetic
 where sums of reciprocals are ranked. The `mean` entries are bounds on the
 deviation of an average of sampled estimates from the exact value, derived
-from the sampling design (betweenness_mean_bounds, closeness_mean_bound).
+from the sampling design (betweenness_mean_bounds, closeness_mean_bound); the
+`spread` entry bounds the scatter of the single estimates (betweenness_spread_bound).
 
   betweenness   sum over ordered pairs (s, t), s != v != t, of the share of
                 the shortest s-t paths that pass through v (path counts by
@@ -186,6 +187,45 @@ def betweenness_mean_bounds(fx):
     return [first + ROUNDING, second + ROUNDING]
 
 
+def betweenness_spread_bound(fx):
+    """Bound for the spread of the single estimates around the exact values: the mean over the
+    DRAWS samples of Y = sum over nodes of (estimate - exact)^2 / sum of exact^2. The mean
+    statistics (betweenness_mean_bounds) see the average of the estimates only, which a
+    sampler that draws one source and counts it k times also gets right; its single estimates
+    scatter k (n - 1) / (n - k) times as widely as those of k distinct sources, and this
+    statistic sees that. Derivation:
+
+    - The estimate of node v from k sources without replacement is the mean of k of the n
+      values x_s(v) = n delta_s(v), so its variance is exactly sigma_v^2 (n - k) / (k (n - 1)),
+      sigma_v^2 the variance of x_s(v) over the n sources (Cochran 1977, theorem 2.2), and
+      E[Y] = sum of those over the nodes / sum of exact^2 (the exact value is the mean of
+      x_s(v) over s, so the dependencies of an undirected network are not halved here).
+    - Y lies in [0, M], M the largest of sum_v (x_s(v) - exact_v)^2 / sum of exact^2 over the
+      sources s: the squared distance is convex, so that of a mean of k sources is at most the
+      largest of theirs. Hence Var(Y) <= E[Y^2] <= M E[Y].
+    - Bernstein's inequality, upper side, for the mean of DRAWS independent Y: it exceeds
+      E[Y] + sqrt(2 M E[Y] L / DRAWS) + 2 M L / (3 DRAWS), L = ln(1 / RISK), with probability
+      RISK at most.
+
+    A sample of every node (k = n) has no spread: ROUNDING. [] when the exact values sum to 0."""
+    n = fx.n
+    delta = dependencies(fx)
+    exact = [sum(delta[s][v] for s in range(n)) for v in range(n)]
+    if not any(exact):
+        return []
+    k = max(1, n // 2)
+    if k >= n:
+        return [ROUNDING]
+    norm = sum(x * x for x in exact)
+    distance = [sum((n * delta[s][v] - exact[v]) ** 2 for v in range(n)) / norm for s in range(n)]
+    # sum over v of sigma_v^2 is the mean over s of the squared distances
+    expected = sum(distance) / n * Fraction(n - k, k * (n - 1))
+    most = max(distance)
+    log_term = math.log(1 / RISK)
+    return [float(expected) + math.sqrt(2 * float(most * expected) * log_term / DRAWS)
+            + 2 * float(most) * log_term / (3 * DRAWS) + ROUNDING]
+
+
 def hypergeometric(population, successes, draws):
     """P(a successes among `draws` drawn without replacement), a = 0 .. draws, exact."""
     whole = math.comb(population, draws)
@@ -303,6 +343,8 @@ def compute(fx, variant, spec):
     stat = spec["stat"]
     if variant == "bcapprox_mean":
         return betweenness_mean_bounds(fx)
+    if variant == "bcapprox_spread":
+        return betweenness_spread_bound(fx)
     if variant == "clapprox_mean":
         return closeness_mean_bound(fx)
     if spec["fn"] == "betweenness_approx":
@@ -314,7 +356,7 @@ def compute(fx, variant, spec):
         return value if stat == "values" else order
     result = group(fx)
     if result is None:
-        return []
+        raise unit.Refused("group closeness needs a connected network of two nodes or more")
     return result[0] if stat == "nodes" else [result[1]]
 
 

@@ -83,8 +83,11 @@ def compute(spec, fx):
             kwargs["personalization"] = dict(zip(nodes, rule(e["personalization"], n)))
         if e.get("dangling") == "uniform":
             kwargs["dangling"] = {v: 1.0 for v in nodes}
-        x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-14, max_iter=20000,
-                        **kwargs)
+        # NetworkX stops once the L1 change of the iterate is below n * tol and returns the iterate
+        # after that step, at most damping / (1 - damping) changes from the limit: with n * tol =
+        # 1e-13 that is 5.7e-13 at damping 0.85 and 1.9e-12 at 0.95, whatever the size
+        x = nx.pagerank(g, alpha=e["damping"], weight=weight, tol=1e-13 / max(n, 10),
+                        max_iter=20000, **kwargs)
         return [x[v] for v in nodes]
     if fn == "katz":
         if (e.get("loops") != "once" and loops_matter(fx)) or n < 2:

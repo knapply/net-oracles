@@ -2,8 +2,8 @@
 # Ferligoj 2005): the criterion of a given partition (blockmodeling's
 # critFunC) and the direct search for a partition that minimizes it
 # (blockmodeling's optRandomParC; UCINET's optimization blockmodel, reported
-# in its documentation). Format: see ../README.md; runners in
-# the area's definition oracle.
+# in its documentation). Format: see ../../README.md; runners in
+# a candidate's adapter.
 #
 # The matrix is the fixture's 0/1 adjacency: parallel edges once, every
 # positive weight a tie, self-loops kept on the diagonal. Block types:
@@ -18,11 +18,11 @@
 # complete nr nc - nr - (st - sd) + min(sd, nr - sd).
 #
 # The criterion entries use the partition v % 3 (clusters 1, 2, 3). The
-# search entries report the best criterion found (compare: le, the entry
-# must do at least as well). blockmodeling runs `oracle_starts` = 30 (its rep, at the cap of 30
-# iterations of every oracle script); the definition oracle enumerates every
-# partition into exactly k non-empty clusters on fixtures of at most 12
-# nodes, so there the candidate must reach the optimum.
+# search entries report the best criterion found (compare: le, an answer must
+# do at least as well). blockmodeling runs `oracle_starts` = 30 (its rep, at
+# the cap of 30 iterations of every oracle script); the definition oracle
+# enumerates every partition into exactly k non-empty clusters on fixtures of
+# at most 12 nodes, so there an answer must reach the optimum.
 
 blockmodel_criterion_structural:
   params: {fn: blockmodel_criterion, blocks: structural, partition: mod3}
@@ -33,6 +33,7 @@ blockmodel_criterion_structural:
       call: "sum over blocks of the fewest inconsistencies of a null or complete block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com'))$err"
+      expect: [{same_as: definition/blockmodel_criterion_structural_as_blockmodeling}]
       differs_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       reason: >-
         The binary approach on a weighted network needs a rule for what is a tie, and none is
@@ -53,6 +54,7 @@ blockmodel_criterion_regular:
       call: "sum over blocks of the fewest inconsistencies of a null or regular block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'reg'))$err"
+      expect: [{same_as: definition/blockmodel_criterion_regular_as_blockmodeling}]
       differs_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       reason: >-
         The binary approach on a weighted network needs a rule for what is a tie, and none is
@@ -73,6 +75,7 @@ blockmodel_criterion_generalized:
       call: "sum over blocks of the fewest inconsistencies of a null, complete, regular, row-regular or column-regular block (blockmodels_definition_oracle.py)"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com', 'reg', 'rre', 'cre'))$err"
+      expect: [{same_as: definition/blockmodel_criterion_generalized_as_blockmodeling}]
       differs_on: [real_small_senate_month]
       reason: >-
         The binary approach on a weighted network needs a rule for what is a tie, and none is

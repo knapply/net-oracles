@@ -1,0 +1,284 @@
+# A reference side that writes no value on a fixture because the stated domain of the measure leaves
+# the graph out, where nothing shows that the measure has no value there: the formula still evaluates,
+# or no measure is evaluated at all. The manifest declares the side undefined on the fixture; the
+# lanes report it as outside the stated domain (runner/verify.py undefined_why), so a candidate that
+# gives no value there is not judged, never held: the stated domain is no evidence that "no value"
+# is the right answer. The last column says in one phrase whose choice the domain is. A fixture stays
+# undefined (no line here) where the value itself fails: a negative length on a cycle, a reciprocal
+# of a distance or strength of 0, shortest paths counted through cycles of length 0, a capacity below
+# zero, a matrix that is not real. harness/check_manifest.py holds every line to a block that
+# declares the fixture undefined.
+# entry	oracle	fixture	whose choice
+bb_disparity	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_directed	backbone	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_directed	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_kept	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_disparity_kept	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans	backbone	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans_directed	backbone	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+bb_lans_directed	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+closeness_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_weighted	graphtool	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_weighted	igraph	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_weighted	jgrapht	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_weighted	networkit	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_weighted	pyigraph	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_wf_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_wf_weighted	networkit	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+closeness_wf_weighted	networkx	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+constraint_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	igraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	igraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	pyigraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+constraint_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_cfb_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_cfb_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_cfc_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_cfc_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_effective_resistance_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_effective_resistance_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_kemeny_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_kemeny_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_laplacian_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_laplacian_weighted	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_laplacian_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_resistance_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_resistance_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_second_order_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_second_order_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_trophic_levels_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+cx_trophic_levels_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+effective_size_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+effective_size_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+effective_size_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+effective_size_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+ergm_terms_operators	ergm	complete5_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	complete6	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	cycle7_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	davis_twomode	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	empty	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	florentine	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	gnp_dir_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	gnp_dir_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	gnp_und_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	gnp_und_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	karate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	kite	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	les_miserables	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	multi_loops_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	multi_loops_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	pair	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	path10	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_activsg200	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_bea_use71	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_borders_africa	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_borders_europe	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_glottolog_chibchan	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_go_slim	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_osm_village	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_senate_month	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_small_state_migration	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_weights_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	real_weights_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	single_node	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	southern_women	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	star8	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	two_triangles_isolate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	twomode_random	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	twomode_weighted	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	uniform_weights	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	weighted_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_operators	ergm	weighted_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	complete5_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	complete6	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	cycle7_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	davis_twomode	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	empty	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	florentine	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	gnp_dir_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	gnp_dir_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	gnp_und_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	gnp_und_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	karate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	kite	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	les_miserables	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	multi_loops_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	multi_loops_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	pair	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	path10	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_activsg200	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_bea_use71	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_borders_africa	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_borders_europe	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_glottolog_chibchan	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_go_slim	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_osm_village	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_senate_month	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_small_state_migration	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_weights_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	real_weights_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	single_node	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	southern_women	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	star8	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	two_triangles_isolate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	twomode_random	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	twomode_weighted	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	uniform_weights	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	weighted_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_tergm_undefined	ergm	weighted_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	complete5_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	complete6	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	cycle7_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	davis_twomode	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	empty	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	florentine	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	gnp_dir_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	gnp_dir_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	gnp_und_dense	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	gnp_und_sparse	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	karate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	kite	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	les_miserables	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	multi_loops_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	multi_loops_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	pair	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	path10	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_activsg200	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_bea_use71	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_borders_africa	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_borders_europe	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_glottolog_chibchan	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_go_slim	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_osm_village	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_senate_month	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_small_state_migration	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_weights_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	real_weights_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	single_node	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	southern_women	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	star8	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	two_triangles_isolate	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	twomode_random	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	twomode_weighted	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	uniform_weights	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	weighted_dir	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+ergm_terms_valued_only	ergm	weighted_und	ours: a catalogue entry of terms that need a valued or changing network; no measure is evaluated on a static binary one
+fast_greedy_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+fast_greedy_weighted	igraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+fast_greedy_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+gm_normalized_laplacian_weighted	definition	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+gm_normalized_laplacian_weighted	graspologic	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+gm_normalized_laplacian_weighted	networkx	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+gmx_normalized_laplacian_weighted	definition	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+gmx_normalized_laplacian_weighted	networkx	real_small_bea_use71	the source defines the matrix for weights >= 0; on this network every weighted degree is positive and the matrix is real
+group_closeness_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+group_closeness_weighted	networkit	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+group_closeness_weighted	networkx	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+gt_diversity_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+gt_diversity_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+hierarchy_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+hierarchy_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+hierarchy_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+hierarchy_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+infomap_native_weighted	infomap	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+infomap_partition_weighted	infomap	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+infomap_partition_weighted	infomap	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	sna	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+information_centrality_weighted	sna	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+katz_alpha_080_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted	infomap	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+map_equation_weighted	infomap	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_eigenvector_weighted_capped	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_eigenvector_weighted_capped	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_eigenvector_weighted_capped	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_eigenvector_weighted_capped	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_hits_raw_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_katz_weighted_raw	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_katz_weighted_raw	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_katz_weighted_raw	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_katz_weighted_raw	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_pagerank_personalized_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_pagerank_personalized_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_pagerank_personalized_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxp_pagerank_personalized_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+nxs_fw_tree_valid	definition	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
+nxs_fw_tree_valid	networkx	real_small_bea_use71	ours: the definition side leaves out every negative weight; this network has one negative arc on no cycle, and its shortest paths exist
+pagerank_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	gephi	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	gephi	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	graphblas	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	graphblas	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	igraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	igraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	jgrapht	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	jgrapht	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	networkit	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	networkit	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	pyigraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	rustworkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	rustworkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	sknetwork	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted	sknetwork	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pagerank_weighted_networkx_damping_060	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+pl_layout_valid	definition	pair	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
+pl_layout_valid	definition	single_node	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
+pl_layout_valid	networkx	pair	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
+pl_layout_valid	networkx	single_node	the theorem gives its grid for three nodes or more (de Fraysseix, Pach and Pollack), and both sides follow it
+proximity_prestige_weighted	definition	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+proximity_prestige_weighted	networkit	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+proximity_prestige_weighted	networkx	real_small_bea_use71	ours: the entry takes no negative length, and one arc here has -156; it lies on no negative cycle, so the shortest distances exist, but their sum is negative for many nodes and 0 for one
+rst_edge_freq_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rst_edge_freq_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rst_pair_freq_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rst_pair_freq_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rst_valid_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rst_valid_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rw_valid_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rw_valid_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rw_valid_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rw_valid_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rws_nodes_weighted	definition	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rws_nodes_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rws_nodes_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+rws_nodes_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+simrank_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+simrank_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	graphtool	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	graphtool	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	networkx	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	networkx	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	pyigraph	real_small_bea_use71	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walks_ppr_push_weighted	pyigraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walktrap_weighted	definition	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates
+walktrap_weighted	igraph	real_small_senate_month	the source of the measure defines it for non-negative weights, and our definition side follows it; the formula still evaluates

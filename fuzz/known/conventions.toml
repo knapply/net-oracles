@@ -131,17 +131,6 @@ outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
-entry = "cx_cfb_approx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-against = ["definition"]
-when = ["loops"]
-within = {abs = 0.068}
-cause = "has_loops"
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
 entry = "cx_cfb_raw"
 tool = "networkx"
 class = "convention"
@@ -210,6 +199,7 @@ against = ["definition", "igraph", "pyigraph", "tnet", "graphtool"]
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
 cause = "lost_ties"
+same_as = "definition/betweenness_weighted_strength_as_networkx"
 within = {peak = 0.17}
 what = "Ties broken by the tool's own order"
 
@@ -223,6 +213,7 @@ against = ["definition", "igraph", "pyigraph", "tnet"]
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
 cause = "lost_ties"
+same_as = "definition/betweenness_weighted_strength_as_graphtool"
 within = {peak = 0.17}
 what = "Ties broken by the tool's own order"
 
@@ -236,6 +227,7 @@ against = ["definition", "igraph"]
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
 cause = "lost_ties"
+same_as = "definition/edge_betweenness_weighted_strength_as_graphtool"
 within = {peak = 0.2}
 what = "Ties broken by the tool's own order"
 
@@ -250,6 +242,7 @@ alone = ["igraph"]
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
 cause = "lost_ties"
+same_as = "definition/edge_betweenness_weighted_strength_as_networkx"
 within = {peak = 0.2}
 what = "Ties broken by the tool's own order"
 
@@ -283,16 +276,6 @@ when = ["not_strongly_connected"]
 within = {abs = 0.52}
 cause = "period_iterate"
 what = "Eigenvector centrality of a digraph that is not strongly connected"
-
-[[key]]
-entry = "ged_labels"
-tool = "networkx"
-class = "convention"
-group = "C12"
-against = ["definition"]
-within = {peak = 1.2}
-cause = "loops_matched_with_edges"
-what = "A self-loop in graph edit distance with labels"
 
 [[key]]
 entry = "kpp_distance_fragmentation_single_weighted"
@@ -446,6 +429,18 @@ within = {abs = 1.125}
 cause = "zero_ties_in_constraint"
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
+# Triaged from the deep fuzz of seed 20261230525 (case-paths_count_weighted--networkx--b1f3a2e2); fuzz.md, C22.
+[[key]]
+entry = "constraint_weighted"
+tool = "pyigraph"
+class = "convention"
+group = "C22"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.125, nonfinite = "tool"}
+cause = "empty_contact_rows"
+what = "python-igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and python-igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
+
 [[key]]
 entry = "effective_size_weighted"
 tool = "*"
@@ -579,7 +574,7 @@ group = "C9"
 against = ["definition"]
 within = {peak = 1.2, shape = true}
 cause = "equal_votes"
-what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way"
+what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"
 
 [[key]]
 entry = "steiner_mehlhorn_weighted"
@@ -653,7 +648,7 @@ class = "convention"
 group = "C9"
 against = ["networkx"]
 alone = ["networkx"]
-within = {peak = 1.3}
+within = {peak = 1.3, shape = true}
 cause = "two_steiner_trees"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
@@ -665,7 +660,7 @@ group = "C9"
 against = ["definition"]
 within = {pairs = 0.45}
 cause = "least_sum_picks"
-what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step)"
+what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step); the first pick can also be a node of larger sum, a defect (F170)"
 
 [[key]]
 entry = "ord_bellman_ford"
@@ -686,7 +681,18 @@ group = "C27"
 when = ["zero_weights"]
 within = {peak = 6.3}
 cause = "zero_length_edges_both_ways"
-what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2"
+outside = true
+what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2; on 10 nodes with 22 arcs of length 0 it reaches 212, above the 100 ordered pairs there are"
+
+[[key]]
+entry = "edge_betweenness_weighted"
+tool = "networkx"
+class = "convention"
+group = "C27"
+when = ["zero_weights"]
+within = {pairs = 1.0}
+cause = "zero_loop_rows"
+what = "A loop of length 0 gets a count in NetworkX, whose search follows it as a shortest path from the node to itself (1 on a single node with such a loop); a path visits no node twice, so the definition gives it 0"
 
 [[key]]
 entry = "closeness_weighted_strength"
@@ -840,28 +846,28 @@ what = "NetworkX's modularity of its Louvain partition is 0 where the total weig
 # Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
 [[key]]
 entry = "leiden_seeds"
-tool = "leidenalg"
+# any side: each library's law is its own, and none is the right one
+tool = "*"
 class = "convention"
 group = "C34"
-against = ["networkit"]
 # a sample holds (modularity, number of communities) per seed. Two seeds of the two libraries are at
 # most 0.042 and 1 apart on the case, and at most 0.082 and 3 on 121 samples of random graphs of 6 to 80
 # nodes (weighted and not) and the 24 samples of the corpus: twice that is allowed, per column
 within = {abs = [0.164, 6.0]}
 cause = "seed_laws_near"
-what = "The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"
+what = "The two laws differ and no side is the established one. The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"
 
 # Triaged from hosted fuzz run 51401495935 (fuzz.md C34).
 [[key]]
 entry = "leiden_seeds_weighted"
-tool = "leidenalg"
+# any side: each library's law is its own, and none is the right one
+tool = "*"
 class = "convention"
 group = "C34"
-against = ["networkit"]
 # as for leiden_seeds, measured together; on the case 0.0008 of modularity and the same 126 communities
 within = {abs = [0.164, 6.0]}
 cause = "seed_laws_near"
-what = "As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
+what = "The two laws differ and no side is the established one. As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
 
 # Triaged from a local fuzz run (seed 424201, s145_gnm; fuzz.md C35).
 [[key]]
@@ -890,18 +896,6 @@ within = {shape = true, nonfinite = "tool"}
 gives = [nan]
 cause = "nobody_joined"
 what = "NetworkX's girvan_newman on a network whose only edges are loops, or without any, yields no level (the script writes its no-value), where the definition's division starts, and ends, with every node alone"
-
-# Triaged from the push fuzz of batch-1 (run 51487411147, s007_gnp_sparse; fuzz.md C36).
-[[key]]
-entry = "leading_eigen"
-tool = "igraph"
-class = "convention"
-group = "C36"
-against = ["definition"]
-when = ["disconnected"]
-within = {abs = 0.13}
-cause = "divided_from_components"
-what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
 
 # Triaged from the push fuzz of batch-1 (run 51487411147, case-st_kl--networkx--9830a4fb; fuzz.md C37).
 [[key]]
@@ -949,3 +943,79 @@ other = [nan]
 cause = "zero_tie_joins"
 within = {abs = 0.0, nonfinite = "other"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+other = [nan]
+cause = "zero_tie_joins"
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "nxp_hits_raw_weighted"
+tool = "networkx"
+class = "convention"
+group = "C39"
+against = ["definition"]
+within = {abs = 1.0}
+cause = "hits_stopped_between"
+what = "NetworkX's hits stops when a step is below 1e-8 (1-norm), which leaves the vector undetermined where the squares of the two leading singular values lie closer than twice the residual that rule allows: any mixture of the two vectors may meet it (7.06235560 and 7.06235557 on a 101-node tree); the definition solves for the leading one"
+
+# Triaged when communities_pyigraph_oracle.py joined the fuzz (seed 20261224050, 40 graphs; fuzz.md C51, C52).
+# C51, `within`: the modularity and the number of groups seed by seed; over the corpus and 29 lane graphs
+# they differ by at most 0.075 and 4.
+[[key]]
+entry = "louvain_seeds"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+cause = "seed_laws_near"
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (s027_power_law, 11 nodes: modularity 0.17901 in 197 of 200 NetworkX seeds and 139 of igraph, 0.16512 in none and 39; as on florentine and twomode_random)"
+
+[[key]]
+entry = "louvain_seeds_resolution"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+cause = "seed_laws_near"
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (florentine)"
+
+[[key]]
+entry = "voronoi_radius1"
+tool = "pyigraph"
+class = "convention"
+group = "C52"
+when = ["directed"]
+against = ["definition"]
+within = {shape = true}
+cause = "arcs_both_ways"
+what = "Reciprocal arcs: igraph's edge clustering coefficient counts an arc and its reverse as two ties, in the degrees and in the common neighbours (the smaller multiplicity of each), the definition reads the pair as one tie of the simple graph below; the lengths differ and with them the cells at radius 1. With the arcs counted apart the definition's own code gives igraph's partition on each of the 5 graphs of seed 20261224050 with reciprocal arcs (s002_isolates, s011_sbm, s019_isolates, s023_clique, l004_clique); the first four have no tie the method leaves open"
+
+[[key]]
+entry = "louvain_seeds_weighted"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+cause = "seed_laws_near"
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (a weighted path of 170 nodes, m001_path of seed 20261224150: the best modularity found, 0.90541, with 65 of 200 NetworkX seeds and 91 of igraph)"
+
+# An oracle bug until 24 December 2026, hence the group; fuzz.md, O29.
+[[key]]
+entry = "assort_numeric_subset"
+tool = "networkx"
+class = "convention"
+group = "O29"
+against = ["definition"]
+# only on a graph where such an edge exists, and only as the coefficient of the edges NetworkX keeps, which
+# the named entry computes; `within` (two coefficients in [-1, 1]) bounds nothing beside them
+cause = "subset_value_missing"
+same_as = "definition/assort_numeric_subset_set_values"
+within = {abs = 2.0, nonfinite = "any"}
+what = "NetworkX's numeric_assortativity_coefficient with nodes= (its documentation limits it to the values the set holds): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"

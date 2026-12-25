@@ -6,7 +6,7 @@
   ],
   "state": "no_reference",
   "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-  "detail": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the entry's rule takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs)."
+  "detail": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; taking the first node in node order gives others. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks an answer's sets (with known answers in approximation_small_graphs)."
  },
  {
   "entry": "ap_large_clique_size",
@@ -15,16 +15,7 @@
   ],
   "state": "no_reference",
   "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-  "detail": "NetworkX's large_clique_size picks the node of largest degree from a Python set, so ties go to another node than the entry's rule, the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
- },
- {
-  "entry": "ap_nx_anneal_valid",
-  "measures": [
-   "ap_nx_anneal"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: a closed tour of the complete graph on the distances; the object is the tool's and the runner could check it, but its check is not built: the script tests it, and the definition writes the constant (-1 where there is no tour)"
+  "detail": "NetworkX's large_clique_size picks the node of largest degree from a Python set, so ties go to another node than the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
  },
  {
   "entry": "ap_nx_random",
@@ -60,7 +51,16 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+ },
+ {
+  "entry": "bcapprox_spread",
+  "measures": [
+   "betweenness_approx"
+  ],
+  "state": "no_reference",
+  "why": "only a limit is compared, not a value",
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "bcapprox_threads",
@@ -85,7 +85,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "blockmodel_search_regular",
@@ -94,7 +94,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "blockmodel_search_structural",
@@ -103,7 +103,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "blockmodel_search_structural_k3",
@@ -112,7 +112,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "bmatching_cardinality",
@@ -126,14 +126,14 @@
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (ge), networkx (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "bmatching_greedy_upper",
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "bmatching_valid",
@@ -213,16 +213,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
- },
- {
-  "entry": "classical_mds_stress",
-  "measures": [
-   "classical_mds"
-  ],
-  "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "stats gives the configuration; the stress over its distances is the script's; pyigraph gives the configuration; the stress over its distances is the script's"
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "closeness_ucinet_in",
@@ -235,6 +226,15 @@
  },
  {
   "entry": "color_largest_first",
+  "measures": [
+   "greedy_color"
+  ],
+  "state": "one_source",
+  "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
+  "detail": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+ },
+ {
+  "entry": "color_largest_first_successors",
   "measures": [
    "greedy_color"
   ],
@@ -276,7 +276,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: cpnet (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "core_periphery_ones_vs_cpnet",
@@ -285,7 +285,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "core_periphery_vs_cpnet",
@@ -294,7 +294,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "core_periphery_weighted",
@@ -312,7 +312,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "core_periphery_zeros_vs_cpnet",
@@ -321,7 +321,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "could_be_iso_d_perturbed",
@@ -474,7 +474,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml) What would corroborate it: the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
+  "detail": "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights What would corroborate it: nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
  },
  {
   "entry": "cx_voterank",
@@ -728,15 +728,6 @@
   "detail": "networkx gives the least cut of the split digraph; the split and its capacities are the script's; pyigraph gives the least cut of the split digraph; the split and its capacities are the script's"
  },
  {
-  "entry": "fluid_groups",
-  "measures": [
-   "fluid_communities"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "the number of groups is the number asked for, 3, wherever the method runs (-1 where NetworkX refuses): the count cannot vary, the partition is what the method gives"
- },
- {
   "entry": "fragmentation",
   "measures": [
    "fragmentation"
@@ -782,11 +773,29 @@
   "detail": "the theorems of Gale and Ryser prove that a realization exists; which one is built rests on the row order and the choice among equal columns, and the one written is the one igraph documents for its largest-first method What would corroborate it: a property entry (a simple bipartite graph with the asked degrees), which any realization passes, or a second tool with the same documented order"
  },
  {
+  "entry": "gen_havel_hakimi",
+  "measures": [
+   "gen_degree_realization"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "gen_invalid",
   "measures": [],
   "state": "one_source",
   "why": "the entry holds no value: it tests which inputs a tool refuses",
   "detail": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
+ },
+ {
+  "entry": "gen_kleitman_wang",
+  "measures": [
+   "gen_degree_realization"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gen_triangular_lattice",
@@ -879,21 +888,14 @@
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "gt_match_upper_bound",
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
- },
- {
-  "entry": "gt_match_valid",
-  "measures": [],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: three matchings the runner could check as it checks matching_check_maximal; the driver checks them, and the definition writes the constant 1 1 1"
+  "detail": "Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "gt_plfit_alpha_continuous_small",
@@ -921,28 +923,14 @@
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
- },
- {
-  "entry": "gt_tsp_exact_valid",
-  "measures": [],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: a tour the runner could check; the driver checks it, and the definition writes 1 (-1 where there is no tour); its length is gt_tsp_exact_length"
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "gt_tsp_heuristics_bound",
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
- },
- {
-  "entry": "gt_tsp_heuristics_valid",
-  "measures": [],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: five tours the runner could check; the driver checks them, and the definition writes 1 five times"
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "gt_tsp_nn_tour",
@@ -1026,7 +1014,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "infomap_native_weighted",
@@ -1035,7 +1023,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "infomap_partition",
@@ -1044,7 +1032,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "infomap_partition_weighted",
@@ -1053,7 +1041,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "infomap_quality",
@@ -1062,7 +1050,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: igraph (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "io_invalid",
@@ -1133,6 +1121,15 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "keyplayer gives the index of one set of nodes; the search over all the sets is the script's; pyigraph gives the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's"
+ },
+ {
+  "entry": "krackhardt_dimensions",
+  "measures": [
+   "krackhardt_dimensions"
+  ],
+  "state": "one_source",
+  "why": "the reading or the scale is sna's own, which the reference restates",
+  "detail": "the three formulas are the ones sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was not read, so the definition oracle restates sna's statement of them, and on an undirected graph it takes sna's reading (an edge as two arcs) where a second reading (an edge once, every tree efficient) exists What would corroborate it: the chapter read and its own worked numbers reproduced, or a tool of another lineage whose documentation derives the formulas from the chapter"
  },
  {
   "entry": "lambda_sets",
@@ -1263,7 +1260,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "layout_stress_vs_kamada_kawai_weighted",
@@ -1272,7 +1269,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "leiden_cpm_quality",
@@ -1281,7 +1278,7 @@
   ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the partition; its CPM quality is the script's formula; networkx gives the partition; its CPM quality is the script's formula"
+  "detail": "igraph gives the partition; its CPM quality is the script's formula; networkx gives the partition; its CPM quality is the script's formula; leidenalg gives the partition; its CPM quality is the script's formula"
  },
  {
   "entry": "lr_qap_exact",
@@ -1338,40 +1335,13 @@
   "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
  },
  {
-  "entry": "nx_leiden_seeded_valid",
-  "measures": [
-   "cnx_leiden_seeded"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the partition is an object the runner could check; the script checks NetworkX's, and the definition writes the constant (-1 without edges)"
- },
- {
-  "entry": "nx_louvain_seeded_valid",
-  "measures": [
-   "cnx_louvain_seeded"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the partition is an object the runner could check; the script checks NetworkX's, and the definition writes the constant (-1 without edges)"
- },
- {
   "entry": "nx_naive_greedy_modularity",
   "measures": [
    "cnx_naive_greedy"
   ],
   "state": "no_reference",
   "why": "the answer is one tool's own choice among many, and only its properties can be checked",
-  "detail": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the entry's rule compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the rule with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
- },
- {
-  "entry": "nx_seeded_labels_valid",
-  "measures": [
-   "cnx_seeded_labels"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the labels are an object the runner could check; the script checks NetworkX's, and the definition writes 1 1 and 1 or -1"
+  "detail": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
  },
  {
   "entry": "nxo_biconnected_order",
@@ -1381,29 +1351,11 @@
   "detail": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
  },
  {
-  "entry": "nxo_harmonic_function_30_steps",
-  "measures": [
-   "nxo_label_spreading"
-  ],
-  "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
- },
- {
   "entry": "nxo_kosaraju_order",
   "measures": [],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
   "detail": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
- },
- {
-  "entry": "nxo_local_global_weighted_12_steps",
-  "measures": [
-   "nxo_label_spreading"
-  ],
-  "state": "one_source",
-  "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
  },
  {
   "entry": "nxo_prominent_greedy",
@@ -1421,7 +1373,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows one tool's own search order",
-  "detail": "The value and the two members in the order NetworkX's branch and bound added them, which is the path of its search and no property of the group. The value and the group as a set are held to the definition's exhaustive search in nxo_prominent_group_members. The one row that had counted as corroborated here held only the marker -1 of an input NetworkX refuses."
+  "detail": "NetworkX's prominent group of two nodes: the value, then the members in the order its branch-and-bound search added them, which is the path of that search and no property of the group. The value and the group as a set are checked against the definition's exhaustive search in nxo_prominent_value and nxo_prominent_group_members."
  },
  {
   "entry": "nxo_prominent_group_options",
@@ -1613,6 +1565,33 @@
   "detail": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
  },
  {
+  "entry": "ord_dijkstra_unit",
+  "measures": [
+   "ord_dijkstra"
+  ],
+  "state": "one_source",
+  "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
+  "detail": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries, its Dijkstra search the weighted sequences where no two distances tie, and its one shortest path the paths of the entries of two nodes"
+ },
+ {
+  "entry": "ord_dijkstra_weighted",
+  "measures": [
+   "ord_dijkstra"
+  ],
+  "state": "one_source",
+  "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
+  "detail": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries, its Dijkstra search the weighted sequences where no two distances tie, and its one shortest path the paths of the entries of two nodes"
+ },
+ {
+  "entry": "panther",
+  "measures": [
+   "panther"
+  ],
+  "state": "one_source",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "paths_negative_cycle_potential",
   "measures": [
    "paths_negative_cycle"
@@ -1762,7 +1741,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "rst_edge_freq_weighted",
@@ -1774,6 +1753,24 @@
   "detail": "networkx gives the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)"
  },
  {
+  "entry": "rst_pair_freq_nx",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
+  "entry": "rst_pair_freq_nx_weighted",
+  "measures": [
+   "random_spanning_tree"
+  ],
+  "state": "no_reference",
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
+ },
+ {
   "entry": "rst_pair_freq_weighted",
   "measures": [
    "random_spanning_tree"
@@ -1781,24 +1778,6 @@
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
   "detail": "networkx gives the resistance distances; the two-edge determinant over four of them is the script's"
- },
- {
-  "entry": "rst_valid",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "(b) applies: the drawn tree is a set of edges the runner could check with its spanning forest check; the script checks NetworkX's, and the definition writes 1 1"
- },
- {
-  "entry": "rst_valid_weighted",
-  "measures": [
-   "random_spanning_tree"
-  ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "[each of 50 draws a spanning tree, the same seeds redraw the same trees]: the second is about repeated runs, which a single answer cannot show, and the 2000 draws are not returned. The tree frequencies are value-checked in rst_edge_freq_weighted and rst_pair_freq_weighted."
  },
  {
   "entry": "rw_valid",
@@ -1852,7 +1831,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "sbm_fit_merge_split_check",
@@ -1870,7 +1849,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "sbm_sample_check",
@@ -2125,7 +2104,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "steiner_bounds_kou_weighted",
@@ -2134,7 +2113,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "steiner_bounds_mehlhorn",
@@ -2143,7 +2122,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "steiner_bounds_mehlhorn_weighted",
@@ -2152,7 +2131,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
  },
  {
   "entry": "swap_connected",

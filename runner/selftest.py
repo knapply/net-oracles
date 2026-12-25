@@ -43,7 +43,7 @@ import time
 
 import math
 
-from runner import config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
+from runner import cells, config, graphio, judge as judgemod, known_run, plan as planmod, portable, run as runmod, \
     schema, store as storemod, verify
 from runner.adapters import stub_fault
 
@@ -486,6 +486,7 @@ def _overlay_world(tmp):
     os.makedirs(fx)
     os.makedirs(os.path.join(refs_dir, "manifest"))
     os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(fx, "meta.json"), "w") as f:
         json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
     with open(os.path.join(fx, "edges.csv"), "w") as f:
@@ -946,6 +947,7 @@ def _relabel_world(tmp):
     os.makedirs(fx)
     os.makedirs(os.path.join(refs_dir, "manifest"))
     os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(fx, "meta.json"), "w") as f:
         json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
     with open(os.path.join(fx, "edges.csv"), "w") as f:

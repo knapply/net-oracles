@@ -22,7 +22,12 @@
     expect/          facts about this candidate, written by the runner's own modes:
                      pins.tsv       the vectors of rows that are not value-checked (--pin)
                      reasons.toml   a reason of the candidate's own on a declared-undefined row (optional)
-                     documented.toml per-cell waivers: {fixture, measure, oracle, reason}
+                     documented.toml per-cell waivers: {fixture, measure, oracle, reason, reading}; `reading` is the
+                     difference in a form the runner tests (verify.load_declared); without it the row
+                     is unverified, by its author's word
+                     declined.toml  kinds of input the candidate does not take, with a reason
+                                    (runner.declined): it must refuse them, and such rows are
+                                    counted apart as declined
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,
                                     kind = documented | unsupported, reason, and for
@@ -168,6 +173,11 @@ class Candidate:
         return t
 
 
+def is_planted(tool):
+    """Whether a tool of a plan is a candidate behind the fault proxy (Candidate.fault_tool)."""
+    return "runner.adapters.fault_proxy" in (tool.get("cmd") or ())
+
+
 def load(path):
     return Candidate(path)
 
@@ -262,20 +272,21 @@ BUDGET_FILE = "budget.toml"
 
 
 def load_budget(cand):
-    """expect/budget.toml as {lane: {class: count}}, or None when there is none."""
+    """expect/budget.toml as {lane: {class: count}} for the lanes it has a table for, or None when
+    there is no file."""
     b = _toml(cand.expect_path(BUDGET_FILE))
     if b is None:
         return None
-    return {lane: {str(k): int(v) for k, v in (b.get(lane) or {}).items()} for lane in ("verify", "known")}
+    return {lane: {str(k): int(v) for k, v in b[lane].items()} for lane in ("verify", "known") if lane in b}
 
 
 def budget_problems(budget, lane, counts, required=True):
     """The classes of `counts` ({class: n}) over their cap in expect/budget.toml [lane]; a class the
-    budget does not name has a cap of 0. No budget fails when `required`."""
-    if budget is None:
-        return [f"expect/{BUDGET_FILE}: no waiver budget (the most rows of each class the gate allows)"] \
+    budget does not name has a cap of 0. No budget for the lane fails when `required`."""
+    if budget is None or lane not in budget:
+        return [f"expect/{BUDGET_FILE}: no waiver budget for [{lane}] (the most rows of each class the gate allows)"] \
             if required else []
-    caps = budget.get(lane, {})
+    caps = budget[lane]
     return [f"expect/{BUDGET_FILE}: [{lane}] {cls} = {n} rows, the budget allows {caps.get(cls, 0)}"
             for cls, n in sorted(counts.items()) if n > caps.get(cls, 0)]
 

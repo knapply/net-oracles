@@ -36,6 +36,7 @@ import igraph as ig
 import numpy as np
 
 from tool_common import cell_of, weights  # noqa: I001  (puts the harness on the path)
+from common import NA  # noqa: E402
 from derived import nx_shims as derived  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
@@ -87,8 +88,8 @@ def could_be_iso(fx, e):
 
 def from_prufer(fx):
     k, _ = derived.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]           # a sequence encodes a tree of two nodes or more
     seq = derived.prufer_sequence(k)
     near = [[] for _ in range(k)]
     for a, b in ig.Graph.Prufer(seq).get_edgelist():
@@ -123,7 +124,7 @@ def division(fx, e):
     g = simple(fx)
     k = e.get("k")
     if k is not None and k > fx.n:
-        return None
+        raise unit.Refused("fewer nodes than the sets asked for")
     start = len(g.connected_components())
     cuts = [max(k, start)] if k else range(start + 1, min(start + e["level"], fx.n) + 1)
     dendrogram = g.community_edge_betweenness(directed=False) if g.ecount() else None
@@ -165,7 +166,7 @@ def fundamental_cycles(fx, loops):
 
 def scaling(fx, e):
     if fx.n <= e["k"]:
-        return []
+        raise unit.Refused("k dimensions need more than k nodes")
     rows = simple(fx).distances()
     far = max(x for r in rows for x in r if x != math.inf) + 1
     d = [[far if x == math.inf else x for x in r] for r in rows]
@@ -200,7 +201,7 @@ def compute(variant, spec, fx):
 def answer(variant, spec, fx):
     e = spec["params"]
     if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness"):
-        if not spec.get("object") and objects.only_division(
+        if not spec.get("object") and fx.n >= e.get("k", 0) and objects.only_division(
                 objects.Graph(fx.n, fx.directed, [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]).simple_adj(),
                 e.get("level"), e.get("k")) is None:
             return None

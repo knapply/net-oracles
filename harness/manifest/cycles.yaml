@@ -1,13 +1,13 @@
 # Cycle bases (Paton 1969), minimum cycle bases (de Pina 1995), simple
 # cycles (Johnson 1975), chordless cycles (Dias et al. 2013), girth, and
-# find_cycle. Format: see ../README.md; candidate adapters and encodings in
-# the area's definition oracle.
+# find_cycle. Format: see ../../README.md; runners and encodings in
+# a candidate's adapter.
 #
 # Simple and chordless cycles, and find_cycle, are compared with NetworkX
 # on its multigraph of the fixture, whose cycles they define the same way
-# (one cycle per node sequence; see the entry module). Cycle bases and
+# (one cycle per node sequence). Cycle bases and
 # girth, which NetworkX defines only for simple graphs, are compared with
-# its simple graph; on fixtures with parallel edges the entry's results
+# its simple graph; on fixtures with parallel edges the multigraph's results
 # include their cycles, which NetworkX's simple graph cannot hold.
 #
 # The definition oracle enumerates simple cycles by brute force on fixtures
@@ -65,14 +65,15 @@ cyc_min_basis_weights:
       undefined_reason: >-
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
         (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
-        not finish within 90 s in a measured run on either side, so it is not computed here.
+        not finish within 90 s in a measured run, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
+      expect: [{same_as: definition/cyc_min_basis_weights_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
         (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
-        not finish within 90 s in a measured run on either side, so it is not computed here.
+        not finish within 90 s in a measured run, so it is not computed here.
       differs_when: [multi_edges]
       reason: as for cyc_basis
 
@@ -93,6 +94,7 @@ cyc_min_basis_weights_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
+      expect: [{same_as: definition/cyc_min_basis_weights_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -103,9 +105,9 @@ cyc_min_basis_weights_weighted:
         cycle)).
       differs_when: [multi_edges]
       reason: >-
-        Two parallel edges form a cycle of their total weight for the entry
-        and the definition (two parallel loops, two cycles); NetworkX's simple
-        graph keeps one edge per pair and has no such cycle.
+        Two parallel edges form a cycle of their total weight by the definition (two
+        parallel loops, two cycles); NetworkX's simple graph keeps one edge per pair and has
+        no such cycle.
 
 cyc_min_basis_check:
   params: {fn: min_basis_check}
@@ -120,7 +122,7 @@ cyc_min_basis_check:
       undefined_reason: >-
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
         (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
-        not finish within 90 s in a measured run on either side, so it is not computed here.
+        not finish within 90 s in a measured run, so it is not computed here.
       expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
@@ -271,49 +273,51 @@ cyc_girth:
       expect: [{ge: true}, {values: [-2]}]
       differs_when: [multi_edges]
       reason: >-
-        Parallel edges form a cycle of length 2 in the entry's multigraph; NetworkX's simple graph
-        merges them. The shortest cycle left is never shorter; -2 when none is left.
+        Parallel edges form a cycle of length 2 in a multigraph; NetworkX's simple graph merges
+        them. The shortest cycle left is never shorter; -2 when none is left.
     pyigraph:
       call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
-      undefined_when: [directed]
-      undefined_reason: igraph's girth reads every graph as undirected
-      expect: [{ge: true}, {values: [-2]}]
-      differs_when: [loops, multi_edges]
+      expect: [{same_as: definition/cyc_girth_as_pyigraph}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is the
-        length of a shortest cycle of at least three nodes; the entry and NetworkX count a self-loop
-        as a cycle of length 1. The shortest cycle left is never shorter; -2 when none is left.
+        igraph's girth reads every graph as undirected and ignores self-loops and parallel edges (as
+        its documentation says), so it is the length of a shortest cycle of at least three nodes;
+        the definition follows the direction of the arcs and counts a loop as a cycle of length 1
+        and a parallel pair as one of length 2.
     graphtool:
       call: >-
         gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for
         infinity (graphtool_more_oracle.py)
 
 cyc_find_cycle:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: original}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M) as (key, 0) pairs, nothing on NetworkXNoCycle"
+      call: "nx.find_cycle(M) as (key, 0) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), no orientation: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_reverse:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: reverse}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs"
+      call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation reverse: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_ignore:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: ignore}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs"
+      call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation ignore: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"

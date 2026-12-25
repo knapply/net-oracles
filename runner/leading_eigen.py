@@ -1,0 +1,283 @@
+"""Newman's leading-eigenvector division (Newman 2006) where it is not unique.
+
+A group g is divided by the leading eigenvector u of its generalized modularity matrix B(g), and the
+halves are divided again until no division raises the modularity. The method chooses s in {-1, +1}^g to
+make u's as large as it can be: s_i = +1 where u_i > 0 and -1 where u_i < 0. A node with u_i = 0 adds
+nothing to u's on either side, so every assignment of those nodes is a maximizer: that is the whole
+freedom, node by node, and the two rules the papers of 2006 state for such a node (one side or the
+other) are two of its members. A tool's rounding may take any of the others.
+
+A partition is therefore an answer exactly when it is reached by such a sequence of divisions (`valid`),
+and a modularity when it is that of such a partition (`values`). Nothing else passes: a node whose
+component is not zero on the other side, a division left undone although every assignment of its zero
+nodes raises the modularity, one made although it does not.
+
+The method starts from the whole network. igraph's default starts from the connected components (fuzz.md,
+C36; the oracle script tells it to start from one community), which is another procedure: its partition of a disconnected network is accepted only where Newman's
+method reaches the same one, and a node without ties in a group of its own, which igraph's start gives,
+is refused.
+
+The arithmetic. The modularity of a group, and so the gain of a division, is exact (fractions). The
+signs come from numpy's symmetric eigensolver: a component below ZERO of the largest is zero, one
+between ZERO and SMALL has no sign the solver vouches for, and an eigenvalue closer to the next than
+GAP has no determined vector; both leave the graph `unresolved`, where this module answers nothing (the
+definition oracle declines by the same thresholds).
+
+Nodes without ties (a zero row of the adjacency matrix) have component zero in every division and
+change no gain: they are set aside, and may end in any group that holds a node with ties.
+"""
+from __future__ import annotations
+
+import json
+import os
+from fractions import Fraction
+from itertools import product
+
+KIND = "leading_eigen"
+ZERO, SMALL, GAP, POSITIVE = 1e-12, 1e-7, 1e-7, 1e-10
+MAX_NODES = 400                   # beyond, the eigensolves and exact sums are too long for a judge
+MAX_WORK = 20000                  # assignments tried on one graph
+
+
+class Unresolved(Exception):
+    """The freedom cannot be decided: a repeated eigenvalue, a component without a sign, too much work."""
+
+
+def adjacency(n: int, edges, weights=None) -> list[list[Fraction]]:
+    """The symmetric matrix modularity reads: parallel edges add, a loop of weight w counts 2w."""
+    a = [[Fraction(0)] * n for _ in range(n)]
+    for i, (s, t) in enumerate(edges):
+        w = Fraction(1) if weights is None else Fraction(weights[i])
+        a[s][t] += w
+        a[t][s] += w
+    return a
+
+
+class Divisions:
+    """The divisions Newman's method can make on one undirected graph."""
+
+    def __init__(self, n: int, edges, weights=None):
+        import numpy as np
+        if n > MAX_NODES:
+            raise Unresolved(f"{n} nodes, over {MAX_NODES}")
+        self.n = n
+        self.a = adjacency(n, edges, weights)
+        self.k = [sum(r) for r in self.a]
+        self.two_m = sum(self.k)
+        self.linked = [v for v in range(n) if any(self.a[v])]
+        self.isolates = [v for v in range(n) if not any(self.a[v])]
+        self.float = np.array([[float(x) for x in r] for r in self.a]).reshape(n, n)
+        self._signs: dict = {}
+        self._parts: dict = {}
+        self._values: dict = {}
+        self.work = 0
+
+    def part(self, g: frozenset) -> Fraction:
+        """What the group g adds to the modularity, exactly."""
+        if g not in self._parts:
+            inside = sum((self.a[i][j] for i in g for j in g), Fraction(0))
+            deg = sum((self.k[i] for i in g), Fraction(0))
+            self._parts[g] = inside / self.two_m - (deg / self.two_m) ** 2
+        return self._parts[g]
+
+    def signs(self, g: frozenset):
+        """(nodes of positive, of negative, of zero component), or None where B(g) has no positive
+        eigenvalue and g is not divided."""
+        import numpy as np
+        if g in self._signs:
+            return self._signs[g]
+        out, nodes = None, sorted(g)
+        if len(nodes) > 1:
+            k = np.array([float(self.k[v]) for v in nodes])
+            b = self.float[np.ix_(nodes, nodes)] - np.outer(k, k) / float(self.two_m)
+            b -= np.diag(b.sum(axis=1))
+            scale = np.abs(b).sum() / len(nodes)
+            vals, vecs = np.linalg.eigh(b)
+            if vals[-1] > POSITIVE * scale:
+                if vals[-1] - vals[-2] < GAP * scale:
+                    raise Unresolved(f"the leading eigenvalue of a group of {len(nodes)} nodes is repeated")
+                u = vecs[:, -1] / np.abs(vecs[:, -1]).max()
+                if np.any((np.abs(u) >= ZERO) & (np.abs(u) < SMALL)):
+                    raise Unresolved(f"a component of a group of {len(nodes)} nodes is too small for its sign")
+                out = tuple(frozenset(v for v, x in zip(nodes, u) if keep(x)) for keep in
+                            (lambda x: x >= ZERO, lambda x: x <= -ZERO, lambda x: abs(x) < ZERO))
+        self._signs[g] = out
+        return out
+
+    def assignments(self, plus, minus, blocks):
+        """Every division that puts each of `blocks` (sets of zero nodes) whole on either side."""
+        for sides in product((0, 1), repeat=len(blocks)):
+            self.work += 1
+            if self.work > MAX_WORK:
+                raise Unresolved(f"more than {MAX_WORK} assignments of nodes of zero component")
+            p, m = set(plus), set(minus)
+            for b, side in zip(blocks, sides):
+                (m if side else p).update(b)
+            yield frozenset(p), frozenset(m)
+
+    def raises(self, p, m) -> bool:
+        return self.part(p) + self.part(m) > self.part(p | m)
+
+    # ---- partitions
+
+    def valid(self, labels) -> tuple[bool, str]:
+        """(True, "") when the partition `labels` (one label a node) is one the method can end in."""
+        if len(labels) != self.n:
+            return False, f"{len(labels)} labels for {self.n} nodes"
+        if any(x != x for x in labels):
+            return False, "a node without a label"
+        if not self.linked or self.two_m <= 0:
+            raise Unresolved("no ties, or total weight not positive")
+        held = {labels[v] for v in self.linked}
+        for v in self.isolates:
+            if labels[v] not in held:
+                return False, f"node {v}, without ties, is in no group with a node of the network"
+        return self._valid(frozenset(self.linked), labels)
+
+    def _valid(self, g, labels):
+        classes: dict = {}
+        for v in g:
+            classes.setdefault(labels[v], set()).add(v)
+        signs = self.signs(g)
+        if signs is None:
+            if len(classes) == 1:
+                return True, ""
+            return False, f"a group of {len(g)} nodes without a positive eigenvalue is divided"
+        plus, minus, zero = signs
+        if len(classes) == 1:
+            if any(not self.raises(p, m) for p, m in self.assignments(plus, minus, [{v} for v in sorted(zero)])):
+                return True, ""
+            return False, f"a group of {len(g)} nodes is left whole, and its division raises the modularity"
+        free, p0, m0 = [], set(plus), set(minus)
+        for c in classes.values():
+            if c & plus and c & minus:
+                return False, (f"nodes {min(c & plus)} and {min(c & minus)} are together, with components of "
+                               "opposite sign")
+            if c & plus:
+                p0 |= c
+            elif c & minus:
+                m0 |= c
+            else:
+                free.append(c)
+        why, undecided = "", None
+        for p, m in self.assignments(p0, m0, free):
+            if not self.raises(p, m):
+                why = why or f"a group of {len(g)} nodes is divided although that does not raise the modularity"
+                continue
+            try:
+                for half in (p, m):
+                    ok, w = self._valid(half, labels)
+                    if not ok:
+                        why = w
+                        break
+                else:
+                    return True, ""
+            except Unresolved as e:
+                undecided = e
+        if undecided is not None:
+            raise undecided
+        return False, why
+
+    # ---- modularities
+
+    def values(self) -> list[Fraction]:
+        """The modularity of every partition the method can end in, exact, in increasing order."""
+        if not self.linked or self.two_m <= 0:
+            raise Unresolved("no ties, or total weight not positive")
+        return sorted(self._reach(frozenset(self.linked)))
+
+    def _reach(self, g) -> set:
+        if g not in self._values:
+            signs = self.signs(g)
+            if signs is None:
+                self._values[g] = {self.part(g)}
+            else:
+                out: set = set()
+                plus, minus, zero = signs
+                for p, m in self.assignments(plus, minus, [{v} for v in sorted(zero)]):
+                    if not self.raises(p, m):
+                        out.add(self.part(g))
+                        continue
+                    a, b = self._reach(p), self._reach(m)
+                    self.work += len(a) * len(b)
+                    if self.work > MAX_WORK:
+                        raise Unresolved(f"more than {MAX_WORK} partitions to score")
+                    out |= {x + y for x in a for y in b}
+                self._values[g] = out
+        return self._values[g]
+
+    def free(self) -> bool:
+        """Whether some node has component zero in a division the method can reach. The walk is over
+        every reachable group; Unresolved where one of them has no determined division."""
+        if not self.linked or self.two_m <= 0:
+            return False
+        if self.isolates and self.signs(frozenset(self.linked)) is not None:
+            return True
+        todo, seen = [frozenset(self.linked)], set()
+        while todo:
+            g = todo.pop()
+            if g in seen:
+                continue
+            seen.add(g)
+            signs = self.signs(g)
+            if signs is None:
+                continue
+            if signs[2]:
+                return True
+            if self.raises(signs[0], signs[1]):
+                todo += [signs[0], signs[1]]
+        return False
+
+    def summary(self) -> str:
+        return "a node of component zero in the leading eigenvector may go to either side"
+
+
+def check(div: Divisions, params: dict, values, rel: float, abs_: float) -> tuple[bool, str]:
+    """(True, "") when `values` (the entry's output: a partition, or its modularity) is an answer of the
+    method on the graph: a partition by `valid`, a modularity within the tolerance of one of `values()`."""
+    flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
+    if any(isinstance(v, tuple) for v in flat):
+        return False, "not one value a line"
+    if params.get("output") == "membership":
+        try:
+            return div.valid(flat)
+        except Unresolved as e:
+            return False, f"not decided: {e}"
+    if len(flat) != 1:
+        return False, f"{len(flat)} values for one modularity"
+    q = float(flat[0])
+    can = [float(x) for x in div.values()]
+    if any(abs(q - x) <= abs_ + rel * max(abs(q), abs(x)) for x in can):
+        return True, ""
+    return False, f"modularity {q!r} is of none of the {len(can)} values the method can end in"
+
+
+def of_graph(params: dict, n: int, edges, weights, directed: bool) -> Divisions | None:
+    """The graph's Divisions where the entry's value is not unique, else None (unique, or not decided:
+    the value is then compared as any other)."""
+    if directed or n < 2:
+        return None
+    try:
+        div = Divisions(n, edges, weights if params.get("weighted") else None)
+        if not div.free():
+            return None
+        if params.get("output") != "membership" and len(div.values()) < 2:
+            return None
+        return div
+    except Unresolved:
+        return None
+
+
+_CACHE: dict = {}
+
+
+def not_unique(params: dict, fixture_dir) -> Divisions | None:
+    """of_graph of a fixture directory (meta.json, edges.csv)."""
+    from runner import hits_spectrum
+    key = (str(fixture_dir), json.dumps(params, sort_keys=True))
+    if key not in _CACHE:
+        with open(os.path.join(fixture_dir, "meta.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+        edges, weights = hits_spectrum.read_edges_csv(os.path.join(fixture_dir, "edges.csv"))
+        _CACHE[key] = of_graph(params, int(meta["n"]), edges, weights, bool(meta["directed"]))
+    return _CACHE[key]

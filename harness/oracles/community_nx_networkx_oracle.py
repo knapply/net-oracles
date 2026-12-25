@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-community package (inputs and encodings: the area's definition oracle).
+community package (inputs and encodings: a candidate's adapter).
 
     python3 oracles/community_nx_networkx_oracle.py
 """
@@ -15,6 +15,7 @@ import networkx as nx
 from networkx.algorithms.community import quality
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -82,7 +83,7 @@ def _gn(fx, e):
 @measure("cnx_edge_betweenness")
 def _ebp(fx, e):
     if e["k"] > fx.n:
-        return [-1] * fx.n
+        raise unit.Refused("fewer nodes than the sets asked for")
     return labels_of(fx, nx.community.edge_betweenness_partition(simple(fx, False), e["k"]))
 
 
@@ -94,7 +95,7 @@ def _kc(fx, e):
 @measure("cnx_kernighan_lin")
 def _kl(fx, e):
     if fx.n < 2:
-        return [-1] * fx.n
+        raise unit.Refused("fewer than two nodes have no bisection")
     pairs = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
     w = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -124,8 +125,6 @@ def _gm(fx, e):
 @measure("cnx_modularity_nx")
 def _mod(fx, e):
     g = natural(fx)
-    if g.number_of_edges() == 0:
-        return [0.0]
     return [nx.community.modularity(g, blocks(fx), weight="weight" if fx.weighted else None)]
 
 
@@ -142,7 +141,9 @@ def _pc(fx, e):
     b = blocks(fx)
     i = quality.intra_community_edges(g, b)
     o = quality.inter_community_edges(g, b)
-    x = quality.inter_community_non_edges(g, b) if not g.is_multigraph() else -1
+    # NetworkX refuses a multigraph here; parallel edges join the same pair, so the pairs without an
+    # edge are those of the simple graph
+    x = quality.inter_community_non_edges(nx.DiGraph(g) if fx.directed else nx.Graph(g), b)
     return [(i, o, x)]
 
 
@@ -154,18 +155,16 @@ def _ng(fx, e):
 @measure("cnx_naive_greedy_nx")
 def _ng_nx(fx, e):
     g = simple(fx, False)
-    if g.number_of_edges() == 0:
-        return [-1] * fx.n
     return labels_of(fx, nx.community.naive_greedy_modularity_communities(g))
 
 
 @measure("cnx_lukes")
 def _lukes(fx, e):
     g = simple(fx, False)
-    if g.number_of_nodes() == 0 or not nx.is_tree(g):
-        return [-1]
     try:
         parts = nx.community.lukes_partitioning(g, e["max_size"])
+    except (nx.NotATree, nx.NetworkXPointlessConcept):
+        return [NA]          # NetworkX's own answer: "works only on trees", "G has no nodes"
     except KeyError:
         return None  # NetworkX fails on a one-node tree
     where = {v: i for i, p in enumerate(parts) for v in p}
@@ -176,7 +175,7 @@ def _lukes(fx, e):
 @measure("cnx_current_flow")
 def _cf(fx, e):
     if e["k"] > fx.n:
-        return [-1] * fx.n
+        raise unit.Refused("fewer nodes than the sets asked for")
     g = simple(fx, False)
     return labels_of(fx, nx.community.edge_current_flow_betweenness_partition(g, e["k"]))
 
@@ -189,16 +188,17 @@ def _seeded_runs(fx):
     a = list(nx.community.asyn_lpa_communities(g, seed=random.Random(7)))
     f = list(nx.community.fast_label_propagation_communities(g, seed=random.Random(7)))
     u = simple(fx, directed=False)
-    fl = None
-    if fx.n and nx.is_connected(u):
+    try:
         fl = labels_of(fx, list(nx.community.asyn_fluidc(u, min(3, fx.n), seed=random.Random(7))))
+    except nx.NetworkXException:
+        fl = None            # NetworkX's own answer: "Fluid Communities require connected Graphs."
     return labels_of(fx, a), labels_of(fx, f), fl
 
 
 @measure("cnx_seeded_labels")
 def _seeded(fx, e):
     a, f, fl = _seeded_runs(fx)
-    return [(a[v], f[v], -1 if fl is None else fl[v]) for v in range(fx.n)]
+    return [(a[v], f[v], NA if fl is None else fl[v]) for v in range(fx.n)]
 
 
 @measure("cnx_seeded_labels_valid")
@@ -219,7 +219,7 @@ def _seeded_valid(fx, e):
         return 1
 
     out = [stable(a, lambda v: list(g[v])), stable(f, lambda v: list(nx.all_neighbors(g, v)))]
-    out.append(-1 if fl is None else int(sorted(set(fl)) == list(range(min(3, fx.n)))))
+    out.append(NA if fl is None else int(sorted(set(fl)) == list(range(min(3, fx.n)))))
     return out
 
 
@@ -228,27 +228,24 @@ def _louvain_labels(fx):
     import random
 
     g = simple(fx)
-    if g.number_of_edges() == 0:
-        return None
     return labels_of(fx, nx.community.louvain_communities(g, seed=random.Random(7)))
 
 
 @measure("cnx_louvain_seeded")
 def _louvain_seeded(fx, e):
-    lab = _louvain_labels(fx)
-    return [-1] * fx.n if lab is None else lab
+    return _louvain_labels(fx)
 
 
 @measure("cnx_louvain_seeded_valid")
 def _louvain_seeded_valid(fx, e):
     lab = _louvain_labels(fx)
-    if lab is None:
-        return [-1, -1]
     g = simple(fx)
     parts = {}
     for v, c in enumerate(lab):
         parts.setdefault(c, set()).add(v)
     parts = list(parts.values())
+    if g.number_of_edges() == 0:         # NetworkX's modularity is 0 there, the definition's 0 / 0
+        return [int(nx.community.is_partition(g, parts)), NA]
     q = nx.community.modularity(g, parts)
     q0 = nx.community.modularity(g, [{v} for v in g])
     return [int(nx.community.is_partition(g, parts)), int(q >= q0 - 1e-12)]
@@ -259,8 +256,6 @@ def _leiden_labels(fx, metric):
     import random
 
     g = simple(fx)
-    if g.number_of_edges() == 0:
-        return None
     return labels_of(fx, nx.community.leiden_communities(g, seed=random.Random(7), metric=metric))
 
 
@@ -269,8 +264,6 @@ def _leiden_seeded(fx, e):
     if not hasattr(nx.community, "leiden_communities"):
         return None
     a, b = _leiden_labels(fx, "cpm"), _leiden_labels(fx, "modularity")
-    if a is None:
-        return [(-1, -1)] * fx.n
     return list(zip(a, b))
 
 
@@ -282,9 +275,6 @@ def _leiden_seeded_valid(fx, e):
     u = simple(fx, directed=False)
     for metric in ("cpm", "modularity"):
         lab = _leiden_labels(fx, metric)
-        if lab is None:
-            out += [-1, -1]
-            continue
         parts = {}
         for v, c in enumerate(lab):
             parts.setdefault(c, set()).add(v)
@@ -304,10 +294,10 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
-    if spec.get("object"):
+    if (spec.get("object") or {}).get("check") == "girvan_newman":
         # a division some choice among tied edges gives (object check): true of every run of the method
         try:
-            return objects.of_fixture(spec, fx, f(fx, e)) if fx.n >= e.get("k", 0) else None
+            return objects.of_fixture(spec, fx, f(fx, e))
         except objects.ObjectError:
             return None   # too many ties to decide
     if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \

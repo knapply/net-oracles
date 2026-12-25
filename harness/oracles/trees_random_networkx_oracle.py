@@ -3,10 +3,10 @@
 random spanning tree sampler (manifest/trees_random.yaml,
 entries with a `networkx` oracle). Three layers, one per statistic:
 
-  edge_freq (entries with `only_on`)  the fraction of 2000 draws of
+  edge_freq, pair_freq (entries with `only_on`)  the fraction of 2000 draws of
           nx.random_spanning_tree(G, weight, multiplicative = True, seed = k),
-          k = 0..1999, that contain each edge, in fixture edge order (simple
-          graphs only, so a tree edge identifies an edge position). NetworkX
+          k = 0..1999, that contain each edge, in fixture edge order, or each
+          pair of the first eight edges: NetworkX's own answer (simple graphs only, so a tree edge identifies an edge position). NetworkX
           samples by contraction and deletion with exact tree counts; the
           entry uses Wilson's algorithm, so the two draw different trees
           and are compared by distribution (tolerance of five standard errors).
@@ -17,13 +17,12 @@ entries with a `networkx` oracle). Three layers, one per statistic:
           (Kirchhoff 1847) and P(e, f in T) = Y_ee Y_ff - Y_ef^2 with the
           transfer current Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c)
           - R(b, d)) / 2 for e = (a, b), f = (c, d) (Burton and Pemantle
-          1993; the polarization of b_e' L+ b_f). The linear algebra is
-          NetworkX's, not the definition oracle's (L + J/n)^-1.
-  valid   [1, 1] when every one of 50 draws of NetworkX's own sampler is a
+          1993; the polarization of b_e' L+ b_f). The resistances are
+          NetworkX's; both formulas for the probabilities are ours.
+  valid   our checks of 50 draws of NetworkX's own sampler: every one is a
           spanning tree of the network (n - 1 edges of the network, acyclic,
-          every node) and five seeds redrawn give the same trees: the exact
-          properties any correct sampler has, shown on another lineage's
-          sampler.
+          every node) and five seeds redrawn give the same trees. The trees
+          are NetworkX's; the two ones are ours.
 
 Loops never belong to a spanning tree (probability 0). Disconnected networks
 have no spanning tree: no file is written (the definition oracle writes an
@@ -49,7 +48,17 @@ VALID_DRAWS = 50
 REDRAWS = 5
 
 
-def frequencies(fx, weighted):
+_DRAWN: list = [None, None, None]
+
+
+def drawn(fx, weighted):
+    """The edge positions of each of the DRAWS trees (both statistics read the same trees)."""
+    if _DRAWN[0] is not fx or _DRAWN[1] != weighted:
+        _DRAWN[:] = [fx, weighted, draw_all(fx, weighted)]
+    return _DRAWN[2]
+
+
+def draw_all(fx, weighted):
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     position = {}
@@ -57,12 +66,16 @@ def frequencies(fx, weighted):
         assert a != b and (min(a, b), max(a, b)) not in position
         position[(min(a, b), max(a, b))] = e
         g.add_edge(a, b, weight=fx.weights[e] if weighted else 1.0)
-    count = [0] * len(fx.src)
-    for k in range(DRAWS):
-        tree = nx.random_spanning_tree(g, weight="weight" if weighted else None, seed=k)
-        for a, b in tree.edges():
-            count[position[(min(a, b), max(a, b))]] += 1
-    return [c / DRAWS for c in count]
+    return [frozenset(position[(min(a, b), max(a, b))] for a, b in nx.random_spanning_tree(
+        g, weight="weight" if weighted else None, seed=k).edges()) for k in range(DRAWS)]
+
+
+def frequencies(fx, weighted, stat):
+    trees = drawn(fx, bool(weighted))
+    if stat == "pair_freq":
+        first = min(8, len(fx.src))
+        return [sum(i in t and j in t for t in trees) / DRAWS for i in range(first) for j in range(i + 1, first)]
+    return [sum(e in t for t in trees) / DRAWS for e in range(len(fx.src))]
 
 
 def multigraph(fx, weighted):
@@ -148,7 +161,8 @@ def cell(variant, spec, fx):
     # the others are exact or checked properties.
     only = spec["oracles"][ORACLE].get("only_on")
     if only is not None:
-        return frequencies(fx, spec["params"].get("weighted", False)) if fx.name in only else None
+        p = spec["params"]
+        return frequencies(fx, p.get("weighted", False), p["stat"]) if fx.name in only else None
     return compute(fx, spec["params"])
 
 

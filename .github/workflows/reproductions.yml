@@ -1,0 +1,85 @@
+name: reproductions
+
+# Every reproduction of data/findings.json, run with the tool versions of the locks: a finding of
+# kind defect stands only while its program prints what it records (scripts/reproductions.py). One
+# job per environment: the main interpreter, each isolated Python environment, graph-tool, R,
+# the JVM tools and Boost.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/findings.json"
+      - "scripts/reproductions.py"
+      - "harness/tools/locks/**"
+      - "harness/oracles/envs/**"
+      - ".github/workflows/reproductions.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reproductions-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      envs: ${{ steps.e.outputs.envs }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python scripts/reproductions.py check
+      - id: e
+        run: echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.plan.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install (main interpreter)
+        if: ${{ matrix.env == 'main' }}
+        run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+      - name: Install (isolated Python environment)
+        if: ${{ !contains(fromJSON('["main", "r", "gephi", "jgrapht", "boost", "graph-tool"]'), matrix.env) }}
+        run: bash harness/tools/oracle_envs.sh "${{ matrix.env }}"
+      # graph-tool from its explicit conda lock, as in the oracles workflow.
+      - name: Install (graph-tool, explicit conda lock)
+        if: ${{ matrix.env == 'graph-tool' }}
+        run: |
+          set -euo pipefail
+          mm="$RUNNER_TEMP/micromamba"
+          bash harness/tools/micromamba.sh "$mm"     # the pinned conda-forge package and binary; other bytes are refused
+          "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
+          mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
+          ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
+      - name: Install (R from the lock)
+        if: ${{ matrix.env == 'r' }}
+        uses: ./.github/actions/r-lock
+      # the same conda lock as the oracles workflow: its OpenJDK runs the Gephi toolkit and JGraphT there,
+      # and its headers are the Boost of the boost oracle
+      - name: Install (native tools)
+        if: ${{ matrix.env == 'gephi' || matrix.env == 'jgrapht' || matrix.env == 'boost' }}
+        run: |
+          source harness/tools/oracle_env.sh
+          command -v java | xargs dirname >> "$GITHUB_PATH"
+        env:
+          ORACLE_BOOTSTRAP: "1"
+      - name: Run
+        run: python scripts/reproductions.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -eo pipefail {0}

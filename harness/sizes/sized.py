@@ -107,6 +107,7 @@ SKIP_STATES = (
     ("tool error", "tool"),
     ("script error", "script"),
     ("unexplained", "script"),
+    ("no one answer", "plan"),
     ("not attempted", "plan"),
     ("not planned", "plan"),
     ("not computed on the pinned source file", "plan"),
@@ -180,11 +181,14 @@ def admitted(oracle: str, spec: dict, ospec: dict, n: int, m: int, tier: str) ->
 
 
 def oracle_name(script: Path) -> str | None:
-    """The oracle a Python oracle script writes (None for R scripts, which
-    serve several)."""
+    """The oracle a Python oracle script writes (None for R scripts, which serve several): its
+    `# oracle-entries:` line, its ORACLE (communities_pyigraph_oracle.py writes pyigraph), or
+    else its name."""
     import re
-    head = "\n".join(script.read_text().splitlines()[:10])
-    m = re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", head, re.M)
+    text = script.read_text()
+    head = "\n".join(text.splitlines()[:10])
+    m = (re.search(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", head, re.M)
+         or re.search(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", text, re.M))
     if m:
         return m.group(1)
     stem = script.stem.removesuffix("_oracle")

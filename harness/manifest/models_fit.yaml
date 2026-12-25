@@ -2,12 +2,12 @@
 # `peixoto2017nonparametric`; agglomeration and merge-split MCMC after
 # `peixoto2014efficient` and `peixoto2020mergesplit`) and latent space models
 # (Hoff, Raftery and Handcock 2002, `hoff2002latent`; maximum likelihood and
-# Metropolis sampling as in `krivitsky2008fitting`). Format: see ../README.md.
+# Metropolis sampling as in `krivitsky2008fitting`). Format: see ../../README.md.
 #
 # The description length and log-likelihood themselves are validated in
 # sbm.yaml and latent_space.yaml; here the optimizers and samplers are.
-# Runners: the area's definition oracle. Oracle: models_fit_definition_oracle.py
-# (exhaustive search and exact enumeration, no code shared with any tool);
+# Runners: a candidate's adapter. Oracle: models_fit_definition_oracle.py
+# (exhaustive search and exact enumeration);
 # graph-tool (graphtool_oracle.py) and latentnet (r_latentnet.R) run on the
 # heavy runner pool.
 #
@@ -18,8 +18,8 @@
 # not worse than the reference tool's own heuristic (`compare: le` for a
 # minimized description length, `ge` for a maximized log-likelihood).
 # A latent space log-likelihood has many local maxima, so a fit is judged by
-# what a local maximizer must satisfy (the checks below); a fit from one starting point (classical
-# scaling) can end below one from random positions.
+# what a local maximizer must satisfy (the checks below), not by the height it
+# reaches: a restart from other positions can end higher.
 # Samplers are compared by distribution: independent chains with fixed seeds
 # against the exactly enumerated posterior, with a tolerance of five standard
 # errors of the estimate.

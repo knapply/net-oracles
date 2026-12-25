@@ -1,0 +1,231 @@
+"""runner/leading_eigen.py: exactly the divisions that nodes of zero component allow are answers.
+
+The graph of fuzz seed 28492 (s007_gnp_sparse) is, by weight, the path 0-4-1-3-2 of four edges of
+weight 2 with the node 5 apart. Its leading eigenvector is worked out by hand: reflection changes its
+sign, so it is (1, 1, 0, -1, -1) along the path (eigenvalue 2; every vector that reflection keeps has a
+smaller one), and node 1, in the middle, has component exactly zero. Either side of it gives
+12/16 - (10/16)^2 - (6/16)^2 = 7/32, and node 5 may be in either group: four partitions and no other."""
+import os
+import sys
+import unittest
+from fractions import Fraction
+from itertools import product
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "harness")]
+import common  # noqa: E402
+
+from runner import leading_eigen as le  # noqa: E402
+from runner import verify  # noqa: E402
+from runner.schema import Outcome  # noqa: E402
+
+FIXTURES = os.path.join(ROOT, "harness", "fixtures")
+S007 = (6, [(2, 3), (1, 4), (1, 3), (0, 4), (1, 3)], [2.0, 2.0, 1.0, 2.0, 1.0])
+S030 = (6, [(0, 2), (0, 3), (0, 5), (1, 3), (1, 4), (1, 5)], None)     # two attainable modularities
+FREE = ("gnp_und_sparse", "kite", "multi_loops_und", "two_triangles_isolate")
+
+
+def partitions(n):
+    """Every partition of n nodes as restricted growth labels."""
+    out = [[0]]
+    for _ in range(n - 1):
+        out = [p + [c] for p in out for c in range(max(p) + 2)]
+    return out
+
+
+def canonical(labels):
+    seen = {}
+    return tuple(seen.setdefault(x, len(seen)) for x in labels)
+
+
+def naive(n, edges, weights):
+    """The partitions the method reaches, enumerated with no use of the module: every side of every
+    node of zero component, at every division, and every group of linked nodes for a node without ties."""
+    a = np.zeros((n, n))
+    for i, (s, t) in enumerate(edges):
+        w = 1.0 if weights is None else weights[i]
+        a[s, t] += w
+        a[t, s] += w
+    k, m2 = a.sum(1), a.sum()
+    b0 = a - np.outer(k, k) / m2
+
+    def reach(g):
+        b = b0[np.ix_(g, g)]
+        b = b - np.diag(b.sum(1))
+        vals, vecs = np.linalg.eigh(b)
+        if len(g) < 2 or vals[-1] < 1e-9:
+            return {frozenset([frozenset(g)])}
+        u, out = vecs[:, -1], set()
+        for side in product((1, -1), repeat=len(g)):
+            if any(abs(x) > 1e-9 and x * s < 0 for x, s in zip(u, side)):
+                continue
+            s = np.array(side, float)
+            if s @ b @ s < 1e-9:
+                out.add(frozenset([frozenset(g)]))
+                continue
+            p, q = [v for v, x in zip(g, side) if x > 0], [v for v, x in zip(g, side) if x < 0]
+            out |= {x | y for x in reach(p) for y in reach(q)}
+        return out
+    linked = [v for v in range(n) if a[v].any()]
+    apart = [v for v in range(n) if not a[v].any()]
+    found = set()
+    for p in reach(linked):
+        groups = list(p)
+        for where in product(range(len(groups)), repeat=len(apart)):
+            lab = {v: c for c, g in enumerate(groups) for v in g}
+            lab.update(zip(apart, where))
+            found.add(canonical([lab[v] for v in range(n)]))
+    return found
+
+
+def from_components(n, edges):
+    """Labels of the same divisions started from the connected components, a node without ties put in
+    the first group; None for a network whose ties are in one component."""
+    div, todo = le.Divisions(n, edges), []
+    left = set(div.linked)
+    while left:
+        c, new = set(), {min(left)}
+        while new:
+            c |= new
+            new = {b for a in new for b in left if div.a[a][b]} - c
+        todo.append(frozenset(c))
+        left -= c
+    if len(todo) < 2:
+        return None
+    lab, k = [0] * n, 0
+    while todo:
+        g = todo.pop(0)
+        signs = div.signs(g)
+        if signs and div.raises(signs[0], signs[1] | signs[2]):
+            todo += [signs[0], signs[1] | signs[2]]
+            continue
+        for v in g:
+            lab[v] = k
+        k += 1
+    return lab
+
+
+class Freedom(unittest.TestCase):
+    def test_the_graph_of_seed_28492_has_its_four_partitions(self):
+        div = le.Divisions(*S007)
+        got = {canonical(p) for p in partitions(6) if div.valid(p)[0]}
+        self.assertEqual(got, {(0, 1, 1, 1, 0, 0), (0, 1, 1, 1, 0, 1), (0, 0, 1, 1, 0, 0), (0, 0, 1, 1, 0, 1)})
+        self.assertEqual(div.values(), [Fraction(7, 32)])
+        self.assertTrue(div.free())
+
+    def test_valid_is_exactly_the_enumeration(self):
+        """All 203 partitions of six nodes, on graphs with and without a free node."""
+        graphs = [S007, S030, (6, S007[1], None), (6, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)], None),
+                  (6, [(0, 1), (1, 2), (0, 2), (3, 4)], None), (6, [(0, 1), (0, 2), (1, 2), (2, 3), (3, 4)], None)]
+        decided = 0
+        for g in graphs:
+            div = le.Divisions(*g)
+            try:
+                div.values()
+            except le.Unresolved:
+                continue
+            decided += 1
+            got = {canonical(p) for p in partitions(6) if div.valid(p)[0]}
+            self.assertEqual(got, naive(*g), g)
+            self.assertLess(len(got), 203)
+        self.assertGreaterEqual(decided, 4)
+
+    def test_a_start_from_the_components_is_no_answer_of_its_own(self):
+        """igraph's default starts from the connected components (fuzz.md, C36). On s007_gnp_sparse of run
+        51487411147 the leading eigenvector of the whole network puts node 7 with 1 and 2; igraph's
+        partition, of higher modularity, is not one the method reaches."""
+        div = le.Divisions(8, [(0, 3), (0, 5), (0, 6), (1, 2), (3, 4), (3, 5), (3, 6), (4, 6), (5, 7)])
+        self.assertEqual(div.valid([0, 1, 1, 0, 0, 0, 0, 2]), (True, ""))
+        ok, why = div.valid([0, 1, 1, 2, 2, 0, 2, 0])
+        self.assertFalse(ok)
+        self.assertIn("opposite sign", why)
+        self.assertEqual([round(float(x), 8) for x in div.values()], [0.17901235])
+        rng, seen = np.random.default_rng(36), {True: 0, False: 0}
+        while min(seen.values()) < 12:
+            n = int(rng.integers(5, 9))
+            edges = [(a, b) for a in range(n) for b in range(a + 1, n) if rng.random() < 0.3]
+            try:
+                le.Divisions(n, edges).values()             # every division met is determined
+                start = from_components(n, edges)
+                if start is None:
+                    continue
+                right = naive(n, edges, None)
+                self.assertEqual(le.Divisions(n, edges).valid(start)[0], canonical(start) in right, (n, edges))
+            except le.Unresolved:
+                continue
+            seen[canonical(start) in right] += 1
+
+    def test_modularities(self):
+        params = {"fn": "leading_eigen", "weighted": False}
+        div = le.of_graph(params, *S030, False)
+        self.assertEqual(div.values(), [Fraction(1, 9), Fraction(1, 6)])
+        for q, ok in ((1 / 9, True), (1 / 6, True), (0.0, False), (1 / 9 + 1e-9, False), (0.25, False),
+                      (float("nan"), False)):
+            self.assertEqual(le.check(div, params, [q], 1e-12, 1e-14)[0], ok, q)
+        self.assertFalse(le.check(div, params, [1 / 9, 1 / 6], 1e-12, 1e-14)[0])
+        # one attainable modularity: the value is unique and compared as any other
+        self.assertIsNone(le.of_graph(dict(params, weighted=True), *S007, False))
+
+
+class PlantedWrongPartitions(unittest.TestCase):
+    PARAMS = {"fn": "leading_eigen", "weighted": True, "output": "membership"}
+
+    def test_wrong_partitions_of_the_graph_of_seed_28492(self):
+        div = le.of_graph(self.PARAMS, *S007, False)
+        for why, bad in (("node 3, of negative component, with 0 and 4", [0, 0, 1, 0, 0, 0]),
+                         ("the free node in a group of its own", [0, 2, 1, 1, 0, 0]),
+                         ("the node without ties in a group of its own", [0, 0, 1, 1, 0, 2]),
+                         ("no division", [0, 0, 0, 0, 0, 0]),
+                         ("a division too many", [0, 0, 1, 2, 0, 0]),
+                         ("a node without a label", [0, 0, 1, 1, 0, float("nan")]),
+                         ("a node left out", [0, 0, 1, 1, 0])):
+            self.assertFalse(le.check(div, self.PARAMS, bad, 0, 0)[0], why)
+        self.assertEqual(le.check(div, self.PARAMS, [7, 7, 3, 3, 7, 3], 0, 0), (True, ""))
+
+
+class Corpus(unittest.TestCase):
+    def test_the_manifest_lists_exactly_the_fixtures_with_a_free_node(self):
+        """The definition's undefined_on of the partition is the classifier's list, no hand choice, and
+        the modularity is unique on every fixture (so that entry declares none)."""
+        man = common.load_area("groups")
+        found = [f for f in common.fixture_names()
+                 if le.not_unique(man["leading_eigen_membership"]["params"], os.path.join(FIXTURES, f)) is not None]
+        self.assertEqual(sorted(found), sorted(FREE))
+        self.assertEqual(sorted(man["leading_eigen_membership"]["oracles"]["definition"]["undefined_on"]), sorted(FREE))
+        for entry in ("leading_eigen", "leading_eigen_weighted"):
+            self.assertEqual([f for f in common.fixture_names() if le.not_unique(
+                man[entry]["params"], os.path.join(FIXTURES, f)) is not None], [])
+
+    def meta(self, fixture):
+        return {"decl": "subspace", "special": None, "mode": "partition", "fixture": fixture,
+                "params": {"fn": "leading_eigen", "weighted": False, "output": "membership"},
+                "subspace": {"dir": os.path.join(FIXTURES, fixture), "uniqueness": "leading_eigen", "rel": 0.0,
+                             "abs": 0.0, "golden_cell": None}}
+
+    def test_the_verify_lane_accepts_the_definitions_partition_and_refuses_a_moved_node(self):
+        for fixture in FREE:
+            m = self.meta(fixture)
+            with open(os.path.join(ROOT, "harness", "golden", "definition", fixture,
+                                   "leading_eigen_membership.csv"), encoding="utf-8") as f:
+                good = [float(x) for x in f.read().split()[1:]]
+            tol = {"abs": 0.0, "rel": 0.0}
+            out, detail, cls = verify.settle(m, good, [], tol, None, None)
+            self.assertEqual((out, cls), (Outcome.match, verify.SUBSPACE_CHECKED), detail)
+            div = le.not_unique(m["params"], m["subspace"]["dir"])
+            moved = 0
+            first = div.signs(frozenset(div.linked))
+            for v in sorted(first[0])[:3]:
+                bad = list(good)
+                bad[v] = good[min(first[1])]
+                out, _d, _c = verify.settle(m, bad, [], tol, None, None)
+                moved += out == Outcome.mismatch_value
+            self.assertEqual(moved, min(3, len(first[0])), fixture)
+            self.assertEqual(verify.settle(m, good[:-1], [], tol, None, None)[0], Outcome.mismatch_shape)
+            self.assertEqual(verify.settle(m, [float("nan")] * len(good), [], tol, None, None)[0],
+                             Outcome.mismatch_value)
+
+
+if __name__ == "__main__":
+    unittest.main()

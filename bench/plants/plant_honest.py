@@ -16,7 +16,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, main  # noqa: E402
+from common import Adapter, main, node_digest  # noqa: E402
 
 
 def spin(seconds):
@@ -49,15 +49,15 @@ def linger(G, ctx):
 
 
 def bfs(adj, s, limit=None):
-    seen, q = {s}, [s]
+    seen, q = {s: 0}, [s]
     for u in q:
         if limit is not None and len(seen) >= limit:
             break
         for v in adj[u]:
             if v not in seen:
-                seen.add(v)
+                seen[v] = seen[u] + 1
                 q.append(v)
-    return len(seen)
+    return seen  # the depth of every node reached
 
 
 class Honest(Adapter):
@@ -74,7 +74,7 @@ class Honest(Adapter):
             "alloc": lambda G, c: alloc() and None,
             "alloc_child": lambda G, c: alloc_child(),
             "rest": lambda G, c: time.sleep(0.05),
-            "bfs": lambda G, c: (lambda r: lambda: {"reached": r})(
+            "bfs": lambda G, c: (lambda r: lambda: node_digest([r.get(v, -1) for v in range(c.n)], c, reached=len(r)))(
                 bfs(G, c.sources[0], None if self.measures_fraction >= 1 else int(self.measures_fraction * c.n))),
         }
 

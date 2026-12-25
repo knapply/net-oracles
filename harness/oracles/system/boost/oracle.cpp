@@ -142,7 +142,7 @@ template <class Graph> static void all_measures(const Fx& f) {
     typename DP::matrix_type dm(n); typename DP::matrix_map_type dmap(dm, g);
     floyd_warshall_all_pairs_shortest_paths(g, dmap, weight_map(get(edge_weight, g)));
     all_closeness_centralities(g, dmap, cm);
-    std::vector<double> r; for (int v = 0; v < n; v++) r.push_back(mark(c[v])); put1(f, "closeness", r);
+    std::vector<double> r; for (int v = 0; v < n; v++) r.push_back(c[v] < std::numeric_limits<double>::min() ? 0.0 : c[v]); put1(f, "closeness", r);  // 1 / DBL_MAX: an unreachable node
   });
   attempt<Graph>(f, "eccentricity", [&] {
     typedef exterior_vertex_property<Graph, double> EP; typename EP::container_type e(n); typename EP::map_type em(e, g);
@@ -239,6 +239,7 @@ int main(int argc, char** argv) {
   std::sort(dirs.begin(), dirs.end());
   for (auto& d : dirs) {
     Fx f = load(d);
+    if (f.n == 0) continue;       // the measures have no value without nodes, and the driver crashes there
     if (f.directed) { all_measures<DG>(f); directed_only<DG>(f); cycle_ratios(f); }
     else { all_measures<UG>(f); undirected_only<UG>(f); }
   }

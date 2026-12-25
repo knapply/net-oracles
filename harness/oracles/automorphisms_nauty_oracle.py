@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aut_reduce import (color_ids, first_appearance, limbs16, perturbed_pairs,  # noqa: E402
                         reduce_graph, relabeled, rev_pairs, user_colors)
 import unit  # noqa: E402
+from nauty_limit import call  # noqa: E402
 
 ORACLE = "nauty"
 AREA = "automorphisms"
@@ -53,9 +54,9 @@ def nauty_graph(n_nodes, edges, directed, colors):
                          vertex_coloring=cells)
 
 
-def group_facts(n_nodes, edges, directed, colors, n_original):
+def group_facts(n_nodes, edges, directed, colors, n_original, key):
     graph = nauty_graph(n_nodes, edges, directed, colors)
-    _, _, _, orbits, _ = pynauty.autgrp(graph)
+    _, _, _, orbits, _ = call("autgrp", graph, key)
     first = first_appearance(orbits[:n_original])
     order, colors = 1, list(colors)
     while True:
@@ -68,13 +69,13 @@ def group_facts(n_nodes, edges, directed, colors, n_original):
         node = pending[0]
         order *= sizes[orbits[node]]
         colors[node] = max(colors) + 1
-        _, _, _, orbits, _ = pynauty.autgrp(nauty_graph(n_nodes, edges, directed, colors))
+        _, _, _, orbits, _ = call("autgrp", nauty_graph(n_nodes, edges, directed, colors), key)
 
 
-def canonical_key(n_nodes, edges, directed, colors):
+def canonical_key(n_nodes, edges, directed, colors, key):
     graph = nauty_graph(n_nodes, edges, directed, colors)
-    return (n_nodes, pynauty.certificate(graph),
-            tuple(colors[v] for v in pynauty.canon_label(graph)))
+    return (n_nodes, call("certificate", graph, key),
+            tuple(colors[v] for v in call("canon_label", graph, key)))
 
 
 def compute(fx, spec):
@@ -82,12 +83,12 @@ def compute(fx, spec):
     pairs = list(zip(fx.src, fx.tgt))
     kind, mode = e.get("colors", "none"), e.get("edges", "simple")
     base = user_colors(fx.n, kind)
+    cache = (fx.name, kind, mode)
     n_nodes, edges, tuples, n_original = reduce_graph(fx.n, pairs, fx.directed, base, mode)
     if e["fn"] == "automorphism":
-        cache = (fx.name, kind, mode)
         if cache not in FACTS:
             (colors,) = color_ids(tuples)
-            FACTS[cache] = group_facts(n_nodes, edges, fx.directed, colors, n_original)
+            FACTS[cache] = group_facts(n_nodes, edges, fx.directed, colors, n_original, cache)
         order, labels = FACTS[cache]
         return labels if e["output"] == "orbits" else limbs16(order)
 
@@ -97,8 +98,8 @@ def compute(fx, spec):
             moved[perm[v]] = base[v]
         o_nodes, o_edges, o_tuples, _ = reduce_graph(fx.n, other_pairs, fx.directed, moved, mode)
         mine, theirs = color_ids(tuples, o_tuples)
-        return (canonical_key(n_nodes, edges, fx.directed, mine)
-                == canonical_key(o_nodes, o_edges, fx.directed, theirs))
+        return (canonical_key(n_nodes, edges, fx.directed, mine, cache)
+                == canonical_key(o_nodes, o_edges, fx.directed, theirs, cache))
     if e["check"] == "relabelings":
         return [sum(same(*relabeled(fx.n, pairs, fx.directed, f"nauty-{fx.name}-{s}"))
                     for s in range(RELABELINGS))]

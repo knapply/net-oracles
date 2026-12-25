@@ -375,11 +375,14 @@ Which tools need care:
      affected goldens once under the pin (with N6). Then `identical` can
      be required for every entry that is not iterative. Not done here: it
      rewrites goldens. This branch adds the recording step only.
-4. **The runner has two degree digests**: `graphio.degree_digest`
+     (Done on 23 December 2026: `KERNEL` in `run_oracles.py` and
+     `[children.env_x86_64]` in `runner/config.toml`.)
+4. **The runner had two degree digests**: `graphio.degree_digest`
    (decimal text; the host's `describe` path) and `known.digest_degrees`
-   (u32; the verify lane's catalog). A tool module that answers
-   `describe` fails the verify lane's load proof; units answer
-   `load_report` with the verify lane's digest.
+   (u32; the verify lane's catalog), so a tool module that answered
+   `describe` failed the verify lane's load proof. Settled: there is one,
+   `graphio.degree_digest` (u32), and `describe` is tested through
+   `verify` (`runner/tests/test_verify_run.py`).
 5. **`golden/networkx/VERSION` depended on which script wrote last**
    (`automorphisms` wrote `networkx 3.7 (vf2pp_is_isomorphic)`, the rest
    `networkx 3.7`). Units of one tool must name one version; the adapter

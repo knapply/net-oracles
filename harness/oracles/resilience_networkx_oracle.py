@@ -5,7 +5,7 @@ degree, closeness, and betweenness (Everett and Borgatti 1999).
 NetworkX measures group closeness by distances *to* the group in directed
 graphs, so the out-mode variants run on the reversed graph. Group
 betweenness runs on the simple graph (NetworkX counts parallel edges as one
-path). Undefined values are written as -1, as every oracle script of the area does.
+path). Undefined values are written nan.
 
     python3 oracles/resilience_networkx_oracle.py
 """
@@ -68,9 +68,10 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
-        return None
-    return compute(spec, fx)
+    try:
+        return compute(spec, fx)
+    except ZeroDivisionError as exc:           # no node outside the group
+        raise unit.Refused(f"ZeroDivisionError: {exc}") from exc
 
 
 if __name__ == "__main__":

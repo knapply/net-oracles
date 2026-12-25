@@ -74,13 +74,15 @@ counts_no_loops <- function(e, meta) {
   a
 }
 
-hits_vector <- function(f, g) {
-  v <- f(g, weights = NA)
-  if (is.list(v)) v <- v$vector
-  v
+# Both HITS vectors of a graph from one call, kept for the entry of the other vector: where the
+# leading singular value is repeated, hub_score and authority_score called one after the other, even
+# from the same seed, may return vectors of two different solutions (runner/hits_spectrum.py pair_check).
+hits_both <- function(fx) {
+  if (is.null(fx$hits)) fx$hits <- igraph::hits_scores(fx$g, weights = NA)
+  fx$hits
 }
 
-igraph_values <- function(variant, spec, g, e, meta, w) {
+igraph_values <- function(variant, spec, g, e, meta, w, fx) {
   n <- meta$n
   v0 <- 0:(n - 1)
   wt <- if (meta$weighted) igraph::E(g)$weight else NULL
@@ -121,8 +123,8 @@ igraph_values <- function(variant, spec, g, e, meta, w) {
       g, exponent = fraction_valued("exponent"))),
     bonacich_weighted_rescale = quiet(igraph::power_centrality(
       g, exponent = fraction_valued("exponent"), rescale = TRUE)),
-    hits_authorities = quiet(hits_vector(igraph::authority_score, g)),
-    hits_hubs = quiet(hits_vector(igraph::hub_score, g)),
+    hits_authorities = quiet(hits_both(fx)$authority),
+    hits_hubs = quiet(hits_both(fx)$hub),
     assortativity_degree = igraph::assortativity_degree(g, directed = TRUE),
     assortativity_degree_undirected = igraph::assortativity_degree(g, directed = FALSE),
     assortativity_nominal = igraph::assortativity_nominal(g, types = v0 %% 3 + 1,
@@ -179,8 +181,8 @@ ei_from_mixing <- function(m, out) {
 # which already counts both ends of an undirected tie; twice it in a
 # digraph), external ties (the rest of row and column g, halved in an
 # undirected network), the internal share and (size - 1) / (n - 1). A share
-# with a zero denominator (a group without ties, or n = 1) is -1, as the
-# definition oracle writes it.
+# with a zero denominator (a group without ties, or n = 1) is 0 / 0: no
+# value, written nan, as the definition oracle writes it.
 shares_from_mixing <- function(m, meta) {
   n <- meta$n
   rows <- lapply(seq_len(nrow(m)), function(g) {
@@ -188,7 +190,7 @@ shares_from_mixing <- function(m, meta) {
     i <- if (meta$directed) 2 * m[g, g] else m[g, g]
     e <- if (meta$directed) off else off / 2
     size <- sum((0:(n - 1)) %% 3 == g - 1)
-    c(size, i, e, if (i + e == 0) -1 else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else -1)
+    c(size, i, e, if (i + e == 0) NaN else i / (i + e), if (n >= 2) (size - 1) / (n - 1) else NaN)
   })
   do.call(rbind, rows)
 }
@@ -271,7 +273,7 @@ load_fixture <- function(name) {
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$n == 0) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w)    # an error is reported by run_oracle
+  igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w, fx)    # an error is reported by run_oracle
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
   if (fx$n > 0) sna_values(variant, fx$m, fx$meta, fx$w, fx$e)

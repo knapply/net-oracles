@@ -8,7 +8,7 @@ parent: Tools
 
 # multinet
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>multinet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not recorded</td></tr><tr><td>License</td><td>see package DESCRIPTION</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=multinet></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#magnani2021analysis">magnani2021analysis</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>multinet</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>License</td><td>see package DESCRIPTION</td></tr><tr><td>Homepage</td><td><https://cran.r-project.org/package=multinet></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#magnani2021analysis">magnani2021analysis</a></td></tr></tbody></table></div>
 
 ## How it was run
 
@@ -22,5 +22,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Measures
 
-<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees</th></tr></thead><tbody><tr><td>Signed and multilayer</td><td>Multilayer networks</td><td><a href="../measures/signed-and-multilayer/multilayer.html">Multilayer networks</a></td><td><a href="../measures/signed-and-multilayer/multilayer.html#multilayer">Multilayer networks (node-layers, supra-adjacency)</a></td><td><a class="st st-t st-docs" href="../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not run: multinet is documented-only in this survey; listed in its documentation. <a href="../measures/signed-and-multilayer/multilayer.html#why-multilayer-multinet">details</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees</th></tr></thead><tbody><tr><td>Signed and multilayer</td><td>Multilayer networks</td><td><a href="../measures/signed-and-multilayer/multilayer.html">Multilayer networks</a></td><td><a href="../measures/signed-and-multilayer/multilayer.html#multilayer">Multilayer networks (node-layers, supra-adjacency)</a></td><td><a class="st st-t st-docs" href="../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td></td><td>Not compared: multinet was never run here; only its documentation was read. <a href="../measures/signed-and-multilayer/multilayer.html#why-multilayer-multinet">details</a></td></tr></tbody></table></div>
 {% endraw %}

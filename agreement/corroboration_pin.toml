@@ -35,11 +35,22 @@
 # NetworkX's reading so that its declared difference is held to a value (same_as).
 # 151 to 154 (batch-3, merge of corroborate-7): the three pn_centrality*_coupled entries, signnet's own
 # directed system written out from its code ([[restated]]). They are new; no entry lost a source.
+# 154 to 149 (batch-4, merge of tool-readings): five of those six entries are marked `reading` in
+# agreement/lineage.toml, as every entry of harness/manifest/readings.yaml is. A reading says what one
+# tool computes; it is counted apart, never as a source or as an answer waiting for one.
+# 144 from 149 and uncorroborated_rows 5589 from 5705 (24 December 2026, loose-ends in batch-4): entries whose
+# second source answers again, and rows where no value exists and both sides now say so.
 # 154 to 157 (key-teeth), a raise: gb_dedensify, centralization_degree and motif_census_4_directed restate one
 # tool by rule 4b of agreement/lineage.toml and had been counted as two sources. No value changed.
 # 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
 # eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
 # gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
+# 164 with batch-4 (144 of its own and these 20 of key-teeth); no entry lost a source otherwise.
+# 164 to 166 (defs-fix), a raise: krackhardt_dimensions restates sna's documentation (the chapter it
+# cites was not read: agreement/lineage.toml), so its agreement with sna is one source and it had been
+# counted as two; and color_largest_first_successors, new, writes out NetworkX's reading of a digraph
+# (a node avoids its successors' colours only, finding F220) so that the declared difference of
+# color_largest_first is held to a value. No value of krackhardt_dimensions changed.
 # 174 to 151 (corroborate-9): the 17, centralization_degree and gmx entries of the same matrices have second sources:
 # graph-tool's spectral module (adjacency, modularity, transition, normalized and signless Laplacian, incidence),
 # rustworkx (adjacency), igraph (modularity matrix, strength assortativity), scikit-network (transition, signless),
@@ -71,8 +82,17 @@
 # picks the nearest three.
 # 202 to 192 (single-fix with corroborate-9's last commits): of the entries that branch settled, classical_mds_stress
 # stays here (its formula over a tool's points is ours).
-uncorroborated_entries = 192
-no_reference_entries = 37
+# 37 to 38 (defs-fix): bcapprox_spread, new, a bound on the spread of the sampled betweenness
+# (agreement/no_second_source.toml, kind bound).
+# 192 to 194 (single-fix with batch-5), a raise. In: krackhardt_dimensions and color_largest_first_successors, which
+# restate one tool's rule, and three that wait for the hosted update (ord_dijkstra_unit and ord_dijkstra_weighted for
+# graph-tool's values with NA for the parent of the source, panther for NetworkX's larger sample). Out:
+# classical_mds_stress has a second source, and nxo_harmonic_function_30_steps and nxo_local_global_weighted_12_steps
+# are counted as readings.
+uncorroborated_entries = 194
+# 37 to 42 (single-fix with batch-5), a raise: bcapprox_spread is a bound; gen_havel_hakimi, gen_kleitman_wang,
+# rst_pair_freq_nx and rst_pair_freq_nx_weighted have no value until the hosted update writes them.
+no_reference_entries = 42
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -359,11 +379,25 @@ no_reference_entries = 37
 # concor_depth2 24, balanced_triads 5, girvan_newman_membership 5) and 105 come with five new entries
 # that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
+# 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
+# 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
+# 5589 to 5583 (review-evidence in batch-4): keyplayer agrees without its factor on six rows more.
 # 5900 to 5990 (key-teeth): the 90 rows of the three entries above (37, 37 and 16).
 # 5990 to 6401 (key-teeth): 411 rows of 19 further [[restated]] entries, twins of listed ones: gm_* matrices 148
 # (adjacency 37 and 12, modularity 34 and 12, incidence 37, normalized Laplacian 12 and 4, its directed rows
 # only: graspologic holds the 31 undirected ones), gmx_* and gsp_* matrices and spectra 174, largest
 # eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
+# cx_second_order (batch-3) is the walk of the paper that names it, no longer one tool's restated: 4 of its rows have
+# two sources where that walk and NetworkX's are the same. NetworkX's walk is a reading (harness/manifest/readings.yaml).
+# 6080 with batch-4: 5583 of its own, 501 of key-teeth, less these 4.
+# 6080 to 6117 (defs-fix), with the raise of the entries above: krackhardt_dimensions 37 rows of one
+# source (36 had counted as corroborated, 1 was a split), color_largest_first_successors 16 new rows on the
+# directed fixtures, and color_largest_first down from 37 to 22: on 15 directed fixtures NetworkX differs
+# from the definition (the underlying undirected graph) as declared, so those rows are not value-checked.
+# 6117 to 6119 (alarms-fix), a raise audited in corroboration_raise.tsv: rustworkx's eigenvector, Katz
+# and PageRank and graphblas-algorithms' iterative measures are NetworkX's lineage
+# (agreement/lineage.toml), so eigenvector_networkx on empty and single_node, where the three had
+# agreed against graph-tool, has one source on each side.
 # 6401 to 5817 (corroborate-9): 584 rows of the 26 entries above and their partial twins. Of the 19 entries added last,
 # 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
 # writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
@@ -381,8 +415,19 @@ no_reference_entries = 37
 # 7896 to 7615 (the same merge).
 # 7615 to 7620 (single-fix), a raise: PN centrality on the directed pair and ring (5 rows). The hand-solved cases take
 # the definition's own reading of a directed network, which nobody has confirmed ([[unsettled]] in lineage.toml).
-uncorroborated_rows = 7620
-unexplained_entries = 0
+# 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
+# multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
+# 7620 to 7505 (single-fix with batch-5): 311 rows leave (readings 84, the power-law fits, the cycle and order sets where
+# a limit of the script had stood for a value, color_largest_first on directed networks 15) and 196 come. Of these 80
+# wait for the hosted update: 69 of ord_dijkstra_unit, ord_dijkstra_weighted and ord_bidir_dijkstra, 10 of panther, 1 of
+# nxs_from_prufer; the others are krackhardt_dimensions 36, color_largest_first_successors 16, 39 of the centre, the
+# periphery and the barycentre of a disconnected network, where a tool's error is no longer an answer, and
+# mixing_expansion_weighted 10.
+uncorroborated_rows = 7505
+# 0 to 5 (single-fix with batch-5), a raise that ends with the hosted update: gen_havel_hakimi, gen_kleitman_wang, panther,
+# rst_pair_freq_nx and rst_pair_freq_nx_weighted wait for values their scripts can already write. Waiting is no reason
+# (agreement/no_second_source.toml), so they are counted here.
+unexplained_entries = 5
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
@@ -396,4 +441,8 @@ unexplained_entries = 0
 # harness/constant_references.tsv; an entry with rows of an answered -1 keeps those rows).
 # 65 to 72 (the same merge): corroborate-9's seven object checks. They are a real check (25 of the 72 are: the runner
 # tests the answered object and a planted wrong one fails), and the count says so apart from the other 47.
-constant_entries = 72
+# 54 to 56 (defs-fix): color_largest_first_valid and color_saturation_largest_first_valid, new object checks
+# on every graph (harness/constant_references.tsv outcome b).
+# 72 to 74 (single-fix with batch-5): the same two. 37 of the 74 are a real check, up from 25: twelve entries that compared
+# a 1 with a 1 are now answered with the object, and the runner tests it.
+constant_entries = 74

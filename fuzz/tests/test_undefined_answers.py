@@ -37,8 +37,10 @@ class ZeroStrength(NeedsNumpy):
 
     def test_a_node_whose_edges_all_weigh_0_has_no_walk(self):
         import partitions_exact as pe
+        import unit
         edges = [(0, 1), (1, 2), (2, 3)]
-        self.assertIsNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, True))
+        with self.assertRaises(unit.Refused):            # no value, with its reason
+            pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, True)
         self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 0.0, 1.0]), 4, True))
         self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, False))
 
@@ -124,7 +126,7 @@ class SmallestGraphs(NeedsNumpy):
     def test_the_empty_graph_is_its_own_k_factor(self):
         import structure_nx_definition_oracle as sn
         self.assertEqual(sn._kfactor(graph(0, []), {}), [0, 0, 0])
-        self.assertEqual(sn._kfactor(graph(1, []), {}), [-1, -1, -1])
+        self.assertTrue(all(x != x for x in sn._kfactor(graph(1, []), {})))       # none exists: nan, three times
 
 
 class NothingToDivideBy(NeedsNumpy):

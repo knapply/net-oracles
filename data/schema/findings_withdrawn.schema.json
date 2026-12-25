@@ -1,0 +1,24 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "findings_withdrawn.json",
+ "description": "Findings that were published and taken back, with the reason. Their ids are not used again and their links lead to this list.",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "id",
+   "why"
+  ],
+  "properties": {
+   "id": {
+    "type": "string",
+    "pattern": "^F[0-9]{3}$"
+   },
+   "why": {
+    "type": "string",
+    "minLength": 20
+   }
+  }
+ }
+}

@@ -491,9 +491,9 @@ class RealNetworks(unittest.TestCase):
 
 # Committed summaries that do not hold every row of their vector: no projections, and no hash on a
 # row that is compared exactly. They were written before summaries of groups carried the hash of the
-# group sizes, a hash that survives infinities and the projections of the members; a regeneration
-# of their packs removes them. The number may only fall.
-UNBOUND_MAX = 39
+# group sizes, a hash that survives infinities and the projections of the members; update run
+# 51549781643 regenerated every pack and none is left. The number may only fall.
+UNBOUND_MAX = 0
 
 
 class CommittedSummariesBindEveryRow(unittest.TestCase):

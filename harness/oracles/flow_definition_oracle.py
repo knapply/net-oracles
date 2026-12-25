@@ -15,7 +15,7 @@ algorithm.
 
 The flow problem of a fixture (terminals, capacities, costs, node
 capacities) is the one manifest/flow.yaml describes.
-Results that do not exist are written as -1.
+Too few nodes for the terminals is no flow problem (unit.Refused); adjacent terminals have no node cut (NA).
 
     python3 oracles/flow_definition_oracle.py
 """
@@ -23,20 +23,23 @@ Results that do not exist are written as -1.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "flow"
 MAX_NODES = 20
 GH_MAX_NODES = 20
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
+NO_FLOW = "fewer nodes than terminals: a source would be a sink, no flow problem"
 
 
 def problem(fx, multi=False):
@@ -80,12 +83,31 @@ def feasible_mask(idx, sources, sinks):
     return mask
 
 
+def exact_capacities(fx, cap, sides):
+    """The capacity of each node subset in `sides` as an integer, all in one unit: the capacities are taken as
+    the decimals they are written as, so that two sums equal on paper are equal here."""
+    exact = [Fraction(repr(float(c))) for c in cap]
+    unit_ = math.lcm(*(c.denominator for c in exact))
+    total = np.zeros(len(sides), dtype=object)
+    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a == b or cap[e] == 0:
+            continue
+        ina, inb = (sides >> a) & 1, (sides >> b) & 1
+        crossing = (ina > inb) if fx.directed else (ina != inb)
+        total[crossing] += int(exact[e] * unit_)
+    return total
+
+
 def min_cuts(fx, sources, sinks, cap):
+    """The least capacity, and the union and the intersection of the source sides that reach it exactly: a cut
+    above the minimum by however little is not a minimum cut. The tolerance only picks what is summed exactly."""
     idx, total = cut_capacities(fx, cap)
     mask = feasible_mask(idx, sources, sinks)
     best = total[mask].min()
-    tol = 1e-9 * max(1.0, abs(best))
-    sides = idx[mask & (total <= best + tol)]
+    near = 1e-9 * max(1.0, sum(abs(c) for c in cap))
+    sides = idx[mask & (total <= best + near)]
+    exact = exact_capacities(fx, cap, sides)
+    sides = sides[exact == exact.min()]
     union = np.bitwise_or.reduce(sides)
     inter = np.bitwise_and.reduce(sides)
     return best, int(union), int(inter)
@@ -181,18 +203,18 @@ def compute(spec, fx):
     if fn == "max_flow_min_cost":
         p = problem(fx)
         if p is None:
-            return [MISSING, MISSING]
+            raise unit.Refused(NO_FLOW)
         return lp_max_flow_min_cost(fx, p[2], p[3])
     if fx.n > MAX_NODES:
         return None
     if fn == "min_node_cut":
         if fx.n < 2:
-            return [MISSING]
+            raise unit.Refused(NO_FLOW)
         w = [float(v % 3 + 1) for v in range(fx.n)] if e.get("weighted") else [1.0] * fx.n
         return [min_node_cut(fx, w)]
     p = problem(fx, e.get("multi", False))
     if p is None:
-        return [MISSING]
+        raise unit.Refused(NO_FLOW)
     s, t, cap, _ = p
     best, union, inter = min_cuts(fx, s, t, cap)
     if fn == "max_flow":

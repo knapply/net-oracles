@@ -2,8 +2,8 @@
 # Laplacian, normalized Laplacian, signless Laplacian, incidence, oriented
 # incidence, the Hashimoto non-backtracking operator, modularity matrix and
 # transition matrix, as dense matrices) and `graph_spectrum` (their
-# eigenvalues). Format: see ../README.md; runners in
-# the area's definition oracle (through the generic net_run), definition
+# eigenvalues). Format: see ../../README.md; runners in
+# a candidate's adapter (through the generic net_run), definition
 # oracle spectral_matrices_definition_oracle.py, NetworkX oracle
 # spectral_matrices_networkx_oracle.py (also, through NetworkX's builders and
 # line graph, a second source for the signless Laplacian, the transition
@@ -18,8 +18,8 @@
 # a theorem, against the adjacency side: the Ihara-Bass formula
 # det(I - uB) = (1 - u^2)^(m - n) det(I - uA + u^2 (D - I)) for simple
 # undirected networks. Spectra: numpy's LAPACK eigensolver on the definition
-# matrices and NetworkX's own spectrum functions, against the definition's
-# tridiagonal-QL solver; eigenvalues agree to 1e-9 (absolute and relative) on
+# matrices and NetworkX's own spectrum functions; eigenvalues agree to 1e-9
+# (absolute and relative) on
 # networks of up to a few hundred nodes, a loose bound only in comparison
 # with the 1e-12 of exact matrices, justified by the solver's accuracy of
 # about machine epsilon times the matrix norm times n.
@@ -296,7 +296,7 @@ gmx_non_backtracking:
         three included, as the positions of its ones (209 263, 350 218 and 137 904 lines; the
         operator is 0 elsewhere).
     networkx:
-      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
+      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) is NetworkX's; the operator is ours: that matrix less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         Size skip, as for the definition oracle: the dense operator is 15.1 million lines on
@@ -314,20 +314,23 @@ gmx_non_backtracking_ones:
         one line "i j" (0-based row, column) per 1, rows increasing, columns increasing within a
         row; built from the arcs leaving each node, not by scanning the dense matrix
     networkx:
-      call: >-
-        the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a
-        MultiDiGraph) with y not returning to x's tail, as (row, column) of x and y, sorted;
-        not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)
+      call: "the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a MultiDiGraph) are NetworkX's; the selection is ours: those with y not returning to x's tail, as (row, column) of x and y, sorted; not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)"
 
 gmx_ihara_bass:
+  non_numbers: [-inf]
   params: {fn: matrix_operators, kind: non_backtracking, stat: ihara}
   applies_to: undirected
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); simple networks only"
+      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); 0 and -inf where the determinant is 0, decided in whole numbers"
+      undefined_when: [loops, multi_edges]
+      undefined_reason: >-
+        The formula is stated here with the 0/1 adjacency matrix and the degrees of a simple
+        graph (Bass 1992); with a loop or a parallel edge the determinant of the
+        non-backtracking operator is another one.
     networkx:
-      call: "sign and log |det(I - uB)| at u = 0.1, 0.2, B the non-backtracking matrix from nx.line_graph (gmx_non_backtracking's networkx side): the left side of the Ihara-Bass formula"
+      call: "nx.line_graph of the arcs is NetworkX's; the rest is ours: B the non-backtracking matrix made from it (gmx_non_backtracking's networkx side), then sign and log |det(I - uB)| at u = 0.1, 0.2 with numpy (0 and -inf where the determinant is 0, decided in whole numbers), the left side of the Ihara-Bass formula"
       undefined_when: [loops, multi_edges]
       undefined_reason: The Ihara-Bass formula holds for simple networks; the definition side writes nothing for the others.
 
@@ -378,11 +381,16 @@ gsp_modularity:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of A - k k' / 2m; nothing without edges"
+      call: "numpy.linalg.eigvalsh of A - k k' / 2m"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        The modularity matrix A - k k' / 2m divides by 2m, which is zero without edges.
     networkx:
       call: "np.sort(np.real(nx.modularity_spectrum(G)))"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      undefined_when: [multi_edges, edgeless]
+      undefined_reason: >-
+        NetworkX does not implement the modularity matrices for multigraphs. The modularity
+        matrix A - k k' / 2m divides by 2m, which is zero without edges.
 
 gsp_signless_laplacian:
   params: {fn: graph_spectrum, kind: signless_laplacian}
@@ -392,6 +400,6 @@ gsp_signless_laplacian:
     definition:
       call: "numpy.linalg.eigvalsh of D + A"
     networkx:
-      call: "one 0 per bipartite component (nx.is_bipartite), then the largest n - zeros of 2 + nx.adjacency_spectrum(nx.line_graph(G)): D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
+      call: "nx.adjacency_spectrum(nx.line_graph(G)) and nx.is_bipartite are NetworkX's; the spectrum of D + A is ours, made from them: one 0 per bipartite component, then the largest n - zeros of 2 + the line graph's eigenvalues, since D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
       undefined_when: [loops, multi_edges]
       undefined_reason: The line-graph identity holds for simple networks.

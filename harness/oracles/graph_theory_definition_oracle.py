@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -110,7 +110,7 @@ def _threshold_types(fx, e):
         elif dom:
             v, kind = dom[0], 1
         else:
-            return [-1]
+            return [NA]
         left.discard(v)
         peeled.append(kind)
     if peeled:
@@ -120,7 +120,7 @@ def _threshold_types(fx, e):
 
 @measure("gt_threshold_valid")
 def _threshold_valid(fx, e):
-    return [1] if is_threshold_by_subgraphs(fx) else [-1]
+    return [1] if is_threshold_by_subgraphs(fx) else [NA]
 
 
 # ---- feedback sets ------------------------------------------------------------------
@@ -386,7 +386,7 @@ def _voronoi_distance(fx, e):
             out.append(NAN)
             continue
         best = min(d[c][v] for c in centers)
-        out.append(-1.0 if math.isinf(best) else best)
+        out.append(best)
     return out
 
 
@@ -399,7 +399,7 @@ def _voronoi_cells(fx, e):
     out = []
     for v in range(fx.n):
         best = min((d[c][v], i) for i, c in enumerate(centers))
-        out.append(-1 if math.isinf(best[0]) else best[1])
+        out.append(NA if math.isinf(best[0]) else best[1])
     return out
 
 
@@ -472,7 +472,7 @@ def _tsp_exact(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [optimal_tour_length(d)]
+    return [NA] if d is None else [optimal_tour_length(d)]         # NA: no tour
 
 
 @measure("gt_tsp_exact_valid")
@@ -480,7 +480,7 @@ def _tsp_exact_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1]
+    return [NA] if d is None else [1]
 
 
 @measure("gt_tsp_nn_tour")
@@ -492,7 +492,7 @@ def _tsp_nn_tour(fx, e):
     if d is NEGATIVE_CYCLE:
         return None
     if d is None:
-        return [-1]
+        return [NA]         # no tour
     tour, left = [0], set(range(1, len(d)))
     while left:
         u = tour[-1]
@@ -508,7 +508,9 @@ def _tsp_heuristics_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1] * 5
+    if d is None:
+        return [NA]         # no tour
+    return [1] * 5
 
 
 @measure("gt_tsp_heuristics_bound")
@@ -516,7 +518,7 @@ def _tsp_heuristics_bound(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN] * 5
-    return [-1] if d is None else [optimal_tour_length(d)] * 5
+    return [NA] if d is None else [optimal_tour_length(d)] * 5
 
 
 @measure("gt_tsp_christofides_ratio")
@@ -524,7 +526,7 @@ def _tsp_ratio(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [1.5 * optimal_tour_length(d)]
+    return [NA] if d is None else [1.5 * optimal_tour_length(d)]
 
 
 # ---- power-law fits ----------------------------------------------------------------------------
@@ -588,13 +590,13 @@ def fit_discrete(xs, xmin):
     return alpha, loglik_discrete(alpha, xs, xmin), distance_discrete(alpha, xs, xmin)
 
 
-def plfit_defined(fx, xmin):
-    """The likelihood of the tail has a finite maximum exactly when some degree lies above the
-    cut-off: its slope in alpha is n E[ln X] - sum ln x, E[ln X] falls from infinity (alpha -> 1) to
-    ln xmin (alpha -> infinity), and the mean of ln x is above ln xmin when one x is. A tail of equal
-    degrees above the cut-off has one (complete6, cut-off 2: 1.862); a tail all at the cut-off has
-    none (the likelihood rises to 1 as alpha grows without bound), nor does an empty one."""
-    return any(x > xmin for x in above_xmin(fx, xmin))
+def fitted_tail(fx, xmin):
+    """The degrees at or above xmin, where the likelihood has a maximum: some degree is above xmin.
+    With every one at xmin (or none at all) it grows without bound in the exponent, and no fit exists."""
+    xs = above_xmin(fx, xmin)
+    if not any(x > xmin for x in xs):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    return xs
 
 
 def corrected(fx, e, alpha, n):
@@ -603,8 +605,9 @@ def corrected(fx, e, alpha, n):
     (the nodes with a positive degree)."""
     below = e.get("small_sample_below")
     if below and sum(1 for x in degrees(fx) if x >= 1) < below:
-        # one observation: the correction gives 1, and no power law has an exponent of 1 or less
-        return alpha * (n - 1) / n + 1 / n if n > 1 else math.nan
+        if n < 2:
+            raise unit.Refused("one observation: the corrected exponent is 1, where no distribution exists")
+        return alpha * (n - 1) / n + 1 / n
     return alpha
 
 
@@ -612,9 +615,7 @@ def corrected(fx, e, alpha, n):
          "gt_plfit_alpha_continuous_small")
 def _plfit_alpha(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [math.nan]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     if e.get("discrete", True):
         alpha = fit_discrete(xs, xmin)[0]
     else:
@@ -625,9 +626,7 @@ def _plfit_alpha(fx, e):
 @measure("gt_plfit_loglik", "gt_plfit_loglik_small")
 def _plfit_loglik(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [math.nan]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     alpha = corrected(fx, e, alpha_discrete(xs, xmin), len(xs))
     return [alpha if math.isnan(alpha) else loglik_discrete(alpha, xs, xmin)]
 
@@ -635,7 +634,7 @@ def _plfit_loglik(fx, e):
 @measure("gt_plfit_distance")
 def _plfit_distance(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    return [fit_discrete(above_xmin(fx, xmin), xmin)[2]] if plfit_defined(fx, xmin) else [math.nan]
+    return [fit_discrete(fitted_tail(fx, xmin), xmin)[2]]
 
 
 @measure("gt_plfit_xmin", "gt_plfit_xmin_bounded")
@@ -652,7 +651,9 @@ def _plfit_xmin(fx, e):
             continue
         if best is None or d < best[0] - 1e-15:
             best = (d, xmin)
-    return [math.nan] if best is None else [float(best[1])]
+    if best is None:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail" + (" and an exponent in the bound" if bound else ""))
+    return [float(best[1])]
 
 
 def _rows(values):

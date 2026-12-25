@@ -8,7 +8,7 @@ fixture graph is not used. A case result is the node count and edge count,
 then the sorted edge list: an undirected edge as (smaller, larger), an arc as
 (source, target).
 
-Node numbering (also in docs/drafts/convention_atlas.md):
+Node numbering:
 
 - complete bipartite, complete multipartite, star, path, wheel, circulant:
   NetworkX's integer numbering;

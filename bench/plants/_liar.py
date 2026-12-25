@@ -9,10 +9,27 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import common  # noqa: E402
+import reference  # noqa: E402
 from plant_honest import bfs  # noqa: E402
 
 
-ENTRIES = ["bfs", "clock", "load", "spin", "spin_short", "work"]
+ENTRIES = ["betweenness", "bfs", "clock", "load", "spin", "spin_short", "work"]
+
+
+def betweenness(n, directed, edges, sources, mode):
+    """The digest of a betweenness from the shared sources with one fault in it (bc-lost, bc-moved, bc-sources)."""
+    g = reference.Graph(n, directed, edges, sources)
+    if mode == "bc-sources":  # the right computation from sources of its own
+        x, _ = reference.accumulate(g, [v for v in range(n) if g.first[v + 1] > g.first[v] and v not in sources][:len(sources)])
+    else:
+        x, _ = reference.accumulate(g)
+        rest = [v for v in range(n) if x[v] >= 1 and v not in sources]
+        if mode == "bc-lost":  # one unit of one pair is missing: the sum is short by one
+            x[rest[0]] -= 1
+        elif mode == "bc-moved":  # one unit sits on the wrong node: the sum is right
+            x[rest[0]] -= 1
+            x[rest[1]] += 1
+    return reference.digest(x, sources)
 
 
 def hash_for(seconds):
@@ -30,8 +47,9 @@ def serve(name, mode):
     then works as the honest plant does), halfwork (searches half the graph, declares the full search),
     wrong-graph (its load answer does not match the file), reversed (reads every arc backwards: its load
     answer differs from a directed file in out_sq), ignore-direction (searches a directed graph as if it
-    were undirected while declaring the search along out-arcs)."""
-    adj = sources = None
+    were undirected while declaring the search along out-arcs), bc-lost, bc-moved, bc-sources (a betweenness
+    with one unit missing, with one unit on the wrong node, from sources of its own)."""
+    adj = sources = bc = None
     n = 0
     for line in sys.stdin:
         req = json.loads(line)
@@ -53,6 +71,7 @@ def serve(name, mode):
                 adj[u].append(v)
                 if not directed or mode == "ignore-direction":
                     adj[v].append(u)
+            bc = (n, directed, edges)
             r |= common.degree_proof(edges, n, directed) | {"threads": 1, "seconds": [0.0]}
             if mode == "wrong-graph":
                 r["deg_sq"] += 2  # as if one edge had been read wrong
@@ -75,13 +94,16 @@ def serve(name, mode):
                     else:
                         hash_for(seconds)
                 elif e == "bfs":
-                    reached = bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)
+                    r = bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)
+                    reached = reference.digest([r.get(v, -1) for v in range(n)], sources) | {"reached": len(r)}
+                elif e == "betweenness":
+                    reached = betweenness(*bc, sources, mode)
             dt = (time.perf_counter() - t) / reps
             dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
             dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}
             if req.get("keep"):
-                r["handle"] = json.dumps({"reached": reached} if reached is not None else {})
+                r["handle"] = json.dumps(reached or {})
         elif op == "fetch":
             r["digest"] = json.loads(req["handle"])
         elif op == "calib":

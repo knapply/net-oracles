@@ -49,6 +49,7 @@ infinity as inf (reference format 2).
 
 from __future__ import annotations
 
+import decimal
 import heapq
 import itertools
 import math
@@ -62,6 +63,7 @@ import scipy.linalg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -108,7 +110,8 @@ def sampled_sources(n, k, seed):
 
 
 def approximation_pairs(fx, seed, epsilon):
-    """The pairs NetworkX's approximation draws (see the runner)."""
+    """The pairs NetworkX's approximation draws (see the runner). They are positions in an ordering of the nodes by
+    degree, where a self-loop counts twice, so the loops stay in although they carry no current."""
     import networkx as nx
     from networkx.utils import reverse_cuthill_mckee_ordering
 
@@ -117,7 +120,7 @@ def approximation_pairs(fx, seed, epsilon):
         return []
     g = nx.Graph()
     g.add_nodes_from(range(n))
-    g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+    g.add_edges_from(zip(fx.src, fx.tgt))
     ordering = list(reverse_cuthill_mckee_ordering(g))
     cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
     k = int(math.ceil((cstar / epsilon) ** 2 * math.log(n)))
@@ -513,21 +516,6 @@ def conductances(fx, weighted, as_resistance):
     return c, per_edge
 
 
-def laplacian_pinv(c):
-    """The pseudo-inverse of the Laplacian of a connected network (every caller passes one
-    component), as (L + J/n)^-1 - J/n with J all ones: exact in exact arithmetic and well
-    conditioned. np.linalg.pinv(L, hermitian = True) keeps the zero eigenvalue when it is
-    computed just outside pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph, with
-    some BLAS kernels), which leaves resistances to about three digits (0.185546875 against
-    0.18539540914665847, as NetworkX's F102)."""
-    n = c.shape[0]
-    if n == 0:
-        return np.zeros((0, 0))
-    lap = np.diag(c.sum(axis=1)) - c
-    j = np.full((n, n), 1.0 / n)
-    return np.linalg.inv(lap + j) - j
-
-
 def components(c):
     n = c.shape[0]
     comp = [-1] * n
@@ -547,12 +535,23 @@ def components(c):
     return comp, k
 
 
-def throughputs(c, lp, s, t):
+def edge_currents(c, lp):
+    """The pairs (a, b) with a tie, a < b, and X[pair, s] = c_ab (Y_as - Y_bs), Y the pseudo-inverse: the
+    current on the pair when one unit enters at s and leaves evenly everywhere, at most 1 in size. The current
+    from s to t is X[., s] - X[., t]. The differences of Y, which can cancel, are taken in decimals."""
+    pairs = [(a, b) for a in range(c.shape[0]) for b in range(a + 1, c.shape[0]) if c[a, b] > 0]
+    with laplacian.precision(c):
+        x = [(lp[a] - lp[b]) * decimal.Decimal(float(c[a, b])) for a, b in pairs]
+    return pairs, np.array(x, dtype=float).reshape(len(pairs), c.shape[0])
+
+
+def throughputs(n, pairs, x, s, t):
     """Node throughputs and edge currents (absolute, per unordered pair)."""
-    b = np.zeros(c.shape[0])
-    b[s], b[t] = 1.0, -1.0
-    pot = lp @ b
-    cur = np.abs(c * (pot[:, None] - pot[None, :]))
+    flow = np.abs(x[:, s] - x[:, t])
+    cur = np.zeros((n, n))
+    ends = np.array(pairs, dtype=int).reshape(-1, 2)
+    cur[ends[:, 0], ends[:, 1]] = flow
+    cur[ends[:, 1], ends[:, 0]] = flow
     return 0.5 * cur.sum(axis=1), cur
 
 
@@ -566,7 +565,7 @@ def current_flow(fx, e):
     m = len(fx.src)
     if k > 1:
         return [UNDEFINED] * (m if edges else n)
-    lp = laplacian_pinv(c)
+    pairs, x = edge_currents(c, laplacian.pinv(c))
     normalized = e.get("normalized", True)
     fn = e["fn"]
     node = np.zeros(n)
@@ -575,7 +574,7 @@ def current_flow(fx, e):
         if n < 3 and (normalized or not edges):
             return [0.0] * (m if edges else n)
         for s, t in itertools.combinations(range(n), 2):
-            tau, cur = throughputs(c, lp, s, t)
+            tau, cur = throughputs(n, pairs, x, s, t)
             tau[s] = tau[t] = 0.0
             node += tau
             pair_cur += cur
@@ -589,7 +588,7 @@ def current_flow(fx, e):
             for t in tgt:
                 if s == t:
                     continue
-                tau, cur = throughputs(c, lp, s, t)
+                tau, cur = throughputs(n, pairs, x, s, t)
                 # NetworkX's convention credits each endpoint with half the
                 # unit current it sends or receives.
                 tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
@@ -603,15 +602,15 @@ def current_flow(fx, e):
             # 1 / (n - 2), from every node whatever the subsets.
             node -= 1.0 / (n - 2)
     elif fn == "cx_current_flow_approx":
-        pairs = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
-        if n < 3 or not pairs:
+        drawn = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
+        if n < 3 or not drawn:
             return [0.0] * n
         cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
-        for s, t in pairs:
-            tau, _ = throughputs(c, lp, s, t)
+        for s, t in drawn:
+            tau, _ = throughputs(n, pairs, x, s, t)
             tau[s] = tau[t] = 0.0
             node += tau
-        node *= cstar / len(pairs)
+        node *= cstar / len(drawn)
         if not normalized:
             node *= (n - 1.0) * (n - 2.0) / 2.0
     if edges:
@@ -630,10 +629,7 @@ def resistance_matrix(fx, weighted, as_res):
     for q in range(k):
         nodes = [v for v in range(n) if comp[v] == q]
         sub = c[np.ix_(nodes, nodes)]
-        lp = laplacian_pinv(sub)
-        for i, a in enumerate(nodes):
-            for j, b in enumerate(nodes):
-                r[a, b] = lp[i, i] + lp[j, j] - 2 * lp[i, j]
+        r[np.ix_(nodes, nodes)] = laplacian.resistances(sub).astype(float)
     np.fill_diagonal(r, 0.0)
     return r
 
@@ -656,41 +652,59 @@ def kemeny(fx, weighted):
     if k > 1:
         return UNDEFINED
     d = a.sum(axis=1)
+    if fx.n == 0:
+        return UNDEFINED       # no walk
     if fx.n == 1:
         return 0.0
-    p = a / d[:, None]
-    pi = d / d.sum()
-    z = np.linalg.inv(np.eye(fx.n) - p + np.outer(np.ones(fx.n), pi))
-    return float(np.trace(z) - 1.0)
+    # K = sum over i < j of d_i d_j R_ij / D, D the sum of d and R the resistance distances: the commute time of
+    # i and j is D R_ij (Chandra et al. 1989), a self-loop counting in d as a step that stays
+    r = laplacian.resistances(a - np.diag(np.diag(a))).astype(float)
+    return float(sum(d[i] * d[j] * r[i, j] for i in range(fx.n) for j in range(i)) / d.sum())
+
+
+def return_deviation(c, m):
+    """The standard deviation of the return time to each node, sqrt(2 sum_s M(s, i) - n (n + 1)) with M the mean
+    first-passage times (formula 1 of Kermarrec, Le Merrer, Sericola and Tredan 2009), of the walk that goes from i
+    to j with probability c_ij / m_i and stays with what is left: c symmetric with a zero diagonal, connected, m the
+    nodes' weights. The walk is reversible, so M(s, i) = 1/2 sum_k m_k (R_si + R_ik - R_sk), R the resistance
+    distances of the conductances c (Tetali 1991), and M(i, i) = sum(m) / m_i."""
+    n = len(m)
+    if n == 1:
+        return [0.0]
+    r = laplacian.resistances(c)
+    with laplacian.precision(c):
+        m = [decimal.Decimal(float(x)) for x in m]
+        total = sum(m)
+        by = [sum(m[k] * r[i, k] for k in range(n)) for i in range(n)]
+        out = []
+        for i in range(n):
+            first = sum((total * r[s, i] + by[i] - by[s]) / 2 for s in range(n) if s != i) + total / m[i]
+            var = 2 * first - n * (n + 1)
+            out.append(float(var.sqrt()) if var >= 0 else UNDEFINED)
+        return out
 
 
 def second_order(fx, weighted):
-    """The standard deviation of the return time of the walk NetworkX documents for its second
-    order centrality: each edge at a node is taken with probability w / d_max and the walk stays
-    with what is left, 1 - d_i / d_max. The measure is named by Kermarrec, Le Merrer, Sericola
-    and Tredan (2011); whether their walk is this one is open (it is described as a
-    Metropolis-Hastings walk, whose return times differ; see the manifest entry), so this
-    restates the tool's reading. A self-loop of the input is an edge like another (once in its
-    node's degree, a step that stays), so the walk stays at a node with its loop plus what is
-    left: the loop is added to, not replaced."""
+    """Second-order centrality: the standard deviation of the return time of a walk.
+
+    Without weights the walk of Kermarrec, Le Merrer, Sericola and Tredan (2009), Algorithm 1: at i choose a neighbour j
+    uniformly and go there if a uniform number of [0, 1] is at most d_i / d_j, else stay, so a step from i to j has
+    probability min(1/d_i, 1/d_j) and every node is visited equally often. The paper's network is simple: a
+    neighbour is another node, so loops and the copies of an edge do not count.
+    What NetworkX computes is a reading of its own (readings_definition_oracle.py networkx_second_order).
+    Weighted, the walk NetworkX documents, an extension the paper does not have: each edge with probability w / d_max;
+    a loop of the input is a step that stays."""
     n = fx.n
     a = adjacency(fx, weighted)
-    _, k = components(a - np.diag(np.diag(a)))
+    c = a - np.diag(np.diag(a))
+    _, k = components(c)
     if k > 1:
         return [UNDEFINED] * n
-    deg = a.sum(axis=1)
-    dmax = deg.max()
-    for i in range(n):
-        if deg[i] < dmax:
-            a[i, i] += dmax - deg[i]
-    p = a / a.sum(axis=1)[:, None]
-    out = []
-    for i in range(n):
-        q = p.copy()
-        q[:, i] = 0.0
-        mfpt = np.linalg.solve(np.eye(n) - q, np.ones(n))
-        out.append(float(np.sqrt(2 * mfpt.sum() - n * (n + 1))))
-    return out
+    if weighted:
+        return return_deviation(c, [a.sum(axis=1).max()] * n)
+    near = c > 0
+    d = near.sum(axis=1)
+    return return_deviation(np.where(near, 1.0 / np.maximum(np.maximum(d[:, None], d[None, :]), 1), 0.0), [1.0] * n)
 
 
 def binary(fx):
@@ -795,9 +809,16 @@ def laplacian_centrality(fx, weighted, normalized):
 
 
 def trophic_levels(fx, weighted, drop_loops=False):
+    """Levine's (1980) levels: 1 at a basal node (one that feeds on nothing), elsewhere 1 plus
+    the mean level of the prey weighted by the diet shares w_ji / k_i. With weights an arc of
+    weight 0 is no feeding: it is a share of 0 in every diet, so it is left out before the basal
+    nodes are found, and a node whose every incoming arc weighs 0 is basal. Levels exist where
+    the equations of the remaining arcs determine them (some node basal, every node reached
+    from a basal one). Returns (levels or None, the arcs used)."""
     n = fx.n
     edges = [(a, b, Fraction(fx.weights[i]) if (weighted and fx.weighted) else Fraction(1))
              for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if not (drop_loops and a == b)]
+    edges = [t for t in edges if t[2] != 0]
     indeg = [0] * n
     for a, b, _ in edges:
         indeg[b] += 1
@@ -821,8 +842,8 @@ def trophic_levels(fx, weighted, drop_loops=False):
     for a, b, w in edges:
         strength[b] += w
     if any(strength[v] == 0 for v in others):
-        # a node with prey whose in-strength is 0 (every arc into it weighs 0): its diet shares
-        # w_ji / k_i are 0 / 0, so Levine's equations have no solution
+        # arcs of weight 0 are gone and negative weights are refused before this (trophic), so
+        # no node with prey has in-strength 0; kept as a guard for a caller that passes them
         return None, edges
     # s_i - sum_j (w_ji / k_i) s_j = 1 over non-basal i, basal levels 1.
     m = [[Fraction(0)] * (k + 1) for _ in range(k)]

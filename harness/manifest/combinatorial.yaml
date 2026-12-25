@@ -1,8 +1,8 @@
 # Combinatorial measures of NetworkX's clique module (and, as they are
 # added, colouring, covering, dominating sets, chordal graphs, planarity,
 # tournaments, and related modules), as NetworkX 3.7 defines them.
-# Format: see ../README.md; runners, inputs, and encodings in
-# the area's definition oracle. Candidate and oracles read the simple graph a
+# Format: see ../../README.md; runners, inputs, and encodings in
+# a candidate's adapter. Every tool reads the simple graph a
 # fixture denotes (nodes 0..n - 1, the edges in file order, self-loops
 # dropped); the Python package tests multigraphs and self-loops against
 # NetworkX directly. Cliques: Bron and Kerbosch (1973), `bron1973algorithm`;
@@ -46,6 +46,7 @@ max_weight_clique_nodes:
   oracles:
     networkx:
       call: "nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)"
+      expect: [{property: max_weight_clique_valid}]
       differs_on: [gnp_und_sparse, kite, path10, real_small_activsg200, real_small_senate_month,
         star8]
       reason: >-
@@ -76,6 +77,7 @@ nx_cliques_order:
       undefined_reason: the order is defined by NetworkX's iteration over Python sets; the cliques themselves are checked by the other clique measures
     networkx:
       call: "list(nx.find_cliques(G)) then list(nx.find_cliques_recursive(G)), each clique in order"
+      expect: [{property: maximal_cliques_twice}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,

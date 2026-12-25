@@ -55,6 +55,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -457,13 +458,11 @@ def information_centrality(fx, weighted):
     a = np.zeros((k, k))
     for (u, v), x in ties.items():
         a[idx[u], idx[v]] = a[idx[v], idx[u]] = x
-    b = np.diag(a.sum(axis=1)) - a + np.ones((k, k))
-    c = np.linalg.inv(b)
-    trace = np.trace(c)
-    row = c.sum(axis=1).mean()
+    # 1 / I_i = C_ii + (T - 2 R) / k with C = (L + J)^-1, T its trace and R its row sum 1 / k, which is S_i / k,
+    # S_i the sum of the resistance distances from i
+    s = laplacian.resistances(a).sum(axis=1)
     for v in kept:
-        i = idx[v]
-        out[v] = 1.0 / (c[i, i] + (trace - 2.0 * row) / k)
+        out[v] = float(k / s[idx[v]])
     return out
 
 
@@ -740,7 +739,7 @@ def classical_mds(fx, spec):
     k, what = spec["k"], spec["output"]
     n = fx.n
     if n <= k:
-        return []
+        raise unit.Refused("k dimensions need more than k nodes")
     d = mds_input(fx)
     vals, vecs = scaling_eigen(tuple(tuple(int(x) for x in row) for row in d))
     if what == "eigenvalues":

@@ -137,14 +137,12 @@ class Units(unittest.TestCase):
 
     def test_states(self):
         C = collections.Counter
-        self.assertEqual(ag.state_of(C(agree=3), ""), "checked-agrees")
-        self.assertEqual(ag.state_of(C(agree=3, convention=1), ""), "checked-convention")
-        self.assertIsNone(ag.state_of(C(agree=3, differs=1), "checked-agrees"))
-        self.assertEqual(ag.state_of(C(agree=3, differs=1), "checked-defect"), "checked-defect")
-        self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1), "checked-agrees"))
-        self.assertIsNone(ag.state_of(C(alone=5), "checked-agrees"))
-        self.assertEqual(ag.state_of(C(agree=3, defect=1), "not-judged"), "checked-defect")
-        self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
+        self.assertEqual(ag.state_of(C(agree=3)), "checked-agrees")
+        self.assertEqual(ag.state_of(C(agree=3, convention=1)), "checked-convention")
+        self.assertIsNone(ag.state_of(C(agree=3, differs=1)))
+        self.assertIsNone(ag.state_of(C(agree=3, convention=1, differs=1)))
+        self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1)))
+        self.assertIsNone(ag.state_of(C(alone=5)))
 
 
 class OneSource(unittest.TestCase):
@@ -169,29 +167,11 @@ class OneSource(unittest.TestCase):
         self.assertEqual(self.outcome(copy, ("igraph", "definition"), tool="igraph"), ("agree", None))
 
     def test_the_state(self):
-        self.assertIsNone(ag.state_of(collections.Counter(one_source=5), "checked-agrees"))
-        self.assertEqual(ag.state_of(collections.Counter(one_source=5, agree=1), ""), "checked-agrees")
-        z = ag.not_judged_reason(("m", "t"), collections.Counter(one_source=1), collections.defaultdict(list, restated=["g/e"]),
-                                 {"t": {"name": "T", "pack_version": "1", "version": "1"}}, "tag")
-        self.assertIn("restates this tool's own procedure", z["reason"])
+        self.assertIsNone(ag.state_of(collections.Counter(one_source=5)))
+        self.assertEqual(ag.state_of(collections.Counter(one_source=5, agree=2)), "checked-agrees")
+        z = ag.not_judged_reason(("m", "t"), collections.Counter(one_source=1), collections.defaultdict(list, restated=["karate/e"]))
+        self.assertIn("restates this tool's own procedure", z["why"])
         self.assertTrue(z["short"].startswith("Not judged: one source."))
-
-
-class DefectWithoutANumber(unittest.TestCase):
-    """A listed defect whose tool gives no number where the definition has a value."""
-    def pairs(self, tool_state="undefined", def_state="values", fixtures=("g",)):
-        sides = {("g", "e"): {"definition": dict(side("definition"), state=def_state), "x": dict(side("x"), state=tool_state)}}
-        return ag.defect_pairs(sides, {("e", "x"): {"fixtures": list(fixtures)}})
-
-    def test_the_pair_is_written(self):
-        got = self.pairs()
-        self.assertEqual([(p["fixture"], p["a"], p["b"], p["outcome"]) for p in got],
-                         [("g", "definition", "x", "value_vs_undefined")])
-
-    def test_only_there(self):
-        self.assertEqual(self.pairs(tool_state="values"), [])        # compared as any pair
-        self.assertEqual(self.pairs(def_state="undefined"), [])      # no number on either side is no defect
-        self.assertEqual(self.pairs(fixtures=("h",)), [])
 
 
 class Trace(unittest.TestCase):
@@ -202,6 +182,7 @@ class Trace(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         shutil.copytree(ag.DATA / "agreement", tmp / "agreement")
+        shutil.copy(ag.DATA / "findings.json", tmp / "findings.json")
         rows = list(csv.DictReader((ag.DATA / "capabilities.csv").open(newline="")))
         planted = edit(rows)
         with (tmp / "capabilities.csv").open("w", newline="") as f:
@@ -238,6 +219,7 @@ class Trace(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         shutil.copy(ag.DATA / "capabilities.csv", tmp / "capabilities.csv")
+        shutil.copy(ag.DATA / "findings.json", tmp / "findings.json")
         (tmp / "agreement").mkdir()
         rows = list(csv.DictReader((ag.DATA / "agreement" / "states.csv").open(newline="")))
         r = next(r for r in rows if r["state"] == "checked-agrees")

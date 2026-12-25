@@ -4,14 +4,14 @@
 # 1967; Matula and Beck 1983; Brelaz 1979), random maximal independent
 # sets, square clustering (Lind, Gonzalez, and Herrmann 2005; Zhang et al.
 # 2008), and generalized degree (Zlatic, Garlaschelli, and Caldarelli
-# 2012), as NetworkX 3.7 defines them. Format: see ../README.md; runners,
-# derived inputs, and encodings in the area's definition oracle.
+# 2012), as NetworkX 3.7 defines them. Format: see ../../README.md; runners,
+# derived inputs, and encodings in a candidate's adapter.
 #
 # Matchings are compared by size, total weight, and validity: when several
-# matchings are optimal NetworkX and the candidate may return different ones.
+# matchings are optimal two tools may return different ones.
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
-# each pair, a multigraph's best matching being the simple graph's. Colourings by largest
+# each pair, the one an optimal matching uses. Colourings by largest
 # first must equal NetworkX's. DSATUR follows Brelaz's rule, which NetworkX
 # changes. The other deterministic strategies, and DSATUR's last tie, are
 # left open: the definition oracle takes the lowest node
@@ -160,8 +160,10 @@ color_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the largest_first order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
-      expect: [{same_as: networkx}]
+      call: "the largest_first order, the lowest-numbered node first among equals (a choice of this harness), then the smallest colour no neighbour has; neighbours are those of the underlying undirected graph, an arc of either direction (a colouring gives the two ends of every edge different colours) (matching_definition_oracle.py)"
+      # any other answer must be a proper colouring of the underlying graph within the bound, which
+      # NetworkX's on a digraph need not be (F220)
+      expect: [{property: greedy_color_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
                    gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
                    multi_loops_dir, pair, path10, real_small_activsg200, real_small_bea_use71,
@@ -174,16 +176,42 @@ color_largest_first:
         Not uniquely defined on the listed fixtures: the largest-first order (Welsh and Powell 1967)
         leaves nodes of equal degree in any order, and another order gives other colours there
         (scripts/tests/test_tie_choices.py tries them). The row shows the colouring with the
-        lowest-numbered node first, which NetworkX's stable sort gives too.
+        lowest-numbered node first, which NetworkX's stable sort gives too on an undirected graph
+        (on a digraph NetworkX follows another rule: its block below).
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
+      expect: [{same_as: definition/color_largest_first_successors}]
+      # arcs 0 -> 1, 0 -> 2, 2 -> 0: the degrees 3, 1, 2 leave one order (0, 2, 1); NetworkX
+      # gives node 1 the colour of node 0, which points to it (0, 0, 1), the definition 0, 1, 1.
+      # On the fixtures the directed rows are not uniquely defined (ties in degree).
+      witness: [eigenvector_sna--sna--5105ec66]
+      differs_when: [directed]
+      reason: >-
+        F220: on a DiGraph NetworkX's greedy_color lets a node avoid the colours of its successors
+        only, so a node coloured after one that points to it can take that node's colour. One arc
+        0 -> 1: NetworkX returns colour 0 for both nodes; cycle7_dir: 5 of its 7 arcs have both ends
+        in one colour. Such a result is no colouring of the graph. The definition colours the
+        underlying undirected graph; color_largest_first_successors holds NetworkX's rule.
     graphtool:
       call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
       undefined_when: [directed]
       undefined_reason: >-
-        On a directed graph the entry (NetworkX's reading) lets a node take the colour of a node that
-        points to it; graph-tool avoids the colours of neighbours in either direction, so it is
-        asked on undirected graphs only.
+        Our script asks graph-tool on undirected graphs only (graphtool_more_oracle.py).
+
+color_largest_first_successors:
+  params: {fn: greedy_color, strategy: largest_first, avoid: successors}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    color_largest_first with each node avoiding the colours of the nodes it points to only: the
+    rule NetworkX follows on a DiGraph, no rule of the literature, and its result is not always a
+    colouring (F220). The definition restates it (agreement/lineage.toml), so that NetworkX's
+    declared difference is held to its own rule on every directed graph.
+  oracles:
+    definition:
+      call: "color_largest_first with the successors of a node in place of its neighbours in either direction (matching_definition_oracle.py)"
+    networkx:
+      call: "nx.greedy_color(G, strategy = 'largest_first')"
 
 color_saturation_largest_first:
   params: {fn: greedy_color, strategy: saturation_largest_first}
@@ -191,7 +219,7 @@ color_saturation_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; in a directed network a node avoids the colours of its out-neighbours and neighbours in either direction count toward the degree (a reading of this harness, the paper is on undirected graphs) (matching_definition_oracle.py)"
+      call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; a directed network is coloured as its underlying undirected graph, neighbours being the nodes joined by an arc of either direction (the paper is on undirected graphs, and a colouring gives the two ends of every edge different colours) (matching_definition_oracle.py)"
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
                    gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
                    multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
@@ -217,21 +245,25 @@ color_saturation_largest_first:
         gnp_und_dense, gnp_und_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71,
         real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir, real_weights_und,
         weighted_dir, weighted_und), and can on any graph; on the others both take the
-        lowest-numbered of the nodes still equal, or no tie matters. color_saturation_whole_degree
-        holds NetworkX's rule.
+        lowest-numbered of the nodes still equal, or no tie matters. On a DiGraph NetworkX also lets
+        a node avoid the colours of its successors only, and counts in its saturation the colours of its predecessors (F220), so its
+        result there can give both ends of an arc one colour. color_saturation_whole_degree
+        holds both of NetworkX's rules.
 
 color_saturation_whole_degree:
-  params: {fn: greedy_color, strategy: saturation_largest_first, among: all}
+  params: {fn: greedy_color, strategy: saturation_largest_first, among: all, avoid: successors}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   note: >-
     color_saturation_largest_first with ties in saturation broken by the degree in the whole graph,
-    parallel edges and loops counted, then by the lowest node number: the rule NetworkX follows, no
-    rule of the literature. The definition restates it (agreement/lineage.toml), so that NetworkX's
+    parallel edges and loops counted, then by the lowest node number, and on a directed network
+    with each node avoiding the colours of its successors only and counting in its saturation those of its predecessors:
+    the rules NetworkX follows, no rules of the literature; the second can give both ends of an
+    arc one colour (F220). The definition restates it (agreement/lineage.toml), so that NetworkX's
     declared difference is held to its own rule on every graph.
   oracles:
     definition:
-      call: "color_saturation_largest_first with the degree in the whole multigraph in place of the one among the uncoloured nodes (matching_definition_oracle.py)"
+      call: "color_saturation_largest_first with the degree in the whole multigraph in place of the one among the uncoloured nodes, and on a directed network the successors of a node as the colours it avoids and its predecessors as the colours of its saturation (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'saturation_largest_first')"
 
@@ -296,6 +328,7 @@ color_connected_sequential_bfs:
         (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -325,6 +358,7 @@ color_connected_sequential_dfs:
         (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -336,29 +370,55 @@ color_connected_sequential_dfs:
     graphtool:
       call: "graph_tool.topology.sequential_vertex_coloring(g, order), order that of discovery by graph_tool.search.dfs_search from the lowest node not yet found, neighbours in increasing order"
 
-color_smallest_last_valid:
-  params: {fn: greedy_color_valid, strategy: smallest_last}
-  applies_to: undirected
+color_largest_first_valid:
+  params: {fn: greedy_color_valid, strategy: largest_first}
+  applies_to: any
   tolerance: {rel: 0, abs: 0}
   object:
     check: greedy_color_valid
-    lines: "one line per node, its colour (the candidate's smallest-last greedy colouring)"
+    lines: "one line per node, its colour (the answer's largest-first greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+    networkx:
+      call: "the same two tests on nx.greedy_color(G, strategy = 'largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
+
+color_saturation_largest_first_valid:
+  params: {fn: greedy_color_valid, strategy: saturation_largest_first}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: greedy_color_valid
+    lines: "one line per node, its colour (the answer's saturation-largest-first greedy colouring)"
+  oracles:
+    definition:
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph (no edge or arc with both ends in one colour), and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+    networkx:
+      call: "the same two tests on nx.greedy_color(G, strategy = 'saturation_largest_first') of the loop-free simple graph (undirected: on a DiGraph NetworkX's result is not always a colouring, F220)"
+
+color_smallest_last_valid:
+  params: {fn: greedy_color_valid, strategy: smallest_last}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: greedy_color_valid
+    lines: "one line per node, its colour (the answer's smallest-last greedy colouring)"
+  oracles:
+    definition:
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
 color_independent_set_valid:
   params: {fn: greedy_color_valid, strategy: independent_set}
-  applies_to: undirected
+  applies_to: any
   tolerance: {rel: 0, abs: 0}
   object:
     check: greedy_color_valid
-    lines: "one line per node, its colour (the candidate's independent-set greedy colouring)"
+    lines: "one line per node, its colour (the answer's independent-set greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the underlying simple undirected graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'independent_set') of the loop-free simple graph"
 
@@ -368,10 +428,10 @@ mis_check:
   tolerance: {rel: 0, abs: 0}
   object:
     check: mis_check
-    lines: "one line per node of the candidate's maximal independent set (its index; the start is the first node without a loop)"
+    lines: "one line per node of the answer's maximal independent set (its index; the start is the first node without a loop)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
 
@@ -386,6 +446,7 @@ square_clustering:
       undefined_reason: the pairwise formula is stated for undirected graphs, and no published directed form exists (NetworkX's directed values are wrong, F118)
     networkx:
       call: "nx.square_clustering(G)"
+      expect: [{same_as: definition/square_clustering_as_networkx}]
       differs_when: [directed]
       reason: >-
         F118: on a DiGraph NetworkX's closed form mixes successor and predecessor
@@ -397,10 +458,12 @@ square_clustering:
         directed values are not a reference.
     graphblas:
       call: "nx.square_clustering(G simple, backend = 'graphblas')"
-      differs_when: [multi_edges]
+      expect: [{same_as: definition/square_clustering_as_graphblas}]
+      differs_when: [loops, multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the entry counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge. It leaves a loop in the matrix,
+        where it adds to the degrees and the triangles; the definition ignores loops.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError
@@ -420,5 +483,5 @@ generalized_degree:
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the entry counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge.

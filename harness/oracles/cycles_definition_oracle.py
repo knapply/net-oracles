@@ -29,7 +29,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies, sets_digest  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies, sets_digest  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -412,11 +412,11 @@ def nx_cycle_basis(g):
 
 def find_cycle(fx, orientation):
     """The cycle nx.find_cycle reports on the multigraph keyed by edge position: (key, 1 if
-    travelled against its direction) per edge; nothing when there is none."""
+    travelled against its direction) per edge; [NA] when there is none."""
     g = InsertionGraph(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, keys=list(range(len(fx.src))))
     found = find_cycle_edges(g, None, {"original": None, "reverse": "reverse", "ignore": "ignore"}[orientation])
     if found is None:
-        return []
+        return [NA]
     return [(float(e[2]), 1.0 if len(e) > 3 and e[3] == REVERSE else 0.0) for e in found]
 
 

@@ -22,7 +22,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 from runner import objects  # noqa: E402
 
@@ -158,7 +158,7 @@ def _gn(fx, e):
 @measure("cnx_edge_betweenness")
 def _ebp(fx, e):
     if e["k"] > fx.n:
-        return [-1] * fx.n
+        raise unit.Refused("fewer nodes than the sets asked for")
     rows = copy_rows(fx)
     while True:
         label, k = components(rows)
@@ -281,18 +281,14 @@ def _pc(fx, e):
     pairs = list(zip(fx.src, fx.tgt))
     intra = sum(1 for a, b in pairs if lab[a] == lab[b])
     cross = {(a, b) if fx.directed else frozenset((a, b)) for a, b in pairs if lab[a] != lab[b]}
-    keys = {p if fx.directed else frozenset(p) for p in pairs}
-    if len(keys) < len(pairs):
-        non = -1
-    else:
-        non = 0
-        for a in range(fx.n):
-            for b in range(fx.n):
-                if a == b or lab[a] == lab[b] or (not fx.directed and b < a):
-                    continue
-                key = (a, b) if fx.directed else frozenset((a, b))
-                if key not in cross:
-                    non += 1
+    non = 0
+    for a in range(fx.n):
+        for b in range(fx.n):
+            if a == b or lab[a] == lab[b] or (not fx.directed and b < a):
+                continue
+            key = (a, b) if fx.directed else frozenset((a, b))
+            if key not in cross:
+                non += 1
     return [(intra, len(cross), non)]
 
 
@@ -343,7 +339,7 @@ def _lukes(fx, e):
     edges = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
     n = fx.n
     if n == 0 or len(edges) != n - 1:
-        return [-1]
+        return [NA]
     # Connected? (a forest with n - 1 edges is a tree)
     parent = list(range(n))
 
@@ -356,7 +352,7 @@ def _lukes(fx, e):
     for a, b in edges:
         parent[find(a)] = find(b)
     if len({find(v) for v in range(n)}) != 1:
-        return [-1]
+        return [NA]
     # Optimum: keep a set of edges whose components have at most max_size
     # nodes, as many as possible (unit weights), by enumeration for small
     # trees, else by the subtree-size recursion on the edge count.
@@ -387,6 +383,8 @@ def _seeded_valid(fx, e):
     # propagation keeps that invariant for every node out of its queue
     # (Traag and Subelj 2023); fluid communities keep k non-empty
     # communities on a connected graph (Pares et al. 2018).
+    # The answer itself is checked by the runner (runner/objects.py
+    # seeded_labels_valid): these are the values a correct answer gets.
     rows = copy_rows(fx)
     seen, stack = {0}, [0]
     while stack and fx.n:
@@ -394,7 +392,7 @@ def _seeded_valid(fx, e):
             if y not in seen:
                 seen.add(y)
                 stack.append(y)
-    return [1, 1, 1 if fx.n and len(seen) == fx.n else -1]
+    return [1, 1, 1 if fx.n and len(seen) == fx.n else NA]
 
 
 
@@ -402,9 +400,10 @@ def _seeded_valid(fx, e):
 def _louvain_seeded_valid(fx, e):
     # The Louvain method moves a node only for a positive modularity gain and
     # merges whole communities (Blondel et al. 2008), so it returns a
-    # partition whose modularity is at least that of the singletons.
-    has_edge = any(a != b for a, b in zip(fx.src, fx.tgt))
-    return [1, 1] if has_edge else [-1, -1]
+    # partition whose modularity is at least that of the singletons; without
+    # edges it returns the singletons themselves, and modularity is 0 / 0.
+    # The runner checks the answer (runner/objects.py louvain_partition).
+    return [1, 1 if any(a != b for a, b in zip(fx.src, fx.tgt)) else NA]
 
 
 
@@ -412,9 +411,10 @@ def _louvain_seeded_valid(fx, e):
 def _leiden_seeded_valid(fx, e):
     # Leiden's refinement merges a node only into a refined community it is
     # joined to, so every community it returns is a connected partition
-    # class (Traag, Waltman and van Eck 2019), for either quality function.
-    has_edge = any(a != b for a, b in zip(fx.src, fx.tgt))
-    return [1, 1, 1, 1] if has_edge else [-1, -1, -1, -1]
+    # class (Traag, Waltman and van Eck 2019), for either quality function;
+    # without edges, the singletons.
+    # The runner checks the answer (runner/objects.py two_connected_partitions).
+    return [1, 1, 1, 1]
 
 # ---- Current-flow divisive partition ---------------------------------------------------------
 
@@ -588,7 +588,7 @@ def cf_outcomes(n, edges, k):
 @measure("cnx_current_flow")
 def _cf(fx, e):
     if e["k"] > fx.n:
-        return [-1] * fx.n
+        raise unit.Refused("fewer nodes than the sets asked for")
     if fx.n > CF_NODES:
         return None       # the manifest's size_limit
     edges = sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b})
@@ -616,9 +616,11 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
-    if spec.get("object"):
+    if (spec.get("object") or {}).get("check") == "girvan_newman":
         # a division some choice among tied edges gives (object check): true of every run of the method
-        return [1] if fx.n >= e.get("k", 0) else None
+        if fx.n < e.get("k", 0):
+            raise unit.Refused("fewer nodes than the sets asked for")
+        return [1]
     if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
             objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
         return None       # tied edges, and the choice among them changes the partition

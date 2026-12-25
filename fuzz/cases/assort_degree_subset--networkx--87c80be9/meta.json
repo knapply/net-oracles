@@ -1,0 +1,14 @@
+{
+  "n": 10,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "loops",
+    "multi_edges",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "deep fuzz of batch-2 (seed 20261230222), s082_mutual"
+}

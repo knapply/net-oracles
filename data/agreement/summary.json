@@ -7,7 +7,7 @@
  },
  "fixtures": 37,
  "fixtures_not_judged": [],
- "known_keys_sha256": "5b7ee26eaef0aa0f45c9983ee354e212125c67868272cb5edc58543eb26ecf95",
+ "known_keys_sha256": "9746bd4222408bd0c840b281eceaf06705ea0c9a7f694b4907d8351a4fddaff9",
  "pairs": {
   "agree": 74177,
   "bound": 223,
@@ -15,25 +15,24 @@
   "differs": 2,
   "documented": 4238,
   "vacuous": 1537,
-  "value_vs_undefined": 183
+  "value_vs_undefined": 182
  },
  "units": {
-  "agree": 37092,
+  "agree": 37222,
   "alone": 1785,
   "bound": 277,
   "constant": 1475,
   "convention": 1525,
-  "defect": 1,
   "differs": 1,
-  "one_source": 6516,
+  "one_source": 6460,
   "outside": 43,
   "unconfirmed": 44,
-  "undefined": 6724,
+  "undefined": 6725,
   "undefined_valued": 162,
   "vacuous": 1166
  },
- "required": 82291,
- "judged": 82291,
+ "required": 82290,
+ "judged": 82290,
  "stale_waivers": [
   "complete5_dir/assortativity_degree/bct",
   "complete6/assortativity_degree/bct",
@@ -53,6 +52,27 @@
   "two_triangles_isolate/assortativity_degree/bct"
  ],
  "canaries": [
+  {
+   "canary": "bound_far",
+   "row": "complete5_dir/ap_large_clique_size/definition~networkx",
+   "expect": "bound",
+   "outcome": "bound",
+   "ok": true
+  },
+  {
+   "canary": "constant_far",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "documented_far",
+   "row": "complete5_dir/coreness_all/bctpy~rustworkx",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
   {
    "canary": "drop",
    "row": "complete5_dir/ap_dominating_set/definition~networkx",
@@ -105,12 +125,12 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f949bc370165c7b0c6a0c347b9e3da4b8eb93b1339232f72c53b49415beb16e3",
-   "lines": 82291
+   "sha256": "320b0f1ed88086ba728c62f4a5443e7d9ba2751a32f8129cfabd2504aea08423",
+   "lines": 82290
   },
   "units.csv": {
-   "sha256": "d247cdb2f2f1ee466753bfd3df56d69b527edebf73556295e43a6b8207006d29",
-   "lines": 56811
+   "sha256": "9b5f919925fb6bebda2fc2ba495f28715df03ee714ee80d569464f2b2eb0ea53",
+   "lines": 56885
   }
  }
 }

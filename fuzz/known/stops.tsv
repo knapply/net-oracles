@@ -73,7 +73,6 @@ resilience_networkx_oracle.py	NetworkXError: The node .* is not in the digraph\.
 resilience_networkx_oracle.py	NetworkXError: The node .* is not in the graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 resilience_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 resilience_networkx_oracle.py	ZeroDivisionError: division by zero	one_node	0	an entry of the script divides by zero on one node
-resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	an entry of the script divides by zero on two nodes
 roles_definition_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	one_node	0	an entry of the script has no answer, and ends in an error, on one node
 roles_definition_oracle.py	ValueError: math domain error	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 roles_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	an entry of the script divides by zero with negative weights
@@ -123,6 +122,7 @@ centrality_extra_definition_oracle.py	time limit		38	the time limit of one graph
 centrality_extra_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 combinatorial_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 communities_networkx_oracle.py	time limit		95	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+communities_pyigraph_oracle.py	time limit		100	the spinglass annealing of 50 seeds takes about a minute at 100 nodes and grows with the graph (fuzz/run.py --timeout, --budget)
 community_nx_definition_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 community_nx_networkx_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 connectivity_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

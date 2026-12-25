@@ -21,7 +21,7 @@ row, row = origin; a node reaches itself at the window start (earliest arrival),
 (latest departure) or in 0 (fastest, shortest); no walk is inf, or -inf for a latest departure.
 Pan and Saramaki's average temporal distance is an integral over the window divided by its length,
 so a window of length 0 leaves it undefined (nan)."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

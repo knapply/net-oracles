@@ -1,0 +1,7 @@
+{
+ "class": "harness",
+ "entry": "gmx_ihara_bass",
+ "group": "H8",
+ "settled": "where the determinant is 0 both sides say so (sign 0, logarithm -inf), each decided in whole numbers on its own matrix",
+ "tool": "*"
+}
