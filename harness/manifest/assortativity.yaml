@@ -374,7 +374,7 @@ avg_nbr_deg:
         once (finding F211).
         A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours and the degrees those of the whole graph; no value (nan) without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the graph as it is (a directed one's arcs from each node to its successors); no value (nan) without neighbours"
 
 avg_nbr_deg_in_in:
   non_numbers: [nan]

@@ -74,6 +74,12 @@ scripts/key_teeth.py plants gross errors on every key and holds that none is kno
 `same_as`: ORACLE/ENTRY (optional) names the output, on the same graph, that the tool's whole wrong
 output must equal (at the entry's tolerance), as `expect` does in the manifest.
 
+`reading`: ORACLE/ENTRY (optional, beside a `derived` bound) names the output, on the same graph, that the tool would
+give without its error: its own documented reading of the network. Where that is not the other side's, the pair differs
+by the reading and by the error, and the error is what the key explains: the tool's values lie within the bound, once,
+of that output. The other side is then held by the key's `cause`, a rule that computes its right value (other_is_* in
+fuzz/causes.py): without one the key would explain any error of the other side as well.
+
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
@@ -231,6 +237,14 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             s = r.get("same_as")
             if s is not None and (not isinstance(s, str) or s.count("/") != 1 or r.get("tool") == ANY):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `same_as` is ORACLE/ENTRY, of one tool")
+            s = r.get("reading")
+            if s is not None and (not isinstance(s, str) or s.count("/") != 1 or r.get("tool") == ANY
+                                  or "derived" not in (r.get("within") or {})):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `reading` is ORACLE/ENTRY, of one tool "
+                                 "whose `within` is `derived`")
+            if s is not None and not any(c.startswith("other_is_") for c in cause_names(r)):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `reading` without a `cause` other_is_*: "
+                                 "nothing holds the other side")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -882,14 +896,15 @@ def equals_fn(named, spec: dict):
         want = named(r["same_as"])
         return isinstance(values, list) and want is not None and compare(
             values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
+    equals.named = named
     return equals
 
 
 def unread(known: dict, entry: str, pair, named) -> list[str]:
-    """The outputs that known keys of the pair name in `same_as` and that have no value on the graph (the script that
+    """The outputs that known keys of the pair name in `same_as` or `reading` and that have no value on the graph (the script that
     writes them was stopped, say): such a key explains nothing there, whatever the tools gave."""
-    return sorted({r["same_as"] for side in (*pair, ANY) for r in known.get((entry, side), [])
-                   if r.get("same_as") and named(r["same_as"]) is None})
+    return sorted({r[k] for side in (*pair, ANY) for r in known.get((entry, side), []) for k in ("same_as", "reading")
+                   if r.get(k) and named(r[k]) is None})
 
 
 def left_out(tool, other, mode: str) -> bool:
@@ -929,8 +944,21 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         edges, directed = graph()
         return all(cmod.holds(c, n, edges, directed, t, o, *tol) for c in cause_names(r))
 
+    def near_reading(r: dict) -> bool:
+        want = equals.named(r["reading"]) if equals is not None else None
+        if not isinstance(want, list) or graph is None:
+            return False
+        d = difference((va, vb)[names.index(r["tool"])], want, mode, pa, pb, between, 0.0)
+        room = cmod.derived(r["within"]["derived"], n, *graph())
+        if d["shape"] or any(d["nonfinite"]) and not (room == float("inf") and r["within"].get("nonfinite") == "tool"
+                                                     and not d["nonfinite"][1]):
+            return False
+        return d["excess"] <= room
+
     def fits(r: dict) -> bool:
         w = r["within"]
+        if r.get("reading"):
+            return near_reading(r)
         if w.get("fewer"):
             return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         rel = float(w.get("rel", 0))

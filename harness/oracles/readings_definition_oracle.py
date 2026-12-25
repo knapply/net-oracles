@@ -72,6 +72,7 @@ import inference_definition_oracle  # noqa: E402
 import laplacian  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
+import nx_power_definition_oracle  # noqa: E402
 import nx_shims_definition_oracle  # noqa: E402
 import positions_definition_oracle  # noqa: E402
 import random_walks_definition_oracle  # noqa: E402
@@ -79,6 +80,7 @@ import rem_definition_oracle  # noqa: E402
 import resilience_definition_oracle  # noqa: E402
 import roles_definition_oracle  # noqa: E402
 import spectral_definition_oracle  # noqa: E402
+import spectral_matrices_definition_oracle  # noqa: E402
 import structure_nx_definition_oracle  # noqa: E402
 import subgroups_definition_oracle  # noqa: E402
 import topography_definition_oracle  # noqa: E402
@@ -110,6 +112,7 @@ UNITS = {
     "inference": inference_definition_oracle,
     "matching": matching_definition_oracle,
     "nx_order": nx_order_definition_oracle,
+    "nx_power": nx_power_definition_oracle,
     "nx_shims": nx_shims_definition_oracle,
     "positions": positions_definition_oracle,
     "random_walks": random_walks_definition_oracle,
@@ -117,6 +120,7 @@ UNITS = {
     "resilience": resilience_definition_oracle,
     "roles": roles_definition_oracle,
     "spectral": spectral_definition_oracle,
+    "spectral_matrices": spectral_matrices_definition_oracle,
     "structure_nx": structure_nx_definition_oracle,
     "subgroups": subgroups_definition_oracle,
     "topography": topography_definition_oracle,
@@ -206,6 +210,7 @@ STEPS = {
     "undirected": lambda fx: with_edges(fx, edges_of(fx), directed=False),    # an arc as an edge, all kept
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
+    "loops_twice": lambda fx: with_edges(fx, [e for e in edges_of(fx) for _ in range(1 if fx.directed or e[0] != e[1] else 2)]),
     "half_loops": half_loops,                                  # use with weighted: true
 }
 
@@ -288,6 +293,20 @@ def rule(name, basis):
 
 def base_params(e):
     return dict(entry_of(e["of"])[1]["params"], **e.get("with", {}))
+
+
+@rule("graphtool_normalized_laplacian", "documentation")
+def graphtool_normalized_laplacian(fx, e):
+    """graph-tool's normalized Laplacian (its documentation): -A_uv / sqrt(d_u d_v) off the diagonal and 1 on it wherever
+    d is not 0, A with an undirected loop twice and d its sums."""
+    out = evaluated(STEPS["loops_twice"](fx), e)
+    weighted, d = base_params(e).get("weighted"), [0.0] * fx.n
+    for a, b, w in edges_of(fx):
+        for v in (a,) if fx.directed else (a, b):
+            d[v] += w if weighted else 1.0
+    for v in range(fx.n):
+        out[v * fx.n + v] = 1.0 if d[v] else 0.0
+    return out
 
 
 @rule("infomap_fixed_partition", "output")

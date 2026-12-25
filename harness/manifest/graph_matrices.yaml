@@ -19,7 +19,13 @@ gm_adjacency:
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
     graphtool:
-      call: "graph_tool.spectral.adjacency(g) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+      call: >-
+        graph_tool.spectral.adjacency(g) transposed (graph-tool writes the arc j -> i at row i)
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
     rustworkx:
       call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
@@ -34,7 +40,14 @@ gm_adjacency_weighted:
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
     graphtool:
-      call: "graph_tool.spectral.adjacency(g, weight) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+      call: >-
+        graph_tool.spectral.adjacency(g, weight) transposed (graph-tool writes the arc j -> i at row
+        i)
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_adjacency_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
     rustworkx:
       call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
@@ -71,14 +84,16 @@ gm_normalized_laplacian:
     graspologic:
       call: "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
     graphtool:
-      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True) transposed, g the symmetric digraph of an undirected graph"
+      call: >-
+        graph_tool.spectral.laplacian(g, deg = 'out', norm = True) transposed (graph-tool writes the
+        arc j -> i at row i)
       differs_when: [loops]
-      expect: [{values: [1]}]
+      expect: [{same_as: definition/gm_normalized_laplacian_as_graphtool}]
       reason: >-
         graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
-        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
-        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
-        that d_v is the entry's and every other cell agrees.
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has 1 - a_vv
+        / d_v. An undirected self-loop also counts twice in d (Newman's convention, documented),
+        once in the entry.
 
 gm_normalized_laplacian_weighted:
   params: {fn: gm_laplacian, normalized: true, weighted: true}
@@ -115,18 +130,20 @@ gm_normalized_laplacian_weighted:
         whose weighted degrees are all positive, the formula's real matrix. Neither is a value
         of the measure.
     graphtool:
-      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True, weight) transposed, g the symmetric digraph of an undirected graph"
+      call: >-
+        graph_tool.spectral.laplacian(g, deg = 'out', norm = True, weight) transposed (graph-tool
+        writes the arc j -> i at row i)
       undefined_when: [negative_weights]
       undefined_reason: >-
         Outside the definition's domain (weights >= 0, see the definition): D^(-1/2) is not real
         where a weighted degree is negative.
       differs_when: [loops]
-      expect: [{values: [1]}]
+      expect: [{same_as: definition/gm_normalized_laplacian_weighted_as_graphtool}]
       reason: >-
         graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
-        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
-        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
-        that d_v is the entry's and every other cell agrees.
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has 1 - a_vv
+        / d_v. An undirected self-loop also counts twice in d (Newman's convention, documented),
+        once in the entry.
 
 gm_incidence:
   params: {fn: gm_incidence}
@@ -218,11 +235,18 @@ gm_modularity:
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
     graphtool:
-      call: "graph_tool.spectral.modularity_matrix(g) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      call: >-
+        graph_tool.spectral.modularity_matrix(g) transposed (graph-tool writes the arc j -> i at row
+        i)
       undefined_when: [edgeless]
       undefined_reason: >-
         Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
         asked there, nor where the weights add up to 0.
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
     pyigraph:
       call: "Graph.modularity_matrix(directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 
@@ -242,11 +266,18 @@ gm_modularity_weighted:
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
     graphtool:
-      call: "graph_tool.spectral.modularity_matrix(g, weight) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      call: >-
+        graph_tool.spectral.modularity_matrix(g, weight) transposed (graph-tool writes the arc j ->
+        i at row i)
       undefined_when: [edgeless]
       undefined_reason: >-
         Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
         asked there, nor where the weights add up to 0.
+      differs_when: [loops]
+      expect: [{same_as: definition/gm_modularity_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
     pyigraph:
       call: "Graph.modularity_matrix(weights, directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 

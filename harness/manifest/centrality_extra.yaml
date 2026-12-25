@@ -1077,10 +1077,17 @@ cx_cbc:
         On a single node it writes no value.
     graphtool:
       call: >-
-        graph_tool.centrality.communicability_betweenness(g), g the symmetric digraph of the network
-        without parallel edges, a self-loop one arc: for a digraph graph-tool takes the matrix
-        exponential by scaling and squaring; from the eigenvectors, as it does for an undirected
-        graph, the scores of a sparse network lose their digits (finding F409)
+        graph_tool.centrality.communicability_betweenness(g), g the network without parallel edges
+      differs_when: [loops]
+      differs_on: [real_small_activsg200]
+      expect: [{same_as: definition/cx_cbc_as_graphtool}, {within: {abs: 0.01}}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. On activsg200 nodes lie so far apart that the walk counts
+        G_pq of 324 of the 19,900 pairs are below the bound on the rounding error of the matrix
+        exponential (fuzz/causes.py communicability_rounding), which graph-tool takes from the eigenvectors of A, and the measure divides by them (finding F409):
+        up to 0.0037 off, 0.0502 for 0.0538 at node 73. No closer form: the numerator is
+        made of that rounding error, so no rule gives the tool's digits.
 
 cx_resistance:
   non_numbers: [inf]
@@ -1249,13 +1256,17 @@ cx_kemeny:
         not defined.
     graphtool:
       call: >-
-        graph_tool.centrality.kemeny_constant(g, weight = 1 on every edge, 1/2 on a self-loop):
-        graph-tool counts an undirected self-loop twice in the degree, the entry once
+        graph_tool.centrality.kemeny_constant(g)
       undefined_when: [disconnected, one_node]
       undefined_reason: >-
         graph-tool documents Kemeny's constant for a connected graph without a node of degree 0: it
         raises an error on a node without edges, and is not asked on a disconnected graph, where the
         entry has no value.
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_kemeny_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 
 cx_kemeny_weighted:
   non_numbers: [nan]
@@ -1298,14 +1309,18 @@ cx_kemeny_weighted:
       undefined_when: [disconnected, negative_weights]
     graphtool:
       call: >-
-        graph_tool.centrality.kemeny_constant(g, weight = the weights, a self-loop's halved):
-        graph-tool counts an undirected self-loop twice in the degree, the entry once
+        graph_tool.centrality.kemeny_constant(g, weight)
       undefined_when: [disconnected, negative_weights, one_node]
       undefined_reason: >-
         graph-tool documents Kemeny's constant for a connected graph without a node of degree 0: it
         raises an error on a node without edges, and is not asked on a disconnected graph, where the
         entry has no value. Negative weights: no walk has a negative probability (the definition's
         reason above).
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_kemeny_weighted_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 
 cx_communicability:
   params: {fn: cx_communicability}
@@ -1338,9 +1353,12 @@ cx_communicability:
         simple graph's values are never above.
     graphtool:
       call: >-
-        graph_tool.centrality.communicability(g), g the symmetric digraph of the network without
-        parallel edges, a self-loop one arc: for a digraph graph-tool takes the matrix exponential
-        by scaling and squaring, for an undirected graph from the eigenvectors (finding F409)
+        graph_tool.centrality.communicability(g), g the network without parallel edges
+      differs_when: [loops]
+      expect: [{same_as: definition/cx_communicability_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any

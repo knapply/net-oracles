@@ -126,7 +126,20 @@ group = "O9"
 against = ["centiserve", "definition", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
-what = "Communicability betweenness from two matrix exponentials in double precision, graph-tool's by scaling and squaring: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential (F409; derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
+what = "Communicability betweenness from two matrix exponentials in double precision, which graph-tool takes from the eigenvectors of an undirected network, as documented: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential (F409; derived bound: fuzz/causes.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
+
+[[key]]
+entry = "cx_cbc"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "definition", "networkx"]
+when = ["loops"]
+outside = true
+reading = "definition/cx_cbc_as_graphtool"
+cause = "other_is_communicability_betweenness"
+within = {derived = "communicability_rounding_loops_twice", nonfinite = "tool"}
+what = "As the key above, on a network with self-loops, which graph-tool enters twice in A: its error is held to its own reading (F409)"
 
 [[key]]
 entry = "eig_adjacency_largest"
@@ -1139,6 +1152,18 @@ group = "O30"
 against = ["definition", "networkx"]
 within = {derived = "kemeny_grounded_digits"}
 what = "Weights over many orders of magnitude: graph-tool takes Kemeny's constant as the difference of two sums over the inverse of the Laplacian without its first node, as documented; where that node hangs on light edges both are far larger than the constant and their digits are lost (F191; bound: fuzz/causes.py kemeny_grounded_digits)"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+when = ["loops"]
+reading = "definition/cx_kemeny_weighted_as_graphtool"
+cause = "other_is_kemeny"
+within = {derived = "kemeny_grounded_digits"}
+what = "As the key above, on a network with self-loops, which graph-tool counts twice in the degrees: its error is held to its own reading"
 
 [[key]]
 entry = "information_centrality_weighted"

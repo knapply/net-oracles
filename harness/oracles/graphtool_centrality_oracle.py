@@ -10,14 +10,12 @@ second tool for entries that had NetworkX alone beside the definition. graph-too
 
     $NETORACLES_ORACLE_ENVS/graph-tool/bin/python oracles/graphtool_centrality_oracle.py
 
-The graph is the fixture's, parallel edges and self-loops as they are, with these exceptions, all in the
-input. graph-tool counts an undirected self-loop twice and the entries once, so Kemeny's constant gets a
-loop with half its weight. The two entries of the communicability read a network without its parallel edges
-and get it as its symmetric digraph, a loop one arc: graph-tool then takes the matrix exponential by scaling
-and squaring, whose small entries keep their digits; for an undirected graph it takes it from the
-eigenvectors, which leaves an error of the size of the largest entry's rounding in every entry (on
-activsg200, 200 nodes, the betweenness of node 73 is then 0.0502 where it is 0.0538). The second-order centrality without
-weights gets the walk's own probabilities as weights (even_walk).
+The graph is the fixture's, undirected, its parallel edges and self-loops as they are; what graph-tool makes
+of them is its answer. graph-tool counts an undirected self-loop twice, as documented, so on a network with
+self-loops Kemeny's constant and the communicability are those of its reading, which the manifest names. The two
+entries of the communicability read a network without its parallel edges and are asked on that. The second-order
+centrality without weights is that of a walk the entry defines, which graph-tool has as weights: it gets the
+walk's own probabilities (even_walk).
 
 The current-flow betweenness is asked with solver = "full", the whole inverse of the Laplacian: the default,
 a factorization, is 40 times less exact on senate_month (an edge that carries 64.5 is 1.1e-11 of it off, 2.9e-13 with
@@ -88,21 +86,15 @@ def currents(fn: str, e: dict, fx):
         if any(w == 0 for a, b, w in edges if a != b):
             raise unit.Declined("a resistance of 0")
         edges = [(a, b, 1.0 / w) for a, b, w in edges if a != b]      # the weights are resistances
-    if fn == "cx_kemeny":
-        edges = [(a, b, w / 2 if a == b else w) for a, b, w in edges] if weighted else \
-                [(a, b, 0.5 if a == b else 1.0) for a, b, _w in edges]
-        weighted = True
     if fn == "cx_second_order" and not weighted:
         edges, weighted = even_walk(fx), True
-    if weighted:
-        edges = [(a, b, w) for a, b, w in edges if w != 0]            # a weight of 0 joins nothing
     g, w = network(fx, edges)
     w = w if weighted else None
     if fn == "cx_resistance":
         return [tuple(float(x) for x in row) for row in gt.effective_resistance(g, weight=w)]
     if fn == "cx_effective_resistance":
         return [float(gt.kirchhoff_index(g, weight=w))]
-    if not one_component(g):
+    if not one_component(g if w is None else gt.GraphView(g, efilt=g.new_ep("bool", vals=w.a != 0))):
         raise unit.Declined("more than one component")
     if n == 1 and fn in ("cx_kemeny", "cx_second_order"):
         raise unit.Declined("one node: no step to take")
@@ -131,8 +123,7 @@ def currents(fn: str, e: dict, fx):
 def communicabilities(fn: str, fx):
     if fx.n == 0:
         raise unit.Declined("no nodes")
-    edges = simple_edges(fx, loops=True)
-    g, _w = network(fx, edges + [(b, a, w) for a, b, w in edges if a != b], directed=True)
+    g, _w = network(fx, simple_edges(fx, loops=True))
     if fn == "cx_communicability":
         c = gt.communicability(g)
         return [tuple(float(x) for x in c[v]) for v in range(fx.n)]

@@ -3127,3 +3127,138 @@ project_second_as_igraph:
         partner k (entry project_second)
       undefined_when: [onemode]
       undefined_reason: Projections apply to two-mode networks only.
+
+gm_adjacency_as_graphtool:
+  params: {fn: reading, of: gm_adjacency, tool: graphtool, graph: [loops_twice]}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_adjacency on the network as graph-tool documents reading it: an
+        undirected self-loop entered twice
+
+gm_adjacency_weighted_as_graphtool:
+  params: {fn: reading, of: gm_adjacency_weighted, tool: graphtool, graph: [loops_twice]}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_adjacency_weighted on the network as graph-tool documents reading it:
+        an undirected self-loop entered twice
+
+gm_modularity_as_graphtool:
+  params: {fn: reading, of: gm_modularity, tool: graphtool, graph: [loops_twice]}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_modularity on the network as graph-tool documents reading it: an
+        undirected self-loop entered twice
+
+gm_modularity_weighted_as_graphtool:
+  params: {fn: reading, of: gm_modularity_weighted, tool: graphtool, graph: [loops_twice]}
+  conditioned: modularity_matrix
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gm_modularity_weighted on the network as graph-tool documents reading it:
+        an undirected self-loop entered twice
+
+gm_normalized_laplacian_as_graphtool:
+  params: {fn: reading, of: gm_normalized_laplacian, tool: graphtool, rule: graphtool_normalized_laplacian}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's documented formula: -A_uv / sqrt(d_u d_v) off the diagonal and 1 on it wherever
+        d is not 0, an undirected self-loop twice in A and in d (entry gm_normalized_laplacian)
+
+gm_normalized_laplacian_weighted_as_graphtool:
+  params: {fn: reading, of: gm_normalized_laplacian_weighted, tool: graphtool, rule: graphtool_normalized_laplacian}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's documented formula: -A_uv / sqrt(d_u d_v) off the diagonal and 1 on it wherever
+        d is not 0, an undirected self-loop twice in A and in d (entry
+        gm_normalized_laplacian_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of gm_normalized_laplacian_weighted, whose undefined_reason says why.
+
+gmx_transition_as_graphtool:
+  params: {fn: reading, of: gmx_transition, tool: graphtool, graph: [loops_twice]}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of gmx_transition on the network as graph-tool documents reading it: an
+        undirected self-loop entered twice
+
+nxp_google_as_graphtool:
+  params: {fn: reading, of: nxp_google, tool: graphtool, graph: [loops_twice]}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of nxp_google on the network as graph-tool documents reading it: an
+        undirected self-loop entered twice
+
+cx_kemeny_as_graphtool:
+  params: {fn: reading, of: cx_kemeny, tool: graphtool, graph: [loops_twice]}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_kemeny on the network as graph-tool documents reading it: an undirected
+        self-loop entered twice
+
+cx_kemeny_weighted_as_graphtool:
+  params: {fn: reading, of: cx_kemeny_weighted, tool: graphtool, graph: [loops_twice]}
+  conditioned: kemeny
+  applies_to: undirected
+  requires_weights: true
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_kemeny_weighted on the network as graph-tool documents reading it: an
+        undirected self-loop entered twice
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_kemeny_weighted, whose undefined_reason says why.
+
+cx_communicability_as_graphtool:
+  params: {fn: reading, of: cx_communicability, tool: graphtool, with: {loop: 2.0}}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-09, abs: 1.0e-10}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_communicability with 2 on the diagonal of A at a self-loop, as
+        graph-tool documents its adjacency matrix
+
+cx_cbc_as_graphtool:
+  params: {fn: reading, of: cx_cbc, tool: graphtool, with: {loop: 2.0}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 5.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_cbc with 2 on the diagonal of A at a self-loop, as graph-tool documents
+        its adjacency matrix

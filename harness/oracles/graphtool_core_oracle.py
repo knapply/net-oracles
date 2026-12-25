@@ -200,9 +200,10 @@ def degree_mixing(fx, e):
 def neighbour_degrees(fx, e):
     """The mean degree at the far end of the edges at each node (avg_nbr_deg) or at the nodes of
     each degree (avg_deg_conn), by avg_neighbor_corr with one bin per node or degree; every edge
-    is weighed by its weight where the entry says so. The edges are given as arcs from the node to
-    its neighbour: an undirected edge from both ends (a loop is met from both), a directed one from
-    its tail (source out), its head (in) or both. A bin without
+    is weighed by its weight where the entry says so. An undirected graph is given as it is; a directed one as the
+    arcs from the node to its neighbour: from its tail (source out), its head (in) or both. The entries of the edges
+    that leave an even node need arcs of an undirected graph too, each edge from both ends: it has no edge that
+    leaves one end only. A bin without
     edges holds no neighbour to average over: nan."""
     per_node = e["fn"] == "avg_nbr_deg"
     kinds = [e.get(k, "out" if per_node else "in+out") if fx.directed else "in+out" for k in ("source", "target")]
@@ -214,7 +215,10 @@ def neighbour_degrees(fx, e):
         arcs += [(a, b, w)] if "out" in kinds[0] else []
         arcs += [(b, a, w)] if "in" in kinds[0] else []
     nodes = [v for v in range(fx.n) if v % 2 == 0 or not e.get("subset")]
-    g = build(fx, edges=[x for x in arcs if x[0] % 2 == 0 or not e.get("subset")], directed=True)
+    if fx.directed or e.get("subset"):
+        g = build(fx, edges=[x for x in arcs if x[0] % 2 == 0 or not e.get("subset")], directed=True)
+    else:
+        g = whole
     at = g.new_vp("int", vals=range(fx.n) if per_node else near)
     to = g.new_vp("int", vals=far)
     here = nodes if per_node else sorted({int(near[v]) for v in nodes})
@@ -506,7 +510,7 @@ def flow(fx, e, fn):
     super-sink joined by arcs of twice the capacity at the terminal, or 1, which no cut reaches: one of the total
     capacity would leave the flow the rounding of that total) by
     gt.push_relabel_max_flow; self-loops dropped, parallel arcs kept, undirected edges as an arc
-    each way, capacities the weights or 1. The cut sides: gt.minimum_st_cut from the source (the
+    each way (the function raises on an undirected graph), capacities the weights or 1. The cut sides: gt.minimum_st_cut from the source (the
     smallest source side), and the nodes that cannot reach the sink, from gt.minimum_st_cut run
     from the sink on the reversed network (the largest)."""
     n = fx.n

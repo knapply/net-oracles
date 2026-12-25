@@ -67,7 +67,7 @@ Measure id: `cx_communicability_betweenness`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f013">F013</a></td><td>centiserve</td><td>defect</td><td>communibet() says that an installed expm is missing</td></tr><tr><td><a href="../../findings.html#f109">F109</a></td><td>NetworkX</td><td>limitation</td><td>Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks</td></tr><tr><td><a href="../../findings.html#f409">F409</a></td><td>graph-tool</td><td>defect</td><td>Communicability betweenness of an undirected graph is wrong where nodes are far apart</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f013">F013</a></td><td>centiserve</td><td>defect</td><td>communibet() says that an installed expm is missing</td></tr><tr><td><a href="../../findings.html#f109">F109</a></td><td>NetworkX</td><td>limitation</td><td>Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks</td></tr><tr><td><a href="../../findings.html#f409">F409</a></td><td>graph-tool</td><td>defect</td><td>Communicability betweenness of an undirected graph is wrong, even negative, where nodes are far apart</td></tr></tbody></table></div>
 
 **References:** [estrada2009communicability](../../references.html#estrada2009communicability)
 

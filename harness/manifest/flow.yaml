@@ -62,7 +62,8 @@ flow_max_value:
     graphtool:
       call: >-
         value of gt.push_relabel_max_flow(g, 0, n - 1, cap) (capacity - residual out of the source)
-        on the arcs without self-loops, an undirected edge as an arc each way
+        on the arcs without self-loops, an undirected
+        edge as an arc each way, because the function raises an error on an undirected graph
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: >-

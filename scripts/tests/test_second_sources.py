@@ -65,8 +65,12 @@ class ToolsColumn(unittest.TestCase):
             def add_vertex(self, n):
                 self.n = n
 
-            def new_ep(self, kind):
+            def new_ep(self, kind, vals=None):
                 return self
+
+            @property
+            def a(self):
+                return np.array([e[2] for e in self.edges])
 
             def add_edge_list(self, edges, eprops):
                 self.edges = list(edges)
@@ -82,6 +86,7 @@ class ToolsColumn(unittest.TestCase):
         gt = types.ModuleType("graph_tool.all")
         gt.openmp_set_num_threads = lambda n: None
         gt.Graph = Graph
+        gt.GraphView = lambda g, efilt: g
         gt.label_components = lambda g, directed: (None, [g.n])
         gt.kemeny_constant = keep("kemeny", 1.0)
         gt.kirchhoff_index = keep("kirchhoff", 1.0)
@@ -101,9 +106,9 @@ class ToolsColumn(unittest.TestCase):
             return gc.compute(entry, MANIFEST[entry], fx)
         loop = graph(3, [(0, 1, 2), (1, 2, 4), (2, 2, 6)])
         ask("cx_kemeny_weighted", loop)
-        self.assertEqual(seen["kemeny"][0], [(0, 1, 2.0), (1, 2, 4.0), (2, 2, 3.0)])
+        self.assertEqual(seen["kemeny"][0], [(0, 1, 2.0), (1, 2, 4.0), (2, 2, 6.0)])      # the loop whole: the tool's reading
         ask("cx_kemeny", loop)
-        self.assertEqual(seen["kemeny"][0], [(0, 1, 1.0), (1, 2, 1.0), (2, 2, 0.5)])
+        self.assertFalse(seen["kemeny"][1])
         ask("cx_effective_resistance_weighted", loop)
         self.assertEqual(seen["kirchhoff"][0], [(0, 1, 0.5), (1, 2, 0.25)])
         # the walk of the simple network: every node's weights add up to 1, a parallel edge and a loop count for nothing
@@ -122,6 +127,10 @@ class ToolsColumn(unittest.TestCase):
         ask("cx_cfb_subset", graph(4, [(0, 1, 1), (1, 2, 1), (2, 3, 1)]))
         self.assertEqual((seen["flow"][2]["sources"], seen["flow"][2]["targets"]), ([0, 2], [0, 3]))
         self.assertIsNone(ask("cx_cfb_subset_nx", triangle))
+        # an undirected network is asked as one, not as arcs both ways, which would hide F409
+        gt.communicability_betweenness = lambda g: seen.update(cbc=(g.directed, g.edges)) or map_of(0.5, lambda g: g.n)(g)
+        ask("cx_cbc", triangle)
+        self.assertEqual((seen["cbc"][0], [e[:2] for e in seen["cbc"][1]]), (False, [(0, 1), (1, 2), (0, 2)]))
         with self.assertRaises(unit.Declined):
             ask("cx_cfb_weighted", graph(3, [(0, 1, 1), (1, 2, -1)]))
 

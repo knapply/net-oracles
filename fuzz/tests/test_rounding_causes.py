@@ -142,6 +142,15 @@ class Systems(unittest.TestCase):
         self.assertEqual(causes.derived("kemeny_grounded_digits", 4, [(0, 1, 1.0), (2, 3, 1.0)], False), 0.0)
         self.assertEqual(causes.derived("kemeny_grounded_digits", 3, [(0, 1, 1e-20), (1, 2, 1.0)], False), 0.0)
 
+    def test_the_root_of_a_variance_of_zero(self):
+        # two nodes: the walk is back after two steps, always; graph-tool 4.6 gives the root of 8.9e-16 (4 u), not 0
+        edges = [(0, 1, 3.300826)]
+        bound = causes.derived("second_order_digits", 2, edges, False)
+        self.assertLess(2.9802322387695312e-08, bound)
+        self.assertLess(bound, 1e-6)
+        from fuzz import compare
+        self.assertIsNone(compare.conditioned_bound("second_order", 2, edges, False, {"weighted": True}))
+
     def test_a_laplacian_too_badly_conditioned_for_doubles(self):
         # a path: the resistance of its ends is the sum of the lengths
         from fuzz import compare

@@ -117,7 +117,6 @@ graphblas_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_f
 graphblas_oracle.py	lam = max(abs(np.linalg.eigvals(a)))	input	-	the spectral radius of the input, for the damping
 graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / max(d[a], d[b])) for a, b, _w in pairs]	input	-	the walk's probabilities, given to the tool as edge weights
 graphtool_centrality_oracle.py	edges = [(a, b, 1.0 / w) for a, b, w in edges if a != b] # the weights are resistances	input	-	conductances given to the tool: reciprocal weights
-graphtool_centrality_oracle.py	edges = [(a, b, w / 2 if a == b else w) for a, b, w in edges] if weighted else \	input	-	half the weight on a self-loop, which the tool counts twice
 graphtool_centrality_oracle.py	left[a] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
 graphtool_centrality_oracle.py	left[b] -= p	input	-	the weight of the self-loop given to the tool: what is left of 1
 graphtool_centrality_oracle.py	return [float(x) * scale for x in eb.a]	scale	cx_ecfb,cx_ecfb_raw,cx_ecfb_subset	over (n - 1)(n - 2) | halved

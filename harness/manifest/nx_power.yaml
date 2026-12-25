@@ -313,8 +313,12 @@ nxp_google:
     graphtool:
       call: >-
         graph_tool.spectral.pagerank_matrix(g, damping = 0.85) transposed (graph-tool's matrix is
-        column-stochastic), the undirected graph read as its symmetric digraph, a self-loop as one
-        arc
+        column-stochastic)
       size_limit: {nodes: 5000}
       size_reason: >-
         The output is the dense n x n matrix, as for the networkx block: the limit is its limit.
+      differs_when: [loops]
+      expect: [{same_as: definition/nxp_google_as_graphtool}]
+      reason: >-
+        graph-tool enters an undirected self-loop twice (Newman's convention, as its documentation
+        says); the entry enters it once. Without such a loop the two agree.
