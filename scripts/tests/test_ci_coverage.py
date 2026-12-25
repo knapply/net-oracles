@@ -41,7 +41,7 @@ def unrun(files: list[str], text: str) -> list[str]:
             # a discover started inside harness/ names its directory from there
             if Path(f).parent.as_posix().endswith(d.strip("/")) and fnmatch.fnmatch(Path(f).name, pattern or "test*.py"):
                 reached.add(f)
-    if "test_parts.py run" in text:         # every file of scripts/tests, in as many parts as there are jobs (test_test_parts.py)
+    if "scripts/parts.py run" in text:         # every file of scripts/tests, in as many parts as there are jobs (test_parts.py)
         reached |= {f for f in files if f.startswith("scripts/tests/")}
     for mod in MODULE.findall(text):
         reached.add(mod.replace(".", "/") + ".py")
@@ -86,7 +86,7 @@ class Coverage(unittest.TestCase):
                                              "scripts/tests/test_golden_audit.py",
                                              "harness/sizes/catalogue/tests/test_readers.py"])
         new = old + "python -m unittest discover -s sizes/catalogue/tests -t sizes -v\n" \
-                    "python scripts/test_parts.py run 1/2\n"
+                    "python scripts/parts.py run 1/2\n"
         self.assertEqual(unrun(files, new), [])
 
 

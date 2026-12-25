@@ -933,7 +933,7 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "The tests of scripts/ took 23 of the 30 minutes that the one job had, which was cut off before its last steps. They run in three parts now, one job each (scripts/test_parts.py): every file is in exactly one part, whatever the list of times says, and the number of parts is the number of jobs. The output is no longer cut to its last 60 lines."
+why = "The tests of scripts/ took 23 of the 30 minutes that the one job had, which was cut off before its last steps. They run in three parts now, one job each (scripts/parts.py): every file is in exactly one part, whatever the list of times says, and the number of parts is the number of jobs. The output is no longer cut to its last 60 lines."
 items = [
   "checks.yml: commands: - python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60",
 ]

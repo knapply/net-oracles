@@ -1,4 +1,4 @@
-"""scripts/test_parts.py: every test file runs in exactly one part, and a part cannot pass without its tests."""
+"""scripts/parts.py: every test file runs in exactly one part, and a part cannot pass without its tests."""
 import io
 import sys
 import tempfile
@@ -9,7 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import test_parts as P  # noqa: E402
+import parts as P  # noqa: E402
 
 GOOD = "import unittest\n\n\nclass {c}(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual({x}, 1)\n"
 
@@ -37,8 +37,8 @@ class Parts(unittest.TestCase):
         part = job["strategy"]["matrix"]["part"]
         self.assertEqual(part, list(range(1, len(part) + 1)))
         self.assertEqual(set(job["strategy"]["matrix"]), {"part"})
-        runs = [s["run"] for s in job["steps"] if "test_parts.py run" in s.get("run", "")]
-        self.assertEqual(runs, ['python scripts/test_parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"'])
+        runs = [s["run"] for s in job["steps"] if "scripts/parts.py run" in s.get("run", "")]
+        self.assertEqual(runs, ['python scripts/parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"'])
 
     def run_on(self, files: dict[str, str]) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as d:

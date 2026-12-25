@@ -58,7 +58,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: python scripts/nightly.py check --branch "$BRANCH"
 
-  # Three parts of about the same time (scripts/test_parts.py); the number of parts is the number of jobs here, so a
+  # Three parts of about the same time (scripts/parts.py); the number of parts is the number of jobs here, so a
   # part taken out of the list leaves its files to the others.
   scripts:
     if: ${{ github.event_name != 'workflow_run' }}
@@ -84,7 +84,7 @@ jobs:
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
           echo "MICROMAMBA=$RUNNER_TEMP/micromamba" >> "$GITHUB_ENV"
       - name: Tests and planted faults of scripts/
-        run: python scripts/test_parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"
+        run: python scripts/parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"
 
   checks:
     if: ${{ github.event_name != 'workflow_run' }}

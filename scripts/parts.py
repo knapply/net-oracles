@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """The tests of scripts/tests in parts that take about the same time, one job each, so that a push is answered soon.
 
-    python3 scripts/test_parts.py run K/N       # the K-th of N parts (checks.yml, job scripts)
-    python3 scripts/test_parts.py list N        # the files and the seconds of each part
+    python3 scripts/parts.py run K/N       # the K-th of N parts (checks.yml, job scripts)
+    python3 scripts/parts.py list N        # the files and the seconds of each part
 
 Every file scripts/tests/test_*.py is in exactly one part, whatever the list of times says: scripts/tests/seconds.tsv
 (file, seconds on the hosted machine) only balances the parts, and a file it does not name counts as the middle one of
 those it does. The parts are made from the longest file down, each into the part with the least so far, so every job
-works out the same division by itself. That the workflow runs all N of them is held by scripts/tests/test_test_parts.py.
+works out the same division by itself. That the workflow runs all N of them is held by scripts/tests/test_parts.py.
 
 A part fails when a test fails, when a file cannot be imported, or when a file holds no test at all."""
 import argparse

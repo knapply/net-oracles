@@ -32,7 +32,7 @@ LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 OURS = re.compile(r"\b(?:python3?|bash|Rscript|sh)\s+(?:-\w+\s+)*(?:[\w./-]+/)?[\w.-]+(?:\.py|\.sh|\.R)\b"
                   r"|\bpython3?\s+-m\s+(?:unittest|runner|compileall)\b")
 # a command that judges: its failure is a finding, not a broken set-up
-CHECK = re.compile(r"-m unittest|--check\b|\bselftest\b|golden_audit\.py|schema\.py|\.py (?:sized )?(?:check|trace)\b|mutation_campaign\.py|test_parts\.py run"
+CHECK = re.compile(r"-m unittest|--check\b|\bselftest\b|golden_audit\.py|schema\.py|\.py (?:sized )?(?:check|trace)\b|mutation_campaign\.py|scripts/parts\.py run"
                    r"|-m runner (?!--)|-m runner\.(?!replay prepare)\w+")
 PUBLISH = re.compile(r"\bgh release (?:create|upload)\b|\bgit push\b")
 SETUP = re.compile(r"pip_lock\.py install|micromamba\.sh|install\.sh|oracle_envs\.sh")
