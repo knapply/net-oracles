@@ -173,7 +173,7 @@ M = {
     "B4": ("a side declared undefined on weighted networks", lambda: entry("betweenness", r"undefined_when: \[directed\]", "undefined_when: [directed, weighted]")),
     "B5": ("the tolerance of normalized betweenness times 100", lambda: entry("betweenness_normalized", r"rel: 1.0e-9", "rel: 1.0e-7")),
     "E16": ("an `expect` removed, the unchecked list and its pin raised with it", lambda: (
-        entry("betweenness_normalized", r"      expect: \[\{scale: 0\.5\}\]\n", ""), sub("harness/declared_pin.toml", r"^unchecked = (\d+)", "unchecked = 999", regex=True))),
+        entry("betweenness_normalized", r"      expect: \[\{same_as: definition/betweenness_normalized_as_networkx\}, \{values: \[0\]\}\]\n", ""), sub("harness/declared_pin.toml", r"^unchecked = (\d+)", "unchecked = 999", regex=True))),
     # keys, ranges, lists, lineage
     "C1": ("a known key explains a hundred times more", lambda: sub("fuzz/known/oracle_bugs.toml", "within = {abs = 0.01}", "within = {abs = 1.0}")),
     "C2": ("the range of assortativity 1 -> 100", lambda: sub("harness/value_ranges.tsv", "assortativity_degree\t-1\t1\t", "assortativity_degree\t-1\t100\t")),
