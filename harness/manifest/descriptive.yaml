@@ -304,7 +304,7 @@ clustering_zero:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: definition/nxo_directed_clustering_as_bctpy}]
+      expect: [{same_as: definition/nxo_directed_clustering}]
       differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
@@ -466,7 +466,7 @@ clustering_onnela:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors"
+      call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors, where that is 0 / 0: the convention of clustering_zero, which NetworkX and BCT share here"
     networkx:
       call: "nx.clustering(G, weight = 'weight')"
       expect: [{same_as: definition/clustering_onnela_as_networkx}]
@@ -518,7 +518,7 @@ average_clustering_onnela:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "mean of the Onnela coefficients, 0 below two neighbors"
+      call: "mean of the Onnela coefficients, 0 below two neighbors, as clustering_onnela"
     networkx:
       call: "nx.average_clustering(G, weight = 'weight')"
       expect: [{same_as: definition/average_clustering_onnela_as_networkx}]

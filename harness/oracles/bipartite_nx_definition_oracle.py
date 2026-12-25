@@ -203,9 +203,6 @@ def _bf(fx, e):
 @measure("robins_alexander")
 def _ra(fx, e):
     succ, _ = sets(fx)
-    m = sum(len(s) for s in succ.values()) // 2
-    if fx.n < 4 or m < 3:
-        return [0]
     paths = set()
     for v in range(fx.n):
         for u in succ[v]:
@@ -213,7 +210,7 @@ def _ra(fx, e):
                 for x in succ[w] - {v, u}:
                     paths.add(min((v, u, w, x), (x, w, u, v)))
     if not paths:
-        return [0]
+        return [math.nan]           # no path of three edges: 0/0
     return [float(Fraction(4 * len(four_cycles(fx)), len(paths)))]
 
 

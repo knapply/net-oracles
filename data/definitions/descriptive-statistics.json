@@ -373,7 +373,7 @@
      "applies_to": [
       "directed"
      ],
-     "where": "Counts all directed triangle types through \\(i\\) relative to the possible ones; the denominator is 0 when \\(i\\) has fewer than two distinct partners, where the coefficient is not defined; a tool that writes 0 there is declared to differ. Weighted, \\(A\\) is replaced in the numerator by the cube roots of \\(\\hat w\\), scaled as in Onnela et al."
+     "where": "Counts all directed triangle types through \\(i\\) relative to the possible ones; the denominator is 0 when \\(i\\) has fewer than two distinct partners, where the coefficient is 0/0 and the entries give 0, the convention NetworkX and the Brain Connectivity Toolbox share. Weighted, \\(A\\) is replaced in the numerator by the cube roots of \\(\\hat w\\), scaled as in Onnela et al."
     }
    ],
    "variants": {

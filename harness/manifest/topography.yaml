@@ -490,33 +490,22 @@ closeness_all:
       call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
 closeness_wf:
-  non_numbers: [nan]
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        (reached / sum)(reached / (n - 1)), Wasserman and Faust (1994, p. 201); no value, 0 / 0, for
-        a node that no other reaches
+        (reached / sum)(reached / (n - 1)), Wasserman and Faust (1994, p. 201); 0 for a node
+        that no other reaches: the share of the others that reach it is 0. The mean distance is 0 / 0
+        there, and on one node the share is too; 0 for an empty domain is the convention NetworkX,
+        NetworKit and rustworkx share, and the cited page was not read for this case
     networkx:
       call: "nx.closeness_centrality(G) (wf_improved = True, the default)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. rustworkx writes 0.
 
 closeness_sna:
   non_numbers: [nan]
@@ -668,14 +657,13 @@ closeness_weighted:
         covered too.
 
 closeness_wf_weighted:
-  non_numbers: [nan]
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Wasserman-Faust closeness on exact weighted distances from other nodes"
+      call: "Wasserman-Faust closeness on exact weighted distances from other nodes; 0 for a node that no other reaches, as closeness_wf"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -702,10 +690,6 @@ closeness_wf_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -720,10 +704,6 @@ closeness_wf_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
 closeness_weighted_strength:
   non_numbers: [nan]

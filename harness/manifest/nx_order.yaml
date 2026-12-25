@@ -235,46 +235,31 @@ nxo_local_global_weighted:
         weight), so D^-1/2 is not real and the measure is not defined.
 
 nxo_directed_clustering:
-  non_numbers: [nan]
   params: {fn: nxo_directed_clustering}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        Fagiolo's count of directed triangles over 2 (d (d - 1) - 2 b), parallel arcs once; no value
-        where that is 0 (fewer than two partners)
+        Fagiolo's count of directed triangles over 2 (d (d - 1) - 2 b), parallel arcs once; 0 at a
+        node with fewer than two partners, where that is 0 / 0: no pair of them can close, and 0 is
+        the convention NetworkX and BCT share and igraph's documentation offers by name
+        (transitivity, isolates = "zero")
     networkx:
       call: "nx.clustering(nx.DiGraph(G))"
-      expect: [{values: [0]}]
-      differs_when: [directed]
-      everywhere: no tag marks a node with fewer than two partners
-      reason: >-
-        A node with fewer than two partners has no pair of them that could close: 0 / 0, no value.
-        NetworkX writes 0 there.
     graphblas:
       call: "nx.clustering(DiGraph, backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_as_graphblas}]
-      differs_when: [multi_edges, loops, directed]
+      differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
         (the last weight wins); the definition counts each edge. With self-loops two of its three
         triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
-        (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
-        than two partners has no pair of them that could close: 0 / 0, no value.
-        graphblas-algorithms writes 0 there.
-      everywhere: no tag marks a node with fewer than two partners
+        (F106; the reading reproduces bea_use71 and state_migration to 1e-17).
     bctpy:
       call: "bct.clustering_coef_bd(A binary, no diagonal)"
-      expect: [{same_as: definition/nxo_directed_clustering_as_bctpy}]
-      differs_when: [directed]
-      everywhere: no tag marks a node with fewer than two partners
-      reason: >-
-        A node with fewer than two partners has no pair of them that could close: 0 / 0, no value.
-        bctpy writes 0 there.
 
 nxo_directed_clustering_weighted:
-  non_numbers: [nan]
   params: {fn: nxo_directed_clustering, weighted: true}
   applies_to: directed
   requires_weights: true
@@ -287,7 +272,7 @@ nxo_directed_clustering_weighted:
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
-      differs_when: [multi_edges, loops, directed]
+      differs_when: [multi_edges, loops]
       reason: >-
         nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the definition adds
         them up. NetworkX divides by the largest weight of the network, a self-loop's included (its
@@ -295,37 +280,30 @@ nxo_directed_clustering_weighted:
         on the arcs 0 -> 1, 1 -> 2, 2 -> 0 of weight 1 with a loop 0 -> 0 of weight 8 it gives
         0.0625 at every node, and 0.5 without the loop, which is in no triangle; on state_migration
         the largest weight is a loop (3,356,273 against 93,970 between two states), so its values
-        are 35.7 times smaller. A node with fewer than two partners has no pair of them that could
-        close: 0 / 0, no value. NetworkX writes 0 there.
-      everywhere: no tag marks a node with fewer than two partners
+        are 35.7 times smaller.
       undefined_when: [negative_weights]
       undefined_reason: As for the definition; NetworkX returns numbers.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
-      differs_when: [multi_edges, loops, directed]
+      differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
         (the last weight wins); the definition adds their weights. With self-loops two of its three
         triangle products keep the diagonal, so a loop counts as a triangle side and values exceed 1
-        (F106; the reading reproduces bea_use71 and state_migration to 1e-17). A node with fewer
-        than two partners has no pair of them that could close: 0 / 0, no value.
-        graphblas-algorithms writes 0 there.
-      everywhere: no tag marks a node with fewer than two partners
+        (F106; the reading reproduces bea_use71 and state_migration to 1e-17).
     bctpy:
       call: >-
         bct.clustering_coef_wd(W / max(W)), W the matrix of summed weights without its diagonal
       expect: [{same_as: definition/nxo_directed_clustering_weighted_as_bctpy}]
-      differs_when: [zero_weights, directed]
+      differs_when: [zero_weights]
       reason: >-
         BCT reads a matrix of weights in which 0 means no arc, so the arcs of weight 0 (254 on
-        state_migration) leave the degrees and the triangles. A node with fewer than two partners
-        has no pair of them that could close: 0 / 0, no value. bctpy writes 0 there.
+        state_migration) leave the degrees and the triangles.
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: the cube root of a negative weight (bea_use71's -156) is not
         part of Fagiolo's coefficient; BCT takes the real root and returns numbers.
-      everywhere: no tag marks a node with fewer than two partners
 
 nxo_successor_transitivity:
   non_numbers: [nan]

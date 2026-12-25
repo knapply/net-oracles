@@ -232,17 +232,24 @@ NX = "centrality_extra"
 
 
 class NothingToDivide(Base):
-    """0/0 and the mean of nothing have no value; a tool's 0 is its reading."""
+    """0/0 and the mean of nothing have no value unless independent tools share a convention (method.html); one tool's 0 is
+    its reading."""
 
     def test_directed_clustering_and_transitivity(self):
         """0 -> 1, 0 -> 2, 1 -> 2, 2 -> 3: nodes 0 and 1 have two partners, joined: 1/2 (one of the two directions the third
-        arc can take, both ways round); node 2 has three, one pair of them joined: 1/6; node 3 has one: 0/0. Of the pairs of
+        arc can take, both ways round); node 2 has three, one pair of them joined: 1/6; node 3 has one: 0/0, and 0 by the convention. Of the pairs of
         successors, {1, 2} of node 0 in two orders, one order is an arc: 1/2. On a chain no node has two successors: 0/0."""
         fx = net([(0, 1, 1), (0, 2, 1), (1, 2, 1), (2, 3, 1)], 4, True)
-        self.same(value("nx_order", "nxo_directed_clustering", fx), [1 / 2, 1 / 2, 1 / 6, NAN])
-        self.same(reading("nxo_directed_clustering_as_bctpy", fx), [1 / 2, 1 / 2, 1 / 6, 0])
+        self.same(value("nx_order", "nxo_directed_clustering", fx), [1 / 2, 1 / 2, 1 / 6, 0])
         self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (0, 2, 1), (1, 2, 1)], 3, True)), [1 / 2])
         self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (1, 2, 1)], 3, True)), [NAN])
+
+    def test_robins_alexander(self):
+        """Every 3-path of the 4-cycle closes: 1. A path of three edges closes none: 0. A star has no 3-path: 0/0."""
+        ra = lambda edges, n: value("bipartite_nx", "robins_alexander", net([(a, b, 1) for a, b in edges], n))  # noqa: E731
+        self.same(ra([(0, 1), (1, 2), (2, 3), (3, 0)], 4), [1])
+        self.same(ra([(0, 1), (1, 2), (2, 3)], 4), [0])
+        self.same(ra([(0, 1), (0, 2), (0, 3)], 4), [NAN])
 
     def test_square_clustering(self):
         """The 4-cycle closes every square it can; the middle of a path of 3 has two neighbours without another."""
@@ -265,17 +272,18 @@ class NothingToDivide(Base):
         self.same(value(NX, "cx_load", two), [0, 0])
 
     def test_closeness_of_a_node_nobody_reaches(self):
-        """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2."""
+        """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2. Without
+        the share the mean distance of nobody is 0/0."""
         fx = net([(0, 1, 1)], 3, True)
         for area, entry in (("topography", "closeness_wf"), ("topography", "closeness_wf_weighted"),
                             ("roles", "proximity_prestige"), ("roles", "proximity_prestige_weighted")):
-            self.same(value(area, entry, fx), [NAN, 1 / 2, NAN])
+            self.same(value(area, entry, fx), [0, 1 / 2, 0])          # nobody's share of the others is 0
         self.same(value("approx_centrality", "clapprox_all", fx), [NAN, 1, NAN])
         none = net([], 2)
-        self.assertTrue(all(math.isnan(x) for x in flat(value("worlds", "worlds_closeness", none))))
+        self.assertEqual(set(flat(value("worlds", "worlds_closeness", none))), {0})
         for mean, sd, k, *quantiles in value("worlds", "worlds_closeness_summary", none):
-            self.assertEqual(k, 0)
-            self.assertTrue(all(math.isnan(x) for x in (mean, sd, *quantiles)))
+            self.assertEqual(k, UNITS["worlds"][1]["worlds_closeness_summary"]["params"]["worlds"])
+            self.assertEqual({mean, sd, *quantiles}, {0})
 
     def test_average_connectivity(self):
         self.same(value("connectivity", "conn_average_node", net([(0, 1, 1)], 2)), [1])

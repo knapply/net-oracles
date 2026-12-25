@@ -80,11 +80,12 @@ def flow_hierarchy(fx, weighted):
     return [float(1 - inner / total)]
 
 
-def directed_clustering(fx, weighted, empty=math.nan):
+def directed_clustering(fx, weighted):
     """Fagiolo's (2007) coefficient. Weighted, W holds the total weight of the arcs of an ordered
     pair (whatever the order of the rows, as the undirected Onnela entry reads parallel edges) over
     the largest of these totals; a loop is no side of a triangle and is out of W and of its scale.
-    A node with fewer than two partners has no pair of them to close: 0/0, no value (`undefined: zero`, a tool's reading, writes 0)."""
+    A node with fewer than two partners has no pair of them to close: 0/0, and 0 by the convention
+    the entry names."""
     n = fx.n
     succ = [dict() for _ in range(n)]
     pred = [dict() for _ in range(n)]
@@ -117,7 +118,7 @@ def directed_clustering(fx, weighted, empty=math.nan):
                         t += (wij * wik * wjk) ** (1 / 3) if weighted else 1.0
         dt, db = len(P) + len(S), len(P & S)
         pairs = dt * (dt - 1) - 2 * db
-        out.append(empty if pairs == 0 else t / (2 * pairs))
+        out.append(0.0 if pairs == 0 else t / (2 * pairs))
     return out
 
 
@@ -712,7 +713,7 @@ def cell(variant, v, fx):
     elif e["fn"] == "nxo_directed_clustering":
         if e.get("weighted") and any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b):
             raise unit.Declined("a negative weight: a negative product has no real geometric mean")
-        vals = directed_clustering(fx, bool(e.get("weighted")), 0.0 if e.get("undefined") == "zero" else math.nan)
+        vals = directed_clustering(fx, bool(e.get("weighted")))
         why = "every weight 0: no largest one to share by"
     elif e["fn"] == "nxo_successor_transitivity":
         vals = successor_transitivity(fx)

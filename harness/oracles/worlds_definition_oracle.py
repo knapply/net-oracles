@@ -26,12 +26,12 @@ weights ignored, loops never on a path), then
 
   closeness   Wasserman-Faust: (r / S) (r / (n - 1)) for r nodes reached at
               total distance S (distances into the node when directed);
-              no value (nan) for a node that reaches none, 0 / 0
+              0 for a node that no other reaches: the share r / (n - 1) is 0
   harmonic    sum of 1 / d over the nodes reaching the node (Fractions,
               rounded once)
   reach       number of other nodes reaching the node
-  summary     per node over the k worlds in which its closeness has a value: mean,
-              standard deviation (divisor k - 1), k itself, quantiles 0.05, 0.5, 0.95 (linear, Hyndman-Fan type
+  summary     per node over the k worlds: mean, standard deviation (divisor
+              k - 1; no value for one world), k itself, quantiles 0.05, 0.5, 0.95 (linear, Hyndman-Fan type
               7), from the oracle's own closeness values
 
     python3 oracles/worlds_definition_oracle.py
@@ -140,7 +140,7 @@ def world_values(fx, spec, world, stat):
         d = distances(rows, v)
         r, s = len(d), sum(d.values())
         if stat == "closeness":
-            out.append(math.nan if r == 0 else (r / s) * (r / (fx.n - 1)))      # reaches nobody: 0/0
+            out.append(0.0 if r == 0 else (r / s) * (r / (fx.n - 1)))
         elif stat == "harmonic":
             out.append(float(sum((Fraction(1, x) for x in d.values()), Fraction(0))))
         else:
@@ -167,11 +167,8 @@ def compute(fx, spec):
         return [matrix[w][v] for v in range(fx.n) for w in range(worlds)]
     out = []
     for v in range(fx.n):
-        xs = [matrix[w][v] for w in range(worlds) if not math.isnan(matrix[w][v])]
+        xs = [matrix[w][v] for w in range(worlds)]
         k = len(xs)
-        if k == 0:
-            out.append([math.nan, math.nan, 0] + [math.nan] * len(LEVELS))
-            continue
         mean = float(sum(Fraction(x) for x in xs) / k)
         var = float(sum((Fraction(x) - Fraction(mean)) ** 2 for x in xs) / (k - 1)) if k > 1 else math.nan
         xs.sort()

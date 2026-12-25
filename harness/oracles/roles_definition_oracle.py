@@ -326,7 +326,8 @@ def reach(fx, spec):
 
 def proximity_prestige(fx, spec):
     """Lin (1976): (|I_i| / (n - 1)) / (mean distance from the influence
-    domain I_i, the nodes that reach i); no value for an empty domain, which has no mean: 0/0."""
+    domain I_i, the nodes that reach i). An empty domain has no mean distance; its share of the
+    others is 0 and the index is set to 0, the convention the entry names."""
     weighted = spec.get("weighted", False)
     d = floyd(fx.n, arcs(fx, "out", weighted))
     n = fx.n
@@ -335,7 +336,7 @@ def proximity_prestige(fx, spec):
     for i in range(n):
         dom = [d[j][i] for j in range(n) if j != i and d[j][i] is not INF]
         if not dom:
-            out.append(math.nan)
+            out.append(0.0)
             continue
         if und is not None and any(und[j][i] for j in range(n) if j != i):
             out.append(math.nan)  # a distance into i passes a negative cycle

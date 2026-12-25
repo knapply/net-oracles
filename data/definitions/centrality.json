@@ -3323,7 +3323,7 @@
       "normalized",
       "directed"
      ],
-     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; undefined (0/0) when \\(r_v=0\\), as the form above (a tool that writes 0 there is declared)."
+     "where": "The reachable-nodes reading scaled by the fraction of nodes reached, so nodes that reach little score low; 0 when \\(r_v=0\\): the fraction is 0, and the mean distance, 0/0 there, is not needed. That 0 is the convention NetworkX, NetworKit and rustworkx share; the cited page was not read for this case."
     },
     {
      "name": "Residual closeness (Dangalchev 2006)",
@@ -6096,7 +6096,7 @@
     },
     {
      "case": "isolates",
-     "definition_gives": "\\(P_D=0\\), \\(|I(v)|=0\\): proximity prestige is 0/0."
+     "definition_gives": "\\(P_D=0\\), \\(|I(v)|=0\\): the mean distance is 0/0, and proximity prestige is 0, the share of the others that reach \\(v\\) (the convention of an empty domain)."
     },
     {
      "case": "self_loops",

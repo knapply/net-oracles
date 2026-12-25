@@ -752,7 +752,7 @@ dm_local_efficiency:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "mean over nodes of the global efficiency of the subgraph induced by its neighbors, a looped node among its own neighbors"
+      call: "mean over nodes of the global efficiency of the subgraph induced by its neighbors, a looped node among its own neighbors; 0 for a node with fewer than two neighbors, where that is 0 / 0: the convention NetworkX, BCT and graph-tool share and igraph's documentation states"
     networkx:
       call: "nx.local_efficiency(G)"
       undefined_when: [null_graph]
@@ -791,7 +791,7 @@ dm_local_efficiency_definition:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_local_efficiency with neighbors other than the node itself"
+      call: "as dm_local_efficiency with neighbors other than the node itself; 0 below two of them, as there"
     bctpy:
       call: "bct.efficiency_bin(A binary, local = True)"
     graphtool:

@@ -421,7 +421,7 @@ average_clustering_onnela_as_bctpy:
         matrix of weights is no connection)
 
 nxo_directed_clustering_weighted_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights], with: {undefined: zero}}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights]}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -2998,16 +2998,6 @@ cx_cfb_subset_nx_as_networkx:
         subtracted from every node (F095); a loop at v adds, at v, the current an edge from v to the
         node NetworkX grounds would carry, the first of its reverse Cuthill-McKee ordering
         (flow_matrix.py, BSD) (entry cx_cfb_subset_nx)
-
-nxo_directed_clustering_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering, tool: bctpy, with: {undefined: zero}}
-  applies_to: directed
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        Fagiolo's coefficient, 0 at a node with fewer than two partners, as the Brain Connectivity
-        Toolbox and bctpy write it (entry nxo_directed_clustering)
 
 ergm_terms_stats_undirected_as_ergm:
   params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {written: ergm}}

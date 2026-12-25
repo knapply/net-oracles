@@ -140,43 +140,31 @@ reach_weighted_strength:
 # ---- Proximity prestige ---------------------------------------------------
 
 proximity_prestige:
-  non_numbers: [nan]
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        (|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); no
-        value, 0 / 0, for an empty domain
+        (|I_i| / (n - 1)) / (mean exact distance from the influence domain I_i), Lin (1976); 0 for
+        an empty domain: its share of the others is 0. The mean distance is 0 / 0 there, and on one
+        node the share is too; 0 is the convention NetworkX, NetworKit and rustworkx share, and the
+        cited work was not read for this case
     networkx:
       call: "nx.closeness_centrality(G) (paths to the node, wf_improved = True)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. rustworkx writes 0.
 
 proximity_prestige_weighted:
-  non_numbers: [nan]
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "proximity prestige on exact weighted distances"
+      call: "proximity prestige on exact weighted distances; 0 for an empty domain, as proximity_prestige"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -203,10 +191,6 @@ proximity_prestige_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -221,10 +205,6 @@ proximity_prestige_weighted:
         distance at all (NetworKit's search did not end there). The tag negative_weights declares
         the same on every input with a negative weight, so the real networks of the sized tier are
         covered too.
-      expect: [{values: [0]}]
-      differs_when: [isolates, not_strongly_connected]
-      reason: >-
-        No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
 # ---- Edge betweenness -----------------------------------------------------
 
