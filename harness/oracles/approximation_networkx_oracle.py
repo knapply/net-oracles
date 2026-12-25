@@ -191,7 +191,7 @@ def _nx_random_valid(fx, e):
 def _anneal_all(fx):
     g = sorted_graph(fx)
     if fx.n < 3 or not nx.is_connected(g):
-        return None
+        raise unit.Refused("no closed tour: fewer than three nodes, or not connected; the annealers are not called")
     dist = dict(nx.all_pairs_shortest_path_length(g))
     k = nx.complete_graph(fx.n)
     for i, j in k.edges():
@@ -207,16 +207,12 @@ def _anneal_all(fx):
 @measure("ap_nx_anneal")
 def _nx_anneal(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [NA]         # no tour
     return [x for t in tours for x in [len(t)] + list(t)]
 
 
 @measure("ap_nx_anneal_valid")
 def _nx_anneal_valid(fx, e):
     tours = _anneal_all(fx)
-    if tours is None:
-        return [NA]         # no tour
     return [int(t[0] == t[-1] and sorted(t[:-1]) == list(range(fx.n))) for t in tours]
 
 

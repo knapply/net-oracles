@@ -446,6 +446,24 @@ infomap_codelength:
         and infomap_partition check that a candidate's partition is never longer than Infomap's. No
         reference output is kept on these fixtures: the oracle does not run them.
 
+# Which partition a search ends at is its own; that the length it states is the length of that partition is not.
+infomap_codelength_of_partition:
+  params: {fn: infomap, trials: 10, seed: 1, output: value_and_labels}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: codelength_of_partition
+    lines: "the codelength in bits, then the module of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). Any partition may be answered; infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_walk "an undirected network without an edge has no random walk, and no codelength"
+    infomap:
+      call: "the same check of Infomap's codelength and modules (10 trials, seed 1), with the flow of infomap_codelength"
+      undefined_on: [single_node]
+      undefined_reason: *no_walk
+
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation): it reads an
 # undirected network as
@@ -903,6 +921,25 @@ spinglass_energy:
       undefined_reason: >-
         igraph's spinglass refuses a disconnected network, and the null graph with it.
 
+# As infomap_codelength_of_partition: the energy stated is held to the partition stated with it.
+spinglass_energy_of_partition:
+  params: {fn: spinglass, seed: 1, output: value_and_labels}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: energy_of_partition
+    lines: "the energy, then the group of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). Any partition may be answered; spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_null_model "without an edge the null model k_i k_j / 2m does not exist"
+    pyigraph:
+      call: "the same check of community_spinglass() on the simple graph (random.seed(1)), the energy from igraph's own modularity Q of its partition: -(m Q + sum_i k_i^2 / 4m)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected]
+      undefined_reason: "without an edge the null model does not exist, and igraph refuses disconnected networks"
+
 spinglass_energy_simple:
   randomized: {returns: value}
   params: {fn: spinglass, null_model: simple, gamma: 0.5, seed: 1}
@@ -1015,13 +1052,13 @@ optimal_modularity_weighted:
       undefined_reason: as for optimal_modularity
 
 optimal_modularity_resolution:
+  non_numbers: [nan]
   params: {fn: optimal_modularity, resolution: 0.5, skip: *optimal_skip}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -1029,17 +1066,12 @@ optimal_modularity_resolution:
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
         21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
         reference is written, as for igraph.
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
     pyigraph:
       call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         the exact search is not run on these larger fixtures (see the
         note above), and GLPK would take too long on several of them
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
 
 # ---- Fluid communities --------------------------------------------------------------
 
@@ -1049,11 +1081,26 @@ fluid_groups:
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: fluid_group_count
+    lines: "one line per node: its group; NA alone where the method does not apply"
   oracles:
     definition:
-      call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); NA where the method does not apply"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        fluid_group_count): the number of groups when no node has a
+        neighbouring group of larger density (the state in which the method
+        stops), 0 otherwise; no community can vanish on a connected network,
+        so it is k = 3; the oracle checks no answer and writes 3, or NA
+        where the method does not apply (not connected, or fewer than 3
+        nodes)
     networkx:
-      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
+      call: >-
+        number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where
+        NetworkX raises: 'Fluid Communities require connected Graphs.' or 'k
+        cannot be bigger than the number of nodes.'
+        (communities_networkx_oracle.py). Exact property: fluid communities
+        keep all k groups on a connected network
 
 # The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
 # (the randomized lane, below).
@@ -1699,7 +1746,9 @@ compare_vi:
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
     cdlib:
-      call: "cdlib.evaluation.variation_of_information(blocks, stripes)"
+      call: >-
+        cdlib.evaluation.variation_of_information(blocks, stripes) times ln
+        2 (cdlib takes logarithms to base 2, this entry natural ones)
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}

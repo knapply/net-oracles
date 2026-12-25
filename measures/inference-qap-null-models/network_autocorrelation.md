@@ -28,7 +28,7 @@ Network autocorrelation. Entries grouped here: Network autocorrelation: lag/erro
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#network_autocorrelation">Network autocorrelation: lag/error model, Moran, Geary</a></td><td><code>network_autocorrelation</code></td><td>2</td><td>Lag or error model estimated by maximum likelihood; the Moran and Geary indices are not covered.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#network_autocorrelation">Network autocorrelation: lag/error model, Moran, Geary</a></td><td><code>network_autocorrelation</code></td><td>2</td><td>Lag or error model estimated by maximum likelihood. The function nacf of sna is run as well: its covariance, Moran and Geary types are compared with their formulas, the undefined value written by our script at a lag without pairs, where nacf reports 0. Its type correlation is recorded as it returns it: 1 at lag 0 and otherwise the covariance over the variance with divisor n - 1, which is (n - 1) / n times Moran's I and not the covariance over the one at lag 0 that its help page describes.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 

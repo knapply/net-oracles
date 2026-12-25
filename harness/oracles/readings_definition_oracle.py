@@ -55,11 +55,13 @@ import centrality_extra_definition_oracle  # noqa: E402
 import communities_definition_oracle  # noqa: E402
 import core_definition_oracle  # noqa: E402
 import cores_definition_oracle  # noqa: E402
+import cut_measures_definition_oracle  # noqa: E402
 import cycles_definition_oracle  # noqa: E402
 import descriptive_definition_oracle  # noqa: E402
 import descriptive_more_definition_oracle  # noqa: E402
 import eigenvectors_definition_oracle  # noqa: E402
 import graph_matrices_definition_oracle  # noqa: E402
+import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
@@ -85,6 +87,7 @@ UNITS = {
     "communities": communities_definition_oracle,
     "core": core_definition_oracle,
     "cores": cores_definition_oracle,
+    "cut_measures": cut_measures_definition_oracle,
     "cycles": cycles_definition_oracle,
     "descriptive": descriptive_definition_oracle,
     "descriptive_more": descriptive_more_definition_oracle,
@@ -608,6 +611,79 @@ def gephi_pagerank(fx, e):
     return x
 
 
+@rule("gephi_eigenvector", "output")
+def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
+    """Gephi's eigenvector centrality, fitted to its output (finding F014; the same to the last digits after
+    1, 2, 3, ... steps as after a million). It is a power iteration that never clears its sums: from z = 0 and
+    x = 1 each step is z = z + A x, x = z / max z, A_uv the edges v -> u (a loop once, a pair of opposite arcs
+    one edge where directions are ignored), so the share of another eigenvalue falls as a power of the number of
+    steps and not geometrically. The oracle asks for a million steps; 0 where A x is 0.
+
+    A step is z = (I + A / m) z with m = max z. The first `first` steps are taken one by one. After them B steps
+    are taken at once, B a quarter of those behind: they multiply z by exp(sum of log(I + A / m_j)), of which the
+    terms to A^4 / m^4 are kept, and m_j, which grows by nearly the same amount at each step, is a polynomial
+    through its values at eight steps of the block, repeated until those values stand still."""
+    g = opposites_once(fx) if base_params(e).get("mode") == "all" else fx
+    a = np.zeros((g.n, g.n))
+    for u, v, w in edges_of(g):
+        w = w if base_params(e).get("weighted") else 1.0
+        a[v, u] += w
+        if not g.directed and u != v:
+            a[u, v] += w
+    z, x, k = np.zeros(g.n), np.ones(g.n), 0
+    while k < min(first, runs):
+        z = z + a @ x
+        if not z.any():
+            return [0.0] * g.n
+        x, k = z / z.max(), k + 1
+    poly = np.polynomial.polynomial
+    while k < runs:
+        size = min(max(1, k // 4), runs - k)
+        at = np.unique(np.round((1 - np.cos(np.pi * np.arange(8) / 7)) / 2 * size).astype(int))
+        top = z.max()
+        m = top * (1 + at / k)
+        for _ in range(20):
+            grown = top * poly.polyval(np.arange(size) / size, poly.polyfit(at / size, m / top, len(at) - 1))
+            sums = [np.concatenate(([0.0], np.cumsum(grown ** -p)))[at, None] * (-1) ** (p + 1) / p for p in (1, 2, 3, 4)]
+            y = term = np.repeat(z[None], len(at), 0)
+            for i in range(1, 60):
+                power, term = term, 0.0
+                for c in sums:
+                    power = power @ a.T
+                    term = term + c * power / i
+                y = y + term
+                if np.abs(term).max() <= 1e-17 * y.max():
+                    break
+            last, m = m, y.max(axis=1)
+            if np.abs(m - last).max() <= 1e-14 * m.max():
+                break
+        z, k = y[-1], k + size
+    return [float(t) for t in z / z.max()]
+
+
+@rule("igraph_powerlaw_cutoff", "output")
+def igraph_powerlaw_cutoff(fx, e):
+    """igraph's power-law cut-off, fitted to its output (finding F108; on 2,500 random degree lists igraph's own
+    distances at the fixed cut-offs give its choice every time): the smallest distance, ties to the smaller,
+    among the distinct degrees but the largest, and but the second largest too where the third largest occurs
+    once. The distance of a cut-off takes the gap just below each observed degree and not the one at it."""
+    fit = graph_theory_definition_oracle
+    xs = sorted(x for x in fit.degrees(fx) if x >= 1)
+    values = sorted(set(xs))
+    if len(values) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    last = 2 if len(values) > 2 and xs.count(values[-3]) == 1 else 1
+    best = None
+    for cut in values[:-last]:
+        tail = [x for x in xs if x >= cut]
+        alpha = fit.alpha_discrete(tail, cut)
+        norm = fit.zeta(alpha, cut)
+        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.zeta(alpha, x) / norm) for x in set(tail))
+        if best is None or d < best[0] - 1e-9:
+            best = (d, cut)
+    return [float(best[1])]
+
+
 @rule("strict_eccentricity", "documentation")
 def strict_eccentricity(fx, e):
     """The eccentricity along the arcs, infinite for a node that does not reach every other one
@@ -732,18 +808,6 @@ def bct_assortativity_weighted(fx, e):
     strength = spectral_definition_oracle.adjacency(g, True, "ignore").sum(axis=1)
     return [newman([(Fraction(float(strength[a])), Fraction(float(strength[b])))
                     for a, b, w in edges_of(g) if w > 0])]
-
-
-@rule("graspologic_laplacian", "source")
-def graspologic_laplacian(fx, e):
-    """graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A) D^-1/2
-    with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0."""
-    a = spectral_definition_oracle.adjacency(fx, base_params(e).get("weighted", False), "once")
-    d = a.sum(axis=0)
-    if (d < 0).any():
-        return None
-    h = np.array([1.0 / math.sqrt(x) if x > 0 else 0.0 for x in d])
-    return [float(x) for x in (h[:, None] * (np.diag(d) - a) * h[None, :]).ravel()]
 
 
 @rule("jgrapht_clustering", "output")
@@ -889,6 +953,25 @@ def networkx_onnela(fx, e):
     ties = [w for a, b, w in edges_of(fx) if a != b]
     every = max((w for _a, _b, w in edges_of(fx)), default=0.0)
     return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
+
+
+@rule("networkx_mixing_expansion", "documentation")
+def networkx_mixing_expansion(fx, e):
+    """NetworkX's mixing expansion with weights: the weighted cut over twice the number of edges, as
+    its documentation words the quotient."""
+    cut = cut_measures_definition_oracle.compute(fx, dict(base_params(e), only=None))[0]
+    return [cut / (2 * len(fx.src))]
+
+
+@rule("networkx_overlapping_cut", "source")
+def networkx_overlapping_cut(fx, e):
+    """NetworkX's cut of two sets that overlap (cut_size and edge_boundary, their source, BSD): the arcs
+    out of S and then those out of T that have one end in S and the other in T, so an arc that starts in
+    both sets and crosses is counted twice. The cut and the four ratios built on it follow."""
+    values = evaluated(fx, {"of": e["of"]})
+    cut, both = values[0], [a % 2 == 0 and a % 3 == 1 for a in fx.src] if fx.directed else []
+    twice = sum(x and (b % 2 == 0 or b % 3 == 1) for x, b in zip(both, fx.tgt))
+    return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
 
 
 @rule("igraph_symmetrize", "output")

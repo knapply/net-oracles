@@ -72,37 +72,17 @@ entry = "centralization_eigenvector"
 tool = "definition"
 class = "harness"
 group = "H4"
-against = ["igraph"]
+against = ["graphtool", "igraph"]
 when = ["symmetric_nodes"]
 # the bound: n differences, each within the measure's relative tolerance 1e-12 of an eigenvector entry
 # of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
 within = {abs = 1.0e-10}
-alone = ["igraph"]
+alone = ["graphtool", "igraph"]
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
-[[key]]
-entry = "gmx_ihara_bass"
-tool = "*"
-class = "harness"
-group = "H8"
-when = ["symmetric_nodes"]
-# the bound: both values are logs of the rounding residue of a determinant that is exactly 0; residues
-# within three orders of magnitude of each other differ by at most ln 1000 = 6.9 (largest seen 1.22)
-within = {abs = 7.0}
-cause = "determinant_zero_row"
-what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
-
-[[key]]
-entry = "classical_mds_points"
-tool = "stats"
-class = "harness"
-group = "H10"
-within = {abs = 1.0e-12}
-what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
-
 [[key]]
 entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
@@ -110,6 +90,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
@@ -151,10 +132,33 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
+
+# Triaged from the deep fuzz of seed 20261230525 (case-hits_hubs--igraph--8710e63c); fuzz.md, H17.
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "harness"
+group = "H17"
+against = ["definition"]
+when = ["not_strongly_connected"]
+within = {derived = "chained_root"}
+cause = "chained_root_residual"
+what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
+
+# The rounding of tree_min_arborescence (O41) on the entry without the requirement to span; fuzz.md, O41.
+[[key]]
+entry = "tree_minimal_branching"
+tool = "networkx"
+class = "harness"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+what = "NetworkX's rounding of shifted weights, as for tree_min_arborescence (F270): 0.0076926784 for a branching of weight 0.0076926781 where the largest weight is 8.4e5"
 
 # Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]

@@ -51,6 +51,24 @@
 # counted as two; and color_largest_first_successors, new, writes out NetworkX's reading of a digraph
 # (a node avoids its successors' colours only, finding F220) so that the declared difference of
 # color_largest_first is held to a value. No value of krackhardt_dimensions changed.
+# 174 to 151 (corroborate-9): the 17, centralization_degree and gmx entries of the same matrices have second sources:
+# graph-tool's spectral module (adjacency, modularity, transition, normalized and signless Laplacian, incidence),
+# rustworkx (adjacency), igraph (modularity matrix, strength assortativity), scikit-network (transition, signless),
+# graspologic (normalized Laplacian), the Brain Connectivity Toolbox (strength assortativity), sna (in-degree
+# centralization with loops) and answers/ (degree_centralization_loops, spectra_closed_forms,
+# largest_eigenpairs_closed_forms).
+# 151 to 118 (corroborate-9): 33 entries by a second tool on the entry's own input: graph-tool's visitors, components,
+# colourings, corr_hist and avg_neighbor_corr (traversal orders, condensation, mixing matrices, E-I index by group and
+# node, neighbour degrees, class matrices, centralizations), igraph (betweenness of chosen sources and targets,
+# assortativity over a subset), NetworKit and scikit-network (Fiedler vectors), sna and igraph (each other's Bonacich
+# convention).
+# 118 to 99 (corroborate-9): could_be_iso_*_perturbed (3), nxs_from_prufer and the four spanning forests by igraph; dag_topological_sort and
+# the two longest paths by rustworkx (the paths where only one longest exists); structural_equivalence_correlation by
+# R's cor where every profile varies; motif_census_4_directed, the two Dijkstra and one Bellman-Ford sequence, and the
+# three paths between two nodes by graph-tool (the sequences and paths where they are unique).
+# 99 to 88 (corroborate-9): biconnected components and Kosaraju's as sets, Girvan-Newman (two entries), the cycle bases
+# (two), the 2-colouring, the maximal matching, the Euler circuits (two) and classical scaling (four) leave; the orders in which
+# NetworkX lists the components (nxo_kosaraju_order, nxo_biconnected_order) and nothing else come.
 uncorroborated_entries = 166
 # 37 to 38 (defs-fix): bcapprox_spread, new, a bound on the spread of the sampled betweenness
 # (agreement/no_second_source.toml, kind bound).
@@ -360,6 +378,14 @@ no_reference_entries = 38
 # and PageRank and graphblas-algorithms' iterative measures are NetworkX's lineage
 # (agreement/lineage.toml), so eigenvector_networkx on empty and single_node, where the three had
 # agreed against graph-tool, has one source on each side.
+# 6401 to 5817 (corroborate-9): 584 rows of the 26 entries above and their partial twins. Of the 19 entries added last,
+# 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
+# writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
+# 5817 to 4533 (corroborate-9): 1284 rows of the 33 entries above and of partly corroborated ones of the same kind.
+# 4533 to 4100 (corroborate-9): the rows of the entries above. What stays of them has no unique value: tied longest or
+# shortest paths, search orders where two nodes tie, and the rows where structural_equivalence_correlation writes sna's 0
+# for a correlation that does not exist (structural_equivalence_correlation_missing holds their other pairs).
+# 4100 to 3786 (corroborate-9): the rows of the entries above.
 uncorroborated_rows = 6119
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
@@ -367,6 +393,11 @@ unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
+# 54 to 59 (corroborate-9), a rise: five entries whose answer is not unique are object checks now, computed by the runner
+# from the answered object (matching_maximal, bipartite_color, nxs_euler_circuit, nx_girvan_newman_lawful,
+# nx_edge_betweenness_partition_lawful: harness/constant_references.tsv outcome b). None had a second source.
+# 59 to 61 (corroborate-9), a rise by two new entries, not by a value that lost its source: infomap_codelength_of_partition
+# and spinglass_energy_of_partition, where the runner recomputes the stated value from the stated partition.
 # 54 to 56 (defs-fix): color_largest_first_valid and color_saturation_largest_first_valid, new object checks
 # on every graph (harness/constant_references.tsv outcome b).
 constant_entries = 56

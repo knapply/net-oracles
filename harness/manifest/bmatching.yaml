@@ -87,14 +87,18 @@ bmatching_greedy_bsuitor:
     networkit:
       call: "nk.matching.BSuitorMatcher(G, b).run(); the weight of the matched edges (the b-Suitor matching is the greedy one by decreasing weight when no two weights tie)"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_on: [uniform_weights]
       undefined_reason: >-
         NetworKit does not define the matching where the greedy order is ambiguous or the
         input leaves its scope: equal weights (integer weights tie) are broken by neighbour
-        order, parallel edges and self-loops are not part of its simple-graph model, and
+        order (on uniform_weights, every edge 2.5, 500 random orders of the edges give weights from
+        70 to 90), parallel edges and self-loops are not part of its simple-graph model, and
         edges of weight zero or less are not excluded as the definition excludes them.
     definition:
-      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight"
+      call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight, and no value where edges of equal weight compete for the capacity of a node"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
+      undefined_on: [uniform_weights]
       undefined_reason: >-
         Compared where the greedy order is fixed by the weights (no ties) on
-        simple graphs, the scope of the NetworKit side.
+        simple graphs, the scope of the NetworKit side. On uniform_weights every edge weighs
+        2.5 and the order decides: 500 random orders give weights from 70 to 90.

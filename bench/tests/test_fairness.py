@@ -33,6 +33,8 @@ PLANTS = os.path.join(BENCH, "plants")
 LINUX = os.path.isdir("/proc/self/task")
 MEAS = {"measures": {"bfs": {"label": "bfs", "work": {"default": "one search", "check": {"reached": 0}}}}}
 
+DEPTHS = {"reached": 4, "sum": 6, "id_sum": 14, "at_sources": [0]}  # the path 0 1 2 3 searched from 0
+
 
 def cell(subject="a", inner=0.1, outer=None, cpu=None, n=7, reps=1, threads=1, mode="all", job="j/r1", role="tool", entry="bfs",
          graph="g", foreign=0.0, **kw):
@@ -44,7 +46,7 @@ def cell(subject="a", inner=0.1, outer=None, cpu=None, n=7, reps=1, threads=1, m
          "subject": {"name": subject, "adapter": subject.split("~")[0], "role": role, "version": "1", "outside_clock": ""},
          "status": "ok", "work": "", "samples": [inner] * n, "outer": [outer] * n, "cpu": [cpu] * n,
          "foreign": None if foreign is None else [foreign] * n, "order": list(range(n)), "threads": threads, "repeats": reps,
-         "batched": reps > 1, "digest": {"reached": 4}, "note": ""}
+         "batched": reps > 1, "digest": dict(DEPTHS), "reference": {"depths": DEPTHS | {"rtol": 0}}, "note": ""}
     c.update(kw)
     return c
 
@@ -314,7 +316,8 @@ class Threads(unittest.TestCase):
         page = V.page({}, [], rows, band, [])
         self.assertIn("### j, one thread: bfs", page)
         self.assertIn("### j, all cores: bfs", page)
-        self.assertIn("| Threads |", page)
+        self.assertIn("| Cores used |", page)
+        self.assertIn("| b 1 | 1.0 (one core used) |", page)
 
     @unittest.skipUnless(LINUX and hasattr(os, "sched_setaffinity") and len(os.sched_getaffinity(0)) > 1, "needs two CPUs and /proc")
     def test_a_pinned_subject_is_held_and_one_that_lifts_the_pin_is_seen(self):
@@ -414,7 +417,7 @@ class Memory(unittest.TestCase):
 
     def test_records_without_memory_per_call_publish_none(self):
         old = cell(memory_mb=84.7)  # the session's high-water mark, as the records before 22 December 2026 held it
-        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled"))
+        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled", primed=True))
         self.assertEqual([r["peak_megabytes"] for r in V.legacy_rows([old, new])], ["", "12.5"])
 
     @unittest.skipUnless(LINUX, "needs /proc")
@@ -594,8 +597,8 @@ class Published(unittest.TestCase):
         self.write(recs)
         out = published.derive(self.records)
         ch = json.loads(out["bench/results/hosted-changes.json"])
-        self.assertEqual([(c["flag"], c["cells"]) for c in ch], [("work-unproven", {"pyigraph": {"bfs": 3}})])
-        self.assertIn("pyigraph: 3 timed cells, bfs: its digest has none of reached", out["bench/results/hosted.md"])
+        self.assertEqual([(c["flag"], c["cells"]) for c in ch if c.get("cells")], [("work-unproven", {"pyigraph": {"bfs": 3}})])
+        self.assertIn("pyigraph: 3 timed cells, bfs: its digest lacks reached, sum, id_sum, at_sources", out["bench/results/hosted.md"])
         self.assertIn(",0.2,", out["data/benchmarks/hosted.csv"])
 
     def test_no_candidate_is_published(self):
@@ -639,7 +642,7 @@ class ProtocolEvidence(unittest.TestCase):
                         "environment": {"cores_offered": 4}, "threads_offered": offered,
                         "pinned_cpus": [3] if mode == "one" else None})
             for name, sec, th in (("pyigraph", 0.3, 1), ("networkx", 0.9, 1), ("networkit", 0.1, offered), ("graphtool", 0.2, offered)):
-                out.append(cell(name, inner=sec, job="g12/r1", mode=mode, threads=th, memory=dict(self.MEM),
+                out.append(cell(name, inner=sec, job="g12/r1", mode=mode, threads=th, cpu=sec * th, memory=dict(self.MEM),
                                 load={"before_cores": 0.01}, cpus_allowed=1 if mode == "one" else 4))
         return out
 
@@ -684,7 +687,7 @@ class ProtocolEvidence(unittest.TestCase):
             recs[0][key] = value
             self.refused(recs, words)
 
-    def test_a_verdict_sets_equal_thread_counts_against_each_other(self):
+    def test_a_verdict_sets_equal_cores_against_each_other(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "r.jsonl")
             with open(path, "w") as f:
@@ -693,12 +696,12 @@ class ProtocolEvidence(unittest.TestCase):
         got = {(r["mode"], r["subject"]): (r["reference"], r["verdict"]) for r in rows}
         self.assertEqual(got[("one", "networkit")], ("pyigraph", "faster"))
         self.assertEqual(got[("all", "networkx")], ("pyigraph", "slower"))
-        self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four threads: not against pyigraph's one
+        self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four cores: not against pyigraph's one
         self.assertEqual(got[("all", "graphtool")], ("networkit", "slower"))
-        # planted: a row that sets four threads against one
-        bad = [dict(r, reference="pyigraph", reference_threads=1) if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
+        # planted: a row that sets four cores against one
+        bad = [dict(r, reference="pyigraph", reference_ran_on="one") if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
         why = published.protocol_problems(self.recs(), bad)
-        self.assertTrue(any("unmatched thread counts" in w and "graphtool 4 against pyigraph 1" in w for w in why), why)
+        self.assertTrue(any("between one core and several" in w and "graphtool on several against pyigraph on one" in w for w in why), why)
 
     def test_check_and_write_refuse_records_without_the_evidence(self):
         import contextlib

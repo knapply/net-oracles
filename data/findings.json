@@ -262,7 +262,7 @@
   "reproduction": "import java.util.*;\nimport org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static double[] scores(int runs) {\n        // a triangle 0-1-2 with node 3 attached to node 2\n        GraphModel gm = graph(4, false, new int[][] {{0, 1}, {0, 2}, {1, 2}, {2, 3}});\n        EigenvectorCentrality ec = new EigenvectorCentrality();\n        ec.setDirected(false);\n        if (runs > 0) ec.setNumRuns(runs);\n        ec.execute(gm);\n        double[] x = new double[4];\n        for (Node v : gm.getGraph().getNodes())\n            x[Integer.parseInt((String) v.getId())] = (Double) v.getAttribute(EigenvectorCentrality.EIGENVECTOR);\n        return x;\n    }\n    public static void main(String[] a) {\n        System.out.printf(\"default %d runs: %.6f%n\", new EigenvectorCentrality().getNumRuns(), scores(0)[0]);\n        System.out.printf(\"10^6 runs: %.6f%n\", scores(1000000)[0]);\n        System.out.printf(\"eigenvector: %.6f%n\", 1 / (2.1700864866260337 - 1));   // x0 l = x0 + x2, l the largest root of l^3 - l^2 - 3 l + 1\n    }\n}",
   "observed": "karate, node 0: k=1: 0.941; k=100: 0.957540; k=1000: 0.953256; k=10^5: 0.952067; k=10^6: 0.952061; k=10^8: 0.952103",
   "expected": "0.952132",
-  "evidence": "Error of order 1e-3 to 1e-5 that shrinks very slowly; disconnected networks fare worse (Les Miserables 1.3e-2).",
+  "evidence": "Its rule, found from the values after 1, 2, 3 and more steps: the sums of the power iteration are never cleared, z = z + A x, x = z / max z from z = 0 and x = 1, so what is left of another eigenvalue falls as a power of the number of steps and not geometrically. The rule gives those values to the last digit and all 53 vectors of the corpus after a million steps within 3e-10. Measured against the eigenvector the error is of order 1e-3 to 1e-5 on small connected networks, 1.3e-2 on les_miserables, 0.42 on osm_village and 0.50 on activsg200.",
   "references": [
    "bonacich1987power"
   ],
@@ -2055,8 +2055,8 @@
   "title": "power_law_fit's cut-off search does not return the cut-off of smallest distance",
   "reproduction": "import igraph as ig\ndegrees = [1] + [3] * 6 + [4] + [5] * 4 + [6] * 3\nfit = ig.power_law_fit(degrees, method='discrete')\nprint(fit.xmin, round(fit.D, 4))\nfor xmin in (1, 3, 4, 5):                         # its own distance at each cut-off\n    print(xmin, round(ig.power_law_fit(degrees, xmin=xmin, method='discrete').D, 4))",
   "observed": "xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). On real_small_osm_village it returns 2 (D 0.2086) where its fit at 6 has D 0.0537.",
-  "expected": "the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds; at each fixed cut-off igraph's distance equals the definition's",
-  "evidence": "The rule the search follows instead is not identified: neither the first local minimum nor dropping the last cut-off reproduces it on random degree lists.",
+  "expected": "the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds",
+  "evidence": "The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists. Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it. On southern_women that makes the distance of the cut-off 8 0.124 for 0.171.",
   "references": [],
   "reproduction_env": "pyigraph",
   "reproduction_output": "3.0 0.2091\n1 0.4868\n3 0.2091\n4 0.3553\n5 0.14",
@@ -2674,7 +2674,7 @@
   "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 1), (2, 0)])\nprint(sorted(nx.average_degree_connectivity(G).items()))\n# source and target in+out: the total degree of every neighbour, predecessors too\ntotal = dict(G.degree())\nout = {}\nfor v in G:\n    out.setdefault(total[v], []).append(sum(total[u] for u in nx.all_neighbors(G, v)) / total[v])\nprint(sorted((k, sum(x) / len(x)) for k, x in out.items()))",
   "observed": "k_nn(1) = 1.0 and k_nn(2) = 0.5 on the arcs 0 -> 1, 2 -> 0. Node 0 (total degree 2) is credited with its successor 1 alone, of degree 1: 1 / 2. Nodes 1 and 2 (total degree 1): node 1 has no successor, 0 / 1, and node 2 has the successor 0, 2 / 1; their mean is 1.0. The same on the weighted and nodes= variants. On every directed fixture with an arc the value differs from the definition (15 fixtures, complete5_dir included: 4 against 8)",
   "expected": "k_nn(1) = 2 and k_nn(2) = 1: the average degree of the nearest neighbours of the nodes of degree k (Pastor-Satorras, Vazquez and Vespignani 2001; Barrat et al. 2004 for the weighted form). With total degrees a node's neighbours are its predecessors and its successors: nodes 1 and 2 each have the one neighbour 0, of degree 2, and node 0 has the neighbours 1 and 2, each of degree 1. A sum over successors alone divided by the out-degree is the out variant, which NetworkX computes correctly when source = 'out' is asked for",
-  "evidence": "NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg_deg_conn_out_out and avg_deg_conn_in_in, where the two match, agree with the definition. Manifest entries avg_deg_conn, avg_deg_conn_weighted, avg_deg_conn_subset (differs_when directed); test scripts/tests/test_definition_fixed_points.py works the two-arc example by hand",
+  "evidence": "NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg_deg_conn_out_out and avg_deg_conn_in_in, where the two match, agree with the definition on every network without parallel edges. Manifest entries avg_deg_conn, avg_deg_conn_weighted, avg_deg_conn_subset (differs_when directed); test scripts/tests/test_definition_fixed_points.py works the two-arc example by hand",
   "references": [
    "pastorsatorras2001dynamical"
   ],
@@ -3042,6 +3042,66 @@
   },
   "reproduction_env": "pyigraph",
   "reproduction_output": "[]\n[(1, 2)]\n3 1 64\n4 63 4096"
+ },
+ {
+  "id": "F210",
+  "tool": "rustworkx",
+  "version": "0.18.1",
+  "measure": "gm_adjacency",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice",
+  "reproduction": "import rustworkx as rx\nfor edges in ([(0, 0, 1.0)], [(0, 0, 1.0)] * 2, [(0, 0, 2.0), (0, 0, 3.0), (0, 0, 5.0)]):\n    u, d = rx.PyGraph(), rx.PyDiGraph()\n    for g in (u, d):\n        g.add_nodes_from([0])\n        g.add_edges_from(edges)\n    # undirected, directed (the total weight of the loops)\n    print(*(rx.adjacency_matrix(g, weight_fn=float)[0, 0] for g in (u, d)))",
+  "observed": "one undirected loop enters the diagonal once (1), two of weight 1 give 3 and loops of 2, 3 and 5 give 18 = 2 + 2 * 3 + 2 * 5; parallel_edge = 'avg' gives 4 for the last instead of 10/3. PyDiGraph gives 2, 10 and 10/3",
+  "expected": "one rule for every loop: the total (2, 10), as one loop and the directed graph give, or twice the total (4, 20) if a loop counts in both orientations",
+  "evidence": "Met by harness/oracles/rustworkx_oracle.py on multi_loops_und (gm_adjacency, gmx_adjacency: 3 at node 15, which has two loops, against 2 from the definition, NetworkX and graph-tool). Parallel edges between two nodes are added up correctly. The script therefore gives the loops of one node as one edge of their total weight, and its matrices then agree on all 37 fixtures and on 295 generated graphs of up to 60 nodes",
+  "references": [],
+  "last_tested": {
+   "version": "0.18.1",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "rustworkx",
+  "reproduction_output": "1.0 1.0\n3.0 2.0\n18.0 10.0"
+ },
+ {
+  "id": "F211",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "avg_nbr_deg",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor",
+  "reproduction": "import networkx as nx\nG = nx.Graph([(0, 0), (0, 1)])\nprint(nx.average_neighbor_degree(G))\nprint(nx.average_degree_connectivity(G))\n# the mean over the ends of node 0's three edge ends: 0, 0 (the loop) and 1\nprint(sum(G.degree(v) for v in (0, 0, 1)) / G.degree(0))",
+  "observed": "node 0 has degree 3 (a loop adds 2) and the ends of its edges lie at nodes of degree 3, 3 and 1; the loop's node is added once, (3 + 1) / 3 = 4/3. A node with a loop and nothing else gets 1, though its only neighbour, itself, has degree 2",
+  "expected": "(3 + 3 + 1) / 3 = 7/3: igraph 1.0.0 (python-igraph knn, R igraph knn) and graph-tool 4.1 (avg_neighbor_corr) give 2.3333333333333335",
+  "evidence": "multi_loops_und, avg_nbr_deg and avg_deg_conn with their subset forms (harness/golden). The definition had followed NetworkX and was corrected with this finding: the degree that divides counts both ends of a loop, so the sum must, or the quotient is no mean of the neighbours' degrees",
+  "references": [],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "main",
+  "reproduction_output": "{0: 1.3333333333333333, 1: 3.0}\n{3: 1.3333333333333333, 1: 3.0}\n2.3333333333333335"
+ },
+ {
+  "id": "F212",
+  "tool": "igraph",
+  "version": "1.0.0",
+  "measure": "classical_mds",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "layout_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats",
+  "reproduction": "import igraph as ig\nimport numpy as np\nY = np.array(ig.Graph.Star(8).layout_mds(dim=2).coords)\nD = np.array(ig.Graph.Star(8).distances())\nJ = np.eye(8) - 1 / 8\nprint(\"igraph's axes, squared lengths:\", *(round(float(x), 3) for x in (Y * Y).sum(axis=0)))\nprint(\"the two largest eigenvalues:\", *(round(float(x), 3) for x in np.linalg.eigvalsh(-J @ D ** 2 @ J / 2)[:-3:-1]))",
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "igraph's axes, squared lengths: 3.646 0.354\nthe two largest eigenvalues: 2.0 2.0",
+  "observed": "the two axes have squared lengths 3.6464 and 0.3536 on a star with 7 leaves, 0.7134 and 0.2866 on the complete graph of 6 nodes, 0.8973 and 0.1027 on that of 8; the same with any seed. On complete graphs of 4, 5, 7, 10 and 52 nodes with the distances given to 0.5 and 0.5 they are right (state_migration, 52 nodes, is off by 7e-7)",
+  "expected": "in classical scaling an axis has the squared length of its eigenvalue: 2 and 2 on the star (2 four times), 0.5 and 0.5 on every complete graph. R's stats::cmdscale and R igraph 1.6.0 (layout_with_mds, on the star) give this",
+  "evidence": "complete6, star8 and real_small_state_migration, classical_mds_points: the runner's check of the configuration (runner/objects.py classical_scaling) failed on python-igraph's points and passed on cmdscale's; on the networks where the first three eigenvalues differ python-igraph passes it. The two lengths add up to 4 = 2 + 2 on the star, as if the two eigenvectors taken from the repeated eigenvalue were not at right angles",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-24"
+  }
  },
  {
   "id": "F220",
@@ -3454,6 +3514,68 @@
   }
  },
  {
+  "id": "F261",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_voterank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0",
+  "reproduction": "from fractions import Fraction\nimport networkx as nx\n\ndef exact(G):\n    \"\"\"The same rounds in fractions: stop when no node has a vote.\"\"\"\n    k = Fraction(2 * G.number_of_edges(), len(G))\n    ability, elected = {v: Fraction(1) for v in G}, []\n    while True:\n        score = {v: sum(ability[u] for u in G[v]) for v in G if v not in elected}\n        best = max(score, key=score.get)\n        if score[best] == 0:\n            return elected, score\n        elected.append(best)\n        ability[best] = Fraction(0)\n        for u in G[best]:\n            ability[u] = max(ability[u] - 1 / k, Fraction(0))\n\nG = nx.Graph()\nG.add_nodes_from(range(8))\nG.add_edges_from([(0, 2), (0, 4), (2, 5), (2, 6), (2, 3), (3, 6), (3, 7), (3, 5), (4, 7), (4, 5), (4, 6), (5, 6)])\nprint(nx.voterank(G))                          # four nodes\nelected, score = exact(G)\nprint(elected)                                 # three: nobody has a vote after them\nprint(\"votes of node 5:\", score[5])\nprint(1 - 1 / 3 - 1 / 3 - 1 / 3)               # the voting ability NetworkX leaves node 6, whose elected neighbours are 2, 3 and 4",
+  "observed": "[2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random simple graphs of 4 to 12 nodes with a mean degree of 3 the list holds such nodes on 3,045 of 6,000 directed graphs (mean out-degree 3) and 35 of 3,311 undirected ones",
+  "expected": "[2, 4, 3]: the documentation says \"Only nodes with positive number of votes are returned\", and in exact arithmetic no node has a vote after the third round",
+  "evidence": "NetworkX's source was read (BSD): an elected node takes 1 / avgDegree off the voting ability of each neighbour, in double precision, with a floor of 0, and the election stops only at a score of exactly 0. With a mean degree of 3, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, so a node three of whose neighbours were elected keeps a vote. The definition runs the same rounds in fractions (harness/oracles/centrality_extra_definition_oracle.py, voterank). The paper that names the method (Zhang and others, 2016) was not read for its stopping rule: the finding rests on NetworkX's own documentation. Not part of the finding: where two scores are equal the rounding also decides which node goes first, and the election may then end sooner. On the edges 0-4, 0-1, 0-3, 1-2, 1-4, 2-4, 2-3, 3-5, 3-4 nodes 0, 1 and 2 have 2/3 of a vote each after 3 and 4 are elected; NetworkX takes 1, which leaves every node without a vote, and returns [3, 4, 1]; taking 0 first gives [3, 4, 0, 1]. No rule orders a tie, so both lists are right (fuzz.md, C9)",
+  "references": [
+   "zhang2016identifying"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "[2, 4, 3, 5]\n[2, 4, 3]\nvotes of node 5: 0\n1.1102230246251565e-16",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F270",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "branching",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph",
+  "reproduction": "import networkx as nx\nfrom networkx.algorithms.tree.branchings import minimal_branching\nfor f in (nx.minimum_spanning_arborescence, nx.maximum_spanning_arborescence, minimal_branching):\n    G = nx.DiGraph()\n    G.add_weighted_edges_from([(0, 1, 0.001), (1, 2, 1e12)])     # one arborescence, of these two arcs\n    B = f(G)\n    print(f.__name__, B[0][1][\"weight\"], G[0][1][\"weight\"])      # the arc 0 -> 1 in the result, and in G after the call\nB = nx.maximum_branching(nx.DiGraph([(0, 1, {\"weight\": 0.001}), (1, 2, {\"weight\": 1e12})]))\nprint(\"maximum_branching\", B[0][1][\"weight\"])",
+  "observed": "The arc of weight 0.001 beside one of 1e12 comes back with weight 0.0009765625 in the result of all three functions, and has that weight in the caller's graph after the call. On a complete digraph of 150 nodes with weights from 1e-6 to 1e6 (seed 20261230525, m004_clique) the minimum arborescence weighs 1.7898646e-4 by its attributes where its arcs weigh 1.7898749e-4, 6e-6 of the value off.",
+  "expected": "The weights of the arcs as given (0.001), in the result and in the graph passed in; maximum_branching returns them.",
+  "evidence": "NetworkX's source was read (BSD, algorithms/tree/branchings.py): the weights of the caller's graph are overwritten by 2 max - min + 1 - w (w - 2 min + max + 1 for the maximum), the heaviest branching is taken, and the shift is then undone in both graphs by the same subtraction, in double precision. A weight so carried is known to about 1.1e-16 of twice the range of the weights, whatever its own size. The arcs themselves are the right ones here; only their weights are not read back from the graph. The definition adds the weights as given (harness/oracles/trees_definition_oracle.py).",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "minimum_spanning_arborescence 0.0009765625 0.0009765625\nmaximum_spanning_arborescence 0.0009765625 0.0009765625\nminimal_branching 0.0009765625 0.0009765625\nmaximum_branching 0.001",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F280",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cut_measures",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_weighted_edges_from([(0, 1, 3), (1, 2, 1), (2, 3, 4)])\nS, T = {0, 2}, {1, 3}\nfor scale in (1, 10):\n    for u, v, d in G.edges(data=True):\n        d['weight'] *= scale\n    cut = nx.cut_size(G, S, T, weight='weight')\n    print('cut', cut, 'total weight', G.size(weight='weight'), 'edges', G.number_of_edges(), 'mixing_expansion', round(nx.mixing_expansion(G, S, T, weight='weight'), 4))",
+  "observed": "On the path 0-1-2-3 with weights 3, 1 and 4, S = {0, 2} and T = the rest, every edge is cut: 1.3333 (8 over twice 3 edges), and 13.3333 with every weight ten times as large",
+  "expected": "0.5 both times where the total is counted in the weights like the cut (8 / 16, 80 / 160), so that an edge of weight w counts as w parallel edges; the documentation names the number of edges",
+  "evidence": "NetworkX's documentation calls the mixing expansion the quotient of the cut size and twice the number of edges in the graph, and says of `weight` only that edges without one count 1; the function returns that quotient, so it does what it documents and the difference is a convention. With weights the result is no share: les_miserables 0.888 where the share is 0.275, bea_use71 1112.17 where it is 0.212 (entry mixing_expansion_weighted, declared there; the tool's reading is the entry mixing_expansion_weighted_as_networkx). The harness divided by the total weight in NetworkX's name until 24 December 2026, so the comparison could not show it.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "cut 8 total weight 8.0 edges 3 mixing_expansion 1.3333\ncut 80 total weight 80.0 edges 3 mixing_expansion 13.3333",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
   "id": "F290",
   "tool": "networkx",
   "version": "3.7",
@@ -3488,6 +3610,88 @@
   "evidence": "The same on every graph of three nodes tried with k = 3 (path, complete, without edges, directed or not) and on graphs without edges for the exact and the greedy search. On the graph without edges the value 0 is right and only the group is missing.",
   "references": [],
   "reproduction_output": "(0.0, [])\n3.0\n(0.0, [])",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F300",
+  "tool": "eon",
+  "version": "2.0",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Gillespie_simple_contagion fails with TypeError as soon as the transmission carries a weight",
+  "reproduction": "import EoN, networkx as nx, numpy as np\ng = nx.path_graph(4)\nnx.set_edge_attributes(g, 1, \"w\")\nh = nx.DiGraph()\nh.add_edge(\"I\", \"R\", rate=1.0)\nstart = {0: \"I\", 1: \"S\", 2: \"S\", 3: \"S\"}\nfor label in (None, \"w\"):\n    j = nx.DiGraph()\n    j.add_edge((\"I\", \"S\"), (\"I\", \"I\"), rate=5.0, **({\"weight_label\": label} if label else {}))\n    try:\n        EoN.Gillespie_simple_contagion(g, h, j, start, (\"I\", \"R\"), tmax=5, rng=np.random.default_rng(1))\n        print(\"weight_label\", label, \": runs\")\n    except TypeError as e:\n        print(\"weight_label\", label, \": TypeError:\", e)",
+  "reproduction_env": "eon",
+  "reproduction_output": "weight_label None : runs\nweight_label w : TypeError: unhashable type: 'numpy.ndarray'",
+  "observed": "TypeError: unhashable type: 'numpy.ndarray', with a generator passed as rng and with the function's own.",
+  "expected": "A run, as without the weight: weight_label is a documented attribute of the transition graph, and all weights are 1 here.",
+  "evidence": "The sampler of weighted transmissions looks up a weight by the pair (source, target) that rng.choice(items) returns; numpy's generator returns a drawn pair as an array, which cannot be a key. With a generator whose choice() on a list returns the element itself the same call runs, and that is how the reference values of epi_sir_continuous and epi_sis_continuous are made (harness/oracles/epidemics_eon_oracle.py, class Draws; every other draw is numpy's). They lie within the entries' tolerance of the definition's own simulation.",
+  "references": [],
+  "last_tested": {
+   "version": "2.0",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F320",
+  "tool": "gapbs",
+  "version": "941462c7c42e",
+  "measure": "components",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "Nodes without an edge at the end of the id range are lost when a graph is built from edges",
+  "reproduction": null,
+  "observed": "a.el: \"Graph has 2 nodes\", \"There are 1 components\"; b.el: \"Graph has 3 nodes\", \"There are 2 components\"",
+  "expected": "2 components for both: they are the same graph with two nodes renamed",
+  "evidence": "Shown by `echo '0 1' > a.el; ./cc -f a.el -s -a -n 1` against `echo '0 2' > b.el; ./cc -f b.el -s -a -n 1`: both are one edge and one node without an edge, on the nodes 0, 1, 2. An edge list states no number of nodes, and the largest id that has an edge is taken for the last node, so a node without an edge is counted when its id is below that and lost when it is above. The serialized file that the converter writes from an edge list has the same loss. Seen first on two generated benchmark graphs of 16,384 nodes whose last node has no edge: 3,866 components against 3,867 in the edge file and in every other tool. The suite's own generated graphs go the same way: `./cc -g 14 -k 1 -n 1`, a generator of 2^14 = 16,384 nodes by its help text, reports 16,381. bench/adapters/gapbs.py puts the lost nodes back into the serialized file, after which the counts agree (bench/tests/test_equal_work.py, GapGraph).",
+  "references": [
+   "beamer2015gap"
+  ],
+  "last_tested": {
+   "version": "941462c7c42e",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F340",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cut_measures",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "cut_size counts an arc of a directed graph twice where the two sets overlap",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(4, 0)])\nS, T = {0, 2, 4}, {1, 4}\nprint(nx.cut_size(G, S, T))                                   # the one arc of the graph\nprint(list(nx.edge_boundary(G, S, T)), list(nx.edge_boundary(G, T, S)))\nprint(nx.cut_size(G, {0, 2}, T), nx.cut_size(G.to_undirected(), S, T))",
+  "observed": "On the digraph with the one arc 4 -> 0, S = {0, 2, 4} and T = {1, 4}, the cut is 2. normalized_cut_size, conductance, edge_expansion and mixing_expansion, which divide the cut, are twice as large too. Of 34 networks of the corpus 13 differ from the count (S the even nodes, T the nodes v with v % 3 = 1; complete5_dir: 10 arcs, NetworkX 13).",
+  "expected": "1: the documentation gives the weight of all edges from nodes in S to nodes in T and, in a directed graph, from nodes in T to nodes in S, and 4 -> 0 goes from T to S and not from S to T (0 is not in T). Without 4 in S, and on the undirected graph, NetworkX returns 1.",
+  "evidence": "NetworkX's source was read (BSD, algorithms/cuts.py and boundary.py): on a digraph cut_size adds edge_boundary(S, T) and edge_boundary(T, S), and edge_boundary takes the arcs out of the first set that have one end in each set in either order, so an arc out of a node of both sets is in both lists. Classed a convention because the documentation opens with a cut as a partition of the nodes, where the two sets share no node and the count is right; the function takes sets that overlap without a word. The reading (cut_measures_overlap_as_networkx, an arc from a node of both sets into S or T counted twice) equals NetworkX's values on the 34 networks and on 1,815 random graphs, 704 of which differ from the definition.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "2\n[(4, 0)] [(4, 0)]\n1 1",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F360",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "assortativity_values",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value",
+  "reproduction": "import networkx as nx\n# three arcs that all start at node 0, whose value is 1\nfor ends in ((0, 1, 2), (0, 2, 4), (0, 2, 3)):\n    G = nx.DiGraph([(0, 1), (0, 2), (0, 3)])\n    nx.set_node_attributes(G, dict(enumerate((1, *ends))), \"value\")\n    print(nx.numeric_assortativity_coefficient(G, \"value\"))",
+  "observed": "The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "expected": "NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
+  "evidence": "NetworkX's source was read (BSD, assortativity/correlation.py, _numeric_ac): the numerator is a sum of x y (e_xy - a_x b_y), whose terms cancel only up to rounding, and it is divided by the square root of the product of the variances without a test for 0. Where the variance comes out 0 and the numerator does not, the result is an infinity with the sign of the rounding; a variance that is itself a residue gives a number near 0 (1.9e-8 seen). An infinity passes for a value where a caller tests for NaN only, and no correlation lies outside [-1, 1].",
+  "references": [
+   "newman2003mixing"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "nan\ninf\n-inf",
   "last_tested": {
    "version": "3.7",
    "date": "2026-12-24"

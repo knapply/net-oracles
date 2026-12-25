@@ -33,7 +33,7 @@ assortativity_values,bct,reported-in-docs,assortativity_bin; assortativity_wei,0
 assortativity_values,graphtool,reported-in-docs,assortativity; scalar_assortativity,0,0,API listing
 assortativity_values,igraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
 assortativity_values,networkit,checked-defect,Assortativity,0,0,API listing
-assortativity_values,networkx,checked-agrees,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,37,0,
+assortativity_values,networkx,checked-defect,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,37,0,
 assortativity_values,pyigraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
 attracting,networkx,checked-agrees,attracting_components,16,0,
 attracting_flags,networkx,checked-agrees,,16,0,
@@ -1365,7 +1365,7 @@ cx_resistance,netrankr,checked-agrees,,17,0,
 cx_resistance,networkx,checked-defect,resistance_distance,24,0,
 cx_second_order,networkx,checked-agrees,second_order_centrality,23,0,
 cx_trophic,networkx,checked-defect,trophic_differences; trophic_incoherence_parameter; trophic_levels,61,0,
-cx_voterank,networkx,checked-convention,voterank,33,2,
+cx_voterank,networkx,checked-defect,voterank,33,2,
 cycle_basis,jgrapht,reported-in-docs,PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis,0,0,API listing
 cycle_basis,networkx,not-judged,cycle_basis,18,0,
 cycle_basis,rustworkx,reported-in-docs,cycle_basis,0,0,API listing
@@ -1733,7 +1733,7 @@ gm_adjacency,igraph,reported-in-docs,as_adjacency_matrix,0,0,API listing
 gm_adjacency,networkit,reported-in-docs,adjacencyMatrix,0,0,API listing
 gm_adjacency,networkx,checked-agrees,adjacency_graph; adjacency_matrix,49,0,
 gm_adjacency,pyigraph,reported-in-docs,get_adjacency; get_adjacency_sparse,0,0,API listing
-gm_adjacency,rustworkx,reported-in-docs,adjacency_matrix; digraph_adjacency_matrix; graph_adjacency_matrix,0,0,API listing
+gm_adjacency,rustworkx,checked-defect,adjacency_matrix; digraph_adjacency_matrix; graph_adjacency_matrix,0,0,API listing
 gm_aperiodic,networkx,checked-agrees,,16,0,
 gm_bethe_hessian,networkx,checked-agrees,bethe_hessian_matrix,27,0,
 gm_class_matrix,networkx,checked-agrees,attr_matrix,49,0,

@@ -73,9 +73,9 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> `checked-agrees`
 
-The tool was run, and on **every** fixture where its value was compared it equals the reference value within the tolerance recorded for the measure: exactly for integers, sets and discrete labels (partitions up to relabelling), within the absolute and relative tolerances for floating-point values, by seed or by distribution for random and approximate algorithms. The state needs at least two agreeing comparisons and none that differs. A fixture is compared where an independent value exists on it (the direct evaluation of the definition, or another tool of another library); the fixtures of an entry that were not compared are counted by cause in `data/agreement/states.csv` (`alone`: the tool answered and nothing else did; `unconfirmed`: it differs only from a side that is itself documented to differ; `constant`, `vacuous`, `bound`: nothing that tells a value apart; `undefined`, `notrun`, `outside`: no value on one side). Of the 523 entries with this state, 284 have at least one fixture that was not compared, 25 of them one where the tool answered alone, and in 46 the fixtures not compared outnumber the agreeing ones. The tool's default behaviour is compared as it is: **no convention is mapped for this state**, no input is left out because the tool disagrees, and no tolerance is widened to make the entry agree. Inputs the tool does not accept are not comparisons (see [the inputs](#inputs)). `comparisons_agreeing` counts the agreeing comparisons (variant by fixture) and `comparisons_differing` is 0. Agreement is a statement about the compared fixtures and the tool version tested, not a proof for all graphs.
+The tool was run, and on **every** fixture where its value was compared it equals the reference value within the tolerance recorded for the measure: exactly for integers, sets and discrete labels (partitions up to relabelling), within the absolute and relative tolerances for floating-point values, by seed or by distribution for random and approximate algorithms. The state needs at least two agreeing comparisons and none that differs. A fixture is compared where an independent value exists on it (the direct evaluation of the definition, or another tool of another library); the fixtures of an entry that were not compared are counted by cause in `data/agreement/states.csv` (`alone`: the tool answered and nothing else did; `unconfirmed`: it differs only from a side that is itself documented to differ; `constant`, `vacuous`, `bound`: nothing that tells a value apart; `undefined`, `notrun`, `outside`: no value on one side). Of the 522 entries with this state, 284 have at least one fixture that was not compared, 25 of them one where the tool answered alone, and in 46 the fixtures not compared outnumber the agreeing ones. The tool's default behaviour is compared as it is: **no convention is mapped for this state**, no input is left out because the tool disagrees, and no tolerance is widened to make the entry agree. Inputs the tool does not accept are not comparisons (see [the inputs](#inputs)). `comparisons_agreeing` counts the agreeing comparisons (variant by fixture) and `comparisons_differing` is 0. Agreement is a statement about the compared fixtures and the tool version tested, not a proof for all graphs.
 
-Entries with this state: **523**.
+Entries with this state: **522**.
 
 ### Checked, differs by convention {#state-checked-convention}
 
@@ -83,7 +83,7 @@ Entries with this state: **523**.
 
 The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (for example normalization, direction, self-loops, parallel edges, which of several valid answers is returned, or what is returned where the quantity is undefined). Conventions are mapped before comparing **only for this state**: where the manifest states the difference in a form that can be tested (`expect`: a factor, another source's output, a set of constants, a direction; `harness/declared.md`), the tool's value is held to that form on exactly the inputs where the difference occurs, and a value that fits neither the reference nor the form fails. A declaration without such a form is listed in `harness/declared_unchecked.tsv`: its difference is recorded with its reason and is not tested. The reason names the convention, says what the tool and the reference value each do, and gives the exact relation between the two where it is known (for example a constant factor), the version that was run and the networks. The tolerances are in the table of each measure. `comparisons_differing` counts the differing comparisons.
 
-Entries with this state: **122**.
+Entries with this state: **121**.
 
 ### Checked, defect {#state-checked-defect}
 
@@ -91,7 +91,7 @@ Entries with this state: **122**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **64**.
+Entries with this state: **67**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -113,9 +113,9 @@ Entries with this state: **109**.
 
 <a class="st st-t st-docs" href="method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> `reported-in-docs`
 
-The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (1558 entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (51 entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (162 entries: UCINET is proprietary Windows software that was never run here; it is never described as checked).
+The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (1557 entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (51 entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (162 entries: UCINET is proprietary Windows software that was never run here; it is never described as checked).
 
-Entries with this state: **1771**.
+Entries with this state: **1770**.
 
 ### Blank
 
@@ -133,9 +133,9 @@ Every entry whose state is not `checked-agrees` has a record in `data/reasons.js
 
 ## Tolerances used {#tolerance-table}
 
-Tolerances of the 1404 convention records, by size of the larger bound.
+Tolerances of the 1405 convention records, by size of the larger bound.
 
-<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>474</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>475</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
-0 of the 2066 reasons are marked `reason_incomplete`.
+0 of the 2067 reasons are marked `reason_incomplete`.
 {% endraw %}

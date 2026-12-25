@@ -17,9 +17,12 @@ bipartite_color:
   params: {fn: bipartite_color}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: two_colouring
+    lines: "one line per node, its colour"
   oracles:
     definition:
-      call: "parity of the distance from the smallest node with a successor in each weak component (1 at the start, 0 for isolated nodes)"
+      call: "the runner's checks of the answered colouring (runner/objects.py two_colouring): every edge joins two colours, and there are at most two. The colours are unique up to a swap in each component, so any of them is right"
       undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, two_cliques, real_small_activsg200, real_small_bea_use71,
@@ -30,7 +33,7 @@ bipartite_color:
         The graph has an odd cycle (a loop counts as one): no two-colouring exists. Both scripts
         wrote -1 here as a value until 23 December 2026.
     networkx:
-      call: "nx.bipartite.color(G)"
+      call: "the same two tests on nx.bipartite.color(G)"
       undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, two_cliques, real_small_activsg200, real_small_bea_use71,
@@ -40,6 +43,10 @@ bipartite_color:
       undefined_reason: >-
         The graph has an odd cycle (a loop counts as one): no two-colouring exists. Both scripts
         wrote -1 here as a value until 23 December 2026.
+    pyigraph:
+      call: "the same two tests on the two sides Graph.is_bipartite(return_types = True) gives"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: The graph has an odd cycle (a loop counts as one), so igraph finds no two sides.
 
 projection_count:
   params: {fn: projection, weight: count}

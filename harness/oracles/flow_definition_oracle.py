@@ -23,7 +23,9 @@ Too few nodes for the terminals is no flow problem (unit.Refused); adjacent term
 from __future__ import annotations
 
 import itertools
+import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -81,12 +83,31 @@ def feasible_mask(idx, sources, sinks):
     return mask
 
 
+def exact_capacities(fx, cap, sides):
+    """The capacity of each node subset in `sides` as an integer, all in one unit: the capacities are taken as
+    the decimals they are written as, so that two sums equal on paper are equal here."""
+    exact = [Fraction(repr(float(c))) for c in cap]
+    unit_ = math.lcm(*(c.denominator for c in exact))
+    total = np.zeros(len(sides), dtype=object)
+    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a == b or cap[e] == 0:
+            continue
+        ina, inb = (sides >> a) & 1, (sides >> b) & 1
+        crossing = (ina > inb) if fx.directed else (ina != inb)
+        total[crossing] += int(exact[e] * unit_)
+    return total
+
+
 def min_cuts(fx, sources, sinks, cap):
+    """The least capacity, and the union and the intersection of the source sides that reach it exactly: a cut
+    above the minimum by however little is not a minimum cut. The tolerance only picks what is summed exactly."""
     idx, total = cut_capacities(fx, cap)
     mask = feasible_mask(idx, sources, sinks)
     best = total[mask].min()
-    tol = 1e-9 * max(1.0, abs(best))
-    sides = idx[mask & (total <= best + tol)]
+    near = 1e-9 * max(1.0, sum(abs(c) for c in cap))
+    sides = idx[mask & (total <= best + near)]
+    exact = exact_capacities(fx, cap, sides)
+    sides = sides[exact == exact.min()]
     union = np.bitwise_or.reduce(sides)
     inter = np.bitwise_and.reduce(sides)
     return best, int(union), int(inter)

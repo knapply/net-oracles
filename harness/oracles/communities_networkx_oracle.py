@@ -204,10 +204,11 @@ def compute(spec: dict, fx):
             return labels_of(groups, fx.n)
         return None
     if fn == "fluid_communities" and e.get("output") == "groups":
-        g = simple(fx)
-        if fx.n < e["k"] or not nx.is_connected(g):
-            return [NA]
-        return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
+        try:
+            return [len(list(nx.community.asyn_fluidc(simple(fx), e["k"], seed=1)))]
+        except nx.NetworkXException:
+            return [NA]     # NetworkX's own answer: "Fluid Communities require connected Graphs.",
+            #                 "k cannot be bigger than the number of nodes."
     if fn == "louvain_modularity" and "output" not in e:
         # layer (a) of the randomized lane on NetworkX's own partition: its Louvain partition with
         # seed 1 of the fixture's network (loops and parallel edges kept), and NetworkX's modularity

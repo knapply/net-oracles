@@ -108,8 +108,8 @@ def simple_paths(fx, cutoff):
             if v not in path and (path[-1], v) in arcs:
                 extend(path + [v])
 
-    if n >= 2:
-        extend([0])
+    if n:
+        extend([0])          # one node: the path of no edges, from node 0 to itself
     return sorted(found)
 
 

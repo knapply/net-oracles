@@ -191,9 +191,9 @@
      "definition_gives": "Constant ties: the correlation is 0/0 and MINRES gives \\(c=0\\).",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -202,9 +202,9 @@
      "definition_gives": "Fewer than three nodes: fewer than three pairs to fit.",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -213,9 +213,9 @@
      "definition_gives": "Constant ties: correlation 0/0; the least-squares solution is \\(c_i=1\\).",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -224,9 +224,9 @@
      "definition_gives": "Equal coreness values are possible; the optimum is not unique when the matrix has a repeated leading eigenvalue (symmetric structures).",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }
@@ -279,9 +279,9 @@
      "definition_gives": "Constant ties: the correlation is 0/0.",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -290,9 +290,9 @@
      "definition_gives": "With fewer than three nodes there are too few pairs to distinguish a core.",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -301,9 +301,9 @@
      "definition_gives": "Constant ties: correlation 0/0; every node can be core.",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -312,9 +312,9 @@
      "definition_gives": "Several memberships can attain the same fit, and a swap of the labels core and periphery changes the pattern; heuristic search returns one of them.",
      "tools": {
       "cpnet": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, kite, les_miserables).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -643,7 +643,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "The first \\(p\\) eigenvectors scaled by the square roots of the \\(p\\) largest positive eigenvalues of \\(B\\). The configuration is unique up to rotation, reflection and sign, and is not determined when leading eigenvalues coincide."
+     "where": "The first \\(p\\) eigenvectors scaled by the square roots of the \\(p\\) largest positive eigenvalues of \\(B\\). The configuration is unique only up to a rotation or reflection, and up to the basis taken in the space of an eigenvalue that repeats, so no coordinate is compared: a configuration is right where its axes span eigenvectors of \\(B\\) and have their eigenvalues as squared lengths. Where the last eigenvalue kept equals the first one left out, the stress is not determined either."
     },
     {
      "name": "Kruskal stress-1 (Kruskal 1964)",
@@ -714,8 +714,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -725,8 +725,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -736,8 +736,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -747,8 +747,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -758,8 +758,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -769,8 +769,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (karate, gnp_dir_dense).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate, gnp_dir_dense).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -780,8 +780,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (complete6, complete5_dir).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -791,8 +791,8 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1149,8 +1149,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (pair, single_node).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1160,8 +1160,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1171,8 +1171,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1182,8 +1182,8 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (star8).",
-       "source": "capabilities.csv and conventions.json (outcome agrees)"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     }

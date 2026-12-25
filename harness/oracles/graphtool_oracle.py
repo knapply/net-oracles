@@ -63,7 +63,8 @@ def compact(labels):
 def pieces(fx, labels, dc):
     g = gt.Graph(directed=fx.directed)
     g.add_vertex(fx.n)
-    g.add_edge_list(list(zip(fx.src, fx.tgt)))
+    if fx.src:
+        g.add_edge_list(list(zip(fx.src, fx.tgt)))
     b = g.new_vp("int", vals=compact(labels))
     st = gt.BlockState(g, b=b, deg_corr=dc)
     off = dict(adjacency=False, dl=True, partition_dl=False, degree_dl=False, edges_dl=False)
@@ -187,7 +188,7 @@ def compute(variant, spec, fx):
         return None
     if e["fn"] == "epidemic_simulate":
         return epidemic_curve(e, fx)
-    if fx.n < 2 or not fx.src:
+    if fx.n < 2 or not fx.src and e["fn"] in ("sbm_fit", "sbm_sample_posterior"):
         return None
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]

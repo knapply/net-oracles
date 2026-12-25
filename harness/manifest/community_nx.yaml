@@ -16,9 +16,74 @@ nx_girvan_newman:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "remove an edge of largest exact betweenness (first in NetworkX's edge order on ties) until the components multiply; first three levels"
+      call: "remove an edge of largest exact betweenness until the components multiply; first three levels, where every choice among tied edges gives it"
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
+        two_triangles_isolate, twomode_random]
+      undefined_reason: >-
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_girvan_newman_lawful checks the answers there.
     networkx:
-      call: "itertools.islice(nx.community.girvan_newman(G), 3)"
+      call: "itertools.islice(nx.community.girvan_newman(G), 3), on the same networks"
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
+        two_triangles_isolate, twomode_random]
+      undefined_reason: >-
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_girvan_newman_lawful checks the answers there.
+    pyigraph:
+      call: "Graph.community_edge_betweenness(directed = False) on the simple graph, the dendrogram cut at each number of groups, on the same networks"
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
+        two_triangles_isolate, twomode_random]
+      undefined_reason: >-
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_girvan_newman_lawful checks the answers there.
+
+nx_girvan_newman_lawful:
+  params: {fn: cnx_girvan_newman, level: 3}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: girvan_newman
+    lines: "one line per node, its group at each of the first levels (the candidate's division)"
+  oracles:
+    definition:
+      call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
+    networkx:
+      call: "the same check of itertools.islice(nx.community.girvan_newman(G), 3)"
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
+    pyigraph:
+      call: "the same check of igraph's groups (as for nx_girvan_newman)"
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
 
 nx_edge_betweenness_partition:
   params: {fn: cnx_edge_betweenness, k: 3}
@@ -26,21 +91,83 @@ nx_edge_betweenness_partition:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "remove edges of largest exact betweenness (first in edge order on ties) until 3 components"
+      call: "remove an edge of largest exact betweenness until the components multiply; the first division with 3 components, where every choice among tied edges gives it"
       undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
+        real_small_state_migration, star8, twomode_random]
       undefined_reason: >-
-        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
-      witness: [assort_degree_weighted--networkx--366bdf1d]
-      differs_when: [unsorted_edges]
-      reason: >-
-        Ties in edge betweenness go to the first edge: in adjacency (insertion) order for
-        NetworkX, in sorted order for the definition oracle; the two orders agree when the
-        edge list is sorted.
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_edge_betweenness_partition_lawful checks the answers there.
+        There is no partition of fewer than 3 nodes into 3 sets.
     networkx:
-      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph"
+      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks"
       undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
+        real_small_state_migration, star8, twomode_random]
       undefined_reason: >-
-        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_edge_betweenness_partition_lawful checks the answers there.
+        There is no partition of fewer than 3 nodes into 3 sets.
+    pyigraph:
+      call: "Graph.community_edge_betweenness(directed = False) on the simple graph, the dendrogram cut at each number of groups, on the same networks"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
+        real_small_state_migration, star8, twomode_random]
+      undefined_reason: >-
+        Several edges tie for the largest betweenness at some removal, Girvan and Newman remove
+        one of them at random, and another choice ends in other groups there (every choice
+        tried, betweenness in exact fractions: runner/objects.py only_division); on bea_use71,
+        senate_month and state_migration, dense networks with many ties, the search is cut
+        short. The entry nx_edge_betweenness_partition_lawful checks the answers there.
+        There is no partition of fewer than 3 nodes into 3 sets.
+
+nx_edge_betweenness_partition_lawful:
+  params: {fn: cnx_edge_betweenness, k: 3}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: girvan_newman
+    lines: "one line per node, its group (the candidate's division)"
+  oracles:
+    definition:
+      call: "the runner's check of the answered division (runner/objects.py girvan_newman): some run of the method, removing one edge of largest betweenness at a time, any of those that tie, passes through these groups; the division is not unique, and every lawful one is right"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
+        There is no partition of fewer than 3 nodes into 3 sets.
+    networkx:
+      call: "the same check of nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
+        There is no partition of fewer than 3 nodes into 3 sets.
+    pyigraph:
+      call: "the same check of igraph's groups (as for nx_edge_betweenness_partition)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on:
+        [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        Dense networks on which so many edges tie that the search over the choices is cut short
+        (runner/objects.py GN_WORK), so whether a division is lawful is not decided.
+        There is no partition of fewer than 3 nodes into 3 sets.
 
 nx_k_clique_communities:
   params: {fn: cnx_k_clique, k: 3}
@@ -286,7 +413,10 @@ nx_lukes_partitioning:
     definition:
       call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, and on a larger tree by a recursion over subtrees (the most edges kept for each size of the root's component; checked against the enumeration on random trees by scripts/tests/test_lukes_sizes.py); NA if not a tree"
     networkx:
-      call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); NA if not a tree"
+      call: >-
+        nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if
+        every cluster has at most 3 nodes); NA where NetworkX raises
+        NotATree ('lukes_partitioning works only on trees') or finds no node
       undefined_on: [single_node]
       undefined_reason: NetworkX 3.7 fails with a KeyError on a tree of one node
 
@@ -323,7 +453,7 @@ nx_edge_current_flow_partition:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, two_cliques,
-        real_small_glottolog_chibchan, real_small_state_migration]
+        real_small_glottolog_chibchan, real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
         betweenness and the choices end at different partitions; NetworkX then removes the edge
@@ -338,15 +468,17 @@ nx_edge_current_flow_partition:
         Linux with the same NetworkX). On state_migration: read as a simple undirected graph it
         is complete (52 nodes), so every edge has the same current-flow betweenness and the
         edges removed first are picked by rounding and dict order: the committed golden splits
-        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured). On bea_use71 the
+        definition's search over the tied choices is cut short (94% of the pairs are tied), so
+        nothing shows that the scheme has one answer there, and NetworkX's follows from how its
+        rounding ranks tied edges. NetworkX 3.7 split off nodes 4 and 46 under six numberings of
+        the nodes, which makes one answer likely and does not prove it.
       note: >-
         On davis_twomode, karate, kite, les_miserables, southern_women and twomode_random edges
         tie exactly too, but every choice ends at the same partition (the definition oracle
         follows them all), so the partition is unique there and NetworkX's is it; so too on
         senate_month, where 58 steps need an exact comparison and the scheme ends by
-        splitting off nodes 73 and 90. On bea_use71 NetworkX's partition is the only
-        reference: the definition's search over the tied choices is cut short there, so
-        whether another choice ends elsewhere is not decided.
+        splitting off nodes 73 and 90.
 
 nx_seeded_labels:
   non_numbers: [NA]
@@ -385,9 +517,19 @@ nx_seeded_labels_valid:
   params: {fn: cnx_seeded_labels_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: seeded_labels_valid
+    lines: "one line per node: its labels under asynchronous and fast label propagation and under fluid communities (NA if the graph is not connected)"
   oracles:
     definition:
-      call: "(1, 1, 1 if connected else NA): asynchronous and fast label propagation end with every node holding a most frequent neighbour label; fluid communities give k non-empty communities"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        seeded_labels_valid): [every node holds a most frequent label of the
+        nodes it points to, the same counting both ends of every arc, the
+        min(3, n) fluid communities are not empty and no node has a
+        neighbouring community of larger density; NA if not connected]; the
+        oracle checks no answer and writes [1, 1, 1], the last NA if not
+        connected
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -426,9 +568,18 @@ nx_louvain_seeded_valid:
   params: {fn: cnx_louvain_seeded_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: louvain_partition
+    lines: "one line per group: its nodes"
   oracles:
     definition:
-      call: "(1, 1): the communities partition the nodes and their modularity is at least the singletons'; without edges they are the singletons and modularity is 0 / 0: (1, NA)"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        louvain_partition): [every node is in exactly one group, the
+        modularity of the groups is at least that of the singletons];
+        without edges [the groups are the singletons, NA] (modularity is 0 /
+        0); the oracle checks no answer and writes [1, 1], or [1, NA]
+        without edges
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -466,9 +617,16 @@ nx_leiden_seeded_valid:
   params: {fn: cnx_leiden_seeded_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: two_connected_partitions
+    lines: "one line per group: 0 for the constant Potts model or 1 for modularity, then its nodes"
   oracles:
     definition:
-      call: "(1, 1) per metric: the communities partition the nodes and each induces a connected subgraph; without edges they are the singletons"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        two_connected_partitions): per quality function [every node is in
+        exactly one group, every group induces a connected subgraph]; the
+        oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"
 

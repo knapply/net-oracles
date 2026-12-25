@@ -126,19 +126,8 @@ group = "C6"
 against = ["definition"]
 when = ["loops"]
 within = {abs = 3.0, nodes = 0.333334}
-cause = "loops_only_add"
+cause = "loops_carry_current"
 outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
-entry = "cx_cfb_approx"
-tool = "networkx"
-class = "convention"
-group = "C6"
-against = ["definition"]
-when = ["loops"]
-within = {abs = 0.068}
-cause = "has_loops"
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -149,7 +138,7 @@ group = "C6"
 against = ["definition", "netrankr"]
 alone = ["netrankr"]
 within = {cubes = 0.166667}
-cause = "loops_only_add"
+cause = "loops_carry_current"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures: at a node with a loop the sum over the pairs s, t of |C_vs - C_vt| more, C the inverse of the Laplacian with one node grounded, at most the sum of the resistances R_st, which a path has the largest of, (n^3 - n) / 6"
 
@@ -161,7 +150,7 @@ group = "C6"
 against = ["definition"]
 when = ["loops"]
 within = {abs = 8.5}
-cause = "loops_only_add"
+cause = "loops_carry_current_weighted"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -173,7 +162,7 @@ group = "C6"
 against = ["definition"]
 when = ["loops"]
 within = {abs = 1.5, nodes = 0.166667}
-cause = "loop_rows"
+cause = "loops_carry_current"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -185,7 +174,7 @@ group = "C6"
 against = ["definition"]
 when = ["loops"]
 within = {cubes = 0.083334}
-cause = "loop_rows"
+cause = "loops_carry_current"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -264,7 +253,7 @@ class = "convention"
 group = "C9"
 against = ["definition"]
 within = {shape = true}
-cause = "division_tie"
+cause = "division_of_tied_edges"
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -285,7 +274,7 @@ group = "C11"
 against = ["definition"]
 when = ["not_strongly_connected"]
 within = {abs = 0.52}
-cause = "leading_modulus_tied_simple"
+cause = "period_iterate"
 what = "Eigenvector centrality of a digraph that is not strongly connected"
 
 [[key]]
@@ -307,7 +296,7 @@ against = ["definition", "pyigraph"]
 when = ["isolates"]
 within = {nonfinite = "tool"}
 gives = [nan]
-cause = "no_ties"
+cause = "nobody_reached"
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -319,7 +308,7 @@ against = ["definition", "pyigraph"]
 when = ["isolates"]
 within = {nonfinite = "tool"}
 gives = [nan]
-cause = "no_ties"
+cause = "nobody_reached"
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -351,6 +340,7 @@ class = "convention"
 group = "C16"
 against = ["definition", "igraph", "networkx"]
 when = ["no_two_paths"]
+other = [0]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "fewer_than_three_nodes"
@@ -363,6 +353,7 @@ class = "convention"
 group = "C16"
 against = ["definition", "igraph", "networkx"]
 when = ["no_two_paths"]
+other = [0]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "fewer_than_three_nodes"
@@ -435,8 +426,20 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 within = {abs = 1.125}
-cause = "zero_tie_near"
+cause = "zero_ties_in_constraint"
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+# Triaged from the deep fuzz of seed 20261230525 (case-paths_count_weighted--networkx--b1f3a2e2); fuzz.md, C22.
+[[key]]
+entry = "constraint_weighted"
+tool = "pyigraph"
+class = "convention"
+group = "C22"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.125, nonfinite = "tool"}
+cause = "empty_contact_rows"
+what = "python-igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and python-igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
 
 [[key]]
 entry = "effective_size_weighted"
@@ -475,7 +478,7 @@ class = "convention"
 group = "C23"
 when = ["multi_edges"]
 within = {peak = 1.7}
-cause = "parallel_on_cycle"
+cause = "parallel_pairs_unjoined"
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
 
 [[key]]
@@ -485,7 +488,7 @@ class = "convention"
 group = "C23"
 when = ["multi_edges"]
 within = {peak = 1.7}
-cause = "parallel_on_cycle"
+cause = "parallel_pairs_unjoined_five"
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
 
 [[key]]
@@ -495,7 +498,7 @@ class = "convention"
 group = "C24"
 against = ["definition", "igraph"]
 within = {abs = 0.012}
-cause = "division_tie"
+cause = "division_of_tied_edges"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -526,7 +529,7 @@ class = "convention"
 group = "C6"
 when = ["loops"]
 within = {abs = 0.751, nodes = 0.083334}
-cause = "loops_only_add"
+cause = "loops_carry_current_subset"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -537,7 +540,7 @@ class = "convention"
 group = "C6"
 when = ["loops"]
 within = {abs = 0.751, nodes = 0.083334}
-cause = "loops_only_add"
+cause = "loops_carry_current_subset"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -548,7 +551,7 @@ class = "convention"
 group = "C6"
 when = ["loops"]
 within = {abs = 0.3751, nodes = 0.041667}
-cause = "loop_rows"
+cause = "loops_carry_current_subset"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -559,7 +562,7 @@ class = "convention"
 group = "C6"
 when = ["loops"]
 within = {abs = 0.3751, nodes = 0.041667}
-cause = "loop_rows"
+cause = "loops_carry_current_subset"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
@@ -571,7 +574,7 @@ group = "C9"
 against = ["definition"]
 within = {peak = 1.2, shape = true}
 cause = "equal_votes"
-what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way. The same rounding can keep a voting ability of 0 above 0 (1 less 1/3 three times is 1.1e-16), and NetworkX then elects nodes no vote is left for: 9 nodes against 7 on a 12-node graph"
+what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way; the election may then end a node sooner or later"
 
 [[key]]
 entry = "steiner_mehlhorn_weighted"
@@ -600,7 +603,7 @@ class = "convention"
 group = "C22"
 when = ["zero_weights"]
 within = {pairs = 2.8, nonfinite = "any"}
-cause = "zero_tie_joins"
+cause = "infinite_lengths"
 outside = true
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
@@ -612,7 +615,7 @@ group = "C25"
 against = ["definition"]
 when = ["symmetric_nodes"]
 within = {abs = 0.63}
-cause = "few_relabelings"
+cause = "relabeling_tails"
 what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
 
 [[key]]
@@ -623,7 +626,7 @@ group = "C25"
 against = ["definition"]
 when = ["symmetric_nodes"]
 within = {abs = 1.4}
-cause = "few_relabelings"
+cause = "relabeling_tails_of_ties"
 what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
 
 [[key]]
@@ -635,7 +638,7 @@ against = ["igraph"]
 when = ["symmetric_nodes"]
 alone = ["igraph"]
 within = {shape = true}
-cause = "division_tie_three_groups"
+cause = "division_into_three"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -677,7 +680,7 @@ class = "convention"
 group = "C27"
 when = ["zero_weights"]
 within = {peak = 6.3}
-cause = "zero_length_step"
+cause = "zero_length_edges_both_ways"
 outside = true
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2; on 10 nodes with 22 arcs of length 0 it reaches 212, above the 100 ordered pairs there are"
 
@@ -711,7 +714,7 @@ against = ["definition", "sna"]
 when = ["zero_weights"]
 alone = ["sna"]
 within = {abs = 8.1, nonfinite = "other"}
-cause = "zero_tie_joins"
+cause = "information_of_part"
 what = "A tie of weight 0 is a tie for NetworkX's connectivity check and no conductance in its Laplacian: where weight-0 ties alone join two parts, the weighted network is disconnected, L + J is singular in exact arithmetic (no conditioned bound exists) and NetworkX returns its rounding, 1.3e-15 to 2.7e-15 at every node (n times NetworkX's value) on edges 5-1 (3), 8-5 (3), 2-5 (3), 7-1 (0), 6-5 (2), 0-7 (1), 4-5 (1), 3-7 (2), where the definition, leaving the weight-0 tie out, finds two parts and declares the value undefined (NaN), as NetworkX itself does on a network disconnected in its edges; against sna (hosted fuzz seed 122201, m009_sbm, 166 nodes, two parts joined by weight-0 ties alone) NetworkX gives 1.03e-12 at every node and sna, which reads a weight of 0 as no tie, the values of its singular matrix (0.72 at node 0), sna's documented behaviour on disconnected networks"
 
 [[key]]
@@ -722,7 +725,7 @@ group = "C29"
 against = ["definition"]
 when = ["zero_weights"]
 within = {abs = 1.2, nonfinite = "other"}
-cause = "zero_tie_joins"
+cause = "information_of_part"
 what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna keeps it in its singular matrix, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
 
 [[key]]
@@ -732,7 +735,7 @@ class = "convention"
 group = "C7"
 when = ["multi_edges"]
 within = {abs = 1.4, nonfinite = "tool"}
-cause = "parallel_end_rows"
+cause = "parallel_arcs_merged"
 what = "Parallel edges: backbone reads the weight matrix, so parallel arcs are one arc of their summed weight, which changes the LANS share of every arc at both of its nodes (s023_clique of seed 20261214000: 1->2 of weights 1 and 2 summed, and 1->4, 3->2, 0->2 change with it)"
 
 
@@ -743,7 +746,7 @@ class = "convention"
 group = "C31"
 against = ["definition"]
 within = {abs = 1.4}
-cause = "few_relabelings"
+cause = "relabeling_tails_of_ties"
 what = "Relabelings without a finite estimate (perfect separation): the definition leaves them out of the permutation distribution, sna keeps the statistic glm stops at (an estimate of -62 with standard error 1.2e5, z = -5e-4), so its one-sided p-values count those draws against a z near 0"
 
 [[key]]
@@ -765,7 +768,7 @@ class = "convention"
 group = "C31"
 against = ["definition"]
 within = {abs = 0.63}
-cause = "few_relabelings"
+cause = "relabeling_tails"
 what = "Relabelings without a finite estimate (perfect separation) under double semi-partialling: the definition leaves them out of the permutation distribution, sna keeps the z glm stops at (|z| < 0.01), so its p-values count those draws as z near 0; on the 4-node path of the case 7, 4 and 7 of the 24 relabelings separate for the three coefficients, and the exact |z| tails are 0.765, 0.900, 0.824 without them and 0.542, 0.750, 0.583 with them at 0 (sna 0.542, 0.777, 0.556; the definition 0.774, 0.902, 0.820)"
 
 # Triaged from the fuzz of seed 20261216303 (fuzz.md).
@@ -891,7 +894,7 @@ group = "C38"
 against = ["definition"]
 within = {shape = true, nonfinite = "tool"}
 gives = [nan]
-cause = "no_ties"
+cause = "nobody_joined"
 what = "NetworkX's girvan_newman on a network whose only edges are loops, or without any, yields no level (the script writes its no-value), where the definition's division starts, and ends, with every node alone"
 
 # Triaged from the push fuzz of batch-1 (run 51487411147, case-st_kl--networkx--9830a4fb; fuzz.md C37).

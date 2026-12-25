@@ -54,9 +54,9 @@ nxs_prufer:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "remove the smallest leaf n - 2 times, recording its neighbour"
+      call: "remove the smallest leaf n - 2 times, recording its neighbour; NA on a tree of one node, which no sequence encodes"
     networkx:
-      call: "nx.to_prufer_sequence(T) (empty on two nodes; NA on one, which no sequence encodes)"
+      call: "nx.to_prufer_sequence(T) (empty on two nodes; on one NetworkX raises NetworkXPointlessConcept, read as NA)"
 
 nxs_from_prufer:
   non_numbers: [NA]
@@ -66,8 +66,13 @@ nxs_from_prufer:
   oracles:
     networkx:
       call: "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
     definition:
-      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes); NA for a tree of one node (nx_shims_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "Graph.Prufer(seq): each node's neighbours in the order of igraph's edge ids"
 
 nxs_from_prufer_edges:
   non_numbers: [NA]
@@ -76,9 +81,12 @@ nxs_from_prufer_edges:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the standard decoding (smallest leaf joined to each label), sorted"
+      call: "the standard decoding (smallest leaf joined to each label), sorted; NA for a tree of one node"
     networkx:
       call: "sorted (min, max) pairs of nx.from_prufer_sequence(seq).edges()"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
 
 nxs_tree_lca:
   params: {fn: nxs_tree_lca, ordered: true}
@@ -133,8 +141,9 @@ nxs_is_simple_path:
 # ---- cycles ------------------------------------------------------------------
 #
 # Cycle enumerations run on fixtures of at most twelve nodes (dense networks
-# have exponentially many cycles); larger fixtures give an empty result on
-# every side. `ordered: false` rotates each cycle to start at its smallest
+# have exponentially many cycles); on larger ones no side computes a list, and
+# the entries say so (undefined_on, runner/catalog/not_computed.tsv).
+# `ordered: false` rotates each cycle to start at its smallest
 # node and sorts. find_cycle: orientation (original | reverse | ignore; none
 # is NetworkX's default and reads like original), source (-1: every node in
 # turn; 0: the node n // 2 of the fixture). An undirected edge of a cycle is
@@ -182,11 +191,16 @@ nxs_cycle_basis:
   params: {fn: nxs_cycle_basis}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: cycle_basis
+    lines: "one line per cycle of the basis, its nodes in turn"
   oracles:
     networkx:
-      call: "nx.cycle_basis(G) on the simple graph, in its order"
+      call: "the same three values of nx.cycle_basis(G)"
     definition:
-      call: "Paton's spanning-tree search restated: components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, each non-tree edge closing a cycle through the tree path (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "the runner's checks of the answered basis (runner/objects.py cycle_basis): the number of cycles, whether each is a cycle of the simple graph that repeats no node, and the rank of their edge sets modulo 2; a basis has m - n + c independent cycles (Kirchhoff 1847), and any such set is right"
+    pyigraph:
+      call: "the same three values of Graph.fundamental_cycles() on the simple graph"
 
 nxs_cycle_basis_check:
   params: {fn: nxs_cycle_basis_check}
@@ -808,15 +822,18 @@ nxs_euler_circuit:
   params: {fn: nxs_euler_circuit}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     networkx:
-      call: "list(nx.eulerian_circuit(G, source = 0, keys = True))"
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         NetworkX refuses a graph that is not connected (or has no node) (borders_africa and go_slim
         have isolated nodes and more than one component; measured: 'G is not Eulerian').
     definition:
-      call: "Hierholzer's walk restated on the copy NetworkX walks (edges re-added node by node): the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         the doubled graph is not connected, every node counted (or has no node): the walk from
@@ -829,14 +846,17 @@ nxs_euler_valid:
   params: {fn: nxs_euler_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     definition:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0]"
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
       undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         edges in a second component are never reached from node 0, so no
         circuit from node 0 covers all edges
     networkx:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0] for nx.eulerian_circuit(M, source = 0, keys = True) on the multigraph of the edges (nodes without edges left out): the definition's checks applied to NetworkX's circuit"
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
       undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: edges outside the component of node 0 are never reached (NetworkX refuses the graph)

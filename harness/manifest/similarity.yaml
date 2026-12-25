@@ -81,6 +81,20 @@ wl_hash_both_labels:
       undefined_when: [multi_edges]
       undefined_reason: edge labels need a network without parallel edges (a NetworkX Graph has one label per pair)
 
+# What the refinement itself fixes: which nodes have the same colour after each round. The digests of the entries
+# around it are one tool's encoding of these classes.
+wl_subgraph_classes:
+  params: {fn: wl_subgraph, output: classes, iterations: 3}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "per node its colour class after rounds 1, 2 and 3 on the simple undirected graph, all nodes alike at the start (round 1: the degree); in each round the classes are numbered from 0 in the order of their first node (similarity_definition_oracle.py: the signatures compared as they are, nothing hashed)"
+    networkx:
+      call: "nx.weisfeiler_lehman_subgraph_hashes(G, iterations = 3): the nodes with one hash in a round are a class, numbered in the same way"
+    sknetwork:
+      call: "sknetwork.topology.color_weisfeiler_lehman(adjacency, max_iter = 1, 2, 3), numbered in the same way"
+
 wl_subgraph:
   params: {fn: wl_subgraph}
   applies_to: any
@@ -190,27 +204,41 @@ simrank_converged:
 
 panther:
   non_numbers: [NA]
-  params: {fn: panther, eps: 0.01, seed: 1}
+  # An answer is a share p of R = (0.5 / eps^2) (log2 C(5, 2) + 1 + ln 10) =
+  # 207 016 random paths, with standard error sqrt(p (1 - p) / R). The tolerance
+  # a + r p is five standard errors at every p: 5 sqrt(p / R) <= a + r p for all
+  # p when 4 a r >= 25 / R. a is chosen so that the tolerance stays below the
+  # smallest similarity that is judged (1.43e-3, on karate; NetworkX drew 1.3e-3): an answer of 0 for
+  # a node that has one always fails. Against NetworkX's column, itself drawn,
+  # two sampling errors add: 25 becomes 50. With eps = 0.01 (33 122 paths) the
+  # same law would need r = 0.17 to stay below 1.43e-3 there; the 0.015 that
+  # stood here exceeded nine of karate's 33 values.
+  params: {fn: panther, eps: 0.004, seed: 1}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.015}
+  tolerance: {rel: 0.034, abs: 9.0e-4}
   oracles:
     definition:
       call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node); NA for the source itself and for isolated nodes"
       undefined_on: &panther_skip [complete5_dir, cycle7_dir, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
-        gnp_und_sparse, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir,
-        real_weights_und, single_node, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+        gnp_und_sparse, les_miserables, multi_loops_dir, multi_loops_und, pair,
+        real_small_activsg200, real_small_senate_month, real_weights_dir, real_weights_und,
+        single_node, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         The comparison runs on small undirected networks, where NetworkX
-        draws its 33 000 paths in reasonable time; it is undefined where
+        draws its 207 000 paths in reasonable time; it is undefined where
         the source would be isolated (empty, single_node) or the network
-        is directed or too large.
+        is directed or too large. On real_small_activsg200 and
+        real_small_senate_month the smallest similarities (6e-6 and
+        5.7e-4) lie below what 207 000 paths resolve, so a sampled answer
+        could not be told from 0 there: the networks are too large.
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared: Where
         the source has no ties to other nodes no path starts from it: the similarities read as
         undefined or, as the definition oracle lists them, all 0.
     networkx:
-      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1); NA for the nodes it returns no value for (the source, the isolated nodes)"
+      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.004, seed = 1), a share of 207 016 drawn paths; NA for the nodes it returns no value for (the source, the isolated nodes)"
+      tolerance: {rel: 0.0526, abs: 1.15e-3}
       undefined_on: *panther_skip
       undefined_reason: as for the definition oracle
 

@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
 ORACLE = "definition"
@@ -1167,6 +1168,8 @@ def cell(variant, v, fx):
         values = compute(v["params"], fx)
     except Undefined:
         return None
+    if v.get("object") and values is not None and variant != "nxs_euler_valid":
+        return objects.of_fixture(v, fx, values)
     return values
 
 

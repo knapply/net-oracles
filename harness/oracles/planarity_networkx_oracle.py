@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import planarity_check as C  # noqa: E402
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from structure_nx_definition_oracle import kuratowski_by_deletion  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "planarity"
@@ -148,7 +149,20 @@ def _kuratowski(fx, e):
     k = counterexample(fx)
     if k is None:
         return [NA]
-    return [int(C.certificate_kind(list(k.edges())) in (5, 33)), 1]
+    # NetworkX reports no kind; the second value is what can be checked of its edges
+    return [int(C.certificate_kind(list(k.edges())) in (5, 33)),
+            C.distinct_input_edges(C.simple_pairs(fx.src, fx.tgt), list(k.edges()))]
+
+
+@measure("pl_kuratowski_contained")
+def _kuratowski_contained(fx, e):
+    k = counterexample(fx)
+    if k is None:
+        return [NA]
+    edges = list(k.edges())
+    left = kuratowski_by_deletion(fx.n, sorted((min(u, v), max(u, v)) for u, v in edges))
+    return [C.distinct_input_edges(C.simple_pairs(fx.src, fx.tgt), edges),
+            int(left is not None and C.certificate_kind(left) in (5, 33))]
 
 
 @measure("pl_kuratowski_nx")
@@ -189,11 +203,10 @@ def _layout(fx, e):
     ok, emb = nx.check_planarity(input_graph(fx))
     if not ok:
         return [NA]
-    rings = rings_of(fx)
     if fx.n < 3:
-        pos = {v: (v, 0) for v in range(fx.n)}
-    else:
-        pos = nx.combinatorial_embedding_to_pos(emb)
+        raise unit.Refused("the grid of the theorem exists from three nodes on")
+    rings = rings_of(fx)
+    pos = nx.combinatorial_embedding_to_pos(emb)
     pts = [tuple(int(c) for c in pos[v]) for v in range(fx.n)]
     return C.check_drawing(fx.n, pts, C.simple_pairs(fx.src, fx.tgt), rings)
 

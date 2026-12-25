@@ -205,8 +205,8 @@ def main():
         if c["status"] != "wrong-graph":
             bad.append(f"wrong-graph plant: status {c['status']}")
     for g in ("road8", "dkron8"):
-        for t, flag in (("plant_bc_lost", "unequal-work (pair_sum"), ("plant_bc_moved", "unequal-work (id_sum"),
-                        ("plant_bc_sources", "unequal-work (pair_sum")):
+        for t, flag in (("plant_bc_lost", "unequal-work (sum"), ("plant_bc_moved", "unequal-work (id_sum"),
+                        ("plant_bc_sources", "unequal-work (sum")):
             expect("between", t, "betweenness", flag, graph=g)
         for t in ("networkx", "pyigraph"):
             for flag in ("unequal-work", "work-unproven"):
@@ -220,15 +220,20 @@ def main():
         expect("plants", t, "bfs", "unequal-work", False, graph="dkron8")
     for g in ("road8", "kron8", "dkron8"):
         for e in ("bfs", "components", "pagerank", "triangles", "betweenness", "closeness", "triad_census"):
+            peer = "pyigraph" if e == "components" else "networkx"  # networkx returns the number of components alone
             if e == "triad_census" and g != "dkron8":
                 if [c for c in cells if c["job"] == "candidate" and c["entry"] == e and c["graph"]["name"] == g]:
                     bad.append(f"triad_census ran on the undirected {g}")
                 continue
             for c in cell("candidate", "example-candidate", e, g):
-                if c["status"] != "ok" or [f for f in c["flags"] if not (a.allow_busy and f.startswith("busy-machine"))]:
+                # road8 has no triangle: the right answer is 0 at every node, and no subject can show work with it
+                none = "work-unproven (the right answer is 0" if (g, e) == ("road8", "triangles") else None
+                if none and not any(f.startswith(none) for f in c["flags"]):
+                    bad.append(f"example candidate {g} {e}: a right answer of 0 throughout is not flagged ({c['flags']})")
+                if c["status"] != "ok" or [f for f in c["flags"] if not (a.allow_busy and f.startswith("busy-machine")) and not (none and f.startswith(none))]:
                     bad.append(f"example candidate {g} {e}: status {c['status']} flags {c['flags']} {c.get('note', '')}")
-                if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == "networkx" and x["entry"] == e)):
-                    bad.append(f"example candidate {e}: work class differs from NetworkX's")
+                if V.declared_class(meas, c) != V.declared_class(meas, next(x for x in cells if x["job"] == "candidate" and x["subject"]["name"] == peer and x["entry"] == e)):
+                    bad.append(f"example candidate {e}: work class differs from {peer}'s")
     # the triad census: every subject's 16 counts equal on the directed graph (an exact check key)
     tc = [c for c in cells if c["job"] == "candidate" and c["entry"] == "triad_census" and c["status"] == "ok"]
     if len(tc) < 3 or len({tuple(c["digest"].get("census", [])) for c in tc}) != 1:

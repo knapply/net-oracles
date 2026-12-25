@@ -116,7 +116,8 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
                "reciprocal_mean": ("compactness",),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
-               "path_sums": ("harmonic", "closeness")}
+               "path_sums": ("harmonic", "closeness"),
+               "modularity_matrix": ("gm_modularity", "matrix_operators")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t; its
@@ -461,6 +462,24 @@ def randomized_problems(key, spec) -> list[str]:
     return randomized.spec_problems(key, spec)
 
 
+NOT_COMPUTED = re.compile(r"(?:^|[.:;] )(?:Not computed|Not enumerated|Too large)\b")
+
+
+def not_computed_missing(every: dict, listed: dict) -> list[str]:
+    """Blocks whose undefined_reason says that the search was not run ("Not computed: ...") with a
+    fixture of undefined_on that not_computed.tsv leaves out: without the line the lanes report the
+    fixture as one where the measure has no value."""
+    out = []
+    for key, spec in every.items():
+        for oracle, ospec in ((spec or {}).get("oracles") or {}).items():
+            why = " ".join(str((ospec or {}).get("undefined_reason") or "").split())
+            left = set((ospec or {}).get("undefined_on") or []) - listed.get((key, oracle), set())
+            if left and NOT_COMPUTED.search(why):
+                out.append(f"not_computed.tsv: {key} / {oracle} says the search was not run, and "
+                           f"{', '.join(sorted(left))} is not listed")
+    return out
+
+
 def catalog_problems(every: dict) -> list[str]:
     """Lines of runner/catalog/not_computed.tsv that name no fixture the block declares undefined
     (in its undefined_on, or carrying a tag of its undefined_when), and lines of
@@ -489,6 +508,7 @@ def catalog_problems(every: dict) -> list[str]:
         if loose:
             out.append(f"{name}: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
                        "(undefined_on, undefined_when)")
+    out += not_computed_missing(every, verify.load_not_computed())
     both = {(k, g) for k, v in verify.load_not_computed().items() for g in v} & {
         (k, g) for k, v in verify.load_outside_domain().items() for g in v}
     out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} is also in not_computed.tsv" for k, g in sorted(both)]
@@ -789,13 +809,16 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                          or not params.get("normalized", True)))
                         or (kind == "path_sums" and (not params.get("weighted")
                                                      or params.get("unreachable", "ignore") != "ignore"))
+                        or (kind == "modularity_matrix" and (not params.get("weighted")
+                                                             or params.get("kind", "modularity") != "modularity"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
                                     "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
-                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored)")
+                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored; "
+                                    "modularity_matrix: weighted)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",

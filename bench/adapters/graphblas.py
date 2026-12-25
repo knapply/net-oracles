@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""NetworkX with the graphblas-algorithms backend; the conversion into the backend is part of each call."""
+"""NetworkX with the graphblas-algorithms backend; the graph converted for the backend is kept, as is
+NetworkX's default, so the conversion is in the first call only (published beside the timed ones)."""
 import os
 import sys
 

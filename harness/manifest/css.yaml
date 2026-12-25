@@ -101,7 +101,7 @@ css_accuracy_central:
     definition:
       call: "per informant: agreement, hit rate, false alarm rate against the central graph (css_definition_oracle.py)"
     sna:
-      call: "1 - sna::hdist(dat and the consensus, diag = FALSE) / (n (n - 1)) for the agreement; hit and false alarm rates from the same stack"
+      call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna
@@ -116,7 +116,7 @@ css_accuracy_las_intersection:
     definition:
       call: "per informant: agreement, hit rate, false alarm rate against the LAS intersection (css_definition_oracle.py)"
     sna:
-      call: "1 - sna::hdist(dat and the consensus, diag = FALSE) / (n (n - 1)) for the agreement; hit and false alarm rates from the same stack"
+      call: "sna::consensus and sna::hdist(dat and the consensus, diag = FALSE) are sna's; the three numbers are ours: 1 - distance / (n (n - 1)) for the agreement, and the hit and false alarm rates counted from the reports and sna's consensus"
       undefined_when: [one_node]
       undefined_reason: >-
         One informant reports no dyads: the oracle script does not call sna

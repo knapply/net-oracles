@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Eulerian paths,
 
 Eulerian circuits and paths. Entries grouped here: Eulerian circuits and paths; Euler; Euler circuit; Is eulerian.
 
-<div class="formula-block"><p class="formula-name"><strong>Eulerian circuit (Euler 1741; Hierholzer 1873)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[G\ \text{Eulerian}\iff d_v\ \text{even}\ \forall v\ \text{and all edges lie in one component}\qquad(\text{digraph: }d^{\text{in}}_v=d^{\text{out}}_v,\ \text{one strong component})\]</div><p class="formula-where">A closed walk using every edge exactly once. Isolated nodes do not matter. A loop adds 2 to the degree, so it keeps the parity.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Eulerian circuit (Euler 1741; Hierholzer 1873)</strong> <span class="applies">applies to: any</span></p><div class="formula">\[G\ \text{Eulerian}\iff d_v\ \text{even}\ \forall v\ \text{and all edges lie in one component}\qquad(\text{digraph: }d^{\text{in}}_v=d^{\text{out}}_v,\ \text{one strong component})\]</div><p class="formula-where">A closed walk using every edge exactly once. Isolated nodes do not matter. A loop adds 2 to the degree, so it keeps the parity. A graph usually has many circuits, and any closed walk that uses every edge once is accepted.</p></div>
 
 <div class="formula-block"><p class="formula-name"><strong>Eulerian path</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\text{exactly 0 or 2 nodes of odd degree (digraph: at most one node with }d^{\text{out}}-d^{\text{in}}=1\text{ and one with }-1)\]</div><p class="formula-where">A walk using every edge once, not necessarily closed; Hierholzer's algorithm constructs the circuit in linear time.</p></div>
 
@@ -81,7 +81,7 @@ Measure id: `nxs_euler_circuit`. Original family: Graph theory and combinatorics
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxs_euler_circuit</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>list(nx.eulerian_circuit(G, source = 0, keys = True))</code></td><td>NetworkX refuses a graph that is not connected (or has no node)</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxs_euler_circuit</code></td><td>NetworkX</td><td>any</td><td>no-value-on-some-inputs</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)</code></td><td>NetworkX refuses a graph that is not connected (or has no node)</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/nx_shims.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/nx_shims.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

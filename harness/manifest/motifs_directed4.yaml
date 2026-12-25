@@ -22,3 +22,5 @@ motif_census_4_directed:
       call: "g.simplify(); g.motifs_randesu(size=4) without the NaN entries (the 19 classes that are not weakly connected)"
     igraph:
       call: "igraph::motifs(simplify(g), 4) without the NA entries"
+    graphtool:
+      call: "graph_tool.clustering.motifs(simple digraph, 4), each class found among the entry's representatives by graph_tool.topology.isomorphism"

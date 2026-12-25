@@ -115,6 +115,7 @@ igraph_values <- function(variant, spec, g, e, meta, w, fx) {
     bonacich = quiet(igraph::power_centrality(g, exponent = fraction("exponent"))),
     bonacich_negative = quiet(igraph::power_centrality(g, exponent = fraction("exponent"))),
     bonacich_unit = quiet(igraph::power_centrality(g, exponent = 1)),
+    bonacich_sna = quiet(igraph::power_centrality(igraph::simplify(g), exponent = 1)),
     bonacich_rescale = quiet(igraph::power_centrality(g, exponent = fraction("exponent"),
                                                       rescale = TRUE)),
     bonacich_weighted = quiet(igraph::power_centrality(g, exponent = fraction_valued("exponent"))),
@@ -142,7 +143,7 @@ igraph_values <- function(variant, spec, g, e, meta, w, fx) {
   )
 }
 
-sna_values <- function(variant, m, meta, w) {
+sna_values <- function(variant, m, meta, w, e) {
   gmode <- if (meta$directed) "digraph" else "graph"
   # The exponent as a fraction of the largest eigenvalue of the valued matrix.
   fraction <- function(key) {
@@ -152,6 +153,8 @@ sna_values <- function(variant, m, meta, w) {
   }
   switch(variant,
     bonacich_sna = sna::bonpow(m, gmode = gmode, diag = FALSE, exponent = 1),
+    # the ties of the network counted, not marked: the matrix igraph's power_centrality reads
+    bonacich_unit = sna::bonpow(counts_no_loops(e, meta), gmode = gmode, diag = FALSE, exponent = 1),
     bonacich_weighted = sna::bonpow(w, gmode = gmode, diag = FALSE,
                                     exponent = fraction("exponent")),
     bonacich_weighted_negative = sna::bonpow(w, gmode = gmode, diag = FALSE,
@@ -273,7 +276,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   igraph_values(variant, spec, fx$g, fx$e, fx$meta, fx$w, fx)    # an error is reported by run_oracle
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) sna_values(variant, fx$m, fx$meta, fx$w)
+  if (fx$n > 0) sna_values(variant, fx$m, fx$meta, fx$w, fx$e)
 })
 if (have_homophily) {
   run_oracle("homophily", sprintf("homophily %s", utils::packageVersion("homophily")),

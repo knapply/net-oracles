@@ -26,7 +26,7 @@ assortativity_nominal,networkx,checked-convention,35,2,0,2,0,0,0,0,0,0,0,0,0,0,0
 assortativity_nominal,pyigraph,checked-defect,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,igraph,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-assortativity_values,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+assortativity_values,networkx,checked-defect,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_values,pyigraph,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 attracting,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 attracting_flags,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -217,7 +217,7 @@ cx_resistance,netrankr,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 cx_resistance,networkx,checked-defect,24,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 cx_second_order,networkx,checked-agrees,23,0,0,0,0,0,0,0,0,0,0,5,0,0,0
 cx_trophic,networkx,checked-defect,61,0,0,0,0,0,0,0,1,0,0,7,0,0,0
-cx_voterank,networkx,checked-convention,33,2,0,0,0,0,0,0,2,0,0,0,0,0,0
+cx_voterank,networkx,checked-defect,33,2,0,0,0,0,0,0,2,0,0,0,0,0,0
 cycle_basis,networkx,not-judged,18,0,0,1,0,0,0,0,3,0,0,0,0,0,0
 cycle_ratio,boost,checked-defect,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cycle_ratio,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,48,0,0,0
@@ -397,6 +397,7 @@ girvan_newman,networkx,checked-convention,34,1,0,0,0,0,0,5,0,0,0,2,0,0,0
 girvan_newman_cut,igraph,not-judged,17,0,0,3,0,0,0,0,0,0,0,1,3,0,0
 girvan_newman_cut,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 gm_adjacency,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+gm_adjacency,rustworkx,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_aperiodic,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_bethe_hessian,networkx,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 gm_class_matrix,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -316,7 +316,9 @@ reason = """The value is the codelength of the partition where one seeded run of
 (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The
 definition side is the exact optimum of the objective on the small simple graphs, a bound on any
 answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition
-scored exactly and was counted as an agreeing source."""
+scored exactly and was counted as an agreeing source.
+On all eight of these graphs Infomap's length is that minimum. That the length stated is the length of the
+partition stated is a check of its own, by the published formula: infomap_codelength_of_partition."""
 
 [[entry]]
 entry = "spinglass_energy"
@@ -325,7 +327,9 @@ reason = """The value is the energy of the partition where one seeded run of a h
 (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The
 definition side is the exact optimum of the objective on the small simple graphs, a bound on any
 answer (no partition has less), not a second value; until it was made one, that side held one tool's partition
-scored exactly and was counted as an agreeing source."""
+scored exactly and was counted as an agreeing source.
+On all four of these graphs igraph's energy is that minimum. That the energy stated is the energy of the
+partition stated is a check of its own, by the published formula: spinglass_energy_of_partition."""
 
 [[entry]]
 entry = "spinglass_energy_simple"
@@ -334,7 +338,10 @@ reason = """The value is the energy of the partition where one seeded run of a h
 (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The
 definition side is the exact optimum of the objective on the small simple graphs, a bound on any
 answer (no partition has less), not a second value; until it was made one, that side held one tool's partition
-scored exactly and was counted as an agreeing source."""
+scored exactly and was counted as an agreeing source.
+igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible.
+igraph states no energy for this null model (the script counts it on igraph's partition), so there is no
+stated value to hold to its partition."""
 
 # ---- tool_domain: the exact value lies outside every tool's domain ---------------------------
 

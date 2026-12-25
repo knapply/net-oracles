@@ -43,7 +43,7 @@ reach_2_in:
     definition:
       call: "nodes at exact distance <= 2 from the node, over reversed arcs"
     networkx:
-      call: "single_source_shortest_path_length on G.reverse(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.reverse(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'in') - 1"
 
@@ -55,7 +55,7 @@ reach_2_all:
     definition:
       call: "nodes within 2 steps with direction ignored"
     networkx:
-      call: "single_source_shortest_path_length on G.to_undirected(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.to_undirected(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'all') - 1"
 
@@ -122,7 +122,10 @@ reach_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "Dijkstra lengths with edge length 1/weight, <= 1.5"
+      call: >-
+        Dijkstra lengths with edge length 1/weight, <= 1.5; an edge of
+        weight 0 is left out of the graph NetworkX is given (length 1/0: on
+        no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -158,46 +161,46 @@ proximity_prestige_weighted:
   oracles:
     definition:
       call: "proximity prestige on exact weighted distances"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkx:
       call: "nx.closeness_centrality(G, distance = 'weight')"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
 
 # ---- Edge betweenness -----------------------------------------------------
 
@@ -269,15 +272,14 @@ edge_betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkx:
       differs_when: [multi_edges]
       reason: >-
@@ -289,29 +291,27 @@ edge_betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     igraph:
       call: "igraph::edge_betweenness(g, directed, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     graphtool:
       call: >-
         gt.betweenness(g, weight = g.ep.weight, norm = False)[1], by edge index
@@ -344,7 +344,10 @@ edge_betweenness_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.edge_betweenness_centrality(G, weight = 'weight') with weight = 1/strength"
+      call: >-
+        nx.edge_betweenness_centrality(G, weight = 'weight') with weight =
+        1/strength; an edge of weight 0 is left out of the graph NetworkX is
+        given (length 1/0: on no path), and the script writes 0 for it
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -589,6 +592,14 @@ centralization_eigenvector:
         eigenvector (and its centralization) depends on the eigensolver's start; on two
         nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where
         the value is undefined.
+    graphtool:
+      call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, scaled to maximum 1"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the power iteration has nothing to scale (0/0). Where two components share the
+        leading eigenvalue (compared component by component with the tool) the eigenvector is not
+        unique, as in the definition.
 
 # ---- Regular and automorphic equivalence --------------------------------------
 
@@ -663,7 +674,7 @@ automorphic_equivalence:
         oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
         many leaf children (59 nodes), so its automorphism group is the product of the
         factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        pynauty's searches (autgrp, certificate) did
         not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
@@ -757,43 +768,39 @@ block_fit:
 
 # ---- Classical scaling -------------------------------------------------------------
 
+# The configuration is unique only up to a rotation or reflection, and where an eigenvalue repeats up to the
+# basis taken in its space, so no coordinate is compared: the runner checks what every right configuration has.
 classical_mds_points:
   params: {fn: classical_mds, k: 2, output: points}
   applies_to: any
-  tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+  tolerance: {rel: 1.0e-10, abs: 1.0e-10}
+  object:
+    check: classical_scaling
+    lines: "one line per node, its coordinates in the two-dimensional configuration (one where a single eigenvalue is positive)"
   oracles:
     definition:
-      call: "eigenvectors of -1/2 J D^2 J by numpy's eigh, scaled by sqrt(eigenvalue), signs fixed so the first non-negligible coordinate is positive"
+      call: "the two largest eigenvalues of B = -1/2 J D^2 J (0 for one that is not positive), then 1, 0. Y is a classical scaling where Y'Y has these eigenvalues and B Y = Y (Y'Y) (Torgerson 1952; Gower 1966), which is what the runner computes from an answer (runner/objects.py classical_scaling); by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques,
-        real_small_state_migration, star8]
       undefined_reason: >-
-        The leading eigenvalues are not distinct (symmetric distance matrices), so the
-        configuration is unique only up to a rotation; eigenvalues and fit are still compared.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
     stats:
-      call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
+      call: "the same two checks of stats::cmdscale(d, k = 2, eig = TRUE)$points"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
+    pyigraph:
+      call: "the same two checks of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques,
         real_small_state_migration, star8]
       undefined_reason: >-
-        The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
-        complete5_dir, complete6 and empty 0.5 four times; star8 2 four times; two_cliques
-        5.6547 once, then 0.5 five times; cycle7_dir
-        8.3753137451 twice, then 0.4096980661 twice; state_migration, a complete digraph read as
-        undirected, 0.5 fifty-one times), so the two-dimensional configuration is
-        unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
-        its version.
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
+        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
-      witness: [eig_adjacency_largest--networkit--8d00cb8c]
-      differs_when: [symmetric_nodes, disconnected]
-      reason: >-
-        The configuration is unique only up to a rotation within an eigenspace of the
-        double-centred distances, and equal eigenvalues come with symmetric positions
-        (disconnected graphs: infinite distances, read as the largest finite one);
-        cmdscale's basis is then one of many.
 
 classical_mds_eigenvalues:
   params: {fn: classical_mds, k: 2, output: eigenvalues}
@@ -801,7 +808,7 @@ classical_mds_eigenvalues:
   tolerance: {rel: 1.0e-11, abs: 1.0e-12}
   oracles:
     definition:
-      call: "all eigenvalues of -1/2 J D^2 J in decreasing order (numpy eigh)"
+      call: "all eigenvalues of -1/2 J D^2 J in decreasing order, by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
@@ -826,7 +833,7 @@ classical_mds_gof:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0)"
+      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0) (Mardia, Kent and Bibby 1979, section 14.4)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
@@ -844,15 +851,17 @@ classical_mds_stress:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Kruskal stress-1 of the two-dimensional configuration against D"
+      call: "Kruskal's stress-1 of the two-dimensional configuration against D"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, empty, two_cliques, real_small_state_migration,
         star8]
-      undefined_reason: >-
-        The second and third eigenvalues of -1/2 J D^2 J are equal, so which part of the
-        eigenspace is kept, and with it the stress, is not unique. Two equal eigenvalues that are
-        both kept (cycle7_dir: 8.3753137451 twice, then 0.4096980661) leave the configuration
-        free to rotate, which changes no distance and so not the stress: it is compared there.
+      undefined_reason: &mds_cut >-
+        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (complete5_dir,
+        complete6 and empty 0.5 four times; star8 2 four times; two_cliques 5.6547 once, then 0.5
+        five times; state_migration 0.5 fifty-one
+        times), so which part of its space is kept, and with it the stress, is not unique
+        (state_migration: 4.4488 and 4.3556 in two runs of R). cycle7_dir keeps the whole space
+        of its first eigenvalue (8.3753137451 twice), where the stress is unique.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
     stats:
@@ -860,14 +869,16 @@ classical_mds_stress:
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, empty, two_cliques, real_small_state_migration,
         star8]
+      undefined_reason: *mds_cut
+    pyigraph:
+      call: "the same ratio for the points of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, two_cliques,
+        real_small_state_migration, star8]
       undefined_reason: >-
-        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
-        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times;
-        two_cliques 5.6547 once, then 0.5 five times; state_migration 0.5 fifty-one times), so which part of the eigenspace is kept, and with
-        it the stress, is not unique (state_migration: 4.4488 committed, 4.3556 in verify run
-        48779367813).
-        cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
-        0.4096980661), where the stress is unique and stays checked.
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
+        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
 

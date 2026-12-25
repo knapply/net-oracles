@@ -49,4 +49,11 @@
 # 129 to 126 (eigen-start): igraph's leading-eigenvector division starts from one community, so the unweighted
 # entry and its membership declare no difference any more, and the weighted one is held to
 # leading_eigen_weighted_as_igraph, Newman's method with every community of two nodes left whole (F110).
-unchecked = 126
+# 126 to 121 (batch-5, counted after its branches met): lane-more's readings of Gephi hold its declarations, graspologic's
+# normalized Laplacian agrees on directed graphs too once it is given the reversed arcs, and the Leiden seed samples of
+# NetworkX, declared different since tolerance-bounds, join the other tools' samples: a law, held by the randomized lane.
+# 121 to 120: igraph's power-law cut-off is held to its own rule (gt_plfit_xmin_as_igraph, F108).
+# 120 to 119 (wrap-fix4): NetworkX's annealed tours are held to the property every tour has (anneal_tours_valid).
+# 119 to 117 (corroborate-9): Girvan and Newman's division is compared where every choice among tied edges gives it, and
+# classical scaling by what every right configuration has, so neither declares a difference any more.
+unchecked = 117

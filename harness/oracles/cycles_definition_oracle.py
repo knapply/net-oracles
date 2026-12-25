@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA, applies, sets_digest  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "definition"
 AREA = "cycles"
@@ -468,7 +469,16 @@ def cell(variant, spec, fx):
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx) or name in ospec.get("undefined_on", []):
         return None
-    return compute(spec, fx)
+    values = compute(spec, fx)
+    if spec.get("object"):
+        # Paton's cycles pass their own checks, and a basis has m - n + c cycles
+        edges = {(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)}
+        due = float(len(edges) - fx.n + components(fx))
+        found = objects.of_fixture(spec, fx, values)
+        if found != [due, 1.0, due]:
+            raise SystemExit(f"{variant} on {fx.name}: {found}, due {due}")
+        return [due, 1.0, due]
+    return values
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import common  # noqa: E402
+import reference  # noqa: E402
 from plant_honest import bfs  # noqa: E402
 
 
@@ -17,20 +18,18 @@ ENTRIES = ["betweenness", "bfs", "clock", "load", "spin", "spin_short", "work"]
 
 def betweenness(n, directed, edges, sources, mode):
     """The digest of a betweenness from the shared sources with one fault in it (bc-lost, bc-moved, bc-sources)."""
-    import reference as ref
-    first, head = ref._arcs(n, directed, edges)
+    g = reference.Graph(n, directed, edges, sources)
     if mode == "bc-sources":  # the right computation from sources of its own
-        out = [v for v in range(n) if first[v + 1] > first[v] and v not in sources]
-        x, _ = ref.accumulate(n, first, head, out[:len(sources)])
+        x, _ = reference.accumulate(g, [v for v in range(n) if g.first[v + 1] > g.first[v] and v not in sources][:len(sources)])
     else:
-        x, _ = ref.accumulate(n, first, head, sources)
+        x, _ = reference.accumulate(g)
         rest = [v for v in range(n) if x[v] >= 1 and v not in sources]
         if mode == "bc-lost":  # one unit of one pair is missing: the sum is short by one
             x[rest[0]] -= 1
         elif mode == "bc-moved":  # one unit sits on the wrong node: the sum is right
             x[rest[0]] -= 1
             x[rest[1]] += 1
-    return ref.digest(x, sources)
+    return reference.digest(x, sources)
 
 
 def hash_for(seconds):
@@ -95,7 +94,8 @@ def serve(name, mode):
                     else:
                         hash_for(seconds)
                 elif e == "bfs":
-                    reached = {"reached": bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)}
+                    r = bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)
+                    reached = reference.digest([r.get(v, -1) for v in range(n)], sources) | {"reached": len(r)}
                 elif e == "betweenness":
                     reached = betweenness(*bc, sources, mode)
             dt = (time.perf_counter() - t) / reps

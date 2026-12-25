@@ -47,6 +47,43 @@ class Teeth(unittest.TestCase):
         (r,) = kt.survey({(ENTRY, "x"): [KEY]}, {ENTRY: SPEC}, dict(TEETH, keys={}))
         self.assertIn("no graph with its tags", kt.said(r))
 
+    def test_a_key_is_held_to_its_own_error_where_its_defect_is_at_work(self):
+        teeth = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},
+                     defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]})
+
+        def rows(**more):
+            return kt.survey({(ENTRY, "x"): [dict(KEY, **more)]}, {ENTRY: SPEC}, teeth, "defects")
+        (wide,), (tight,), (narrow,) = rows(), rows(gives=[0], other=[0.6]), rows(gives=[1])
+        self.assertIn("tool:ones", kt.loose(wide))
+        self.assertIn("other:ones", kt.loose(wide))
+        self.assertGreater(tight["plants"], 5)
+        self.assertEqual(kt.loose(tight), "")
+        self.assertEqual(narrow["stale"], ["g:x/definition"])
+        self.assertIn("too narrow", kt.loose_problems([narrow], [], 0)[0])
+        line = {"entry": ENTRY, "tool": "x", "group": "C0", "plants": kt.loose(wide), "reason": "why"}
+        self.assertIn("list it in", kt.loose_problems([wide], [], 0)[0])
+        self.assertEqual(kt.loose_problems([wide], [line], 1), [])
+        self.assertIn("tighten the key", kt.loose_problems([wide], [dict(line, plants="tool:ones")], 1)[0])
+        self.assertIn("may only shrink", kt.loose_problems([wide], [line], 0)[0])
+        self.assertIn("remove the line", kt.loose_problems([tight], [line], 1)[0])
+
+    def test_keys_of_one_group_explain_their_graphs_between_them(self):
+        """Two keys of one entry, tool and group: a recorded graph is out of date only where neither explains it."""
+        teeth = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},
+                     defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]})
+        for second, stale in ((0, []), (0.5, ["g:x/definition"])):
+            keys = [dict(KEY, gives=[g], other=[0.6]) for g in (1, second)]
+            (r,) = kt.survey({(ENTRY, "x"): keys}, {ENTRY: SPEC}, teeth, "defects")
+            self.assertEqual((r["stale"], r["graphs"]), (stale, int(not stale)))
+
+    def test_defect_plants_are_neither_the_defect_nor_the_right_value(self):
+        t, o = [(0.0,), (0.5,), (0.25,)], [(1.0,), (0.5,), (0.25,)]
+        got = kt.defect_plants(t, o, "values", (0.0, 1.0))
+        self.assertTrue(all(not kt.near_to(w, t) and not kt.near_to(w, o) for _s, _n, w in got))
+        tool = {n: w for s, n, w in got if s == "tool"}
+        self.assertEqual(tool["agreeing_moved"], [(0.0,), (0.75,), (0.25,)])
+        self.assertEqual(tool["defect_moved"], [(0.25,), (0.5,), (0.25,)])
+
     def test_the_list_may_only_shrink(self):
         bad, good = row(), row(cause="long_cycle")
         line = {"entry": ENTRY, "tool": "x", "group": "C0", "reason": "why"}
@@ -71,7 +108,7 @@ class Teeth(unittest.TestCase):
     def test_a_graph_is_recorded_only_where_the_cause_is_absent_and_the_sides_agree(self):
         with tempfile.TemporaryDirectory() as tmp:
             # the sides agree on a and c, and c has the cause
-            for name, edges, x in (("a", "0,1,1.0\n1,2,1.0", "0.6"), ("b", "0,1,1.0", "0.3"), ("c", "0,1,1.0\n0,1,2.0", "0.5")):
+            for name, edges, x in (("a", "0,1,1.0\n1,2,1.0", "0.6"), ("b", "0,1,1.0", "0.3"), ("c", "0,1,1.0\n1,2,0.0", "0.5")):
                 d = Path(tmp) / "graphs" / name
                 d.mkdir(parents=True)
                 (d / "edges.csv").write_text("from,to,weight\n" + edges + "\n")
@@ -80,10 +117,16 @@ class Teeth(unittest.TestCase):
                     f = Path(tmp) / "values" / o / name / f"{ENTRY}.csv"
                     f.parent.mkdir(parents=True)
                     f.write_text(f"value\n{v}\n")
-            known = {(ENTRY, "x"): [dict(KEY, cause="parallel_end_rows")]}
+            known = {(ENTRY, "x"): [dict(KEY, cause="zero_tie_joins")]}
             got = kt.build([Path(tmp)], known, {ENTRY: SPEC})
             self.assertEqual([g["edges"] for g in got["graphs"].values()], [["from,to,weight", "0,1,1.0", "1,2,1.0"]])
-            self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got)))
+            self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got | {"defects": {}})))
+
+    def test_the_sides_another_key_refers_to_stay(self):
+        graph = {"meta": {}, "edges": []}
+        old = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "y": [2.0]}}}, "keys": {"e/x/C1": [["g", "x", "y"]]}}
+        new = {"graphs": {"g": graph}, "values": {"g": {"e": {"x": [1.0], "z": [3.0]}}}, "keys": {"e/x/C2": [["g", "x", "z"]]}}
+        self.assertEqual(kt.merged(old, new)["values"], {"g": {"e": {"x": [1.0], "y": [2.0], "z": [3.0]}}})
 
 
 if __name__ == "__main__":

@@ -1162,9 +1162,14 @@ small_world_observed:
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
   oracles:
     definition:
-      call: "transitivity from triangle and triple counts; mean distance over connected pairs"
+      call: "transitivity from triangle and triple counts; mean distance over connected pairs, nan without one"
     networkx:
-      call: "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)"
+      call: "nx.transitivity and the mean of nx.shortest_path_length over connected pairs, nan written where there is none (simple undirected graph)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges the transitivity is 0 / 0; NetworkX returns 0 (a convention for
+        the undefined value; transitivity_networkx holds it), igraph and the definition nan.
     igraph:
       call: "igraph::transitivity(type = 'global') and mean_distance(unconnected = TRUE) on simplify(as_undirected(g))"
 
@@ -1175,8 +1180,8 @@ small_world_observed_local:
   tolerance: {rel: 1.0e-13, abs: 1.0e-15}
   oracles:
     definition:
-      call: "mean local clustering (0 below two neighbors) from triangle counts; mean distance"
+      call: "mean local clustering (0 below two neighbors) from triangle counts; mean distance, nan without a connected pair"
     networkx:
-      call: "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs"
+      call: "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs, nan written where there is none"
     igraph:
       call: "igraph::transitivity(type = 'average', isolates = 'zero') and mean_distance(unconnected = TRUE)"

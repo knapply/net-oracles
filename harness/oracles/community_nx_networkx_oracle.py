@@ -17,6 +17,7 @@ from networkx.algorithms.community import quality
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "community_nx"
@@ -124,8 +125,6 @@ def _gm(fx, e):
 @measure("cnx_modularity_nx")
 def _mod(fx, e):
     g = natural(fx)
-    if g.number_of_edges() == 0:
-        return [0.0]
     return [nx.community.modularity(g, blocks(fx), weight="weight" if fx.weighted else None)]
 
 
@@ -162,10 +161,10 @@ def _ng_nx(fx, e):
 @measure("cnx_lukes")
 def _lukes(fx, e):
     g = simple(fx, False)
-    if g.number_of_nodes() == 0 or not nx.is_tree(g):
-        return [NA]
     try:
         parts = nx.community.lukes_partitioning(g, e["max_size"])
+    except (nx.NotATree, nx.NetworkXPointlessConcept):
+        return [NA]          # NetworkX's own answer: "works only on trees", "G has no nodes"
     except KeyError:
         return None  # NetworkX fails on a one-node tree
     where = {v: i for i, p in enumerate(parts) for v in p}
@@ -189,9 +188,10 @@ def _seeded_runs(fx):
     a = list(nx.community.asyn_lpa_communities(g, seed=random.Random(7)))
     f = list(nx.community.fast_label_propagation_communities(g, seed=random.Random(7)))
     u = simple(fx, directed=False)
-    fl = None
-    if fx.n and nx.is_connected(u):
+    try:
         fl = labels_of(fx, list(nx.community.asyn_fluidc(u, min(3, fx.n), seed=random.Random(7))))
+    except nx.NetworkXException:
+        fl = None            # NetworkX's own answer: "Fluid Communities require connected Graphs."
     return labels_of(fx, a), labels_of(fx, f), fl
 
 
@@ -284,13 +284,26 @@ def _leiden_seeded_valid(fx, e):
     return out
 
 
+def simple_adj(fx):
+    return objects.Graph(fx.n, fx.directed, [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]).simple_adj()
+
+
 def version() -> str:
     return f"networkx {nx.__version__}"
 
 
 def cell(variant, spec, fx):
-    f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
+    if (spec.get("object") or {}).get("check") == "girvan_newman":
+        # a division some choice among tied edges gives (object check): true of every run of the method
+        try:
+            return objects.of_fixture(spec, fx, f(fx, e))
+        except objects.ObjectError:
+            return None   # too many ties to decide
+    if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
+            objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
+        return None       # tied edges, and the choice among them changes the partition
+    return f(fx, e) if f else None
 
 
 if __name__ == "__main__":

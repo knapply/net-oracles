@@ -193,11 +193,11 @@ layout_random_distribution:
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     networkx:
-      call: "the five tests on nx.random_layout of 20000 isolated nodes"
+      call: "the five tests on nx.random_layout of 20000 isolated nodes, mapped to the box [-1, 1)"
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     rustworkx:
-      call: "the five tests on rustworkx.random_layout of 20000 isolated nodes"
+      call: "the five tests on rustworkx.random_layout of 20000 isolated nodes, mapped to the box [-1, 1)"
       only_on: [pair]
       undefined_reason: "the layout is of a fixed edgeless graph of 20000 nodes and does not use the fixture graph; one fixture carries it"
     boost:

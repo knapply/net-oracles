@@ -2,6 +2,7 @@
 the network as the tool reads it, and the steps do what their names say."""
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -128,8 +129,8 @@ class Basis(unittest.TestCase):
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
     FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bct_directed_clustering",
-              "bctpy_charpath", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
-              "igraph_pairs_whole", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
+              "bctpy_charpath", "gephi_eigenvector", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
+              "igraph_pairs_whole", "igraph_powerlaw_cutoff", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
               "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
@@ -158,6 +159,57 @@ class Basis(unittest.TestCase):
 
 class ToolsAsCalled(unittest.TestCase):
     """Readings of what a tool returns as the oracle script calls it."""
+    def test_gephi_eigenvector_keeps_its_sums(self):
+        """A triangle with a tail: Gephi 0.11.3's own values after 1, 2, 3, 100 and 10,000 steps; then the steps
+        taken in blocks against the same steps one by one; then the committed vectors of the tool."""
+        params = {"of": "eigenvector"}
+        net4 = net([(0, 1, 1.0), (0, 2, 1.0), (1, 2, 1.0), (2, 3, 1.0)])
+        for runs, want in ((1, [2 / 3, 2 / 3, 1, 1 / 3]), (2, [11 / 14, 11 / 14, 1, 3 / 7]),
+                           (3, [0.8178571428571427, 0.8178571428571427, 1, 0.44999999999999996]),
+                           (100, [0.8540238079563703, 0.8540238079563703, 1, 0.46141982084313676]),
+                           (10000, [0.8546269260418246, 0.8546269260418246, 1, 0.46082391323316374])):
+            for x, y in zip(r.gephi_eigenvector(net4, params, runs), want):
+                self.assertAlmostEqual(x, y, places=12)
+        fx = common.load_fixture("les_miserables")
+        blocks, steps = (r.gephi_eigenvector(fx, params, 30000, k) for k in (4000, 30000))
+        self.assertLess(max(abs(x - y) for x, y in zip(blocks, steps)), 1e-11)
+        for name in ("real_small_osm_village", "real_small_activsg200"):
+            got = r.gephi_eigenvector(common.load_fixture(name), params)
+            want = common.read_values("gephi", name, "eigenvector")
+            self.assertLess(max(abs(x - y) for x, y in zip(got, want)), 1e-10)
+        self.assertEqual(r.gephi_eigenvector(common.load_fixture("empty"), params), [0.0] * 5)
+
+    def test_networkx_counts_an_arc_out_of_both_sets_twice(self):
+        """S the even nodes, T the nodes v with v % 3 = 1: node 4 is in both (F340)."""
+        import cut_measures_networkx_oracle as nxo
+        e, given = {"of": "cut_measures_overlap"}, {"fn": "cut_measures", "t": "mod3"}
+        for edges, cut, right in (([(4, 0, 1)], 2, 1), ([(4, 1, 1)], 2, 1), ([(4, 4, 1)], 2, 1), ([(0, 4, 1)], 1, 1),
+                                  ([(4, 0, 1), (4, 0, 1), (4, 3, 1), (0, 1, 1), (2, 0, 1)], 5, 3)):
+            fx = net(edges, n=5, directed=True)
+            self.assertEqual(r.networkx_overlapping_cut(fx, e)[0], cut)
+            self.assertEqual(r.evaluated(fx, e)[0], right)
+            if any(a == 4 for a, _b, _w in edges):
+                for x, y in zip(r.networkx_overlapping_cut(fx, e), nxo.compute(fx, given)):
+                    self.assertAlmostEqual(x, y, places=12)
+            fx = net(edges, n=5)
+            self.assertEqual(r.networkx_overlapping_cut(fx, e), r.evaluated(fx, e))
+        for name in ("complete5_dir", "dag_dir", "weighted_dir"):
+            if (common.FIXTURES / name).exists():
+                got = r.networkx_overlapping_cut(common.load_fixture(name), e)
+                for x, y in zip(got, common.read_values("networkx", name, "cut_measures_overlap")):
+                    self.assertAlmostEqual(x, y, places=11)
+
+    def test_igraph_powerlaw_cutoff_leaves_out_the_last_degrees(self):
+        """igraph 1.0.0's own choices: with one node of the third largest degree the second largest is no
+        candidate (2 has the smaller distance on 1, 2, 3), with two of them it is."""
+        fit = r.graph_theory_definition_oracle
+        for degrees, want in (([1, 2, 3], 1), ([1, 1, 2, 2, 3], 2), ([1] + [3] * 6 + [4] + [5] * 4 + [6] * 3, 3)):
+            with unittest.mock.patch.object(fit, "degrees", lambda fx, d=degrees: d):
+                self.assertEqual(r.igraph_powerlaw_cutoff(None, {}), [float(want)])
+        for name in ("real_small_osm_village", "real_small_senate_month"):
+            self.assertEqual(r.igraph_powerlaw_cutoff(common.load_fixture(name), {}),
+                             common.read_values("pyigraph", name, "gt_plfit_xmin"))
+
     def test_gephi_pagerank_ends_where_rounding_keeps_a_score_moving(self):
         """On senate_month one score moves by 1.4e-14 of itself for ever, above the 1e-14 of the rule
         (Gephi itself did not end there within 300 s)."""

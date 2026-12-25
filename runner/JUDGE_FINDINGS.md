@@ -334,7 +334,7 @@ Which rows are exact and which are sampled (trees_random):
 |---|---|---|---|
 | `rst_edge_freq`, `rst_edge_freq_weighted` | exact: w_e times the effective resistance, inv(L + J/n) - J/n | exact: `resistance_distance`, within 1e-12 of the definition | sampled, 20,000 trees |
 | `rst_pair_freq`, `rst_pair_freq_weighted` | exact: the transfer current determinant | exact (same linear algebra) | sampled |
-| `rst_edge_freq_nx`, `rst_edge_freq_nx_weighted` | exact (as `rst_edge_freq`) | sampled: 2,000 draws of `nx.random_spanning_tree` (`only_on`) | sampled |
+| `rst_edge_freq_nx`, `rst_pair_freq_nx` and their weighted variants | exact (as `rst_edge_freq`, `rst_pair_freq`) | sampled: 2,000 draws of `nx.random_spanning_tree` (`only_on`) | sampled |
 | `rst_valid*`, `rst_chi_square` | exact contract or p-value bound | exact contract | contract |
 
 Proposed split. Each oracle gets an optional `precision: {abs, rel}`, which states the precision of

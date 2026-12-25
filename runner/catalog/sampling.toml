@@ -32,7 +32,7 @@ draws = 20000
 references = {}
 
 [[share]]
-entries = ["rst_edge_freq_nx", "rst_edge_freq_nx_weighted"]
+entries = ["rst_edge_freq_nx", "rst_edge_freq_nx_weighted", "rst_pair_freq_nx", "rst_pair_freq_nx_weighted"]
 draws = 20000
 references = {networkx = 2000}
 

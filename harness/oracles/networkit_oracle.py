@@ -25,6 +25,7 @@ from tool_common import (adjacency, groups_of, has_loops, node_rule, cell_of, si
                          weights)
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
+from fiedler_common import fiedler_edges, fiedler_sign  # noqa: E402
 
 ORACLE = "networkit"
 AREA = None
@@ -112,6 +113,27 @@ def eigenpairs(e: dict, fx):
     return out
 
 
+def fiedler_vector(fx, weighted):
+    """gm_fiedler's vector: the second of laplacianEigenvectors(cutoff = 1, reverse = True), NA on a
+    network that is not connected (NetworKit's components) or whose second eigenvalue is
+    repeated in the spectrum of NetworKit's own matrix."""
+    edges = fiedler_edges(fx, weighted)
+    g = build(fx, weighted=True, edges=[e for e in edges if e[2] > 0], directed=False)
+    parts = nk.components.ConnectedComponents(g)
+    parts.run()
+    if fx.n < 3:
+        return None
+    if parts.numberOfComponents() > 1:
+        return [NA]
+    vals, vecs = nk.algebraic.laplacianEigenvectors(g, cutoff=1, reverse=True)
+    full = nk.algebraic.laplacianMatrix(g)
+    spectrum = np.linalg.eigvalsh(full.toarray() if hasattr(full, "toarray") else np.asarray(full))
+    if spectrum[2] - spectrum[1] <= GAP * max(1.0, abs(spectrum[2])):
+        return [NA]
+    second = int(np.argsort(np.asarray(vals, dtype=float))[1])
+    return fiedler_sign(vecs[second])
+
+
 def group_closeness_greedy(fx):
     """NetworKit's greedy group closeness maximizer (GroupCloseness, Bergamini et al. 2018) on
     the simple undirected reading of the graph, k = min(3, n - 1), in the order it adds the
@@ -144,6 +166,8 @@ def compute(variant: str, spec: dict, fx):
         return group_closeness_greedy(fx)
     if fn == "graph_eigenvectors":
         return eigenpairs(e, fx)
+    if fn == "gm_fiedler":
+        return fiedler_vector(fx, wt) if e.get("output") == "vector" and not e.get("normalized") else None
     if fn == "weighted_backbone":
         if e.get("model", "disparity") != "disparity" or e.get("stat", "pvalues") != "pvalues":
             return None
@@ -160,10 +184,6 @@ def compute(variant: str, spec: dict, fx):
         return None  # edge ids are ambiguous for parallel edges
     if fn == "betweenness" and n == 0:
         return None  # NetworKit stops the process ("node not in the graph")
-    if fn == "betweenness" and e.get("normalized") and n < 3:
-        return None
-    if fn == "closeness" and e.get("unreachable") == "ignore" and n < 2:
-        return None  # refused as disconnected
     if fn == "degree":
         g = build(fx)
         mode = e["mode"]
@@ -219,6 +239,8 @@ def compute(variant: str, spec: dict, fx):
         # whatever `normalized` says; the unnormalized one is that over n - 1.
         c = scores(nk.centrality.Closeness(g, True, variant_))
         if unreach == "ignore" and not e["normalized"]:
+            if n < 2:
+                return None  # the 0 NetworKit gives cannot be divided by n - 1 = 0
             c = [x / (n - 1) for x in c]
         return c
     if fn == "eigenvector":

@@ -422,7 +422,7 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
         # equal to the named output within the rounding that the graph's conditioning leaves both
         for n, o, v in (side_a, side_b):
             for nm in [f["same_as"] for f in o["expect"] if "*" not in f.get("same_as", "*")] if n in docs else ():
-                bounds, w = named.bounds(nm), named(nm)
+                bounds, w = named.bounds(nm, o), named(nm)
                 if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
                                                                           (n, nm), None, bounds)[0]:
                     return True, ""
@@ -479,17 +479,44 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
     return out
 
 
+READ_STEPS = ([], ["last_edge"])     # the graphs a reading may take and still be bounded as the entry it reads
+
+
+def last_edges(text: str, directed: bool) -> str:
+    """The edges.csv text with parallel edges once, the weight of the last (step last_edge of the readings' script)."""
+    head, *rows = text.strip().splitlines()
+    kept: dict = {}
+    for r in rows:
+        u, v = r.split(",")[:2]
+        kept.setdefault((u, v) if directed or int(u) <= int(v) else (v, u), []).append(r)
+    return "\n".join([head] + [rs[0].rsplit(",", 1)[0] + "," + rs[-1].rsplit(",", 1)[1] if rs[0].count(",") > 1 else rs[0]
+                               for rs in kept.values()]) + "\n"
+
+
 def bounds_fn(gpath: Path, meta: dict, manifest: dict, cache: dict):
-    """bounds(name): the conditioned bounds on the graph (cond_of) of the entry that a `same_as` ORACLE/ENTRY names,
-    None where the entry is not `conditioned` or the graph leaves none. A reading is bounded as the entry it reads."""
-    def bounds(name: str):
+    """bounds(name, side): the conditioned bounds on the graph (cond_of) of the entry that a `same_as` ORACLE/ENTRY
+    names, for a tool of block `side` against a dense solve; None where the entry is not `conditioned` or the graph
+    leaves none. A reading is bounded as the entry it reads, with its own parameters. One that follows no rule of the
+    tool but takes the parallel edges once is the entry on another graph, and is bounded on that graph by the entry's
+    own `conditioned`: the tool's stopping rule leaves there what it leaves anywhere."""
+    def bounds(name: str, side=None):
         spec = manifest.get(name.split("/", 1)[1]) if "/" in name else None
-        if spec is None or not spec.get("conditioned"):
+        if spec is None:
             return None
         p = spec.get("params") or {}
-        if p.get("fn") == "reading":
-            spec = dict(spec, params=(manifest.get(p.get("of")) or {}).get("params"))
-        return cond_of(gpath, meta, spec, cache)()
+        if p.get("fn") != "reading":
+            return cond_of(gpath, meta, spec, cache)(side, {}) if spec.get("conditioned") else None
+        of, steps = manifest.get(p.get("of")) or {}, p.get("graph") or []
+        if spec.get("conditioned"):
+            return cond_of(gpath, meta, dict(spec, params=of.get("params")), cache)(side, {})
+        if not of.get("conditioned") or p.get("rule") or steps not in READ_STEPS:
+            return None
+        k = ("reading", name, power_tol_of(side), power_step_of(side))
+        if k not in cache:
+            text = (gpath / "edges.csv").read_text()
+            cache[k] = conditioned_of(dict(of, params={**of.get("params", {}), **(p.get("with") or {})}), meta["n"],
+                                      last_edges(text, meta["directed"]) if steps else text, meta["directed"], (side, {}))
+        return cache[k]
     return bounds
 
 
@@ -502,7 +529,7 @@ def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None):
             return v if isinstance(v, list) else None
         src, var = name.split("/", 1)
         return read_values(vdir / src / graph / f"{var}.csv")
-    named.bounds = bounds or (lambda _name: None)
+    named.bounds = bounds or (lambda _name, _side=None: None)
     return named
 
 
@@ -519,6 +546,19 @@ def law_pairs(graphs, gdir: Path, vdir: Path, manifest: dict) -> int:
             k = sum(1 for s in side_states(spec, g, tags, vdir, entry).values() if isinstance(s, list))
             total += k * (k - 1) // 2
     return total
+
+
+def saved_laws(graphs, cases: Path | None = None) -> set[tuple[str, str]]:
+    """(graph, entry) of the saved cases among the graphs that hold a disagreement: not of a settled one, whose
+    sides are to agree at the level of the run."""
+    out = set()
+    for g in graphs:
+        p = (cases or CASES) / g.removeprefix("case-") / "case.json"
+        if g.startswith("case-") and p.exists():
+            case = json.loads(p.read_text())
+            if not case.get("settled"):
+                out |= {(g, e) for e in (case["entry"], *case.get("also", []))}
+    return out
 
 
 def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]:
@@ -584,7 +624,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
     # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
     # seed-sample pairs (Bonferroni; Holm within a pair), so the run raises a false alarm on a
     # law with probability at most LAW_ALPHA, however many graphs it draws (fuzz.md, Seed samples).
+    # A saved case names its graph and entry before the run, so that pair is a hypothesis of its own
+    # and is tested at LAW_ALPHA, whatever else the run draws.
     law_alpha = LAW_ALPHA / max(1, law_pairs(graphs, gdir, vdir, manifest))
+    named_laws = saved_laws(graphs)
     counts: dict[str, int] = defaultdict(int)
     sides: dict[str, int] = defaultdict(int)
     keys: dict[tuple[str, str, str], dict] = {}
@@ -634,7 +677,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
                                                         named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks)),
-                                                        law_alpha,
+                                                        LAW_ALPHA if (g, entry) in named_laws else law_alpha,
                                                         range_fn(gdir / g, meta, entry, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
@@ -932,6 +975,8 @@ def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
     if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
         found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
+    if "loose_keys" in pins:            # keys listed as excusing another error where their defect is at work
+        found["loose_keys"] = len(table(kdir / "loose.tsv", ("entry", "tool", "group", "plants", "reason")))
     return check_pins(found, pins)
 
 

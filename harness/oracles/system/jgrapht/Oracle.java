@@ -15,7 +15,6 @@ import org.jgrapht.alg.spanning.KruskalMinimumSpanningTree;
 import org.jgrapht.alg.shortestpath.GraphMeasurer;
 import org.jgrapht.alg.interfaces.VertexScoringAlgorithm;
 import org.jgrapht.graph.*;
-import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.alg.interfaces.MatchingAlgorithm;
 import org.jgrapht.alg.matching.GreedyWeightedMatching;
 import org.jgrapht.alg.matching.PathGrowingWeightedMatching;
@@ -75,6 +74,10 @@ public class Oracle {
         return Double.isNaN(x) ? "nan" : x == Double.POSITIVE_INFINITY ? "inf" : x == Double.NEGATIVE_INFINITY ? "-inf" : Double.toString(x);
     }
 
+    // With a third argument "objects" the driver also writes, beside a property entry's checks, the
+    // objects they were computed from (<entry>.object.csv: runner/tests/object_cases.py reads them).
+    static boolean objects = false;
+
     static void put(Fx f, String variant, List<?> rows) throws IOException {
         Path d = out.resolve(f.name); Files.createDirectories(d);
         try (PrintWriter pw = new PrintWriter(d.resolve(variant + ".csv").toFile())) {
@@ -111,6 +114,7 @@ public class Oracle {
 
     public static void main(String[] a) throws Exception {
         Path fixtures = Paths.get(a[0]); out = Paths.get(a[1]); Files.createDirectories(out);
+        objects = a.length > 2 && a[2].equals("objects");
         errors = new PrintWriter(out.resolve("ERRORS.tsv").toFile());
         errors.println("fixture\tvariant\terror");
         List<Path> dirs = new ArrayList<>();
@@ -225,6 +229,16 @@ public class Oracle {
             for (DefaultWeightedEdge e : greedy) { ends.add(pg.getEdgeSource(e)); ends.add(pg.getEdgeTarget(e)); }
             for (DefaultWeightedEdge e : pg.edgeSet())
                 if (!ends.contains(pg.getEdgeSource(e)) && !ends.contains(pg.getEdgeTarget(e))) maximal = false;
+            if (objects) {
+                List<Double> o = new ArrayList<>();
+                for (Set<DefaultWeightedEdge> s : List.of(greedy, growing)) {
+                    List<Double> at = new ArrayList<>();
+                    for (DefaultWeightedEdge e : s) at.add((double) pos.get(e));
+                    Collections.sort(at);
+                    o.add((double) at.size()); o.addAll(at);
+                }
+                put(f, "gt_match_valid.object", o);
+            }
             put(f, "gt_match_valid", List.of(disjoint(pg, greedy) ? 1.0 : 0.0, maximal ? 1.0 : 0.0,
                 disjoint(pg, growing) ? 1.0 : 0.0));
         });
@@ -249,20 +263,20 @@ public class Oracle {
             if (have == null) sw.setEdgeWeight(sw.addEdge(f.src[i], f.tgt[i]), f.w[i]);
             else sw.setEdgeWeight(have, Math.min(sw.getEdgeWeight(have), f.w[i]));
         }
-        if (f.n < 3 || !new ConnectivityInspector<>(sw).isConnected()) {
-            tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of("NA")));
-            tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of("NA")));
-            tryRun(f, "gt_tsp_heuristics_bound", () -> put(f, "gt_tsp_heuristics_bound", List.of("NA")));
-            tryRun(f, "gt_tsp_christofides_ratio", () -> put(f, "gt_tsp_christofides_ratio", List.of("NA")));
-            return;
-        }
+        if (f.n < 3) return;    // a tour is a cycle: the manifest declares one and two nodes undefined
         tryRun(f, "gt_tsp_exact_length", () -> {
             FloydWarshallShortestPaths<Integer, DefaultWeightedEdge> fw = new FloydWarshallShortestPaths<>(sw);
             Graph<Integer, DefaultWeightedEdge> cg = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
             for (int v = 0; v < f.n; v++) cg.addVertex(v);
             for (int u = 0; u < f.n; u++)
-                for (int v = u + 1; v < f.n; v++) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));
+                for (int v = u + 1; v < f.n; v++)      // no edge between nodes that no path joins
+                    if (!Double.isInfinite(fw.getPathWeight(u, v))) cg.setEdgeWeight(cg.addEdge(u, v), fw.getPathWeight(u, v));
             GraphPath<Integer, DefaultWeightedEdge> tour = new HeldKarpTSP<Integer, DefaultWeightedEdge>().getTour(cg);
+            if (tour == null) {     // JGraphT's own answer: the graph has no tour
+                for (String v : new String[] {"gt_tsp_exact_length", "gt_tsp_exact_valid", "gt_tsp_heuristics_bound",
+                                              "gt_tsp_christofides_ratio"}) put(f, v, List.of("NA"));
+                return;
+            }
             put(f, "gt_tsp_exact_length", List.of(tour.getWeight()));
             // the optimum as the reference of the heuristics' bounds: no tour is
             // shorter (five heuristics), and Christofides' is at most 3/2 of it
@@ -275,6 +289,11 @@ public class Oracle {
             boolean ok = vs.size() == f.n + 1 && vs.get(0) == 0 && vs.get(f.n) == 0
                 && new HashSet<>(vs).size() == f.n && Math.abs(sum - tour.getWeight()) <= 1e-9 * Math.max(1, sum);
             put(f, "gt_tsp_exact_valid", List.of(ok ? 1.0 : 0.0));
+            if (objects) {
+                List<Double> o = new ArrayList<>(List.of(tour.getWeight()));
+                for (int v : vs) o.add((double) v);
+                put(f, "gt_tsp_exact_valid.object", o);
+            }
         });
     }
 

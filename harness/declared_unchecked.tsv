@@ -5,7 +5,6 @@
 entry	oracle	scope
 ap_clique_removal	networkx	tags
 ap_large_clique_size	networkx	tags
-ap_nx_anneal	networkx	fixtures
 ap_nx_random	networkx	fixtures
 assortativity_degree	homophily	tags
 bb_disparity	networkit	tags
@@ -15,7 +14,6 @@ betweenness_weighted	networkit	tags+fixtures
 betweenness_weighted	networkx	tags
 betweenness_weighted_strength	tnet	tags
 centralization_eigenvector	igraph	tags
-classical_mds_points	stats	tags
 clustering_barrat	igraph	tags
 clustering_barrat	pyigraph	tags
 clustering_barrat	tnet	tags
@@ -71,7 +69,6 @@ flow_betweenness_capacity	sna	tags
 girvan_newman	igraph	tags
 girvan_newman_membership	igraph	tags
 group_betweenness_weighted	networkx	tags
-gt_plfit_xmin	pyigraph	fixtures
 hierarchy_weighted	networkx	tags
 infomap_codelength	infomap	fixtures
 infomap_quality	igraph	tags
@@ -84,8 +81,10 @@ leiden_modularity	pyigraph	fixtures
 leiden_quality	networkx	tags
 leiden_seeds	leidenalg	fixtures
 leiden_seeds	networkit	fixtures
+leiden_seeds	networkx	fixtures
 leiden_seeds	pyigraph	fixtures
 leiden_seeds_cpm	leidenalg	fixtures
+leiden_seeds_cpm	networkx	fixtures
 leiden_seeds_cpm	pyigraph	fixtures
 leiden_seeds_weighted	leidenalg	fixtures
 leiden_seeds_weighted	networkit	fixtures
@@ -99,7 +98,6 @@ max_cliques	jgrapht	tags
 mixing_matrix_nodes	homophily	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
-nx_edge_betweenness_partition	definition	tags
 nx_kernighan_lin	networkx	fixtures
 nxo_prominent_greedy	networkx	tags+fixtures
 nxo_prominent_group	networkx	tags

@@ -46,6 +46,10 @@ gmx_adjacency:
       call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention: row sums are then not the degrees, which count a loop twice)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.adjacency(g) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
 gmx_adjacency_weighted:
   params: {fn: matrix_operators, kind: adjacency, weighted: true}
@@ -57,6 +61,10 @@ gmx_adjacency_weighted:
       call: "A[u][v] += w per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
+    graphtool:
+      call: "graph_tool.spectral.adjacency(g, weight) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
 gmx_laplacian:
   params: {fn: matrix_operators, kind: laplacian}
@@ -88,6 +96,17 @@ gmx_normalized_laplacian:
       call: "D^-1/2 (D - A) D^-1/2 (Chung 1997), 0 for zero degrees; with NetworkX's conventions where the paper is silent or differs: an undirected self-loop once in A and D, and out-degrees for a directed network (Chung's directed Laplacian is another matrix)"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True) transposed, g the symmetric digraph of an undirected graph"
+      differs_when: [loops]
+      expect: [{values: [1]}]
+      reason: >-
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
+        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
+        that d_v is the entry's and every other cell agrees.
+    graspologic:
+      call: "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
 
 gmx_normalized_laplacian_weighted:
   non_numbers: [nan]
@@ -115,6 +134,25 @@ gmx_normalized_laplacian_weighted:
         in 1,825 of the 16,900 entries), and on bea_use71,
         whose weighted degrees are all positive, the formula's real matrix. Neither is a value
         of the measure.
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True, weight) transposed, g the symmetric digraph of an undirected graph"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition): D^(-1/2) is not real
+        where a weighted degree is negative.
+      differs_when: [loops]
+      expect: [{values: [1]}]
+      reason: >-
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
+        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
+        that d_v is the entry's and every other cell agrees.
+    graspologic:
+      call: "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition): D^(-1/2) is not real
+        where a weighted degree is negative.
 
 gmx_incidence:
   params: {fn: matrix_operators, kind: incidence}
@@ -125,6 +163,13 @@ gmx_incidence:
       call: "1 at both endpoints of each edge's column; self-loops empty"
     networkx:
       call: "nx.incidence_matrix(G, edgelist = the fixture's edges in order).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.incidence(g) of the edges read without direction, one column per edge in the fixture's order"
+      differs_when: [loops]
+      expect: [{values: [2]}]
+      reason: >-
+        graph-tool writes 2 at the node of a self-loop, whose column the entry leaves empty as
+        NetworkX does; other columns agree.
 
 gmx_incidence_oriented_weighted:
   params: {fn: matrix_operators, kind: oriented_incidence, weighted: true}
@@ -149,9 +194,20 @@ gmx_modularity:
       call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+    graphtool:
+      call: "graph_tool.spectral.modularity_matrix(g) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+    pyigraph:
+      call: "Graph.modularity_matrix(directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 
 gmx_modularity_weighted:
   params: {fn: matrix_operators, kind: modularity, weighted: true}
+  # each side within the rounding of its sums and of A - k k' / m, which nearly cancel where one edge
+  # holds nearly the whole weight (fuzz.md, conditioned tolerances)
+  conditioned: modularity_matrix
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -162,6 +218,14 @@ gmx_modularity_weighted:
       call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+    graphtool:
+      call: "graph_tool.spectral.modularity_matrix(g, weight) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+    pyigraph:
+      call: "Graph.modularity_matrix(weights, directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 
 gmx_signless:
   params: {fn: matrix_operators, kind: signless_laplacian}
@@ -172,6 +236,15 @@ gmx_signless:
       call: "D + A with D the row sums of A"
     networkx:
       call: "nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G) (L + 2A = D + A)"
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', r = -1) transposed: its (r^2 - 1) I - r A + D at r = -1 is D + A"
+      undefined_when: [loops]
+      undefined_reason: >-
+        graph-tool leaves the self-loops out of the diagonal (its documented formula has D there, not
+        D + A), so it has no answer on a directed graph with a self-loop: the function is not called
+        on graphs with self-loops.
+    sknetwork:
+      call: "sknetwork.linalg.get_laplacian(A) + 2 A: its D - A with D the row sums of A"
 
 gmx_signless_weighted:
   params: {fn: matrix_operators, kind: signless_laplacian, weighted: true}
@@ -183,6 +256,15 @@ gmx_signless_weighted:
       call: "D + A with weights"
     networkx:
       call: "as gmx_signless with weight = 'weight'"
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', r = -1, weight) transposed: its (r^2 - 1) I - r A + D at r = -1 is D + A"
+      undefined_when: [loops]
+      undefined_reason: >-
+        graph-tool leaves the self-loops out of the diagonal (its documented formula has D there, not
+        D + A), so it has no answer on a directed graph with a self-loop: the function is not called
+        on graphs with self-loops.
+    sknetwork:
+      call: "sknetwork.linalg.get_laplacian(A) + 2 A: its D - A with D the row sums of A, weighted"
 
 gmx_transition:
   params: {fn: matrix_operators, kind: transition}
@@ -193,6 +275,10 @@ gmx_transition:
       call: "A[u][v] / (row sum of A at u); a row without weight stays 0"
     networkx:
       call: "nx.to_numpy_array(nx.stochastic_graph(G.to_directed())): each arc over its tail's total weight, a row without weight 0"
+    graphtool:
+      call: "graph_tool.spectral.transition(g) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+    sknetwork:
+      call: "sknetwork.linalg.normalize(A, p = 1): each row over its sum, a row of zeros left as it is"
 
 gmx_non_backtracking:
   params: {fn: matrix_operators, kind: non_backtracking}
@@ -210,7 +296,7 @@ gmx_non_backtracking:
         three included, as the positions of its ones (209 263, 350 218 and 137 904 lines; the
         operator is 0 elsewhere).
     networkx:
-      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
+      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) is NetworkX's; the operator is ours: that matrix less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         Size skip, as for the definition oracle: the dense operator is 15.1 million lines on
@@ -228,25 +314,23 @@ gmx_non_backtracking_ones:
         one line "i j" (0-based row, column) per 1, rows increasing, columns increasing within a
         row; built from the arcs leaving each node, not by scanning the dense matrix
     networkx:
-      call: >-
-        the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a
-        MultiDiGraph) with y not returning to x's tail, as (row, column) of x and y, sorted;
-        not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)
+      call: "the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a MultiDiGraph) are NetworkX's; the selection is ours: those with y not returning to x's tail, as (row, column) of x and y, sorted; not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)"
 
 gmx_ihara_bass:
+  non_numbers: [-inf]
   params: {fn: matrix_operators, kind: non_backtracking, stat: ihara}
   applies_to: undirected
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass)"
+      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); 0 and -inf where the determinant is 0, decided in whole numbers"
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
         The formula is stated here with the 0/1 adjacency matrix and the degrees of a simple
         graph (Bass 1992); with a loop or a parallel edge the determinant of the
         non-backtracking operator is another one.
     networkx:
-      call: "sign and log |det(I - uB)| at u = 0.1, 0.2, B the non-backtracking matrix from nx.line_graph (gmx_non_backtracking's networkx side): the left side of the Ihara-Bass formula"
+      call: "nx.line_graph of the arcs is NetworkX's; the rest is ours: B the non-backtracking matrix made from it (gmx_non_backtracking's networkx side), then sign and log |det(I - uB)| at u = 0.1, 0.2 with numpy (0 and -inf where the determinant is 0, decided in whole numbers), the left side of the Ihara-Bass formula"
       undefined_when: [loops, multi_edges]
       undefined_reason: The Ihara-Bass formula holds for simple networks; the definition side writes nothing for the others.
 
@@ -316,6 +400,6 @@ gsp_signless_laplacian:
     definition:
       call: "numpy.linalg.eigvalsh of D + A"
     networkx:
-      call: "one 0 per bipartite component (nx.is_bipartite), then the largest n - zeros of 2 + nx.adjacency_spectrum(nx.line_graph(G)): D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
+      call: "nx.adjacency_spectrum(nx.line_graph(G)) and nx.is_bipartite are NetworkX's; the spectrum of D + A is ours, made from them: one 0 per bipartite component, then the largest n - zeros of 2 + the line graph's eigenvalues, since D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
       undefined_when: [loops, multi_edges]
       undefined_reason: The line-graph identity holds for simple networks.
