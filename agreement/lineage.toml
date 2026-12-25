@@ -77,11 +77,6 @@ general = true
 why = "R's stats package where one of its functions returns the value (cmdscale, glm.fit, cor)"
 
 [[source]]
-id = "powerlaw"
-lineage = "powerlaw"
-why = "the Python powerlaw package (Alstott, Bullmore and Plenz 2014), its own fitting code"
-
-[[source]]
 id = "homophily"
 lineage = "homophily"
 why = "the R homophily package's assortativity functions, its own code"

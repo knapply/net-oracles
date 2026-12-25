@@ -49,7 +49,7 @@ infinity as inf (reference format 2).
 
 from __future__ import annotations
 
-import dataclasses
+import copy
 import decimal
 import heapq
 import itertools
@@ -465,7 +465,9 @@ def load(fx, e):
     nodes, and a node's load is what passes through it. Computed on the network with its arcs turned
     round, where the unit from the target goes back over the nodes just before."""
     n = fx.n
-    p = Paths(dataclasses.replace(fx, src=fx.tgt, tgt=fx.src), bool(e.get("weighted")), False)
+    back = copy.copy(fx)
+    back.src, back.tgt = fx.tgt, fx.src
+    p = Paths(back, bool(e.get("weighted")), False)
     if p.negative_cycle:
         return [UNDEFINED] * n
     if p.cyclic:
