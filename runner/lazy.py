@@ -88,6 +88,11 @@ def answers(check, g, params):
         return labels + ([("three groups in turn", [v % 3 for v in alone])] if check == "fluid_group_count" else [])
     if check == "st_coloring_valid":
         return [(name, lab * 5) for name, lab in labels]
+    if check == "kernighan_lin_valid":
+        return labels + [("the halves in index order", [int(v >= n // 2) for v in alone])]
+    if check == "hamiltonian_path_valid":
+        from runner import cells
+        return [("index order", alone), ("no path", [cells.NA]), ("empty lists", [])]
     if check == "seeded_labels_valid":
         from runner import cells
         apart = len(set(home)) > 1
