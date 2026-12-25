@@ -556,6 +556,16 @@ class Cause(unittest.TestCase):
                         [(3, 0, 2.5), (3, 2, 0.4), (2, 1, 0.7)], 4, directed=True)                # both ends vary
         self.assertEqual(set(got.values()), {"unknown"})
 
+    def test_the_infinity_of_the_values_mod_11_is_known_and_no_other(self):
+        """O1 for assortativity_values_networkx, whose values are (7 v) % 11: the key asked for the values (7 v) % 5."""
+        name = "assortativity_values_networkx--networkx--b293f0a3"
+        for right, tool, want in ((NAN, -math.inf, "known"), (NAN, math.inf, "unknown"), (NAN, 0.0, "unknown"), (0.5, -math.inf, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [right], "networkx": [tool]}), want, (right, tool))
+        # nodes 0 and 5: one value mod 5, two mod 11, so the coefficient is a number
+        got = committed("assortativity_values_networkx", {"definition": [NAN], "networkx": [math.inf]},
+                        [(0, 1, 1.0), (5, 2, 1.0), (5, 3, 1.0)], 6, directed=True)
+        self.assertEqual(set(got.values()), {"unknown"})
+
     def test_a_negative_loop_out_of_reach_is_known_and_one_in_reach_is_not(self):
         """O39: NetworkX's mark of a negative cycle (nan) against the distances from node 0."""
         name, far = "paths_goldberg_radzik_potential--networkx--3c717642", [0.0] + [math.inf] * 10

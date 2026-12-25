@@ -164,7 +164,7 @@ def compute(variant: str, spec: dict, fx):
         return [float(x) for x in pr.fit_predict(a, **kwargs)]
     if fn == "hits" and e.get("scale") == "sum":
         x = hits_scores(fx, weighted=wt)[0 if e["which"] == "hubs" else 1]
-        x = np.abs(np.asarray(x, dtype=float))
+        x = np.asarray(x, dtype=float)      # x / its sum: the solver leaves the sign of the whole vector open
         return [float(v) for v in x / x.sum()]
     if fn == "closeness" and not wt and e.get("mode") == "out" \
             and e.get("unreachable") == "ignore" and e.get("normalized"):

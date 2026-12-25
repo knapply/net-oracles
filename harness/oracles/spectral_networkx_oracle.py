@@ -13,7 +13,6 @@ Undefined values are written as nan (reference format 2, runner/cells.py).
 
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -125,11 +124,8 @@ def compute(spec, fx):
             return None
         nx.set_node_attributes(g, dict(zip(nodes, rule(e["values"], n))), "value")
         with np.errstate(divide="ignore", invalid="ignore"):
-            r = nx.numeric_assortativity_coefficient(g, "value")
-        # When the values at one end of the arcs do not vary, NetworkX
-        # divides by a zero standard deviation and returns inf or NaN; the
-        # coefficient is undefined (NaN, written nan).
-        return [r if math.isfinite(r) else float("nan")]
+            # inf, -inf, NaN or a number near 0 where the values at one end of the arcs do not vary (F360)
+            return [nx.numeric_assortativity_coefficient(g, "value")]
     return None
 
 

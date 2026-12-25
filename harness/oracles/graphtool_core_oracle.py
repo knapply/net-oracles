@@ -245,7 +245,9 @@ def centralization(fx, e):
         if len(lead) > 1 and lead[0] - lead[1] <= 1e-8 * lead[0]:
             return None                     # two components share the leading eigenvalue: no one vector
         _lam, x = gt.eigenvector(g, epsilon=EPS, max_iter=MAX_ITER)
-        c = np.abs(np.array(x.a[:n], dtype=float))
+        c = np.array(x.a[:n], dtype=float)
+        if c.sum() < 0:
+            c = -c          # an eigenvector's sign is free: the one whose entries sum to >= 0
         if not c.max() > 0:
             return None                     # no edges: graph-tool's iteration has nothing to scale
         return float((1 - c / c.max()).sum() / (n - 2))

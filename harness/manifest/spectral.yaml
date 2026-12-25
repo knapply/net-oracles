@@ -1171,7 +1171,7 @@ hits_authorities_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_; ours: scaled to sum 1, which also turns a negated vector (the solver leaves the sign of a singular vector open); one fit for both vectors"
       pair: opposite_signs
       note: >-
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
@@ -1330,7 +1330,7 @@ hits_hubs_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_; ours: scaled to sum 1, which also turns a negated vector (the solver leaves the sign of a singular vector open); one fit for both vectors"
       pair: opposite_signs
       note: >-
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular

@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "assortativity_values_networkx",
+ "group": "O1",
+ "tool": "networkx"
+}

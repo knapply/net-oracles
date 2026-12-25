@@ -5,7 +5,7 @@
     python3 scripts/tool_arithmetic.py list      # the lines found, as rows of the register
 
 A user who runs the call printed for a value must get that value. A script that halves, divides,
-shifts or negates what the tool returned and prints the bare call breaks that. This reads every
+shifts, negates or replaces what the tool returned and prints the bare call breaks that. This reads every
 oracle script of a tool (the definition's own scripts apart: they call no tool) and lists each
 line that computes with an answer:
 
@@ -13,9 +13,15 @@ line that computes with an answer:
   computed, looped or returned from it, through the script's own functions. A line counts when it
   multiplies, divides, subtracts, raises, negates, or adds a constant to such a value; positions
   (subscripts, ranges), comparisons and sort keys do not produce a value and are left out.
+  It counts too when it puts another value in place of an answer: a call that asks whether it is a
+  number (isnan, isfinite), one that alters it (abs, clip, round, nan_to_num, maximum, max or min
+  beside a constant), or a conditional that gives another value by the answer's size. A parameter of
+  the script's own functions is an answer where one is passed.
 - R, Java, C++ and Octave: every line that divides, multiplies or subtracts, found by its text
   (there is no telling an answer from an input there), without comments, strings, node numbering
   (`seq_len(n) - 1`) and the attributes made from node numbers (`%%`).
+  So does every line that asks whether a value is a number or alters it (is.finite, abs, pmax,
+  round), but for the ones that write a cell as nan, NA, inf or -inf.
 
 Each line is a row of harness/tool_arithmetic.tsv: file, the line's text, kind, entries, words.
     scale    the script turns the tool's answer into the value printed. `entries` lists the
@@ -51,6 +57,11 @@ OWN = set(sys.stdlib_module_names) | {
     "numpy", "unit", "common", "tool_common", "runner", "derived", "cpu_limit", "cell_limit",
     "nauty_limit", "system_run", "aut_reduce", "partitions_exact", "map_equation"}
 SHARED = {"partitions_exact.py", "map_equation.py"}       # definitions other scripts share; no tool
+# A call that asks whether an answer is a number, or puts another value in its place.
+ASKS = {"isfinite", "isinf", "isnan", "isposinf", "isneginf"}
+REWRITES = {"nan_to_num", "abs", "fabs", "absolute", "clip", "maximum", "minimum", "fmax", "fmin", "round", "around",
+            "rint", "where", "floor", "ceil", "trunc", "sign", "copysign"}
+SIZES = (ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Eq, ast.NotEq)
 ARITH = (ast.Mult, ast.Div, ast.FloorDiv, ast.Sub, ast.Pow)
 
 
@@ -76,6 +87,7 @@ def python_lines(text: str) -> list[int]:
     skipped = {id(x) for s in skip for x in ast.walk(s)}
     funcs = {f.name: f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
     answers: set[str] = set()       # the script's functions that return an answer
+    given: dict = collections.defaultdict(set)      # the parameters of its functions that are given one
     out: set[int] = set()
 
     def tainted(node, names) -> bool:
@@ -90,6 +102,12 @@ def python_lines(text: str) -> list[int]:
                     return True
         return False
 
+    def rewrites(call) -> bool:
+        """Whether a call asks about a value or replaces it; max and min do beside a constant."""
+        name = call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+        return name in ASKS | REWRITES or name in ("max", "min") and len(call.args) > 1 and any(
+            isinstance(a.operand if isinstance(a, ast.UnaryOp) else a, ast.Constant) for a in call.args)
+
     def stored(target) -> set:
         if isinstance(target, ast.Subscript):
             return {y.id for y in ast.walk(target.value) if isinstance(y, ast.Name)}
@@ -97,7 +115,7 @@ def python_lines(text: str) -> list[int]:
 
     for _ in range(4):
         for name, f in [*funcs.items(), ("", tree)]:
-            names: set[str] = set()
+            names: set[str] = set(given[name])
             nodes = list(ast.walk(f))
             for _ in range(4):
                 for n in nodes:
@@ -115,6 +133,19 @@ def python_lines(text: str) -> list[int]:
                             for n in nodes):
                 answers.add(name)
             for n in nodes:
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in funcs:
+                    own = funcs[n.func.id].args
+                    given[n.func.id] |= {q.arg for q, a in zip([*own.posonlyargs, *own.args], n.args) if tainted(a, names)}
+                    given[n.func.id] |= {k.arg for k in n.keywords if k.arg and tainted(k.value, names)}
+                if isinstance(n, ast.Call) and rewrites(n) and any(
+                        tainted(a, names) for a in (*n.args, *([n.func.value] if isinstance(n.func, ast.Attribute) else ()))):
+                    asks = (n.func.attr if isinstance(n.func, ast.Attribute) else n.func.id) in ASKS
+                    if asks or id(n) not in skipped:
+                        out.add(n.lineno)
+                if isinstance(n, ast.IfExp) and tainted(n.body, names) != tainted(n.orelse, names) and any(
+                        isinstance(c, ast.Compare) and tainted(c, names) and any(isinstance(o, SIZES) for o in c.ops)
+                        for c in ast.walk(n.test)):
+                    out.add(n.lineno)               # by its size, another value stands in for the answer
                 if id(n) in skipped:
                     continue
                 if isinstance(n, ast.BinOp):
@@ -132,6 +163,12 @@ def python_lines(text: str) -> list[int]:
 
 
 TEXT_ARITH = re.compile(r"[\w)\]}] ?/ ?[\w(]|[\w)\]}] \* [\w(]|[)\]}] - [\w(]|\b1 - \w|\b[\w.]+\[\w*\] - \w|[\w)\]] [*/-]$|<- -[a-z]")
+# Asking whether a value is a number, and putting another in its place: in R, Java, C++ and Octave.
+TEXT_REWRITES = re.compile(r"\bis\.(?:finite|infinite|nan|na)\(|\bp(?:max|min)\(|\b(?:abs|fabs|round|floor|ceiling|trunc|rint|zapsmall|signif)\(|"
+                           r"\b(?:max|min)\((?:-?\d|[^()]*, -?\d[\d.]*\))|\bis(?:nan|inf|finite|NaN|Infinite|Finite)\(|numeric_limits")
+# How a script writes a cell: an infinity as inf, a missing value as nan or NA (reference format 2).
+WRITER = re.compile(r'<- "(?:-?inf|nan|NA)"$|return .*\? "(?:nan|NA|-?inf)"|^(?:else)?if is(?:nan|inf)\(x\).*s = \'-?(?:nan|inf)\';$|'
+                    r'std::is(?:nan|inf)\(x\)\) return .*"')
 NUMBERING = re.compile(r"seq_len\((?:[^()]|\([^()]*\))*\) - 1L?|\b(?:as\.integer|sort)\((?:[^()]|\([^()]*\))*\) - 1L?|"
                        r"\w+\(matrix\([^()]*\)\) - 1|\([^()]* != 0\) \* 1\b|/ S\b|/ \(\w+ \+ S\)")
 
@@ -143,12 +180,14 @@ def text_lines(text: str, comment: str) -> list[int]:
         s = line.strip()
         if s.startswith((comment, "*", "/*", "#include")):
             continue
+        if WRITER.search(s):
+            continue
         s = re.sub(r'"(?:[^"\\]|\\.)*"|\'[^\']*\'', "S", s)
         s = re.split(re.escape(comment) + r"(?!%)" if comment != "%" else r"%", s)[0]
         s = NUMBERING.sub("N", s)
         if "%%" in s or "%/%" in s:
             continue
-        if TEXT_ARITH.search(s):
+        if TEXT_ARITH.search(s) or TEXT_REWRITES.search(s):
             out.append(i)
     return out
 

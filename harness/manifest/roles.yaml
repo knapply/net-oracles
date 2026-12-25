@@ -593,7 +593,7 @@ centralization_eigenvector:
         nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where
         the value is undefined.
     graphtool:
-      call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, scaled to maximum 1"
+      call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, signed to a positive sum and scaled to maximum 1"
       undefined_on: [two_triangles_isolate]
       undefined_when: [edgeless]
       undefined_reason: >-

@@ -309,7 +309,7 @@ closeness:
         (unreachable: ignore) and marks a node that reaches no other as undefined.
     boost:
       call: 'Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 /
-        (sum of distances) (oracles/system/boost/oracle.cpp)'
+        (sum of distances); 1 / the largest double, for a node that does not reach all, written 0 (oracles/system/boost/oracle.cpp)'
       expect: [{values: [0, inf]}]
       differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
@@ -1022,7 +1022,7 @@ eigenvector:
         dense solver is 6e-9 from it). The tag not_strongly_connected holds wherever either
         applies; on the other such fixtures graph-tool agrees.
     networkit:
-      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), in absolute value, scaled to largest 1"
+      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), signed to a positive sum, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_as_networkit}]
       undefined_when: [directed]
       undefined_reason: >-
@@ -1207,7 +1207,7 @@ eigenvector_weighted:
         is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
         other such fixtures graph-tool agrees.
     networkit:
-      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), in absolute value, scaled to largest 1"
+      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), signed to a positive sum, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_weighted_as_networkit}]
       undefined_when: [directed, negative_weights]
       undefined_reason: >-
