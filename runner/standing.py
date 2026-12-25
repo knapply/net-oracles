@@ -15,6 +15,8 @@ nothing, for a tool that worked as for one that did not. The row counts apart fr
 object that is shown to be the right answer (a complete graph's one group, the index order that is a
 shortest tour) stays agreed.
 """
+import random
+
 from runner import layers, objects, optima
 
 STANDING = {}
@@ -355,3 +357,88 @@ def _trees(g, params, lines):
     if len(edges) == g.n - 1:
         return ""                                  # the network is a tree: one spanning tree
     return f"{kinds} tree{'s' * (kinds > 1)} drawn over and over, which a sample of these weights may give"
+
+
+# ------------------------------------------------------------------ parts of the network, decompositions, walks
+
+@rule("nonplanar_part")
+def _nonplanar_part(g, params, lines):
+    """All edges hold a subdivision wherever there is one: only an answer that left some out has looked for it."""
+    if objects.absent(lines) or len(lines) < len(objects._pairs(g)):
+        return ""
+    edges = [tuple(int(x) for x in objects.group(ln)) for ln in lines]
+    if all(objects.planarity.planar(g.n, edges[:i] + edges[i + 1:]) for i in range(len(edges))):
+        return ""                                  # no edge can go: the network is itself the least such part
+    return "every edge of the network, though not all are needed"
+
+
+@rule("spanner")
+def _spanner(g, params, lines):
+    edges = [tuple(int(x) for x in objects.group(ln)) for ln in lines]
+    if len(edges) < len(objects._pairs(g)):
+        return ""
+    if any(objects._stretch_held(g, params, edges[:i] + edges[i + 1:]) for i in range(len(edges))):
+        return "every edge of the network, though one could be left out"
+    return ""
+
+
+def least_degree_widths(adj, tries=12):
+    """The largest width that eliminating a node of least degree gave in `tries` runs: the first, the last and drawn
+    nodes among equals."""
+    worst = 0
+    for k in range(tries):
+        draw, left, width = random.Random(k), {v: set(x) for v, x in adj.items()}, 0
+        while left:
+            low = min(map(len, left.values()))
+            ties = [v for v, x in left.items() if len(x) == low]
+            v = ties[0] if k == 0 else ties[-1] if k == 1 else draw.choice(ties)
+            near = left.pop(v)
+            width = max(width, len(near))
+            for w in near:
+                left[w] |= near
+                left[w] -= {v, w}
+        worst = max(worst, width)
+    return worst
+
+
+@rule("tree_decomposition")
+def _tree_decomposition(g, params, lines):
+    """One bag of all nodes is a tree decomposition of every network, and so is one from any order of the nodes."""
+    width, most = objects.one(lines[0]), least_degree_widths(g.simple_adj())
+    if width <= most:
+        return ""
+    return f"width {width:.0f}, where eliminating the node of least degree first gives {most} at most"
+
+
+@rule("junction_tree")
+def _junction_tree(g, params, lines):
+    """One clique of all nodes is a junction tree of every network's completion."""
+    cliques = [objects.node_set(g, objects.group(ln)[1:]) for ln in lines if objects.group(ln)[0] == 0]
+    if objects._minimal_filling(g.simple_adj(), cliques):
+        return ""
+    return "a pair is tied in a clique that the network leaves apart and no other clique holds: it need not be there"
+
+
+@rule("walks_that_meet_every_node")
+def _three_walks(g, params, lines):
+    """There and back along the edges of a lightest spanning tree meets every node and takes no search."""
+    if objects.absent(lines):
+        return ""
+    near, twice = objects._first_weights(g)
+    if any(w < 0 for x in near.values() for w in x.values()):
+        return "with negative weights no length is held against the walks"
+    for k, w in enumerate(objects._walks(g, lines)):
+        if not objects.no_more(sum(near[a][c] for a, c in zip(w, w[1:])), twice):
+            return f"walk {k + 1} is longer than there and back along a lightest spanning tree"
+    return ""
+
+
+@rule("random_approximations")
+def _random_approximations(g, params, lines):
+    """All nodes on one side is a cut that a fair draw for every node gives once in 2^(n - 1) times."""
+    flat = [objects.one(x) for x in lines]
+    at = int(flat[0]) + 3                          # the size of the first cut
+    side = {int(x) for x in flat[at + 2:at + 2 + int(flat[at + 1])]}
+    if g.n > 1 and len(side) in (0, g.n):
+        return "every node on one side, which drawing a side for each node hardly gives"
+    return ""

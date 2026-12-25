@@ -63,6 +63,26 @@ def _energy(g, lab):
                       for v in range(g.n) for u in range(v) if lab[u] == lab[v]))
 
 
+def _of_edges(check, g):
+    """The network handed back: its neighbours and edge ends in index order, all its edges; nothing; and "there is none"."""
+    from runner import cells
+    n, near, ends = g.n, [set() for _ in range(g.n)], [[] for _ in range(g.n)]
+    for i, (a, c, _w) in enumerate(g.edges):
+        ends[a].append(2 * i)
+        ends[c].append(2 * i + 1)
+        if a != c:
+            near[a].add(c)
+            near[c].add(a)
+    none, rows = ("none", [cells.NA]), [sorted(x) for x in near]
+    if check in ("planar_rotation", "planar_darts"):
+        return [("index order", [x for r in (rows if check == "planar_rotation" else ends) for x in [len(r), *r]]),
+                ("empty lists", [0] * n), none]
+    if check == "planar_drawing":
+        return [("nodes on a line", [(v, 0, *r) for v, r in enumerate(rows)]), ("nodes at one place", [(0, 0)] * n), none]
+    out = [("every edge", [(v, w) for v, r in enumerate(rows) for w in r if v < w]), ("empty lists", [])]
+    return out if check == "spanner" else out + [none]
+
+
 def answers(check, g, params):
     """[(name, lines)]: the idle objects for an entry with this object check on the graph `g`."""
     n, m = g.n, len(g.edges)
@@ -90,6 +110,21 @@ def answers(check, g, params):
         return [(name, lab * 5) for name, lab in labels]
     if check == "kernighan_lin_valid":
         return labels + [("the halves in index order", [int(v >= n // 2) for v in alone])]
+    if check in ("planar_rotation", "planar_darts", "kuratowski_subdivision", "kuratowski_in_the_graph", "nonplanar_part",
+                 "outerplanar_obstacle", "planar_drawing", "spanner"):
+        return _of_edges(check, g)
+    if check in ("asteroidal_triple_found", "tree_decomposition", "junction_tree", "walks_that_meet_every_node", "best_cycle"):
+        from runner import cells
+        none = ("none", [cells.NA])
+        return {"asteroidal_triple_found": [("the first nodes", [0, 1, 2]), none],
+                "tree_decomposition": [("one bag of all nodes", [n - 1, tuple(alone)])],
+                "junction_tree": [("one clique of all nodes", [(0, *alone)])],
+                "walks_that_meet_every_node": [("index order", [n + 1, *alone, 0] * 2 + [n, *alone]), ("empty lists", [0] * 3), none],
+                "best_cycle": [("the first edge", [0, 0]), none]}[check]
+    if check == "three_bmatchings":
+        return [("empty lists", [0] * 3), ("every edge", [m, *range(m)] * 3)]
+    if check == "random_approximations":
+        return [("empty lists", [0] * 7), ("one node, one side", [1, 0, 0, 0, 0, 0, 0, 0])]
     if check == "hamiltonian_path_valid":
         from runner import cells
         return [("index order", alone), ("no path", [cells.NA]), ("empty lists", [])]

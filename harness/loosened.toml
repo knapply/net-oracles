@@ -1134,6 +1134,29 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The candidate delivers its object and the runner checks it, where it once reported 1 for \"mine is valid\" and a tool that prints 1 passed. This asks more, not less: the reference stays, the answer 1 fails, and an object that an idle program could have given is valid only. NetworkX's and Boost's objects give the reference on every network (runner/tests/test_delivered_objects.py)."
+items = [
+  "ap_nx_random_valid: object: none -> {\"check\": \"random_approximations\"}",
+  "ap_tw_min_degree_valid: object: none -> {\"check\": \"tree_decomposition\"}",
+  "bmatching_valid: object: none -> {\"check\": \"three_bmatchings\"}",
+  "cr_cycle_valid: object: none -> {\"check\": \"best_cycle\"}",
+  "cr_cycle_valid_karp: object: none -> {\"check\": \"best_cycle\"}",
+  "gb_spanner_ok: object: none -> {\"check\": \"spanner\"}",
+  "harness/planarity_check.py: - the file",
+  "pl_embedding_darts: object: none -> {\"check\": \"planar_darts\"}",
+  "pl_embedding_valid: object: none -> {\"check\": \"planar_rotation\"}",
+  "pl_kuratowski_valid: object: none -> {\"check\": \"kuratowski_subdivision\"}",
+  "pl_layout_valid: object: none -> {\"check\": \"planar_drawing\"}",
+  "pl_outerplanar_valid: object: none -> {\"check\": \"outerplanar_obstacle\"}",
+  "st_asteroidal_valid: object: none -> {\"check\": \"asteroidal_triple_found\"}",
+  "st_embedding_euler: object: none -> {\"check\": \"planar_rotation\"}",
+  "st_junction_valid: object: none -> {\"check\": \"junction_tree\"}",
+  "st_kuratowski: object: none -> {\"check\": \"kuratowski_in_the_graph\"}",
+  "st_tsp_valid: object: none -> {\"check\": \"walks_that_meet_every_node\"}",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",

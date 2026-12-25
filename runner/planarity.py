@@ -1,5 +1,5 @@
-"""Checkers for planar embeddings, Kuratowski certificates and straight-line
-drawings, shared by the planarity bindings and oracles (areas `planarity`).
+"""Planar embeddings, Kuratowski certificates, straight-line drawings, and whether a graph is planar at
+all, for the object checks (runner/objects.py), which the oracle scripts of the tools go through too.
 Pure Python, exact integer arithmetic, no candidate and no tool code.
 
 An embedding is a rotation system: for every node the cyclic list of its
@@ -8,6 +8,7 @@ end of input edge e, 2e + 1 its target end). A face is traced by the rule
 "after arriving over a dart, leave by the successor of its reverse dart in
 the rotation at the node reached".
 
+    planar(n, pairs)                          True, False, or None (not settled in the work allowed)
     check_simple_embedding(n, edges, rings)   structure and Euler's formula
     check_dart_embedding(n, src, tgt, rows)   [structure, Euler, loops]
     certificate_kind(edges)                   5, 33 (K5, K3,3), or 0
@@ -198,8 +199,8 @@ def outer_certificate_kind(edges):
             and all(len(adj[b]) == 3 for b in branch):
         return 4
     if len(branch) == 2 and len(paths) == 3 and len(set(paths)) == 1 \
-            and all(len(adj[b]) == 3 for b in branch):
-        return 23
+            and all(len(adj[b]) == 3 for b in branch) and branch[1] not in adj[branch[0]]:
+        return 23                        # each of the three paths has a node inside: with a plain edge it is outerplanar
     return 0
 
 
@@ -327,3 +328,186 @@ def check_drawing(n, pts, pairs, rings):
     crossing = int(not drawing_crossings(pts, pairs))
     label = components(n, pairs)
     return [bounds, distinct, crossing, int(angles_match(pts, rings, label))]
+
+
+# ------------------------------------------------------------------ is it planar
+
+PLANAR_WORK = 5_000_000          # edges and pairs of pieces read, over all steps: some seconds
+
+
+def _reduced(adj):
+    """The graph without its nodes of degree 0 and 1, and with every node of degree 2 replaced by an edge between its
+    neighbours: planar exactly when the graph is."""
+    adj = {v: set(x) for v, x in adj.items()}
+    todo = [v for v in adj if len(adj[v]) <= 2]
+    while todo:
+        v = todo.pop()
+        if v not in adj or len(adj[v]) > 2:
+            continue
+        near = adj.pop(v)
+        for w in near:
+            adj[w].discard(v)
+        if len(near) == 2:
+            a, b = near
+            adj[a].add(b)
+            adj[b].add(a)
+        todo += [w for w in near if len(adj[w]) <= 2]
+    return adj
+
+
+def _blocks(adj):
+    """The edge sets of the blocks (Hopcroft and Tarjan 1973), without recursion."""
+    order, low, out, held = {}, {}, [], []
+    for root in adj:
+        if root in order:
+            continue
+        order[root] = low[root] = len(order)
+        stack = [(root, None, iter(adj[root]))]
+        while stack:
+            v, up, near = stack[-1]
+            w = next(near, None)
+            if w is None:
+                stack.pop()
+                if up is not None:
+                    low[up] = min(low[up], low[v])
+                    if low[v] >= order[up]:
+                        k = held.index((up, v))
+                        out.append(held[k:])
+                        del held[k:]
+            elif w not in order:
+                order[w] = low[w] = len(order)
+                held.append((v, w))
+                stack.append((w, v, iter(adj[w])))
+            elif w != up and order[w] < order[v]:
+                held.append((v, w))
+                low[v] = min(low[v], order[w])
+    return out
+
+
+def _cycle(adj):
+    """A cycle of a block of three nodes or more, as its nodes in order."""
+    a = next(iter(adj))
+    b = next(iter(adj[a]))
+    before, todo = {b: None}, [b]
+    for v in todo:
+        for w in adj[v]:
+            if w not in before and (v, w) != (b, a):
+                before[w] = v
+                todo.append(w)
+    out, v = [], a
+    while v is not None:
+        out.append(v)
+        v = before[v]
+    return out
+
+
+def _pieces(adj, cycle):
+    """What is left beside the cycle: (its nodes on the cycle, its other nodes) per chord and per component."""
+    at = {v: i for i, v in enumerate(cycle)}
+    k, out, seen = len(cycle), [], set()
+    for v in cycle:
+        for w in adj[v]:
+            if w in at and at[v] < at[w] and (at[w] - at[v]) not in (1, k - 1):
+                out.append(({v, w}, set()))
+    for s in adj:
+        if s not in at and s not in seen:
+            body, ends, todo = {s}, set(), [s]
+            while todo:
+                for w in adj[todo.pop()]:
+                    if w in at:
+                        ends.add(w)
+                    elif w not in body:
+                        body.add(w)
+                        todo.append(w)
+            seen |= body
+            out.append((ends, body))
+    return at, out
+
+
+def _cross(a, b):
+    """Whether two pieces cannot lie on one side of the cycle: their places on it (sorted) alternate, or three are shared."""
+    if len(set(a) & set(b)) >= 3:
+        return True
+    for x, y in zip(a, a[1:]):
+        if any(x < p < y for p in b) and any(p < x or p > y for p in b):
+            return True
+    return any(p < a[0] or p > a[-1] for p in b) and any(a[0] < p < a[-1] for p in b)
+
+
+def _through(adj, ends, body, a, b):
+    """The inner nodes of a path from a to b through `body`."""
+    before, todo = {a: None}, [a]
+    for v in todo:
+        for w in adj[v]:
+            if w == b and v != a:
+                out = []
+                while v != a:
+                    out.append(v)
+                    v = before[v]
+                return out[::-1]
+            if w in body and w not in before:
+                before[w] = v
+                todo.append(w)
+    raise ValueError("the piece does not join its ends")
+
+
+def planar(n, pairs, work=PLANAR_WORK):
+    """Whether the simple graph is planar, by Auslander and Parter (1961): beside a cycle the rest falls into pieces; the
+    graph is planar exactly when the pieces can be put on two sides so that no two on one side cross, and each
+    piece with the cycle is planar. None: not settled within `work`."""
+    adj = {v: set() for v in range(n)}
+    for a, b in pairs:
+        if a != b:
+            adj[a].add(b)
+            adj[b].add(a)
+    todo = [adj]
+    while todo:
+        whole = _reduced(todo.pop())
+        for edges in _blocks(whole):
+            adj = {}
+            for a, b in edges:
+                adj.setdefault(a, set()).add(b)
+                adj.setdefault(b, set()).add(a)
+            work -= len(edges)
+            if work < 0:
+                return None
+            if len(adj) < 5:
+                continue
+            if len(edges) > 3 * len(adj) - 6:
+                return False
+            if min(map(len, adj.values())) <= 2:
+                todo.append(adj)
+                continue
+            cycle = _cycle(adj)
+            at, parts = _pieces(adj, cycle)
+            if len(parts) == 1:                              # turn the cycle through the piece: its own arc is then one
+                ends, body = parts[0]
+                a, b = sorted(ends, key=at.get)[:2]
+                cycle = _through(adj, ends, body, a, b) + cycle[at[b]:] + cycle[:at[a] + 1]
+                at, parts = _pieces(adj, cycle)
+            where = [sorted(at[v] for v in ends) for ends, _body in parts]
+            side = {}
+            for s in range(len(parts)):
+                if s in side:
+                    continue
+                side[s], queue = 0, [s]
+                while queue:
+                    i = queue.pop()
+                    work -= len(parts)
+                    for j in range(len(parts)):
+                        if j != i and _cross(where[i], where[j]):
+                            if j not in side:
+                                side[j] = 1 - side[i]
+                                queue.append(j)
+                            elif side[j] == side[i]:
+                                return False
+            ring = {v: {cycle[i - 1], cycle[(i + 1) % len(cycle)]} for i, v in enumerate(cycle)}
+            for ends, body in parts:
+                if body:
+                    part = {v: set(x) for v, x in ring.items()}
+                    for v in body:
+                        part[v] = set(adj[v])
+                        for w in adj[v] & ends:
+                            part[w].add(v)
+                    todo.append(part)
+    return True

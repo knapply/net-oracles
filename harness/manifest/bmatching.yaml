@@ -40,9 +40,12 @@ bmatching_valid:
   params: {fn: bmatching_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: three_bmatchings
+    lines: "one number per line, for the b-matching of most edges, the heaviest and the greedy one: its number of edges, then their input positions"
   oracles:
     definition:
-      call: "[exact cardinality matching valid, exact weight matching valid, greedy matching valid] = [1, 1, 1]: distinct edge ids, no self-loop, no edge of weight zero or less when weighted, no node above its capacity"
+      call: "[as many edges as any b-matching, as heavy as any, greedy by falling weight] = [1, 1, 1], each of them with distinct edge ids, no self-loop, no edge of weight zero or less when weighted, no node above its capacity 1 + v % 3"
 
 bmatching_greedy_half:
   params: {fn: bmatching_greedy_double}

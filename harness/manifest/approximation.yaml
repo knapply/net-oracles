@@ -299,9 +299,12 @@ ap_nx_random_valid:
   params: {fn: ap_nx_random_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: random_approximations
+    lines: "one number per line: the number of nodes of the maximal independent set and those nodes; the count of closed pairs among 200 draws; the lower bound on the diameter (NA on a network in several parts); then for the randomized partition and for the one-exchange cut the size of the cut, the number of nodes on one side and those nodes"
   oracles:
     definition:
-      call: "1 for each check: the set is independent and maximal; the estimate lies in [0, 1]; the bound is at most the diameter (NA on a disconnected graph, which has none); each cut size is the number of edges leaving the cut"
+      call: "1 for each check: the set is independent and maximal; the count of closed pairs is one that 200 draws give; the bound is at least half the diameter and at most the diameter (NA on a disconnected graph, which has none); each cut size is the number of edges leaving the cut, and no one-node move enlarges the second"
     networkx:
       call: "the same checks on NetworkX's results"
 
@@ -402,6 +405,10 @@ ap_tw_min_degree_valid:
   params: {fn: ap_tw_min_degree_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: tree_decomposition
+    lines: "a line with the width, a line per bag with its nodes, then a line (-1, i, j) per tree edge between bags i and j, counted from 0"
+    proves: "a valid tree decomposition no wider than eliminating nodes of least degree gives, not that this made it"
   oracles:
     definition:
       call: "[1, 1, 1]: every node and edge in a bag, the bags holding each node form a subtree, width = largest bag - 1"

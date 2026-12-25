@@ -474,6 +474,10 @@ gb_spanner_ok:
   params: {fn: gb_spanner_ok, stretch: 3}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: spanner
+    lines: "one line per edge of the spanner, its two nodes"
+    proves: "a 3-spanner that leaves an edge out where one can go, not that it is a small one"
   oracles:
     definition:
       call: "a 3-spanner always exists (the graph itself); the runner checks the stretch"

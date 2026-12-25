@@ -19,7 +19,12 @@ CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object
 # the tool whose exact answers are recorded; the definition's side is an answer's property, on every fixture
 EXACT_TOOL = {"gt_fas_valid": "pyigraph", "gt_fvs_valid": "pyigraph", "gt_tsp_exact_valid": "jgrapht"}
 OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid_weighted",
-             "gen_havel_hakimi", "gen_kleitman_wang"}
+             "gen_havel_hakimi", "gen_kleitman_wang",
+             # runner/tests/test_delivered_objects.py: on every fixture, with NetworkX's objects and Boost's
+             "ap_nx_random_valid", "ap_tw_min_degree_valid", "bmatching_valid", "cr_cycle_valid", "cr_cycle_valid_karp",
+             "gb_spanner_ok", "pl_embedding_darts", "pl_embedding_valid", "pl_kuratowski_contained", "pl_kuratowski_valid",
+             "pl_layout_valid", "pl_outerplanar_valid", "st_asteroidal_valid", "st_embedding_euler", "st_junction_valid",
+             "st_kuratowski", "st_tsp_valid"}
 REALIZATIONS = os.path.join(os.path.dirname(CASES), "degree_realizations.json")
 
 

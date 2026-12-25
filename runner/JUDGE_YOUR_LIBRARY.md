@@ -111,7 +111,8 @@ betweenness = {fn = "betweenness"}
 you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
 how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
-adapter from its own directory. Where a measure of yours refuses a graph (negative weights,
+adapter from its own directory. Some measures ask for an object, a tour or an embedding, instead of a value: section 7
+says how to write one down. Where a measure of yours refuses a graph (negative weights,
 say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
 you declare that kind of input (step 4).
 
@@ -268,3 +269,32 @@ python3 bench/verdict.py report cells.jsonl
 ```
 
 A machine that is busy with something else is refused (exit code 3), not timed.
+
+## 7. Answers that are objects
+
+Many networks have several right tours, embeddings or decompositions, so for these measures the runner compares no
+values. You return the object itself and the runner tests it against the network; an answer of `1` ("mine is valid")
+is read as an object and fails. The manifest says for each such measure what to return (`object`, `lines`): one number
+per line, or a list of numbers where a line holds several. Nodes and edges are counted from 0, an edge's position is its
+place in the graph file, and a set, a list or a walk whose length can vary is preceded by its length where several follow
+one another. Return `None` alone for "there is none" (a network that is not planar has no planar embedding): the runner
+searches for itself, and `None` is wrong where there is one.
+
+The forms that need a word more than the manifest's line, each with an answer that is right (a test runs them):
+
+| measure | graph (edges) | what to return |
+|---|---|---|
+| `pl_embedding_valid`, `st_embedding_euler` | `0-1 1-2 2-0 2-3` | `[2, 1, 2, 2, 2, 0, 3, 0, 1, 3, 1, 2]`: per node how many neighbours it has, then these in the order met going round the node, the same way round for all |
+| `pl_embedding_darts` | `0-1 0-1 1-1` | `[2, 0, 2, 4, 3, 1, 4, 5]`: the same with edge ends in place of neighbours: edge `e` has the ends `2e` (at its first node) and `2e + 1`, so parallel edges and loops are told apart |
+| `pl_layout_valid` | `0-1 1-2 2-0` | `[[0, 0, 1, 2], [1, 0, 2, 0], [0, 1, 0, 1]]`: per node x, y (whole numbers, 0 to 2n - 4 and 0 to n - 2), then its neighbours in the cyclic order of the embedding drawn |
+| `pl_kuratowski_valid`, `st_kuratowski`, `pl_kuratowski_contained` | `0-1 0-2 0-3 0-4 1-2 1-3 1-4 2-3 2-4 3-5 5-4 5-6` | `[[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 5], [4, 5]]`: the edges of a subdivision of K5 or K3,3, here K5 with node 5 on one of its edges; for `pl_kuratowski_contained` they may hold more |
+| `pl_outerplanar_valid` | `0-1 0-2 0-3 1-2 1-3 2-3 3-4` | `[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]`: the edges of a subdivision of K4 or K2,3 |
+| `st_asteroidal_valid` | `0-1 1-2 0-3 3-4 0-5 5-6` | `[2, 4, 6]`: three nodes, any two joined by a path that keeps away from the third and its neighbours |
+| `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
+| `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
+| `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
+| `gb_spanner_ok` | `0-1 1-2 2-3 3-0` | `[[1, 2], [2, 3], [3, 0]]`: the edges kept; every other one is at most 3 times as long the way round |
+| `bmatching_valid` | `0-1 1-2 2-0 1-1` | `[2, 0, 1, 2, 0, 1, 2, 0, 1]`: three times (most edges, heaviest, greedy) the number of edges and their positions, where node `v` may have `1 + v % 3` of them |
+| `cr_cycle_valid` | `0->1 1->0 1->2 2->1` | `[0.5, 2, 3]`: the least ratio, then the positions of the cycle's edges in their order; edge `e` costs `(7e + 3) % 11 - 3` and takes `1 + e % 3` |
+| `cr_cycle_valid_karp` | `0->1 1->0 1->2 2->1` | `[3.5, 0, 1]`: the same for the greatest mean cost |
+| `ap_nx_random_valid` | `0-1 1-2 0-2 2-3 3-4` | `[2, 2, 4, 93, 3, 3, 1, 2, 4, 2, 2, 4]`: a maximal independent set after its size; how many of 200 draws (a node, two of its neighbours) closed a triangle; a lower bound on the diameter; two cuts, each its size, the number of nodes on one side and those nodes |

@@ -196,6 +196,9 @@ st_kuratowski:
   params: {fn: st_kuratowski}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: kuratowski_in_the_graph
+    lines: "one line per edge of the subdivision of K5 or K3,3, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "NA if planar (path addition), else 1"
@@ -249,6 +252,9 @@ st_embedding_euler:
   params: {fn: st_embedding_euler}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_rotation
+    lines: "per node its number of neighbours, then the neighbours in cyclic order, one number per line (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; NA if not planar"
@@ -555,6 +561,10 @@ st_tsp_valid:
   params: {fn: st_tsp_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: walks_that_meet_every_node
+    lines: "per walk (two closed ones, then an open one) its number of nodes, then the nodes, one number per line (one line NA where the network is in several parts or has one node)"
+    proves: "walks no longer than there and back along a lightest spanning tree, not the method that made them"
   oracles:
     definition:
       call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; NA (no walk) if disconnected or under two nodes"
@@ -611,6 +621,9 @@ st_asteroidal_valid:
   params: {fn: st_asteroidal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: asteroidal_triple_found
+    lines: "the three nodes of the triple (one line NA where the network has none)"
   oracles:
     definition:
       call: "1 if an asteroidal triple exists (checked by brute force), else NA"
@@ -745,6 +758,9 @@ st_junction_valid:
   params: {fn: st_junction_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: junction_tree
+    lines: "a line per set, 0 for a clique or 1 for a separator and then its nodes, then a line (-1, i, j) per link between sets i and j, counted from 0"
   oracles:
     definition:
       call: "[1, 1, 1]: a junction tree's cliques cover the edges and are not nested, its separators are their cliques' intersections, and it has the running intersection property"
