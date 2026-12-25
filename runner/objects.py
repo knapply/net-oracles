@@ -1525,6 +1525,144 @@ def _two_matchings(g, params, lines):
     return [b(greedy is not None), b(led), b(half)]
 
 
+def _first_of_pairs(g):
+    """{(a, c): the weight of the first edge between a and c}, a < c, loops dropped."""
+    out = {}
+    for a, c, w in g.edges:
+        if a != c:
+            out.setdefault((min(a, c), max(a, c)), w)
+    return out
+
+
+def _pairs_of(g, values):
+    """The edges of the simple undirected graph that `values` lists as two nodes each, in either order, or None
+    where one is no edge or stands twice."""
+    ends = [node(g, x) for x in values]
+    if None in ends or len(ends) % 2:
+        return None
+    pairs = [(min(e), max(e)) for e in zip(ends[::2], ends[1::2])]
+    return pairs if len(set(pairs)) == len(pairs) and set(pairs) <= set(_first_of_pairs(g)) else None
+
+
+@check("three_matchings_valid")
+def _three_matchings(g, params, lines):
+    """[each of the three lists is a matching of the simple undirected graph; no edge of positive weight has both
+    ends free under the first, no edge at all under the other two; the second and the third have the same number of
+    edges, no fewer than the first]. What a matching of largest weight, one of largest weight among those of most
+    edges and one of least weight among those have. Object: three lists, each its number of edges and then the two
+    nodes of every edge."""
+    flat, out, i = [one(x) for x in lines], [], 0
+    for _ in range(3):
+        if i >= len(flat):
+            raise ObjectError("the lines are not three lists, each its number of edges and their ends")
+        m = 2 * _count(flat[i])
+        out.append(_pairs_of(g, flat[i + 1:i + 1 + m]) if i + 1 + m <= len(flat) else None)
+        i += 1 + m
+    if i != len(flat):
+        raise ObjectError("the lines are not three lists, each its number of edges and their ends")
+    used = [None if x is None else {v for e in x for v in e} for x in out]
+    good = all(u is not None and len(u) == 2 * len(x) for u, x in zip(used, out))
+    full = good and all(a in u or c in u for k, u in enumerate(used)
+                        for (a, c), w in _first_of_pairs(g).items() if k or w > 0)
+    return [b(good), b(full), b(good and len(out[0]) <= len(out[1]) == len(out[2]))]
+
+
+@check("k_factors_valid")
+def _k_factors(g, params, lines):
+    """[1] for k = 1 and for k = 2: the edges are distinct edges of the simple undirected graph and k of them meet
+    in every node. An answer that there is none holds where n k is odd or a node has fewer than k neighbours, and
+    is not decided elsewhere. Object: per k the number of edges and the two nodes of each, or NA for none."""
+    flat, i, good, open_ = [one(x) for x in lines], 0, [], False
+    adj = g.simple_adj()
+    for k in (1, 2):
+        if i >= len(flat):
+            raise ObjectError("the lines are not two lists, each its number of edges and their ends")
+        if flat[i] != flat[i]:
+            i += 1
+            good.append(1.0)
+            open_ = open_ or not (g.n * k % 2 or any(len(x) < k for x in adj.values()))
+            continue
+        m = 2 * _count(flat[i])
+        pairs = _pairs_of(g, flat[i + 1:i + 1 + m]) if i + 1 + m <= len(flat) else None
+        i += 1 + m
+        meet = [0] * g.n
+        for v in [v for e in pairs or [] for v in e]:
+            meet[v] += 1
+        good.append(b(pairs is not None and all(x == k for x in meet)))
+    if i != len(flat):
+        raise ObjectError("the lines are not two lists, each its number of edges and their ends")
+    if open_ and all(good):
+        raise NotDecided("that no k-factor exists was not established")
+    return good
+
+
+@check("bisection_no_worse")
+def _bisection(g, params, lines):
+    """[the labels put n // 2 nodes, or the rest, in each of two groups; no more weight lies between the groups than
+    between the nodes 0 .. n // 2 - 1 and the rest, the halves the search starts from]: Kernighan and Lin (1970)
+    exchange nodes one for one, and keep only exchanges that lower the weight between the halves. Of parallel
+    edges the last counts. Object: per node its label."""
+    lab = labels(g, [one(x) for x in lines])
+    if lab is None:
+        raise ObjectError("not a label for every node")
+    sizes = sorted(lab.count(x) for x in set(lab))
+    last = {(min(a, c), max(a, c)): w for a, c, w in g.edges if a != c}
+    cut = lambda side: sum((written(w) for (a, c), w in last.items() if side[a] != side[c]), Fraction(0))  # noqa: E731
+    return [b(sizes == sorted((g.n // 2, g.n - g.n // 2))), b(cut(lab) <= cut([v < g.n // 2 for v in range(g.n)]))]
+
+
+@check("tournament_path_valid")
+def _tournament_path(g, params, lines):
+    """[every node stands once; where the graph is a tournament (one arc between any two nodes) each node has an arc
+    to the next]: a Hamiltonian path, which every tournament has (Redei 1934). Elsewhere the order proves
+    nothing more. Object: the nodes in order."""
+    order = [one(x) for x in lines]
+    path = node_set(g, order)
+    arcs = {(a, c) for a, c, _w in g.edges if a != c}
+    whole = path is not None and len(path) == g.n
+    tournament = all(((a, c) in arcs) != ((c, a) in arcs) for a in range(g.n) for c in range(a))
+    return [b(whole), b(whole and (not tournament or all((int(a), int(c)) in arcs for a, c in zip(order, order[1:]))))]
+
+
+@check("random_answers_valid")
+def _random_answers(g, params, lines):
+    """[the first set is independent and no node can be added; the count of closed pairs is one of 200 draws, 0 without
+    a triangle; the diameter found is no more than the diameter and no less than half of it, NA where the graph is
+    not connected; the first cut has the stated number of edges; so has the second, and moving no single node
+    enlarges it]. Object: the size and the nodes of the independent set, the count, the diameter, then twice the
+    number of edges cut, the size of one side and its nodes. The simple undirected graph."""
+    flat, adj, i = [one(x) for x in lines], g.simple_adj(), 0
+
+    def take(k):
+        nonlocal i
+        i += k
+        if i > len(flat):
+            raise ObjectError("the lines end inside a set")
+        return flat[i - k:i]
+
+    s = node_set(g, take(_count(take(1)[0])))
+    closed, far = take(2)
+    cuts = []
+    for _ in range(2):
+        size, m = take(2)
+        side = node_set(g, take(_count(m)))
+        cuts.append((side, side is not None and size == sum(w not in side for v in side for w in adj[v])))
+    if i != len(flat):
+        raise ObjectError(f"{len(flat) - i} values after the last set")
+    triangle = any(adj[v] & adj[w] for v in adj for w in adj[v])
+    reach = [_distances({v: dict.fromkeys(x, 1) for v, x in adj.items()}, v) for v in range(g.n)]
+    if g.n and all(len(r) == g.n for r in reach):
+        wide = max(max(r.values()) for r in reach)
+        found = far == far and wide <= 2 * far and far <= wide
+    else:
+        found = far != far
+    last = cuts[1][0]
+    settled = last is not None and all(2 * sum((w in last) != (v in last) for w in adj[v]) >= len(adj[v]) for v in adj)
+    return [b(independent(adj, s) and all(v in s or adj[v] & s for v in adj)),
+            b(index(closed, 201) is not None and (triangle or closed == 0)), b(found), b(cuts[0][1]),
+            b(cuts[1][1] and settled)]
+
+
 def grows(g, edges):
     """Whether growing paths gives these edges (their positions in the input): from a node, along the heaviest edge
     to a node not yet met, taking the edges for two matchings in turn, until none is left; then from the next

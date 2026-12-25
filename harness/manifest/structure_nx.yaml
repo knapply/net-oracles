@@ -277,6 +277,7 @@ st_mwm_pairs:
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
     networkx:
       call: "sorted oriented pairs of max_weight_matching(G), then of (G, True), then of min_weight_matching(G), each list with its length first"
+      expect: [{property: three_matchings_valid}]
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
@@ -340,6 +341,7 @@ st_kfactor_edges:
         is an exhaustive search (its cost grows exponentially or with a high power of the
         size), and it did not finish within 90 s in a measured run on these networks, so it
         is not computed here.
+      expect: [{property: k_factors_valid}]
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, kite,
@@ -353,8 +355,8 @@ st_kfactor_edges:
         (scripts/order_dependence.py names the renaming and says how answers are compared),
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. What changes is the factor itself (its
-        set of edges). st_kfactor checks the number of edges of each factor, which every
-        answer shares.
+        set of edges). Any answer is held to being two such factors; st_kfactor checks the
+        number of edges of each, which every answer shares.
 
 st_edge_cover:
   non_numbers: [NA]
@@ -586,12 +588,13 @@ st_hampath:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no value, and no check: the procedure is published for tournaments, where the result is a Hamiltonian path and could be checked as one, but no directed graph here or in the generated graphs' families is a tournament, and on other digraphs the result has no property to check; the row is NetworkX's insertion order only"
+      call: "no value, and no check: the procedure is published for tournaments, where the result is a Hamiltonian path and is checked as one, but of the directed graphs here only the single arc and the smallest generated ones are tournaments, and on other digraphs the result is NetworkX's insertion order"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
       call: "nx.tournament.hamiltonian_path(G) on the simple digraph"
+      expect: [{property: tournament_path_valid}]
       everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
       differs_when: [directed]
       differs_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse,
@@ -606,10 +609,9 @@ st_hampath:
         run on the same graph with its nodes renamed and its answer mapped back, gives
         another answer (scripts/order_dependence.py names the renaming), so several answers
         fit the procedure and none may stand as the reference. On the fixtures not listed no
-        renaming changed it. No property holds for every answer here: the procedure is
-        published for tournaments, and on the corpus' directed graphs, none of them a
-        tournament, the answer need not be a Hamiltonian path; the row is NetworkX's
-        insertion order only.
+        renaming changed it. The procedure is published for tournaments: on one (here the
+        single arc) an answer is held to being a Hamiltonian path; on the other directed
+        graphs it need not be one, and the row is NetworkX's insertion order only.
 
 st_chordal_order:
   params: {fn: st_chordal_order}

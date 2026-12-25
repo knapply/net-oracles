@@ -1,6 +1,7 @@
 # Cells (fixture, measure) of the small corpus that no row fails when every answer is wrong, pinned by its author
 # and declared in every form (python3 -m runner.garbage). It may only fall; none of them is held to a value.
-# 306 have no value to be held to: undefined, or no source ran there. In the other 343 every source documents
-# that its answer is its own (a heuristic, an optimum that several answers reach), so no source gives an
-# established value; 40 of those answers do have the property the manifest asks of them.
-cells = 649
+# 407 have no value to be held to: undefined, or no source ran there. In 142 every source documents that its answer
+# is its own (a heuristic, an optimum that several answers reach), and nothing is asked of an answer. In 43 the
+# declaration cannot be tested: 23 of them wait for the value of a reading that the next run of the oracles writes.
+# 6 are networks without an edge, or of one, where every answer has the property asked for.
+cells = 598

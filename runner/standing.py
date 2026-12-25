@@ -271,6 +271,29 @@ def _matchings(g, params, lines):
     return "the path-growing matching is the greedy one again, and is not shown to be what growing paths gives"
 
 
+@rule("three_matchings_valid")
+def _three(g, params, lines):
+    if not any(a != c for a, c, _w in g.edges):
+        return ""
+    return "no edge can be added, and that no matching is heavier was not established"
+
+
+@rule("bisection_no_worse")
+def _halves(g, params, lines):
+    lab = [x for ln in lines for x in objects.group(ln)]
+    if first_seen(lab) != first_seen([v < g.n // 2 for v in range(g.n)]):
+        return ""
+    return "the halves are those the search starts from, and that no exchange lowers the weight between them was not established"
+
+
+@rule("tournament_path_valid")
+def _path(g, params, lines):
+    pairs = {(min(a, c), max(a, c)) for a, c, _w in g.edges if a != c}
+    if 2 * len(pairs) == g.n * (g.n - 1):
+        return ""
+    return "the graph is no tournament, and any order of the nodes has the property"
+
+
 # ------------------------------------------------------------------ closed tours
 
 def _at_least(g, d, known):

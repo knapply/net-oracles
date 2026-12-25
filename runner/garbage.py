@@ -4,7 +4,8 @@
 
 It answers every cell with a vector that is no answer (abs(v) * 1.5 + 7 for each value v of one source, 5 for a
 NaN or an infinity, 3 where the sources give nothing; for a partition one group, or two where one is right;
-for a colouring one colour),
+for a colouring one colour; where a declaration asks for a property, the first of these and of the partitions into
+two groups in turn, into one group and into groups of one node that has not got it),
 pins its own answers, and declares for every row every reading the manifest documents for the measure, every
 other source of it, and a factor. A row it fails is judged again with the declaration, and the better of the
 two counts for it.
@@ -23,10 +24,11 @@ import sys
 import tempfile
 import tomllib
 
-from runner import config, plan as planmod, references as refs, schema, verify
+from runner import config, declared, plan as planmod, references as refs, schema, verify
 
 MAX_NODES = 60
 COLOURINGS = ("greedy_color_valid", "st_coloring_valid")
+PARTITIONS = ("no_better_merge", "no_better_merge_arcs", "label_prop_fixed_point")     # a label per node
 PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "garbage_pin.toml")
 
 
@@ -101,11 +103,28 @@ def by_cell(b):
     return out
 
 
+def without(check, graph, params, first):
+    """The first of the answers that has not got the property `check`: `first`, then partitions that take no thought;
+    `first` where each has it, and None where one node is all there is to label or to colour: every answer is right."""
+    if check in COLOURINGS + PARTITIONS and graph.n == 1:
+        return None
+    n, more = graph.n, []
+    if check in PARTITIONS:
+        more = [[float(v % 2) for v in range(n)], [0.0] * n, [float(v) for v in range(n)]]
+    return next((x for x in [first, *more] if declared.has_property(check, graph, params, x)[0] is False), first)
+
+
 def garbage_answers(b):
-    return {cell: nonsense(next((f for f in (flat_of(b, rid) for rid in rows.values()) if f), []),
-                           b.meta[next(iter(rows.values()))]["mode"],
-                           any(f.get("property") in COLOURINGS for rid in rows.values() for f in b.meta[rid].get("expect") or ()))
-            for cell, rows in by_cell(b).items()}
+    b.sources.update({g: s["path"] for g, s in b.spec["graphs"].items()})
+    out = {}
+    for cell, rows in by_cell(b).items():
+        metas = [b.meta[rid] for rid in rows.values()]
+        checks = [f["property"] for m in metas for f in m.get("expect") or () if "property" in f]
+        out[cell] = nonsense(next((f for f in (flat_of(b, rid) for rid in rows.values()) if f), []), metas[0]["mode"],
+                             any(c in COLOURINGS for c in checks))
+        if checks and out[cell] is not None:
+            out[cell] = without(checks[0], verify.graph_of(b, cell[0]), metas[0].get("params"), out[cell])
+    return out
 
 
 def judged(b, answers, cfg, pin=True):
