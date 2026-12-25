@@ -1,0 +1,14 @@
+{
+  "n": 8,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "no_two_paths",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "s063_components of a deep fuzz: four ties that share no node, one leading eigenvalue"
+}

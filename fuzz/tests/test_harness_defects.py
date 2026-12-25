@@ -7,6 +7,7 @@ was and passes on the fixed one.
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1287,6 +1288,46 @@ class WeightedWithoutEdges(unittest.TestCase):
             self.assertNotIn("delete_edge_attr(", (ROOT / "harness" / "oracles" / s).read_text(encoding="utf-8"))
 
 
+class ParallelLengthsInALoad(unittest.TestCase):
+    """r_centrality_extra.R gave sna's loadcent a matrix with the last of parallel edges, not the shortest, which alone
+    is on a shortest path: the load of another network (mid_messy_dir_int_2000: 1954 of 2000 nodes, and none after)."""
+
+    def loads(self, edges, directed):
+        if not shutil.which("Rscript"):
+            self.skipTest("R")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            g = t / "in" / "parallel"
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text(json.dumps({"n": 4, "directed": directed, "weighted": True,
+                                                     "tags": ["multi_edges", "weighted"]}))
+            (g / "edges.csv").write_text("from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
+            env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
+            r = subprocess.run(["Rscript", "oracles/r_centrality_extra.R"], cwd=ROOT / "harness", env=env,
+                               capture_output=True, text=True)
+            if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
+                self.skipTest("sna for R")
+            self.assertEqual(r.returncode, 0, r.stderr[-500:])
+            out = t / "out" / "sna" / "parallel" / "cx_load_weighted_definition.csv"
+            return [float(x) for x in out.read_text().split()[1:]]
+
+    def test_the_shortest_of_parallel_edges_counts_wherever_it_stands(self):
+        """0 -> 1 -> 2 -> 3 of lengths 1 and an arc 0 -> 3 of length 3.5: the way over 1 and 2 is the shorter one, and
+        would not be if 1 -> 2 had the length 9 of its parallel arc. An undirected edge may be written either way round."""
+        if str(ROOT / "fuzz") not in sys.path:
+            sys.path.insert(0, str(ROOT / "fuzz"))
+        import causes
+        for directed, long in ((True, (1, 2, 9.0)), (False, (2, 1, 9.0))):
+            edges = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (0, 3, 3.5)]
+            want = causes._load(4, directed, edges)
+            self.assertEqual(want, [0.0, 2.0, 2.0, 0.0] if directed else [0.0, 4.0, 4.0, 0.0])
+            self.assertNotEqual(causes._load(4, directed, [x for x in edges if x[:2] != (1, 2)] + [long]), want)
+            for order in (edges + [long], [long] + edges):
+                self.assertEqual(causes._load(4, directed, order), want)
+                self.assertEqual(causes._sna_load(4, directed, order), want)
+                self.assertEqual(self.loads(order, directed), want, (directed, order))
+
+
 class ReasonsOfOtherScripts(unittest.TestCase):
     """r_inference.R reads the whole manifest and declined every entry of sna on fewer than two nodes, those of
     other scripts too, so that their silence would have counted as explained; and it and r_css.R had a loop of
@@ -1305,7 +1346,7 @@ class ReasonsOfOtherScripts(unittest.TestCase):
             env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
             r = subprocess.run(["Rscript", f"oracles/{script}"], cwd=ROOT / "harness", env=env, capture_output=True,
                                text=True)
-        if r.returncode == 3 or "there is no package" in r.stderr:
+        if r.returncode == 3 or re.search("no package called .sna.", r.stderr):
             self.skipTest("sna for R")
         self.assertEqual(r.returncode, 0, r.stderr[-500:])
         found = [m for m in map(unit.CELL_DECLINED.match, (r.stdout + r.stderr).splitlines()) if m]

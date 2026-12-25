@@ -11,6 +11,7 @@ on:
       - "data/findings.json"
       - "data/findings_rule.md"
       - "scripts/reproductions.py"
+      - "harness/tools/*.py"
       - "harness/tools/locks/**"
       - "harness/oracles/envs/**"
       - ".github/workflows/reproductions.yml"
@@ -22,8 +23,14 @@ concurrency:
   group: reproductions-${{ github.ref }}
   cancel-in-progress: true
 
-env:
+env:              # every file of the repository a Python program opens is recorded (scripts/opened.py)
+  PYTHONPATH: ${{ github.workspace }}/scripts/trace_opens
+  OPENED: /tmp/opened
   NETORACLES_ORACLE_ENVS: /home/runner/oracle-envs
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
 
 jobs:
   plan:
@@ -39,6 +46,9 @@ jobs:
       - run: python scripts/reproductions.py check
       - id: e
         run: echo "envs=$(python scripts/reproductions.py envs)" >> "$GITHUB_OUTPUT"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check reproductions.yml
 
   run:
     needs: plan
@@ -84,3 +94,6 @@ jobs:
       - name: Run
         run: python scripts/reproductions.py run --env "${{ matrix.env }}" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -eo pipefail {0}
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check reproductions.yml

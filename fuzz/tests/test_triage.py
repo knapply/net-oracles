@@ -51,6 +51,84 @@ KEY = {"entry": "e", "tool": "x", "class": "harness", "group": "H0", "alone": ["
 NAN = float("nan")
 
 
+class Processes(unittest.TestCase):
+    """The graphs of a run are judged apart from each other, so in several processes as in one."""
+
+    def tree(self, root: Path) -> None:
+        for i, w in enumerate((2.0, 3.0, 9.0, 40.0, 1.0)):
+            g = f"g{i}"
+            (root / "graphs" / g).mkdir(parents=True)
+            (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                {"n": 2, "directed": False, "weighted": True, "tags": ["weighted", f"t{i % 2}"]}))
+            (root / "graphs" / g / "edges.csv").write_text("from,to,weight\n" + f"0,1,{w}\n" * (i + 1))
+            for o, v in (("x", w), ("y", 1.0)):
+                (root / "values" / o / g).mkdir(parents=True)
+                (root / "values" / o / g / "e.csv").write_text(f"value\n{v}\n")
+
+    def test_the_same_result_from_any_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            key, a, b = dict(KEY, within={"abs": 10.0}), {}, {}
+            one, three = (triage.triage(Path(tmp), MANIFEST, {("e", "x"): [key]}, jobs=j, spent=s)
+                          for j, s in ((1, a), (3, b)))
+        self.assertEqual([r["graph"] for r in one["rows"]], ["g0", "g1", "g2", "g3"])
+        self.assertEqual({r["status"] for r in one["rows"]}, {"known", "unknown"})
+        self.assertEqual(json.dumps(one), json.dumps(three))
+        self.assertEqual({k for k in a if k.startswith("graph ")}, {f"graph g{i}" for i in range(5)})
+        self.assertEqual(set(a), set(b))
+
+    def test_an_error_in_a_process_ends_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            (Path(tmp) / "values" / "x" / "g3" / "e.csv").write_text("value\nNaN\n")       # no cell of the format
+            for j in (1, 3):
+                self.assertRaises(ValueError, triage.triage, Path(tmp), MANIFEST, {}, jobs=j)
+
+    def test_a_file_is_read_as_its_cells_are(self):
+        from runner import cells
+        text = "value\n1 1.5 1\n-0.0\n\nNA nan inf -inf NA\n 2  1e-3 \n1.5\n"
+        for t in (text, text[:-1], "value\n", "value", "", "value\n\n\n"):
+            mine = triage.parse_values(t)
+            self.assertEqual([repr(x) for x in mine], [repr(x) for x in cells.parse_text(t)], repr(t))
+        self.assertEqual([cells.kind(x) for x in triage.parse_values(text)[3]], ["NA", "nan", "inf", "-inf", "NA"])
+        for bad in ("value\n1\n1 1e999\n", "value\nNaN\n", "value\n1,2\n"):
+            self.assertRaises(cells.CellError, triage.parse_values, bad)
+
+    def test_the_values_of_a_graph(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.tree(Path(tmp))
+            v = Path(tmp) / "values"
+            (v / "z" / "g0").mkdir(parents=True)
+            (v / "z" / "g0" / "e.csv").write_text("value\n2.0\n")
+            files = triage.Values(v, "g0")
+            for o in ("x", "y", "z", "none"):
+                self.assertEqual(files.of(o, "e"), triage.read_values(v / o / "g0" / "e.csv"), o)
+            self.assertIs(files.of("x", "e"), files.of("z", "e"))
+            self.assertIsNone(files.of("x", "f"))
+            files.next()
+            (v / "x" / "g0" / "e.csv").write_text("value\n5.0\n")
+            self.assertEqual(files.of("x", "e"), [5.0])
+
+
+class CauseOnce(unittest.TestCase):
+    def test_a_cause_is_judged_once_on_the_same_values(self):
+        """Several keys, and the other sides a key is asked about, name one cause; its answer is kept with the values it is
+        of, and other values are judged anew."""
+        calls, memo = [], {}
+        saved = triage.cmod.holds
+        triage.cmod.holds = lambda c, n, edges, directed, t, o, *tol: calls.append(c) or t == [2.0]
+        try:
+            key = {"entry": "e", "tool": "x", "cause": "no_ties", "within": {"abs": 10.0}}
+            for t, want in (([2.0], True), ([3.0], False)):
+                o = [1.0]
+                for _ in range(3):
+                    fits = triage.within_fn(("x", "y"), t, o, "values", n=2, graph=lambda: ([], False), memo=memo)
+                    self.assertIs(fits(key), want)
+        finally:
+            triage.cmod.holds = saved
+        self.assertEqual(len(calls), 2)
+
+
 class Lines(unittest.TestCase):
     def test_a_line_shows_the_rows_that_give_it_its_status(self):
         """Two graphs a key explains and one it does not: the line says 1 and names that graph, its tags and its
@@ -161,11 +239,8 @@ class Within(unittest.TestCase):
         chord = [*path, (0, 2, 1.0)]                         # three nodes all tied are never missed
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts], [parts, square]))
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts, square[:3]], [parts, square]))
-        # networkx's sets stand by their node connectivity, not by networkx's word: a set of its own that is too large
-        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)
-        said = {1: [set(range(5))], 2: [set(range(5))]}
-        with mock.patch("networkx.k_components", return_value=said):
-            self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
+        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)          # the tail hangs on one node
+        self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
         ring = [(v, (v + 1) % 5, 1.0) for v in range(5)]
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, ring, False, [wrong[0]], list(wrong)))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
@@ -414,7 +489,7 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
     def test_two_laws_apart_bear_out_the_third_sides_fault(self):
         from fuzz import leiden_runs
         a, b = self.sample((5, 190), (3, 10)), self.sample((4, 150), (5, 50))
-        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200)
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200))
         got = self.judged(a, b, one)
         self.assertEqual(got, {("leidenalg", "networkx"): "known", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "known"})
         # a sample as short of both that is not what one iteration gives
@@ -499,11 +574,12 @@ class NamedWithinRounding(unittest.TestCase):
                             {e + "_as_graphblas": {"definition": read}}, tags=meta["tags"])
             self.assertEqual(set(got.values()), want)
 
-    def test_the_last_of_parallel_edges(self):
+    def test_parallel_edges_once(self):
         text = "from,to,weight\n1,0,2.0\n0,1,3.0\n2,2,1.0\n"
-        self.assertEqual(triage.last_edges(text, False), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
-        self.assertEqual(triage.last_edges(text, True), text)
-        self.assertEqual(triage.last_edges("from,to\n1,0\n1,0\n", True), "from,to\n1,0\n")
+        self.assertEqual(triage.edges_once(text, False, -1), "from,to,weight\n1,0,3.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, False, 0), "from,to,weight\n1,0,2.0\n2,2,1.0\n")
+        self.assertEqual(triage.edges_once(text, True, -1), text)
+        self.assertEqual(triage.edges_once("from,to\n1,0\n1,0\n", True, 0), "from,to\n1,0\n")
 
 
 class Cause(unittest.TestCase):
@@ -705,7 +781,7 @@ class Cause(unittest.TestCase):
             sides = {"leidenalg": other, "networkx": nx, "pyigraph": other}
             return committed("leiden_seeds_cpm", sides, edges, meta["n"], tags=meta["tags"]).get(("leidenalg", "networkx"))
         ties = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
-        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200)
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200))
         self.assertEqual(status(one), "known")
         self.assertEqual(status([less] * 150 + [least] * 50), "unknown")                           # as short, another sample
         self.assertEqual(status([*one[:199], best]), "unknown")                                    # one seed of 200 is off
@@ -833,7 +909,8 @@ class Cause(unittest.TestCase):
                 held = entry == "tree_minimal_branching"
                 got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True,
                                 named={f"{entry}_as_networkx": {"definition": [reading]}} if held else None)
-                self.assertEqual(set(got.values()), {want if held else "known"}, entry)
+                # the greatest of the two arcs is 1e12: 0.001 is nobody's value there
+                self.assertEqual(set(got.values()), {want if held else "unknown" if entry == "tree_max_arborescence" else "known"}, entry)
         import networkx as nx
         sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
         import readings_definition_oracle as readings
@@ -891,7 +968,9 @@ class Cause(unittest.TestCase):
                                       "3,4,1.943725\n")
         tags = ["fractional_weights", "loops", "not_strongly_connected", "onemode", "unsorted_edges", "weighted"]
         hubs = [0.0, 0.1339745962155, 3.4e-13, 0.0, 3.4e-13, 0.3660254037842, 0.5, 0.0]
-        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "known"), ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
+        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.25, 0.0, 0.0, 0.25], "known"),
+                         ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),      # of two signs the one more entries have: 3
+                         ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
                          ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0], "unknown")):
             got = committed("hits_hubs_networkx", {"definition": [x if x > 1e-9 else 0.0 for x in hubs], "graphblas": hubs,
                                                    "sknetwork": sk}, edges, 8, directed=True, tags=tags)
@@ -1007,6 +1086,8 @@ class CausesOfSeed20261230929(unittest.TestCase):
         path = [(i, i + 1, 5.0) for i in range(117)]
         self.assertAlmostEqual(causes.derived("potential_digits", 118, path, False) / (6 * 2.0 ** -53 * 117), 1.0, places=6)
         self.assertEqual(causes.derived("potential_digits", 118, path[1:], False), 0.0)      # not connected
+        self.assertAlmostEqual(causes.derived("potential_digits_pairs", 118, path, False)
+                               / causes.derived("potential_digits", 118, path, False), 118 * 117 / 2, places=6)
 
     def test_a_key_whose_reading_is_missing_is_named(self):
         known = {("e", "x"): [{"same_as": "definition/e_as_x"}], ("e", "y"): [{}]}
@@ -1101,6 +1182,25 @@ class WhenAgainstChanged(unittest.TestCase):
         st = run({"definition": [1.0], "x": [1.0], "y": [2.0]}, [KEY, dict(KEY, tool="*", when=["weighted"])])
         self.assertEqual(st[("x", "y")], "known")
 
+
+
+class CasesNameASide(unittest.TestCase):
+    """A saved case names a side of its entry or `*`: with any other word it fails every night as not reproduced."""
+
+    @staticmethod
+    def strangers(cases: Path, manifest: dict) -> list[str]:
+        read = {d.parent.name: json.loads(d.read_text()) for d in sorted(cases.glob("*/case.json"))}
+        return [f"{name}: {c['tool']}" for name, c in read.items() if c["tool"] not in ("*", *manifest[c["entry"]]["oracles"])]
+
+    def test_the_saved_cases(self):
+        self.assertEqual(self.strangers(ROOT / "fuzz" / "cases", triage.load_manifest(ROOT / "harness" / "manifest")), [])
+
+    def test_a_planted_word(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, tool in (("a", "any"), ("b", "*"), ("c", "x")):
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / "case.json").write_text(json.dumps({"entry": "e", "tool": tool}))
+            self.assertEqual(self.strangers(Path(tmp), {"e": {"oracles": {"x": {}}}}), ["a: any"])
 
 
 class CaseOfADeclaredKey(unittest.TestCase):

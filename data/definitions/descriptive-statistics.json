@@ -388,8 +388,8 @@
      "definition_gives": "Every node has \\(k_i=0\\): \\(C_i\\) is 0/0, not defined; the average over defined nodes is an empty mean.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -408,13 +408,13 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -430,7 +430,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -450,12 +450,12 @@
       },
       "graphblas": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node). It differs as the manifest declares on others (pair: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -523,7 +523,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -543,12 +543,12 @@
       },
       "graphblas": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse). It differs as the manifest declares on others (empty: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "tnet": {
@@ -564,7 +564,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
@@ -589,7 +589,7 @@
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -611,9 +611,9 @@
      "definition_gives": "The neighbour sets are sets: parallel edges do not change \\(C_i\\) in the simple reading.",
      "tools": {
       "networkx": {
-       "status": "differs",
-       "behaviour": "nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight);",
-       "source": "conventions.json nxo_directed_clustering / nxo_directed_clustering_weighted"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
        "status": "agrees",
@@ -632,12 +632,12 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json clustering / clustering_zero"
       },
       "bctpy": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und). It differs as the manifest declares on others (multi_loops_dir: nxo_directed_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -1050,8 +1050,8 @@
      "definition_gives": "With fewer than two neighbours there is no pair \\(u<w\\): the sums are empty and the coefficient is 0/0; implementations may report 0.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1061,8 +1061,8 @@
      "definition_gives": "No neighbours: empty sums.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1072,8 +1072,8 @@
      "definition_gives": "Empty sums for isolates.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate, gnp_und_sparse).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: square_clustering; two_triangles_isolate: square_clustering; gnp_und_sparse: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1083,8 +1083,8 @@
      "definition_gives": "Not part of the simple graph on which \\(q,a\\) are defined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1094,13 +1094,13 @@
      "definition_gives": "Neighbour sets and degrees are of the simple graph; parallel edges do not enter.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json square_clustering / square_clustering",
        "measure": "square_clustering"
       }
@@ -1111,13 +1111,13 @@
      "definition_gives": "The pairwise formula is stated for undirected graphs.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (karate).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (karate: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
        "status": "no_value",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins); the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+').",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once; the reference counts each edge. graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+').",
        "source": "conventions.json square_clustering / square_clustering",
        "measure": "square_clustering"
       }
@@ -1139,8 +1139,8 @@
      "definition_gives": "Leaves have no common neighbour other than the centre: \\(q=0\\), so \\(C_4=0\\) for the centre.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (star8: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1151,7 +1151,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women). It differs as the manifest declares on others (twomode_random: square_clustering).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1192,8 +1192,8 @@
      "definition_gives": "The denominator is 0: not defined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (empty: nxo_successor_transitivity).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1203,8 +1203,8 @@
      "definition_gives": "No node has two successors: the denominator is 0: not defined.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (pair: nxo_successor_transitivity).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1630,20 +1630,19 @@
      "definition_gives": "Not possible ties in the simple form, so excluded from \\(m\\); counted in the loop form. Counting them in \\(m\\) over the pairs of distinct nodes mixes the two: one edge and one loop on two nodes would give 2.",
      "tools": {
       "igraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one and self-loops are ignored;",
-       "source": "conventions.json density / density",
-       "measure": "density"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
        "status": "differs",
@@ -1653,8 +1652,8 @@
        "finding": "F070"
       },
       "gephi": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1664,20 +1663,19 @@
      "definition_gives": "The proportion of tied pairs counts distinct ties; the mean number of ties per pair counts each parallel edge and can pass 1.",
      "tools": {
       "igraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "pyigraph": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "sna works on adjacency matrices, so parallel edges collapse to one and self-loops are ignored;",
-       "source": "conventions.json density / density",
-       "measure": "density"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "ergm": {
        "status": "differs",
@@ -1687,8 +1685,8 @@
        "finding": "F070"
       },
       "gephi": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: density; multi_loops_dir: density).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2142,7 +2140,7 @@
       },
       "graphblas": {
        "status": "differs",
-       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one (the last weight wins);",
+       "behaviour": "graphblas-algorithms accepts only Graph and DiGraph, so parallel edges count once;",
        "source": "conventions.json nxo_node_reciprocity / nxo_node_reciprocity"
       }
      }

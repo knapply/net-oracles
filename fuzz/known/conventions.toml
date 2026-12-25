@@ -149,7 +149,7 @@ class = "convention"
 group = "C6"
 against = ["definition"]
 when = ["loops"]
-within = {abs = 8.5}
+within = {derived = "loop_current_gap"}
 cause = "loops_carry_current_weighted"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -177,17 +177,6 @@ within = {cubes = 0.083334}
 cause = "loops_carry_current"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
-
-[[key]]
-entry = "cx_cfb_raw"
-tool = "netrankr"
-class = "convention"
-group = "C7"
-against = ["definition", "networkx"]
-within = {peak = 2.0}
-when = ["multi_edges"]
-cause = "parallel_edges_collapsed"
-what = "Parallel edges: collapsed or merged by the tool"
 
 [[key]]
 entry = "betweenness_weighted_strength"
@@ -237,7 +226,6 @@ tool = "networkx"
 class = "convention"
 group = "C9"
 against = ["definition", "igraph", "graphtool"]
-alone = ["igraph"]
 # twice the largest of the same graphs, 0.098; the four nights gave 0.04
 # only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
 # so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
@@ -307,6 +295,8 @@ tool = "keyplayer"
 class = "convention"
 group = "C14"
 against = ["definition", "pyigraph"]
+# one node whose loops weigh 0 (graph f0eb558584c9 of teeth.json): the definition declines every weight of 0, and
+# nobody but python-igraph answers. The cause computes its value from the graph by Borgatti's equation 14: 1, the node itself
 alone = ["pyigraph"]
 when = ["isolates"]
 within = {nonfinite = "tool"}
@@ -733,6 +723,19 @@ other = [nan]
 cause = "total_weight_zero"
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
 
+# Found when graph-tool 4.6 took the place of 4.1, which gave nan or -inf (fuzz.md C33).
+[[key]]
+entry = "modularity_weighted"
+tool = "graphtool"
+class = "convention"
+group = "C33"
+when = ["zero_weights", "negative_weights"]
+within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
+cause = "total_weight_zero"
+what = "graph-tool's modularity is 0 where the total weight is 0, as its documentation says, and modularity is 0/0 there; scoped as NetworkX's key"
+
 # Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
 [[key]]
 entry = "gm_modularity_weighted"
@@ -1046,9 +1049,22 @@ tool = "*"
 class = "convention"
 group = "C53"
 against = ["graphtool", "igraph"]
-within = {abs = 1.0}
+within = {derived = "leading_parts_spread"}
 cause = "leading_eigenvalue_of_parts"
-what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 1 at both"
+what = "Two parts of the network share the leading eigenvalue, so its eigenvector is not unique (the definition gives none): on two pairs of nodes joined both ways igraph gives 1 at one pair and 0 at the other, graph-tool 4.6 1 and -0.19 (4.1 gave 1 at both)"
+
+# Found when graph-tool 4.6 was run on the graphs of a deep fuzz (s007_gnp_sparse, s063_components), 4.1 the same; fuzz.md, C53.
+[[key]]
+entry = "eigenvector"
+tool = "*"
+class = "convention"
+group = "C53"
+against = ["graphtool", "pyigraph"]
+when = ["undirected"]
+within = {derived = "leading_parts_spread"}
+cause = "leading_eigenvalue_of_parts"
+outside = true
+what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
 # graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
 [[key]]
@@ -1101,6 +1117,7 @@ tool = "*"
 class = "convention"
 group = "C34"
 # no more than that two divisions of n nodes have at most n - 1 groups more or less; the cause judges every row
+# (that it is a stable division), not how often the library returns it: a wrong rate would pass
 within = {derived = "group_number_span"}
 cause = "stable_divisions"
 what = "Each library stops at one of the stable divisions, and at each at its own rate: on 5 joined nodes and 5 isolates the two groups 2 8 9 and 3 7 have modularity 1/9 and the 5 nodes as one group 0, no node gains by leaving either, and in 1,000 seeds python-igraph returns the one group in 208, leidenalg in 149, NetworKit in 12 and NetworkX in none"
@@ -1112,6 +1129,7 @@ tool = "*"
 against = ["leidenalg", "pyigraph"]
 class = "convention"
 group = "C34"
+# as for leiden_seeds: every row is judged, not how often the library returns it
 within = {derived = "group_number_span"}
 cause = "stable_divisions_cpm"
 what = "Each library stops at one of the stable divisions, and at each at its own rate: on a two-mode network of 58 nodes and 133 edges the best division (CPM quality 0.2924, one group of 30) is leidenalg's in 125 of 200 seeds and python-igraph's in 37, whose most frequent one has 0.2545 (138 seeds)"

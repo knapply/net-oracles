@@ -20,13 +20,17 @@ on:
       - "scripts/**"
       - "fuzz/*.py"
       - "harness/*.py"
-      - "harness/oracles/system_run.py"
-      - "harness/sizes/sized.py"
+      - "harness/oracles/**"
+      - "harness/sizes/**"
       - "agreement/**"
       - "data/**"
       - "fuzz/known/**"
       - "harness/platforms/**"
       - "harness/manifest/**"
+      - "harness/*.tsv"
+      - "harness/golden/.hashes"
+      - "answers/**"
+      - "packs/requirements.txt"
       - ".github/workflows/agreement.yml"
 
 permissions:
@@ -35,6 +39,14 @@ permissions:
 concurrency:
   group: agreement-${{ github.ref }}
   cancel-in-progress: true
+
+env:              # every file of the repository a Python program opens is recorded (scripts/opened.py)
+  PYTHONPATH: ${{ github.workspace }}/scripts/trace_opens
+  OPENED: /tmp/opened
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
 
 jobs:
   agreement:
@@ -77,6 +89,7 @@ jobs:
           fi
           sha256sum "dist/refpack-$TAG.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Judge and check
+        if: ${{ !cancelled() }}
         env:
           TAG: ${{ steps.pin.outputs.tag }}
         run: |
@@ -109,6 +122,7 @@ jobs:
           echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Trace, and a planted untraceable row fails it
+        if: ${{ !cancelled() }}
         run: |
           python3 scripts/agreement.py trace
           plant=$(mktemp -d)
@@ -121,8 +135,9 @@ jobs:
           fi
           grep -q '^degree/planted-tool: checked-agrees but no judged row' planted.txt
           echo "planted untraceable row refused: $(head -1 planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Pages current
-        run: python3 scripts/build.py --check
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check agreement.yml
 
   sized:
     runs-on: ubuntu-latest
@@ -169,6 +184,7 @@ jobs:
             test "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" || { echo "::error::$f is not the pinned $sha"; exit 1; }
           done < sized.txt
       - name: Judge and check
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           python3 scripts/sized_agreement.py check --assets dist --tables tables | tee -a "$GITHUB_STEP_SUMMARY"
@@ -187,3 +203,6 @@ jobs:
           d=${DIGEST#sha256:}
           echo "$d" | grep -Eqx '[0-9a-f]{64}' || { echo "::error::no artifact digest for $NAME"; exit 1; }
           echo "artifact-sha256 $NAME $d" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every file read here starts this workflow
+        if: ${{ !cancelled() }}
+        run: python scripts/opened.py check agreement.yml

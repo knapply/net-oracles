@@ -10,17 +10,24 @@ one of the Java tools, `gephi` and `jgrapht`, `boost`, a C++ program compiled ag
 it, the right one). It also says in one line who meets it, `affected_if`. A convention or a limitation may
 carry a program too. What makes a finding a defect is data/findings_rule.md.
 
+A finding that the lock has outgrown stays, with the version that showed it: `fixed_in` names a version without it
+and holds what the program prints there (`output`), and with that version or a later one in the lock the program has
+to print that: the repair is shown by a run as the defect was, and a defect that comes back is seen.
+
     python3 scripts/reproductions.py check               # static: no tool needed
     python3 scripts/reproductions.py envs                # the environments that hold one, a JSON list
     python3 scripts/reproductions.py run --env main      # run them and compare what they print
     python3 scripts/reproductions.py run --env main --only F001 --python /path/to/python
 
 `check` refuses a defect without a program, without its output, with a program that does not parse or
-uses a name it never defines, or recorded for another version than the lock installs; a defect without
+uses a name it never defines, or recorded for another version than the lock installs (unless `fixed_in` says what the
+repaired version prints, and that is not what the defect printed); a defect without
 `affected_if`, or whose texts speak of this repository's own runs, seeds, commits, files or earlier wordings
 (a reader outside can use none of them; INTERNAL); and a program that fills in a missing value itself with a
 number it is recorded to print, so that the wrong value could be the program's and not the tool's
-(own_fallbacks: Katz centrality of the graphblas backend was published as 0 where it returns nothing). `run` compares
+(own_fallbacks: Katz centrality of the graphblas backend was published as 0 where it returns nothing); and a program
+that takes its input from this repository (BORROWED): it writes the input out in full and hands it to the tool itself, so
+that no step of ours can have made the error (sna was once blamed for the 0/1 matrix our script gave it). `run` compares
 the printed text token by token: numbers within a relative 1e-6 (or 1e-9 absolute), anything else
 exactly. The `reproductions` workflow runs both, every environment from its lock.
 Standard library only.
@@ -55,7 +62,7 @@ PACKAGES = {"networkx": (LOCKS / "main.txt", "networkx"), "pyigraph": (ENVS / "p
             "jgrapht": (LOCKS / "downloads.txt", "jgrapht-core"), "concorr": (LOCKS / "r.txt", "concorR"),
             "graphtool": (LOCKS / "graph-tool.conda.lock", "graph-tool"),
             "boost": (LOCKS / "system-linux-64.conda.lock", "libboost-headers"),
-            "bct": (LOCKS / "downloads.txt", "BCT")}
+            "bct": (LOCKS / "downloads.txt", "BCT"), "nauty": (ENVS / "pynauty.txt", "pynauty")}
 # environment -> the jars of downloads.txt its programs run on (name without its version)
 JARS = {"gephi": ("gephi-toolkit",), "jgrapht": ("jgrapht-core", "jgrapht-io", "jheaps", "antlr4-runtime", "apfloat")}
 JAVA_FLAGS = ["-Djava.awt.headless=true"]
@@ -68,6 +75,11 @@ TEXTS = ("title", "affected_if", "observed", "expected", "evidence")
 FILLS = ("nan", "inf", "-inf", "none", "na")
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)")
 REL, ABS = 1e-6, 1e-9
+
+
+# what a program would need to take its input from this repository: its modules, its networks, its settings
+BORROWED = re.compile(r"\bharness\b|\bfixtures?\b|\bgolden\b|_oracle\b|\bsys\.path\b|\bsource\(|NETORACLES|"
+                      r"\bedges\.csv\b|\bmeta\.json\b|^\s*(?:import|from) (?:common|unit|tool_common|runner|fuzz)\b", re.M)
 
 
 def lock_version(tool: str, env: str) -> str | None:
@@ -83,6 +95,18 @@ def lock_version(tool: str, env: str) -> str | None:
         if m:
             return m.group(1).replace("_", "-")
     return None
+
+
+def outgrown(f: dict) -> bool:
+    """Whether the lock installs the version that `fixed_in` names, or a later one."""
+    fixed, want = (f.get("fixed_in") or {}).get("version"), lock_version(f["tool"], f["reproduction_env"])
+    a, b = (tuple(map(int, re.findall(r"\d+", v or ""))) for v in (fixed, want))
+    return bool(a and b) and b >= a
+
+
+def expected_output(f: dict) -> str:
+    """What the program prints with the version of the lock: the defect, or its repair."""
+    return f["fixed_in"]["output"] if outgrown(f) else f["reproduction_output"]
 
 
 def undefined_names(code: str) -> list[str]:
@@ -203,17 +227,30 @@ def problems_of(f: dict) -> list[str]:
             ast.parse(code)
         except SyntaxError as e:
             return out + [f"the program does not parse: {e}"]
+        lock = PACKAGES.get(f["tool"], (None,))[0]
+        here = LOCKS / "main.txt" if env == "main" else ENVS / f"{env}.txt"
+        if lock and env != "graph-tool" and lock != here:
+            out.append(f"the environment {env} does not install {f['tool']}: {lock.name} does")
         missing = undefined_names(code)
         if missing:
             out.append(f"the program never defines {', '.join(missing)}")
         if not any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "print" for n in ast.walk(ast.parse(code))):
             out.append("the program prints nothing")
+    borrowed = BORROWED.search(code)
+    if borrowed:
+        out.append(f"the program takes something from this repository ({borrowed.group(0).strip()}): write its input out in full")
     own = own_fallbacks(code, env, output)
     if own:
         out.append(f"the program itself writes {', '.join(own)} where the tool gives no value, and prints it")
     want = lock_version(f["tool"], env)
     if want is None:
         out.append(f"no lock names the tool {f['tool']}")
+    elif outgrown(f):
+        fixed = f["fixed_in"].get("output")
+        if not fixed:
+            out.append(f"the lock installs {want}, which no longer shows it: fixed_in needs the output of the program there")
+        elif same(fixed, output):
+            out.append("fixed_in.output is what the defect printed: the program does not show the repair")
     elif not re.search(rf"(?<![\d.]){re.escape(want)}(?![\d.]*\d)", f["version"]):
         out.append(f"recorded for version {f['version']!r}, the lock installs {want}: run it again and record that version")
     return out
@@ -276,8 +313,8 @@ def command(env: str, path: Path, python: str | None) -> list[str]:
     return [python or sys.executable, str(path)]
 
 
-def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[bool, str, str]:
-    """(it prints what is recorded, stdout, stderr) of one finding's program."""
+def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[bool | None, str, str]:
+    """(it prints what is recorded, stdout, stderr) of one finding's program; None in place of the first where it could not run."""
     env = f["reproduction_env"]
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / ("Repro.java" if env in JARS else {"r": "repro.R", "boost": "repro.cpp", "octave": "repro.m"}.get(env, "repro.py"))
@@ -290,7 +327,11 @@ def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[b
             p = subprocess.run(command(env, path, python), cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return False, "", f"no answer within {timeout:g} s"
-        return p.returncode == 0 and same(p.stdout, f["reproduction_output"]), p.stdout, p.stderr
+        except (OSError, subprocess.CalledProcessError) as x:       # no interpreter, or a program that does not compile
+            return None, "", str(x)
+        if p.returncode and not p.stdout.strip():                   # it ended before it printed anything
+            return None, "", p.stderr or f"exit status {p.returncode}"
+        return p.returncode == 0 and same(p.stdout, expected_output(f)), p.stdout, p.stderr
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -315,16 +356,18 @@ def main(argv: list[str] | None = None) -> int:
               f"reproduction; {len(bad)} problem(s)")
         return 1 if bad else 0
     todo = [f for f in findings if f.get("reproduction_env") == a.env and (not a.only or f["id"] in a.only)]
-    failed = []
+    failed, idle = [], []
     for f in todo:
         ok, out, err = run_one(f, a.python)
-        print(f"== {f['id']} {f['tool']} {f['version']}: {'reproduced' if ok else 'NOT AS RECORDED'}")
+        word = f"no longer shown, fixed in {f['fixed_in']['version']}" if outgrown(f) else "reproduced"
+        print(f"== {f['id']} {f['tool']} {f['version']}: {word if ok else 'COULD NOT RUN' if ok is None else 'NOT AS RECORDED'}")
         print(out.rstrip())
         if not ok:
-            failed.append(f["id"])
-            print(f"-- recorded:\n{f['reproduction_output']}\n-- stderr:\n{err[-3000:]}")
-    print(f"{len(todo)} reproductions in {a.env}, {len(failed)} not as recorded {' '.join(failed)}")
-    return 1 if failed or not todo else 0
+            (idle if ok is None else failed).append(f["id"])
+            print(f"-- recorded:\n{expected_output(f)}\n-- stderr:\n{err[-3000:]}")
+    print(f"{len(todo)} reproductions in {a.env}, {len(failed)} not as recorded {' '.join(failed)}, "
+          f"{len(idle)} could not run {' '.join(idle)}")
+    return 1 if failed or idle or not todo else 0
 
 
 if __name__ == "__main__":

@@ -255,6 +255,22 @@ degree_in_as_bct:
         the degrees on the binary matrix a BCT call takes: one arc per ordered pair and no
         loops. (entry degree_in)
 
+degree_in_as_sna:
+  params: {fn: reading, of: degree_in, tool: sna, graph: [no_loops]}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the definition of degree_in on the network as sna reads it: loops left out"
+
+degree_out_as_sna:
+  params: {fn: reading, of: degree_out, tool: sna, graph: [no_loops]}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "the definition of degree_out on the network as sna reads it: loops left out"
+
 degree_out_as_bct:
   params: {fn: reading, of: degree_out, tool: bct, graph: [no_loops, one_edge]}
   applies_to: directed
@@ -685,8 +701,8 @@ katz_as_graphblas:
         graphblas-algorithms' katz_centrality (Apache-2.0): the iteration x <- alpha A^T x +
         beta on sparse vectors, where beta is added only where A^T x has an entry. A node keeps
         an entry while one of its in-neighbours has one, so what is left are the nodes some
-        closed walk leads to, and the others are read as 0. A holds one arc per pair, with the
-        last weight; alpha is the oracle script's, from the network as given. Unit norm (0
+        closed walk leads to, and the others are read as 0. Parallel arcs add
+        their weights; alpha is the oracle script's, from the network as given. Unit norm (0
         everywhere when no entry is left). (entry katz)
 
 katz_weighted_as_graphblas:
@@ -700,97 +716,77 @@ katz_weighted_as_graphblas:
         graphblas-algorithms' katz_centrality (Apache-2.0): the iteration x <- alpha A^T x +
         beta on sparse vectors, where beta is added only where A^T x has an entry. A node keeps
         an entry while one of its in-neighbours has one, so what is left are the nodes some
-        closed walk leads to, and the others are read as 0. A holds one arc per pair, with the
-        last weight; alpha is the oracle script's, from the network as given. Unit norm (0
+        closed walk leads to, and the others are read as 0. Parallel arcs add
+        their weights; alpha is the oracle script's, from the network as given. Unit norm (0
         everywhere when no entry is left). (entry katz_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of katz_weighted, whose undefined_reason says why.
 
 pagerank_as_graphblas:
-  params: {fn: reading, of: pagerank, tool: graphblas, graph: [last_edge], with: {loops: once}, edgeless: 0}
+  params: {fn: reading, of: pagerank, tool: graphblas, with: {loops: once}, edgeless: 0}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank on the network as graphblas reads it: parallel edges as one,
-        with the weight of the last; an undirected loop counted once; 0 for every node of a
-        network without edges
+        the definition of pagerank on the network as graphblas reads it: an undirected loop
+        counted once; 0 for every node of a network without edges
 
 pagerank_personalized_as_graphblas:
-  params: {fn: reading, of: pagerank_personalized, tool: graphblas, graph: [last_edge], with: {loops: once}, edgeless: 0}
+  params: {fn: reading, of: pagerank_personalized, tool: graphblas, with: {loops: once}, edgeless: 0}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_personalized on the network as graphblas reads it: parallel
-        edges as one, with the weight of the last; an undirected loop counted once; 0 for every
-        node of a network without edges
+        the definition of pagerank_personalized on the network as graphblas reads it: an
+        undirected loop counted once; 0 for every node of a network without edges
 
 pagerank_weighted_as_graphblas:
-  params: {fn: reading, of: pagerank_weighted, tool: graphblas, graph: [last_edge], with: {loops: once}, edgeless: 0}
+  params: {fn: reading, of: pagerank_weighted, tool: graphblas, with: {loops: once}, edgeless: 0}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_weighted on the network as graphblas reads it: parallel edges
-        as one, with the weight of the last; an undirected loop counted once; 0 for every node
-        of a network without edges
+        the definition of pagerank_weighted on the network as graphblas reads it: an undirected
+        loop counted once; 0 for every node of a network without edges
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
 
 pagerank_networkx_as_graphblas:
-  params: {fn: reading, of: pagerank_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: pagerank_networkx, tool: graphblas, edgeless: 0}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_networkx on the network as graphblas reads it: parallel edges
-        as one, with the weight of the last; 0 for every node of a network without edges
+        the definition of pagerank_networkx on the network as graphblas reads it: 0 for every
+        node of a network without edges
 
 pagerank_personalized_networkx_as_graphblas:
-  params: {fn: reading, of: pagerank_personalized_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: pagerank_personalized_networkx, tool: graphblas, edgeless: 0}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_personalized_networkx on the network as graphblas reads it:
-        parallel edges as one, with the weight of the last; 0 for every node of a network
-        without edges
+        the definition of pagerank_personalized_networkx on the network as graphblas reads it: 0
+        for every node of a network without edges
 
 pagerank_uniform_dangling_as_graphblas:
-  params: {fn: reading, of: pagerank_uniform_dangling, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: pagerank_uniform_dangling, tool: graphblas, edgeless: 0}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_uniform_dangling on the network as graphblas reads it:
-        parallel edges as one, with the weight of the last; 0 for every node of a network
-        without edges
-
-eigenvector_networkx_as_graphblas:
-  params: {fn: reading, of: eigenvector_networkx, tool: graphblas, graph: [last_edge]}
-  applies_to: any
-  tolerance: {rel: 5.0e-09, abs: 5.0e-10}
-  oracles:
-    definition:
-      call: >-
-        the definition of eigenvector_networkx on the network as graphblas reads it: parallel
-        edges as one, with the weight of the last
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
-      undefined_when: [edgeless]
-      undefined_reason: >-
-        As for the definition of eigenvector_networkx, whose undefined_reason says why. Without edges
-        the tool returns 1 / sqrt(n) for every node, its start.
+        the definition of pagerank_uniform_dangling on the network as graphblas reads it: 0 for
+        every node of a network without edges
 
 hits_hubs_networkx_as_graphblas:
-  params: {fn: reading, of: hits_hubs_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: hits_hubs_networkx, tool: graphblas, graph: [one_edge], edgeless: 0}
   applies_to: any
   non_numbers: [nan]
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
@@ -798,14 +794,14 @@ hits_hubs_networkx_as_graphblas:
     definition:
       call: >-
         the definition of hits_hubs_networkx on the network as graphblas reads it: parallel
-        edges as one, with the weight of the last; 0 for every node of a network without edges
+        edges as one (its hits takes no weights); 0 for every node of a network without edges
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_hubs_networkx, whose undefined_reason says why.
 
 hits_authorities_networkx_as_graphblas:
-  params: {fn: reading, of: hits_authorities_networkx, tool: graphblas, graph: [last_edge], edgeless: 0}
+  params: {fn: reading, of: hits_authorities_networkx, tool: graphblas, graph: [one_edge], edgeless: 0}
   applies_to: any
   non_numbers: [nan]
   tolerance: {rel: 2.0e-11, abs: 5.0e-14}
@@ -813,27 +809,12 @@ hits_authorities_networkx_as_graphblas:
     definition:
       call: >-
         the definition of hits_authorities_networkx on the network as graphblas reads it:
-        parallel edges as one, with the weight of the last; 0 for every node of a network
-        without edges
+        parallel edges as one (its hits takes no weights); 0 for every node of a network without
+        edges
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8,
         two_triangles_isolate, twomode_random, twomode_weighted, twomode_split,
         real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: As for the definition of hits_authorities_networkx, whose undefined_reason says why.
-
-eigenvector_weighted_networkx_as_graphblas:
-  params: {fn: reading, of: eigenvector_weighted_networkx, tool: graphblas, graph: [last_edge]}
-  applies_to: any
-  requires_weights: true
-  tolerance: {rel: 1.0e-09, abs: 1.0e-10}
-  oracles:
-    definition:
-      call: >-
-        the definition of eigenvector_weighted_networkx on the network as graphblas reads it:
-        parallel edges as one, with the weight of the last
-      undefined_when: [edgeless]
-      undefined_reason: >-
-        As for the definition of eigenvector_weighted_networkx: without edges there is no leading
-        eigenvector. The tool returns 1 / sqrt(n) for every node there, its start.
 
 nxo_directed_clustering_as_graphblas:
   params: {fn: reading, of: nxo_directed_clustering, tool: graphblas, rule: graphblas_directed_clustering}
@@ -843,7 +824,7 @@ nxo_directed_clustering_as_graphblas:
     definition:
       call: >-
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
-        DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
+        DiGraph (parallel arcs as one, their weights summed): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
         triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted, one
         of weight 0 being counted; a loop counted at a node without two neighbours is divided by
@@ -858,7 +839,7 @@ nxo_directed_clustering_weighted_as_graphblas:
     definition:
       call: >-
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
-        DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
+        DiGraph (parallel arcs as one, their weights summed): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
         triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted, one
         of weight 0 being counted; a loop counted at a node without two neighbours is divided by
@@ -905,79 +886,6 @@ centralization_betweenness_as_sna:
       call: >-
         the definition of centralization_betweenness on the network as sna reads it: parallel
         edges as one; loops left out
-
-flow_betweenness_as_sna:
-  params: {fn: reading, of: flow_betweenness, tool: sna, rule: sna_flow}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
-        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
-        computed here too, whatever its size. (entry flow_betweenness)
-      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
-
-flow_betweenness_all_pairs_as_sna:
-  non_numbers: [nan]
-  params: {fn: reading, of: flow_betweenness_all_pairs, tool: sna, rule: sna_flow}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
-        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
-        computed here too, whatever its size. (entry flow_betweenness_all_pairs)
-      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
-
-flow_betweenness_normalized_as_sna:
-  params: {fn: reading, of: flow_betweenness_normalized, tool: sna, rule: sna_flow}
-  applies_to: any
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
-        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
-        computed here too, whatever its size. (entry flow_betweenness_normalized)
-      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
-
-flow_betweenness_fractional_as_sna:
-  params: {fn: reading, of: flow_betweenness_fractional, tool: sna, rule: sna_flow}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
-        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
-        computed here too, whatever its size. (entry flow_betweenness_fractional)
-      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
-
-flow_betweenness_max_as_sna:
-  non_numbers: [nan]
-  params: {fn: reading, of: flow_betweenness_max, tool: sna, rule: sna_flow}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
-        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
-        computed here too, whatever its size. (entry flow_betweenness_max)
-      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 dichotomize_density_as_sna:
   params: {fn: reading, of: dichotomize_density, tool: sna, rule: sna_quantile}
@@ -1108,24 +1016,6 @@ group_betweenness_raw_as_networkx:
         the definition of group_betweenness_raw on the network as networkx reads it: parallel
         edges as one
 
-rws_visits_as_networkx:
-  params: {fn: reading, of: rws_visits, tool: networkx, graph: [one_edge]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0.02}
-  oracles:
-    definition:
-      call: >-
-        the definition of rws_visits on the network as networkx reads it: parallel edges as one
-
-rw_end_as_networkx:
-  params: {fn: reading, of: rw_end, tool: networkx, graph: [one_edge]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0.025}
-  oracles:
-    definition:
-      call: >-
-        the definition of rw_end on the network as networkx reads it: parallel edges as one
-
 cyc_min_basis_weights_as_networkx:
   params: {fn: reading, of: cyc_min_basis_weights, tool: networkx, graph: [one_edge]}
   applies_to: undirected
@@ -1163,7 +1053,7 @@ nxo_directed_clustering_weighted_as_networkx:
   oracles:
     definition:
       call: >-
-        NetworkX reads the last of parallel arcs and divides the weights by the largest of the
+        Parallel arcs add their weights. NetworkX divides the weights by the largest of the
         network, a self-loop's included (its documentation): the coefficient over arcs between
         distinct nodes, times their largest weight over that one, 0 at a node with fewer than two
         partners. (entry nxo_directed_clustering_weighted)
@@ -1413,6 +1303,8 @@ modularity_as_networkit:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no modularity, and NetworKit raises there.
       call: >-
         NetworKit's Modularity::getQuality (networkit/cpp/community/Modularity.cpp, MIT): a node
         adds G.weightedDegree(v) + G.weight(v, v) to its group's volume, so every undirected loop
@@ -2376,46 +2268,6 @@ avg_deg_conn_in_in_as_networkx:
         nodes of each degree, and of a digraph's neighbours only the successors count when
         the degree is in and out together. (entry avg_deg_conn_in_in)
 
-cx_cfc_as_netrankr:
-  params: {fn: reading, of: cx_cfc, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_cfc on the network as netrankr reads it: parallel edges as one,
-        and no loops
-      undefined_when: [directed, disconnected]
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_cfc, whose undefined_reason says why.
-
-cx_resistance_as_netrankr:
-  params: {fn: reading, of: cx_resistance, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  non_numbers: [inf]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_resistance on the network as netrankr reads it: parallel edges
-        as one, and no loops
-      undefined_when: [directed, disconnected]
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_resistance, whose undefined_reason says why.
-
-cx_communicability_as_netrankr:
-  params: {fn: reading, of: cx_communicability, tool: netrankr, graph: [one_edge, no_loops]}
-  applies_to: undirected
-  tolerance: {rel: 1.0e-09, abs: 1.0e-10}
-  oracles:
-    definition:
-      call: >-
-        the definition of cx_communicability on the network as netrankr reads it: parallel
-        edges as one, and no loops
-      undefined_on: [single_node]
-      undefined_reason: As for netrankr's side of cx_communicability, whose undefined_reason says why.
-
 strength_all_as_tnet:
   params: {fn: reading, of: strength_all, tool: tnet, rule: tnet_strength}
   applies_to: any
@@ -2490,47 +2342,18 @@ coreness_all_as_networkx:
         the definition of coreness_all on the network as networkx is given it: parallel
         edges as one, and no loops
 
-gb_maxflow_as_networkx:
-  params: {fn: reading, of: gb_maxflow, tool: networkx, rule: simple_flow}
-  applies_to: any
-  non_numbers: [NA]
-  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        The largest flow from node 0 to node n - 1 of the simple graph that our script hands
-        the tool (the last of parallel edges; capacity 1 each for edge-disjoint paths), by
-        augmenting paths in exact arithmetic. The definition enumerates cuts and stops at 12
-        nodes; this does not. (entry gb_maxflow)
-      undefined_when: [negative_weights]
-      undefined_reason: As for networkx's side of gb_maxflow, whose undefined_reason says why.
-
 gb_edge_disjoint_as_networkx:
-  params: {fn: reading, of: gb_edge_disjoint, tool: networkx, rule: simple_flow}
+  params: {fn: reading, of: gb_edge_disjoint, tool: networkx, rule: neighbour_set_flow}
   applies_to: any
   non_numbers: [NA]
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: >-
-        The largest flow from node 0 to node n - 1 of the simple graph that our script hands
-        the tool (the last of parallel edges; capacity 1 each for edge-disjoint paths), by
-        augmenting paths in exact arithmetic. The definition enumerates cuts and stops at 12
-        nodes; this does not. (entry gb_edge_disjoint)
-
-gb_stoer_wagner_as_networkx:
-  params: {fn: reading, of: gb_stoer_wagner, tool: networkx, rule: simple_least_cut}
-  applies_to: undirected
-  non_numbers: [NA]
-  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        The least cut of the simple graph that our script hands the tool (the last of
-        parallel edges): the smallest of the largest flows from node 0 to each other node;
-        no value on a disconnected network. (entry gb_stoer_wagner)
-      undefined_when: [negative_weights]
-      undefined_reason: As for networkx's side of gb_stoer_wagner, whose undefined_reason says why.
+        NetworkX's edge_disjoint_paths builds its network of unit capacities from the neighbour
+        sets, so parallel edges are one (its source, BSD): the largest flow from node 0 to node
+        n - 1 with capacity 1 per joined pair, by augmenting paths. The definition enumerates
+        cuts and stops at 12 nodes; this does not. (entry gb_edge_disjoint)
 
 modularity_as_graspologic:
   params: {fn: reading, of: modularity, tool: graspologic, rule: graspologic_modularity}
@@ -3148,3 +2971,29 @@ centralization_closeness_sna_as_sna:
         divided by (n-1)^2/n on a digraph, the value sna's closeness gives for tmaxdev = TRUE
         (finding F043), and by (n-1)(n-2)/(2n-3) on an undirected network (entry
         centralization_closeness_sna)
+
+project_first_as_igraph:
+  params: {fn: reading, of: project_first, tool: igraph, graph: [unit_weights], with: {weight: product}}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        igraph's multiplicity, fitted to its output: the number of paths of two edges that join two
+        nodes of the first mode, each of several parallel edges its own, so m_ik m_jk for every shared
+        partner k (entry project_first)
+      undefined_when: [onemode]
+      undefined_reason: Projections apply to two-mode networks only.
+
+project_second_as_igraph:
+  params: {fn: reading, of: project_second, tool: igraph, graph: [unit_weights], with: {weight: product}}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        igraph's multiplicity, fitted to its output: the number of paths of two edges that join two
+        nodes of the second mode, each of several parallel edges its own, so m_ik m_jk for every shared
+        partner k (entry project_second)
+      undefined_when: [onemode]
+      undefined_reason: Projections apply to two-mode networks only.

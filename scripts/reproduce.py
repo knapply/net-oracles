@@ -500,7 +500,8 @@ def main(argv=None) -> int:
                         reason = (f"stale in the old pack: the current manifest does not ask for it ({drop})"
                                   if drop else pb["skipped"].get(e, "not computed"))
                         same_input = pa.get("source_sha256") == pb.get("source_sha256")
-                        expected = bool(drop) or not same_input or reason.startswith(NOT_PLANNED + ":")
+                        expected = bool(drop) or not same_input or reason.startswith(NOT_PLANNED + ":") \
+                            or oracle_jobs.no_answer(e, reason)
                         if oracle_jobs.no_value(rec) and pb["skipped"].get(e):
                             reason, expected = f"held no value (NA), and has none now: {reason}", True
                     skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})

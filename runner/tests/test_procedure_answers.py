@@ -1,0 +1,94 @@
+"""The properties of runner/objects.py that stand where no definition gives an answer (NetworkX's own procedures): each
+holds for the answer the reference tool gives on every small network, and fails for one that breaks a single part."""
+import json
+import math
+import os
+import unittest
+
+from runner import cells, config, declared, garbage, objects
+
+REFS = os.path.join(config.REPO, "harness")
+ENTRIES = {"st_kfactor_edges": "k_factors_valid", "st_mwm_pairs": "three_matchings_valid", "ap_nx_random": "random_answers_valid",
+           "nx_kernighan_lin": "bisection_no_worse", "st_hampath": "tournament_path_valid"}
+SQUARE = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 5.0), (2, 3, 1.0), (3, 0, 5.0)], True)
+
+
+def graph_of(fixture):
+    d = os.path.join(REFS, "fixtures", fixture)
+    with open(os.path.join(d, "meta.json")) as f:
+        m = json.load(f)
+    return objects.Graph.from_csv(os.path.join(d, "edges.csv"), m["n"], m["directed"], m["weighted"])
+
+
+def has(check, g, flat):
+    return declared.has_property(check, g, {}, [float(x) for x in flat])[0]
+
+
+class Procedures(unittest.TestCase):
+    def test_the_tools_own_answers_have_it(self):
+        gold = os.path.join(REFS, "golden", "networkx")
+        for entry, check in ENTRIES.items():
+            seen = 0
+            for fx in sorted(os.listdir(gold)):
+                path = os.path.join(gold, fx, entry + ".csv")
+                if not os.path.exists(path) or not os.path.exists(os.path.join(REFS, "fixtures", fx)):
+                    continue
+                g = graph_of(fx)
+                if g.n > 60:
+                    continue
+                with open(path) as f:
+                    flat = [cells.parse_cell(x.strip()) for x in f.read().splitlines()[1:]]
+                self.assertIsNot(has(check, g, flat), False, (entry, fx))
+                seen += 1
+            self.assertGreater(seen, 10, entry)
+
+    def test_factors(self):
+        one, two = [2, 0, 1, 2, 3], [4, 0, 1, 1, 2, 2, 3, 3, 0]
+        self.assertIs(has("k_factors_valid", SQUARE, one + two), True)
+        self.assertIs(has("k_factors_valid", SQUARE, [1, 0, 1] + two), False)            # two nodes are left out
+        self.assertIs(has("k_factors_valid", SQUARE, [2, 0, 2, 1, 3] + two), False)      # no edges of the graph
+        self.assertIs(has("k_factors_valid", SQUARE, one + [4, 0, 1, 0, 1, 2, 3, 2, 3]), False)
+        self.assertIsNone(has("k_factors_valid", SQUARE, one + [math.nan]))              # there is one: not decided here
+        star = objects.Graph(4, False, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0)])
+        self.assertIs(has("k_factors_valid", star, [math.nan, 0]), False)
+
+    def test_matchings(self):
+        light, heavy = [2, 0, 1, 2, 3], [2, 1, 2, 3, 0]
+        self.assertIsNone(has("three_matchings_valid", SQUARE, heavy + heavy + light))   # valid; the weights are st_mwm's
+        self.assertIs(has("three_matchings_valid", SQUARE, [1, 1, 2] + heavy + light), False)     # an edge can be added
+        self.assertIs(has("three_matchings_valid", SQUARE, [2, 1, 2, 2, 3] + heavy + light), False)     # they meet in 2
+        self.assertIs(has("three_matchings_valid", objects.Graph(1, False, []), [0, 0, 0]), True)
+        self.assertIs(has("three_matchings_valid", objects.Graph(1, False, []), [3]), False)
+
+    def test_halves(self):
+        self.assertIsNone(has("bisection_no_worse", SQUARE, [0, 0, 1, 1]))               # the halves it starts from
+        self.assertIs(has("bisection_no_worse", SQUARE, [1, 0, 0, 1]), True)
+        self.assertIs(has("bisection_no_worse", objects.Graph(4, False, [(0, 1, 1.0), (2, 3, 1.0)]), [0, 1, 0, 1]), False)
+        for lab in ([0, 0, 0, 0], [0, 0, 0, 1], [0, 1, 2, 3]):
+            self.assertIs(has("bisection_no_worse", SQUARE, lab), False)
+
+    def test_path(self):
+        cyclic = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
+        self.assertIs(has("tournament_path_valid", cyclic, [1, 2, 0]), True)
+        self.assertIs(has("tournament_path_valid", cyclic, [0, 2, 1]), False)
+        self.assertIs(has("tournament_path_valid", cyclic, [0, 1]), False)
+        loose = objects.Graph(3, True, [(0, 1, 1.0)])
+        self.assertIsNone(has("tournament_path_valid", loose, [2, 1, 0]))                # no tournament: any order
+
+    def test_random_answers(self):
+        good = [2, 0, 2, 0, 2, 4, 2, 0, 2, 4, 2, 1, 3]        # the set 0 and 2, no triangle, diameter 2, cuts of 4 edges
+        self.assertIs(has("random_answers_valid", SQUARE, good), True)
+        for i, x in ((2, 1), (3, 5), (4, 3), (4, math.nan), (5, 3), (9, 3)):
+            self.assertIs(has("random_answers_valid", SQUARE, good[:i] + [x] + good[i + 1:]), False, i)
+        self.assertIs(has("random_answers_valid", SQUARE, good[:9] + [2, 1, 0]), False)        # moving a node gains
+        self.assertIs(has("random_answers_valid", SQUARE, [1, 0] + good[3:]), False)              # node 2 can be added
+
+    def test_garbage_has_not_got_it(self):
+        karate = graph_of("karate")
+        for check in garbage.PARTITIONS:
+            self.assertIs(has(check, karate, garbage.without(check, karate, {}, [0.0] * karate.n)), False, check)
+        self.assertIsNone(garbage.without("st_coloring_valid", objects.Graph(1, False, []), {}, [7.0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

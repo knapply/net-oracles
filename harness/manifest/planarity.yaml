@@ -6,7 +6,7 @@
 # Harary 1967, `chartrand1967planar`) and the de Fraysseix, Pach and Pollack
 # straight-line drawing (`defraysseix1990draw`, `chrobak1995linear`). Every
 # entry reads the simple undirected graph underlying the fixture; runners and
-# encodings: a candidate's adapter, checkers: ../planarity_check.py.
+# encodings: a candidate's adapter, checkers: ../../runner/objects.py.
 #
 # The definition oracle decides planarity by path addition (Demoucron,
 # Malgrange and Pertuiset 1964, `demoucron1964graphes`) on each biconnected
@@ -36,15 +36,28 @@ pl_embedding:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no value: a planar graph has several embeddings and NetworkX's construction picks one; what every embedding must satisfy is checked without NetworkX in pl_embedding_valid and pl_embedding_darts"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
+      call: "NA where the graph is not planar; the one rotation system where no node has two neighbours"
+      only_on: [complete5_dir, complete6, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+        pair, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, single_node, southern_women, two_cliques,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        A node with two neighbours or more can have its ring written from any of them, and a planar
+        graph with a node of three neighbours can be seen from behind, which turns the rings round.
+        The networks of only_on are those that harness/forced.py finds, not a choice.
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; NA if not planar"
       expect: [{property: planar_embedding_valid}, {same_as: definition/pl_embedding_valid}]  # the second: NA, not planar
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
+      held_on: [complete5_dir, complete6, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und,
+        pair, real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, single_node, southern_women, two_cliques,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8, cut_node_multi, repeated_arc_dir, twomode_split]
       reason: >-
@@ -65,15 +78,30 @@ pl_embedding_smallest:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no value: the rotation is NetworkX's, started at each node's smallest neighbour; what every embedding must satisfy is checked without NetworkX in pl_embedding_valid and pl_embedding_darts"
-      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
-      undefined_when: [directed, undirected]
-      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
+      call: "NA where the graph is not planar; the one rotation system, each ring from its smallest neighbour, where no node has three neighbours"
+      only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir,
+        multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_senate_month,
+        real_small_state_migration, real_weights_dir, real_weights_und, single_node,
+        southern_women, two_cliques, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        A planar graph with a node of three neighbours or more can be seen from behind, which turns
+        its ring round. The networks of only_on are those that harness/forced.py finds, not a
+        choice.
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; NA if not planar"
       expect: [{property: planar_embedding_valid}, {same_as: definition/pl_embedding_valid}]  # the second: NA, not planar
-      everywhere: "no definition singles out one answer, so NetworkX's is no reference on any network; differs_on lists where renaming the nodes changes it"
+      everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
+      held_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir,
+        multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_senate_month,
+        real_small_state_migration, real_weights_dir, real_weights_und, single_node,
+        southern_women, two_cliques, two_triangles_isolate, twomode_random, twomode_weighted,
+        uniform_weights, weighted_dir, weighted_und]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8, cut_node_multi, repeated_arc_dir, twomode_split]
       reason: >-
@@ -92,6 +120,9 @@ pl_embedding_valid:
   params: {fn: pl_embedding_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_rotation
+    lines: "per node its number of neighbours, then the neighbours in cyclic order, one number per line (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1] if planar (path addition): an embedding of the simple graph lists each neighbour once at each end and satisfies V - E + F = C + C' (C components, C' with an edge); NA if not planar"
@@ -105,6 +136,9 @@ pl_embedding_darts:
   params: {fn: pl_embedding_darts}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_darts
+    lines: "per node its number of edge ends, then those ends in cyclic order, one number per line; 2 e is the source end of input edge e and 2 e + 1 its target end (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1, 1, 1] if planar: every dart (2e source end, 2e + 1 target end of input edge e, loops and parallel edges included) once at its node, V - E + F = C + C' for the multigraph, one face of length one per loop; NA if not planar"
@@ -116,6 +150,9 @@ pl_kuratowski_valid:
   params: {fn: pl_kuratowski_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: kuratowski_subdivision
+    lines: "a line of one number for the kind, 5 or 33, which may be left out, then one line per edge of the subdivision, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges forming exactly a subdivision of K5 or K3,3 (so a minimal non-planar subgraph) and the reported kind agrees; NA if planar"
@@ -130,11 +167,14 @@ pl_kuratowski_contained:
   params: {fn: pl_kuratowski_contained}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: nonplanar_part
+    lines: "one line per edge of the subgraph, its two nodes (one line NA where the network is planar)"
   oracles:
     definition:
       call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges, and the subgraph they form contains a subdivision of K5 or K3,3 (Kuratowski 1930: it is not planar), which need not be all of it; NA if planar"
     networkx:
-      call: "the two checks on the edges of nx.get_counterexample(G) (planarity_check.py; the subdivision found by deleting edges under our path addition test), NA if planar"
+      call: "the two checks on the edges of nx.get_counterexample(G) (runner/objects.py nonplanar_part), NA if planar"
     boost:
       call: "the same two checks on the kuratowski_subgraph edges of boyer_myrvold_planarity_test, NA if planar (oracles/system/boost/planarity.cpp)"
 
@@ -168,6 +208,9 @@ pl_outerplanar_valid:
   params: {fn: pl_outerplanar_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: outerplanar_obstacle
+    lines: "one line per edge of the subdivision of K4 or K2,3, its two nodes (one line NA where the network is outerplanar)"
   oracles:
     definition:
       call: "[1] if not outerplanar (apex graph not planar by path addition): the certificate edges are exactly a subdivision of K4 or K2,3; NA if outerplanar"
@@ -179,6 +222,9 @@ pl_layout_valid:
   params: {fn: pl_layout_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: planar_drawing
+    lines: "a line per node: x, y, then its neighbours in the cyclic order of the embedding that is drawn (one line NA where the network is not planar)"
   oracles:
     definition:
       call: "[1, 1, 1, 1] if planar: integer points within the (2n - 4) by (n - 2) grid, distinct, no two edges crossing or overlapping and no node on another edge (exact integer orientation tests), the angular order of each node's neighbours equals the returned embedding up to a mirror; NA if not planar"

@@ -406,8 +406,11 @@ ergm_fit_exact6_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own. The
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.013, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    The
     subgraph induced by the first six nodes of each fixture. The definition oracle is the exact
     maximum likelihood estimate (all 2^15 graphs enumerated); ergm's is a Monte Carlo estimate.
   oracles:
@@ -476,8 +479,10 @@ ergm_fit_exact6_missing:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.023, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood (Handcock and Gile 2010) on the six-node subgraph with three
     dyads unobserved: the definition oracle sums the 2^3 completions of the missing dyads out
     exactly.
@@ -595,8 +600,10 @@ ergm_fit_exact5_dir_stars:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Five-node induced subgraphs of directed fixtures (node lists per fixture, chosen so the
     maximum is finite: a window of gnp_dir_dense and the five largest-degree nodes of
     real_weights_dir). The definition oracle is the exact maximum likelihood estimate from the
@@ -633,8 +640,11 @@ ergm_fit_exact5_dir_ttriple:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own. As
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.006, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
     ergm_fit_exact5_dir_stars with transitive triples (the directed counterpart of
     ergm_fit_exact6_triangle).
   oracles:
@@ -668,8 +678,11 @@ ergm_fit_exact5_dir_gwesp:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own. As
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.022, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
     ergm_fit_exact5_dir_stars with a fixed-decay GWESP term (outgoing two-paths; the directed
     counterpart of ergm_fit_exact6_gwesp).
   oracles:
@@ -705,8 +718,10 @@ ergm_fit_exact5_dir_missing:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood (Handcock and Gile 2010) on the five-node subgraphs of
     ergm_fit_exact5_dir_stars with the arcs 0 -> 1, 2 -> 3 and 4 -> 0 unobserved; the definition
     oracle sums their 2^3 completions out exactly (the directed counterpart of
@@ -747,8 +762,11 @@ ergm_fit_exact7_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own. The
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.1; the largest standard error is 0.014, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    The
     subgraph induced by the first seven nodes; the definition oracle is the exact maximum
     likelihood estimate from the tally of all 2^21 graphs.
   oracles:
@@ -784,8 +802,11 @@ ergm_fit_exact7_kstar:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.2}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own. As
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.2; the largest standard error is 0.064, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    As
     ergm_fit_exact7_triangle with two-stars (on kite the triple sits at the edge of the space of
     statistics, so the maximum is not finite there).
   oracles:
@@ -828,8 +849,10 @@ ergm_fit_exact7_missing:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.23}
   note: >-
-    Tolerance: abs 0.1 allows for the Monte Carlo error of an estimate from 16,000 draws per
-    round (0.064 was the largest met against the exact values) and the reference tool's own.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws `params`
+    ask for, or more (abs 0.23; the largest standard error is 0.076, by the delta method on the
+    exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood on the seven-node subgraphs of ergm_fit_exact7_triangle with
     the dyads {0, 1}, {2, 4}, {3, 5} and {1, 6} unobserved; their 2^4 completions are summed out
     exactly.

@@ -10,8 +10,9 @@ graphblas-algorithms is a NetworkX backend; NetworkX in this environment
 only builds the graph and dispatches the call (`backend="graphblas"`), and
 naming the backend explicitly makes NetworkX raise rather than fall back
 to its own code when the backend lacks a function. It accepts Graph and
-DiGraph only, so parallel edges collapse (the last weight wins) and the
-manifest records where that matters.
+DiGraph only, so parallel edges are handed over as one edge of their summed
+weight (of their number where the entry takes no weights): the same network to
+every measure here that adds the weights of a pair.
 
     ~/oracle-envs/graphblas/bin/python oracles/graphblas_oracle.py
 """
@@ -33,13 +34,15 @@ AREA = None
 B = {"backend": "graphblas"}
 
 
-def simple(fx, *, loops=True):
+def simple(fx, *, loops=True, weighted=False):
+    """The network with the parallel edges of a pair as one edge, of their summed weight, or of their
+    number when not weighted."""
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
     for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
         if a == b and not loops:
             continue
-        g.add_edge(a, b, weight=w)
+        g.add_edge(a, b, weight=(g[a][b]["weight"] if g.has_edge(a, b) else 0.0) + (w if weighted else 1.0))
     return g
 
 
@@ -72,25 +75,21 @@ def compute(variant: str, spec: dict, fx):
             kwargs["dangling"] = {v: 1.0 for v in range(n)}
         # each step contracts by the damping factor, so 0.85^k falls below tol within 200 steps; more
         # than that happen only where the tool divides by an out-strength of 0 (F173) and never ends
-        x = nx.pagerank(simple(fx), alpha=e["damping"], weight=w, tol=1e-14, max_iter=1000,
+        x = nx.pagerank(simple(fx, weighted=wt), alpha=e["damping"], weight="weight", tol=1e-14, max_iter=1000,
                         **kwargs, **B)
         return ordered(x, n)
     if fn == "hits" and e.get("scale") == "sum":
-        g = simple(fx)
-        if not wt:
-            for *_, d in g.edges(data=True):
-                d.pop("weight")
-        h, a = nx.hits(g, max_iter=1000000, tol=1e-13, normalized=True, **B)
+        h, a = nx.hits(simple(fx, weighted=wt), max_iter=1000000, tol=1e-13, normalized=True, **B)
         return ordered(a if e["which"] == "authorities" else h, n)
     if fn == "katz" and e.get("normalized"):
         a = np.array(adjacency(fx, weighted=wt, loops="once"))
         lam = max(abs(np.linalg.eigvals(a)))
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
-        x = nx.katz_centrality(simple(fx), alpha=float(alpha), beta=1.0, weight=w,
+        x = nx.katz_centrality(simple(fx, weighted=wt), alpha=float(alpha), beta=1.0, weight="weight",
                                max_iter=100000, tol=1e-14, normalized=True, **B)
         return ordered(x, n)
     if fn == "eigenvector" and e.get("scale") == "unit":
-        x = nx.eigenvector_centrality(simple(fx), weight=w, max_iter=100000, tol=1e-14, **B)
+        x = nx.eigenvector_centrality(simple(fx, weighted=wt), weight="weight", max_iter=100000, tol=1e-14, **B)
         return ordered(x, n)
     if fn == "clustering" and e.get("weighting") == "none" \
             and e.get("undefined") == "zero":
@@ -103,7 +102,7 @@ def compute(variant: str, spec: dict, fx):
     if fn == "nxo_triangles":
         return ordered(nx.triangles(simple(fx, loops=False), **B), n)
     if fn == "nxo_directed_clustering" and fx.directed:
-        return ordered(nx.clustering(simple(fx), weight=w, **B), n)
+        return ordered(nx.clustering(simple(fx, weighted=wt), weight=w, **B), n)
     if fn == "nxo_node_reciprocity" and fx.directed:
         r = nx.reciprocity(simple(fx), nodes=list(range(n)), **B)
         return [math.nan if r.get(v) is None else float(r[v]) for v in range(n)]

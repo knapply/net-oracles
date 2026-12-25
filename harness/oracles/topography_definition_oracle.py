@@ -31,6 +31,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -76,31 +77,12 @@ def directed_arcs(fx, mode, simple=False):
 # ---- Distances by Floyd-Warshall in exact arithmetic ------------------------
 
 def distances(n, arc_list, weighted, strength=False):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
+    lengths = []
     for a, b, w in arc_list:
-        if a == b:
-            continue
         if weighted and strength and w == 0:
             continue  # length 1/0 = +infinity: no path uses the edge
-        length = (1 / w if strength else w) if weighted else Fraction(1)
-        if d[a][b] is INF or length < d[a][b]:
-            d[a][b] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
+        lengths.append((a, b, (1 / w if strength else w) if weighted else Fraction(1)))
+    return exact_lengths.distances(n, lengths)
 
 
 def negative_loops(arc_list, weighted):
@@ -282,11 +264,14 @@ def betweenness(fx, simple):
     distinct paths unless simple. Halved for undirected graphs."""
     n = fx.n
     a = arcs(fx, simple)
-    d = distances(n, a, weighted=False)
+    _, d = exact_lengths.whole_distances(n, [(s, t, 1) for s, t, _ in a])
     mult = {}
     for s, t, _ in a:
         if s != t:
             mult[(s, t)] = mult.get((s, t), 0) + 1
+    into = [[] for _ in range(n)]
+    for (s, t), k in mult.items():
+        into[t].append((s, k))
     sigma = [[0] * n for _ in range(n)]
     for s in range(n):
         sigma[s][s] = 1
@@ -294,8 +279,7 @@ def betweenness(fx, simple):
         for t in order:
             if t == s:
                 continue
-            sigma[s][t] = sum(sigma[s][u] * k for (u, w), k in mult.items()
-                              if w == t and d[s][u] is not INF and d[s][u] + 1 == d[s][t])
+            sigma[s][t] = sum(sigma[s][u] * k for u, k in into[t] if d[s][u] is not INF and d[s][u] + 1 == d[s][t])
     bc = [Fraction(0)] * n
     for s in range(n):
         for t in range(n):
@@ -503,7 +487,14 @@ def eigenvector(fx, e):
             return None
         x = x / x[int(np.argmax(np.abs(x)))]
     else:
+        # Unit norm, the sum positive. NetworkX documents nonnegative values, which fixes the sign of a vector without
+        # entries of both signs; for one with both (negative weights) no document names a sign, and the sum decides, as in
+        # NetworkX's code (norm = sign(sum) * ||x||) and in every power iteration from a vector of equal numbers. Where
+        # the sum is 0 to the rounding of an eigensolver nothing fixes the sign: no value (the edge 0 - 1 of weight -0.15:
+        # (1, -1) / sqrt(2) or its negative). A power iteration from equal numbers misses the vector there (F381).
         x = x / np.linalg.norm(x)
+        if (x < 0).any() and abs(x.sum()) <= n * 1e-13 + 2 * math.sqrt(n) * angle(m, undirected):
+            return None
     return [float(v) for v in x]
 
 
@@ -519,7 +510,19 @@ DETERMINED = 1e-5
 
 def determined(m, vals, vecs, k, symmetric):
     """Whether double precision determines the eigenvector k of m (eigenpairs vals, vecs) to an
-    angle of DETERMINED: n u ||m||_2 ||S||_2 <= DETERMINED, S the group inverse of m - lambda I."""
+    angle of DETERMINED."""
+    return angle_of(m, vals, vecs, k, symmetric) <= DETERMINED
+
+
+def angle(m, symmetric):
+    """angle_of the leading eigenvector of m."""
+    vals, vecs = np.linalg.eigh(m) if symmetric else np.linalg.eig(m)
+    return angle_of(m, vals, vecs, int(np.argmax(vals.real)), symmetric) if len(vals) > 1 else 0.0
+
+
+def angle_of(m, vals, vecs, k, symmetric):
+    """n u ||m||_2 ||S||_2, S the group inverse of m - lambda I: the angle a backward-stable solver may leave between the
+    eigenvector k it returns and the exact one; infinite where S has no value."""
     n = m.shape[0]
     u = 2.0 ** -53
     norm = float(np.linalg.norm(m, 2))
@@ -533,14 +536,14 @@ def determined(m, vals, vecs, k, symmetric):
         y = yl[:, int(np.argmin(np.abs(wl - lam)))]
         yx = complex(y @ x)
         if abs(yx) == 0:
-            return False
+            return math.inf
         p = np.outer(x, y) / yx
         try:
             s = np.linalg.inv(m - lam * np.eye(n) + p) - p
         except np.linalg.LinAlgError:
-            return False
+            return math.inf
         s_norm = float(np.linalg.norm(s, 2))
-    return n * u * norm * s_norm <= DETERMINED
+    return n * u * norm * s_norm
 
 
 # ---- Driver --------------------------------------------------------------------

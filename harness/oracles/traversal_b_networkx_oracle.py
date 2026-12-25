@@ -15,8 +15,10 @@ import networkx as nx
 from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 import unit  # noqa: E402
 from common import NA  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "traversal_b"
@@ -32,8 +34,14 @@ def multigraph(fx):
     return g
 
 
-def simple(M):
-    return (nx.DiGraph if M.is_directed() else nx.Graph)(M)
+def summed(M, key):
+    """The simple graph of a multigraph, `key` the summed weight of each pair's parallel edges: a cut
+    severs them all, and a flow runs through all of them at once."""
+    g = (nx.DiGraph if M.is_directed() else nx.Graph)()
+    g.add_nodes_from(M)
+    for a, b, w in M.edges(data="weight"):
+        g.add_edge(a, b, **{key: (g[a][b][key] if g.has_edge(a, b) else 0.0) + w})
+    return g
 
 
 def _try(f):
@@ -83,9 +91,7 @@ def compute(spec, fx):
     if fn == "gb_maxflow":
         if n < 2:
             return NONE
-        D = simple(M)
-        for _, _, d in D.edges(data=True):
-            d["capacity"] = d["weight"]
+        D = summed(M, "capacity")
         return _try(lambda: [float(nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp))])
     if fn == "gb_mincost":
         if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
@@ -122,7 +128,7 @@ def compute(spec, fx):
         except nx.NetworkXNoPath:
             return [0.0]
     if fn == "gb_stoer_wagner":
-        return _try(lambda: [float(nx.stoer_wagner(nx.Graph(M))[0])])
+        return _try(lambda: [float(nx.stoer_wagner(summed(M, "weight"))[0])])
     if fn == "gb_d_separated":
         if n < 3:
             return NONE
@@ -164,10 +170,7 @@ def compute(spec, fx):
         G = nx.Graph(M)
         k = spec["params"].get("stretch", 3)
         S = nx.spanner(G, k, weight="weight", seed=1)
-        dist = dict(nx.all_pairs_dijkstra_path_length(S, weight="weight"))
-        ok = all(u == v or dist[u].get(v, float("inf")) <= k * d["weight"] * (1 + 1e-12)
-                 for u, v, d in G.edges(data=True))
-        return [1.0 if ok else 0.0]
+        return objects.of_fixture(spec, fx, list(S.edges()))
     if fn == "gb_k_edge_subgraphs":
         if any(len(d) > 1 for _, nbrs in M.adj.items() for d in nbrs.values()):
             return NONE

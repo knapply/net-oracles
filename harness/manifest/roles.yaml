@@ -205,7 +205,6 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -224,7 +223,6 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
@@ -429,20 +427,18 @@ information_centrality:
       undefined_reason: "NetworkX refuses graphs that are not connected (an isolate disconnects them) and a one-node graph."
     sna:
       call: "sna::infocent(m, gmode, cmode = 'weak')"
-      undefined_on: [empty, single_node, two_triangles_isolate, real_small_go_slim]
+      undefined_on: [empty, single_node, two_triangles_isolate, real_small_go_slim, twomode_split]
       undefined_reason: >-
         sna::infocent() fails on networks with no ties. With more than one component that has ties
-        (2 on two_triangles_isolate, 12 on real_small_go_slim) its linear system is singular, and
+        (2 on two_triangles_isolate and on twomode_split, 12 on real_small_go_slim) its linear system is singular, and
         what comes back depends on the processor: on two_triangles_isolate one OpenBLAS kernel stops
         with 'Lapack routine dgesv: system is exactly singular: U[6,6] = 0' and another returns
         rounding residue, -4.8e-16 for the six triangle nodes; on real_small_go_slim every value is
         0 or within 6e-15 of it. The script declines there.
-      differs_when: [disconnected, loops, multi_edges]
+      differs_when: [disconnected]
       reason: >-
-        On networks with more than one component sna's results differ from Stephenson and Zelen's
-        formula as evaluated exactly by the definition oracle. sna reads the network as an
-        adjacency matrix, so parallel edges collapse to one tie, while the definition counts each
-        edge.
+        On networks with more than one component sna's results differ from Stephenson and
+        Zelen's formula as evaluated exactly by the definition oracle.
     netrankr:
       call: >-
         n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives
@@ -450,7 +446,7 @@ information_centrality:
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
-        netrankr reads the network as undirected, unweighted and simple and
+        netrankr reads the network as undirected and unweighted and
         has no value for a single node; its resistance distance
         (type = "dist_resist") is defined only for
         connected graphs and raises an error otherwise.
@@ -484,8 +480,11 @@ information_centrality_weighted:
     sna:
       call: "sna::infocent(valued matrix, gmode, cmode = 'weak')"
       expect: [{same_as: definition/information_centrality_weighted_as_sna}]
+      undefined_on: [twomode_split]
       undefined_when: [negative_weights]
-      undefined_reason: "Negative weights: as for the definition."
+      undefined_reason: >-
+        Negative weights: as for the definition. twomode_split has two components with ties, and the
+        script declines there as for information_centrality.
       differs_when: [directed, disconnected]
       reason: >-
         On a directed network sna::infocent symmetrizes first (cmode = "weak"), and unless the
@@ -608,7 +607,6 @@ centralization_eigenvector:
         the next 0; the two triangles are identical components, gap 0), so the principal
         eigenvector, and the centralization built from it, is not unique and depends on the
         starting vector.
-      witness: [ged_labels--networkx--f9a8759c]
       differs_when: [disconnected, two_nodes, edgeless]
       reason: >-
         On a disconnected graph the leading eigenvalue need not be simple, so the
@@ -622,7 +620,7 @@ centralization_eigenvector:
       undefined_on: [two_triangles_isolate]
       undefined_when: [edgeless]
       undefined_reason: >-
-        Without edges the power iteration has nothing to scale (0/0). Where two components share the
+        Without edges the matrix is zero and has no leading eigenvector (0/0). Where two components share the
         leading eigenvalue (compared component by component with the tool) the eigenvector is not
         unique, as in the definition.
 

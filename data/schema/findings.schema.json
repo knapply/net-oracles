@@ -141,6 +141,11 @@
      "evidence": {
       "type": "string",
       "minLength": 10
+     },
+     "output": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the program of `reproduction` prints with that version. Needed once the lock installs it: the run then expects this."
      }
     }
    }

@@ -157,13 +157,16 @@ def _one_iteration(n, edges, objective, seed) -> list[int]:
         q = now
 
 
-@lru_cache(maxsize=32)
-def networkx_rows(n, edges, objective, seeds) -> list[tuple[float, float]]:
-    out = []
-    for s in range(seeds):
-        lab = _one_iteration(n, edges, objective, s)
-        out.append((quality(n, edges, lab, objective), float(len(set(lab)))))
-    return out
+@lru_cache(maxsize=8192)
+def _networkx_row(n, edges, objective, seed) -> tuple[float, float]:
+    lab = _one_iteration(n, edges, objective, seed)
+    return quality(n, edges, lab, objective), float(len(set(lab)))
+
+
+def networkx_rows(n, edges, objective, seeds):
+    """(quality, number of groups) seed by seed, so that a reader who meets a row that is not the tool's stops there: 200
+    seeds take 14 seconds on 1,345 nodes and 2,249 edges, minutes on a dense network of 200 nodes."""
+    return (_networkx_row(n, edges, objective, s) for s in range(seeds))
 
 
 # ------------------------------------------------------------ divisions with the guarantees of a stable iteration

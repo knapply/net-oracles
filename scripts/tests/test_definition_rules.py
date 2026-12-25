@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 
 import common  # noqa: E402
 import unit  # noqa: E402
+import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import nx_order_definition_oracle as nxo  # noqa: E402
 import roles_definition_oracle as roles  # noqa: E402
@@ -78,8 +79,7 @@ class DirectedClustering(Base):
         rest = [(1, 2, 4), (2, 0, 4)]
         for two in ([(0, 1, 1), (0, 1, 3)], [(0, 1, 3), (0, 1, 1)]):
             self.same(nxo.directed_clustering(net(two + rest, 3, True), True), [0.5] * 3)
-        self.same(reading("nxo_directed_clustering_weighted_as_networkx", net([(0, 1, 3), (0, 1, 1)] + rest, 3, True)),
-                  [0.25 ** (1 / 3) / 2] * 3)
+            self.same(reading("nxo_directed_clustering_weighted_as_networkx", net(two + rest, 3, True)), [0.5] * 3)
 
 
 class DegreeConnectivity(Base):
@@ -421,6 +421,47 @@ class BinaryMeasures(Base):
         ideal block; the density of the block is 1/2. A matrix of the positive weights would hold no tie: 0."""
         for w in (0, 1):
             self.same(value("blockmodels", "blockmodel_criterion_structural", net([(0, 3, w)], 4, True)), [1])
+
+
+class WholeLengths(Base):
+    """Distances are taken in whole numbers of one unit and kept for the next reading of the same network: neither may
+    change a value."""
+
+    @staticmethod
+    def in_fractions(n, arcs):
+        d = [[Fr(0) if i == j else None for j in range(n)] for i in range(n)]
+        for a, b, w in arcs:
+            if a != b and (d[a][b] is None or w < d[a][b]):
+                d[a][b] = w
+        for k in range(n):
+            for i in range(n):
+                first = d[i][k]             # as it is before row i changes: it matters on a negative cycle only
+                for j in range(n):
+                    if None not in (first, d[k][j]) and (d[i][j] is None or first + d[k][j] < d[i][j]):
+                        d[i][j] = first + d[k][j]
+        return [tuple(r) for r in d]
+
+    def test_the_distances_are_those_in_fractions(self):
+        rng = random.Random(11)
+        long = [Fr(1, x) for x in (rng.getrandbits(600) | 1 for _ in range(12))]     # no common unit of use
+        self.assertEqual(exact_lengths.scale_of(long), 1)
+        self.assertEqual(exact_lengths.scale_of([Fr(1, 4), Fr(5, 6)]), 12)
+        for lengths in ([Fr(1)], [Fr(0), Fr(1, 3), Fr(0.1), Fr(7)], [Fr(-1, 2), Fr(1), Fr(3)], long):
+            for _ in range(60):
+                n = rng.randint(1, 7)
+                arcs = [(rng.randrange(n), rng.randrange(n), rng.choice(lengths)) for _ in range(rng.randint(0, 14))]
+                got = exact_lengths.distances(n, arcs)
+                self.assertEqual(got, self.in_fractions(n, arcs), arcs)
+                self.assertTrue(all(isinstance(x, Fr) for r in got for x in r if x is not None))
+
+    def test_one_network_is_measured_once_and_another_is_not_taken_for_it(self):
+        arcs = [(0, 1, Fr(2)), (1, 2, Fr(1))]
+        d = exact_lengths.distances(3, arcs)
+        self.assertIs(exact_lengths.distances(3, [(0, 0, Fr(1)), (0, 1, Fr(3))] + arcs[::-1]), d)
+        self.assertEqual(exact_lengths.distances(3, [(0, 1, Fr(2)), (1, 2, Fr(2))])[0][2], 4)
+        self.assertEqual(len(exact_lengths.distances(4, arcs)), 4)
+        with self.assertRaises(TypeError):
+            d[0][1] = 5             # a kept result cannot be written to
 
 
 if __name__ == "__main__":

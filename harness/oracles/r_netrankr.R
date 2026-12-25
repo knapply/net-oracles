@@ -7,13 +7,12 @@
 #
 #   Rscript oracles/r_netrankr.R
 #
-# netrankr is for undirected, unweighted, simple graphs, so every fixture
-# is read that way (igraph::simplify of the undirected reading); the
-# manifest records where that reading differs from the entry's. Two
-# conventions are mapped here: the pair dependencies of 'depend_sp' and
-# 'depend_curflow' summed over a node count both orderings of an
-# unordered pair (twice the usual betweenness), and 'dist_resist' with
-# 'invsum' is information centrality divided by n (as in NetworkX).
+# netrankr is for undirected, unweighted networks; it writes nothing for a
+# directed fixture and reads no weights. Two conventions are mapped here:
+# the pair dependencies of 'depend_sp' and 'depend_curflow' summed over a
+# node count both orderings of an unordered pair (twice the usual
+# betweenness), and 'dist_resist' with 'invsum' is information centrality
+# divided by n (as in NetworkX).
 # Requires netrankr, igraph, and yaml; exits with status 3 without netrankr.
 
 if (!requireNamespace("netrankr", quietly = TRUE)) {
@@ -175,16 +174,19 @@ run_oracle <- function(oracle, version, compute) {
 
 # ---- end of shared plumbing ---------------------------------------------
 
-simple_graph <- function(fx) {
+# netrankr takes the igraph network with its parallel edges and loops: it counts the shortest paths, resistances,
+# currents and walks through each of them. Two measures are defined on less, and netrankr gets that: information
+# centrality on the simple graph, communicability on the 0/1 adjacency matrix with its diagonal.
+undirected <- function(fx, parallel = TRUE, loops = TRUE) {
   g <- as_igraph(fx, weighted = FALSE)
-  if (igraph::is_directed(g)) g <- igraph::as_undirected(g, mode = "collapse")
-  igraph::simplify(g)
+  if (parallel) g else igraph::simplify(g, remove.loops = !loops)
 }
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
   if (fx$directed || fx$n < 2) return(NULL)
-  g <- simple_graph(fx)
+  g <- undirected(fx, parallel = !e$fn %in% c("information_centrality", "cx_communicability"),
+                  loops = e$fn != "information_centrality")
   rel <- function(type, ...) netrankr::indirect_relations(g, type = type, ...)
   agg <- function(m, type) as.numeric(netrankr::aggregate_positions(m, type = type))
   switch(e$fn,

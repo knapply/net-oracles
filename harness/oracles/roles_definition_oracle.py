@@ -55,6 +55,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import exact_lengths  # noqa: E402
 import laplacian  # noqa: E402
 import unit  # noqa: E402
 
@@ -141,26 +142,13 @@ def arcs(fx, mode="out", weighted=False, strength=False):
 
 
 def floyd(n, arc_list):
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = Fraction(0)
-    for u, v, _, length in arc_list:
-        if d[u][v] is INF or length < d[u][v]:
-            d[u][v] = length
-    for k in range(n):
-        dk = d[k]
-        for i in range(n):
-            dik = d[i][k]
-            if dik is INF:
-                continue
-            di = d[i]
-            for j in range(n):
-                if dk[j] is INF:
-                    continue
-                alt = dik + dk[j]
-                if di[j] is INF or alt < di[j]:
-                    di[j] = alt
-    return d
+    return exact_lengths.distances(n, [(u, v, length) for u, v, _, length in arc_list])
+
+
+def in_whole_numbers(n, arc_list):
+    """(the arcs, `floyd`), every length and distance times one scale: whole numbers, compared sooner."""
+    scale, d = exact_lengths.whole_distances(n, [(u, v, length) for u, v, _, length in arc_list])
+    return [(u, v, e, exact_lengths.whole(length, scale)) for u, v, e, length in arc_list], d
 
 
 def negative_loops(fx, weighted, strength=False):
@@ -254,8 +242,7 @@ def listed_edge_betweenness(n, m, al, d):
 
 def edge_betweenness(fx, weighted, strength, normalized):
     n, m = fx.n, len(fx.src)
-    al = arcs(fx, "out", weighted, strength)
-    d = floyd(n, al)
+    al, d = in_whole_numbers(n, arcs(fx, "out", weighted, strength))
     und = undefined_pairs(n, d, negative_loops(fx, weighted, strength))
     if und is not None and any(und[s][t] for s in range(n) for t in range(n) if s != t):
         # a pair without a shortest distance has no shortest paths to share out
@@ -273,8 +260,8 @@ def edge_betweenness(fx, weighted, strength, normalized):
     eb = [Fraction(0)] * m
     for u, v, e, length in al:
         for s in range(n):
-            if d[s][u] is INF:
-                continue
+            if d[s][u] is INF or d[s][u] + length != d[s][v]:
+                continue        # the arc is on no shortest path from s
             for t in range(n):
                 if t == s or d[v][t] is INF or d[s][t] is INF:
                     continue
@@ -296,8 +283,7 @@ def scaled_edge_betweenness(fx, eb, normalized):
 
 def node_betweenness(fx):
     n = fx.n
-    al = arcs(fx, "out")
-    d = floyd(n, al)
+    al, d = in_whole_numbers(n, arcs(fx, "out"))
     sigma = path_counts(n, al, d)
     b = [Fraction(0)] * n
     for v in range(n):

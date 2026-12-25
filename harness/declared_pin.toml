@@ -61,4 +61,8 @@
 # 116 to 107 (excuse-fix): homophily's degree assortativity, manynet's effective size and efficiency and sna's lubness
 # are held to their exact rules, and st_triads' difference is NetworkX's, held to its rule on loops, not the definition's.
 # 107 to 103 (def-lock): sampled and subset betweenness with weights, and ergm's undirected terms, are held to a reading.
-unchecked = 102
+# 103 to 96 (after def-lock): where no definition gives an answer, any value passed. Five of NetworkX's procedures are held
+# to what each of their answers has (k-factors, matchings, halves no worse than the first, a tournament's path, the four
+# random searches), and python-igraph's two Leiden outcomes to a band that holds each of its own 200 runs.
+# 96 to 95 (fuzz-areas): the change sums of ergm's directed terms are held to a reading.
+unchecked = 95

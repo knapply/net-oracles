@@ -1,5 +1,5 @@
 """Causes that say a tool's difference is rounding, or an equality it takes for granted (fuzz/causes.py; fuzz.md, O46 to
-O50, C53, H19, H20): each holds on the smallest graph that shows it, with the tool's value as it was printed or worked
+C53, H19, H20): each holds on the smallest graph that shows it, with the tool's value as it was printed or worked
 out by hand, and not on a value that is wrong in another way.
 
     python3 -m pytest -q fuzz/tests/test_rounding_causes.py
@@ -81,16 +81,6 @@ class Epsilon(unittest.TestCase):
 
 
 class Cuts(unittest.TestCase):
-    def test_a_list_with_both_ends_on_one_side(self):
-        # 0 - 1 of 1e6 and 1 - 2 of 1: the cut is {0, 1}; a search that comes through parts off nothing
-        arcs = [(0, 1, 1e6), (1, 2, 1.0), (3, 1, 1e-12)]
-        self.assertTrue(holds("cut_left_open_largest", 3, arcs[:2], [0, 0, 0], [1, 1, 0], True))
-        self.assertTrue(holds("cut_left_open_smallest", 3, arcs[:2], [1, 1, 1], [1, 1, 0], True))
-        self.assertFalse(holds("cut_left_open_smallest", 3, arcs[:2], [0, 0, 0], [1, 1, 0], True))
-        self.assertFalse(holds("cut_left_open_largest", 3, arcs[:2], [0, 1, 0], [1, 1, 0], True))      # 1 -> 2 is open
-        self.assertFalse(holds("cut_left_open_largest", 3, arcs[:2], [1, 0, 0], [1, 1, 0], True))      # a cut, not the least
-        self.assertFalse(holds("cut_left_open_largest", 3, arcs[:2], [0, 0, 0], [0, 1, 0], True))
-
     def test_whole_numbers_do_not_round(self):
         def rounds(weights):
             return holds("capacities_rounded", 2, [(0, 1, w) for w in weights], [], [])
@@ -163,11 +153,24 @@ class Partitions(unittest.TestCase):
             self.assertFalse(holds("near_best_partition", 4, edges, wrong, [0]), wrong)
 
     def test_a_shared_leading_eigenvalue(self):
+        def explained(x, y, edges):
+            return holds("leading_eigenvalue_of_parts", 6, edges, x, y, True)
         pairs = [(0, 3, 1.0), (3, 0, 1.0), (4, 2, 2.0), (2, 4, 1.0)]
-        one, both = [1, 0, 0, 1, 0, 0], [1, 0, 1, 1, 1, 0]
-        self.assertTrue(holds("leading_eigenvalue_of_parts", 6, pairs, both, one, True))
-        self.assertFalse(holds("leading_eigenvalue_of_parts", 6, pairs, [1, 0, 1, 0, 0, 0], one, True))
-        self.assertFalse(holds("leading_eigenvalue_of_parts", 6, [*pairs, (0, 3, 1.0)], both, one, True))
+        one = [1, 0, 0, 1, 0, 0]
+        for x in ([1, 0, 1, 1, 1, 0], [1, 0, -0.19, 1, -0.19, 0], [1, 0, -1, 1, -1, 0], one):      # 4.1, 4.6, the ends
+            self.assertTrue(explained(x, one, pairs), x)
+        for wrong in ([1, 0, 1, 0, 0, 0],                       # no eigenvector
+                      [1, 0, -0.19, 1, -0.19 - 1e-12, 0],       # a hair off the space
+                      [1, 1e-12, 0, 1, 0, 0],                   # weight on a node without a tie
+                      [1, 0, -1.01, 1, -1.01, 0],               # a sum below 0: graph-tool's sign is turned there
+                      [0.5, 0, 0.5, 0.5, 0.5, 0], [0] * 6, [NAN] * 6):
+            self.assertFalse(explained(wrong, one, pairs), wrong)
+        self.assertFalse(explained(one, [1, 0, -0.19, 1, -0.19, 0], pairs))          # igraph's has nothing below 0
+        self.assertFalse(explained([1, 0, 1, 1, 1, 0], one, [*pairs, (0, 3, 1.0)]))  # one part has the eigenvalue alone
+        self.assertEqual(2 * causes.derived("leading_parts_spread", 6, pairs, True), 2)
+        self.assertEqual(causes.derived("leading_parts_spread", 6, [*pairs, (0, 3, 1.0)], True), 0)
+        # a loop counts twice: one node with a loop and a pair joined twice share 2; the pair's sum is twice the node's
+        self.assertEqual(2 * causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
 
     def test_a_p_value_on_the_level(self):
         # node 1: weights 8 and 2 (p = 1/5 for the 8)

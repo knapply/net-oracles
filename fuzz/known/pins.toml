@@ -8,7 +8,9 @@ not_runnable_cases = 3
 # to the second with one key less for compare_adjusted_rand (C5): 18
 # 18 to 19 (silence-trace): igraph's cohesive blocks where the definition declines (O32: too many edges, or its time is up).
 # The key's cause shows each set that igraph lacks to be k-connected; without it every such graph is an unknown difference
-alone_keys = 19
+# 19 to 18: C9 of edge_betweenness_weighted_strength asks for the definition's reading (`same_as`), so the
+# definition is there to be asked
+alone_keys = 18
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
@@ -21,4 +23,6 @@ toothless_keys = 3
 # 29 to 24 (fuzz-last4): five whose causes compute the value
 # 24 to 24 (fuzz-last5): five went, whose graphs were found or whose pair of tools got a key of its own (C34, H15, O27); five came
 # (O9 for both tools, O47, O50, C53)
-loose_keys = 24
+# 24 to 23 (fuzz-last6): sna's loads are worked out (O12)
+# 23 to 23 (gt-46): one went with its key (O50: repaired in graph-tool 4.6), eigenvector's key of C53 came
+loose_keys = 23

@@ -1254,8 +1254,7 @@ cnx_leiden_seeded,networkx,checked-agrees,,2,0,
 cnx_louvain_seeded,networkx,checked-agrees,,2,0,
 cnx_lukes,networkx,checked-agrees,lukes_partitioning,36,0,
 cnx_modularity_nx,networkx,checked-agrees,,37,0,
-cnx_naive_greedy,networkx,not-judged,,0,0,
-cnx_naive_greedy_nx,networkx,not-judged,,0,0,
+cnx_naive_greedy_nx,networkx,checked-defect,,0,0,
 cnx_overlapping,networkx,checked-agrees,overlapping_modularity,37,0,
 cnx_partition_counts,networkx,checked-agrees,,37,0,
 cnx_seeded_labels,networkx,not-judged,,0,0,
@@ -1522,7 +1521,7 @@ ei_index,ucinet,reported-in-docs,E-I index; EI,0,0,published documentation
 eigenvector,bct,reported-in-docs,eigenvector_centrality_und,0,0,API listing
 eigenvector,gephi,checked-defect,EigenvectorCentrality,33,31,
 eigenvector,graphblas,checked-convention,,42,3,
-eigenvector,graphtool,reported-in-docs,eigenvector,0,0,API listing
+eigenvector,graphtool,checked-defect,eigenvector,0,0,API listing
 eigenvector,igraph,checked-defect,eigen_centrality; evcent,63,2,
 eigenvector,jgrapht,reported-in-docs,EigenvectorCentrality,0,0,API listing
 eigenvector,networkit,checked-defect,EigenvectorCentrality,0,0,API listing
@@ -2047,7 +2046,7 @@ max_cliques,pyigraph,checked-agrees,cliques; largest_cliques; maximal_cliques,62
 max_cliques,sknetwork,reported-in-docs,count_cliques,0,0,API listing
 max_cliques,ucinet,reported-in-docs,cliqueoverlap; cliques,0,0,published documentation
 max_flow,boost,reported-in-docs,boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow,0,0,API listing
-max_flow,graphtool,reported-in-docs,boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow,0,0,API listing
+max_flow,graphtool,checked-defect,boykov_kolmogorov_max_flow; edmonds_karp_max_flow; push_relabel_max_flow,0,0,API listing
 max_flow,igraph,reported-in-docs,max_flow,0,0,API listing
 max_flow,networkit,reported-in-docs,EdmondsKarp,0,0,API listing
 max_flow,networkx,checked-defect,boykov_kolmogorov; capacity_scaling; dinitz; edmonds_karp; maximum_flow; maximum_flow_value; preflow_push; shortest_augmenting_path,140,0,
@@ -2075,7 +2074,7 @@ mean_distance,ucinet,reported-in-docs,,0,0,published documentation
 min_basis,networkx,checked-convention,,19,1,
 min_basis_weights,networkx,checked-convention,,22,1,
 min_cut,boost,reported-in-docs,stoer_wagner_min_cut,0,0,API listing
-min_cut,graphtool,reported-in-docs,min_cut; min_st_cut,0,0,API listing
+min_cut,graphtool,checked-defect,min_cut; min_st_cut,0,0,API listing
 min_cut,igraph,reported-in-docs,min_cut,0,0,API listing
 min_cut,jgrapht,reported-in-docs,StoerWagnerMinimumCut,0,0,API listing
 min_cut,networkx,checked-agrees,minimum_cut; minimum_cut_value; stoer_wagner,70,0,

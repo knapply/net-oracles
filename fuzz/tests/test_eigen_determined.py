@@ -63,6 +63,18 @@ class Determined(unittest.TestCase):
         vals, vecs = np.linalg.eigh(b)
         self.assertTrue(topo.determined(b, vals, vecs, 2, True))
 
+    def test_a_unit_vector_of_both_signs_has_the_sign_of_its_sum_or_no_value(self):
+        """s101_tree of seed 20261231232: on one edge of weight -0.154062 the leading vector is (1, -1) / sqrt(2) or its
+        negative: its sum is 0 and nothing fixes the sign. (graphblas-algorithms gave (1, 1) / sqrt(2), F381.)
+        On the path 0 -(-1)- 1 -(2)- 2 it is (-1, sqrt(5), 2) / sqrt(10): the sum decides, whatever the solver returns."""
+        unit = dict(PARAMS, scale="unit", loops="once")
+        self.assertIsNone(topo.eigenvector(Fx(2, [(1, 0, -0.154062)], False), unit))
+        self.assertIsNone(topo.eigenvector(Fx(4, [(0, 1, -1.0), (1, 2, -1.0), (2, 3, -1.0), (3, 0, -1.0)], False), unit))
+        self.assertIsNotNone(topo.eigenvector(Fx(2, [(1, 0, 0.154062)], False), unit))
+        x = topo.eigenvector(Fx(3, [(0, 1, -1.0), (1, 2, 2.0)], False), unit)
+        for a, b in zip(x, (-1, 5 ** 0.5, 2)):
+            self.assertAlmostEqual(a, b / 10 ** 0.5, 14)
+
 
 if __name__ == "__main__":
     unittest.main()

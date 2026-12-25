@@ -273,14 +273,9 @@ so ties go to another node than the first in node order, on every fixture with t
 degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not
 the value itself."""
 
-[[entry]]
-entry = "nx_naive_greedy_modularity"
-kind = "heuristic"
-reason = """Naive greedy modularity merges whole communities one pair at a time; NetworkX compares
-whole-partition modularities summed in set order, so rounding decides exactly tied merges, while
-comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a
-heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against
-NetworkX and on forced graphs (nx_communities_forced)."""
+# ---- one_of_many: several right answers, the tool returns the one it meets first -----------------
+# None: where a network has one right answer only, the definition gives it (harness/forced.py) and the tool
+# is held to it; the entries that had this reason have such networks.
 
 # ---- seeded: fixed by one tool's own draws or randomized procedure ------------------------------
 
@@ -340,6 +335,14 @@ scored exactly and was counted as an agreeing source.
 igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible.
 igraph states no energy for this null model (the script counts it on igraph's partition), so there is no
 stated value to hold to its partition."""
+
+[[entry]]
+entry = "ap_nx_anneal"
+kind = "seeded"
+reason = """Two tours of NetworkX's simulated annealing and threshold accepting with seed 7, each a function
+of the draws of Python's generator applied to the nodes in NetworkX's set and dict order. No other
+tool of the harness consumes the same draws, and a copy of NetworkX's order of drawing would be
+NetworkX again, not a second source. ap_nx_anneal_valid checks that a candidate's tours are tours."""
 
 # ---- tool_domain: the exact value lies outside every tool's domain ---------------------------
 

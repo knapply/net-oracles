@@ -281,8 +281,25 @@ def emit_batch(mod) -> int:
     return 0
 
 
+def refused_arguments(doc: str | None, args: list[str]) -> int | None:
+    """An oracle script takes no arguments (its settings are environment variables) and writes reference
+    outputs as soon as it runs. So an argument stops it before it writes: `-h` and `--help` print what the script is, any
+    other is refused with status 2. None when there is none. oracles/r_lib/declared.R does the same for the R scripts."""
+    if not args:
+        return None
+    if args in (["-h"], ["--help"]):
+        print((doc or "").strip() + "\n\nRun without arguments, it writes its reference outputs.")
+        return 0
+    print(f"unknown argument {' '.join(args)}: an oracle script takes none; run without, it writes its reference outputs. "
+          "Nothing was written.", file=sys.stderr)
+    return 2
+
+
 def main(name: str) -> int:
     mod = sys.modules[name]
+    stop = refused_arguments(mod.__doc__, sys.argv[1:])
+    if stop is not None:
+        return stop
     return emit_batch(mod) if hasattr(mod, "batch") else emit(mod)
 
 

@@ -1,6 +1,17 @@
 {
- "inputs": "e08722c789a13b1387b36405db5ca901028e7fb881f13fb17975f9f4118f97f7",
+ "inputs": "3a340f1b6bf5a51fb42670229229be05cec3e2f9b3c98e6d6aecb822829f5dd4",
  "oracles": [
   "rustworkx"
+ ],
+ "parts": {
+  "script": "02c1758932b159bb0241b4c590a7731e449881cf9f0afab17db6968097439784",
+  "helpers": "2767c8c3b2f415d2cc04161db97fa6b598fe68218531df1eff25ab1c24d99609",
+  "lock": "d5be42ddc51c9861887ff307d0cbecacc5bfff85644be12f73b3a19ea518a2af",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "055fe69c651c71e00116d8f6bb70e7ea0768bd8c38252a9610856c7db6f8ef27"
+ },
+ "tools": [
+  "numpy==2.5.5",
+  "rustworkx==0.18.1"
  ]
 }

@@ -60,9 +60,9 @@ bcapprox_all:
       expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the definition counts the paths
-        through each parallel edge. The definition with parallel edges counted once is the entry
-        betweenness_networkx.
+        NetworkX counts a pair of nodes once in the paths, however many edges join it (it takes
+        the multigraph); the definition counts the paths through each parallel edge. The
+        definition with parallel edges counted once is the entry betweenness_networkx.
     pyigraph:
       call: "Graph.betweenness(directed) on the multigraph, unweighted (each parallel edge a path of its own)"
 
@@ -86,9 +86,8 @@ bcapprox_all_weighted:
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
       reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair, with the weight of the last one read
-        (not the lightest: on a 6-node digraph of the fuzz run its value is neither the multigraph's nor
-        that of the lightest edges); the definition counts the paths through each parallel edge.
+        NetworkX counts a pair of nodes once in the paths, at its shortest edge (it takes the
+        multigraph); the definition counts the paths through each parallel edge of that length.
     pyigraph:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]

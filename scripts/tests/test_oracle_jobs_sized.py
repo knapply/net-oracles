@@ -150,6 +150,14 @@ class NotPlanned(unittest.TestCase):
         new = pack("networkx", "real_mid_x", {"nxp_google": REC}, {"pagerank": "tool error: boom"}, sha="aa")
         self.assertEqual(self.guard(old, new), 1)                     # a failure is no plan change
 
+    def test_guard_accepts_the_scripts_test_that_there_is_no_one_answer(self):
+        why = "no one answer: the largest eigenvalue of a community's modularity matrix is repeated"
+        for entry, reason, want in (("leading_eigen", why, 0), ("leading_eigen", "tool error: boom", 1),
+                                    ("leading_eigen", "declined: " + why, 1), ("pagerank", why, 1)):
+            old = pack("igraph", "real_mid_x", {entry: REC, "density": REC}, {}, sha="aa")
+            new = pack("igraph", "real_mid_x", {"density": REC}, {entry: reason}, sha="aa")
+            self.assertEqual(self.guard(old, new), want, (entry, reason))      # pagerank declares no uniqueness
+
     def test_guard_takes_an_na_for_no_value_where_the_script_now_declines(self):
         na = {"full": [None]}
         why = {"nxp_hits": "declined: nx_power_networkx_oracle.py compute: after nx.PowerIterationFailedConvergence"}

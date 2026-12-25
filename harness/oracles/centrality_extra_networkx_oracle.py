@@ -70,12 +70,15 @@ def multi(fx, weighted=True):
     return g
 
 
-def simple(fx, weighted=True):
+def simple(fx, weighted=True, combine=lambda x, y: x + y):
+    """The simple graph for a function that takes no multigraph. The weights of parallel edges add up,
+    as conductances and as chances of a step do, unless `combine` says otherwise."""
     g = nx.DiGraph() if fx.directed else nx.Graph()
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if weighted and fx.weighted:
-            g.add_edge(a, b, weight=fx.weights[i])
+            w = fx.weights[i]
+            g.add_edge(a, b, weight=combine(g[a][b]["weight"], w) if g.has_edge(a, b) else w)
         else:
             g.add_edge(a, b)
     return g
@@ -248,7 +251,9 @@ def compute(spec, fx):
             g, weight="weight", cannibalism=e.get("cannibalism", False)))
         return [mark(r)]
     if fn == "cx_reaching":
-        g = simple(fx) if weight else multi(fx)
+        # the length of an edge is the total weight over its own: the heaviest of parallel edges is
+        # the one on a shortest path (NetworkX's weighted form fails on a multigraph)
+        g = simple(fx, combine=max) if weight else multi(fx)
         normalized = e.get("normalized", True)
         if e.get("what", "local") == "global":
             r = asked(lambda: nx.global_reaching_centrality(g, weight=weight,

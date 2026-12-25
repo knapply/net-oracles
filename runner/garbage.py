@@ -1,18 +1,20 @@
 """The worst candidate there is, judged by the verify lane's own rules.
 
     python3 -m runner.garbage [--refs DIR] [--list FILE] [--fixtures A,B]
+    python3 -m runner.garbage --write          # the list anew, after its difference has been read
 
 It answers every cell with a vector that is no answer (abs(v) * 1.5 + 7 for each value v of one source, 5 for a
 NaN or an infinity, 3 where the sources give nothing; for a partition one group, or two where one is right;
-for a colouring one colour),
+for a colouring one colour; where a declaration asks for a property, the first of these and of the partitions into
+two groups in turn, into one group and into groups of one node that has not got it),
 pins its own answers, and declares for every row every reading the manifest documents for the measure, every
 other source of it, and a factor. A row it fails is judged again with the declaration, and the better of the
 two counts for it.
 
 What is left without a failing row and without a row on its author's word is what the ruler cannot see.
-Each such cell (fixture, measure) is counted by why it holds nothing (verify.cell_states). None may be
-held, and their number is held to runner/garbage_pin.toml: it may not rise, and a change that lowers it
-lowers the pin.
+Each such cell (fixture, measure) is named with why it holds nothing (verify.cell_states). None may be
+held, and each has to stand in runner/garbage.tsv with that reason: a cell that is not listed fails whatever
+others went, and so does a listed one that has a value to hold it to by now, or another reason.
 
 The population is where a waiver is possible: the measures of which some source has a documented
 difference, on the fixtures of at most MAX_NODES nodes."""
@@ -21,13 +23,20 @@ import math
 import os
 import sys
 import tempfile
-import tomllib
 
-from runner import config, plan as planmod, references as refs, schema, verify
+from runner import config, declared, plan as planmod, references as refs, schema, verify
 
 MAX_NODES = 60
 COLOURINGS = ("greedy_color_valid", "st_coloring_valid")
-PIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "garbage_pin.toml")
+PARTITIONS = ("no_better_merge", "no_better_merge_arcs", "label_prop_fixed_point")     # a label per node
+LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "garbage.tsv")
+HEAD = """# Cells of the small corpus that no row fails when every answer is wrong, pinned by its author and declared in
+# every form (python3 -m runner.garbage; --write). None is held to a value; `why` is the state the verify lane
+# gives the cell: undefined, not_computed, only_on: no source has a value there, by a declaration of the manifest;
+# pinned, property, direction, untested: each source documents that its answer is its own (a heuristic, an optimum that
+# several answers reach), so none gives an established value; one_sided: a source has none and another has one.
+measure\twhy\tfixtures
+"""
 
 
 class Candidate:
@@ -101,11 +110,28 @@ def by_cell(b):
     return out
 
 
+def without(check, graph, params, first):
+    """The first of the answers that has not got the property `check`: `first`, then partitions that take no thought;
+    `first` where each has it, and None where one node is all there is to label or to colour: every answer is right."""
+    if check in COLOURINGS + PARTITIONS and graph.n == 1:
+        return None
+    n, more = graph.n, []
+    if check in PARTITIONS:
+        more = [[float(v % 2) for v in range(n)], [0.0] * n, [float(v) for v in range(n)]]
+    return next((x for x in [first, *more] if declared.has_property(check, graph, params, x)[0] is False), first)
+
+
 def garbage_answers(b):
-    return {cell: nonsense(next((f for f in (flat_of(b, rid) for rid in rows.values()) if f), []),
-                           b.meta[next(iter(rows.values()))]["mode"],
-                           any(f.get("property") in COLOURINGS for rid in rows.values() for f in b.meta[rid].get("expect") or ()))
-            for cell, rows in by_cell(b).items()}
+    b.sources.update({g: s["path"] for g, s in b.spec["graphs"].items()})
+    out = {}
+    for cell, rows in by_cell(b).items():
+        metas = [b.meta[rid] for rid in rows.values()]
+        checks = [f["property"] for m in metas for f in m.get("expect") or () if "property" in f]
+        out[cell] = nonsense(next((f for f in (flat_of(b, rid) for rid in rows.values()) if f), []), metas[0]["mode"],
+                             any(c in COLOURINGS for c in checks))
+        if checks and out[cell] is not None:
+            out[cell] = without(checks[0], verify.graph_of(b, cell[0]), metas[0].get("params"), out[cell])
+    return out
 
 
 def judged(b, answers, cfg, pin=True):
@@ -133,11 +159,15 @@ def judged(b, answers, cfg, pin=True):
     return v
 
 
-def build(refs_dir, d, specs, fixtures=None):
-    sizes = {g: v["n"] for g, v in verify.corpus(refs_dir).items()}
+def build(refs_dir, d, specs, fixtures=None, read=None):
+    read = {} if read is None else read
+    if "catalog" not in read:
+        read["catalog"] = verify.corpus(refs_dir)
+    sizes = {g: v["n"] for g, v in read["catalog"].items()}
     keep = {g for g, n in sizes.items() if n <= MAX_NODES} & set(fixtures or sizes)
     run = {"id": "garbage", "commit": None, "started": None, "cache": "miss", "origin_run": None}
-    return verify.build(Candidate(d, specs), refs_dir, "garbage", {}, run, fixtures=keep, emit=lambda s: None)
+    return verify.build(Candidate(d, specs), refs_dir, "garbage", {}, run, fixtures=keep, emit=lambda s: None,
+                        read=read)
 
 
 def _worth(r, m):
@@ -151,8 +181,9 @@ def survey(refs_dir, fixtures=None):
     """({cell: state} of the cells that no row fails and none leaves to its author's word, cells judged)."""
     specs = population(refs_dir)
     cfg = config.load()
+    read = {}                       # the references are read once for the two plans
     with tempfile.TemporaryDirectory(prefix="garbage-") as d:
-        b = build(refs_dir, d, specs, fixtures)
+        b = build(refs_dir, d, specs, fixtures, read)
         answers = garbage_answers(b)
         first = {r.id: r for r in judged(b, answers, cfg).rows}
         with open(os.path.join(d, "documented.toml"), "w") as f:
@@ -162,7 +193,7 @@ def survey(refs_dir, fixtures=None):
                     f.write("[[documented]]\n" + "".join(f"{k} = {_toml(v)}\n" for k, v in (
                         ("fixture", m["fixture"]), ("measure", m["entry"]), ("oracle", m["oracle"]),
                         ("reason", "our convention"), ("reading", readings(specs[m["entry"]])))))
-        b2 = build(refs_dir, d, specs, fixtures)
+        b2 = build(refs_dir, d, specs, fixtures, read)
         second = judged(b2, answers, cfg)
     for r in second.rows:
         if _worth(r, b2.meta[r.id]) <= _worth(first[r.id], b.meta[r.id]):
@@ -173,23 +204,50 @@ def survey(refs_dir, fixtures=None):
     return {c: s for c, s in states.items() if c not in word}, len(states)
 
 
-def problems(states, pin):
-    """What the survey `states` breaks: a cell held on garbage, or a count that is not the pinned one."""
+def list_text(states):
+    by = {}
+    for (fx, key), s in states.items():
+        by.setdefault((key, s.removeprefix("not_judged:")), []).append(fx)
+    return HEAD + "".join(f"{key}\t{why}\t{', '.join(sorted(fxs))}\n" for (key, why), fxs in sorted(by.items()))
+
+
+def read_list(path=LIST):
+    """{(fixture, measure): state} of the list."""
+    with open(path) as f:
+        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+    if not rows or rows.pop(0) != ["measure", "why", "fixtures"]:
+        raise SystemExit(f"{path}: the first line is not measure, why, fixtures")
+    out = {}
+    for key, why, fxs in rows:
+        for fx in fxs.split(", "):
+            if (fx, key) in out:
+                raise SystemExit(f"{path}: {fx}/{key} is listed twice")
+            out[fx, key] = "not_judged:" + why
+    return out
+
+
+def problems(states, listed):
+    """What the survey `states` breaks: a cell held on garbage, or a cell and the list that differ."""
     held = sorted(c for c, s in states.items() if s in verify.CELL_HELD)
     out = [f"garbage: {fx}/{key} is held ({states[fx, key]}) on an answer that is none" for fx, key in held[:20]]
     if len(held) > 20:
         out.append(f"garbage: {len(held) - 20} more cells are held")
-    if len(states) > pin:
-        out.append(f"garbage: {len(states)} cells pass on an answer that is none, the pin allows {pin}")
-    elif len(states) < pin:
-        out.append(f"garbage: {len(states)} cells pass on an answer that is none, below the pin {pin}: lower it here")
+    free = {c: s for c, s in states.items() if s not in verify.CELL_HELD}
+    for (fx, key), s in sorted(free.items()):
+        if (fx, key) not in listed:
+            out.append(f"garbage: {fx}/{key} passes on an answer that is none ({s}) and is not listed")
+        elif listed[fx, key] != s:
+            out.append(f"garbage: {fx}/{key} is {s}, the list says {listed[fx, key]}")
+    out += [f"garbage: {fx}/{key} is listed and does not pass on garbage by now: take it out"
+            for fx, key in sorted(set(listed) - set(free))]
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python3 -m runner.garbage")
     ap.add_argument("--refs", default=os.path.join(config.REPO, "harness"))
-    ap.add_argument("--fixtures", default="", help="a part of the population (no pin applies)")
+    ap.add_argument("--fixtures", default="", help="a part of the population, held to its part of the list")
+    ap.add_argument("--write", action="store_true", help="write runner/garbage.tsv anew")
     ap.add_argument("--list", default=None, help="write the cells that pass, with why, to this file")
     a = ap.parse_args(argv)
     states, n = survey(a.refs, set(a.fixtures.split(",")) if a.fixtures else None)
@@ -198,9 +256,11 @@ def main(argv=None):
     if a.list:
         with open(a.list, "w") as f:
             f.writelines(f"{fx}\t{key}\t{s}\n" for (fx, key), s in sorted(states.items()))
-    with open(PIN, "rb") as f:
-        pin = tomllib.load(f)["cells"]
-    bad = problems(states, len(states) if a.fixtures else pin)
+    if a.write and not a.fixtures:
+        with open(LIST, "w") as f:
+            f.write(list_text({c: s for c, s in states.items() if s not in verify.CELL_HELD}))
+    part = set(a.fixtures.split(",")) if a.fixtures else None
+    bad = problems(states, {c: s for c, s in read_list().items() if part is None or c[0] in part})
     for x in bad:
         print("FAIL " + x)
     return 1 if bad else 0

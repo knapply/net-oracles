@@ -127,6 +127,14 @@ A block whose `differs_when` or `undefined_when` names both `directed` and `undi
 every fixture there is. It needs `everywhere`: a sentence saying why no narrower set exists (ties
 that no tag marks; a heuristic with no definition to evaluate).
 
+A heuristic, or a problem with several right answers, still has one answer on some networks: no two
+gains tie on the way, there is one maximum matching, one embedding. There every correct implementation
+must return it. The definition block then lists those networks in `only_on` and gives the value, and the
+tool's block lists the ones it is held to in `held_on`: the tags do not cover them, and a disagreement is
+an error of the tool, not its convention. Both lists are found by the rules of harness/forced.py and held
+to them (`python3 scripts/forced_answers.py check`, scripts/tests/test_forced.py); a tool that differs on such a
+network is listed in `differs_on`, with what it does.
+
 ## 4. What is not checkable yet
 
 A declaration without an `expect` is listed in harness/declared_unchecked.tsv (entry, oracle,
@@ -150,9 +158,10 @@ Most of them are of three kinds.
   left are tools whose rule is not documented and whose source may not be read or was not found.
 - **A value that is not unique.** Ties broken by the tool's own order, a randomized procedure, a
   repeated eigenvalue. The check is of the object, not the number: the tool's answer must be one
-  of the valid ones (`property`). What is left are answers whose defining property needs a solver
-  (an optimal matching in a general graph, a k-factor) or has none that a wrong answer would fail (the
-  mean of a randomized search, a heuristic without a stated guarantee). A property is a necessary
+  of the valid ones (`property`). Where its defining property needs a solver (the optimal
+  matching of a general graph), the property is what can be seen without one: that it is a matching to which no
+  edge can be added. What is left are answers with none that a wrong answer would fail (the mean of a
+  randomized search, a heuristic without a stated guarantee). A property is a necessary
   condition, and says so: a partition that no merge of two communities improves need not be the best.
 - **A defect of the tool.** The value is wrong by the definition, with a finding. The form is the
   defect reproduced: the definition evaluated with the defect, as an entry of its own.

@@ -239,6 +239,8 @@ def centralization(fx, e):
         return math.nan                     # the divisor is 0
     if e["fn"] == "centralization_eigenvector":
         g = build(fx, directed=False)
+        if not g.num_edges():       # graph-tool 4.6 gives an arbitrary vector there (finding F406)
+            raise unit.Declined("no edges: no leading eigenvector")
         part, sizes = gt.label_components(g)
         lead = sorted((float(gt.eigenvector(gt.GraphView(g, vfilt=part.a == c), epsilon=EPS, max_iter=MAX_ITER)[0])
                        for c, size in enumerate(sizes) if size > 1), reverse=True)
@@ -248,8 +250,6 @@ def centralization(fx, e):
         c = np.array(x.a[:n], dtype=float)
         if c.sum() < 0:
             c = -c          # an eigenvector's sign is free: the one whose entries sum to >= 0
-        if not c.max() > 0:
-            raise unit.Declined("no edges: graph-tool's iteration has nothing to scale")
         return float((1 - c / c.max()).sum() / (n - 2))
     g = build(fx, edges=simple_edges(fx))
     c = vals(gt.closeness(g, norm=True), n)

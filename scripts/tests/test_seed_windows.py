@@ -42,7 +42,7 @@ class Retired(unittest.TestCase):
     def test_where(self):
         lane = {f for f in common.fixture_names()
                 if randomized.reference_sample(REFS, "networkx", f, "louvain_seeds") is not None}
-        self.assertEqual(len(lane), 18)
+        self.assertEqual(len(lane), 19)
         self.assertEqual(retired("louvain_quality", "networkx", "igraph"),
                          lane - {"florentine", "twomode_random", "twomode_weighted"})
         self.assertEqual(retired("leiden_quality", "igraph", "leidenalg"),

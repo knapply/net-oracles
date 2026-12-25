@@ -99,7 +99,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
                "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
-               "expect", "witness", "everywhere", "pair", "seed_sample", "own_law"}
+               "expect", "witness", "everywhere", "pair", "seed_sample", "own_law", "held_on"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -579,6 +579,27 @@ def catalog_problems(every: dict) -> list[str]:
     return out
 
 
+def held_on_problems(spec: dict, oracle: str, ospec: dict) -> list[str]:
+    """`held_on`: networks on which the tags of differs_when do not speak, because the method leaves no choice there
+    and the definition gives the answer (harness/forced.py; the lists are recomputed by scripts/tests/test_forced.py).
+    The definition has a value on each, and on each network it has a value on the side is held, declared apart by
+    name, or without a value."""
+    if "held_on" not in ospec:
+        return []
+    held, given = set(ospec["held_on"] or []), set(((spec["oracles"].get("definition") or {}).get("only_on")) or [])
+    apart = set(ospec.get("differs_on") or []) | set(ospec.get("pending_on") or []) | set(ospec.get("undefined_on") or [])
+    out = []
+    if not held or not ospec.get("differs_when"):
+        out.append("held_on names the networks that differs_when does not cover: it needs both")
+    if held - given:
+        out.append(f"held_on names networks the definition has no value on (only_on): {sorted(held - given)}")
+    if held & apart:
+        out.append(f"held_on names networks the side is declared apart on: {sorted(held & apart)}")
+    if given - held - apart:
+        out.append(f"the definition has a value on {sorted(given - held - apart)}: held_on, or declared by name")
+    return out
+
+
 def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) -> str:
     """undefined | documented | bound | value of one oracle side on one fixture, as the reference
     packs class it (scripts/refpack.py rows; scripts/tests/test_check_manifest.py holds the two equal)."""
@@ -586,7 +607,7 @@ def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) ->
             or ("only_on" in ospec and fixture not in ospec["only_on"])):
         return "undefined"
     if (fixture in ospec.get("pending_on", []) or fixture in ospec.get("differs_on", [])
-            or tags & set(ospec.get("differs_when", []))):
+            or tags & declared.difference_tags(ospec, fixture)):
         return "documented"
     return "bound" if ospec.get("compare", spec.get("compare", "values")) in ("ge", "le") else "value"
 
@@ -987,6 +1008,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         isinstance(ospec["witness"], list) and ospec["witness"]
                         and all(isinstance(w, str) and w for w in ospec["witness"])):
                     problems.append(f"{q}: witness is a non-empty list of fuzz/cases/ names")
+                problems += [f"{q}: {p}" for p in held_on_problems(spec, oracle, ospec)]
                 if "everywhere" in ospec and not (isinstance(ospec["everywhere"], str)
                                                   and len(ospec["everywhere"].split()) >= 4):
                     problems.append(f"{q}: everywhere is a sentence saying why every fixture is covered")
@@ -1034,7 +1056,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: exact_on names a fixture the side does not run on")
                     if "exact" not in str(ospec.get("call", "")):
                         problems.append(f"{q}: exact_on needs a call that says what the exact method is")
-                for k in ("differs_on", "undefined_on", "only_on", "pending_on", "exact_on"):
+                for k in ("differs_on", "undefined_on", "only_on", "pending_on", "exact_on", "held_on"):
                     for name in ospec.get(k) or []:
                         if name not in fixtures:
                             problems.append(f"{q}: unknown fixture {name!r} in {k}")

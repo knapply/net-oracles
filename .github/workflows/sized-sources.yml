@@ -35,6 +35,10 @@ concurrency:
   group: sized-sources
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash      # -eo pipefail: the first program of a pipe can fail the step
+
 jobs:
   publish:
     runs-on: ubuntu-24.04
@@ -122,7 +126,7 @@ jobs:
             gh release create sized-sources --latest=false --title "Sized-tier sources" \
               --notes "Verified copies of the real networks of the catalogue (harness/sizes/catalogue/entries/), each pinned by sha256 in harness/sizes/catalogue/catalogue.lock.json. LICENCES.txt carries the attribution and licence notice of each; OpenFlights routes and OpenStreetMap extracts are under the Open Database License 1.0."
           fi
-          have=$(gh release view sized-sources --json assets --jq '.assets[].name' || true)
+          have=$(gh release view sized-sources --json assets --jq '.assets[].name')
           mkdir -p published
           for f in mirror/*; do
             n=$(basename "$f")

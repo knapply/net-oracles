@@ -185,13 +185,7 @@ gb_maxflow:
         nodes. On bea_use71 and senate_month a capacity is negative and no flow exists, as said for
         NetworkX.
     networkx:
-      call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight"
-      expect: [{same_as: definition/gb_maxflow_as_networkx}]
-      differs_when: [multi_edges]
-      reason: >-
-        The function takes no multigraph, so the script hands it the simple graph, which keeps
-        the last of parallel edges: two arcs 0 -> 1 of capacity 2 and 3 give 3 where the
-        multigraph carries 5 (the definition). Without parallel edges the two are the same graph.
+      call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the digraph whose arcs have the summed weight of the parallel edges as capacity (the function takes no multigraph)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
@@ -199,13 +193,7 @@ gb_maxflow:
         exists; the tools still answer and disagree on senate_month (NetworkX 10, python-igraph 9),
         as for flow_max_value (flow.yaml).
     pyigraph:
-      call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
-      expect: [{same_as: definition/gb_maxflow_as_networkx}]
-      differs_when: [multi_edges]
-      reason: >-
-        The script hands it, as it hands NetworkX, the simple graph, which keeps
-        the last of parallel edges: two arcs 0 -> 1 of capacity 2 and 3 give 3 where the
-        multigraph carries 5 (the definition). Without parallel edges the two are the same graph.
+      call: "g.maxflow_value(0, n - 1, capacity = weight) on the digraph of every edge (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
@@ -294,18 +282,14 @@ gb_edge_disjoint:
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
       expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
+      witness: [cx_cfb_raw--netrankr--3bf32bfd]
       differs_when: [multi_edges]
       reason: >-
         NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
         count as one: two parallel edges 0 - 1 give 1 path where they are two edge-disjoint
         paths (the definition: 2). Without parallel edges the counts agree.
     pyigraph:
-      call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
-      expect: [{same_as: definition/gb_edge_disjoint_as_networkx}]
-      differs_when: [multi_edges]
-      reason: >-
-        The script hands igraph the simple graph, so parallel edges count as one: two parallel
-        edges 0 - 1 give 1 where they are two edge-disjoint paths (the definition: 2).
+      call: "g.maxflow_value(0, n - 1) with unit capacities on the multigraph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
 
 gb_node_disjoint:
   non_numbers: [NA]
@@ -337,12 +321,7 @@ gb_stoer_wagner:
         Enumerating bipartitions is not run on fixtures of more than 12
         nodes.
     networkx:
-      call: "nx.stoer_wagner(nx.Graph(M))"
-      expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
-      differs_when: [multi_edges]
-      reason: >-
-        Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
-        weight 2 and 3 give a cut of 3 where the multigraph's is 5 (the definition).
+      call: "nx.stoer_wagner(G), G the graph whose edges have the summed weight of the parallel ones (the function takes no multigraph)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
@@ -353,12 +332,7 @@ gb_stoer_wagner:
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
     pyigraph:
-      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
-      expect: [{same_as: definition/gb_stoer_wagner_as_networkx}]
-      differs_when: [multi_edges]
-      reason: >-
-        Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
-        weight 2 and 3 give a cut of 3 where the multigraph's is 5 (the definition).
+      call: "g.mincut_value(capacity = weight) on the multigraph; NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
@@ -480,6 +454,10 @@ gb_spanner_ok:
   params: {fn: gb_spanner_ok, stretch: 3}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: spanner
+    lines: "one line per edge of the spanner, its two nodes"
+    proves: "a 3-spanner that leaves an edge out where one can go, not that it is a small one"
   oracles:
     definition:
       call: "a 3-spanner always exists (the graph itself); the runner checks the stretch"

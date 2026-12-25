@@ -1,6 +1,19 @@
 {
- "inputs": "8cec11c0ef9eedeca93696d073fc12850f6d465fe790706b3671336b04074a95",
+ "inputs": "1df98302fab0f717b22066fab7fbc8214e1f4e291e36c3bde23838e362bdc0bb",
  "oracles": [
   "netrankr"
+ ],
+ "parts": {
+  "script": "9c33444a4b5067e93a5e9d859c3a93b7b62fd4f5f3645d710d427921cfb1a4f1",
+  "helpers": "931ce04a0814e665c92014583b48b738de3412c4c04df8f6a0ca6c1662aaaada",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "b085fbc6c0e675c072e7236fb407a28f27734492fb23956c9b9efc24e4a7d0db"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "netrankr==2.0.0",
+  "yaml==2.3.12"
  ]
 }

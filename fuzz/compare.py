@@ -51,12 +51,34 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cells  # noqa: E402
+from runner import cells, declared  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
 EPS = 2.0 ** -52
 BETWEEN_COMPONENTS = ("exp",)
+
+
+class _Known(dict):
+    """{the text of a cell: its value}, read by cells.parse_cell when first asked for."""
+
+    def __missing__(self, tok):
+        x = self[tok] = cells.parse_cell(tok)
+        return x
+
+
+def parse_values(text: str) -> list:
+    """cells.parse_text(text), a third of its time: most files repeat their numbers (a table of distances, of 0 and 1),
+    and each is read once. It stands here and not in runner/cells.py because every oracle script reads that file, so that
+    a change of it asks for all references to be made anew."""
+    known, out = _Known(), []
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for line in lines[1:]:
+        parts = line.split()
+        out.append(known[parts[0]] if len(parts) == 1 else tuple(map(known.__getitem__, parts)))
+    return out
 
 
 def read_values(path: Path | str):
@@ -66,7 +88,7 @@ def read_values(path: Path | str):
     if not os.path.exists(path):
         return None
     with open(path) as fh:
-        return cells.parse_text(fh.read())
+        return parse_values(fh.read())
 
 
 def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int], float] | None:
@@ -607,8 +629,8 @@ def _eigen_matrix(kind, n, edges, directed, params):
     form "max" (scaled to largest element 1), "unit" (unit 2-norm) or "pairs" (graph_eigenvectors:
     the eigenvalues, their simple flags, then each unit vector). None where not symmetric."""
     import numpy as np
-    if directed or n < 1:
-        return None
+    if directed and not (kind == "eigenvector" and params.get("mode") == "all") or n < 1:
+        return None                     # mode "all" reads the arcs without direction: A + A', symmetric
     weighted = bool(params.get("weighted"))
     a = np.zeros((n, n))
     if kind == "eigenvector":
@@ -1591,7 +1613,7 @@ def undefined(ospec: dict, graph: str, tags: set[str]) -> bool:
 
 def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
     return (graph in ospec.get("differs_on", []) or graph in ospec.get("pending_on", [])
-            or bool(tags & set(ospec.get("differs_when", []))))
+            or bool(tags & declared.difference_tags(ospec, graph)))
 
 
 def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None, cond=None) -> str:

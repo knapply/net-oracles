@@ -1,6 +1,14 @@
 {
- "inputs": "83347ea1b143a3dee544acf74673b5b2951c843babe56707b45460a90d3d5060",
+ "inputs": "457da9cf641098128303390a4e1a256b1a9edaa5ca60c5a762af1d551935d9e8",
  "oracles": [
   "boost"
- ]
+ ],
+ "parts": {
+  "script": "ff41fee6b706dfc0ca5c56951e52b75b231e05d09e6bcdcc354a40239b8dd6d4",
+  "helpers": "0875cbfb1a71512c5ce064b4e1bd5e6ec40d9469d19933a407fa915f6c4c91c1",
+  "lock": "70088d1a3f20c6f33013295bd73a9d750fa5438a6c98a49743ddb2382209512a",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "9dc54c6eaae33b127640dbb5df5f87975f7853ec6128f984c1c48ae0b31f79c8"
+ },
+ "tools": []
 }

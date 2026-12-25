@@ -136,6 +136,12 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
     return out
 
 
+def difference_tags(block: dict, fixture: str) -> set:
+    """The `differs_when` tags that speak on this fixture: none on one of `held_on`, where the definition leaves the
+    method no choice (harness/forced.py) and the tool is compared like any other."""
+    return set() if fixture in (block.get("held_on") or ()) else set(block.get("differs_when") or ())
+
+
 def one_sided(expect) -> bool:
     """Whether an expect list has a form that states a direction alone."""
     return any(k in ONE_SIDED for f in expect or [] if isinstance(f, dict) for k in f)

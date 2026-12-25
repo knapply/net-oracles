@@ -200,7 +200,7 @@ def compute(spec: dict, fx):
                 groups = nx.community.label_propagation_communities(g)
             return [dominant_fraction(g, [set(c) for c in groups], weight)]
         if output == "membership" and variant == "semi_synchronous":
-            groups = nx.community.label_propagation_communities(simple(fx))
+            groups = nx.community.label_propagation_communities(multigraph(fx))
             return labels_of(groups, fx.n)
         return None
     if fn == "fluid_communities" and e.get("output") == "groups":
@@ -219,7 +219,7 @@ def compute(spec: dict, fx):
         return [float(nx.community.modularity(g, groups, weight=weight, resolution=res))]
     if fn == "leiden" and e.get("output") == "mean_quality" \
             and e.get("objective", "modularity") == "modularity":
-        g = simple(fx, weighted)
+        g = multigraph(fx)
 
         def run(s):
             return nx.community.leiden_communities(g, weight=weight, seed=s,
@@ -227,7 +227,7 @@ def compute(spec: dict, fx):
                                                    resolution=e.get("resolution", 1.0))
         return mean_modularity(fx, run, e["seeds"], weighted)
     if fn == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "cpm":
-        g = simple(fx)
+        g = multigraph(fx)
         if not fx.src:
             return [math.nan]  # no edge: the quality is 0 / 0
         gamma = e["resolution"]

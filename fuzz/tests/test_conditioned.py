@@ -459,6 +459,24 @@ class EigenPath(NeedsNumpy):
         vb = [-v for v in va]
         self.assertEqual(outcome("eigenvector", va, vb, self.graph, b="pyigraph")[0], "differs")
 
+    def test_a_digraph_read_without_direction_has_the_bound_of_its_symmetric_matrix(self):
+        """graph-tool's Lanczos vector of the 129 nodes of m013_messy, seed 20261225, was 2.1e-13 off at a node of
+        another component, whose eigenvalue lies 0.039 below the leading one."""
+        n, edges, _ = self.graph
+        both = dict(CENTRALITY, mode="all")
+        und = compare.conditioned_bound("eigenvector", n, edges, False, both)
+        self.assertEqual(compare.conditioned_bound("eigenvector", n, edges, True, both), und)
+        self.assertEqual(manifest()["eigenvector_undirected"]["conditioned"], "eigenvector")
+        m, _ = compare._eigen_matrix("eigenvector", n, edges, True, both)
+        x = np.abs(np.linalg.eigh(m)[1][:, -1])
+        va = [float(v) for v in x / x.max()]
+        i = max(range(n), key=lambda j: und[j])
+        graph = (n, edges, True)
+        for share, want in ((1.9, "agree"), (2.1, "differs")):
+            vb = list(va)
+            vb[i] += share * und[i]
+            self.assertEqual(outcome("eigenvector_undirected", va, vb, graph, b="graphtool")[0], want, share)
+
     def test_a_directed_graph_or_a_tie_has_no_bound(self):
         self.assertIsNone(compare.conditioned_bound("eigenvector", 3, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)],
                                                     True, CENTRALITY))

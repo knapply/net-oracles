@@ -7,13 +7,13 @@ micromamba refuses a package whose sha256 is not the one the line names, so the 
 bytes on every run: no OpenJDK, Octave, Boost or compiler moves under the outputs between runs (they
 did, unpinned: OpenJDK 25.0.1 to 25.0.2, Octave 10.3 to 11.3, Boost before them, December 2026).
 
-    python3 harness/tools/conda_lock.py make [SUBDIR ...]       # resolve SPECS and write the locks
+    python3 harness/tools/conda_lock.py make [SUBDIR|LOCK ...]  # resolve SPECS or OWN[LOCK] and write the locks
     python3 harness/tools/conda_lock.py check [LOCK ...]        # every lock well formed (default: all)
     python3 harness/tools/conda_lock.py installed LOCK PREFIX   # the prefix holds exactly the lock
     python3 harness/tools/conda_lock.py versions LOCK           # name and version of each package
 
 `make` needs micromamba (MICROMAMBA, default `micromamba`; harness/tools/micromamba.sh installs the
-pinned one) and the network; it resolves SPECS[SUBDIR] on conda-forge alone with the virtual
+pinned one) and the network; it resolves SPECS[SUBDIR] (or OWN[LOCK], graph-tool's, for linux-64) on conda-forge alone with the virtual
 packages of the hosted runners (VIRTUAL) and writes every package of the solution. Changing a lock is
 a deliberate change: the system scripts' input hash includes the linux-64 lock
 (harness/run_oracles.py), so an update run reruns them and the diff of their outputs is reviewed.
@@ -50,8 +50,8 @@ SPECS = {
 VIRTUAL = {"linux-64": {"CONDA_OVERRIDE_GLIBC": "2.39", "CONDA_OVERRIDE_ARCHSPEC": "x86_64_v3"},
            "osx-arm64": {"CONDA_OVERRIDE_OSX": "15.0"},
            "win-64": {"CONDA_OVERRIDE_WIN": "10.0"}}
-# locks with specs of their own: graph-tool's environment, at the version golden/graphtool/VERSION records
-OWN = {"graph-tool.conda.lock": ["graph-tool=4.1"]}
+# locks with specs of their own: graph-tool's environment, on the Python every other isolated environment runs on
+OWN = {"graph-tool.conda.lock": ["graph-tool=4.6", "python=3.12.16", "pyyaml=6.0.5", "zstandard=0.26.0"]}
 LINE = re.compile(r"^(https://conda\.anaconda\.org/conda-forge/([a-z0-9-]+)/([A-Za-z0-9_.+-]+\.(?:conda|tar\.bz2)))"
                   r"#sha256:([0-9a-f]{64})$")
 FN = re.compile(r"^(.+)-([^-]+)-([^-]+)\.(?:conda|tar\.bz2)$")
@@ -162,20 +162,24 @@ def installed(lock: Path, prefix: Path) -> list[str]:
     return errors
 
 
-def make(subdir: str) -> Path:
+def make(which: str) -> Path:
+    own = which in OWN
+    subdir, specs = ("linux-64", OWN[which]) if own else (which, SPECS[which])
     mm = os.environ.get("MICROMAMBA", "micromamba")
     env = dict(os.environ, **VIRTUAL[subdir])
     env.setdefault("MAMBA_ROOT_PREFIX", str(Path.home() / ".cache" / "mamba-root"))
     out = subprocess.run([mm, "create", "-y", "--dry-run", "--json", "-p", "/nonexistent/conda-lock-solve",
-                          "--platform", subdir, "-c", "conda-forge", "--override-channels", *SPECS[subdir]],
+                          "--platform", subdir, "-c", "conda-forge", "--override-channels", *specs],
                          capture_output=True, text=True, env=env)
     res = json.loads(out.stdout)
     if "actions" not in res:
         raise SystemExit(f"{subdir}: no solution: {out.stdout[-2000:]}")
     link = sorted(res["actions"]["LINK"], key=lambda p: p["name"])
-    lines = [f"# Explicit conda lock of the native tools' prefix for {subdir} (harness/tools/oracle_env.sh),",
-             "# written by `python3 harness/tools/conda_lock.py make` from its SPECS:",
-             "#   " + " ".join(SPECS[subdir]),
+    head = (["# Explicit conda lock of the graph-tool oracle environment. Installed with: micromamba create -n gt -f THIS_FILE",
+             f"# Written by `python3 harness/tools/conda_lock.py make {which}` from its OWN specs:"] if own else
+            [f"# Explicit conda lock of the native tools' prefix for {subdir} (harness/tools/oracle_env.sh),",
+             "# written by `python3 harness/tools/conda_lock.py make` from its SPECS:"])
+    lines = [*head, "#   " + " ".join(specs),
              "# solved on conda-forge alone with " + ", ".join(f"{k}={v}" for k, v in VIRTUAL[subdir].items())
              + f"; {len(link)} packages, each pinned by its sha256.",
              "@EXPLICIT"]
@@ -183,7 +187,7 @@ def make(subdir: str) -> Path:
         if not p.get("sha256"):
             raise SystemExit(f"{subdir}: {p['fn']} has no sha256 in the repodata")
         lines.append(f"{p['url']}#sha256:{p['sha256']}")
-    path = lock_path(subdir)
+    path = LOCKS / which if own else lock_path(subdir)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     errs = check(path)
     if errs:

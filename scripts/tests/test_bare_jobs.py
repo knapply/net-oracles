@@ -21,8 +21,9 @@ SCRIPT = re.compile(r"\bpython3? ((?:harness/|scripts/|runner/|bench/|watch/|fuz
 MODULE = re.compile(r"\bpython3? -m ((?:runner|fuzz)[\w.]*)")
 # Commands without network, artifacts or a checkout's history, run as the workflow has them: (workflow, job): steps' text
 RUN = {("oracles.yml", "plan"): None,        # None: every Python command of the job but the install
+       ("oracles.yml", "audits"): None,
        ("pages.yml", "build"): None,
-       ("reproductions.yml", "plan"): None,
+       ("reproductions.yml", "plan"): ("reproductions.py",),     # scripts/opened.py reads the record of the job itself
        ("oracles.yml", "run"): ("oracle_jobs.py needs",),
        ("oracles.yml", "update"): ("guard-sized",),
        ("platforms.yml", "oracles"): ("scripts/platforms.py groups",)}

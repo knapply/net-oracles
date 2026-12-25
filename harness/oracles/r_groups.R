@@ -104,7 +104,10 @@ mean_reciprocal <- function(g, weights) {
 # agree, and below d where they do not. igraph returns a very small entry as exactly 0 (measured on
 # a 9-node ring: one of 4.8e-10 is, one of 4.8e-8 is not) and puts it on one side whatever the start: its choice,
 # not rounding, so a 0 is not asked for a margin.
-# ARPACK may also not converge from a start (an error); twenty are tried.
+# ARPACK may also not converge from a start (an error); twenty are tried, and where none converges igraph has no
+# division: its message is the reason. This test alone decides, on every network of the sized tier, whether igraph is
+# a source. The manifest names one network, large_messy_und_int_200k, for igraph's refusal, which came before this test
+# gave it as a reason.
 # The values and vectors of the steps are those the result itself carries (`eigenvalues`, `eigenvectors`), not a
 # callback's: igraph 2.3.4 refuses every callback here ("Error in R callback function"). On igraph 1.6.0 the
 # two records are equal to the last digit. For the components igraph starts from, the vectors are empty.
@@ -148,7 +151,10 @@ two_divisions <- function(g, w, start) {
     }
     if (length(runs) == 2L) break
   }
-  if (length(runs) == 0L) stop("no value from 20 starts: ", said_last)
+  if (length(runs) == 0L) {
+    if (!grepl("ARPACK", said_last)) stop("no value from 20 starts: ", said_last)
+    return(paste("ARPACK converged from none of 20 random starts; igraph says:", gsub("\\s+", " ", said_last)))
+  }
   if (length(runs) == 1L) return("ARPACK converged from one of 20 random starts only, so nothing shows that the division does not follow the start")
   a <- runs[[1L]]$steps
   b <- runs[[2L]]$steps
@@ -156,13 +162,16 @@ two_divisions <- function(g, w, start) {
     x <- a[[k]]
     y <- b[[k]]
     if (x$value <= 1e-8) next      # the eigenvalue 0 belongs to every such matrix and divides nothing
+    seen <- "communities of two sizes"
     if (length(x$vector) == length(y$vector)) {
       d <- max(1e-14, min(max(abs(x$vector - y$vector)), max(abs(x$vector + y$vector))))
       entry <- pmax(abs(x$vector), abs(y$vector))
-      if (min(entry[entry > 0]) > SIGN_MARGIN * d) next
+      least <- min(entry[entry > 0])
+      if (least > SIGN_MARGIN * d) next
+      seen <- sprintf("%d nodes, eigenvalue %.6g: vectors %.2g apart, smallest entry %.2g", length(x$vector), x$value, d, least)
     }
-    return(paste("the largest eigenvalue of a community's modularity matrix is repeated or too close to the next for",
-                 "the signs of its vector, so the division follows ARPACK's random start (two starts, two vectors)"))
+    return(paste0("the largest eigenvalue of a community's modularity matrix is repeated or too close to the next for ",
+                  "the signs of its vector, so the division follows ARPACK's random start (two starts, two vectors; ", seen, ")"))
   }
   if (!identical(as.integer(igraph::membership(runs[[1L]]$cl)), as.integer(igraph::membership(runs[[2L]]$cl))))
     return("two random starts of ARPACK give two divisions")

@@ -14821,32 +14821,34 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more."
  },
  {
-  "measure": "cnx_naive_greedy",
-  "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more."
- },
- {
   "measure": "cnx_naive_greedy_nx",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more.",
-  "short": "Not judged: there is no independent value to compare it with.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. naive_greedy_modularity_communities makes a merge that gains nothing, because rounding makes it look like a gain (F391). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: naive_greedy_modularity_communities makes a merge that gains nothing, because rounding makes it look like a gain (F391).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F391: {0, 2} and {3, 6} are joined. The modularity is 23/72 before and after; in floating point the sums are 0.3194444444444444 and 0.3194444444444445, and the difference of one unit in the last place counts as a gain.",
+  "expected": "F391: {0, 2}, {3, 6} and {1, 4, 5}. The documentation says that the procedure \"joins the pair of communities that most increases modularity until no such pair exists\", and at this point none exists.",
+  "findings": [
+   "F391"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more."
+  "beside": {
+   "state": "not-judged",
+   "why": "No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more.",
+   "short": "Not judged: there is no independent value to compare it with.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more."
+  }
  },
  {
   "measure": "cnx_seeded_labels",
@@ -20036,12 +20038,28 @@
  {
   "measure": "eigenvector",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. Eigenvector centrality of an undirected graph without edges is an arbitrary vector where the documentation says zero (F406). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
+  "short": "Wrong on some inputs: Eigenvector centrality of an undirected graph without edges is an arbitrary vector where the documentation says zero (F406).",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.1",
+  "observed": "F406: a unit vector without meaning, with negative entries: 0.383, 0.209, 0.379, -0.547, 0.606 on five nodes",
+  "expected": "F406: zero at every node: 'If the graph has no edges, it is zero, and the eigenvector values will be zero as well' (documentation of graph_tool.centrality.eigenvector, the same in 4.1 and 4.6)",
+  "findings": [
+   "F406"
+  ],
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "beside": {
+   "state": "reported-in-docs",
+   "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
+   "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+   "reason_incomplete": false,
+   "why_not_run": "not-yet-wired",
+   "documentation": "graph-tool public classes and functions"
+  }
  },
  {
   "measure": "eigenvector",
@@ -27693,12 +27711,28 @@
  {
   "measure": "max_flow",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
+  "short": "Wrong on some inputs: Maximum flow by push-relabel ends the process on capacities that are not sums of powers of two (F404, fixed in 4.6).",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.1",
+  "observed": "F404: a segmentation fault: the Python process ends without an exception",
+  "expected": "F404: a flow of 0: no arc leads to the sink",
+  "findings": [
+   "F404"
+  ],
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "beside": {
+   "state": "reported-in-docs",
+   "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
+   "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+   "reason_incomplete": false,
+   "why_not_run": "not-yet-wired",
+   "documentation": "graph-tool public classes and functions"
+  }
  },
  {
   "measure": "max_flow",
@@ -28011,12 +28045,28 @@
  {
   "measure": "min_cut",
   "tool": "graphtool",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
+  "short": "Wrong on some inputs: The minimum cut read from a push-relabel flow can leave source and sink on one side (F405, fixed in 4.6).",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "graph-tool public classes and functions"
+  "tool_version": "4.1",
+  "observed": "F405: the side 1 0 1 1, with the sink on the side of the source, for a flow of 1.0",
+  "expected": "F405: the side 1 0 1 0 and a flow of 1.0, the capacity of the two arcs from node 0 to node 3",
+  "findings": [
+   "F405"
+  ],
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "beside": {
+   "state": "reported-in-docs",
+   "reason": "Not compared yet. graph-tool 4.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: graph-tool public classes and functions.",
+   "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+   "reason_incomplete": false,
+   "why_not_run": "not-yet-wired",
+   "documentation": "graph-tool public classes and functions"
+  }
  },
  {
   "measure": "min_cut",
@@ -30658,14 +30708,15 @@
   "measure": "paths_count",
   "tool": "graphtool",
   "state": "checked-defect",
-  "reason": "graph-tool gives a wrong result on some inputs. Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
-  "short": "Wrong on some inputs: Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6).",
+  "reason": "graph-tool gives a wrong result on some inputs. Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
+  "short": "Wrong on some inputs: Counting shortest paths on a weighted graph misses paths (F126, fixed in 4.6); The count of shortest paths is 0 where a cycle of length 0 lies on the way (F407).",
   "reason_incomplete": false,
   "tool_version": "4.1",
-  "observed": "F126: 1",
-  "expected": "F126: 2, the number of paths all_shortest_paths lists and the sum of the predecessors' counts",
+  "observed": "F126: 1 F407: 0 paths to a node at distance 2",
+  "expected": "F126: 2, the number of paths all_shortest_paths lists and the sum of the predecessors' counts F407: 1, the path 0 1 2 3, the only one that visits no node twice",
   "findings": [
-   "F126"
+   "F126",
+   "F407"
   ],
   "comparisons": {
    "agreeing": 0,

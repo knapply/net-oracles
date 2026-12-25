@@ -46,6 +46,16 @@ def summed(fx):
     return np.array(adjacency(fx, weighted=True, loops="ignore"))
 
 
+def scaled(fx):
+    """The summed weights over the largest one, the matrix with entries of at most 1 that BCT asks for. A matrix always
+    holds a 0, so where no tie has a positive weight its largest entry is 0 and nothing can be scaled."""
+    w = summed(fx)
+    top = w.max()
+    if not top and w.any():
+        raise unit.Declined("no weight above 0 to scale the matrix by")
+    return w / top if top else w
+
+
 def lengths(fx):
     n = fx.n
     a = np.zeros((n, n))
@@ -71,24 +81,18 @@ def compute(variant: str, spec: dict, fx):
         if e.get("weighting") == "none" and e.get("undefined") == "zero":
             return vec(bct.clustering_coef_bu(symmetric(fx)))
         if e.get("weighting") == "onnela":
-            w = summed(fx)
-            top = w.max()
-            return vec(bct.clustering_coef_wu(w / top if top else w))
+            return vec(bct.clustering_coef_wu(scaled(fx)))
         return None
     if fn == "average_clustering" and e.get("undefined") == "zero" \
             and (not fx.directed or e.get("weighting") == "none"):
         if e.get("weighting") == "none":
             return [float(np.mean(bct.clustering_coef_bu(symmetric(fx))))]
         if e.get("weighting") == "onnela":
-            w = summed(fx)
-            top = w.max()
-            return [float(np.mean(bct.clustering_coef_wu(w / top if top else w)))]
+            return [float(np.mean(bct.clustering_coef_wu(scaled(fx))))]
         return None
     if fn == "nxo_directed_clustering" and fx.directed:
         if wt:
-            w = summed(fx)
-            top = w.max()
-            return vec(bct.clustering_coef_wd(w / top if top else w))
+            return vec(bct.clustering_coef_wd(scaled(fx)))
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":
         return [float(bct.transitivity_bu(symmetric(fx)))]

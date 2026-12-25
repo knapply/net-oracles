@@ -1,6 +1,19 @@
 {
- "inputs": "c18c7bcd93884316c4ba236d2a7ac6d600705c5c221f8248a43c3cf5824d995d",
+ "inputs": "35dd500850d9291c33c70dbb08db8852a13152cb202e1d9cbea1ccf9caa5f817",
  "oracles": [
   "influencer"
+ ],
+ "parts": {
+  "script": "f716c86c9df53861c09f19afb7d6e897d2633a71ee3d98cca90d5bff9a55c59f",
+  "helpers": "931ce04a0814e665c92014583b48b738de3412c4c04df8f6a0ca6c1662aaaada",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "influenceR==0.1.5",
+  "yaml==2.3.12"
  ]
 }

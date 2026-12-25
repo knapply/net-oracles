@@ -1,3 +1,17 @@
+# An oracle script (oracles/r_<tool>.R) takes no arguments and writes reference outputs as soon as it runs, so
+# one started with an argument stops here, before it writes: harness/unit.py refused_arguments. A program that
+# sources a script to serve it (runner/adapters/host.R, sizes/r_timed.R) keeps its own arguments.
+local({
+  own <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  args <- commandArgs(TRUE)
+  if (length(own) == 1L && length(args) > 0L && grepl("^r_[A-Za-z0-9_]+[.]R$", basename(own)) &&
+      basename(dirname(normalizePath(own))) == "oracles") {
+    message("unknown argument ", paste(args, collapse = " "), ": an oracle script takes none; run without, it ",
+            "writes its reference outputs. Nothing was written.")
+    quit(status = 2)
+  }
+})
+
 # Whether the manifest declares entry `spec` undefined for `oracle` on the real small network
 # `name`: `undefined_on` names it, or `undefined_when` names one of its tags (`directed` or
 # `undirected` included), the meaning of harness/common.py declared_skip. Such a pair is not

@@ -7,8 +7,8 @@ outerplanar exactly when G plus a node joined to every node is planar),
 NetworkX's Kuratowski subgraph by its edge-deletion order (the edges left
 depend on the order alone, not on the planarity test), and the properties every correct embedding, Kuratowski certificate and drawing
 has (expected values of the validity entries; the checkers themselves are
-in ../planarity_check.py and are run on NetworkX's and Boost's results by
-the other oracles). Inputs and encodings: manifest/planarity.yaml.
+in runner/objects.py and are run on NetworkX's and Boost's results by
+the other oracles, and on a candidate's). Inputs and encodings: manifest/planarity.yaml.
 
     python3 oracles/planarity_definition_oracle.py
 """
@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 from structure_nx_definition_oracle import block_planar, blocks, kuratowski_by_deletion  # noqa: E402
 
@@ -121,6 +122,22 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+def forced_rings(fx, from_smallest):
+    rings = forced.rings(forced.simple(fx.n, fx.src, fx.tgt), bool(_planar(fx, None)[0]), from_smallest)
+    return [NA] if rings is None else [x for r in rings for x in [len(r)] + r]
+
+
+@measure("pl_embedding")
+def _embedding_forced(fx, e):
+    return forced_rings(fx, False)
+
+
+@measure("pl_embedding_smallest")
+def _smallest_forced(fx, e):
+    return forced_rings(fx, True)
+
 
 
 def cell(variant, v, fx):
