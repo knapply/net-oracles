@@ -37,7 +37,7 @@ import random
 from fractions import Fraction
 from itertools import combinations, product
 
-from runner import cells, guarded, layers, optima, planarity
+from runner import cells, layers, optima, planarity, program
 
 
 class ObjectError(ValueError):
@@ -2555,31 +2555,19 @@ def bmatching_edges(g, weighted):
             if a != c and not (weighted and w <= 0)]
 
 
-def _integer_program(n, edges):
-    """The largest total weight of `edges` with at most 1 + v % 3 at every node v, to no gap by HiGHS (scipy), or None."""
-    import numpy as np
-    from scipy.optimize import Bounds, LinearConstraint, milp
-    from scipy.sparse import csr_array
-    k, w = len(edges), np.array([e[3] for e in edges])
-    at = csr_array((np.ones(2 * k), ([v for e in edges for v in e[1:3]], [i for i in range(k) for _ in "ab"])), (n, k))
-    got = milp(-w, constraints=LinearConstraint(at, -np.inf, [1 + v % 3 for v in range(n)]), integrality=np.ones(k),
-               bounds=Bounds(0, 1), options={"mip_rel_gap": 0.0, "time_limit": 60})
-    return math.fsum(float(x) for x, y in zip(w, got.x) if y > 0.5) if got.status == 0 else None
+def heaviest_edges(g, key, edges, least, most, count=None):
+    """runner/program.py heaviest of `edges` (ends and weight), kept with the network under `key`."""
+    if key not in g.found:
+        g.found[key] = program.heaviest(edges, least, most, count)
+    if g.found[key] is None:
+        raise NotDecided("the best set of edges: the integer program did not end")
+    return g.found[key]
 
 
 def heaviest_bmatching(g, weighted):
-    """The largest total weight a b-matching has. Solved in a process of its own: HiGHS keeps threads, and a check
-    forked from a process that holds them (runner/guarded.py) would wait for them until its time is up."""
-    key = "bmatching", bool(weighted)
-    if key not in g.found:
-        edges = bmatching_edges(g, weighted)
-        how, most = guarded.call(_integer_program, g.n, edges) if edges else (guarded.OK, 0.0)
-        if how == guarded.FAILED:
-            raise RuntimeError(most)
-        g.found[key] = most if how == guarded.OK else None
-    if g.found[key] is None:
-        raise NotDecided("the largest b-matching: the integer program did not end")
-    return g.found[key]
+    """The largest total weight a b-matching has."""
+    return heaviest_edges(g, ("bmatching", bool(weighted)), [e[1:] for e in bmatching_edges(g, weighted)], [0] * g.n,
+                          [1 + v % 3 for v in range(g.n)])
 
 
 @check("three_bmatchings")
@@ -2607,6 +2595,83 @@ def _three_bmatchings(g, params, lines):
             good = all(any(len(full[v]) == 1 + v % 3 and min(full[v]) >= w for v in (a, c))
                        for i, (a, c, w) in may.items() if i not in taken)
         out.append(b(good))
+    return out
+
+
+def _simple_weights(g):
+    """[(ends, weight)] of the simple graph, each pair with the weight of its first edge in the input."""
+    first = {}
+    for a, c, w in g.edges:
+        if a != c:
+            first.setdefault((min(a, c), max(a, c)), w)
+    return [(*e, w) for e, w in first.items()]
+
+
+def _counted_pairs(g, flat, at):
+    """(the pairs, smaller end first, that the count at flat[at] announces, -1 for what is no node; the place after them)."""
+    k = _count_of(flat, at)
+    ends = [-1 if node(g, x) is None else node(g, x) for x in flat[at + 1:at + 1 + 2 * k]]
+    return [(min(e), max(e)) for e in zip(ends[::2], ends[1::2])], at + 1 + 2 * k
+
+
+def _count_of(flat, at):
+    k = flat[at] if at < len(flat) else -1
+    if cells.is_na(k) or k != int(k) or k < 0 or at + 1 + 2 * int(k) > len(flat):
+        raise ObjectError("a list of pairs is preceded by how many it holds")
+    return int(k)
+
+
+@check("three_best_matchings")
+def _three_best_matchings(g, params, lines):
+    """For each of three matchings of the simple graph (a pair weighs what its first edge does), 1 when its pairs are
+    ties of the network with no node in two of them, and: the first weighs as much as any matching; the second as much as
+    any of the matchings with the most pairs; the third as little as any of those. Object: per matching its number of
+    pairs, then the two nodes of each."""
+    flat, at, edges = [one(x) for x in lines], 0, _simple_weights(g)
+    weight, free, once = {(a, c): w for a, c, w in edges}, [0] * g.n, [1] * g.n
+    out = []
+    for k in range(3):
+        pairs, at = _counted_pairs(g, flat, at)
+        met = [v for e in pairs for v in e]
+        good = all(e in weight for e in pairs) and len(set(met)) == len(met)
+        if good:
+            have = math.fsum(weight[e] for e in pairs)
+            if k == 0:
+                due = heaviest_edges(g, ("matching", "weight"), edges, free, once)
+            else:
+                size = heaviest_edges(g, ("matching", "size"), [(a, c, 1.0) for a, c, _w in edges], free, once)
+                good, sign = len(pairs) == round(size), 1 if k == 1 else -1
+                have *= sign
+                due = heaviest_edges(g, ("matching", sign), [(a, c, sign * w) for a, c, w in edges], free, once,
+                                     round(size)) if good else have
+            good = good and have >= due - 1e-9 * max(1.0, abs(due))
+        out.append(b(good))
+    if at != len(flat):
+        raise ObjectError("more numbers than three matchings announce")
+    return out
+
+
+@check("two_factors")
+def _two_factors(g, params, lines):
+    """For k = 1 and k = 2: 1 when the edges answered are ties of the simple graph, each once, with k of them at every
+    node; NA when NA is answered and no set of ties is such a k-factor (a part of the network with an odd number of nodes
+    has no 1-factor, the ends of the edges being two each; else by an integer program); 0 otherwise. Object: for each k the number of
+    edges, then the two nodes of each, or NA alone."""
+    flat, at, ties, out = [one(x) for x in lines], 0, _simple_weights(g), []
+    have = {(a, c) for a, c, _w in ties}
+    for k in (1, 2):
+        if at < len(flat) and cells.is_na(flat[at]):
+            at += 1
+            part = planarity.components(g.n, [e[:2] for e in ties])
+            none = any(k * part.count(c) % 2 for c in set(part)) or \
+                heaviest_edges(g, ("factor", k), [(a, c, 1.0) for a, c, _w in ties], [k] * g.n, [k] * g.n) == "none"
+            out.append(cells.NA if none else 0.0)
+            continue
+        pairs, at = _counted_pairs(g, flat, at)
+        ends = [v for e in pairs for v in e]
+        out.append(b(set(pairs) <= have and len(set(pairs)) == len(pairs) and all(ends.count(v) == k for v in range(g.n))))
+    if at != len(flat):
+        raise ObjectError("more numbers than two factors announce")
     return out
 
 
@@ -2678,18 +2743,19 @@ def _steps(adj, s):
     return far
 
 
-# Checks to which "there is none" is an answer of its own: an answer of NA alone is read by them, where elsewhere it is a
+# Checks to which "there is none" is an answer of its own: an answer of NA alone (one for each k, for two_factors) is read by them, where elsewhere it is a
 # refusal (runner/verify.py settle_rows).
 NONE_IS_AN_ANSWER = frozenset({"hamiltonian_path_valid", "planar_rotation", "planar_darts", "kuratowski_subdivision",
                                "kuratowski_in_the_graph", "nonplanar_part", "outerplanar_obstacle", "planar_drawing",
-                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle"})
+                               "asteroidal_triple_found", "walks_that_meet_every_node", "best_cycle", "two_factors"})
 
 
 def to_check(spec, ours, undefined=False):
     """Whether the answer `ours` goes to the entry's object check: every one that is an object, and NA where the check
     reads it; `undefined`: the cell has no value by declaration, and there NA is the refusal that is due."""
     return not (ours and all(v != v for v in ours)) or (
-        not undefined and spec.get("check") in NONE_IS_AN_ANSWER and len(ours) == 1 and cells.is_na(ours[0]))
+        not undefined and spec.get("check") in NONE_IS_AN_ANSWER
+        and len(ours) == (2 if spec["check"] == "two_factors" else 1) and all(map(cells.is_na, ours)))
 
 
 # Checks whose object exists on every graph: a cell the manifest declares undefined lacks a reference there, never

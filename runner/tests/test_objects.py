@@ -24,7 +24,7 @@ OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid
              "ap_nx_random_valid", "ap_tw_min_degree_valid", "bmatching_valid", "cr_cycle_valid", "cr_cycle_valid_karp",
              "gb_spanner_ok", "pl_embedding_darts", "pl_embedding_valid", "pl_kuratowski_contained", "pl_kuratowski_valid",
              "pl_layout_valid", "pl_outerplanar_valid", "st_asteroidal_valid", "st_embedding_euler", "st_junction_valid",
-             "st_kuratowski", "st_tsp_valid"}
+             "st_kuratowski", "st_mwm_pairs_valid", "st_kfactor_edges_valid", "st_tsp_valid"}
 REALIZATIONS = os.path.join(os.path.dirname(CASES), "degree_realizations.json")
 
 

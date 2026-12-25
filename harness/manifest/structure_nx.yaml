@@ -319,7 +319,8 @@ st_mwm_pairs:
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
         On the fixtures not listed no renaming changed it. st_mwm judges the matchings'
-        weights and sizes, which do not depend on the order.
+        weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings
+        themselves.
 
 st_kfactor:
   non_numbers: [NA]
@@ -387,7 +388,40 @@ st_kfactor_edges:
         so several answers fit the procedure and none may stand as the reference. On the
         fixtures not listed no renaming changed it. What changes is the factor itself (its
         set of edges). st_kfactor checks the number of edges of each factor, which every
-        answer shares.
+        answer shares, and st_kfactor_edges_valid the factors themselves.
+
+# the same objects checked instead of compared: judged on every network, also where several are right
+st_mwm_pairs_valid:
+  params: {fn: st_mwm_pairs_valid}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: three_best_matchings
+    lines: "for the matching of most weight, then of most weight among those with the most pairs, then of least weight among those: its number of pairs, then the two nodes of each, one number per line"
+  oracles:
+    definition:
+      call: "[1, 1, 1]: each a matching of the simple graph (a pair weighs what its first edge does), and none is better by an integer program (runner/objects.py three_best_matchings)"
+    networkx:
+      call: "the same check of max_weight_matching(G), max_weight_matching(G, True) and min_weight_matching(G)"
+
+st_kfactor_edges_valid:
+  non_numbers: [NA]
+  params: {fn: st_kfactor_edges_valid}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: two_factors
+    lines: "for k = 1, then k = 2: the number of edges of the spanning k-regular subgraph, then the two nodes of each, one number per line; NA alone for a k with none"
+  oracles:
+    definition:
+      call: "for k = 1, 2: 1 if an integer program finds a spanning k-regular subgraph, which the answered edges must then be, else NA (runner/objects.py two_factors)"
+    networkx:
+      call: "the same check of nx.k_factor(G, k), NA if NetworkX finds none"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges), state_migration
+        (52 nodes, 2704 edges): NetworkX's k_factor did not finish within 90 s in a measured run on
+        these networks, so it is not computed here.
 
 st_edge_cover:
   non_numbers: [NA]

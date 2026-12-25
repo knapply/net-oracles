@@ -190,6 +190,28 @@ class Right:
         if check == "three_bmatchings":
             at = [sum((a == v) + (c == v) for a, c in arcs) for v in range(n)]
             return not loose if name == "empty lists" else all(x <= 1 + v % 3 for v, x in enumerate(at))
+        if check == "three_best_matchings":
+            h = self.simple()
+            one = set() if name == "empty lists" else set(zip(*[iter(int(x) for x in flat[1:1 + 2 * int(flat[0])])] * 2))
+            much = lambda m: sum(h.edges[e]["weight"] for e in m)  # noqa: E731
+            best, most, least = nx.max_weight_matching(h), nx.max_weight_matching(h, True), nx.min_weight_matching(h)
+            near = lambda x, y: abs(x - y) <= 1e-9 * max(1, abs(y))  # noqa: E731
+            return near(much(one), much(best)) and len(one) == len(most) and near(much(one), much(most)) and near(much(one), much(least))
+        if check == "two_factors":
+            h = self.simple()
+            ring = [(v, (v + 1) % n) for v in range(n)]
+            if name == "index order":
+                return n > 2 and n % 2 == 0 and all(h.has_edge(*e) for e in ring)
+            if name == "empty lists":
+                return False
+            for k in (1, 2):
+                if min((d for _v, d in h.degree), default=0) >= k:
+                    try:
+                        nx.k_factor(h, k)
+                        return False
+                    except nx.NetworkXUnfeasible:
+                        pass
+            return True
         if check == "random_approximations":
             return n <= 1
         if check == "two_colouring":

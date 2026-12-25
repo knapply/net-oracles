@@ -123,6 +123,17 @@ def answers(check, g, params):
                 "best_cycle": [("the first edge", [0, 0]), none]}[check]
     if check == "three_bmatchings":
         return [("empty lists", [0] * 3), ("every edge", [m, *range(m)] * 3)]
+    if check == "three_best_matchings":
+        met, picks = set(), []
+        for a, c, _w in g.edges:                 # the ties as they come, where both ends are free
+            if a != c and not {a, c} & met:
+                met |= {a, c}
+                picks += [a, c]
+        return [("empty lists", [0] * 3), ("the first ties", [len(picks) // 2, *picks] * 3)]
+    if check == "two_factors":
+        from runner import cells
+        ring = [x for v in range(n) for x in (v, (v + 1) % n)]
+        return [("empty lists", [0, 0]), ("none", [cells.NA, cells.NA]), ("index order", [n // 2, *range(n // 2 * 2), n, *ring])]
     if check == "random_approximations":
         return [("empty lists", [0] * 7), ("one node, one side", [1, 0, 0, 0, 0, 0, 0, 0])]
     if check == "hamiltonian_path_valid":

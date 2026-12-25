@@ -293,6 +293,8 @@ The forms that need a word more than the manifest's line, each with an answer th
 | `ap_tw_min_degree_valid` | `0-1 1-2 2-3 3-0` | `[2, [0, 1, 2], [0, 2, 3], [-1, 0, 1]]`: the width, the bags, then `-1` and two bags for each tie of the tree |
 | `st_junction_valid` | `0-1 1-2 2-3 3-0` | `[[0, 0, 1, 2], [0, 0, 2, 3], [1, 0, 2], [-1, 0, 2], [-1, 2, 1]]`: `0` and a clique or `1` and a separator, then `-1` and two of these sets for each tie |
 | `st_tsp_valid` | `0-1 1-2` | `[5, 0, 1, 2, 1, 0, 5, 1, 0, 1, 2, 1, 3, 0, 1, 2]`: two closed walks and an open one, each along edges of the network and past every node, each after its length |
+| `st_mwm_pairs_valid` | `0-1 1-2 2-3` | `[2, 0, 1, 2, 3, 2, 0, 1, 2, 3, 2, 0, 1, 2, 3]`: three matchings (the heaviest; the heaviest and the lightest of those with the most pairs), each its number of pairs and their nodes |
+| `st_kfactor_edges_valid` | `0-1 1-2 2-3 3-0` | `[2, 0, 1, 2, 3, 4, 0, 1, 1, 2, 2, 3, 3, 0]`: edges that meet every node once, then edges that meet every node twice, each after their number; `None` in the place of one that does not exist |
 | `gb_spanner_ok` | `0-1 1-2 2-3 3-0` | `[[1, 2], [2, 3], [3, 0]]`: the edges kept; every other one is at most 3 times as long the way round |
 | `bmatching_valid` | `0-1 1-2 2-0 1-1` | `[2, 0, 1, 2, 0, 1, 2, 0, 1]`: three times (most edges, heaviest, greedy) the number of edges and their positions, where node `v` may have `1 + v % 3` of them |
 | `cr_cycle_valid` | `0->1 1->0 1->2 2->1` | `[0.5, 2, 3]`: the least ratio, then the positions of the cycle's edges in their order; edge `e` costs `(7e + 3) % 11 - 3` and takes `1 + e % 3` |

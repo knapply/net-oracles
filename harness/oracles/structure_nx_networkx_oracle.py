@@ -176,6 +176,7 @@ def listed(pairs):
     return [len(ps)] + [v for p in ps for v in p]
 
 
+@measure("st_mwm_pairs_valid")
 @measure("st_mwm_pairs")
 def _mwm_pairs(fx, e):
     _, ms = _three(fx)
@@ -194,6 +195,7 @@ def _kfactor(fx, e):
     return [NA if (f := _kf(fx, k)) is None else f.number_of_edges() for k in (1, 2, 3)]
 
 
+@measure("st_kfactor_edges_valid")
 @measure("st_kfactor_edges")
 def _kfactor_edges(fx, e):
     out = []
@@ -330,7 +332,8 @@ def version() -> str:
 
 
 # entries whose object goes through the runner's check, as a candidate's does; st_coloring_valid checks its own
-CHECKED = {"st_embedding_euler", "st_kuratowski", "st_tsp_valid", "st_asteroidal_valid", "st_junction_valid", "st_hampath_valid"}
+CHECKED = {"st_embedding_euler", "st_kuratowski", "st_tsp_valid", "st_asteroidal_valid", "st_junction_valid", "st_hampath_valid",
+           "st_mwm_pairs_valid", "st_kfactor_edges_valid"}
 
 
 def cell(variant, spec, fx):

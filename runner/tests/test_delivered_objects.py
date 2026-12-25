@@ -12,18 +12,26 @@ import tempfile
 import unittest
 from unittest import mock
 
-from runner import candidate, cells, config, guarded, lazy, objects, planarity, references as refs, verify
+from runner import candidate, cells, config, guarded, lazy, objects, planarity, program, references as refs, verify
 from runner.tests.test_objects import HARNESS, _harness, graph_of, lines_of_json, same
 
 SCRIPTS = {"ap_nx_random_valid": "approximation", "ap_tw_min_degree_valid": "approximation", "gb_spanner_ok": "traversal_b",
            "pl_embedding_darts": "planarity", "pl_embedding_valid": "planarity", "pl_kuratowski_contained": "planarity",
            "pl_kuratowski_valid": "planarity", "pl_layout_valid": "planarity", "pl_outerplanar_valid": "planarity",
            "st_asteroidal_valid": "structure_nx", "st_embedding_euler": "structure_nx", "st_junction_valid": "structure_nx",
-           "st_kuratowski": "structure_nx", "st_tsp_valid": "structure_nx"}
+           "st_kuratowski": "structure_nx", "st_tsp_valid": "structure_nx", "st_mwm_pairs_valid": "structure_nx",
+           "st_kfactor_edges_valid": "structure_nx"}
 NO_TOOL = {"bmatching_valid", "cr_cycle_valid", "cr_cycle_valid_karp"}            # their objects are made below
 DELIVERED = set(SCRIPTS) | NO_TOOL
-SLOW = {"real_small_senate_month", "real_small_bea_use71"}       # seconds per object to make, in NetworkX
+SLOW = {"real_small_senate_month", "real_small_bea_use71", "real_small_state_migration"}       # seconds per object to make, in NetworkX
 NA = cells.NA
+
+
+def _here(edges, least, most, count=None):
+    return program.solve(edges, least, most, count) if edges else "none" if any(least) else 0.0
+
+
+IN_PROCESS = mock.patch.object(program, "heaviest", _here)      # the solver without a program started per case
 
 
 def judged(spec, g, lines):
@@ -77,10 +85,13 @@ class Delivered(unittest.TestCase):
         self.assertTrue(len(got) == len(ref) and all(map(same, got, ref)), (entry, name, got, ref))
         return why
 
+    @IN_PROCESS
     def test_networkx_objects_give_the_reference(self):
         only = {}
         for (entry, name), lines in self.made.items():
-            if self.reference(entry, name) is not None and self.meets(entry, name, lines):
+            if self.reference(entry, name) is None:                 # no reference is committed yet
+                self.assertNotIn(0.0, judged(self.manifest[entry], self.graphs[name], lines)[0], (entry, name))
+            elif self.meets(entry, name, lines):
                 only.setdefault(entry, []).append(name)
         self.assertEqual({e for e, _n in self.made}, set(SCRIPTS))
         self.assertGreater(len(self.made), 450)
@@ -95,6 +106,7 @@ class Delivered(unittest.TestCase):
             self.assertEqual(self.meets(c["entry"], c["fixture"], lines_of_json(c["lines"])), "")
         self.assertGreater(len(cases), 20)
 
+    @IN_PROCESS
     def test_an_object_of_another_network_is_refused(self):
         """Every object on every network with other edges, those of 60 nodes at most and with a pair left apart (on a
         complete one any walk through its nodes is right). One bag of all nodes is valid anywhere, and agreed nowhere here."""
@@ -115,8 +127,11 @@ class Delivered(unittest.TestCase):
         self.assertEqual(set(tried), set(SCRIPTS))
         # three nodes far apart, or an odd subgraph, may be right on another network by chance: shown by the networks themselves
         right = {"st_asteroidal_valid", "pl_kuratowski_contained", "pl_kuratowski_valid", "st_kuratowski", "pl_outerplanar_valid"}
-        self.assertEqual([x for x in passed if x[0] not in right], [])
+        # star8: one tie of a star is all its matchings have
+        self.assertEqual([x for x in passed if x[0] not in right], [("st_mwm_pairs_valid", "pair", "star8")])
         for entry, name, other in passed:
+            if entry not in right:
+                continue
             edges = {tuple(sorted(map(int, e))) for e in self.made[entry, name]} if entry != "st_asteroidal_valid" else set()
             self.assertTrue(edges <= set(objects._pairs(self.graphs[other])), (entry, name, other))
         self.assertLess(len(passed), 0.2 * sum(tried.values()))
@@ -328,6 +343,7 @@ class Planted(unittest.TestCase):
         for bad in ([0, 0, 1], [0, 0, 2, 1], [0, 0, 1, 2, 0, 3], [0, 0, 1, 9]):
             self.assertEqual(held("best_cycle", ring, bad, extreme="minimum"), [0.0], bad)
 
+    @IN_PROCESS
     def test_bmatchings(self):
         """Against every set of edges of small networks."""
         draw = random.Random(3)
@@ -366,12 +382,60 @@ class Planted(unittest.TestCase):
         self.assertEqual(held("three_bmatchings", two, [2, 0, 0] * 3), [0.0] * 3)               # an edge twice
 
     def test_the_integer_program_leaves_no_threads_to_a_later_check(self):
-        """A check forked from a process that solved one before still ends (it once waited for the solver's threads)."""
+        """A check forked from a process that solved one before, by itself or through the check, still ends (it once waited
+        for the solver's threads)."""
+        self.assertEqual(program.solve([[0, 1, 2.0], [0, 2, 1.0]], [0] * 3, [1] * 3), 2.0)
         two = graph(3, [(0, 1, 2.0), (0, 2, 1.0)], weighted=True)
         self.assertEqual(held("three_bmatchings", two, [1, 0] * 3), [1.0] * 3)
         again = graph(3, [(0, 1, 2.0), (0, 2, 1.0)], weighted=True)
         how, got = guarded.call(held, "three_bmatchings", again, [1.0, 0.0] * 3, cpu=20, wall=60)
         self.assertEqual((how, got), (guarded.OK, [1.0] * 3))
+
+    @IN_PROCESS
+    def test_three_best_matchings(self):
+        """Against every matching of small networks, negative weights and parallel edges among them."""
+        draw = random.Random(9)
+        for _ in range(8):
+            n = draw.randint(3, 6)
+            g = graph(n, [(draw.randrange(n), draw.randrange(n), float(draw.randint(-2, 5))) for _ in range(draw.randint(2, 8))],
+                      weighted=True)
+            w = {}
+            for a, c, x in g.edges:
+                if a != c:
+                    w.setdefault((min(a, c), max(a, c)), x)                     # the first edge of a pair counts
+            every = [m for r in range(n // 2 + 1) for m in itertools.combinations(w, r) if len({v for e in m for v in e}) == 2 * r]
+            total = {m: sum(w[e] for e in m) for m in every}
+            size = max(map(len, every))
+            best = (max(total.values()), max(total[m] for m in every if len(m) == size), min(total[m] for m in every if len(m) == size))
+            for m in every:
+                got = held("three_best_matchings", g, [len(m), *(v for e in m for v in reversed(e))] * 3)
+                self.assertEqual(got, [float(total[m] == best[0])] + [float(len(m) == size and total[m] == x) for x in best[1:]])
+        two = graph(4, [(0, 1), (1, 2), (2, 3)])
+        good = [2, 0, 1, 2, 3]
+        self.assertEqual(held("three_best_matchings", two, good * 3), [1.0] * 3)
+        for bad in ([2, 0, 1, 1, 2], [2, 0, 1, 0, 1], [2, 0, 3, 1, 2], [2, 0, 1, 2, 9]):   # a node or a pair twice, no tie, no node
+            self.assertEqual(held("three_best_matchings", two, bad + good * 2), [0.0, 1.0, 1.0], bad)
+        for lines in (good * 2, good * 4, [NA], [3, 0, 1]):
+            with self.assertRaises(objects.ObjectError):
+                held("three_best_matchings", two, lines)
+
+    def test_two_factors(self):
+        ring = graph(6, [(v, (v + 1) % 6) for v in range(6)] + [(0, 3)])
+        one, two = [3, 0, 1, 2, 3, 5, 4], [6, *(x for v in range(6) for x in (v, (v + 1) % 6))]
+        self.assertEqual(held("two_factors", ring, one + two), [1.0, 1.0])
+        self.assertEqual(held("two_factors", ring, [2, 0, 1, 2, 3] + two), [0.0, 1.0])                 # two nodes left out
+        self.assertEqual(held("two_factors", ring, [3, 0, 2, 1, 3, 5, 4] + two), [0.0, 1.0])           # 0-2 is no tie
+        self.assertEqual(held("two_factors", ring, one + [6, *one[1:], *one[1:]]), [1.0, 0.0])         # each edge twice
+        self.assertEqual(held("two_factors", ring, one + [NA]), [1.0, 0.0])                            # there is one
+        self.assertEqual(held("two_factors", ring, [NA] + two), [0.0, 1.0])
+        got = held("two_factors", graph(4, [(0, 1), (0, 2), (0, 3)]), [NA, NA])                      # a star: even, and none
+        self.assertTrue(cells.is_na(got[0]) and cells.is_na(got[1]))
+        got = held("two_factors", graph(3, [(0, 1), (1, 2), (2, 0)]), [NA, 3, 0, 1, 1, 2, 2, 0])       # odd
+        self.assertTrue(cells.is_na(got[0]) and got[1] == 1.0)
+        self.assertTrue(objects.to_check({"check": "two_factors"}, [NA, NA]))
+        for lines in ([NA], one, one + two + [NA], [1, 0]):
+            with self.assertRaises(objects.ObjectError):
+                held("two_factors", ring, lines)
 
     def test_random_approximations(self):
         # a triangle with a tail 2-3-4: clustering (1 + 1 + 1/3) / 5 = 7/15, about 93 of 200; diameter 3
