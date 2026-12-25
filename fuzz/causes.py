@@ -1364,6 +1364,37 @@ def _is_perron(a, rows) -> bool:
 
 
 @cause
+def iterate_at_a_rounded_stop(c) -> bool:
+    """NetworKit's power iteration with the weights (a loop once, from all ones) ends when two successive lengths differ by
+    at most 1e-9. A length l of n values is rounded by up to (n + 3) u l, so with large weights the rounding, not the
+    iterate, says when. The tool's value is the iterate, to 1e-10, of a step at which the lengths differ by at most 1e-9 and
+    the rounding of both, and no earlier step had to end it (1e-9 less the rounding). Not a million steps, and none on more
+    than 200 nodes."""
+    import numpy as np
+    if c.directed or not c.edges or c.n > 200 or len(c.t) != c.n or any(len(r) != 1 or not math.isfinite(r[0]) for r in c.t):
+        return False
+    a = np.zeros((c.n, c.n))
+    for u, v, w in c.edges:
+        a[u, v] += w
+        if u != v:
+            a[v, u] += w
+    if a.min() < 0 or not a.any():
+        return False
+    t, x, last = np.array([r[0] for r in c.t]), np.ones(c.n), 0.0
+    for _ in range(1_000_000):
+        x = a @ x
+        length = math.sqrt(x @ x)
+        x = x / length
+        off, slack = abs(length - last), 2 * (c.n + 3) * 2.0 ** -53 * length
+        if off <= 1e-9 + slack and abs(x / x.max() - t).max() <= 1e-10:
+            return True
+        if off <= 1e-9 - slack:
+            return False
+        last = length
+    return False
+
+
+@cause
 def other_is_perron(c) -> bool:
     """The other side's value is the leading eigenvector of the adjacency matrix."""
     return _is_perron(_matrix(c, False), c.o)

@@ -356,3 +356,16 @@ within = {rel = 1.0e-9, abs = 1.0}
 cause = "communicability_leaks"
 outside = true
 what = "As NetworkX: netrankr's walks_exp of the whole network gives an isolated node 1.0000005972797 for 1 beside a dense part of 59 nodes and 1,638 edges"
+
+# Found by a round of seed 20270104666 (s036_isolates); fuzz.md, H22.
+[[key]]
+entry = "eigenvector_weighted"
+tool = "networkit"
+class = "harness"
+group = "H22"
+against = ["definition", "graphtool", "igraph", "pyigraph"]
+when = ["undirected"]
+# the entries of a vector scaled to 1; the cause gives the tool's own to 1e-10
+within = {abs = 1.0}
+cause = ["iterate_at_a_rounded_stop", "other_is_perron_weighted"]
+what = "NetworKit stops its iteration when two successive lengths differ by at most 1e-9 (F064), and with weights up to 910,836 a length is known to 1e-9 only, so the step at which it stops is one of rounding: on 9 nodes NetworKit returns the iterate of step 188,848 (0.0317302 at node 2, to 1.2e-12), the reading that of step 197,822 (0.0317463 to 0.0320135 by the order of the sum), the eigenvector has 0.0319981"

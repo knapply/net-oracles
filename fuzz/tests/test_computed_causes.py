@@ -333,6 +333,33 @@ class OneIterationAmongStable(unittest.TestCase):
         self.assertFalse(holds(name, 8, tree, nx_, [best] * 199 + [(0.5, 3.0)]))              # no stable division has it
 
 
+class StopByRounding(unittest.TestCase):
+    """NetworKit's iteration with large weights (fuzz.md, H22): seed 20270104666, s036_isolates."""
+    EDGES = [(5, 2, 7.06675), (2, 0, 29061.3), (2, 8, 98.6642), (5, 4, 5.77587e-06), (8, 4, 0.0412646), (0, 5, 250.996),
+             (5, 8, 0.693961), (0, 8, 910836.0)]
+    TOOL = [1, 0, 0.031730234203094086, 0, 4.5257864984533464e-08, 0.00027412161059562923, 0, 0, 0.99109726036246326]
+
+    def test_the_step(self):
+        import numpy as np
+        a = np.zeros((9, 9))
+        for u, v, w in self.EDGES:
+            a[u, v] = a[v, u] = w
+        right = np.abs(np.linalg.eigh(a)[1][:, -1])
+        rows = lambda x: [(float(v),) for v in x]          # noqa: E731
+        right, tool = rows(right / right.max()), self.TOOL
+        both = lambda t, o: all(holds(n, 9, self.EDGES, rows(t), o)          # noqa: E731
+                                for n in ("iterate_at_a_rounded_stop", "other_is_perron_weighted"))
+        x = np.ones(9)
+        for _ in range(100_000):
+            x = a @ x
+            x /= np.linalg.norm(x)
+        self.assertTrue(both(tool, right))
+        self.assertFalse(both(x / x.max(), right))                                             # an iterate long before
+        self.assertFalse(both([v + 1e-9 * (i == 2) for i, v in enumerate(tool)], right))       # near one, but none
+        self.assertFalse(both([r[0] for r in right], right))                                   # the eigenvector itself
+        self.assertFalse(both(tool, rows(tool)))                                               # the other side is not it
+
+
 class PairsOfEnds(unittest.TestCase):
     """The assortativity coefficient of a nearly regular network in NetworkX's sums (fuzz.md, H1)."""
     EDGES = [(u, v, 1.0) for u in range(60) for v in range(u)] + [(1, 3, 1.0), (4, 9, 1.0), (4, 11, 1.0), (6, 6, 1.0)]

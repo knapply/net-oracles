@@ -2276,3 +2276,10 @@ why = "A convention key for NetworkX's Leiden sample where its one iteration, co
 items = [
   "known key leiden_seeds_cpm/*/C34 (4): + known",
 ]
+
+[[loosened]]
+from = "item"
+why = "The key runs NetworKit's iteration and admits only the iterate, to 1e-10, of a step at which the rounding of the lengths can have ended it, against the eigenvector itself; one element moved, or an iterate of another step, stays unknown (fuzz/tests/test_computed_causes.py)."
+items = [
+  "known key eigenvector_weighted/networkit/H22: + known",
+]
