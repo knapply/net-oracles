@@ -14,11 +14,6 @@ says = "the same hierarchy up to an automorphism"
 elsewhere = "a run on another platform (platforms run 49483039874)"
 
 [[fact]]
-where = "manifest ergm_terms_change_sums_directed/ergm"
-says = "agree on every term but hamming(dbin)"
-elsewhere = "a comparison with another run (verify run 48779367813)"
-
-[[fact]]
 where = "manifest concor/concorr"
 says = "where it must agree everywhere"
 a = "concorr"

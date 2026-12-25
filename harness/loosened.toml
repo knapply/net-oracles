@@ -1196,9 +1196,8 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "Fuzz: event streams, contact times, block models, latent positions and exponential random graphs join the lane; every skip carries its reason."
-commits = ["b81635f84"]
+from = "item"
+why = "The random graphs of the fuzz reach these lists of terms where the graph is small: before, the entries were on no random graph at all. A tie needs two counts of every term, 9 seconds on 20 nodes and growing with the fifth power, so the larger graphs stay with the committed networks."
 items = [
   "ergm_terms_change_sums_bipartite/definition: random_graphs: none -> [\"small\", \"twomode\"]",
   "ergm_terms_change_sums_bipartite/ergm: random_graphs: none -> [\"small\", \"twomode\"]",
