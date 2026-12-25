@@ -315,6 +315,34 @@ def smallest_feedback_arcs(n, arcs, directed, most, steps=400_000):
         return None
 
 
+def short_order(n, arcs):
+    """The size of a small feedback arc set of a directed multigraph: the arcs that run back in an order of the
+    nodes which moving one node cannot improve, the best of three starts, and every loop. A size to start
+    smallest_feedback_arcs from; whether it is the smallest is for the search to say."""
+    many = {}
+    for e in arcs:
+        many[e] = many.get(e, 0) + 1
+    gain = [[many.get((a, c), 0) - many.get((c, a), 0) if a != c else 0 for c in range(n)] for a in range(n)]
+    best = None
+    for order in (list(range(n)), list(range(n))[::-1], sorted(range(n), key=lambda v: -sum(gain[v]))):
+        moved = True
+        while moved:
+            moved = False
+            for v in range(n):
+                at = order.index(v)
+                rest = order[:at] + order[at + 1:]
+                worth = [sum(gain[v])]                    # of standing before the first of them, the second, ..., the last
+                for u in rest:
+                    worth.append(worth[-1] - 2 * gain[v][u])
+                to = max(range(n), key=worth.__getitem__)
+                if worth[to] > worth[at]:
+                    order, moved = rest[:to] + [v] + rest[to:], True
+        place = {v: i for i, v in enumerate(order)}
+        back = sum(k for (a, c), k in many.items() if place[a] >= place[c])
+        best = back if best is None else min(best, back)
+    return best
+
+
 def _components(n, arcs):
     near = {v: set() for v in range(n)}
     for a, c in arcs:

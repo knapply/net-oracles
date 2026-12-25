@@ -6,6 +6,7 @@ by hand in the comment. The test fails on the definition as it was before the ch
 """
 import importlib
 import math
+import random
 import sys
 import unittest
 from fractions import Fraction
@@ -400,6 +401,40 @@ class CurrentFlowTies(unittest.TestCase):
         # one pair across the edge: 2/n; the 2 (n - 2) pairs with one end on it: 1/n each; halved
         self.assertEqual(set(exact.values()), {Fraction(n - 1, n)})
         self.assertTrue(all(abs(floating[e] / float(x) - 1) < 1e-10 for e, x in exact.items()))
+
+
+class FeedbackSizes(unittest.TestCase):
+    """The smallest feedback sets by the exact search, which the definition uses beyond 22 nodes, against every
+    subset of a small graph."""
+
+    def test_the_search_finds_what_the_subsets_do(self):
+        oracle = importlib.import_module("graph_theory_definition_oracle")
+        rng = random.Random(7)
+        before = oracle.SUBSETS_TO
+        try:
+            for i in range(400):
+                n, directed = rng.randint(1, 8), i % 2 == 0
+                edges = [(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randint(0, 2 * n))]
+                fx = graph(n, edges, directed)
+                for entry in ("gt_fas_size", "gt_fvs_size"):
+                    oracle.SUBSETS_TO = before
+                    want = cell("graph_theory_definition_oracle", entry, fx)
+                    oracle.SUBSETS_TO = 0
+                    self.assertEqual(cell("graph_theory_definition_oracle", entry, fx), want, (entry, n, edges))
+        finally:
+            oracle.SUBSETS_TO = before
+
+    def test_a_search_that_is_stopped_gives_no_size(self):
+        oracle = importlib.import_module("graph_theory_definition_oracle")
+        rng, n = random.Random(1), 30
+        fx = graph(n, [(a, c) for a in range(n) for c in range(n) if a != c and rng.random() < 0.5], True)
+        before = oracle.SEARCH_STEPS
+        oracle.SEARCH_STEPS = 1000
+        try:
+            with self.assertRaises(oracle.unit.Refused):
+                cell("graph_theory_definition_oracle", "gt_fas_size", fx)
+        finally:
+            oracle.SEARCH_STEPS = before
 
 
 if __name__ == "__main__":
