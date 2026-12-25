@@ -538,14 +538,19 @@ def degrees(fx):
     return d
 
 
-def zeta(s, q, direct=2000):
-    """Hurwitz zeta: direct sum plus the Euler-Maclaurin tail (B2, B4, B6)."""
-    total = math.fsum((k + q) ** -s for k in range(direct))
+def scaled_zeta(s, q, direct=2000):
+    """q^s times the Hurwitz zeta function, which is at least 1 (the zeta itself is below the smallest double at the
+    exponents of a narrow tail of large degrees: 245^-174): direct sum plus the Euler-Maclaurin tail (B2, B4, B6)."""
+    total = math.fsum((1 + k / q) ** -s for k in range(direct))
     a = direct + q
-    tail = (a ** (1 - s) / (s - 1) + a ** -s / 2 + s * a ** (-s - 1) / 12
-            - s * (s + 1) * (s + 2) * a ** (-s - 3) / 720
-            + s * (s + 1) * (s + 2) * (s + 3) * (s + 4) * a ** (-s - 5) / 30240)
-    return total + tail
+    tail = (a / (s - 1) + 0.5 + s / a / 12 - s * (s + 1) * (s + 2) / a ** 3 / 720
+            + s * (s + 1) * (s + 2) * (s + 3) * (s + 4) / a ** 5 / 30240)
+    return total + tail * (1 + direct / q) ** -s
+
+
+def share_from(alpha, x, xmin):
+    """The model's probability of a degree of at least x: zeta(alpha, x) / zeta(alpha, xmin)."""
+    return (x / xmin) ** -alpha * scaled_zeta(alpha, x) / scaled_zeta(alpha, xmin)
 
 
 def above_xmin(fx, xmin):
@@ -553,16 +558,21 @@ def above_xmin(fx, xmin):
 
 
 def loglik_discrete(alpha, xs, xmin):
-    return -alpha * sum(math.log(x) for x in xs) - len(xs) * math.log(zeta(alpha, xmin))
+    return -alpha * math.fsum(math.log(x / xmin) for x in xs) - len(xs) * math.log(scaled_zeta(alpha, xmin))
 
 
 def alpha_discrete(xs, xmin):
+    """The exponent of largest likelihood, by bisection of the slope. The maximum has no upper bound of its own: degrees
+    of 242 to 251 have it at 110, so the end of the range is doubled until the likelihood falls there."""
     f = lambda a: loglik_discrete(a, xs, xmin)  # noqa: E731
-    lo, hi, h = 1.0001, 50.0, 1e-6
+    h = 1e-6
+    slope = lambda a: (f(a + h) - f(a - h)) / (2 * h)  # noqa: E731
+    lo, hi = 1.0001, 50.0
+    while slope(hi) > 0:
+        lo, hi = hi, 2 * hi
     for _ in range(100):
         mid = (lo + hi) / 2
-        slope = (f(mid + h) - f(mid - h)) / (2 * h)
-        if slope > 0:
+        if slope(mid) > 0:
             lo = mid
         else:
             hi = mid
@@ -573,14 +583,13 @@ def distance_discrete(alpha, xs, xmin):
     """The Kolmogorov-Smirnov statistic over every integer x >= xmin: at each
     observed value the empirical function after and before its step against the
     model at x and at x - 1."""
-    norm = zeta(alpha, xmin)
     n = len(xs)
     worst = 0.0
     for x in sorted(set(xs)):
         after = sum(1 for y in xs if y <= x) / n
         before = sum(1 for y in xs if y < x) / n
-        at = 1 - zeta(alpha, x + 1) / norm
-        below = 1 - zeta(alpha, x) / norm
+        at = 1 - share_from(alpha, x + 1, xmin)
+        below = 1 - share_from(alpha, x, xmin)
         worst = max(worst, abs(after - at), abs(before - below))
     return worst
 

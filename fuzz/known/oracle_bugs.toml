@@ -574,12 +574,23 @@ what = "NetworkX's graph_edit_distance substitutes a self-loop for an ordinary e
 
 # Found when igraph's (Python) scripts of the areas joined the fuzz lane; fuzz.md, O40 and O32.
 [[key]]
+entry = "gt_plfit_distance"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O40"
+against = ["definition"]
+# the largest gap is 1 at most; the cause computes both sides
+within = {abs = 0.5}
+cause = "gap_below_the_degrees"
+what = "igraph measures the Kolmogorov-Smirnov distance of a power-law fit only just below each observed degree and misses the gap at the degree itself (F108): 97 nodes of degree 2 and 2 of degree 3 give 0.00095 where the distance is 0.00120"
+
+[[key]]
 entry = "gt_plfit_xmin"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O40"
 against = ["definition"]
-# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 98 on senate_month)
+# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 99 on senate_month)
 same_as = "definition/gt_plfit_xmin_as_igraph"
 within = {rel = 0.75}
 cause = "other_is_best_cutoff"
@@ -750,3 +761,26 @@ against = ["leidenalg", "pyigraph"]
 within = {abs = [0.174, 11]}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
+
+# Triaged from the deep fuzz of seed 20261230525 (m004_clique, weights from 1e-6 to 1e6); fuzz.md, O43.
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+# the script writes NA for the infinity Boost returns
+within = {derived = "howard_slack", nonfinite = "tool"}
+cause = "least_mean_within_slack"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, a constant (F370), so it may end up to 0.005 above the least mean, whatever the scale of the weights: 0.004 where the least mean is 0.0025; where that slack reaches the sum of |cost| it says that there is no cycle"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O43"
+against = ["definition"]
+# the script writes NA for the infinity Boost returns
+within = {derived = "howard_slack", nonfinite = "tool"}
+cause = "largest_mean_within_slack"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, a constant (F370), so it may end up to 0.005 below the largest mean, whatever the scale of the weights"

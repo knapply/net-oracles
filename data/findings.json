@@ -2056,7 +2056,7 @@
   "reproduction": "import igraph as ig\ndegrees = [1] + [3] * 6 + [4] + [5] * 4 + [6] * 3\nfit = ig.power_law_fit(degrees, method='discrete')\nprint(fit.xmin, round(fit.D, 4))\nfor xmin in (1, 3, 4, 5):                         # its own distance at each cut-off\n    print(xmin, round(ig.power_law_fit(degrees, xmin=xmin, method='discrete').D, 4))",
   "observed": "xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). On real_small_osm_village it returns 2 (D 0.2086) where its fit at 6 has D 0.0537.",
   "expected": "the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds",
-  "evidence": "The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists. Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it. On southern_women that makes the distance of the cut-off 8 0.124 for 0.171.",
+  "evidence": "The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists, and the maximum-likelihood fit computed here gives it on 1,481 of 1,483 further ones (on the other two igraph's fit of two and three values near 135 and 170 stops short of the maximum). Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it. On southern_women that makes the distance of the cut-off 8 0.124 for 0.171. On 97 degrees of 2 and two of 3 it gives 0.00094723 at the cut-off 2 for 0.00120356.",
   "references": [],
   "reproduction_env": "pyigraph",
   "reproduction_output": "3.0 0.2091\n1 0.4868\n3 0.2091\n4 0.3553\n5 0.14",
@@ -3695,6 +3695,26 @@
   "last_tested": {
    "version": "3.7",
    "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F370",
+  "tool": "boost",
+  "version": "1.92.0",
+  "measure": "cycle_ratio",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "minimum_ and maximum_cycle_mean (and _ratio) stop up to 0.005 from the right value, whatever the scale of the costs",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/howard_cycle_ratio.hpp>\n#include <iostream>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, directedS, no_property,\n    property<edge_weight_t, double, property<edge_index_t, int>>> G;\n\n// two cycles of two arcs through node 0: 0 -> 1 -> 0 of cost 1 + 7 and 0 -> 2 -> 0 of cost 2 + 3\ndouble least(double unit) {\n  G g(3);\n  add_edge(0, 1, {1 * unit, 0}, g);\n  add_edge(0, 2, {2 * unit, 1}, g);\n  add_edge(1, 0, {7 * unit, 2}, g);\n  add_edge(2, 0, {3 * unit, 3}, g);\n  return minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));\n}\n\n// a loop of cost 0.002 at node 0, and an arc of cost 0.001 to a node without an arc out\ndouble loop() {\n  G g(2);\n  add_edge(0, 0, {0.002, 0}, g);\n  add_edge(0, 1, {0.001, 1}, g);\n  return minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g));\n}\n\nint main() {\n  std::cout << \"costs in units of 1: \" << least(1) << \"\\n\";        // right\n  std::cout << \"costs in units of 0.001: \" << least(0.001) << \"\\n\";\n  std::cout << \"the loop: \" << loop() << \"\\n\";\n}",
+  "observed": "2.5 where the costs are 1, 2, 3 and 7; 0.004 for the same network with every cost divided by 1000; infinity, the value documented for a network without a cycle, for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out. On a directed network of 150 nodes with weights from 1e-6 to 1e6 the least mean comes out as 1.2078e-06, where it is 1.1110e-06.",
+  "expected": "0.0025 = (0.002 + 0.003) / 2 in the second case, a thousandth of the first: the mean of the cycle 0 -> 2 -> 0. 0.004 is the mean of the other cycle. For the loop 0.002",
+  "evidence": "boost/graph/howard_cycle_ratio.hpp (Boost Software License) was read: try_improve_policy changes the arc chosen at a node only where that improves the node's distance by more than mcr_float::epsilon(), which is the constant 0.005 and not relative to the costs. When the search ends with the ratio r, every arc therefore satisfies d(u) - 0.005 <= cost - r * time + d(v); summed over the L arcs of the best cycle the distances cancel, so r lies at most 0.005 L / (the cycle's time) from the right ratio, 0.005 for a mean. A node without an arc out counts as a cycle whose ratio is the bound, the sum of |cost|; where the bound is within that distance of the right ratio the search may end there, and ocr_howard then returns infinity. The documentation names the type mcr_float as the place of the precision and does not say that the result may be off by its epsilon. On 2,970 random digraphs with whole costs from -3 to 7 and 5 to 64 nodes no value was off.",
+  "references": [],
+  "reproduction_env": "boost",
+  "reproduction_output": "costs in units of 1: 2.5\ncosts in units of 0.001: 0.004\nthe loop: inf",
+  "last_tested": {
+   "version": "1.92.0",
+   "date": "2026-12-25"
   }
  }
 ]

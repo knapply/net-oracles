@@ -4,6 +4,7 @@ without a finite maximum, TSPLIB's integer distances.
 
     python3 -m unittest discover -s scripts/tests -p 'test_definition_inputs.py'
 """
+import math
 import sys
 import types
 import unittest
@@ -48,6 +49,18 @@ class Domains(unittest.TestCase):
         one = graph(3, [(0, 1, 1), (1, 2, 1), (0, 2, 1)])
         for edges in ([(0, 1, 2), (0, 1, 1), (1, 2, 1), (0, 2, 1)], [(0, 1, 1), (0, 1, 2), (1, 2, 1), (0, 2, 1)]):
             self.assertEqual(gt.tsp_closure(graph(3, edges)), gt.tsp_closure(one))
+
+    def test_the_exponent_of_a_power_law_has_no_upper_bound(self):
+        """The likelihood, which has one maximum, is lower on both sides of the exponent found. The search once
+        stopped at 50, and the cut-off was wrong with it."""
+        for xs, low in (([82, 83], 82), ([133, 133, 134], 133), ([242] * 10 + [243] * 5 + [244] * 4 + [245] * 3 + [251], 242)):
+            def loglik(a):
+                z = sum((1 + k / low) ** -a for k in range(4000))       # noqa: B023
+                return -a * sum(math.log(x / low) for x in xs) - len(xs) * math.log(z)      # noqa: B023
+            a = gt.alpha_discrete(xs, low)
+            self.assertGreater(a, 60)
+            self.assertGreater(loglik(a), max(loglik(a - 0.01), loglik(a + 0.01)))
+            self.assertAlmostEqual(gt.share_from(a, low, low), 1.0, places=14)
 
     def test_separated_data_have_no_finite_maximum(self):
         """Every tie at x = 1 and none at x = 0: the likelihood rises for ever (Albert and Anderson

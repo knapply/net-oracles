@@ -16688,14 +16688,15 @@
   "measure": "cycle_ratio",
   "tool": "boost",
   "state": "checked-defect",
-  "reason": "Boost Graph Library gives a wrong result on some inputs. maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201). Each finding has a program that shows it, with what it prints and the versions it was run on. Boost Graph Library 1.92 was run for the comparisons. Of 74 comparisons with the reference value 74 agree and 0 differ. The networks compared do not meet the defect.",
-  "short": "Wrong on some inputs: maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201).",
+  "reason": "Boost Graph Library gives a wrong result on some inputs. maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum_ and maximum_cycle_mean (and _ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370). Each finding has a program that shows it, with what it prints and the versions it was run on. Boost Graph Library 1.92 was run for the comparisons. Of 74 comparisons with the reference value 74 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0 (F201); minimum_ and maximum_cycle_mean (and _ratio) stop up to 0.005 from the right value, whatever the scale of the costs (F370).",
   "reason_incomplete": false,
   "tool_version": "1.92",
-  "observed": "F201: infinity, the value documented for a graph without cycles, where maximum_cycle_mean gives 5; with cost -5 maximum_cycle_mean gives -infinity; the two arcs 0 -> 1 -> 0 of cost 0 give infinity and -infinity",
-  "expected": "F201: 5, -5 and 0: the mean cost of the only cycle",
+  "observed": "F201: infinity, the value documented for a graph without cycles, where maximum_cycle_mean gives 5; with cost -5 maximum_cycle_mean gives -infinity; the two arcs 0 -> 1 -> 0 of cost 0 give infinity and -infinity F370: 2.5 where the costs are 1, 2, 3 and 7; 0.004 for the same network with every cost divided by 1000; infinity, the value documented for a network without a cycle, for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out. On a directed network of 150 nodes with weights from 1e-6 to 1e6 the least mean comes out as 1.2078e-06, where it is 1.1110e-06.",
+  "expected": "F201: 5, -5 and 0: the mean cost of the only cycle F370: 0.0025 = (0.002 + 0.003) / 2 in the second case, a thousandth of the first: the mean of the cycle 0 -> 2 -> 0. 0.004 is the mean of the other cycle. For the loop 0.002",
   "findings": [
-   "F201"
+   "F201",
+   "F370"
   ],
   "comparisons": {
    "agreeing": 74,

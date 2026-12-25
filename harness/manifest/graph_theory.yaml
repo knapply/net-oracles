@@ -788,6 +788,9 @@ gt_plfit_distance:
         and is compared.
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').D"
+      note: >-
+        igraph takes the gap only just below each observed degree (F108). On the fixtures that is
+        the largest one at the cut-off 2; 97 degrees of 2 and two of 3 give 0.00095 for 0.00120.
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -827,15 +830,17 @@ gt_plfit_xmin:
         No cut-off has a tail of two distinct degrees: at every one the likelihood has no
         maximum.
       expect: [{same_as: definition/gt_plfit_xmin_as_igraph}]
-      differs_on: [davis_twomode, real_small_osm_village, real_small_senate_month, southern_women]
+      differs_on: [davis_twomode, real_small_bea_use71, real_small_osm_village, real_small_senate_month, southern_women]
       reason: >-
         igraph measures the gap only just below each observed value and misses the gap at the
         observed values themselves, so it underestimates the distance of the cut-off 8 (0.124
         against the true 0.171) and picks it over the true minimizer 7 (0.135) On senate_month the
-        same gap: igraph's distance at its choice 26 is 0.194, the true one 0.521, above the 0.340
-        at the definition's 98. On osm_village igraph's search returns 2 (distance 0.209) although
+        same gap: igraph's distance at its choice 26 is 0.194, the true one 0.521, above the 0.316
+        at the definition's 99. On osm_village igraph's search returns 2 (distance 0.209) although
         its own fit at the cut-off 6 has 0.054, the definition's choice: its search never tries the
         largest degree, nor the second largest where the third largest occurs once (F108).
+        On bea_use71 that leaves out the definition's 133 (distance 0.084; the degrees end in 131,
+        133, 133, 134) for 126 (0.089).
 
 gt_plfit_xmin_bounded:
   params: {fn: gt_plfit_xmin, alpha_max: 3.0}

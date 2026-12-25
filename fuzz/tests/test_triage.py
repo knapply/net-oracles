@@ -155,6 +155,67 @@ class Within(unittest.TestCase):
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [], [parts, square]))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
 
+    def test_the_least_mean_within_the_slack_of_boost(self):
+        """O43 (F370): Boost gave 0.004 and "no cycle"; the right means are 0.0025 and 0.002."""
+        arcs, loop, nan = [(0, 1, .001), (0, 2, .002), (1, 0, .007), (2, 0, .003)], [(0, 0, .002), (0, 1, .001)], math.nan
+        for sign, name in ((1, "least_mean_within_slack"), (-1, "largest_mean_within_slack")):
+            holds = lambda n, edges, t, o: triage.cmod.holds(  # noqa: E731
+                name, n, [(u, v, sign * w) for u, v, w in edges], True, [sign * t], [sign * o])  # noqa: B023
+            self.assertTrue(holds(3, arcs, .004, .0025))
+            self.assertFalse(holds(3, arcs, .0024, .0025), "below the least mean")
+            self.assertFalse(holds(3, arcs, .0041, .0025), "above every mean")
+            self.assertFalse(holds(3, arcs, .004, .0026), "the other side is wrong")
+            self.assertFalse(holds(3, [(u, v, 1000 * w) for u, v, w in arcs], 4., 2.5), "more than the slack")
+            self.assertFalse(holds(3, arcs, nan, .0025), "every node has an arc out")
+            self.assertTrue(holds(2, loop, nan, .002))
+            self.assertFalse(holds(2, [(u, v, 1000 * w) for u, v, w in loop], nan, 2.))
+
+    def test_the_cutoff_of_degrees_with_a_large_exponent(self):
+        """O40: 82 arcs between two nodes and one more give the degrees 83, 82 and 1; the tail from 82 on has its
+        exponent far above 50."""
+        edges = [(0, 1, 1.0)] * 82 + [(0, 2, 1.0)]
+        self.assertTrue(triage.cmod.holds("other_is_best_cutoff", 3, edges, True, [1.0], [82.0]))
+        self.assertFalse(triage.cmod.holds("other_is_best_cutoff", 3, edges, True, [1.0], [1.0]))
+
+    def test_the_gap_just_below_a_degree(self):
+        """O40: the values of python-igraph 1.0.0 and of the definition on 97 degrees of 2 and two of 3."""
+        edges = [(v, (v + 1) % 99, 1.0) for v in range(99)] + [(0, 50, 1.0)]
+        holds = lambda t, o: triage.cmod.holds("gap_below_the_degrees", 99, edges, True, [t], [o])  # noqa: E731
+        self.assertTrue(holds(0.0009472295275527731, 0.0012035578493693189))
+        self.assertFalse(holds(0.0012035578493693189, 0.0009472295275527731))
+        self.assertFalse(holds(0.0009472295275527731, 0.00125))
+        self.assertFalse(holds(0.0009, 0.0012035578493693189))
+
+    def test_the_partitions_with_an_arc_and_its_reverse_apart(self):
+        """C52: the values of python-igraph 1.0.0 (radius just below 1) and of the definition."""
+        edges = [(0, 1, 1.0), (0, 2, 1.0), (2, 0, 1.0)]
+        holds = lambda t, o, e=edges, d=True: triage.cmod.holds("arcs_both_ways", 3, e, d, t, o)  # noqa: E731
+        self.assertTrue(holds([0.0, 0.0, 1.0], [0.0, 0.0, 0.0]))
+        self.assertFalse(holds([0.0, 1.0, 2.0], [0.0, 0.0, 0.0]))
+        self.assertFalse(holds([0.0, 0.0, 1.0], [0.0, 1.0, 2.0]))
+        self.assertFalse(holds([0.0, 0.0, 1.0], [0.0, 0.0, 0.0], d=False))
+        self.assertFalse(holds([0.0, 0.0, 1.0], [0.0, 0.0, 0.0], edges[:2]))
+
+    def test_the_residue_of_a_vector_with_few_scores(self):
+        """O31: hub 3 is right, the residue lies on a node with an arc out; node 3's own and a wrong right side fail."""
+        edges = [(3, 2, 1.0), (0, 1, 2.0), (2, 0, 1.0), (3, 2, 1.0), (1, 3, 1.0)]
+        holds = lambda t, o: triage.cmod.holds("few_scores_above_zero", 4, edges, True, t, o)  # noqa: E731
+        self.assertTrue(holds([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]))
+        self.assertFalse(holds([0.0, 1.0, 0.0, 0.0], [0.25, 0.0, 0.0, 0.75]))
+        self.assertFalse(holds([0.0, 0.5, 0.0, 0.5], [0.0, 0.0, 0.0, 1.0]))
+
+    def test_the_values_across_ties_of_weight_0(self):
+        """C22, C33: what NetworkX 3.7 gave on small graphs; any other number is unknown."""
+        inf, nan, tie = math.inf, math.nan, [(2, 0, 0.0), (2, 1, 2.0)]
+        for name, n, edges, directed, t, wrong in (
+                ("zero_tie_kemeny", 3, tie, False, [1.5], [1.0]),
+                ("zero_tie_no_conductance", 3, tie, False, [1e-16] * 3, [1e-16, 0.25, 1e-16]),
+                ("zero_tie_no_return", 3, tie, False, [8e8] * 3, [8e8, 1.0, 8e8]),
+                ("modularity_over_zero", 2, [(1, 0, -1.0), (1, 1, -1.0), (0, 1, 2.0)], True, [inf, -inf, -inf, inf],
+                 [-inf, inf, inf, -inf])):
+            self.assertTrue(triage.cmod.holds(name, n, edges, directed, t, [nan] * len(t)), name)
+            self.assertFalse(triage.cmod.holds(name, n, edges, directed, wrong, [nan] * len(t)), name)
+
     def test_cycle_entered_late(self):
         for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
                            ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):
@@ -379,9 +440,10 @@ class Cause(unittest.TestCase):
                 self.assertEqual(self.subset((d, x), self.PATH, 12, x), {self.PAIR: "unknown"})
 
     def test_a_subset_coefficient_is_known_only_as_that_of_the_edges_kept(self):
-        self.assertEqual(self.subset((-0.241, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "known"})
-        self.assertEqual(self.subset((-0.241, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
-        self.assertEqual(self.subset((-0.241, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        self.assertEqual(self.subset((-0.24144557176631037, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "known"})
+        self.assertEqual(self.subset((-0.24144557176631037, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        self.assertEqual(self.subset((-0.24144557176631037, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        self.assertEqual(self.subset((-0.241, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
 
     def test_an_infinity_for_a_variance_of_zero(self):
         star = [(i, 0, 1.0) for i in range(1, 12)]

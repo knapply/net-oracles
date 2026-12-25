@@ -677,8 +677,7 @@ def igraph_powerlaw_cutoff(fx, e):
     for cut in values[:-last]:
         tail = [x for x in xs if x >= cut]
         alpha = fit.alpha_discrete(tail, cut)
-        norm = fit.zeta(alpha, cut)
-        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.zeta(alpha, x) / norm) for x in set(tail))
+        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.share_from(alpha, x, cut)) for x in set(tail))
         if best is None or d < best[0] - 1e-9:
             best = (d, cut)
     return [float(best[1])]
