@@ -197,6 +197,18 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `group_shares_small_graphs` | internal and external ties of each group, share and expected share | the same | 13 | an inside tie counted once; loops counted inside; a double edge as one; 0 for 0/0 |
 | `key_players_small_graphs` | fragmentation without each node; the best two nodes by fragmentation, distance-weighted fragmentation and distance reach; the best three by reach in one step | the same | 69 | the best single nodes for the best set; direction ignored; distances ignored; the members counted or left out |
 | `voterank_small_graphs` | VoteRank, each round | the same | 12 | the order by degree; a node elected without a vote; votes along the arcs; a double edge taking ability once; loops without a vote |
+| `tree_ancestors_and_orders_small_graphs` | lowest common ancestors in the breadth-first tree; every topological order | `path10`, `star8`, `complete6`, `cycle7_dir`, `complete5_dir`, `two_triangles_isolate`, `pair`, `single_node`, `empty`, `repeated_arc_dir` | 16 | the smaller node; the arcs followed; an order missed; lexicographic order |
+| `tree_branching_johnson_small_graphs` | lowest common ancestors of all pairs; greedy branchings; Johnson's reweighted lengths | the same and `two_cliques` | 38 | the other order among equal weights; the arc that closes a cycle kept; potentials from node 0 alone |
+| `find_cycle_small_graphs` | the first cycle of a depth-first search, as it is, turned, direction ignored | the same and the networks drawn by hand | 23 | the way to the cycle kept; a double edge as one; a turn not marked |
+| `edge_and_beam_search_small_graphs` | breadth-first search by edges; beam search | the same | 30 | depth first; a repeated arc left out; the best among the nodes not met |
+| `successor_transitivity_small_graphs` | transitivity over successors | the five directed networks | 5 | direction ignored; the repeated arc counted; 0 for 0/0 |
+| `could_be_isomorphic_small_graphs` | tables of degrees, triangles and cliques of a network and a changed copy | the same 13 networks | 29 | the other answer |
+| `outerplanar_small_graphs` | outerplanarity | the same 13 networks | 13 | the other answer |
+| `layout_stress_small_graphs` | the stress of a given drawing, unweighted and weighted | ten of them | 11 | no weight 1/d^2; lengths left out |
+| `group_geometry_small_graphs` | centre, mean and root mean square distance of groups of points (one, two, three dimensions) | eight of them | 24 | the size less 1; one group |
+| `triangular_lattices_by_distance` | triangular lattices, plain and on a torus | `pair` | 1 | a diagonal turned; the torus not closed |
+| `snap_text_reading` | edge lists of the Stanford collection | `pair` | 1 | a pair kept twice; an empty line as the end; the header followed |
+| `panther_small_graphs` | Panther similarity, exact | `complete6`, `star8`, `two_triangles_isolate` | 3 | paths of four steps; the wrong base |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

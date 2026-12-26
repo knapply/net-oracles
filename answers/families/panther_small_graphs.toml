@@ -1,0 +1,58 @@
+# Known answers: the chance that a random path holds two nodes, on small networks, in closed form.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "panther_small_graphs"
+title = "The chance that a random path of five steps holds two nodes, in closed form on small networks"
+area = "similarity"
+measure = "Panther similarity of the first node of largest degree with the others: the exact probability that a random path holds both"
+covers = ["a complete network, a star, two triangles",
+          "a node without a tie, which has no value",
+          "nodes no path reaches: 0"]
+source = """Zhang, Tang, Ma, Tong, Jing and Li (2015), Panther: fast top-k similarity search on large networks, KDD 2015:
+the similarity of two nodes is the probability that both are on a random path of T = 5 steps, estimated from
+drawn paths. No published worked example covers these networks; the values are worked here."""
+method = """The probability is worked by inclusion and exclusion: 1 less the chances to miss either node, plus the chance to
+miss both. NetworkX's share of drawn paths must lie within the entry's tolerance of it."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "panther"
+derivation = """In every node a path starts with probability 1/6, and each of its 5 steps goes to one of the 5 others. It misses
+a given node with probability (5/6) (4/5)^5, two given nodes with (4/6) (3/5)^5. It holds both 0 and v with 1
+less twice the first and plus the second."""
+value = ["NA", "1 - 2*(5/6)*(4/5)**5 + (4/6)*(3/5)**5", "1 - 2*(5/6)*(4/5)**5 + (4/6)*(3/5)**5",
+         "1 - 2*(5/6)*(4/5)**5 + (4/6)*(3/5)**5", "1 - 2*(5/6)*(4/5)**5 + (4/6)*(3/5)**5",
+         "1 - 2*(5/6)*(4/5)**5 + (4/6)*(3/5)**5"]
+[[case.plant]]
+why = "paths of 4 steps"
+value = ["NA", "1 - 2*(5/6)*(4/5)**4 + (4/6)*(3/5)**4", "1 - 2*(5/6)*(4/5)**4 + (4/6)*(3/5)**4",
+         "1 - 2*(5/6)*(4/5)**4 + (4/6)*(3/5)**4", "1 - 2*(5/6)*(4/5)**4 + (4/6)*(3/5)**4",
+         "1 - 2*(5/6)*(4/5)**4 + (4/6)*(3/5)**4"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "panther"
+derivation = """Every path holds the centre: it starts there or goes there at once. Started at the centre it draws a leaf at
+steps 1, 3 and 5; started at a leaf, that leaf and those of steps 2 and 4: three draws of 7 either way. 1 -
+(6/7)^3 = 127/343."""
+value = ["NA", "127/343", "127/343", "127/343", "127/343", "127/343", "127/343", "127/343"]
+[[case.plant]]
+why = "two draws"
+value = ["NA", "13/49", "13/49", "13/49", "13/49", "13/49", "13/49", "13/49"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "panther"
+derivation = """Node 6 has no tie: no path starts there. A path is in the triangle of 0 with probability 1/2. In a triangle it
+misses a given node if it starts beside it (2/3) and takes the other neighbour five times: (2/3)/32 = 1/48; it
+cannot miss two. (1/2) (1 - 2/48) = 23/48. The other triangle is never on a path with 0."""
+value = ["NA", "23/48", "23/48", "0", "0", "0", "NA"]
+[[case.plant]]
+why = "over the paths of the triangle of 0"
+value = ["NA", "23/24", "23/24", "0", "0", "0", "NA"]

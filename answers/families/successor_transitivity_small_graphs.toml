@@ -1,0 +1,73 @@
+# Known answers: transitivity over successors on small directed networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "successor_transitivity_small_graphs"
+title = "Transitivity over successors on small directed networks"
+area = "nx_order"
+measure = "the share of ordered pairs of successors of a node of which the first leads to the second"
+covers = ["directed networks alone",
+          "repeated arcs",
+          "networks where no node has two successors"]
+source = """Luce and Perry (1949), A method of matrix analysis of group structure, Psychometrika 14, for transitivity; the
+reading for directed networks, over the successors of each node, is that written in
+harness/manifest/nx_order.yaml. No published worked example covers these networks; the values are worked here."""
+method = """The successors of each node are written down; the sum over v and its successors w of the common successors of v
+and w, over the sum of d (d - 1), d the number of successors."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "nxo_successor_transitivity"
+derivation = """Every node has 4 successors. For v and a successor w, the other 3 nodes follow both: 5 * 4 * 3 = 60; ordered
+pairs of successors: 5 * 4 * 3 = 60."""
+value = ["1"]
+[[case.plant]]
+why = "over pairs without order"
+value = ["2"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "nxo_successor_transitivity"
+derivation = """Successors: 0: 1, 2; 1: 0, 2; 3: 1, 4; 4: 1. Common ones: 0 and 1: 2; 1 and 0: 2; 3 and 4: 1; no others: 3.
+Ordered pairs of successors: 2 + 2 + 2 = 6."""
+value = ["1/2"]
+[[case.plant]]
+why = "the repeated arc counted: 4 with two successors, 3 of 8"
+value = ["3/8"]
+[[case.plant]]
+why = "direction ignored: 6 of 10 paths closed"
+value = ["3/5"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "nxo_successor_transitivity"
+derivation = """Every node has one successor: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "nxo_successor_transitivity"
+derivation = """One arc: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxo_successor_transitivity"
+derivation = """No arc: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
