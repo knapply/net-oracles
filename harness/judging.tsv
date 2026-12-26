@@ -3410,7 +3410,7 @@ scripts/unread_keys.py	entries_of()	2d0e0a9bd871
 scripts/unread_keys.py	main()	1c632123514b
 scripts/unread_keys.py	other()	bfac05fcb6cc
 scripts/unread_keys.py	scrambled()	db9f29e98911
-scripts/unread_keys.py	shown()	f5bff220f78f
+scripts/unread_keys.py	shown()	5e7fa8b9f717
 scripts/unread_keys.py	step()	f500ca5be9c4
 scripts/unread_keys.py	sys.path[:0]	e4cdc4f1fe22
 scripts/unread_keys.py	the lines outside every function	76ff516174b0
