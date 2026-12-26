@@ -2319,6 +2319,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The definition beside Boost must lie within 1e-10 of the ratio due and 2e-12, the tolerance of the entry, where 1e-7 (one loop holds all the cost) or about 1e-8 (the slack of Howard's method) passed: a definition off by a millionth was excused by the key of the tool's defect (scripts/key_teeth.py and fuzz/tests/test_triage.py plant it)."
+items = [
+  "fuzz/causes.py: _mean_within_slack(): does 9c801a649bde -> 3d27fcad7da9",
+  "fuzz/causes.py: _other_is_ratio_of_loop(): does 2c290f891426 -> e74be82b5a9c",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
