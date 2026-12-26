@@ -4498,7 +4498,7 @@
   }
  },
  {
-  "id": "F454",
+  "id": "F455",
   "tool": "networkx",
   "version": "3.7",
   "measure": "cx_communicability_betweenness",
