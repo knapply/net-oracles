@@ -1,5 +1,6 @@
 # What a script leaves out of the network before it asks the tool, where the tool answers otherwise with it and the call
-# printed for the value does not say so. The pages print `words` beside the call.
+# printed for the value does not say so. A page that prints the call prints `words` beside it;
+# a side without a row in data/conventions.json is on no page, and its words are here alone.
 #   found  run: python fuzz/left_out.py finds the row by asking the tool both ways, and fails on one that is missing here
 #               or that it no longer finds;  read: a tool that is no Python library, its script read by a person
 entry	tool	what	found	words

@@ -12,7 +12,7 @@ direction the call is made once more with them. The outcome is one of
     same      the tool leaves them out itself: nothing is hidden
     refuses   the tool takes no such network: the script had to
     differs   the tool answers something else, and the call has to say what the script did, or a row of
-              harness/left_out.tsv, whose words the pages print beside the call
+              harness/left_out.tsv, whose words stand beside the call on the pages that print it
 
 An auxiliary network, whose nodes or edges are not those of the network, is not compared."""
 import collections
