@@ -122,7 +122,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
                "reciprocal_mean": ("compactness",),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
-               "path_sums": ("harmonic", "closeness"),
+               "path_sums": ("harmonic", "closeness", "diameter", "mean_distance"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
                "classical_scaling": ("classical_mds",)}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power

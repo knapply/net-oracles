@@ -972,7 +972,7 @@ group = "O44"
 against = ["definition", "pyigraph"]
 # the largest gap is 1 at most; the cause computes both sides
 within = {abs = 0.5}
-cause = "gap_below_the_degrees"
+cause = "gap_below_the_points"
 what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"
 
 [[key]]
