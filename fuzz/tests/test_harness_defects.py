@@ -4,6 +4,7 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import functools
 import json
 import math
 import os
@@ -360,8 +361,8 @@ class EnumerationNodeCaps(unittest.TestCase):
             g.weighted, g.weights = True, [1.0] * (n - 1)
             return g
         for e, cap in (("flow_betweenness", 25), ("flow_betweenness_capacity", 25),
-                       ("kpp_fragmentation_optimum_k2", 40),
-                       ("kpp_distance_fragmentation_optimum_k2", 40)):
+                       ("kpp_fragmentation_optimum_k2", 200),
+                       ("kpp_distance_fragmentation_optimum_k2", 200)):
             with self.subTest(entry=e):
                 self.assertTrue(no_value(lambda: rs.cell(e, self.manifest[e], path(cap + 1))))
                 self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
@@ -478,8 +479,9 @@ class NonPositivePathLengths(unittest.TestCase):
     path lengths without asking whether they are positive: an edge of weight 0 put two
     nodes at distance 0 and the reciprocal raised ZeroDivisionError (kpp distance
     fragmentation and reach), and a negative or zero length broke the path counts of
-    group betweenness (Fraction(0, 0)), so the oracle run stopped. Such lengths are
-    outside these measures; they now give no value. Group closeness keeps lengths of 0."""
+    group betweenness (Fraction(0, 0)), so the oracle run stopped. A distance of 0 has no
+    reciprocal, and a cycle of negative length leaves no shortest path: there these measures give no
+    value. Group closeness keeps lengths of 0, and group betweenness lists the paths one by one."""
 
     def setUp(self):
         import common
@@ -493,9 +495,9 @@ class NonPositivePathLengths(unittest.TestCase):
         return g
 
     def test_zero_and_negative(self):
-        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
-                  "group_betweenness_weighted"):
-            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0]):
+        between = "group_betweenness_weighted"
+        for e in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted", between):
+            for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0])[e == between:]:
                 with self.subTest(entry=e, weights=w):
                     self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path(w))))
             self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.5, 1.0])))
@@ -1032,6 +1034,9 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         for case in (self.PATH, self.LOOP):
             for entry in self.NUMBERS:
                 got = self.run_entry(entry, case)
+                if entry == "edge_betweenness_weighted_strength":
+                    self.assertIsNone(got, case)            # 1 / w is a length for strengths above 0 alone
+                    continue
                 self.assertTrue(got and all(math.isnan(x) for x in got), (entry, case, got))
         for entry in ("gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_christofides_ratio"):
             got = self.run_entry(entry, self.PATH)
@@ -1512,6 +1517,30 @@ class TiesOfStrengthZero(unittest.TestCase):
                              [round(x, 12) if math.isfinite(x) else repr(x) for x in b], e)
 
 
+class NearlyTheFarthestNode(unittest.TestCase):
+    """pyigraph_oracle.py took eccentricities within 1e-12 of each other for one, so that a third node came to the periphery of
+    a cycle of 166 nodes (seed 20270112444) whose eccentricity is 3.8e-13 of itself short of the two farthest nodes'."""
+
+    def test_lengths_apart_and_sums_in_another_order(self):
+        try:
+            import pyigraph_oracle as py
+        except ImportError:
+            self.skipTest("python-igraph")
+        import distance_measures_definition_oracle as dd
+
+        def ends(edges, w, n):
+            g = weighted(n, edges, w)
+            g.name = repr(w)
+            right = dd.compute({"params": {"fn": "dm_periphery", "weighted": True, "reachable": "ignore"}}, g)
+            return py.eccentric_nodes_weighted(g, max), [int(v) for v in right]
+        self.assertEqual(ends([(0, 1), (1, 2)], [1.0, 3e-13], 3), ([0, 2], [0, 2]))
+        self.assertEqual(ends([(0, 1), (1, 2)], [1e-6, 1e-13], 3), ([0, 2], [0, 2]))
+        path = [(i, i + 1) for i in range(99)]
+        lengths = [0.1] * 50 + [1e3] * 49
+        self.assertNotEqual(*(functools.reduce(float.__add__, x) for x in (lengths, lengths[::-1])))     # one route, two sums
+        self.assertEqual(ends(path, lengths, 100), ([0, 99], [0, 99]))
+
+
 class LongestPathByEnd(unittest.TestCase):
     """trees longest_length listed every path and so stopped at 20 nodes; it now extends the longest path that
     ends at each node. The same sums as by listing, bit by bit, negative and equal weights included."""
@@ -1796,6 +1825,16 @@ class AFailureIsNoValue(unittest.TestCase):
         with unittest.mock.patch.object(nx, "pagerank", side_effect=ZeroDivisionError("planted")), \
                 self.assertRaisesRegex(unit.Refused, "planted"):
             power.compute(network(3, [(0, 1)], True), e)
+
+    def test_a_power_iteration_that_runs_out_of_steps_is_a_refusal(self):
+        """Not a silence: NetworkX says so, and the sized run would ask a silent call a second time for its reason."""
+        import nx_power_networkx_oracle as power
+        import unit
+        path = network(9, [(i, i + 1) for i in range(8)], False)
+        with self.assertRaisesRegex(unit.Refused, "^PowerIterationFailedConvergence: .* within 2 iterations$"):
+            power.compute(path, {"fn": "nxp_eigenvector", "max_iter": 2})
+        with self.assertRaisesRegex(unit.Refused, "within 30 iterations$"):       # alpha rho = 19: it diverges
+            power.compute(path, {"fn": "nxp_katz", "alpha": 10, "max_iter": 30})
 
     def test_out_of_tries_is_no_value_of_a_swap(self):
         """NetworkX's random search that gives up does not say whether a swap exists. "Too small for a swap" does."""

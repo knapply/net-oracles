@@ -268,6 +268,22 @@ class ToolsAsCalled(unittest.TestCase):
         self.assertEqual(r.networkit_diameter(net([(0, 1, 1.5), (1, 2, 2.25)], n=3), e), [3.0])
         self.assertEqual(r.networkit_diameter(net([(0, 1, 2), (1, 2, 3), (0, 2, 9), (0, 1, 7)], n=3), e), [5.0])
 
+    def test_networkit_katz_stops_by_the_length_of_the_scores(self):
+        """s020_path of seed 20270113555, an arc after another: NetworKit 11.3 ends after 6 of the 10 steps, a hundredth
+        short at node 0, and with weights of one size it reaches the solution of its own equation."""
+        path = [(8, 3, 0.0115966), (3, 2, 1.23787e-05), (2, 5, 332090.0), (5, 6, 10319.8), (6, 1, 0.000245197),
+                (1, 7, 1.46214e-05), (7, 9, 3316.96), (9, 10, 3.90406e-05), (10, 4, 1.48315), (4, 0, 151614.0)]
+        got = r.networkit_katz(net(path, n=11, directed=True), {"of": "katz_weighted"})
+        for node, want in ((0, 0.0001562176838960515), (1, 1.22599079e-04), (4, 1.47714523e-09), (6, 0.999999961)):
+            self.assertAlmostEqual(got[node] / want, 1, 8)
+        even = r.networkit_katz(net([(0, 1, 1), (1, 2, 2), (2, 3, 1)], directed=True), {"of": "katz_weighted"})
+        x = [1.0]
+        for w in (1, 2, 1):                                     # alpha 1/2: x_v = 1 + w (x_u + 1) / 2
+            x.append(1 + w * (x[-1] + 1) / 2)
+        for a, b in zip(even, x):
+            self.assertAlmostEqual(a, b / math.sqrt(sum(y * y for y in x)), 14)
+        self.assertEqual(r.networkit_katz(net([(0, 0, 1)], n=0, directed=True), {"of": "katz_weighted"}), [])
+
     def test_no_value_where_the_tool_raises(self):
         """graphblas-algorithms raises GrB_EMPTY_OBJECT on a weighted digraph without an arc between two
         nodes; NetworKit's Modularity raises without edge weight."""

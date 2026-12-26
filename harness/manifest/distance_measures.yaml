@@ -107,7 +107,7 @@ dm_center_reachable_weighted:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     pyigraph:
-      call: "nodes v of least max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      call: "nodes v of least max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within the rounding of a sum of lengths, 2 n u)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
@@ -179,7 +179,7 @@ dm_periphery_weighted:
         equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
         definition, in exact arithmetic, lists both (runner/tool_rules.py periphery_networkx: its
         own sums in doubles).
-      witness: [dm_periphery_weighted--definition--b5120f67]
+      witness: [dm_periphery_weighted--networkx--b5120f67]
     graphtool:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)
@@ -229,7 +229,7 @@ dm_periphery_reachable_weighted:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     pyigraph:
-      call: "nodes v of largest max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      call: "nodes v of largest max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within the rounding of a sum of lengths, 2 n u)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
@@ -459,7 +459,7 @@ dm_schultz_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Schultz (1989) defines the index on unweighted graphs and no source gives a weighted form"
+      call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_schultz, and no written weighted form is known here"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -527,7 +527,7 @@ dm_gutman_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Gutman (1994) defines the index on unweighted graphs and no source gives a weighted form"
+      call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; the entry without weights is dm_gutman, and no written weighted form is known here"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -682,6 +682,7 @@ dm_global_efficiency:
   params: {fn: dm_index, index: global_efficiency}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  conditioned: reciprocal_mean  # as compactness: a sum of n (n - 1) positive terms in double precision
   oracles:
     definition:
       call: "mean of 1/d over ordered pairs of distinct nodes; nan on one node"

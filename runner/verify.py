@@ -2230,11 +2230,12 @@ def beside(meta, ours, ref, tol, raw, detail):
         return raw_or_vector(meta, ours, ref, tol, sp, raw, detail)
     if raw != Outcome.mismatch_value:
         return raw, detail, str(raw)
-    if sp is not None:
-        return subspace_outcome(meta, ours)
-    if eqmod.undecided(s["dir"], ours, ref):
-        return Outcome.undecided, ("another partition of exactly the reference's modularity; the run is too long "
-                                   "to follow here"), UNDECIDED
+    if s["uniqueness"] == eqmod.KIND and sp is not None:
+        ok, why = sp.settle(ours)
+        if ok is None:
+            return Outcome.undecided, f"not the reference's, and {why}", UNDECIDED
+        return (Outcome.match, "not uniquely defined: " + numod.PASSED[eqmod.KIND], SUBSPACE_CHECKED) if ok else (
+            raw, f"{detail}; {why}", str(raw))
     return raw, detail, str(raw)
 
 

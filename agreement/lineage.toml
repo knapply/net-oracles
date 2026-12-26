@@ -18,7 +18,12 @@
 #    the import must be reviewed here: [[shared]] makes the definition that
 #    tool's lineage on the listed entries (the definition calls it for the
 #    value), [[reviewed]] records that the import does not compute the value.
-#    An unreviewed import fails `scripts/corroboration.py check`.
+#    So must every routine of numpy.linalg and SciPy that the script or one of
+#    its helper modules calls, since tools stand on the same ones: the
+#    [[reviewed]] line of the area names it in full and says how the answer is
+#    checked without the routine, or that no tool of the entries stands on it.
+#    Where neither holds, the pair is one source and the entry is [[shared]].
+#    An unreviewed import or routine fails `scripts/corroboration.py check`.
 # 4b. A definition that restates a tool's procedure without importing it (its
 #    output order, tie rule, default or numerical routine) is that tool's
 #    lineage on the entries a [[restated]] table lists, with why and with what
@@ -105,7 +110,7 @@ why = "the R psych package (Revelle), a black box: its minimum residual factor a
 tool = "manynet"
 lineage = "igraph"
 entries = "*"
-why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph, its tie_is_simmelian is counted with them; counted as igraph, which can only lower the count"
 
 [[wrapper]]
 tool = "cdlib"
@@ -136,6 +141,126 @@ lineage = "networkx"
 imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
+
+[[reviewed]]
+area = "bipartite_nx"
+imports = ["numpy.linalg.eigh", "scipy.optimize.milp"]
+why = "milp (HiGHS) solves the covers and the maximum matching of an integer program, whose optimum NetworkX finds with its own combinatorial search; eigh gives the spectrum of the spectral bipartivity, which NetworkX takes from scipy.linalg.expm, another routine; min_weight_full_matching, where NetworkX solves with SciPy too, calls neither: its script finds the cheapest alternating paths in whole numbers"
+
+[[reviewed]]
+area = "bmatching"
+imports = ["scipy.optimize.milp"]
+why = "the largest weight of a b-matching as an integer program (HiGHS); the tool of the area finds its matching with its own greedy code, and none of its sides solves a program"
+
+[[reviewed]]
+area = "centrality_extra"
+imports = ["numpy.linalg.inv", "scipy.linalg.expm"]
+why = "expm gives the communicability matrix, which NetworkX takes from the eigenvectors of the adjacency matrix, and netrankr and graph-tool from code of their own; inv gives a term of NetworkX's reading for loops only, in an entry that counts as NetworkX's lineage or a reading"
+
+[[reviewed]]
+area = "communities"
+imports = ["numpy.linalg.solve", "scipy.optimize.milp"]
+why = "solve gives the stationary flow of the map equation, which Infomap finds by its own iteration; milp (HiGHS) the partition of largest modularity, whose modularity is then evaluated exactly, and igraph solves its program with GLPK"
+
+[[reviewed]]
+area = "community_nx"
+imports = ["numpy.linalg.inv"]
+why = "inv only orders the edges by current flow: the edges near the largest score are scored again in rational arithmetic (cf_exact_scores), which decides"
+
+[[reviewed]]
+area = "eigenvectors"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "scipy.linalg.ldl"]
+why = "the eigenpairs of eigh are returned only with a bound on their distance from the exact ones that rests on matrix products alone (harness/eigen_check.py), so a tool that calls the same LAPACK routine is held to more than that routine; eigvalsh and ldl count and place eigenvalues for that check"
+
+[[reviewed]]
+area = "ergm"
+imports = ["numpy.linalg.eigvalsh", "numpy.linalg.matrix_power", "numpy.linalg.matrix_rank", "numpy.linalg.solve", "scipy.linalg.expm", "scipy.optimize.linprog"]
+why = "solve takes the Newton steps, and the fit is accepted by the size of the gradient at its end, not by the solver; the others count cycles, test the rank and the existence of a finite fit, and add up a Markov chain; the tools ergm and RSiena are R packages with estimation code of their own"
+
+[[reviewed]]
+area = "flow"
+imports = ["scipy.optimize.linprog"]
+why = "the maximum flow of least cost as two linear programs (HiGHS); the tools find it by augmenting paths or the network simplex method in their own code"
+
+[[reviewed]]
+area = "graph_matrices"
+imports = ["numpy.linalg.eigh"]
+why = "eigh gives the second eigenvector of the Laplacian; NetworkX finds it by its own trace minimization, NetworKit and scikit-network by a Lanczos search, none by a full symmetric decomposition"
+
+[[reviewed]]
+area = "graph_theory"
+imports = ["scipy.optimize.milp"]
+why = "the smallest feedback arc sets, dominating and similar sets as integer programs (HiGHS); igraph solves its own with GLPK, and the size is checked by the set that is returned"
+
+[[reviewed]]
+area = "groups"
+imports = ["numpy.linalg.cholesky", "numpy.linalg.eigh", "numpy.linalg.lstsq", "numpy.linalg.solve", "scipy.optimize.minimize", "scipy.optimize.nnls"]
+why = "eigh gives the leading vector that splits a group, which igraph finds with ARPACK; the optimizers start from many points and their best one is polished by exact coordinate steps or restarted until nothing changes, so the value is the optimum and not where one optimizer stopped; lstsq, cholesky, solve and nnls give the limits that the fit approaches, which no tool computes"
+
+[[reviewed]]
+area = "inference"
+imports = ["numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.lstsq", "numpy.linalg.slogdet", "numpy.linalg.solve", "scipy.optimize.brentq", "scipy.optimize.minimize_scalar"]
+why = "Newton's method, least squares and the profile likelihood written out from their formulas on numpy's solvers; sna and stats are R code (LINPACK's QR in lm.fit and glm.fit, optim in lnam) and call none of these routines"
+
+[[reviewed]]
+area = "nx_order"
+imports = ["numpy.linalg.solve"]
+why = "solve starts the solution of the consistency system, refined with residuals in extended precision; the row is refused where the bound from the residual is above 1e-9, so the solver is checked without itself"
+
+[[reviewed]]
+area = "nx_power"
+imports = ["numpy.linalg.eigvals", "numpy.linalg.eigvalsh", "numpy.linalg.inv", "numpy.linalg.solve"]
+why = "every solution carries a bound on its error from a residual formed exactly (certified, _bordered), and no value is written where the bound does not settle it, so the check does not rest on LAPACK"
+
+[[reviewed]]
+area = "random_walks"
+imports = ["numpy.linalg.solve"]
+why = "the expected visits of a walk with restart, the centre of a statistical test of the sampled walks of the tools; no tool of the area solves the system"
+
+[[reviewed]]
+area = "readings"
+imports = ["numpy.linalg.eig", "numpy.linalg.solve"]
+why = "the readings of single tools, each counted as that tool's lineage and never as a source, so no routine here corroborates a value"
+
+[[reviewed]]
+area = "rem"
+imports = ["numpy.linalg.inv", "numpy.linalg.solve"]
+why = "the Newton steps and the standard errors of the relational event model; remstimate and survival are R packages that maximize the likelihood in their own compiled code"
+
+[[reviewed]]
+area = "roles"
+imports = ["numpy.linalg.eigh", "numpy.linalg.inv"]
+why = "inv starts an inverse that is corrected in exact integers until its residual is below 2^-100 (exact_inverse_diagonal); eigh gives the eigenvector of the centralization, which igraph finds with ARPACK, graph-tool by power iteration and sna with R's eigen, another LAPACK driver, so that three separate routines meet"
+
+[[reviewed]]
+area = "spectral"
+imports = ["numpy.linalg.cond", "numpy.linalg.eigvals", "numpy.linalg.inv", "numpy.linalg.solve"]
+why = "NetworkX's katz_centrality_numpy and the solve() of R, on which the power centrality stands, are the same LAPACK routine as solve: its solutions are therefore checked by their residuals, for Katz against the sum over the walks element by element, for PageRank by the bound for a stochastic matrix, for the power centrality through an approximate inverse, and refused where the check fails"
+
+[[reviewed]]
+area = "spectral_matrices"
+imports = ["numpy.linalg.eigh", "numpy.linalg.eigvalsh", "numpy.linalg.slogdet", "scipy.linalg.ldl"]
+why = "the spectra are certified by matrix products alone (harness/eigen_check.py); slogdet gives the zeta function's determinant, which no tool of the area computes from the same matrix, and whether it is 0 is decided in whole numbers"
+
+[[reviewed]]
+area = "structure_nx"
+imports = ["scipy.optimize.milp"]
+why = "the best matchings, covers and factors as integer programs (HiGHS), rounded to whole choices and added up again; NetworkX finds them with the blossom method and its own searches"
+
+[[reviewed]]
+area = "topography"
+imports = ["numpy.linalg.eig", "numpy.linalg.eigh", "numpy.linalg.inv"]
+why = "the leading eigenvector by a full decomposition, written only where double precision determines it (determined, with inv for the bound); the tools of the area find it with ARPACK or by power iteration, none with these routines"
+
+[[reviewed]]
+area = "trees_random"
+imports = ["numpy.linalg.det"]
+why = "the number of spanning trees, rounded to a whole number, only chooses the networks small enough to test the samplers on; it is no value of an entry"
+
+[[reviewed]]
+area = "twomode"
+imports = ["numpy.linalg.svd"]
+why = "the leading singular vectors of the incidence matrix; no tool of the area answers the entry by a singular value decomposition"
 
 [[tool_area]]
 area = "nx_shims"
@@ -197,7 +322,7 @@ area = "nx_shims"
 lineage = "networkx"
 what = "order"
 entries = ["nxs_greedy_branching_max", "nxs_greedy_branching_min"]
-why = "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way"
+why = "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way"
 corroborated_by = "a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
 
 [[restated]]
@@ -221,7 +346,7 @@ area = "nx_order"
 lineage = "networkx"
 what = "convention"
 entries = ["nxo_successor_transitivity"]
-why = "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
+why = "no published measure is known here to be this one: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
 corroborated_by = "a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
 
 # Not listed: nxo_prominent_value, nxo_prominent_group_members (the group as a set, on the rows where only
@@ -252,7 +377,7 @@ area = "traversal"
 lineage = "networkx"
 what = "order"
 entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_events", "trav_beam",
-    "trav_edge_bfs", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
+    "trav_edge_bfs", "trav_edge_bfs_source", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
     "trav_edge_bfs_ignore", "trav_edge_dfs_ignore", "ord_dijkstra_unit", "ord_dijkstra_weighted",
     "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
     "ord_bidir_dijkstra", "ord_astar"]
@@ -333,14 +458,14 @@ entries = ["wl_hash", "wl_hash_iter5_digest8", "wl_hash_node_labels", "wl_hash_e
     "wl_hash_both_labels", "wl_subgraph", "wl_subgraph_initial", "wl_subgraph_node_labels",
     "wl_subgraph_edge_labels"]
 why = "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers"
-corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
 
 [[restated]]
 area = "graph_matrices"
 lineage = "networkx"
 what = "convention"
 entries = ["gm_bethe_hessian_weighted"]
-why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
+why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), written here for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
 corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers); graph-tool's bethe_hessian now documents the same matrix, weighted A and weighted D, and is a second tool for it when it is given the same r"
 
 [[restated]]
@@ -372,7 +497,7 @@ area = "centrality_extra"
 lineage = "networkx"
 what = "convention"
 entries = ["cx_ecfb", "cx_ecfb_raw"]
-why = "the currents are Kirchhoff's, solved exactly, but the scale of the score is NetworkX's: its documented constant 2 / ((n - 1)(n - 2)) on a raw value that is half the sum over unordered pairs, which no paper gives"
+why = "the currents are Kirchhoff's, solved exactly, but the scale of the score is NetworkX's: its documented constant 2 / ((n - 1)(n - 2)) on a raw value that is half the sum over unordered pairs, for which no paper is known here"
 corroborated_by = "a second tool's edge current-flow betweenness with its scale stated, or an entry that compares the currents of each pair without a scale"
 
 [[restated]]
@@ -412,7 +537,7 @@ area = "similarity"
 lineage = "networkx"
 what = "format"
 entries = ["wl_hash_iter1"]
-why = "the digest of one Weisfeiler-Leman round: which text is hashed, with which digest and size, is NetworkX's encoding, and no literature value exists for the string"
+why = "the digest of one Weisfeiler-Leman round: which text is hashed, with which digest and size, is NetworkX's encoding, and no published value of the string is known here"
 corroborated_by = "the colour classes after one round compared as a partition, which any refinement can give, in place of the digest"
 
 [[restated]]
@@ -429,7 +554,7 @@ lineage = "networkx"
 what = "convention"
 entries = ["gmx_adjacency", "gmx_adjacency_weighted", "gmx_modularity", "gmx_modularity_weighted",
     "gmx_normalized_laplacian"]
-why = "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
+why = "NetworkX's conventions: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
 corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]
@@ -437,7 +562,7 @@ area = "generators_ext"
 lineage = "networkx"
 what = "convention"
 entries = ["gen_triangular_lattice"]
-why = "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way"
+why = "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no other definition of the graph this way is known here"
 corroborated_by = "a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
 
 [[restated]]
@@ -536,7 +661,7 @@ area = "graph_theory"
 lineage = "igraph"
 what = "convention"
 entries = ["gt_plfit_alpha_small", "gt_plfit_loglik_small", "gt_plfit_alpha_continuous_small"]
-why = "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit"
+why = "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit"
 corroborated_by = "the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
 
 [[restated]]
@@ -544,7 +669,7 @@ area = "graph_theory"
 lineage = "jgrapht"
 what = "order"
 entries = ["gt_match_greedy"]
-why = "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them"
+why = "the greedy matching is fixed only once equal weights have an order, a choice; edges by decreasing weight with ties by input position is the order in which JGraphT meets them"
 corroborated_by = "gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
 
 [[restated]]
@@ -587,7 +712,7 @@ area = "positions"
 lineage = "concorr"
 what = "convention"
 entries = ["concor_missing", "concor_missing_depth2"]
-why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs because Breiger, Boorman and Arabie (1975) give none (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
+why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test concorR's declared difference, and concor and concor_depth2 are the measures a tool should be held to"
 reading = true
 
@@ -604,7 +729,7 @@ area = "traversal_b"
 lineage = "networkx"
 what = "convention"
 entries = ["gb_dedensify"]
-why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges"
+why = "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone"
 corroborated_by = "a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
 
 [[restated]]
@@ -632,7 +757,7 @@ area = "graph_matrices"
 lineage = "networkx"
 what = "convention"
 entries = ["gm_adjacency", "gm_adjacency_weighted", "gm_modularity", "gm_modularity_weighted"]
-why = "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
+why = "NetworkX's conventions, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
 corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]

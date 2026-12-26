@@ -95,6 +95,13 @@ class Planted(unittest.TestCase):
                    block="      undefined_on: [square]\n      undefined_reason: planted\n")
         self.assertEqual(self.found(), {("a", "b"), ("a", "c"), ("b", "c")})
 
+    def test_a_side_that_is_some_lines_of_a_shared_file_is_read_by_them(self):
+        self.entry("list", {"triangle": [7, 8, 9]})
+        self.text += ENTRY.format(name="one", rel="0", more="", block="").replace(
+            "    definition:\n", "    definition/list:\n").replace("planted", "planted\n      lines: [1]")
+        self.entry("eight", {"triangle": [8]})
+        self.assertEqual(self.found(), {("eight", "one")})
+
     def test_a_node_alone_tells_nothing(self):
         self.entry("a", {"dot": [0]})
         self.entry("b", {"dot": [0]})
@@ -153,6 +160,65 @@ class Planted(unittest.TestCase):
         self.assertEqual(self.check(open=block, open_pairs=1), [])
         self.assertIn("may only fall", self.check(open=block, open_pairs=0)[0])
         self.assertIn("lower it", self.check(open=block, open_pairs=2)[0])
+
+    def test_a_forced_pair_says_why_and_the_references_bear_it_out(self):
+        self.entry("components_weak", {"triangle": [0, 0, 1], "square": [0, 0, 1, 1]}, more="  compare: partition\n")
+        self.entry("seeded", {"triangle": [5, 5, 2]}, more="  compare: partition\n")
+        self.entry("free", {"square": [0, 1, 1, 1]}, more="  compare: partition\n")
+        self.entry("none", {"triangle": ["NA"]})
+        self.entry("other", {"triangle": ["NA"]})
+        (self.root / "unanswered_references.tsv").write_text("# head\nnone\tproperty\tsquare\tany is right\n")
+        block = lambda a, b, why: {"entries": [a], "with": [b], "because": why, "reason": "an argument"}  # noqa: E731
+        good = [block("seeded", "components_weak", "components"), block("none", "other", "no_answer")]
+        self.assertEqual(self.check(forced=good, open_pairs=0), [])
+        for bad, says in ((block("none", "other", "because"), "`because` is for forced pairs"),
+                          (block("other", "none", "no_answer"), "it is not in unanswered_references.tsv"),
+                          (block("none", "other", "components"), "none: forced because its reference is the partition")):
+            with self.subTest(bad):
+                got = self.check(forced=[good[0], bad], open_pairs=0)
+                self.assertTrue(any(says in x for x in got), got)
+        with self.subTest("not the components"):
+            got = self.check(forced=[*good, block("free", "seeded", "components")], open_pairs=0)
+            self.assertTrue(any("free: forced because its reference is the partition into components, and it is not on square" in x
+                                for x in got), got)
+        with self.subTest("an answer"):
+            self.entry("none2", {"triangle": [1]})
+            (self.root / "unanswered_references.tsv").write_text("none\tproperty\tsquare\tx\nnone2\tproperty\tsquare\tx\n")
+            got = self.check(forced=[*good, block("none2", "other", "no_answer")], open_pairs=0)
+            self.assertTrue(any("one has on triangle" in x for x in got), got)
+
+    def test_every_open_pair_has_a_network_that_parts_it(self):
+        for name in "abc":
+            self.entry(name, {"triangle": [1]})
+        listed = [{"entries": ["a", "b", "c"], "reason": "needs a network"}]
+        row = lambda a, b, x="0 1.0 2.0", net="3 undirected 0-1 1-2": {  # noqa: E731
+            "entry": a, "with": b, "network": net, "read_as_entry": x, "read_as_with": x}
+        good = [row("a", "b"), row("a", "c"), row("b", "c", "length 3 4")]
+        run = lambda rows: separation.check(self.references(), {"open": listed, "open_pairs": 3}, rows)  # noqa: E731
+        self.assertEqual(run(good), [])
+        for rows, says in ((good[1:], "a and b: open, without a network"),
+                           ([*good, good[0]], "listed twice"),
+                           ([*good, row("a", "z")], "no open pair"),
+                           ([row("a", "b", "0 1.0 1.0"), *good[1:]], "does not part them"),
+                           ([row("a", "b", net="3 undirected 0-3"), *good[1:]], "not readable")):
+            with self.subTest(says):
+                self.assertTrue(any(says in x for x in run(rows)), run(rows))
+
+    def test_a_witness_is_read_as_it_was_written(self):
+        import separation_witness as w
+        for text in ("3 undirected weighted", "3 undirected 0-1 1-2 0-0", "4 directed 0-1:0.5 3-2:2.0", "4 undirected 0-2 1-3 modes 0011"):
+            self.assertEqual(w.network_text(w.network(text)), text)
+        for text in ("3 sideways 0-1", "2 directed 0-2", "3 directed 0-1:1.0 1-2"):
+            self.assertRaises(ValueError, w.network, text)
+
+    def test_a_witness_worked_out_again(self):
+        """One listed pair, its definitions run on its network (the whole list: scripts/separation_witness.py remake)."""
+        import separation_witness as w
+        x = next(r for r in w.rows() if r["entry"] == "gb_edge_disjoint")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(w, "TOOLS", ("traversal_b_definition_oracle.py", "readings_definition_oracle.py")):
+            r = w.answers({"g": w.network(x["network"])}, {x["entry"], x["with"]}, Path(d))
+            got = w.told(r, x["entry"], x["with"], "g")
+        self.assertEqual({k: x[k] for k in got}, got)
 
     def test_an_entry_whose_reference_never_varies_is_left_to_its_own_check(self):
         self.entry("a", {"dot": [1], "triangle": [1], "square": [1]})

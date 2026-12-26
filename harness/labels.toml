@@ -20,7 +20,7 @@ nodes = [
   "dm_periphery_reachable_weighted", "dm_periphery_weighted", "ego_alters", "ego_alters_order2_out", "gb_isolates",
   "gb_node_boundary", "gen_prufer_encode", "grpcl_greedy", "k_truss_3_nodes", "k_truss_4_nodes",
   "max_weight_clique_nodes", "nxo_kosaraju_order", "nxs_topological_sorts", "nxs_topological_sorts_set",
-  "nxs_tree_centroid", "ord_astar", "ord_bfs_preds", "ord_bidir_bfs", "ord_bidir_dijkstra", "ord_degeneracy_order",
+  "nxs_tree_centroid", "ord_astar", "ord_bfs_preds", "ord_bidir_bfs", "ord_degeneracy_order",
   "ord_dijkstra_preds", "ord_mcs_order", "paths_simple_cutoff4", "st_chordal_order", "st_hampath", "trav_bfs_layers",
 ]
 edges = [                       # positions in the edge file, or pairs and triples of nodes
@@ -32,7 +32,7 @@ edges = [                       # positions in the edge file, or pairs and tripl
   "nxs_v_structures_set", "simmelian_ties", "steiner_kou", "steiner_kou_weighted", "steiner_mehlhorn",
   "steiner_mehlhorn_weighted", "temporal_active", "temporal_windows_sliding", "temporal_windows_tumbling",
   "trav_beam", "trav_bfs_edges", "trav_bfs_labeled", "trav_dfs_events", "trav_edge_bfs", "trav_edge_bfs_ignore",
-  "trav_edge_bfs_reverse", "trav_edge_dfs", "trav_edge_dfs_ignore", "trav_edge_dfs_reverse", "walktrap_merges",
+  "trav_edge_bfs_reverse", "trav_edge_bfs_source", "trav_edge_dfs", "trav_edge_dfs_ignore", "trav_edge_dfs_reverse", "walktrap_merges",
 ]
 groups = [                      # numbers of groups, components and colours, in an order the entry states
   "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_independent_set", "color_largest_first",
@@ -59,8 +59,8 @@ hashes = [
 [beside]
 rows = [
   "nxo_prominent_greedy", "nxo_prominent_group", "nxo_prominent_group_members", "nxo_prominent_group_options",
-  "ord_bellman_ford", "ord_dijkstra_unit", "ord_dijkstra_weighted", "project_first_product", "project_second_product",
-  "spatial_knn_c1", "spatial_knn_c2_p1", "spatial_knn_c3_manhattan", "spatial_knn_c5_chebyshev", "spatial_within_c1",
+  "ord_bellman_ford", "ord_bidir_dijkstra", "ord_dijkstra_unit", "ord_dijkstra_weighted", "project_first_product",
+  "project_second_product", "spatial_knn_c1", "spatial_knn_c2_p1", "spatial_knn_c3_manhattan", "spatial_knn_c5_chebyshev", "spatial_within_c1",
   "spatial_within_c2_p1", "spatial_within_c3_manhattan", "spatial_within_c5_chebyshev", "spatial_within_ll3_surface_tie",
 ]
 

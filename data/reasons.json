@@ -1687,86 +1687,45 @@
  {
   "measure": "betweenness",
   "tool": "boost",
-  "state": "checked-convention",
-  "reason": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0. Under the tool's convention (normalized by (n-1)(n-2)/2 whatever the direction) the reference value equals the tool's on the networks where that was checked (cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir). Boost Graph Library 1.92 was run. Of 83 comparisons with the reference value 69 agree and 14 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71 and 8 more.",
-  "short": "Different convention (normalization and undefined values): Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree.",
+  "state": "checked-defect",
+  "reason": "Boost Graph Library gives a wrong result on some inputs. brandes_betweenness_centrality with a length of 0 depends on which end of the edge is settled first (F451). Each finding has a program that shows it, with what it prints and the versions it was run on. Boost Graph Library 1.92 was run for the comparisons. Of 83 comparisons with the reference value 69 agree and 14 differ.",
+  "short": "Wrong on some inputs: brandes_betweenness_centrality with a length of 0 depends on which end of the edge is settled first (F451).",
   "reason_incomplete": false,
   "tool_version": "1.92",
-  "convention": [
-   "normalization",
-   "undefined values"
+  "observed": "F451: 0.5 for node 0 and 0.25 for node 1, which are alike: the triangle has a length of 0 between them and of 1 from each to node 2.",
+  "expected": "F451: 0.5 for both. From 0 to 2 there are two shortest paths of length 1, one through 1; from 1 to 2 two, one through 0.",
+  "findings": [
+   "F046",
+   "F451"
   ],
-  "mapping": [
-   {
-    "description": "the tool's convention (normalized by (n-1)(n-2)/2 whatever the direction)",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-09
-    },
-    "variants": [
-     "betweenness_normalized"
-    ]
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "cycle7_dir",
-     "gnp_dir_dense",
-     "gnp_dir_sparse",
-     "multi_loops_dir",
-     "pair",
-     "real_small_bea_use71",
-     "real_small_borders_africa",
-     "real_small_borders_europe",
-     "real_small_glottolog_chibchan",
-     "real_small_go_slim",
-     "real_small_osm_village",
-     "real_weights_dir",
-     "single_node",
-     "weighted_dir"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 69,
    "differing": 14
   },
-  "findings": [
-   "F046"
-  ],
-  "variants": [
-   {
-    "variant": "betweenness_normalized",
-    "mapping": {
-     "description": "(normalized by (n-1)(n-2)/2 whatever the direction)",
+  "beside": {
+   "state": "checked-convention",
+   "reason": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0. Under the tool's convention (normalized by (n-1)(n-2)/2 whatever the direction) the reference value equals the tool's on the networks where that was checked (cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir). Boost Graph Library 1.92 was run. Of 83 comparisons with the reference value 69 agree and 14 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71 and 8 more.",
+   "short": "Different convention (normalization and undefined values): Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree.",
+   "reason_incomplete": false,
+   "tool_version": "1.92",
+   "convention": [
+    "normalization",
+    "undefined values"
+   ],
+   "mapping": [
+    {
+     "description": "the tool's convention (normalized by (n-1)(n-2)/2 whatever the direction)",
      "tolerance": {
       "abs": 1e-12,
       "rel": 1e-09
      },
-     "comparisons_agreeing": 6,
-     "inputs": [
-      "cycle7_dir",
-      "gnp_dir_dense",
-      "gnp_dir_sparse",
-      "multi_loops_dir",
-      "real_weights_dir",
-      "weighted_dir"
+     "variants": [
+      "betweenness_normalized"
      ]
-    },
-    "relation": "Normalizing constant, directed: relative_betweenness_centrality is exactly twice the standard value on directed networks; undirected agrees. N < 3: 0/0 = NaN where the reference (and NetworkX) return 0.",
-    "outcome": "differs",
-    "reason": "relative_betweenness_centrality divides the scores by (n - 1)(n - 2) / 2 whether or not the network is directed, so a directed network's value is exactly twice the definition's; with fewer than three nodes it divides 0 by 0 and gives NaN, where the definition gives 0.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-09
-    },
-    "differs_inputs": {
+    }
+   ],
+   "inputs": {
+    "differs": {
      "tags": [],
      "named": [
       "cycle7_dir",
@@ -1784,10 +1743,68 @@
       "single_node",
       "weighted_dir"
      ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
     }
-   }
-  ],
-  "why": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0."
+   },
+   "comparisons": {
+    "agreeing": 69,
+    "differing": 14
+   },
+   "findings": [
+    "F046"
+   ],
+   "variants": [
+    {
+     "variant": "betweenness_normalized",
+     "mapping": {
+      "description": "(normalized by (n-1)(n-2)/2 whatever the direction)",
+      "tolerance": {
+       "abs": 1e-12,
+       "rel": 1e-09
+      },
+      "comparisons_agreeing": 6,
+      "inputs": [
+       "cycle7_dir",
+       "gnp_dir_dense",
+       "gnp_dir_sparse",
+       "multi_loops_dir",
+       "real_weights_dir",
+       "weighted_dir"
+      ]
+     },
+     "relation": "Normalizing constant, directed: relative_betweenness_centrality is exactly twice the standard value on directed networks; undirected agrees. N < 3: 0/0 = NaN where the reference (and NetworkX) return 0.",
+     "outcome": "differs",
+     "reason": "relative_betweenness_centrality divides the scores by (n - 1)(n - 2) / 2 whether or not the network is directed, so a directed network's value is exactly twice the definition's; with fewer than three nodes it divides 0 by 0 and gives NaN, where the definition gives 0.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-09
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "cycle7_dir",
+       "gnp_dir_dense",
+       "gnp_dir_sparse",
+       "multi_loops_dir",
+       "pair",
+       "real_small_bea_use71",
+       "real_small_borders_africa",
+       "real_small_borders_europe",
+       "real_small_glottolog_chibchan",
+       "real_small_go_slim",
+       "real_small_osm_village",
+       "real_weights_dir",
+       "single_node",
+       "weighted_dir"
+      ]
+     }
+    }
+   ],
+   "why": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0."
+  }
  },
  {
   "measure": "betweenness",
@@ -1842,16 +1859,32 @@
  {
   "measure": "betweenness",
   "tool": "graphtool",
-  "state": "not-judged",
+  "state": "checked-defect",
+  "reason": "graph-tool gives a wrong result on some inputs. Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436). Each finding has a program that shows it, with what it prints and the versions it was run on. graph-tool 4.1 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: Betweenness from pivots is not rescaled with norm = False, so it is no unbiased estimate (F436).",
   "reason_incomplete": false,
-  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
-  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
   "tool_version": "4.1",
+  "observed": "F436: On a path of 5 nodes the mean over all 10 samples of 2 pivots is [0, 1.2, 1.6, 1.2, 0] with norm = False, 2/5 of the exact values. With norm = True it equals the exact values.",
+  "expected": "F436: [0, 3, 4, 3, 0], the exact values. The documentation of pivots says of the option, for either value of norm: \"if the vertices are randomly chosen the result will be an unbiased estimator\".",
+  "findings": [
+   "F436"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  "beside": {
+   "state": "not-judged",
+   "reason_incomplete": false,
+   "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+   "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+   "tool_version": "4.1",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+  }
  },
  {
   "measure": "betweenness",
@@ -13923,6 +13956,20 @@
  },
  {
   "measure": "centralization_eigenvector",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "centralization_eigenvector",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -15354,6 +15401,20 @@
  },
  {
   "measure": "compactness",
+  "tool": "bctpy",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "0.6.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "bctpy 0.6.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "compactness",
   "tool": "igraph",
   "state": "not-judged",
   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the value there is computed by a script written here from what the tool gives, with the definition's own formula: the two are one source, and their equality is no agreement.",
@@ -15424,7 +15485,7 @@
    {
     "variant": "compare_adjusted_rand",
     "outcome": "differs",
-    "reason": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; the paper gives none, and igraph writes NaN. Declared by the tags, so that every graph of that size is covered (single_node and the fuzz lane's).",
+    "reason": "On one, two and three nodes (and on no larger number) both fixed partitions are all single nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1, its value for identical partitions; this catalogue gives 0 / 0 no value, and igraph writes NaN. Declared by the tags, so that every graph of that size is covered (single_node and the fuzz lane's).",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
@@ -16842,6 +16903,20 @@
  },
  {
   "measure": "cx_betweenness_subset",
+  "tool": "graphtool",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "4.1",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "graph-tool 4.1 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "cx_betweenness_subset",
   "tool": "networkx",
   "state": "checked-defect",
   "reason": "NetworkX gives a wrong result on some inputs. edge_betweenness_centrality_subset splits a dependency equally between predecessors, not by their path counts (F024). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 81 comparisons with the reference value 77 agree and 4 differ.",
@@ -17713,14 +17788,15 @@
   "measure": "cycle_ratio",
   "tool": "boost",
   "state": "checked-defect",
-  "reason": "Boost Graph Library gives a wrong result on some inputs. maximum_ and minimum_cycle_mean (and _ratio) return the value for a graph without cycles on graphs that have one (F201). Each finding has a program that shows it, with what it prints and the versions it was run on. Boost Graph Library 1.92 was run for the comparisons. Of 74 comparisons with the reference value 74 agree and 0 differ. The networks compared do not meet the defect.",
-  "short": "Wrong on some inputs: maximum_ and minimum_cycle_mean (and _ratio) return the value for a graph without cycles on graphs that have one (F201).",
+  "reason": "Boost Graph Library gives a wrong result on some inputs. maximum_ and minimum_cycle_mean (and _ratio) return the value for a graph without cycles on graphs that have one (F201); minimum_ and maximum_cycle_mean return the sum of |cost| for a graph without cycles once that sum passes about 1.3e8 (F450). Each finding has a program that shows it, with what it prints and the versions it was run on. Boost Graph Library 1.92 was run for the comparisons. Of 74 comparisons with the reference value 74 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: maximum_ and minimum_cycle_mean (and _ratio) return the value for a graph without cycles on graphs that have one (F201); minimum_ and maximum_cycle_mean return the sum of |cost| for a graph without cycles once that sum passes about 1.3e8 (F450).",
   "reason_incomplete": false,
   "tool_version": "1.92",
-  "observed": "F201: infinity, the value documented for a graph without cycles, from minimum_cycle_mean for a loop of cost 5, and -infinity from maximum_cycle_mean for one of cost -5; both for the two arcs 0 -> 1 -> 0 of cost 0; and infinity for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out.",
-  "expected": "F201: 5, -5, 0 and 0.002: the mean cost of the only cycle. The documentation returns the infinities \"if graph has no cycles\".",
+  "observed": "F201: infinity, the value documented for a graph without cycles, from minimum_cycle_mean for a loop of cost 5, and -infinity from maximum_cycle_mean for one of cost -5; both for the two arcs 0 -> 1 -> 0 of cost 0; and infinity for a loop of cost 0.002 whose node has a cheaper arc to a node without an arc out. F450: 2e8 and -2e8 for the path 0 -> 1 -> 2 with two costs of 1e8. With two costs of 1e7 the answer is right.",
+  "expected": "F201: 5, -5, 0 and 0.002: the mean cost of the only cycle. The documentation returns the infinities \"if graph has no cycles\". F450: infinity and -infinity: the documentation returns them \"if the graph has no cycles\".",
   "findings": [
-   "F201"
+   "F201",
+   "F450"
   ],
   "comparisons": {
    "agreeing": 74,
@@ -18147,12 +18223,16 @@
  {
   "measure": "degree_distribution",
   "tool": "networkit",
-  "state": "reported-in-docs",
-  "reason": "Not compared yet. NetworKit 11.3 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: NetworKit public classes and functions.",
-  "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+  "state": "not-judged",
   "reason_incomplete": false,
-  "why_not_run": "not-yet-wired",
-  "documentation": "NetworKit public classes and functions"
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
   "measure": "degree_distribution",
@@ -21500,8 +21580,8 @@
   "measure": "fast_greedy",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers. NetworkX 3.7 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on real_small_activsg200 and real_small_senate_month.",
-  "short": "Different convention (several valid answers): Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
+  "reason": "Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers. NetworkX 3.7 was run. Of 57 comparisons with the reference value 55 agree and 2 differ, on real_small_activsg200 and real_small_senate_month.",
+  "short": "Different convention (several valid answers): Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group...",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "variants": [
@@ -21539,7 +21619,7 @@
    "agreeing": 55,
    "differing": 2
   },
-  "why": "Two mergers can raise the modularity by exactly the same amount, and the method does not say which comes first: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
+  "why": "Two mergers can raise the modularity by exactly the same amount, and which comes first is no part of the rule as this catalogue writes it: NetworkX takes the one its internal order gives, the reference value the one with the lower group numbers.",
   "convention": [
    "several valid answers"
   ]
@@ -21888,6 +21968,20 @@
  },
  {
   "measure": "fragmentation",
+  "tool": "sna",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "2.8",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "sna 2.8 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "fragmentation",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Never run here: UCINET is commercial, closed-source software for Windows. Listed in: published help pages and program documentation.",
@@ -21927,16 +22021,32 @@
  {
   "measure": "gb_dedensify",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: dedensify adds edges to an undirected graph it is documented to shrink, and the original cannot be read back (F432).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F432: K3,3 goes from 9 edges to 12, K3,4 from 12 to 14, K4,4 stays at 16; both compressors of K3,3 are joined to all six nodes, so the two sides can no longer be told apart",
+  "expected": "F432: no compressor on K3,3, or one (3 + 3 = 6 edges for 9). The documentation says: \"Dedensification will only add a compressor node when doing so will reduce the total number of edges in the given graph.\"",
+  "findings": [
+   "F432"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "gb_isolates",
@@ -24454,15 +24564,15 @@
   "measure": "hierarchy",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
-  "short": "Different convention (edges of weight 0): Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out.",
+  "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value. NetworkX 3.7 was run. Of 2 comparisons with the reference value 0 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
+  "short": "Different convention (edges of weight 0): Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "variants": [
    {
     "variant": "hierarchy_weighted",
     "outcome": "differs",
-    "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is not fixed by Burt's definition (its p_ij is 0). The definition leaves it out; the oracle takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0), and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927 against 0.33058 with the weight-0 arc 4 -> 2 kept).",
+    "reason": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice (its p_ij is 0). The definition leaves it out; the oracle takes NetworkX's neighbours, which keep it (a constraint term of the indirect paths alone). Leaving such neighbours out of NetworkX's own local_constraint reproduces the definition to 5e-16 on bea_use71 and state_migration (118 and 254 arcs of weight 0), and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927 against 0.33058 with the weight-0 arc 4 -> 2 kept).",
     "tolerance": {
      "abs": 1e-12,
      "rel": 1e-09
@@ -24493,7 +24603,7 @@
    "agreeing": 0,
    "differing": 2
   },
-  "why": "Burt's definition does not say whether a neighbour joined only by ties of weight 0 is a contact: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value.",
+  "why": "Whether a neighbour joined only by ties of weight 0 is a contact is a choice: NetworkX keeps such a neighbour, the reference value leaves it out. Without those neighbours NetworkX's own function gives the reference value.",
   "convention": [
    "edges of weight 0"
   ]
@@ -27861,85 +27971,101 @@
  {
   "measure": "leiden",
   "tool": "leidenalg",
-  "state": "checked-convention",
-  "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 62 comparisons with the reference value 55 agree and 7 differ, on real_small_activsg200, real_weights_und, twomode_weighted and weighted_und.",
-  "short": "Different convention (random choices): The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules.",
+  "state": "checked-defect",
+  "reason": "leidenalg gives a wrong result on some inputs. The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453). Each finding has a program that shows it, with what it prints and the versions it was run on. leidenalg 0.12.0 was run for the comparisons. Of 62 comparisons with the reference value 55 agree and 7 differ.",
+  "short": "Wrong on some inputs: The refinement considers one random neighbouring community, where the documentation says that all are considered by default (F453).",
   "reason_incomplete": false,
   "tool_version": "0.12.0",
-  "variants": [
-   {
-    "variant": "leiden_seeds",
-    "outcome": "differs",
-    "reason": "Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "real_small_activsg200",
-      "real_weights_und",
-      "twomode_weighted"
-     ]
-    }
-   },
-   {
-    "variant": "leiden_seeds_cpm",
-    "outcome": "differs",
-    "reason": "Not unique, as for leiden_seeds (the refinement's choice of merge, documented differently by the two libraries; every answer of both meets the guarantees): on real_small_activsg200 python-igraph 1.0.0 and leidenalg 0.12.0 reach partitions with numbers of groups whose frequencies differ beyond chance (Kolmogorov-Smirnov p 3.6e-7; means 38.67 and 39.30 groups), while their CPM qualities are indistinguishable (means 0.48486 and 0.48443). Three more fixtures pass the pair test of the reference samples (seeds 0..199) and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): les_miserables 3.4e-7 and 2.3e-7 (chi-square on the quality; means 0.6070 and 0.6099 in the first fresh block, the reference samples at 0.0063), twomode_random 0.0013 and 4.5e-6 (chi-square on the quality; the reference samples at 9.4e-4), gnp_und_sparse 0.0026 and 0.0014 (chi-square on the number of groups, means 19.9 and 19.5; the reference samples at 0.26).",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "real_small_activsg200"
-     ]
-    }
-   },
-   {
-    "variant": "leiden_seeds_weighted",
-    "outcome": "differs",
-    "reason": "Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
-     "tags": [],
-     "named": [
-      "real_small_activsg200",
-      "real_weights_und",
-      "weighted_und"
-     ]
-    }
-   }
+  "observed": "F453: The value of Optimiser().refine_consider_comms is 4, RAND_NEIGH_COMM, and the partitions of 200 seeds are those of that setting.",
+  "expected": "F453: \"The default is leidenalg.ALL_NEIGH_COMMS\" (the documentation of the attribute).",
+  "findings": [
+   "F453"
   ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "real_small_activsg200",
-     "real_weights_und",
-     "twomode_weighted",
-     "weighted_und"
-    ]
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 55,
    "differing": 7
   },
-  "why": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance.",
-  "convention": [
-   "random choices"
-  ]
+  "beside": {
+   "state": "checked-convention",
+   "reason": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance. leidenalg 0.12.0 was run. Of 62 comparisons with the reference value 55 agree and 7 differ, on real_small_activsg200, real_weights_und, twomode_weighted and weighted_und.",
+   "short": "Different convention (random choices): The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules.",
+   "reason_incomplete": false,
+   "tool_version": "0.12.0",
+   "variants": [
+    {
+     "variant": "leiden_seeds",
+     "outcome": "differs",
+     "reason": "Not unique: past what a stable iteration guarantees, which every library's answers meet on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends on how the refinement picks the part a node merges into, and the three libraries pick differently: python-igraph draws among the merges that do not lower the quality at random (its beta, 0.01, the \"parameter affecting the randomness in the Leiden algorithm. This affects only the refinement step of the algorithm\"), leidenalg merges a node into one of its neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of largest gain (its source, MIT). A fixture is listed, on every side, when any two of python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with frequencies that differ beyond chance (the lane's tests on the modularity and the groups of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair): python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and 0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5; 0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19 and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and 3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against 0.30892). The best of 200 seeds is the same for the three on every listed fixture but davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the other two reach 0.33601. Two more fixtures, uniform_weights and weighted_und, pass the pair test of the reference samples and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): NetworKit against python-igraph (3.5e-8 and 4.5e-6) and against leidenalg (1.1e-6 and 2.3e-5) on uniform_weights, whose means there are 0.37303 against 0.37138 and 0.37158, and NetworKit against leidenalg on weighted_und (8.1e-4 and 3.7e-3; 0.34859 and 0.34696). The screen also separates python-igraph from leidenalg on davis_twomode and southern_women (5.4e-3 and 1.8e-3) and NetworKit from python-igraph on twomode_random and from leidenalg on real_small_activsg200 and twomode_weighted. python3 -m runner randomized --references lists every pair; a pair that agrees on a listed fixture is reported as such, and a listed fixture where no pair differs fails as a stale declaration.",
+     "tolerance": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "real_small_activsg200",
+       "real_weights_und",
+       "twomode_weighted"
+      ]
+     }
+    },
+    {
+     "variant": "leiden_seeds_cpm",
+     "outcome": "differs",
+     "reason": "Not unique, as for leiden_seeds (the refinement's choice of merge, documented differently by the two libraries; every answer of both meets the guarantees): on real_small_activsg200 python-igraph 1.0.0 and leidenalg 0.12.0 reach partitions with numbers of groups whose frequencies differ beyond chance (Kolmogorov-Smirnov p 3.6e-7; means 38.67 and 39.30 groups), while their CPM qualities are indistinguishable (means 0.48486 and 0.48443). Three more fixtures pass the pair test of the reference samples (seeds 0..199) and are not admitted by the screen, the smallest p-value of the pair's tests being under 0.01 in both fresh blocks (seeds 200..399, then 400..599; harness/randomized.md, The screen): les_miserables 3.4e-7 and 2.3e-7 (chi-square on the quality; means 0.6070 and 0.6099 in the first fresh block, the reference samples at 0.0063), twomode_random 0.0013 and 4.5e-6 (chi-square on the quality; the reference samples at 9.4e-4), gnp_und_sparse 0.0026 and 0.0014 (chi-square on the number of groups, means 19.9 and 19.5; the reference samples at 0.26).",
+     "tolerance": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "real_small_activsg200"
+      ]
+     }
+    },
+    {
+     "variant": "leiden_seeds_weighted",
+     "outcome": "differs",
+     "reason": "Not unique, as for leiden_seeds (the refinement's choice of merge, which the three libraries make differently; every answer of each meets the guarantees). The smallest p of each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and 0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516 and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means 0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all three fixtures (0.86630, 0.43069, 0.42606). uniform_weights passes the pair test of the reference samples and is not admitted by the screen (harness/randomized.md): NetworKit against python-igraph (3.2e-8 and 1.2e-6 in the two fresh blocks) and against leidenalg (1.1e-6 and 2.1e-5), as for leiden_seeds.",
+     "tolerance": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "real_small_activsg200",
+       "real_weights_und",
+       "weighted_und"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
+     "tags": [],
+     "named": [
+      "real_small_activsg200",
+      "real_weights_und",
+      "twomode_weighted",
+      "weighted_und"
+     ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
+    }
+   },
+   "comparisons": {
+    "agreeing": 55,
+    "differing": 7
+   },
+   "why": "The Leiden algorithm leaves open how the refinement picks the part a node is merged into, and leidenalg and igraph document different rules. Both libraries' groups are connected and cannot be improved by moving one node, and their best values over 200 seeds are the same; the frequencies of the outcomes differ beyond chance.",
+   "convention": [
+    "random choices"
+   ]
+  }
  },
  {
   "measure": "leiden",
@@ -34468,6 +34594,20 @@
  },
  {
   "measure": "simmelian",
+  "tool": "manynet",
+  "state": "not-judged",
+  "reason_incomplete": false,
+  "why": "Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure.",
+  "short": "Not judged yet: the tool is run for this measure, and its values are still to be judged.",
+  "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "reason": "manynet 2.5.0 (netrics 1.2.0) was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
+ },
+ {
+  "measure": "simmelian",
   "tool": "networkx",
   "state": "not-judged",
   "reason_incomplete": false,
@@ -35786,6 +35926,24 @@
   "reason": "tsna / networkDynamic 0.3.6 was run, but no comparison settles whether its value is right. Its values are computed here, and the comparison that judges them has not been made since the entry was added to the measure."
  },
  {
+  "measure": "temporal_paths",
+  "tool": "tsna",
+  "state": "checked-defect",
+  "reason": "tsna / networkDynamic gives a wrong result on some inputs. tPath searching backwards misses every path that makes two contacts at the same instant (F433). Each finding has a program that shows it, with what it prints and the versions it was run on. tsna / networkDynamic 0.3.6 was run for the comparisons. Of 222 comparisons with the reference value 222 agree and 0 differ. The networks compared do not meet the defect.",
+  "short": "Wrong on some inputs: tPath searching backwards misses every path that makes two contacts at the same instant (F433).",
+  "reason_incomplete": false,
+  "tool_version": "0.3.6",
+  "observed": "F433: With 1 -> 2 and 2 -> 3 both at time 3, the forward search from 1 reaches 3 and the backward search from 3 does not find 1.",
+  "expected": "F433: The same pairs from both ends, with latest departure 3 from node 1. The help page says that successive elements of a path have onset times \"greater than or equal than those of the previous\", and that with graph.step.time = 0, the default, \"'transmission' can cross multiple edges in a single instant\".",
+  "findings": [
+   "F433"
+  ],
+  "comparisons": {
+   "agreeing": 222,
+   "differing": 0
+  }
+ },
+ {
   "measure": "temporal_reachability_ratio",
   "tool": "tsna",
   "state": "not-judged",
@@ -36300,16 +36458,32 @@
  {
   "measure": "trav_edge_bfs",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
-  "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: edge_bfs without a source lists the edges node by node, not in the order of a breadth-first search (F431).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F431: (0, 3), (1, 2), (2, 3) on the path 0 - 3 - 2 - 1: the edge 1 - 2 comes before the edge 3 - 2 that leads to it, and is walked from its far end",
+  "expected": "F431: (0, 3), (3, 2), (2, 1), as from the source 0. The documentation says: \"If None, then a source is chosen arbitrarily and repeatedly until all edges from each node in the graph are searched\", which edge_dfs does.",
+  "findings": [
+   "F431"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  "beside": {
+   "state": "not-judged",
+   "why": "Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement.",
+   "short": "Not judged: one source. It is equal only to a restatement of itself or to our own formula on its output.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. Its value equals the reference on complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 29 more, but the definition it is held to there restates this tool's own procedure: the two are one source, and their equality is no agreement."
+  }
  },
  {
   "measure": "trav_edge_dfs",
@@ -37282,8 +37456,8 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on complete6, davis_twomode, karate, kite, path10, real_small_senate_month and 5 more.",
-   "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document.",
+   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on complete6, davis_twomode, karate, kite, path10, real_small_senate_month and 5 more.",
+   "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
    "convention": [
@@ -37339,7 +37513,7 @@
       ],
       "named": []
      },
-     "no_value_reason": "igraph's treatment of parallel edges and self-loops in the walk is not documented.",
+     "no_value_reason": "How igraph treats parallel edges and self-loops in the walk was not found.",
      "not_compared_at_size": [
       {
        "inputs": [
@@ -37351,7 +37525,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -37425,7 +37599,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
+     "reason": "exact ties between pairs of groups occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level; with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own, which on multi_loops_und is the definition's partition (best level of modularity 0.35388, the same two groups at the cut)",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -37460,7 +37634,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the definition oracle breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010). On the connected networks compared every group but the last is merged exactly once, so however ties are broken the merge lists hold the same group numbers in another order.",
+     "reason": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the definition oracle breaks by group names and igraph by a rule of its own; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010). On the connected networks compared every group but the last is merged exactly once, so however ties are broken the merge lists hold the same group numbers in another order.",
      "tolerance": {
       "abs": 0.0,
       "rel": 0.0
@@ -37502,7 +37676,7 @@
       }
      ],
      "outcome": "differs",
-     "reason": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F010); with self-loops or parallel edges igraph's treatment of them in the walk is not documented and its result is its own (on multi_loops_und a best level of modularity 0.33169, where the definition's is 0.35619)",
+     "reason": "as for walktrap_merges: ties broken differently, and on twomode_weighted igraph merges pairs that do not have the smallest delta sigma, which leads to a different best level; the same on the mid-size random networks listed by name (finding F010); with self-loops or parallel edges how igraph treats them in the walk was not found and its result is its own (on multi_loops_und a best level of modularity 0.33169, where the definition's is 0.35619)",
      "tolerance": {
       "abs": 1e-14,
       "rel": 1e-12
@@ -37517,7 +37691,7 @@
      }
     }
    ],
-   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined."
+   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule of its own. How its random walk treats self-loops and parallel edges was not found either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined."
   }
  },
  {

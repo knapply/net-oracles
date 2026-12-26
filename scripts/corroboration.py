@@ -310,36 +310,100 @@ def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | Non
     return lin["library"][tool]
 
 
-def module_imports(path: Path) -> set[str]:
-    """Top-level package names a script imports anywhere (module level or inside functions)."""
-    tree = ast.parse(path.read_text())
-    out = set()
+def module_names(path: Path) -> tuple[dict, ast.Module]:
+    """({the name a script binds: the dotted name it imports}, its syntax tree), at module level or inside
+    functions."""
+    tree, bound = ast.parse(path.read_text()), {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            out |= {a.name.split(".")[0] for a in node.names}
+            for a in node.names:
+                bound[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+                bound.setdefault("import " + a.name, a.name)
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            out.add(node.module.split(".")[0])
-    return out
+            for a in node.names:
+                bound[a.asname or a.name] = f"{node.module}.{a.name}"
+    return bound, tree
+
+
+def with_helpers(script: Path) -> list[Path]:
+    """The script and the modules of the harness that it imports, directly or through another one. The definition
+    script of another area is not among them: it is reviewed under its own."""
+    found, todo = [], [script]
+    while todo:
+        path = todo.pop()
+        if path in found:
+            continue
+        found.append(path)
+        for name in {n.split(".")[0] for n in module_names(path)[0].values()}:
+            todo += [p for d in (script.parent, script.parent.parent) for p in (d / f"{name}.py",)
+                     if p.exists() and not name.endswith("_definition_oracle")]
+    return found
+
+
+def module_imports(path: Path) -> set[str]:
+    """Top-level package names a script and its helper modules import anywhere."""
+    return {n.split(".")[0] for p in with_helpers(path) for n in module_names(p)[0].values()}
+
+
+# What of numpy.linalg and SciPy computes no answer by itself: an exception, the parts of a problem, a norm.
+NO_ROUTINE = {"numpy.linalg.LinAlgError", "numpy.linalg.norm", "scipy.optimize.Bounds",
+              "scipy.optimize.LinearConstraint", "scipy.sparse.lil_matrix"}
+
+
+def routines(path: Path) -> set[str]:
+    """The functions of numpy.linalg and SciPy that a script or one of its helper modules names, written in full:
+    the numerical routines it may share with a tool. The element-wise arithmetic of numpy is not among them."""
+    out = set()
+    for p in with_helpers(path):
+        bound, tree = module_names(p)
+        inner = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.Name, ast.Attribute)) or id(node) in inner:
+                continue
+            tail, x = [], node
+            while isinstance(x, ast.Attribute):
+                tail.append(x.attr)
+                x = x.value
+            if isinstance(x, ast.Name) and x.id in bound:
+                full = ".".join([bound[x.id], *reversed(tail)])
+                if full.startswith(("numpy.linalg.", "scipy.")) and full.count(".") >= 2:
+                    out.add(full)
+    return out - NO_ROUTINE
+
+
+MIN_REVIEW_WORDS = 12
 
 
 def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles") -> list[str]:
-    """Problems: a definition script importing the package of a tool that is an oracle of its area,
-    with no [[shared]] or [[reviewed]] line for that area and package."""
+    """Problems: a definition script that, itself or through a helper module, imports the package of a tool that is
+    an oracle of its area, or calls a routine of numpy.linalg or SciPy, with no [[shared]] or [[reviewed]] line for
+    that area and package or routine; and a [[reviewed]] line that names what the script no longer uses."""
     problems = []
     for area, tools in sorted(areas.items()):
         script = oracle_dir / f"{area}_definition_oracle.py"
         if not script.exists() or DEFINITION not in tools:
             continue
-        have = module_imports(script)
+        have, used = module_imports(script), routines(script)
+        lines = [r for r in lin["shared"] + lin["reviewed"] if r["area"] == area]
+        named = {x for r in lines for x in r.get("imports", [])}
+        name = script.relative_to(ROOT) if script.is_relative_to(ROOT) else script
         for t in sorted(tools - {DEFINITION}):
             pkg = IMPORTS.get(t)
-            if pkg is None or pkg not in have:
-                continue
-            ok = [r for r in lin["shared"] + lin["reviewed"] if r["area"] == area and pkg in r.get("imports", [])]
-            if not ok:
-                problems.append(f"{script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} imports {pkg}, the package of the {t} oracle of "
+            if pkg in have and not any(x == pkg or x.startswith(pkg + ".") for x in named):
+                problems.append(f"{name} imports {pkg}, the package of the {t} oracle of "
                                 f"area {area}: review it in agreement/lineage.toml ([[shared]] if the definition "
                                 f"calls it for a value, [[reviewed]] if not)")
+        if used - named:
+            problems.append(f"{name} calls {', '.join(sorted(used - named))}: say in agreement/lineage.toml "
+                            f"([[reviewed]], area {area}) how the answer is checked without the routine, or that no "
+                            f"tool of the entries stands on it")
+        for r in lines:
+            stale = {x for x in r.get("imports", []) if x.startswith(("numpy.", "scipy."))} - used
+            if stale:
+                problems.append(f"agreement/lineage.toml: [[reviewed]] {area} names {', '.join(sorted(stale))}, which "
+                                f"{name} does not call")
+            if r in lin["reviewed"] and len(str(r.get("why", "")).split()) < MIN_REVIEW_WORDS:
+                problems.append(f"agreement/lineage.toml: [[reviewed]] {area}: say why in at least {MIN_REVIEW_WORDS} words")
     return problems
 
 
@@ -576,10 +640,15 @@ def told_apart(ent: dict, groups: list) -> dict:
 
 
 def constant_lines() -> dict:
-    """{entry: (outcome, why)} of harness/constant_references.tsv."""
-    with open(refs.CONSTANT_LIST) as fh:
-        rows = [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
-    return {x[0]: (x[2], x[3] if len(x) > 3 else "") for x in rows if len(x) > 2}
+    """{entry: (outcome, why)} of harness/constant_references.tsv, and of the entries of harness/trivial_references.tsv
+    whose reference is a trivial answer on every network (outcome c: no check of a candidate)."""
+    def rows(path):
+        with open(path) as fh:
+            return [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
+    out = {x[0]: (x[2], x[3] if len(x) > 3 else "") for x in rows(refs.CONSTANT_LIST) if len(x) > 2}
+    unchecked = refs.trivial_references()
+    out.update({x[0]: ("c", x[3]) for x in rows(refs.TRIVIAL_LIST) if x[0] in unchecked})
+    return out
 
 
 def constant_outcomes() -> dict:
@@ -786,10 +855,16 @@ def exact_compare(vc, vs, side_row: dict) -> bool:
 
 def moved(vec: list, tol: dict, factor: float) -> list | None:
     """`vec` with its first finite value moved `factor` times its tolerance (abs + rel |x|) up,
-    or one ulp for a tolerance of 0; None when no value is finite."""
-    i = next((k for k, x in enumerate(vec) if math.isfinite(x)), None)
-    if i is None:
+    or one ulp for a tolerance of 0; None when no value is finite. A relative tolerance alone gives
+    no room at 0: there the first value with room is moved, and where every value is 0 there is
+    nothing within the tolerance to move by (None for a factor below 1, one ulp above)."""
+    finite = [k for k, x in enumerate(vec) if math.isfinite(x)]
+    if not finite:
         return None
+    room = [k for k in finite if tol["abs"] + tol["rel"] * abs(vec[k]) > 0]
+    if tol["rel"] > 0 and not room and factor < 1:
+        return None
+    i = (room or finite)[0]
     x = vec[i]
     t = tol["abs"] + tol["rel"] * abs(x)
     out = list(vec)

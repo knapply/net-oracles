@@ -874,6 +874,7 @@ information_centrality_weighted_as_sna:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: closeness  # as the entry it reads: sna inverts the same matrix in double precision
   oracles:
     definition:
       call: >-
@@ -1352,10 +1353,14 @@ diameter_weighted_as_networkit:
         a whole number (lengths 0.7, 0.6, 0.7 along a path sum to 1.9999999999999998 and give 1).
         (entry diameter_weighted)
       undefined_when: [negative_weights]
-      undefined_reason: As for the definition of diameter_weighted, whose undefined_reason says why.
+      undefined_reason: >-
+        No answer of NetworKit is compared here: the networkit side of diameter_weighted, the only
+        one that reads this entry, is not asked where a length is below 0, because its search does
+        not end there.
 
 walks_ppr_push_as_networkx:
   params: {fn: reading, of: walks_ppr_push, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 5.0e-10, abs: 5.0e-13}
   oracles:
@@ -1366,6 +1371,7 @@ walks_ppr_push_as_networkx:
 
 walks_ppr_push_weighted_as_networkx:
   params: {fn: reading, of: walks_ppr_push_weighted, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   requires_weights: true
   tolerance: {rel: 2.0e-9, abs: 5.0e-12}
@@ -1379,6 +1385,7 @@ walks_ppr_push_weighted_as_networkx:
 
 walks_ppr_exact_as_networkx:
   params: {fn: reading, of: walks_ppr_exact, tool: networkx, rule: networkx_ppr}
+  conditioned: pagerank  # NetworkX stops at a step of n tol; what that leaves is computed (fuzz.md, conditioned tolerances)
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 2.0e-12}
   oracles:
@@ -1432,8 +1439,9 @@ katz_as_networkit:
   oracles:
     definition:
       call: >-
-        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
-        (entry katz)
+        the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
+        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
+        for what no longer shows in the length (F063) (entry katz)
 
 katz_weighted_as_networkit:
   params: {fn: reading, of: katz_weighted, tool: networkit, rule: networkit_katz}
@@ -1443,8 +1451,9 @@ katz_weighted_as_networkit:
   oracles:
     definition:
       call: >-
-        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
-        (entry katz_weighted)
+        the iterates of x = alpha A^T (x + 1) + beta from 1 until the lengths of two differ by at most
+        1e-15, at unit norm: the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, but
+        for what no longer shows in the length (F063) (entry katz_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of katz_weighted, whose undefined_reason says why.
 
@@ -2704,7 +2713,10 @@ cx_bc_sampled_weighted_as_networkx:
         other (F103); over k - 1 sources at a node that is one of them, over k elsewhere (entry
         cx_bc_sampled_weighted)
       undefined_when: [negative_weights]
-      undefined_reason: As for the definition of cx_bc_sampled_weighted, whose undefined_reason says why.
+      undefined_reason: >-
+        No answer of NetworkX is compared here: the networkx side of cx_bc_sampled_weighted, the
+        only one that reads this entry, is not asked where a length is below 0, because its search
+        is Dijkstra's, which needs lengths of 0 or more.
 
 cx_bc_subset_nx_weighted_as_networkx:
   params: {fn: reading, of: cx_bc_subset_nx_weighted, tool: networkx, rule: networkx_subsets}
@@ -2719,7 +2731,10 @@ cx_bc_subset_nx_weighted_as_networkx:
         node at the distance less the edge, so that the two ends of an edge of length 0 precede each
         other (F103); halved on an undirected network (entry cx_bc_subset_nx_weighted)
       undefined_when: [negative_weights]
-      undefined_reason: As for the definition of cx_bc_subset_nx_weighted, whose undefined_reason says why.
+      undefined_reason: >-
+        No answer of NetworkX is compared here: the networkx side of cx_bc_subset_nx_weighted, the
+        only one that reads this entry, is not asked where a length is below 0, because its search
+        is Dijkstra's, which needs lengths of 0 or more.
 
 cx_ebc_subset_nx_as_networkx:
   params: {fn: reading, of: cx_ebc_subset_nx, tool: networkx, with: {rescale: networkx_subset, edge_split: networkx}}
@@ -2748,7 +2763,10 @@ cx_ebc_subset_nx_weighted_as_networkx:
         (F024); halved on an undirected network of two nodes or more (entry
         cx_ebc_subset_nx_weighted)
       undefined_when: [negative_weights]
-      undefined_reason: As for the definition of cx_ebc_subset_nx_weighted, whose undefined_reason says why.
+      undefined_reason: >-
+        No answer of NetworkX is compared here: the networkx side of cx_ebc_subset_nx_weighted, the
+        only one that reads this entry, is not asked where a length is below 0, because its search
+        is Dijkstra's, which needs lengths of 0 or more.
 
 cx_load_as_networkx:
   params: {fn: reading, of: cx_load, tool: networkx, graph: [reversed]}

@@ -508,7 +508,7 @@
   },
   "dorogovtsev_goltsev_mendes": {
    "status": "partial",
-   "note": "The formula describes the network up to the numbering of its nodes, which the paper does not fix.",
+   "note": "The formula describes the network up to the numbering of its nodes, which is no part of the definition here.",
    "notation": [
     {
      "symbol": "G_t",

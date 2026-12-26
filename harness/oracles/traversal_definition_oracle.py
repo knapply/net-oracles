@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections import deque
 import sys
 from pathlib import Path
 
@@ -158,17 +159,21 @@ def edge_offers(fx, orientation):
     return offers
 
 
-def edge_bfs(fx, orientation):
+def edge_bfs(fx, orientation, source=None):
+    """The edges in the order a breadth-first search meets them, each once: from `source`, or, without one,
+    with every node in the queue from the start, in node order, as NetworkX has it (F431)."""
     offers = edge_offers(fx, orientation)
-    seen_nodes = set(range(fx.n))
-    seen_edges = set()
-    out = []
-    for v in range(fx.n):  # every node starts in the queue
-        for t, h, e, r in offers[v]:
-            if e not in seen_edges:
-                seen_edges.add(e)
+    queue = deque(range(fx.n) if source is None else [source])
+    queued, seen, out = set(queue), set(), []
+    while queue:
+        for t, h, e, r in offers[queue.popleft()]:
+            if e not in seen:
+                seen.add(e)
                 out.append((t, h, e, r))
-    del seen_nodes
+                other = t if r else h
+                if other not in queued:
+                    queued.add(other)
+                    queue.append(other)
     return out
 
 
@@ -382,7 +387,7 @@ def compute(spec, fx):
     if fn == "trav_dfs_events":
         return [tuple(f(x) for x in t) for t in dfs_events(adj, fx.n)]
     if fn == "trav_edge_bfs":
-        return [tuple(f(x) for x in t) for t in edge_bfs(fx, e.get("orientation", "none"))]
+        return [tuple(f(x) for x in t) for t in edge_bfs(fx, e.get("orientation", "none"), e.get("source"))]
     if fn == "trav_edge_dfs":
         return [tuple(f(x) for x in t) for t in edge_dfs(fx, e.get("orientation", "none"))]
     if fn == "ord_dijkstra":

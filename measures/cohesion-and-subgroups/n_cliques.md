@@ -44,7 +44,7 @@ n-cliques: maximal sets whose members are all within distance n of each other in
 
 ## N cliques {#n_cliques}
 
-**Not established: one source.** No tool returns this value: the tools give parts of it, and a script written here computes the rest (`n_cliques_2`, `n_cliques_3_min4`).
+**Not established: one source.** A value of it is still to be written by the next run of the tools (`n_cliques_2`, `n_cliques_3_min4`).
 
 Measure id: `n_cliques`. Original family: Cohesion and subgroups.
 
@@ -71,7 +71,7 @@ Measure id: `n_cliques`. Original family: Cohesion and subgroups.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>n_cliques_2</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.find_cliques on the graph joining nodes at distance &lt;= 2 (single_source_shortest_path_length, cutoff 2)</code></td><td></td></tr><tr><td><code>n_cliques_3_min4</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>n_cliques_2</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.find_cliques(nx.power(G, 2)), the maximal cliques of the square of the network</code></td><td></td></tr><tr><td><code>n_cliques_3_min4</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.find_cliques(nx.power(G, 3)), the maximal cliques of the cube of the network, those of at least 4</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/groups.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/groups.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

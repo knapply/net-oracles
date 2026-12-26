@@ -22,7 +22,7 @@ Family: [Centrality](index.html). Subfamily: Local and structural scores. Concep
 
 *Definition partly written:* The documentation describes the two scores in words; the exact formulas, the community-detection step they depend on and the normalization are not stated in the sources read.
 
-<div class="formula-block"><p class="formula-name"><strong>Community weight score</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{commweight}(v)=\sum_{a\in\mathcal C(v)}\ \frac{1}{\sum_{b\in\mathcal C(v)}J(a,b)}\ (\text{as described in the documentation})\]</div><p class="formula-where">Each community of \(v\) is weighted by its similarity to the other communities of \(v\); described in words in the tool's documentation, the exact expression is not stated there.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Community weight score</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\mathrm{commweight}(v)=\sum_{a\in\mathcal C(v)}\ \frac{1}{\sum_{b\in\mathcal C(v)}J(a,b)}\ (\text{as described in the documentation})\]</div><p class="formula-where">Each community of \(v\) is weighted by its similarity to the other communities of \(v\); described in words in the tool's documentation; no exact expression was found in the documentation read.</p></div>
 
 ## Variants {#concept-variants}
 

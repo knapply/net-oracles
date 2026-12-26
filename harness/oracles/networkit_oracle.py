@@ -20,6 +20,7 @@ import sys
 
 import networkit as nk
 import numpy as np
+import scipy.stats
 
 from tool_common import (adjacency, groups_of, has_loops, negative_cycle, node_rule, cell_of,
                          simple_edges, weights)
@@ -81,20 +82,35 @@ def signed(v) -> list[float]:
     return [float(x) for x in (-v if v[first] < 0 else v)]
 
 
+def signless_entries(fx) -> dict:
+    """The entries of D + A on and above the diagonal, as the edges of a weighted network: the number of edges of
+    each pair, and at each node its degree, a self-loop counted once there and once as its entry of A."""
+    out: dict = {}
+    for a, b in zip(fx.src, fx.tgt):
+        for pair in {(min(a, b), max(a, b)), (a, a), (b, b)}:
+            out[pair] = out.get(pair, 0.0) + (2.0 if a == b else 1.0)
+    return out
+
+
 def eigenpairs(e: dict, fx):
     """graph_eigenvectors through algebraic.adjacencyEigenvectors and
     laplacianEigenvectors, in the encoding of the eigenvectors manifest.
     Simplicity is judged from the full spectrum of NetworKit's own matrix."""
     kind, end = e["kind"], e.get("end", "smallest")
     n = fx.n
-    if kind not in ("adjacency", "laplacian"):
+    if kind not in ("adjacency", "laplacian", "signless_laplacian"):
         return None
     if n == 0:
         raise unit.Declined("no nodes")
     count = min(int(e.get("count", 2)), n)
-    g = build(fx, weighted=bool(e.get("weighted")))
+    if kind == "signless_laplacian":
+        g = nk.Graph(n, weighted=True)
+        for (a, b), w in sorted(signless_entries(fx).items()):
+            g.addEdge(a, b, w)
+    else:
+        g = build(fx, weighted=bool(e.get("weighted")))
     reverse = end == "smallest"
-    if kind == "adjacency":
+    if kind != "laplacian":
         vals, vecs = nk.algebraic.adjacencyEigenvectors(g, cutoff=count - 1, reverse=reverse)
         full = nk.algebraic.adjacencyMatrix(g).toarray()
     else:
@@ -154,6 +170,25 @@ def group_closeness_greedy(fx):
     return [float(v) for v in gc.groupMaxCloseness()]
 
 
+def degree_distribution(fx, e):
+    """The degrees from NetworKit (DegreeCentrality, in and out added for the total degree; without directions
+    Graph.weightedDegree on unit weights, which counts a self-loop twice when asked to), their mean, population
+    variance, least and largest from scipy.stats.describe, their Gini coefficient from networkit.stats.gini."""
+    kept = [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt) if e.get("loops", True) or a != b]
+    g = build(fx, edges=kept)
+    mode = e.get("mode", "all")
+    sides = [True] if not fx.directed or mode == "out" else [False] if mode == "in" else [True, False]
+    if fx.directed:
+        parts = [scores(nk.centrality.DegreeCentrality(g, outDeg=out, ignoreSelfLoops=False)) for out in sides]
+    else:       # DegreeCentrality counts a loop once
+        parts = [[g.weightedDegree(v, countSelfLoopsTwice=True) for v in range(fx.n)]]
+    deg = [int(sum(x)) for x in zip(*parts)]
+    d = scipy.stats.describe(deg, ddof=0)
+    gini = nk.stats.gini(deg) if any(deg) else math.nan       # all degrees 0: 0 / 0
+    return ([float(deg.count(x)) for x in range(max(deg) + 1)]
+            + [float(d.mean), float(d.variance), float(d.minmax[0]), float(d.minmax[1]), float(gini)])
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -164,6 +199,8 @@ def compute(variant: str, spec: dict, fx):
     # An input a measure below returns nothing for is declared by its tag in the manifest
     # (undefined_when) with the reason: NetworKit refuses it, its search does not end, or it has no
     # such option. Where NetworKit gives another value than the definition, that value is written.
+    if fn == "degree_distribution":
+        return degree_distribution(fx, e) if fx.n else None
     if fn == "group_closeness" and e.get("stat") == "nodes":
         return group_closeness_greedy(fx)
     if fn == "graph_eigenvectors":

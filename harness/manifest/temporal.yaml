@@ -193,12 +193,13 @@ temporal_latest_departure:
     definition:
       call: "latest departure over all walks in the arc graph"
     tsna:
-      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      call: "first + last - tPath(nd, u, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0) at v: the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         With traversal zero a walk never reads a contact's end time, so the contacts
         are given to tsna as point spells at their start times
-        (oracles/r_temporal.R). A walk found from d leaves at d or later, and the
-        latest walk is found from its own departure time.
+        (oracles/r_temporal.R). tsna's own backward search, tPath(direction =
+        'bkwd', type = 'latest.depart'), is not asked: it misses paths with two contacts
+        at the same instant (F433).
 
 temporal_latest_departure_out:
   non_numbers: [-inf]
@@ -209,7 +210,7 @@ temporal_latest_departure_out:
     definition:
       call: "latest departure over all walks in the arc graph"
     tsna:
-      call: "max{d : tPath(nd, v, 'fwd', 'earliest.arrive', start = d, end, graph.step.time = 0) reaches u}, d over the departure times of v"
+      call: "first + last - tPath(nd, u, 'fwd', 'earliest.arrive', start, end, graph.step.time = 0) at v: the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         With traversal zero a walk never reads a contact's end time, so the contacts
         are given to tsna as point spells at their start times
@@ -224,7 +225,7 @@ temporal_latest_departure_duration_strict:
     definition:
       call: "latest departure, each contact starting after the previous one ends (Pan and Saramaki 2011)"
     reticula:
-      call: "latest start of a first contact whose out_cluster(net, simple, event) reaches v"
+      call: "first + last - the first arrival in out_cluster(net, simple, event): the earliest arrival with the time read backwards (a contact from a to b during [s, e) is given as one from b to a that leaves at first + last - e and arrives at first + last - s), turned back"
 
 temporal_latest_departure_max_wait:
   non_numbers: [-inf]
@@ -235,7 +236,7 @@ temporal_latest_departure_max_wait:
     definition:
       call: "latest departure over walks waiting at most 1 at each node"
     reticula:
-      call: "latest start of a first contact whose out_cluster(slotted net, limited_waiting_time(N), event) reaches v"
+      call: "first + last - the first arrival in out_cluster(slotted net, limited_waiting_time(N), event): the earliest arrival with the time read backwards (a contact from a to b at t is given as one from b to a at first + last - t), turned back"
       note: >-
         reticula's rule is a strictly positive wait; a wait of zero is served through the slotted
         copy of the contacts proved exact in oracles/temporal_reticula_oracle.py (N slots per time

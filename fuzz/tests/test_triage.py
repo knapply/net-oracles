@@ -450,6 +450,32 @@ class ExactSide(unittest.TestCase):
         self.assertEqual(triage.pair_tolerance(spec, exact, exact), (2e-10, 2e-12))      # an error of 1e-6 is seen
 
 
+class RoundedSide(unittest.TestCase):
+    """A side that rounds to two decimals lies within half a unit of the second, 0.005, and not within twice that."""
+
+    def test_the_pair_has_the_half_unit_once(self):
+        spec = triage.load_manifest(ROOT / "harness" / "manifest")["nxo_prominent_value"]
+        sides = [spec["oracles"][o] for o in ("definition", "networkx")]
+
+        def outcome(right, tool, tags=()):
+            return triage.pair_outcome(spec, *sides, [(right,)], [(tool,)], "g", set(tags), "definition", "networkx")[0]
+        self.assertEqual(outcome(0.725, 0.72), "agree")             # an exact half
+        self.assertEqual(outcome(25 / 360, 0.07), "agree")
+        self.assertEqual(outcome(25 / 360, 0.06), "differs")        # another group's value
+        self.assertEqual(outcome(25 / 360, 0.06, ["disconnected"]), "documented")
+        self.assertEqual(outcome(0.06, 0.07, ["disconnected"]), "differs")     # above the best
+
+
+class OnlyTheOtherSideDeclares(unittest.TestCase):
+    def test_a_row_that_says_nothing_of_the_tool(self):
+        row = {"outcome": "documented", "documented_by": ["gephi"]}
+        self.assertTrue(triage.theirs(row, "igraph"))
+        self.assertFalse(triage.theirs(row, "gephi"))
+        self.assertFalse(triage.theirs(row, "*"))
+        self.assertFalse(triage.theirs({"outcome": "differs", "status": "unknown"}, "igraph"))
+        self.assertFalse(triage.theirs({**row, "documented_by": ["gephi", "igraph"]}, "igraph"))
+
+
 class AbsentDefinition(unittest.TestCase):
     """The plant of a new bug of y on an entry whose known key blames x: the definition did not run."""
     BARE = {k: v for k, v in KEY.items() if k != "alone"}
@@ -619,6 +645,96 @@ class CurrentsOfAStar(unittest.TestCase):
             self.assertEqual(got[("definition", "networkx")], want, t)
 
 
+class NamesBesideALength(unittest.TestCase):
+    """ord_bidir_dijkstra, the nodes of the shortest path from 0 to n - 1 and its length: a node is right or wrong, and the
+    length has the rounding of the order in which it is added (18.515888999999998 and 18.515889 on a path of seven nodes)."""
+
+    def test_a_last_digit_of_the_length_and_no_other_node(self):
+        right = [0.0, 3.0, 2.0, 18.515888999999998]
+        for t, want in (([0.0, 3.0, 2.0, 18.515889], None), ([0.0, 1.0, 2.0, 18.515889], "unknown"),
+                        ([0.0, 3.0 + 1e-9, 2.0, 18.515889], "unknown"), ([0.0, 3.0, 2.0, 18.515889001], "unknown"),
+                        ([0.0, 3.0, 1.0, 2.0, 18.515889], "unknown")):
+            got = committed("ord_bidir_dijkstra", {"definition": right, "graphtool": t}, [(0, 3, 9.0), (3, 2, 9.5), (0, 1, 1e3)], 4)
+            self.assertEqual(got.get(("definition", "graphtool")), want, t)
+
+
+class TwoToolsOffForReasonsOfTheirOwn(unittest.TestCase):
+    """cx_cfb_weighted on case cx_cfb_weighted--networkx--537dc78e (a loop, weights from 2.3e-5 to 2.5e5): NetworkX has the
+    current of the loop (C6), graph-tool has lost digits (O30). No key of one of them covers their pair."""
+
+    def test_known_where_each_is(self):
+        from fuzz.tests import test_computed_causes as other
+        edges, true, tool = other.LOOPS_AND_WEIGHTS
+        gt = [x * (1 - 6.28e-5) if x < 1e-3 else x for x in true]
+        pair, both = ("graphtool", "networkx"), {"definition": true, "graphtool": gt, "networkx": tool}
+
+        def status(**more):
+            return committed("cx_cfb_weighted", {**both, **more}, edges, 11, tags=("weighted", "loops"))[pair]
+        self.assertEqual(status(), "known")
+        self.assertEqual(status(graphtool=[*gt[:4], gt[4] + 1e-2, *gt[5:]]), "unknown")
+        self.assertEqual(status(networkx=[*tool[:4], tool[4] + 1e-2, *tool[5:]]), "unknown")
+        self.assertEqual(status(definition=[*true[:4], true[4] + 1e-2, *true[5:]]), "unknown")
+
+    def test_only_keys_that_compute_the_value_and_blame_the_tool(self):
+        values = {"definition": [1.0], "x": [2.0], "y": [3.0]}
+        base = {"entry": "e", "class": "convention", "group": "C0", "against": ["definition"], "within": {"abs": 5.0}}
+        plain = [{**base, "tool": t} for t in "xy"]
+        self.assertEqual(run(values, plain)[("x", "y")], "unknown")          # a size alone
+        with mock.patch.dict(causes.CAUSES, {"yes": lambda c: True, "low": lambda c: c.t[0][0] < 2.5}):
+            for x, y, want in (("yes", "yes", "known"), ("low", "low", "unknown")):
+                self.assertEqual(run(values, [{**plain[0], "cause": x}, {**plain[1], "cause": y}])[("x", "y")], want)
+            self.assertEqual(run(values, [{**base, "tool": "definition", "against": ["x", "y"], "cause": "yes"}])[("x", "y")], "unknown")
+            self.assertEqual(run({k: v for k, v in values.items() if k != "definition"},
+                                 [{**k, "cause": "yes"} for k in plain])[("x", "y")], "unknown")
+
+
+class ShortRoutesBackAndForth(unittest.TestCase):
+    """igraph's rule for equal lengths (O46) where NetworkX is the only other tool, m001_path of seed 20270113555: on a path
+    every pair has one route, and beside a length of 1e10 the route over an edge of length 1 and back is as long to igraph.
+    The cause works out both sides, so nobody else is asked."""
+    PATH = [(0, 1, 1.0), (0, 2, 1e10)]
+
+    def test_known_as_igraphs_own_value_beside_the_right_one(self):
+        for entry in ("bcapprox_all_weighted", "betweenness_networkx_weighted"):
+            for ig, other, want in (([1.5, 0.0, 0.0], [1.0, 0.0, 0.0], "known"), ([1.4, 0.0, 0.0], [1.0, 0.0, 0.0], "unknown"),
+                                    ([1.5, 0.1, 0.0], [1.0, 0.0, 0.0], "unknown"), ([1.5, 0.0, 0.0], [1.0, 0.1, 0.0], "unknown"),
+                                    ([1.5, 0.0, 0.0], [NAN, 0.0, 0.0], "unknown"), ([1.0, 0.0, 0.0], [1.5, 0.0, 0.0], "unknown")):
+                got = committed(entry, {"networkx": other, "pyigraph": ig}, self.PATH, 3)
+                self.assertEqual(got[("networkx", "pyigraph")], want, (entry, ig, other))
+
+    def test_edges_and_strengths_with_nobody_to_ask(self):
+        got = committed("betweenness_weighted_strength", {"networkx": [1.0, 0.0, 0.0], "pyigraph": [1.5, 0.0, 0.0]},
+                        [(0, 1, 1.0), (0, 2, 1e-10)], 3)
+        self.assertEqual(got[("networkx", "pyigraph")], "known")
+
+
+class CurrentsOnALongPath(unittest.TestCase):
+    """H12 where only NetworkX and graph-tool answer (a path of 427 nodes of seed 20261225000, here in small): the cause counts the
+    pairs through a node or an edge, so a wrong value on either side stays unknown."""
+    N = 120
+    EDGES = [(i, i + 1, 1.0) for i in range(119)]
+    NODES = [2 * i * (119 - i) / (119 * 118) for i in range(120)]
+    TIES = [(i + 1) * (119 - i) / 2 for i in range(119)]
+
+    def test_known_beside_the_right_values_alone(self):
+        for entry, right, off, wrong in (("cx_cfb", self.NODES, 7e-14, 1e-9), ("cx_ecfb_raw", self.TIES, 4e-10, 1e-6)):
+            for nx, gt, want in ((off, 0.0, "known"), (wrong, 0.0, "unknown"), (off, wrong, "unknown"), (off, NAN, "unknown")):
+                got = committed(entry, {"networkx": [right[0], right[1] + nx, *right[2:]],
+                                        "graphtool": [*right[:-2], right[-2] + gt, right[-1]]}, self.EDGES, self.N)
+                self.assertEqual(got[("graphtool", "networkx")], want, (entry, nx, gt))
+
+    def test_the_counted_currents_are_those_from_potentials(self):
+        tree = [(0, 1, 1.0), (1, 2, 1.0), (3, 1, 1.0), (3, 4, 1.0), (4, 5, 1.0)]
+        nodes, ties = causes._unit_flows(causes.Case(6, tree, False, [], []))
+        for a, b in zip(nodes, causes._current_flow(causes.Case(6, tree, False, [], []))):
+            self.assertAlmostEqual(a, b, 14)
+        self.assertEqual(ties, [2.5, 2.5, 4.5, 4.0, 2.5])
+        square = [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)]        # K3: 4/3 for an edge over the pairs, 2/3 the raw value
+        nodes, ties = causes._unit_flows(causes.Case(3, square, False, [], []))
+        self.assertTrue(all(abs(x - 2 / 3) < 1e-15 for x in ties) and all(abs(x - 1 / 3) < 1e-15 for x in nodes))
+        self.assertIsNone(causes._unit_flows(causes.Case(4, square, False, [], [])))
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 
@@ -658,6 +774,53 @@ class NamedWithinRounding(unittest.TestCase):
         # the flat tolerance alone would refuse the tool's own rounding here
         self.assertGreater(max(abs(x - y) / y for x, y in zip(tool, walk)), 2e-11)
 
+
+    def test_the_stopping_rule_beside_the_walk_with_a_loop_once(self):
+        """m013_messy of seed 20261225000: NetworkX counts a loop once and stops at a step of n tol, 2.5e-12 from its own
+        reading, over the reading's flat tolerance."""
+        import networkx as nx
+        sys.path[:0] = [str(ROOT / d) for d in ("fuzz", "harness", "harness/oracles")]
+        import common
+        import generators
+        import readings_definition_oracle as readings
+        drawn = generators.draw(20261225013, "medium", "messy")
+        n, edges = drawn.n, [(a, b, w) for (a, b), w in zip(drawn.edges, drawn.weights)]
+        self.assertEqual((n, len(edges)), (195, 349))
+        fx = common.Fixture("messy", n, False, True, [], *([e[k] for e in edges] for k in range(3)))
+        reading = readings.networkx_ppr(fx, {"of": "walks_ppr_push"})
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(n))
+        g.add_edges_from(e[:2] for e in edges)
+        rank = nx.pagerank(g, alpha=0.85, personalization={0: 2, n - 1: 1}, tol=1e-14, max_iter=100000, weight=None)
+        tool, a = [rank[v] for v in range(n)], np.zeros((n, n))
+        for u, v, _w in edges:                                    # graph-tool: a loop twice in the degree
+            a[u, v] += 1
+            a[v, u] += 1
+        y = np.zeros(n)
+        y[0], y[n - 1] = 2 / 3, 1 / 3
+        out = a.sum(axis=1)
+        walk = np.where(out[:, None] > 0, a / np.maximum(out, 1)[:, None], y)
+        twice = [float(x) for x in np.linalg.solve(np.eye(n) - 0.85 * walk.T, 0.15 * y)]
+        named = {"walks_ppr_push_as_networkx": {"definition": reading}}
+        for off, status in ((0.0, None), (1e-9, "unknown")):
+            got = committed("walks_ppr_push", {"graphtool": twice, "networkx": [tool[0] + off, *tool[1:]]}, edges, n, named,
+                            tags=("undirected", "loops", "weighted"))
+            self.assertEqual(got.get(("graphtool", "networkx")), status, off)
+
+    def test_snas_information_beside_isolates(self):
+        """case eigenvector_weighted--networkit--c205ef5e: weights from 6e-6 to 9e5 and three isolates; sna divides by all nine
+        nodes (its reading) and inverts in doubles, 5.6e-11 of the value from the reading in exact numbers."""
+        edges = [(5, 2, 7.06675), (2, 0, 29061.3), (2, 8, 98.6642), (5, 4, 5.77587e-06), (8, 4, 0.0412646), (0, 5, 250.996),
+                 (5, 8, 0.693961), (0, 8, 910836.0)]
+        right = [0.2063186617296566, 0.0, 0.20631780213812412, 0.0, 0.05158589348454947, 0.2062200290780849, 0.0, 0.0, 0.2063186524962795]
+        sna = [0.318337802818452, 0.0, 0.31833575641833967, 0.0, 0.056562396487252725, 0.31810305184449317, 0.0, 0.0, 0.31833778083681824]
+        reading = [0.3183378028362485, 0.0, 0.31833575643613593, 0.0, 0.05656239649036807, 0.31810305186225474, 0.0, 0.0,
+                   0.31833778085461484]
+        named = {"information_centrality_weighted_as_sna": {"definition": reading}}
+        for at, off, status in ((0, 0.0, None), (0, 1e-6, "unknown"), (1, 1e-6, "unknown")):
+            got = committed("information_centrality_weighted", {"definition": right, "sna": [
+                x + off * (i == at) for i, x in enumerate(sna)]}, edges, 9, named, tags=("undirected", "disconnected", "weighted"))
+            self.assertEqual(got.get(("definition", "sna")), status, (at, off))
 
     def test_a_reading_is_bounded_on_its_own_graph(self):
         """graphblas-algorithms' HITS keeps one of two parallel edges and stops at a step of n tol: its value is the entry's on that
@@ -1726,15 +1889,15 @@ class EqualDivisions(unittest.TestCase):
     EDGES = ("7,9 1,2 7,4 6,7 9,10 8,3 8,7 9,4 10,1 7,1 6,0 8,1 0,9 2,10 1,9 4,6 8,2 10,6 3,2 6,5 6,3").split()
     FIRST, SECOND = (0, 0, 1, 1, 0, 2, 0, 0, 1, 0, 0), (0, 1, 2, 2, 3, 4, 3, 3, 2, 1, 1)
 
-    def outcome(self, a, b):
-        spec = {"params": {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
-                "uniqueness": "girvan_newman", "compare": "partition", "tolerance": {"rel": 0, "abs": 0},
+    def outcome(self, a, b, params=None, n=11, edges=EDGES):
+        spec = {"params": params or {"fn": "girvan_newman", "output": "membership"}, "applies_to": "undirected",
+                "uniqueness": "girvan_newman", "compare": "values" if params == {"fn": "girvan_newman"} else "partition", "tolerance": {"rel": 0, "abs": 0},
                 "oracles": {"definition": {}, "igraph": {}}}
         with tempfile.TemporaryDirectory() as d:
             g = Path(d, "graphs", "g")
             g.mkdir(parents=True)
-            (g / "meta.json").write_text(json.dumps({"n": 11, "directed": False, "weighted": False, "tags": []}))
-            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in self.EDGES))
+            (g / "meta.json").write_text(json.dumps({"n": n, "directed": False, "weighted": False, "tags": []}))
+            (g / "edges.csv").write_text("from,to\n" + "".join(f"{e}\n" for e in edges))
             for tool, v in (("definition", a), ("igraph", b)):
                 (Path(d) / "values" / tool / "g").mkdir(parents=True)
                 (Path(d) / "values" / tool / "g" / "gn.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
@@ -1750,6 +1913,21 @@ class EqualDivisions(unittest.TestCase):
         for bad in (lower, outside):
             for sides, name in (((self.FIRST, bad), "igraph "), ((bad, self.SECOND), "definition ")):
                 pairs, detail = self.outcome(*sides)
+                self.assertEqual(pairs, {"differs": 1})
+                self.assertIn(name, detail[0])
+
+    def test_two_orders_of_tied_edges_are_no_disagreement_and_a_planted_answer_is(self):
+        """The case girvan_newman--networkx--6af3111a (9 nodes, 23 edges): by which of three tied edges goes first the
+        highest modularity is 0 or 0.00567. The path of five nodes: either middle edge first."""
+        path = ["0,1", "1,2", "2,3", "3,4"]
+        case = (triage.CASES / "girvan_newman--networkx--6af3111a" / "edges.csv").read_text().split()[1:]
+        for first, second, bad, graph in (
+                ((0, 0, 1, 1, 1), (0, 0, 0, 1, 1), (0, 0, 1, 2, 2), (None, 5, path)),
+                ((0, 0, 1, 2, 2), (0, 0, 1, 1, 2), (0, 1, 1, 1, 2), ({"fn": "girvan_newman_cut", "groups": 3}, 5, path)),
+                ((0.0,), (0.0056710775047258705,), (0.003,), ({"fn": "girvan_newman"}, 9, case))):
+            self.assertEqual(self.outcome(first, second, *graph), ({"subspace": 1}, []))
+            for sides, name in (((bad, second), "definition "), ((first, bad), "igraph ")):
+                pairs, detail = self.outcome(*sides, *graph)
                 self.assertEqual(pairs, {"differs": 1})
                 self.assertIn(name, detail[0])
 

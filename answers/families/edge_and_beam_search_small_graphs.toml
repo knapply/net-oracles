@@ -1,0 +1,510 @@
+# Known answers: breadth-first search by edges and beam search on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "edge_and_beam_search_small_graphs"
+title = "Breadth-first search by edges and beam search on small networks"
+area = "traversal"
+measure = "the edges in the order the search meets them; the tree edges of a beam search of width 2 from node 0"
+covers = ["directed networks as they are, turned and with direction ignored",
+          "parallel edges",
+          "equal values, where the earlier neighbour is taken"]
+source = """Moore (1959), The shortest path through a maze, for breadth-first search; Lowerre (1976), The HARPY speech
+recognition system, for beam search. Where the search starts, the order of neighbours (that of the file) and
+ties are the reading written in harness/manifest/traversal.yaml, which is NetworkX's; which edges are met, and
+that each comes once, does not depend on it. No published worked example covers these networks; the values are
+worked here."""
+method = """The queue is kept by hand. A row of the search by edges is tail, head, number of the edge in the file, and
+whether it was followed against its direction."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, each at its smaller end."""
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"], ["6", "7", "6", "0"], ["7", "8", "7", "0"],
+         ["8", "9", "8", "0"]]
+[[case.plant]]
+why = "the edges from the other end"
+value = [["9", "8", "8", "0"], ["8", "7", "7", "0"], ["7", "6", "6", "0"], ["6", "5", "5", "0"],
+         ["5", "4", "4", "0"], ["4", "3", "3", "0"], ["3", "2", "2", "0"], ["2", "1", "1", "0"],
+         ["1", "0", "0", "0"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, all at the centre."""
+value = [["0", "1", "0", "0"], ["0", "2", "1", "0"], ["0", "3", "2", "0"], ["0", "4", "3", "0"],
+         ["0", "5", "4", "0"], ["0", "6", "5", "0"], ["0", "7", "6", "0"]]
+[[case.plant]]
+why = "seen from the leaves"
+value = [["1", "0", "0", "0"], ["2", "0", "1", "0"], ["3", "0", "2", "0"], ["4", "0", "3", "0"],
+         ["5", "0", "4", "0"], ["6", "0", "5", "0"], ["7", "0", "6", "0"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, which is the order of the file."""
+value = [["0", "1", "0", "0"], ["0", "2", "1", "0"], ["0", "3", "2", "0"], ["0", "4", "3", "0"],
+         ["0", "5", "4", "0"], ["1", "2", "5", "0"], ["1", "3", "6", "0"], ["1", "4", "7", "0"],
+         ["1", "5", "8", "0"], ["2", "3", "9", "0"], ["2", "4", "10", "0"], ["2", "5", "11", "0"],
+         ["3", "4", "12", "0"], ["3", "5", "13", "0"], ["4", "5", "14", "0"]]
+[[case.plant]]
+why = "depth first: 0-1, 1-2, 2-0 at the start"
+value = [["0", "1", "0", "0"], ["1", "2", "5", "0"], ["2", "0", "1", "0"], ["0", "3", "2", "0"],
+         ["0", "4", "3", "0"], ["0", "5", "4", "0"], ["1", "3", "6", "0"], ["1", "4", "7", "0"],
+         ["1", "5", "8", "0"], ["2", "3", "9", "0"], ["2", "4", "10", "0"], ["2", "5", "11", "0"],
+         ["3", "4", "12", "0"], ["3", "5", "13", "0"], ["4", "5", "14", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, one arc each."""
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"], ["6", "0", "6", "0"]]
+[[case.plant]]
+why = "the closing arc left out"
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "trav_edge_bfs_reverse"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, those that come in, turned: into 0 the arc 6 from 6, into 1 the arc 0, and so on."""
+value = [["6", "0", "6", "1"], ["0", "1", "0", "1"], ["1", "2", "1", "1"], ["2", "3", "2", "1"],
+         ["3", "4", "3", "1"], ["4", "5", "4", "1"], ["5", "6", "5", "1"]]
+[[case.plant]]
+why = "the arcs that go out"
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"], ["6", "0", "6", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "trav_edge_bfs_ignore"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, out before in: 0 to 1, and 6 to 0 turned; then only the arc out is left at 1, ..., 5."""
+value = [["0", "1", "0", "0"], ["6", "0", "6", "1"], ["1", "2", "1", "0"], ["2", "3", "2", "0"],
+         ["3", "4", "3", "0"], ["4", "5", "4", "0"], ["5", "6", "5", "0"]]
+[[case.plant]]
+why = "breadth first from 0 alone: 5 to 6 is met from 6, turned, after 1 to 2"
+value = [["0", "1", "0", "0"], ["6", "0", "6", "1"], ["1", "2", "1", "0"], ["5", "6", "5", "1"],
+         ["2", "3", "2", "0"], ["4", "5", "4", "1"], ["3", "4", "3", "0"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, 0-1 and 0-2 (edge 2), 1-2 (edge 1); then the same for 3, 4, 5."""
+value = [["0", "1", "0", "0"], ["0", "2", "2", "0"], ["1", "2", "1", "0"], ["3", "4", "3", "0"],
+         ["3", "5", "5", "0"], ["4", "5", "4", "0"]]
+[[case.plant]]
+why = "depth first: 0-1, 1-2, 2-0"
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "0", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "3", "5", "0"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "trav_edge_bfs"
+derivation = """One arc."""
+value = [["0", "1", "0", "0"]]
+[[case.plant]]
+why = "turned"
+value = [["0", "1", "0", "1"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "trav_edge_bfs_ignore"
+derivation = """One arc, met at 0."""
+value = [["0", "1", "0", "0"]]
+[[case.plant]]
+why = "turned"
+value = [["0", "1", "0", "1"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "trav_edge_bfs_reverse"
+derivation = """One arc, met at 1, turned."""
+value = [["0", "1", "0", "1"]]
+[[case.plant]]
+why = "forward"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs"
+derivation = """No edge."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs_ignore"
+derivation = """No edge."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs_reverse"
+derivation = """No edge."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs"
+derivation = """No edge."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "0", "0", "0"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "trav_edge_bfs"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, the arcs out of each in the order of the file, a repeated arc beside the first: 0: 2 (arc 2), 1 (7);
+1: 0 (1), 2 (5); 3: 1 (0), 4 (4); 4: 1 (3 and 6)."""
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "0"], ["1", "2", "5", "0"],
+         ["3", "1", "0", "0"], ["3", "4", "4", "0"], ["4", "1", "3", "0"], ["4", "1", "6", "0"]]
+[[case.plant]]
+why = "the repeated arc left out"
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "0"], ["1", "2", "5", "0"],
+         ["3", "1", "0", "0"], ["3", "4", "4", "0"], ["4", "1", "3", "0"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "trav_edge_bfs_reverse"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, those that come in, turned: into 0: arc 1; into 1: arcs 0 (from 3), 3 and 6 (from 4), 7 (from 0);
+into 2: 2 (from 0), 5 (from 1); into 4: 4 (from 3)."""
+value = [["1", "0", "1", "1"], ["3", "1", "0", "1"], ["4", "1", "3", "1"], ["4", "1", "6", "1"],
+         ["0", "1", "7", "1"], ["0", "2", "2", "1"], ["1", "2", "5", "1"], ["3", "4", "4", "1"]]
+[[case.plant]]
+why = "the turn not marked"
+value = [["1", "0", "1", "0"], ["3", "1", "0", "0"], ["4", "1", "3", "0"], ["4", "1", "6", "0"],
+         ["0", "1", "7", "0"], ["0", "2", "2", "0"], ["1", "2", "5", "0"], ["3", "4", "4", "0"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "trav_edge_bfs_ignore"
+derivation = """Every node is in the queue from the start, in node order, so the edges come out node by node: those of 0 first,
+each once, out before in: 0: arcs 2, 7 out, 1 in; 1: 5 out, then 0, 3, 6 in; 2: none left; 3: 4 out."""
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "1"], ["1", "2", "5", "0"],
+         ["3", "1", "0", "1"], ["4", "1", "3", "1"], ["4", "1", "6", "1"], ["3", "4", "4", "0"]]
+[[case.plant]]
+why = "breadth first from 0 alone: 1 to 2 is met from 2, turned"
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "1"], ["1", "2", "5", "1"],
+         ["3", "1", "0", "1"], ["4", "1", "3", "1"], ["4", "1", "6", "1"], ["3", "4", "4", "1"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "trav_edge_bfs_source"
+derivation = """The search goes along the path."""
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"], ["6", "7", "6", "0"], ["7", "8", "7", "0"],
+         ["8", "9", "8", "0"]]
+[[case.plant]]
+why = "met from the far end"
+value = [["9", "8", "8", "0"], ["8", "7", "7", "0"], ["7", "6", "6", "0"], ["6", "5", "5", "0"],
+         ["5", "4", "4", "0"], ["4", "3", "3", "0"], ["3", "2", "2", "0"], ["2", "1", "1", "0"],
+         ["1", "0", "0", "0"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "trav_edge_bfs_source"
+derivation = """All edges at the centre."""
+value = [["0", "1", "0", "0"], ["0", "2", "1", "0"], ["0", "3", "2", "0"], ["0", "4", "3", "0"],
+         ["0", "5", "4", "0"], ["0", "6", "5", "0"], ["0", "7", "6", "0"]]
+[[case.plant]]
+why = "the first leaf alone"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "trav_edge_bfs_source"
+derivation = """0's edges, then those left at 1, 2, 3, 4, in the order they were met."""
+value = [["0", "1", "0", "0"], ["0", "2", "1", "0"], ["0", "3", "2", "0"], ["0", "4", "3", "0"],
+         ["0", "5", "4", "0"], ["1", "2", "5", "0"], ["1", "3", "6", "0"], ["1", "4", "7", "0"],
+         ["1", "5", "8", "0"], ["2", "3", "9", "0"], ["2", "4", "10", "0"], ["2", "5", "11", "0"],
+         ["3", "4", "12", "0"], ["3", "5", "13", "0"], ["4", "5", "14", "0"]]
+[[case.plant]]
+why = "depth first: 0-1, 1-2, 2-0 at the start"
+value = [["0", "1", "0", "0"], ["1", "2", "5", "0"], ["2", "0", "1", "0"], ["0", "3", "2", "0"],
+         ["0", "4", "3", "0"], ["0", "5", "4", "0"], ["1", "3", "6", "0"], ["1", "4", "7", "0"],
+         ["1", "5", "8", "0"], ["2", "3", "9", "0"], ["2", "4", "10", "0"], ["2", "5", "11", "0"],
+         ["3", "4", "12", "0"], ["3", "5", "13", "0"], ["4", "5", "14", "0"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "trav_edge_bfs_source"
+derivation = """The arcs one after the other, the last back to 0."""
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"], ["6", "0", "6", "0"]]
+[[case.plant]]
+why = "the closing arc left out"
+value = [["0", "1", "0", "0"], ["1", "2", "1", "0"], ["2", "3", "2", "0"], ["3", "4", "3", "0"],
+         ["4", "5", "4", "0"], ["5", "6", "5", "0"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "trav_edge_bfs_source"
+derivation = """0-1, 0-2 (edge 2), 1-2 (edge 1). The other triangle is not reached."""
+value = [["0", "1", "0", "0"], ["0", "2", "2", "0"], ["1", "2", "1", "0"]]
+[[case.plant]]
+why = "the other triangle too"
+value = [["0", "1", "0", "0"], ["0", "2", "2", "0"], ["1", "2", "1", "0"], ["3", "4", "3", "0"],
+         ["3", "5", "5", "0"], ["4", "5", "4", "0"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "trav_edge_bfs_source"
+derivation = """One arc."""
+value = [["0", "1", "0", "0"]]
+[[case.plant]]
+why = "none"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs_source"
+derivation = """No edge at 0."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_edge_bfs_source"
+derivation = """No edge at 0."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1", "0", "0"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "trav_edge_bfs_source"
+derivation = """0: 2 (arc 2) and 1 (arc 7). 2 has no arc out. 1: 0 (arc 1) and 2 (arc 5). Nothing leads to 3 and 4."""
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "0"], ["1", "2", "5", "0"]]
+[[case.plant]]
+why = "the arcs of 3 and 4 too"
+value = [["0", "2", "2", "0"], ["0", "1", "7", "0"], ["1", "0", "1", "0"], ["1", "2", "5", "0"],
+         ["3", "1", "0", "0"], ["3", "4", "4", "0"], ["4", "1", "3", "0"], ["4", "1", "6", "0"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "trav_edge_bfs_source"
+derivation = """0: 5 (edges 0 and 4), 6 (edge 2). 5: 1 (edge 1), met from 5. 6: 1 (edge 3) and 2 (edge 5), met from 6. 1 and 2
+have none left; 3, 4, 7, 8 are not reached."""
+value = [["0", "5", "0", "0"], ["0", "5", "4", "0"], ["0", "6", "2", "0"], ["5", "1", "1", "0"],
+         ["6", "1", "3", "0"], ["6", "2", "5", "0"]]
+[[case.plant]]
+why = "every node in the queue from the start: 1-5 and 1-6 met from 1"
+value = [["0", "5", "0", "0"], ["0", "5", "4", "0"], ["0", "6", "2", "0"], ["1", "5", "1", "0"],
+         ["1", "6", "3", "0"], ["2", "6", "5", "0"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "trav_edge_bfs_source"
+derivation = """0: 3 (edges 0 and 1), 1 (5), 5 (8), 4 (10). 3: 2 (4) and 1 (9). 1: 2 (3). 5: 4 (7). 4: none left. 2: its loops
+(2 and 6)."""
+value = [["0", "3", "0", "0"], ["0", "3", "1", "0"], ["0", "1", "5", "0"], ["0", "5", "8", "0"],
+         ["0", "4", "10", "0"], ["3", "2", "4", "0"], ["3", "1", "9", "0"], ["1", "2", "3", "0"],
+         ["5", "4", "7", "0"], ["2", "2", "2", "0"], ["2", "2", "6", "0"]]
+[[case.plant]]
+why = "every node in the queue from the start"
+value = [["0", "3", "0", "0"], ["0", "3", "1", "0"], ["0", "1", "5", "0"], ["0", "5", "8", "0"],
+         ["0", "4", "10", "0"], ["1", "2", "3", "0"], ["1", "3", "9", "0"], ["2", "2", "2", "0"],
+         ["2", "2", "6", "0"], ["2", "3", "4", "0"], ["4", "5", "7", "0"]]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. No node has more than two neighbours: the path."""
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]]
+[[case.plant]]
+why = "the search stopped at the lower value of 3"
+value = [["0", "1"], ["1", "2"]]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. The best leaves are 2 and 7, both 4."""
+value = [["0", "2"], ["0", "7"]]
+[[case.plant]]
+why = "all leaves"
+value = [["0", "1"], ["0", "2"], ["0", "3"], ["0", "4"], ["0", "5"], ["0", "6"], ["0", "7"]]
+[[case.plant]]
+why = "the two of least value, 5 and 3"
+value = [["0", "5"], ["0", "3"]]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: 2 (4) and 4 (3). 2: its best are 4 (3) and 1 (2); 4 is met: 1.
+4: 2 and 1, both met. 1: 2 and 4, met."""
+value = [["0", "2"], ["0", "4"], ["2", "1"]]
+[[case.plant]]
+why = "the best two among those not met: 2 enters 1 and 3"
+value = [["0", "2"], ["0", "4"], ["2", "1"], ["2", "3"], ["4", "5"]]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: 2 and 4. 2: 4 is met, 1 is entered. 4 and 1: their best are
+met."""
+value = [["0", "2"], ["0", "4"], ["2", "1"]]
+[[case.plant]]
+why = "the best two among those not met"
+value = [["0", "2"], ["0", "4"], ["2", "1"], ["2", "3"]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. One arc out of every node: 0 to 1, ..., 5 to 6; 0 is met."""
+value = [["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"]]
+[[case.plant]]
+why = "direction ignored: 1 and 6 from 0"
+value = [["0", "1"], ["0", "6"]]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: 2 (4), then 1 (2)."""
+value = [["0", "2"], ["0", "1"]]
+[[case.plant]]
+why = "node order"
+value = [["0", "1"], ["0", "2"]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "trav_beam"
+derivation = """One arc."""
+value = [["0", "1"]]
+[[case.plant]]
+why = "none"
+value = []
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_beam"
+derivation = """No edge at 0."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1"]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "trav_beam"
+derivation = """No edge at 0."""
+value = []
+[[case.plant]]
+why = "an edge"
+value = [["0", "1"]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: of 1 (2), 3 (1), 4 (3), 5 (0): 4 and 1. 4: 0 is met, 5 is
+entered. 1: 2 (4) and 3 (1)."""
+value = [["0", "4"], ["0", "1"], ["4", "5"], ["1", "2"], ["1", "3"]]
+[[case.plant]]
+why = "all neighbours of 0"
+value = [["0", "3"], ["0", "1"], ["0", "5"], ["0", "4"], ["1", "2"]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: 6 (2), 5 (0). 6: of 0, 1, 2 the best are 2 (4) and 1 (2). 5: 0
+and 1 are met."""
+value = [["0", "6"], ["0", "5"], ["6", "2"], ["6", "1"]]
+[[case.plant]]
+why = "node order"
+value = [["0", "5"], ["0", "6"], ["5", "1"], ["6", "2"]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: of 2 (4), 4 (3), 6 (2): 2 and 4. 2: 7 (4) and 4 (3), which is
+met. 4: 2 is met, 6 (2) is entered. 7: 2 is met, 1 (2) is entered. 6: 2 and 4 are met; 1: 2 and 7 too."""
+value = [["0", "2"], ["0", "4"], ["2", "7"], ["4", "6"], ["7", "1"]]
+[[case.plant]]
+why = "the best two among those not met: 2 enters 7 and 1"
+value = [["0", "2"], ["0", "4"], ["2", "7"], ["2", "1"], ["4", "6"]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "trav_beam"
+derivation = """Values (7 v) mod 5: 0, 2, 4, 1, 3, 0, 2, 4, 1, 3 for the nodes 0 to 9; a node passes on to its two best
+neighbours, those not met before are entered. 0: 2 (4) and 1 (2). 2 has no arc out; those of 1 lead to 0 and 2,
+both met."""
+value = [["0", "2"], ["0", "1"]]
+[[case.plant]]
+why = "direction ignored: 1 enters 4 too"
+value = [["0", "2"], ["0", "1"], ["1", "4"]]

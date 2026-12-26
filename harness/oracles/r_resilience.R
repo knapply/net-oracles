@@ -62,14 +62,12 @@ total_maxflow <- function(m, meta) {
 }
 
 # Borgatti's fragmentation F = 1 - (reachable ordered pairs) / (n (n - 1))
-# from sna's reachability matrix (a graph's matrix is symmetric); NA below
-# two nodes.
+# as one less the density (sna's gden) of sna's reachability matrix (a graph's matrix is symmetric);
+# without directions, one less Krackhardt's connectedness as sna gives it. NA below two nodes.
 reach_fragmentation <- function(m) {
   n <- nrow(m)
   if (n < 2) return(NA_real_)
-  r <- sna::reachability(m)
-  diag(r) <- 0
-  1 - sum(r) / (n * (n - 1))
+  1 - sna::gden(sna::reachability(m), diag = FALSE)
 }
 
 # m is the 0/1 matrix, mc holds the number of parallel ties of each pair and mw their summed weight:
@@ -96,7 +94,7 @@ sna_values <- function(variant, m, mc, mw, meta) {
     kpp_fragmentation_single = vapply(seq_len(meta$n), function(v)
       reach_fragmentation(m[-v, -v, drop = FALSE]), numeric(1)),
     kpp_fragmentation_single_all = vapply(seq_len(meta$n), function(v)
-      reach_fragmentation(pmax(m, t(m))[-v, -v, drop = FALSE]), numeric(1)),
+      if (meta$n < 3) NA_real_ else 1 - sna::connectedness(m[-v, -v, drop = FALSE]), numeric(1)),
     kpp_fragmentation_optimum_k2 = {
       b <- best_set(meta$n, 2L, function(s) reach_fragmentation(m[-s, -s, drop = FALSE]))
       if (is.null(b) || !is.finite(b)) NA_real_ else b

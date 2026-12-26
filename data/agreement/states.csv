@@ -65,9 +65,9 @@ avg_nbr_deg,networkx,checked-defect,125,9,0,3,0,0,0,0,0,0,0,0,0,0,0,0
 basis,networkx,checked-convention,20,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness,bct,checked-convention,21,25,0,3,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,bctpy,checked-convention,44,2,0,1,0,0,0,0,0,0,0,0,3,0,0,0
-betweenness,boost,checked-convention,69,14,0,0,0,0,0,0,0,0,0,0,3,0,0,0
+betweenness,boost,checked-defect,69,14,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,gephi,checked-convention,72,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0
-betweenness,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+betweenness,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness,igraph,checked-convention,91,2,0,2,0,0,0,0,0,0,0,0,5,0,0,0
 betweenness,jgrapht,checked-convention,65,18,0,3,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness,netrankr,checked-convention,19,1,0,0,0,0,0,0,0,0,0,0,17,0,0,0
@@ -146,6 +146,7 @@ centralization:degree,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,53,0,0,0,0,0
 centralization:degree,sna,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization_eigenvector,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 centralization_eigenvector,igraph,checked-convention,0,1,0,6,0,0,0,0,0,0,36,0,0,0,0,0
+centralization_eigenvector,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 check_matching,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0
 chordless_cycles,networkx,checked-agrees,130,0,0,0,0,0,0,0,15,0,0,0,3,0,0,0
 classical_mds,pyigraph,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -201,6 +202,7 @@ cnx_partition_counts,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cnx_seeded_labels,networkx,not-judged,0,0,0,0,0,0,0,37,0,37,0,0,0,0,0,0
 cocitation,igraph,checked-agrees,65,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0
 cocitation,networkx,checked-agrees,65,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0
+compactness,bctpy,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 compactness,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
 compactness,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
 compare_partitions,cdlib,checked-convention,184,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -248,6 +250,7 @@ cut_points,networkx,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
 cut_points,pyigraph,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
 cut_points,rustworkx,checked-agrees,11,0,0,0,0,0,0,0,10,0,0,0,16,0,0,0
 cut_points,sna,checked-agrees,18,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0
+cx_betweenness_subset,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cx_betweenness_subset,networkx,checked-defect,77,4,0,2,0,0,0,0,6,0,282,0,12,0,0,0
 cx_betweenness_subset,pyigraph,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 cx_communicability,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -299,6 +302,7 @@ degree,networkx,checked-agrees,69,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,pyigraph,checked-agrees,106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree,sna,checked-convention,90,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,106,0,0,0,0,0
+degree_distribution,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 degree_distribution,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,106,0,0,0,0,0
 degree_simple,sna,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 density,bct,not-judged,37,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
@@ -425,6 +429,7 @@ flow_betweenness,sna,checked-convention,99,12,0,3,0,0,0,0,0,0,61,0,25,0,0,0
 fluid_communities,networkx,checked-agrees,20,0,0,0,0,0,0,0,0,17,0,0,5,0,0,0
 fluid_communities,pyigraph,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0
 fragmentation,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,53,0,0,0,0,0
+fragmentation,sna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 frontiers,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 frontiers,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_antichain_width,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -436,7 +441,7 @@ gb_chain_count,networkx,not-judged,20,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
 gb_cycle_count,ergm,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_cycle_count,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_d_separated,networkx,checked-agrees,13,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0
-gb_dedensify,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
+gb_dedensify,networkx,checked-defect,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
 gb_disjoint_paths,networkx,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_disjoint_paths,pyigraph,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gb_is_eulerian,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -608,7 +613,7 @@ layout_stress_quality,networkx,not-judged,0,0,0,0,0,0,0,47,0,0,0,0,2,0,0,0
 layout_stress_value,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
 leading_eigen,igraph,checked-defect,37,3,0,11,0,0,0,0,0,0,0,0,9,0,0,2
 leiden,igraph,checked-agrees,20,0,0,0,0,0,0,0,0,0,21,0,1,0,0,0
-leiden,leidenalg,checked-convention,55,7,0,0,0,0,0,0,0,0,0,0,8,0,0,0
+leiden,leidenalg,checked-defect,55,7,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 leiden,networkit,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 leiden,networkx,checked-defect,0,0,0,3,0,0,0,1,0,0,21,20,0,0,0,0
 leiden,pyigraph,checked-convention,62,16,0,7,0,0,0,3,0,0,0,0,10,7,0,0
@@ -856,6 +861,7 @@ sbm_move_delta,graphtool,checked-agrees,144,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 sbm_sample_posterior,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 semiconnected,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+simmelian,manynet,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simmelian,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 simple_cycles,networkx,checked-agrees,73,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0
 simple_cycles,pyigraph,checked-defect,36,0,0,0,0,0,0,0,15,0,0,0,23,0,0,0
@@ -937,7 +943,7 @@ temporal_average_distance,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_burstiness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_closeness,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_inter_event,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-temporal_paths,tsna,checked-agrees,222,0,0,0,0,0,0,0,0,0,148,0,0,0,0,0
+temporal_paths,tsna,checked-defect,222,0,0,0,0,0,0,0,0,0,148,0,0,0,0,0
 temporal_reach,tsna,checked-agrees,148,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_reachability_ratio,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 temporal_windows,tsna,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -964,7 +970,7 @@ trav_bfs_layers,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_bfs_layers,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
 trav_dfs_events,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_dfs_events,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,37,0,0,0,0,0
-trav_edge_bfs,networkx,not-judged,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
+trav_edge_bfs,networkx,checked-defect,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
 trav_edge_dfs,graphtool,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 trav_edge_dfs,networkx,not-judged,0,0,0,0,0,0,0,0,4,0,65,0,0,0,0,0
 tree_iso,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

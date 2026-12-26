@@ -121,11 +121,12 @@ BETWEEN_COMPONENTS = {"exp"}
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
                "current_flow": ("cx_current_flow",), "second_order": ("cx_second_order",), "kemeny": ("cx_kemeny",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
-               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr", "pagerank"),
+               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",),
+               "eigenvector_centralization": ("centralization_eigenvector",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
-               "reciprocal_mean": ("compactness",),
+               "reciprocal_mean": ("compactness", "dm_index"),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
-               "path_sums": ("harmonic", "closeness", "diameter", "mean_distance"),
+               "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
                "classical_scaling": ("classical_mds",)}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
@@ -444,7 +445,7 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     classifier, shows up here. An entry with `uniqueness: leading_eigen` (runner/leading_eigen.py) reads
     the graph by its fn and is undirected; its list needs an eigensolver and is held to the classifier by
     runner/tests/test_leading_eigen.py. One with `uniqueness: girvan_newman` (runner/equal_divisions.py) keeps
-    its references where several partitions are right, so it has no list, and those
+    its references where several answers are right, so it has no list, and those
     with `eigenvector` or `eigenpairs` (runner/eigen_space.py) and `hits_pair` are held to its definition by runner/tests/test_eigen_space.py."""
     from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
@@ -465,8 +466,11 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     if kind == "hits_pair":
         return [] if params.get("fn") == "nxp_hits" else [f"{p}: uniqueness: hits_pair needs fn nxp_hits"]
     if kind == "girvan_newman":
-        return ([] if params == {"fn": "girvan_newman", "output": "membership"} and spec.get("applies_to") == "undirected"
-                else [f"{p}: uniqueness: girvan_newman needs fn girvan_newman, output membership, on undirected graphs"])
+        known = params in ({"fn": "girvan_newman", "output": "membership"}, {"fn": "girvan_newman"},
+                           {"fn": "girvan_newman_cut", "groups": params.get("groups")})
+        return ([] if known and spec.get("applies_to") == "undirected" else
+                [f"{p}: uniqueness: girvan_newman needs fn girvan_newman (alone or with output membership) or "
+                 "girvan_newman_cut, on undirected graphs"])
     if (params.get("which") not in ("hubs", "authorities") or params.get("loops", "twice") not in
             ("twice", "once", "ignore") or params.get("scale") not in UNIQUENESS_SCALES):
         return [f"{p}: uniqueness: hits needs params which (hubs, authorities), loops and scale "
@@ -927,7 +931,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         or (kind == "assortativity" and (params.get("weighted")
                                                          or not params.get("normalized", True)))
                         or (kind == "path_sums" and (not params.get("weighted")
-                                                     or params.get("unreachable", "ignore") != "ignore"))
+                                                     or params.get("unreachable", "ignore") != "ignore"
+                                                     or (params.get("fn") == "kpp_single"
+                                                         and params.get("measure") != "distance_fragmentation")))
                         or (kind == "modularity_matrix" and (not params.get("weighted")
                                                              or params.get("kind", "modularity") != "modularity"))
                         or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
@@ -937,7 +943,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
-                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored; "
+                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored, of the key players the distance fragmentation; "
                                     "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")

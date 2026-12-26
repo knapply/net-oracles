@@ -202,7 +202,7 @@ color_largest_first_successors:
   tolerance: {rel: 0, abs: 0}
   note: >-
     color_largest_first with each node avoiding the colours of the nodes it points to only: the
-    rule NetworkX follows on a DiGraph, no rule of the literature, and its result is not always a
+    rule NetworkX follows on a DiGraph, a rule of that tool alone here, and its result is not always a
     colouring (F220). The definition restates it (agreement/lineage.toml), so that NetworkX's
     declared difference is held to its own rule on every directed graph.
   oracles:
@@ -257,7 +257,7 @@ color_saturation_whole_degree:
     color_saturation_largest_first with ties in saturation broken by the degree in the whole graph,
     parallel edges and loops counted, then by the lowest node number, and on a directed network
     with each node avoiding the colours of its successors only and counting in its saturation those of its predecessors:
-    the rules NetworkX follows, no rules of the literature; the second can give both ends of an
+    the rules NetworkX follows, rules of that tool alone here; the second can give both ends of an
     arc one colour (F220). The definition restates it (agreement/lineage.toml), so that NetworkX's
     declared difference is held to its own rule on every graph.
   oracles:
@@ -279,7 +279,7 @@ color_smallest_last:
         two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         Not uniquely defined on the listed fixtures: Matula and Beck (1983) remove a node of least
-        degree at each step and do not say which of several, and another choice gives other colours
+        degree at each step; which of several is no part of the rule as this catalogue writes it, and another choice gives other colours
         there (scripts/tests/test_tie_choices.py tries them). No colouring is the answer;
         color_smallest_last_valid judges any colouring by its properties.
       note: >-
@@ -448,7 +448,7 @@ square_clustering:
         the published pairwise formula sum q / sum (a + q) over neighbour pairs
         (matching_definition_oracle.py); no value where the denominator is 0
       undefined_when: [directed]
-      undefined_reason: the pairwise formula is stated for undirected graphs, and no published directed form exists (NetworkX's directed values are wrong, F118)
+      undefined_reason: the pairwise formula is stated here for undirected graphs, and this catalogue has no directed form of it (NetworkX's directed values are wrong, F118)
     networkx:
       call: "nx.square_clustering(G)"
       expect: [{same_as: definition/square_clustering_as_networkx}]

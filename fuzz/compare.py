@@ -174,7 +174,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums", "modularity_matrix", "classical_scaling")
+               "path_sums", "modularity_matrix", "classical_scaling", "eigenvector_centralization")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -182,7 +182,7 @@ CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow
 # points NetworkX iterates to at its default tolerances; _nx_power_bound) a side with either key
 # is held to what its stopping rule leaves of the exact fixed point, and the definition, which
 # solves for the fixed point, to nothing beyond the flat tolerance.
-SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits", "nx_power")
+SIDED = ("eigenvector", "eigenpairs", "eigenvector_centralization", "pagerank", "hits", "nx_power")
 NX_POWER_MAX_NODES = 400
 NX_POWER_TOL = {"nxp_pagerank": 1e-6, "nxp_katz": 1e-6, "nxp_eigenvector": 1e-6, "nxp_hits": 1e-8}
 # The kind whose bound depends on the number a side adds to every distance (its `distance_offset`).
@@ -257,6 +257,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             step = power_step if power_step is not None else (
                 None if power_tol is None else n * float(power_tol))
             return _hits_bound(n, edges, directed, params, step)
+        if kind == "eigenvector_centralization":
+            return _centralization_bound(n, edges, directed, power_tol)
         if kind in SIDED:
             return _eigen_bound(kind, n, edges, directed, params, power_tol)
         if kind == "bonacich":
@@ -342,7 +344,8 @@ def _bonacich_bound(n, edges, directed, params):
 
 
 def _reciprocal_mean_bound(n, edges, directed, params):
-    """Compactness (fn compactness, unweighted): the mean of 1 / d(i, j) over the N = n (n - 1)
+    """Compactness (fn compactness, unweighted) and global efficiency (fn dm_index, index
+    global_efficiency), one number: the mean of 1 / d(i, j) over the N = n (n - 1)
     ordered pairs, d the hop distance (mode out; 1 / d = 0 for a pair not reached). Every term is
     positive and at most 1, so no cancellation: a side that rounds each 1 / d (u), adds the terms
     one after another in double precision in any order (recursive summation, relative error at
@@ -353,7 +356,7 @@ def _reciprocal_mean_bound(n, edges, directed, params):
     the bound is that mean times the factor. A side in exact arithmetic (the definition oracle)
     is within u, which the factor covers. Weighted compactness gets no bound: its distances are
     sums of weights, rounded before the reciprocal."""
-    if params.get("weighted") or n < 2:
+    if params.get("weighted") or n < 2 or params.get("index", "global_efficiency") != "global_efficiency":
         return None
     mode = params.get("mode", "out")
     adj = [set() for _ in range(n)]
@@ -392,7 +395,7 @@ def _reciprocal_mean_bound(n, edges, directed, params):
 PATH_SUMS_STEPS = 50_000_000      # sources times arcs a bound may relax
 
 
-def _path_sums_bound(n, edges, directed, params, offset):
+def _path_sums_bound(n, edges, directed, params, offset, totals=None):
     """Harmonic centrality sum_v 1 / d(i, v) and closeness r / sum_v d(i, v) on positive lengths
     (weights as lengths, or 1 / weight), the sums over the r nodes i reaches.
 
@@ -406,8 +409,24 @@ def _path_sums_bound(n, edges, directed, params, offset):
     the operations that scale it), and closeness moves by dS / (S - dS) of itself.
 
     The largest finite distance (diameter) moves by no more than the largest e, and the mean of the finite ones between two
-    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there."""
+    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there.
+
+    Borgatti's distance fragmentation without node v (kpp_single) is 1 - the mean over the others of their
+    normalized harmonic centrality x in the network without v: it moves by the mean of their bounds, 2 u of
+    the mean x (the mean of the x) and u (1 + the mean x) (the 1 - ). totals: a list that takes each x."""
     import heapq
+    if params["fn"] == "kpp_single":
+        if n * n * len(edges) > PATH_SUMS_STEPS:
+            return None
+        moved = []
+        for v in range(n):
+            x = []
+            b = _path_sums_bound(n - 1, [(a - (a > v), t - (t > v), w) for a, t, w in edges if v not in (a, t)], directed,
+                                 {**params, "fn": "harmonic", "normalized": True}, offset, x)
+            if b is None:
+                return None
+            moved.append((sum(b) + 3 * U * sum(x)) / max(n - 1, 1) + U)
+        return moved
     if n * len(edges) > PATH_SUMS_STEPS:
         return None
     strength = params.get("weights_as") == "strength"
@@ -456,6 +475,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             return None
         if params["fn"] == "harmonic":
             bounds.append(moved / (n - 1) if params.get("normalized") else moved)
+            if totals is not None:
+                totals.append(total / (n - 1) if params.get("normalized") else total)
         else:
             bounds.append((reached if params.get("normalized") else 1.0) / total * (moved / (total - moved) + 3 * U))
     if whole:
@@ -774,6 +795,41 @@ def _eigen_bound(kind, n, edges, directed, params, power_tol):
         else:
             vectors += [float(v) for v in got[0]]
     return values + flags + vectors
+
+
+def _centralization_bound(n, edges, directed, power_tol):
+    """Eigenvector centralization, C = sum_i (1 - x_i / M) / (n - 2), x the leading unit eigenvector read without direction (a
+    loop twice) and M its largest element: n - S / M over n - 2, S the sum of x.
+
+    With the notation of _eigen_bound a side has y = c x + s z, s z = R(theta) P r, and a common factor of y leaves S / M as
+    it is. The largest element of y is at some node m, whose x_m is at most M and at least M less twice the largest |s z_i|.
+    So S / M moves by at most the largest, over those m, of |1's z - (S / M) z_m| s / (c M - e), and by the form of s z that is
+    r delta / (delta - r) ||1'R - (S / M) R_m|| / (c M - e): on a cycle, where every node may be m, about sqrt(2 n) times
+    less than the errors of all elements added up. An element that the definition oracle sets to 0 (y below 1e-13) adds 1e-13;
+    the division, the n differences and their additions (n + 3) u n."""
+    import numpy as np
+    if not 3 <= n <= EIGEN_MAX_NODES:
+        return None
+    built = _eigen_matrix("eigenvector", n, edges, directed, {"fn": "eigenvector", "mode": "all", "scale": "max", "loops": "twice"})
+    vals, vecs = np.linalg.eigh(built[0])
+    norm, k = float(np.abs(vals).max()), n - 1
+    if vals[k] <= 1e-12:
+        return None
+    r = tau(n) * norm if power_tol is None else (norm + 1.0) * n * float(power_tol) + tau(n) * (float(np.abs(built[0]).sum(axis=1).max()) + 1.0)
+    got = _unit_vector_bound(vals, vecs, k, r, norm)
+    if got is None:
+        return None
+    e, x = got[0], np.abs(got[1])
+    em, top, total = float(e.max()), float(x.max()), float(x.sum())
+    if not top > 2 * em or not em <= CONDITIONED_MAX_EIGEN * top:
+        return None
+    gaps = np.delete(vals, k) - vals[k]
+    others, delta = np.delete(vecs, k, axis=1), float(np.abs(gaps).min())
+    rows = others.sum(axis=0) - total / top * others[x >= top - 2 * em]     # a row for each m, in the basis of the other eigenvectors
+    size = float(np.sqrt(((rows / gaps) ** 2).sum(axis=1)).max())
+    first = r * size * delta / (delta - r) * (1 + 4 * n * U * norm / delta)
+    small = int((x <= 1e-13 * top + 2 * e).sum())
+    return [(first / (top * (1 - (r / (delta - r)) ** 2) - em) + 1e-13 * small + (n + 3) * U * n) / (n - 2)]
 
 
 def _conductances(n, edges, params, as_resistance):
@@ -1597,8 +1653,8 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
     """The freedom of the entry's value on this graph when the entry declares `uniqueness` and the value
     is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
     repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
-    zero; `weights` are the edges', read by a weighted entry), or runner.equal_divisions Equals (several
-    partitions of highest modularity in one run), or a runner.eigen_space Space (a leading eigenvalue with
+    zero; `weights` are the edges', read by a weighted entry), or runner.equal_divisions Runs (tied
+    edges or partitions of equal modularity in Girvan and Newman's division), or a runner.eigen_space Space (a leading eigenvalue with
     several eigenvectors) or Slots (repeated eigenvalues among the pairs asked for). `params` overrides the entry's (an
     oracle's own `convention`)."""
     kind = spec.get("uniqueness")
@@ -1625,8 +1681,8 @@ def subspace_valid(spec: dict, ospec: dict, sp, values, other=None) -> tuple[boo
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
     valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
     with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
-    the nodes of zero component allow (runner.leading_eigen.check), or a partition of highest modularity
-    of the run (runner.equal_divisions.check), or a vector of the leading eigenspace, a power iteration's
+    the nodes of zero component allow (runner.leading_eigen.check), or the answer of a run of Girvan and
+    Newman's division (runner.equal_divisions.check), or a vector of the leading eigenspace, a power iteration's
     within what its `power_tol` leaves (runner.eigen_space.check).
 
     `other`: (entry, oracle block, values) of the same tool's other HITS vector on the graph. Hubs and

@@ -47,6 +47,8 @@ degree_distribution:
       call: "nx.degree_histogram(G) on the multigraph, numpy mean, var, min, max and the rank form of the Gini coefficient"
     igraph:
       call: "igraph::degree_distribution(g, mode = 'all', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = TRUE) and the rank form of the Gini coefficient in base R"
+    networkit:
+      call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), in and out added, on a directed network, else Graph.weightedDegree(v, countSelfLoopsTwice = True) on unit weights: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
 
 degree_distribution_noloops:
   non_numbers: [nan]
@@ -60,6 +62,8 @@ degree_distribution_noloops:
       call: "nx.degree_histogram on the multigraph without self-loops, numpy statistics"
     igraph:
       call: "igraph::degree_distribution(g, mode = 'all', loops = FALSE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'all', loops = FALSE) and the rank form of the Gini coefficient in base R"
+    networkit:
+      call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), in and out added, on a directed network, else Graph.weightedDegree(v, countSelfLoopsTwice = True) on unit weights, self-loops taken out: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
 
 degree_distribution_in:
   non_numbers: [nan]
@@ -73,6 +77,8 @@ degree_distribution_in:
       call: "the histogram of G.in_degree() on the multigraph (bincount), numpy statistics"
     igraph:
       call: "igraph::degree_distribution(g, mode = 'in', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'in', loops = TRUE) and the rank form of the Gini coefficient in base R"
+    networkit:
+      call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), outDeg = False: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
 
 degree_distribution_out:
   non_numbers: [nan]
@@ -86,6 +92,8 @@ degree_distribution_out:
       call: "the histogram of G.out_degree() on the multigraph (bincount), numpy statistics"
     igraph:
       call: "igraph::degree_distribution(g, mode = 'out', loops = TRUE) times n for the histogram; mean, population variance, min, max of igraph::degree(g, mode = 'out', loops = TRUE) and the rank form of the Gini coefficient in base R"
+    networkit:
+      call: "networkit.centrality.DegreeCentrality(g, ignoreSelfLoops = False), outDeg = True: the number of nodes with each degree, scipy.stats.describe for the mean, the population variance, the least and the largest, networkit.stats.gini for the Gini coefficient, which has no value where every degree is 0"
 
 krackhardt_dimensions:
   non_numbers: [nan]
@@ -423,6 +431,15 @@ simmelian_ties:
       call: "pairs i < j tied (both ways if directed) with a node k tied to both (both ways if directed)"
     networkx:
       call: "U = G.to_undirected(reciprocal=True) (G itself if undirected, loops removed); the edges of U with len(list(nx.common_neighbors(U, u, v))) > 0"
+    manynet:
+      call: "netrics::tie_is_simmelian(igraph::simplify(g)): the pairs i < j whose tie is TRUE"
+      undefined_on: [cycle7_dir, empty, pair, real_small_glottolog_chibchan, real_small_go_slim, single_node]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        netrics 1.2.0 stops ('names' attribute must be the same length as the vector) where the network has no
+        tie, and on a directed one where no arc closes a two-path of arcs (a -> k, k -> b, a -> b):
+        the arcs a -> b, b -> c alone are the smallest case. The answer, no Simmelian tie, is that of the
+        definition; the function does not give it.
 
 cocitation:
   params: {fn: cocitation, kind: cocitation}

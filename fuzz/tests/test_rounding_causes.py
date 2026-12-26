@@ -124,7 +124,7 @@ class Systems(unittest.TestCase):
 
     def test_a_node_that_feeds_on_itself(self):
         # node 2 takes 1 - e of its food from itself, e = 7.73e-4 / 30500.000773: its level is 1 + 1 / e
-        edges = saved("cx_trophic_levels_weighted--networkx--4bdc619c")
+        edges = [(2, 1, 0.397), (2, 2, 30500.0), (0, 2, 0.000773)]
         level = float(1 + (Fraction("0.000773") + 30500) / Fraction("0.000773"))
         bound = causes.derived("trophic_digits", 3, edges, True)
         self.assertLess(abs(39456664.29753112 - level), bound)      # NetworkX 3.7, off by 0.057
@@ -212,6 +212,27 @@ class Partitions(unittest.TestCase):
         self.assertEqual(causes.derived("leading_parts_spread", 6, [*pairs, (0, 3, 1.0)], True), 0)
         # a loop counts twice: one node with a loop and a pair joined twice share 2; the pair's sum is twice the node's
         self.assertEqual(causes.derived("leading_parts_spread", 3, [(0, 0, 1.0), (1, 2, 1.0), (2, 1, 1.0)], True), 3)
+
+    def test_a_shared_leading_eigenvalue_in_unit_vectors(self):
+        # case eigenvector--any--6671a84b: four ties that share no node
+        ties = [(0, 6, 1.0), (2, 4, 1.0), (3, 7, 1.0), (5, 1, 1.0)]
+        gt = [0.2528218300727177, -0.20464947931838712, 0.50254784604448, -0.3763580413508507,
+              0.50254784604448, -0.20464947931838715, 0.2528218300727177, -0.3763580413508507]
+        even = [0.3535533905932738] * 8
+
+        def explained(x, y, edges=ties, directed=False):
+            return holds("leading_eigenvalue_of_parts_unit", 8, edges, x, y, directed)
+        self.assertTrue(explained(gt, even))
+        off = [gt[0] + 1e-9, *gt[1:]]
+        for x, y in ((off, even), (gt, [even[0] + 1e-9, *even[1:]]), (even, gt), ([2 * v for v in gt], even), (gt, [0.0] * 8),
+                     ([-v for v in gt], even), ([NAN] * 8, even), (gt, [NAN] * 8)):
+            self.assertFalse(explained(x, y), (x, y))
+        self.assertFalse(explained(gt, even, [*ties, (0, 6, 1.0)]))      # one tie doubled has the eigenvalue alone
+        self.assertFalse(explained(gt, even, directed=True))
+        self.assertAlmostEqual(causes.derived("leading_parts_spread_unit", 8, ties, False), math.sqrt(2), 14)
+        self.assertEqual(causes.derived("leading_parts_spread_unit", 8, [*ties, (0, 6, 1.0)], False), 0)
+        # a loop counts once here: one node with a loop and a tie share the eigenvalue 1
+        self.assertAlmostEqual(causes.derived("leading_parts_spread_unit", 3, [(0, 0, 1.0), (1, 2, 1.0)], False), 2, 14)
 
     def test_a_p_value_on_the_level(self):
         # node 1: weights 8 and 2 (p = 1/5 for the 8)

@@ -192,7 +192,7 @@ reason = "shortest paths here need weights of zero or more"
 
 Such rows are `declined`: they do not fail the run, and they are never counted as agreed; the closing line gives their
 share. You are held to it: a value or a crash on such a graph is a failure. The kinds are `directed`, `undirected`,
-`weighted`, `negative_weights`, `zero_weights`, `fractional_weights`, `loops`, `multi_edges`, `isolates`,
+`weighted`, `negative_weights`, `negative_cycle`, `zero_weights`, `fractional_weights`, `loops`, `multi_edges`, `isolates`,
 `disconnected`, `not_strongly_connected`, `edgeless` and `one_node`.
 
 The exit code says the same to a script:

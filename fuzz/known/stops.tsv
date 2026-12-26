@@ -214,6 +214,7 @@ resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	one_node
 resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	NetworkX divides group betweenness by the pairs of nodes outside the group, of which there are none
 roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
+nx_power_networkx_oracle.py	^refused: PowerIterationFailedConvergence: power iteration failed to converge within		0	the iteration has not met its stopping rule within the steps of the call: two eigenvalues of nearly one size, a cap of few steps, or a Katz series that diverges
 nx_shims_networkx_oracle.py	^refused: NetworkXError: G is not Eulerian	disconnected	0	NetworkX asks for a connected graph: the doubled edges of two components have no circuit through both
 nx_shims_networkx_oracle.py	^refused: ValueError: more than 5000 orders		0	the orders are listed one by one to be compared as a set, up to the limit in the script
 spectral_matrices_networkx_oracle.py	^refused: MemoryError$	directed	0	the non-backtracking matrix has a row for each arc and is made dense: beyond the 4 GB of a script on thousands of arcs
@@ -294,6 +295,8 @@ networkit_oracle.py	^declined: edge ids are ambiguous with parallel edges or loo
 networkit_oracle.py	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 networkit_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 nx_order_definition_oracle.py	^declined: a negative weight: a negative product has no real geometric mean$		0	the formula divides by the value or takes a shortest path that does not exist
+nx_order_definition_oracle.py	^declined: a cycle of negative length: no shortest paths$	negative_cycle	0	the formula divides by the value or takes a shortest path that does not exist
+nx_order_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
 nx_order_definition_oracle.py	^declined: every weight 0: no largest one to share by$		0	the formula divides by the value or takes a shortest path that does not exist
 nx_order_definition_oracle.py	^declined: parallel edges, or a weight of 0 or below$		0	the formula divides by the value or takes a shortest path that does not exist
 nx_order_definition_oracle.py	^declined: the arcs weigh 0 together: a share of nothing$		0	the formula divides by the value or takes a shortest path that does not exist
@@ -340,9 +343,11 @@ r_topography.R	^declined: fewer than two nodes$		0	the measure is of what the gr
 r_topography.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_topography.R	^declined: sna gives NA or zeros: no leading eigenvector$		0	the tool has no value
 r_twomode.R	^declined: the measure needs two node sets, and the graph has no node types$		0	the entry is of networks with two node sets, and most graphs of the lane have one
-resilience_definition_oracle.py	^declined: a weight of 0 or below is no length here$		0	the formula divides by the value or takes a shortest path that does not exist
+resilience_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
+resilience_definition_oracle.py	^declined: no shortest paths, or two nodes at distance 0$		0	the formula divides by the value or takes a shortest path that does not exist
+resilience_definition_oracle.py	^declined: two nodes at distance 0$		0	the formula divides by the value or takes a shortest path that does not exist
 resilience_definition_oracle.py	^declined: more than 25 nodes$		26	size limit of the script: a maximum flow for each pair of nodes, and again without each node
-resilience_definition_oracle.py	^declined: more than 40 nodes$		41	size limit of the script: every pair of nodes is taken out in turn
+resilience_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: every pair of nodes is taken out in turn
 roles_definition_oracle.py	^declined: an eigenvalue of the scaling is repeated: the axes are not unique$		0	the definition leaves several answers, and the tools choose by their own order
 roles_definition_oracle.py	^declined: distances of 0 \(weights of 0 or below\): no reciprocal$		0	the formula divides by the value or takes a shortest path that does not exist
 roles_definition_oracle.py	^declined: edges of length 0 or below tie more shortest paths than are listed$		0	the paths are counted one by one, up to the limit in the script
@@ -395,6 +400,7 @@ planarity_networkx_oracle.py	^refused: the grid of the theorem exists from three
 resilience_networkx_oracle.py	^refused: ZeroDivisionError: (float )?division by zero$	no_two_paths	0	NetworkX divides by the nodes, or the pairs of nodes, outside the group, of which there are none
 steiner_networkx_oracle.py	^refused: no node: no terminals to join$	null_graph	0	the measure is of what the graph lacks
 structure_nx_networkx_oracle.py	^refused: a limit of this script, not of NetworkX: not asked above 20 edges$		0	the polynomials take twice as long for each edge more
+structure_nx_networkx_oracle.py	^declined: not a tournament: the function promises no path$		0	the documentation of the function speaks of tournaments alone
 approximation_networkx_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 bctpy_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 bctpy_oracle.py	^declined: no ties, or parallel ones, loops or a strength that is not positive$		0	the tool takes no such input
@@ -446,6 +452,8 @@ graphtool_centrality_oracle.py	^declined: more than one component$		0	the measur
 graphtool_centrality_oracle.py	^declined: one node: no step to take$		0	the measure is of what the graph lacks
 graphtool_centrality_oracle.py	^declined: a negative weight$	negative_weights	0	a conductance, a resistance or a probability is not negative
 graphtool_centrality_oracle.py	^declined: a resistance of 0$	zero_weights	0	the formula divides by the value
+graphtool_centrality_oracle.py	^declined: no edge, or no pair of nodes$		0	the measure is of what the graph lacks
+graphtool_centrality_oracle.py	^declined: a length of 0 or below$		0	shortest paths are counted along lengths above 0
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 approx_centrality_definition_oracle.py	^refused: group closeness needs a connected network of two nodes or more$		0	the measure is not defined on such a graph, and the definition says so
@@ -478,7 +486,7 @@ steiner_definition_oracle.py	^refused: no single answer: a disconnected network,
 trees_random_definition_oracle.py	^refused: a disconnected network has no spanning tree$		0	the measure is not defined on such a graph, and the definition says so
 flow_networkx_oracle.py	^ValueError: min\(\) iterable argument is empty|^IndexError: list index out of range	directed,fractional_weights	5	NetworkX's preflow_push is left with an excess that is rounding alone and has no arc to push it on (F351)
 centrality_extra_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
-core_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$	zero_weights	0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
+core_definition_oracle.py	^declined: more shortest paths over lengths of 0 than are listed one by one$		0	with lengths of 0 the shortest paths are listed one by one, up to 2 million steps
 centrality_extra_definition_oracle.py	^declined: lengths of 0 in a cycle of predecessors, which NetworkX's split walks without an end$	zero_weights	0	the reading of NetworkX's equal split has no answer to work out where its walk does not end
 centrality_extra_definition_oracle.py	^declined: a cycle of length 0: the load passed from predecessor to predecessor has no end$	zero_weights	0	arcs of length 0 close a cycle of shortest-path arcs
 connectivity_definition_oracle.py	^declined: more than 5000 edges$		0	size limit of the script: the k-components are found by cuts, each a flow computation
@@ -508,8 +516,11 @@ temporal_reticula_oracle.py	time limit		85	the time limit of one graph or the bu
 ergm_definition_oracle.py	time limit		69	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 r_ergm.R	^refused: the term .*(time limit|elapsed)		201	time limit of the script: a term gets 20 seconds
 temporal_definition_oracle.py	time limit		801	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+temporal_reticula_oracle.py	^declined: a window of fractions: the slots take whole times$		0	the tool is given whole times alone
 bctpy_oracle.py	^declined: no weight above 0 to scale the matrix by$	negative_weights	0	the toolbox asks for weights scaled to at most 1, and the largest entry of its matrix is 0
 r_ergm.R	^declined: more than 12 nodes$		13	size limit of the script: every cycle is counted, whose number grows exponentially
+r_ergm.R	^declined: a level of the node attribute does not occur, so ergm has fewer statistics than the entry has terms$		0	the attribute of a small network does not take every value the terms name
+r_roles.R	^declined: no ties: no leading eigenvector$	edgeless	0	the measure is of what the graph lacks
 traversal_b_networkx_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: every cycle is listed
 traversal_b_networkx_oracle.py	^declined: fractional weights: NetworkX's network simplex need not end on them$	fractional_weights	0	NetworkX documents its network simplex for whole numbers
 traversal_b_networkx_oracle.py	^declined: parallel edges: NetworkX's function takes no multigraph$	multi_edges	0	the function is not implemented for multigraphs

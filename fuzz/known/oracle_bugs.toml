@@ -102,7 +102,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O9"
 against = ["centiserve", "definition", "graphtool"]
-alone = ["centiserve", "graphtool"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 cause = "other_is_communicability_betweenness"
@@ -114,7 +113,6 @@ tool = "centiserve"
 class = "oracle_bug"
 group = "O9"
 against = ["definition", "graphtool", "networkx"]
-alone = ["graphtool", "networkx"]
 outside = true
 within = {derived = "communicability_rounding", nonfinite = "tool"}
 cause = "other_is_communicability_betweenness"
@@ -259,7 +257,6 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O15"
 against = ["definition", "pyigraph", "graphtool"]
-alone = ["pyigraph"]
 within = {abs = 2.0, nonfinite = "other"}
 gives = [0]
 cause = ["leading_modulus_tied_weighted", "other_is_perron_weighted"]
@@ -360,7 +357,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O20"
 against = ["definition", "graphblas", "rustworkx", "graphtool"]
-alone = ["rustworkx"]
 within = {abs = 1.4}
 cause = ["tool_of_another_eigenvalue", "other_is_perron"]
 outside = true
@@ -372,7 +368,6 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O20"
 against = ["definition", "graphblas", "rustworkx", "graphtool"]
-alone = ["rustworkx"]
 within = {abs = 1.4}
 cause = ["tool_of_another_eigenvalue_weighted", "other_is_perron_weighted"]
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
@@ -666,7 +661,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "resistance_digits"}
+within = {derived = "resistance_digits_grounded"}
 cause = "other_is_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
@@ -686,7 +681,7 @@ tool = "graphtool"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "networkx"]
-within = {derived = "effective_resistance_digits"}
+within = {derived = "effective_resistance_digits_grounded"}
 cause = "other_is_total_resistance"
 what = "Weights over many orders of magnitude: graph-tool's double-precision inverse of the Laplacian with one node removed loses the digits the Laplacian's condition number takes, as NetworkX's does (F191)"
 
@@ -863,6 +858,31 @@ cause = ["one_loop_all_weight", "other_is_largest_mean_weight"]
 # the script writes NA for the infinity Boost returns
 within = {abs = 0, nonfinite = "tool"}
 what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+# Triaged from the hosted fuzz of seed 20261225000 (the case graph tree_minimal_branching--networkx--d28cd5fd).
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+# the tool has a number, the definition none
+within = {nonfinite = "other"}
+other = [nan]
+cause = "bound_for_no_least_mean"
+what = "On a network without a cycle Boost's search ends at its bound, the sum of |cost|, and tells that by a comparison with the bound less 1e-8; from a sum of about 1.3e8 on that is the same double, and the bound itself is returned for the mean (F450)"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+# the tool has a number, the definition none
+within = {nonfinite = "other"}
+other = [nan]
+cause = "bound_for_no_largest_mean"
+what = "On a network without a cycle Boost's search ends at its bound, the sum of |cost| with its sign turned, and tells that by a comparison with the bound less 1e-8; from a sum of about 1.3e8 on that is the same double, and the bound itself is returned for the mean (F450)"
 
 # Found when the JGraphT driver joined the fuzz lane; fuzz.md, O34 and O35.
 [[key]]
@@ -1095,6 +1115,28 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O46"
 against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "bcapprox_all_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum and 2 for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_networkx_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["networkx"]
 outside = true
 within = {pairs = 2.4}
 cause = "lengths_tied"
@@ -1334,3 +1376,47 @@ when = ["multi_edges"]
 within = {labels = true}
 cause = "chord_beside_start_digest_five"
 what = "NetworkX's chordless_cycles misses a chord that is a pair of parallel edges where it joins the two neighbours of the node its search starts from (F352), so it lists cycles whose nodes carry more edges than the cycle, and whether it does hangs on the numbers of the nodes: 0 - 1 - 2 - 3 with 1 - 3 doubled comes back as chordless, with 0 - 2 doubled not"
+
+# Triaged from the hosted fuzz of seed 20261225000; fuzz.md, O7.
+[[key]]
+entry = "betweenness_weighted"
+tool = "boost"
+class = "oracle_bug"
+group = "O7"
+against = ["definition", "networkx", "igraph", "pyigraph", "networkit", "bctpy", "jgrapht", "bct", "graphtool"]
+when = ["zero_weights"]
+# as far as the two counts lie apart on the graph, both computed
+within = {derived = "zero_length_paths_through"}
+cause = "zero_length_edges_one_way"
+what = "Boost's Dijkstra search hands an edge to the count only while its far end is not settled, so of two nodes joined by an edge of length 0 the one settled first misses the paths that come by the other: 0.5, 0.25 and 0 on a triangle with one length 0 and two of 1, whose nodes 0 and 1 are alike and lie on half of the shortest paths of one pair each (F451)"
+
+# Triaged from the hosted fuzz of seed 20261225000 (m009_sbm, m011_bipartite, m000_isolates); fuzz.md, O60.
+[[key]]
+entry = "walktrap_merges"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "new_group_passed_over"
+what = "igraph's Walktrap passes over the pair of the smallest delta sigma where it holds a group made by a merge (F010), on any network and without a tie: the merges are held to that, and the definition's to the published rule"
+
+[[key]]
+entry = "walktrap_cut2"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {labels = true}
+cause = "two_groups_of_another_run"
+what = "As for walktrap_merges (F010), the merges cut at two groups: held to two groups that ties hold together and that keep the merges which no choice of igraph's can change"
+
+[[key]]
+entry = "walktrap_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O60"
+against = ["definition"]
+within = {abs = 0.067}
+cause = "best_level_of_another_run"
+what = "As for walktrap_merges (F010), with weights: the largest modularity along another run of merges, 0.0599 for 0.0607 on a network of 108 nodes; it was at most 0.034 away on 1,776 random weighted graphs of 8 to 120 nodes and is 0.0666 away on the karate club, and may be higher or lower"

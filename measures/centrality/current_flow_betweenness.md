@@ -30,7 +30,7 @@ Betweenness for a flow that spreads over all paths as an electric current does: 
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_current_flow_approx">Current flow approx</a></td><td><code>cx_current_flow_approx</code></td><td>1</td><td>The sampled-pairs estimate; random, compared as an estimate within its error.</td></tr><tr><td><a href="#cx_current_flow_subset">Current flow subset</a></td><td><code>cx_current_flow_subset</code></td><td>2</td><td>Pairs restricted to a source set and a target set instead of all pairs.</td></tr><tr><td><a href="#cx_current_flow">Current-flow betweenness of nodes and edges</a></td><td><code>cx_current_flow</code></td><td>3</td><td>Node and edge current-flow betweenness over all pairs (raw or normalized).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cx_current_flow_approx">Current flow approx</a></td><td><code>cx_current_flow_approx</code></td><td>1</td><td>The sampled-pairs estimate; random. The estimate over the pairs NetworkX draws is compared as it is, and the estimate at epsilon 0.05 is held to the exact value within that error.</td></tr><tr><td><a href="#cx_current_flow_subset">Current flow subset</a></td><td><code>cx_current_flow_subset</code></td><td>2</td><td>Pairs restricted to a source set and a target set instead of all pairs.</td></tr><tr><td><a href="#cx_current_flow">Current-flow betweenness of nodes and edges</a></td><td><code>cx_current_flow</code></td><td>3</td><td>Node and edge current-flow betweenness over all pairs (raw or normalized).</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -54,15 +54,15 @@ Measure id: `cx_current_flow_approx`. Original family: Centrality.
 
 **Definition.** Current-flow betweenness approximated from sampled pairs of nodes (random pairs or given ones).
 
-<p><strong>What is computed.</strong> The sampled-pairs estimate; random, compared as an estimate within its error.</p>
+<p><strong>What is computed.</strong> The sampled-pairs estimate; random. The estimate over the pairs NetworkX draws is compared as it is, and the estimate at epsilon 0.05 is held to the exact value within that error.</p>
 
 **Implementations**
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Compared with</th><th>Why, if not agrees, and any step before the comparison</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>the definition</td><td>Not judged: it is documented to differ, and no other source can confirm its value. <a href="#why-cx_current_flow_approx-networkx">details</a></td><td><code>approximate_current_flow_betweenness_centrality</code></td><td></td></tr></tbody></table></div>
 
-<details><summary>Values computed here for this measure: 1 (entries of the manifest, by tool)</summary>
+<details><summary>Values computed here for this measure: 2 (entries of the manifest, by tool)</summary>
 <ul>
-<li>NetworkX: <code>cx_cfb_approx</code></li>
+<li>NetworkX: <code>cx_cfb_approx</code>, <code>cx_cfb_approx_exact</code></li>
 </ul>
 </details>
 

@@ -580,7 +580,10 @@ katz_weighted:
         NetworKit iterates x <- alpha A^T (x + 1) + beta, so its scores solve Katz's equation with
         beta + alpha s_i in place of beta, s_i the in-degree (in-strength) of node i: up to 42 percent from the definition on the fixtures, and equal to it only where every node has the
         same in-degree (F063, a defect; the reading agrees with NetworKit 11.3 to 4e-16 on 400
-        random graphs).
+        random graphs). It stops when the lengths of two iterates differ by at most tol, whatever
+        the size of the scores: on a directed path of 11 nodes with weights from 1e-5 to 3e5 it stops
+        after 6 of the 10 steps, and node 0 has 0.00015622, where the equation it heads for gives
+        0.00015785. The reading stops there too.
 
 katz_igraph:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, loops: ignore, normalized: false}
@@ -1948,7 +1951,7 @@ ei_index_node_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops); no value without a tie (0 / 0)"
+      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count of loops); no value without a tie (0 / 0)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'node')"
       undefined_reason: >-

@@ -6,7 +6,7 @@ For each entry below and each fixture it applies to, NetworkX's own procedure (t
 script's function for the entry, unchanged) is run on the fixture with its nodes renamed by a
 permutation, and its answer is mapped back to the original names. If some renaming gives another
 answer, the procedure's result on that graph is fixed by the order in which Python iterates the
-nodes (set and dict order), which NetworkX does not document, and not by the graph: several
+nodes (set and dict order), and not by the graph: several
 answers fit the documented procedure, so the value is not uniquely defined there and may not
 stand as a reference. Such a fixture belongs in the entry's `differs_on`; the entry's property
 check (named in its reason) judges a candidate's answer instead. A fixture where no renaming

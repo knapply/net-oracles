@@ -35,8 +35,8 @@ swap_double:
         degrees are lost (F363, a defect). The definition asks only whether the graph has a swap.
       note: >-
         Self-loops are used up: a swap that takes a loop cannot be undone, for no swap makes one, so ten swaps can
-        end after fewer in a graph that has none left, and NetworkX refuses though the graph had a swap (the case
-        swap_double--networkx--abf1f2ed, 8 nodes, 6 edges and 2 loops: 2 of the 21 graphs that can be reached).
+        end after fewer in a graph that has none left, and NetworkX refuses though the graph had a swap (8
+        nodes, the edges 2-3, 0-6, 0-3, 0-4, 2-6, 1-6 and loops at 0 and 6: 2 of the 21 graphs that can be reached).
       undefined_on: [complete6, star8]
       undefined_reason: >-
         No swap exists: the definition tries every pair of edges and finds none. NetworkX's random search cannot

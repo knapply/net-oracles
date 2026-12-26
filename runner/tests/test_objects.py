@@ -20,6 +20,7 @@ CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object
 EXACT_TOOL = {"gt_fas_valid": "pyigraph", "gt_fvs_valid": "pyigraph", "gt_tsp_exact_valid": "jgrapht"}
 OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid_weighted",
              "gen_havel_hakimi", "gen_kleitman_wang",
+             "nx_kernighan_lin_valid", "st_hampath_valid",      # test_networkx_bisections_and_paths_give_the_reference
              # runner/tests/test_delivered_objects.py: on every fixture, with NetworkX's objects and Boost's
              "ap_nx_random_valid", "ap_tw_min_degree_valid", "bmatching_valid", "cr_cycle_valid", "cr_cycle_valid_karp",
              "gb_spanner_ok", "pl_embedding_darts", "pl_embedding_valid", "pl_kuratowski_contained", "pl_kuratowski_valid",
@@ -121,6 +122,18 @@ class OtherLineages(unittest.TestCase):
                 self.assertEqual(got, ref, (fixture, oracle))
                 n += 1
         self.assertGreater(n, 50)
+
+    def test_networkx_bisections_and_paths_give_the_reference(self):
+        for entry, check, least in (("nx_kernighan_lin", "kernighan_lin_valid", 15), ("st_hampath", "hamiltonian_path_valid", 1)):
+            n = 0
+            for p in sorted(glob.glob(os.path.join(HARNESS, "golden", "networkx", "*", entry + ".csv"))):
+                fixture = p.split(os.sep)[-2]
+                q = refs.golden_path(HARNESS, "networkx", fixture, entry + "_valid")
+                if os.path.exists(q):
+                    got = run(check, graph_of(self.common.load_fixture(fixture)), refs.parse_golden(p))
+                    self.assertEqual(got, refs.mode_values(refs.parse_golden(q), "values"), (entry, fixture))
+                    n += 1
+            self.assertGreaterEqual(n, least, entry)
 
     def test_networkx_anneal_tours_give_the_reference(self):
         spec = self.entries["ap_nx_anneal_valid"]

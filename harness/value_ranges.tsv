@@ -76,6 +76,7 @@ cut_measures_overlap	0	2*m+1	numbers of edge ends, or shares of them
 cx_cbc	0	1	the mean over node pairs of a share of their walks
 cx_cfb	0	1	the mean over node pairs of a share of the current
 cx_cfb_approx	0	2	a sampled mean over node pairs of a share of the current, at most 1 but for the sampling error
+cx_cfb_approx_exact	0	2	the same, at a smaller error
 cx_cfb_raw	0	n*n	each ordered pair of nodes adds at most 1
 cx_cfb_subset	0	1	the mean over node pairs of a share of the current
 cx_cfb_subset_nx	-1	1	the mean over node pairs of a share of the current, less the ends that NetworkX takes off

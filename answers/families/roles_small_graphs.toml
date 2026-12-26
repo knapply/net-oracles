@@ -1,0 +1,730 @@
+# Known answers: bridging, block fit, hierarchy and eigenvector centralization on small networks, worked by hand.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "roles_small_graphs"
+title = "Bridging coefficient and centrality, the fit of a blockmodel, Burt's hierarchy and eigenvector centralization on small networks"
+area = "roles"
+measure = "Hwang's bridging coefficient and bridging centrality; density and squared correlation of the ties with their block densities; the Coleman-Theil index of the constraint added by each contact, by numbers of ties and by weight; Freeman's centralization of the eigenvector centrality"
+covers = ["degree by distinct neighbours, betweenness by directed paths and with parallel edges as separate paths",
+          "tie strength from both directions, repeated arcs and weights",
+          "nodes and networks where a divisor is 0"]
+source = """Hwang, Kim, Ramanathan and Zhang (2008) for bridging; Burt (1992), Structural Holes, chapter 2, for hierarchy;
+Freeman (1979) for centralization. The block fit is the squared correlation of the off-diagonal ties with the
+densities of their blocks. Definitions as in harness/manifest/roles.yaml. No published worked example covers
+these networks; the values are worked here."""
+method = """Bridging coefficient: (1/d(v)) over the sum of 1/d(u) over the distinct neighbours u of v, d the number of
+distinct neighbours. Block fit: with p the overall density of N ordered pairs and p_b the density of a block of
+n_b pairs, R^2 = (sum n_b p_b^2 - N p^2)/(N p (1 - p)). Hierarchy: c_ij = (p_ij + sum_q p_iq p_qj)^2 for the N
+contacts j of i, r_j = c_ij over the mean of the c_ij, H = sum r_j ln r_j/(N ln N). Centralization: the sum of
+the differences to the largest entry, scaled to 1, over n - 2."""
+verified_by = ["worked by hand from the edge lists; compared with the reference outputs"]
+signed_by = []
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "bridging_coefficient"
+derivation = """Degrees 1, 2, ..., 2, 1. An end: (1/1)/(1/2) = 2. The node beside it: (1/2)/(1 + 1/2) = 1/3. The other six:
+(1/2)/(1/2 + 1/2) = 1/2."""
+value = ["2", "1/3", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/3", "2"]
+[[case.plant]]
+why = "the inverse degree alone"
+value = ["1", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "bridging_centrality"
+derivation = """Node i lies between the i nodes before it and the 9 - i after it: betweenness 0, 8, 14, 18, 20, 20, 18, 14, 8,
+0. Times the coefficients 2, 1/3, 1/2 (six times), 1/3, 2."""
+value = ["0", "8/3", "7", "9", "10", "10", "9", "7", "8/3", "0"]
+[[case.plant]]
+why = "ordered pairs"
+value = ["0", "16/3", "14", "18", "20", "20", "18", "14", "16/3", "0"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "bridging_coefficient"
+derivation = """Centre: (1/7)/(7 * 1) = 1/49. A leaf: 1/(1/7) = 7."""
+value = ["1/49", "7", "7", "7", "7", "7", "7", "7"]
+[[case.plant]]
+why = "the mean over the neighbours"
+value = ["1/7", "7", "7", "7", "7", "7", "7", "7"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "bridging_centrality"
+derivation = """The centre lies between the 21 pairs of leaves: 21 * 1/49 = 3/7. A leaf lies between none."""
+value = ["3/7", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "ordered pairs"
+value = ["6/7", "0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "normalized betweenness"
+value = ["1/49", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "bridging_coefficient"
+derivation = """Five neighbours of the same degree 5: (1/5)/(5 * 1/5) = 1/5."""
+value = ["1/5", "1/5", "1/5", "1/5", "1/5", "1/5"]
+[[case.plant]]
+why = "1"
+value = ["1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "bridging_centrality"
+derivation = """Every pair is tied: betweenness 0."""
+value = ["0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the coefficient alone"
+value = ["1/5", "1/5", "1/5", "1/5", "1/5", "1/5"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "bridging_coefficient"
+derivation = """Four distinct neighbours, each with four: (1/4)/(4 * 1/4) = 1/4."""
+value = ["1/4", "1/4", "1/4", "1/4", "1/4"]
+[[case.plant]]
+why = "arcs in and out counted: 1/8"
+value = ["1/8", "1/8", "1/8", "1/8", "1/8"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "bridging_centrality"
+derivation = """Every pair is tied both ways: betweenness 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "the coefficient alone"
+value = ["1/4", "1/4", "1/4", "1/4", "1/4"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "bridging_coefficient"
+derivation = """Two distinct neighbours, each with two: 1/2."""
+value = ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "1/2"]
+[[case.plant]]
+why = "successors only: 1"
+value = ["1", "1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "bridging_centrality"
+derivation = """Directed shortest paths. The pair at k steps has k - 1 nodes between, and there are seven pairs for each k = 1
+to 6: 7 * (0 + 1 + 2 + 3 + 4 + 5) = 105 over seven alike nodes, 15 each. Times 1/2."""
+value = ["15/2", "15/2", "15/2", "15/2", "15/2", "15/2", "15/2"]
+[[case.plant]]
+why = "direction ignored: 3 pairs, times 1/2"
+value = ["3/2", "3/2", "3/2", "3/2", "3/2", "3/2", "3/2"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "bridging_coefficient"
+derivation = """Two neighbours of degree 2: 1/2. Node 6 has no neighbour, 0/0."""
+value = ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "nan"]
+[[case.plant]]
+why = "0 for the node without a tie"
+value = ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2", "0"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "bridging_centrality"
+derivation = """No node of a triangle lies between others: 0. Node 6 has no coefficient and no value."""
+value = ["0", "0", "0", "0", "0", "0", "nan"]
+[[case.plant]]
+why = "0 for the node without a tie"
+value = ["0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "bridging_coefficient"
+derivation = """Distinct neighbours, loops left out: degrees 4, 3, 2, 3, 2, 2. Node 0 (1, 3, 4, 5): (1/4)/(1/3 + 1/3 + 1/2 +
+1/2) = 3/20. 1 (0, 2, 3) and 3 (0, 1, 2): (1/3)/(1/4 + 1/2 + 1/3) = 4/13. 2 (1, 3): (1/2)/(2/3) = 3/4. 4 (0, 5)
+and 5: (1/2)/(1/4 + 1/2) = 2/3."""
+value = ["3/20", "4/13", "3/4", "4/13", "2/3", "2/3"]
+[[case.plant]]
+why = "the loops and the double edge counted: degrees 5, 3, 6, 4, 2, 2"
+value = ["12/95", "20/37", "2/7", "5/14", "5/7", "5/7"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "bridging_centrality"
+derivation = """0 lies between 1, 2, 3 and 4, 5: six pairs, 6 * 3/20 = 9/10. From 2 to 0 (and on to 4 and 5) there is one path
+by 1 and there are two by 3, the edge 0-3 being there twice: over the three pairs 1 gets 3 * 1/3 = 1 and 3 gets
+2: 4/13 and 8/13. The others lie between none."""
+value = ["9/10", "4/13", "0", "8/13", "0", "0"]
+[[case.plant]]
+why = "the double edge as one path: 3/2 each"
+value = ["9/10", "6/13", "0", "6/13", "0", "0"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "bridging_coefficient"
+derivation = """Distinct neighbours: degrees 2, 2, 1, 2, 1, 2, 3, 1, 2. Nodes 0 and 1 (5, 6): (1/2)/(1/2 + 1/3) = 3/5. 2 (6):
+1/(1/3) = 3. 3 (7, 8): (1/2)/(1 + 1/2) = 1/3, and so 8 (3, 4). 4 (8) and 7 (3): 1/(1/2) = 2. 5 (0, 1): 1/2. 6
+(0, 1, 2): (1/3)/(1/2 + 1/2 + 1) = 1/6."""
+value = ["3/5", "3/5", "3", "1/3", "2", "1/2", "1/6", "2", "1/3"]
+[[case.plant]]
+why = "the double edge counted: 0 and 5 of degree 3"
+value = ["1/2", "3/4", "3", "1/3", "2", "2/5", "2/11", "2", "1/3"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "bridging_centrality"
+derivation = """The edge 0-5 is there twice. Pair 0-1: two paths by 5, one by 6. Pair 5-6: two by 0, one by 1. Pair 2-5: 6, then
+two by 0 and one by 1. Pairs 2-0 and 2-1: by 6. So 0: 2/3 + 2/3 = 4/3; 1: 2/3; 5: 2/3; 6: 1/3 + 1 + 2 = 10/3. On
+the path 4-8-3-7 both 8 and 3 lie between two pairs. Times the coefficients 3/5, 3/5, 1/2, 1/6, 1/3."""
+value = ["4/5", "2/5", "0", "2/3", "0", "1/3", "5/9", "0", "2/3"]
+[[case.plant]]
+why = "the double edge as one path"
+value = ["3/5", "3/5", "0", "2/3", "0", "1/4", "7/12", "0", "2/3"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "bridging_coefficient"
+derivation = """Degrees: 7 at node 2, 3 at 0, 4, 6 and 4 at 1, 3, 5, 7. 0, 4, 6: (1/3)/(1/3 + 1/3 + 1/7) = 7/17. 1, 3, 5, 7:
+(1/4)/(3/4 + 1/7) = 7/25. Node 2: (1/7)/(3/3 + 4/4) = 1/14."""
+value = ["7/17", "7/25", "1/14", "7/25", "7/17", "7/25", "7/17", "7/25"]
+[[case.plant]]
+why = "the inverse degree alone"
+value = ["1/3", "1/4", "1/7", "1/4", "1/3", "1/4", "1/3", "1/4"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "bridging_centrality"
+derivation = """Node 2 lies between the 3 * 4 = 12 pairs of the two cliques: 12/14 = 6/7. The others lie between none."""
+value = ["0", "0", "6/7", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "ordered pairs"
+value = ["0", "0", "12/7", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "bridging_coefficient"
+derivation = """Distinct neighbours in either direction: 0: 1, 2; 1: 0, 2, 3, 4; 2: 0, 1; 3: 1, 4; 4: 1, 3. Node 1: (1/4)/(4 *
+1/2) = 1/8. The others: (1/2)/(1/4 + 1/2) = 2/3."""
+value = ["2/3", "1/8", "2/3", "2/3", "2/3"]
+[[case.plant]]
+why = "arcs counted: degrees 3, 6, 2, 2, 3"
+value = ["1/2", "1/10", "1", "1", "1/2"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "bridging_centrality"
+derivation = """Directed shortest paths through node 1: 3-1-0, 3-1-2, 4-1-0, 4-1-2, each the only one but for the arc 4 to 1
+being there twice: 4 * 1/8 = 1/2. No other node lies between two."""
+value = ["0", "1/2", "0", "0", "0"]
+[[case.plant]]
+why = "the paths counted, not their share of a pair: six with the repeated arc"
+value = ["0", "3/4", "0", "0", "0"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "bridging_coefficient"
+derivation = """One neighbour each, of degree 1."""
+value = ["1", "1"]
+[[case.plant]]
+why = "no neighbour against the arc"
+value = ["1", "nan"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "bridging_centrality"
+derivation = """No node between: 0."""
+value = ["0", "0"]
+[[case.plant]]
+why = "the coefficient"
+value = ["1", "1"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bridging_coefficient"
+derivation = """No neighbour: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bridging_coefficient"
+derivation = """No node has a neighbour: 0/0."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bridging_centrality"
+derivation = """No neighbour: 0/0."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "bridging_centrality"
+derivation = """No node has a neighbour: 0/0."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "block_fit"
+derivation = """Blocks by node number mod 3: 4, 3 and 3 nodes. 9 ties in 45 pairs: density 1/5. Ties join different blocks: 0
+and 1: 0-1, 3-4, 6-7, 3 of 12 pairs; 1 and 2: 3 of 9; 2 and 0: 2-3, 5-6, 8-9, 3 of 12. The sum of the squared
+block densities over the 90 ordered pairs is 24/16 + 18/9 + 24/16 = 5. R^2 = (5 - 90/25)/(90 * 4/25) = 7/72."""
+value = ["1/5", "7/72"]
+[[case.plant]]
+why = "the correlation, not squared"
+value = ["1/5", "sqrt(7/72)"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "block_fit"
+derivation = """Blocks 0, 3, 6; 1, 4, 7; 2, 5. 7 ties in 28 pairs: 1/4. Densities: in the first block 2 of 3; first and second 3
+of 9; first and third 2 of 6. Sum of squares over the 56 ordered pairs: 6 * 4/9 + 18/9 + 12/9 = 6. R^2 = (6 -
+56/16)/(56 * 3/16) = 5/21."""
+value = ["1/4", "5/21"]
+[[case.plant]]
+why = "the correlation, not squared"
+value = ["1/4", "sqrt(5/21)"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "block_fit"
+derivation = """Every pair is tied: density 1, and the ties do not vary, so there is no correlation: 0/0."""
+value = ["1", "nan"]
+[[case.plant]]
+why = "a perfect fit"
+value = ["1", "1"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "block_fit"
+derivation = """Every pair is tied: density 1, and the ties do not vary, so there is no correlation: 0/0."""
+value = ["1", "nan"]
+[[case.plant]]
+why = "a perfect fit"
+value = ["1", "1"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "block_fit"
+derivation = """7 arcs in 42 ordered pairs: 1/6. Blocks 0, 3, 6; 1, 4; 2, 5. Arcs from block 0 to 0: 6 to 0, 1 of 6; 0 to 1: 2
+of 6; 1 to 2: 2 of 4; 2 to 0: 2 of 6. Sum of squares 6/36 + 6/9 + 4/4 + 6/9 = 5/2. R^2 = (5/2 - 42/36)/(42 *
+5/36) = 8/35."""
+value = ["1/6", "8/35"]
+[[case.plant]]
+why = "direction ignored: 7 of 21 pairs, sum of squares 16/3"
+value = ["1/3", "1/14"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "block_fit"
+derivation = """6 ties in 21 pairs: 2/7. Blocks 0, 3, 6; 1, 4; 2, 5. Ties between the blocks: 0 and 1: 2 of 6; 0 and 2: 2 of 6;
+1 and 2: 2 of 4. Sum of squares over the 42 ordered pairs 12/9 + 12/9 + 8/4 = 14/3. R^2 = (14/3 - 42 * 4/49)/(42
+* 10/49) = (26/21)/(60/7) = 13/90."""
+value = ["2/7", "13/90"]
+[[case.plant]]
+why = "the node without a tie left out"
+value = ["2/5", "1/6"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "block_fit"
+derivation = """The loops are left out and the double edge is one tie: 8 of 15 pairs. Blocks 0, 3; 1, 4; 2, 5. In the first
+block 1 of 1; first and second 0-1, 0-4, 1-3: 3 of 4; first and third 0-5, 2-3: 2 of 4; second and third 1-2,
+4-5: 2 of 4. Sum of squares over the 30 ordered pairs 2 + 8 * 9/16 + 8/4 + 8/4 = 21/2. R^2 = (21/2 - 30 *
+64/225)/(30 * 56/225) = (59/30)/(112/15) = 59/224."""
+value = ["8/15", "59/224"]
+[[case.plant]]
+why = "the double edge as two ties in the density"
+value = ["3/5", "59/224"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "block_fit"
+derivation = """The double edge is one tie: 8 of 36 pairs, 2/9. Blocks 0, 3, 6; 1, 4, 7; 2, 5, 8. In the first block 0-6: 1 of
+3; first and second 1-6, 3-7: 2 of 9; first and third 0-5, 2-6, 3-8: 3 of 9; second and third 1-5, 4-8: 2 of 9.
+Sum of squares over the 72 ordered pairs 6/9 + 72/81 + 18/9 + 72/81 = 40/9. R^2 = (40/9 - 32/9)/(72 * 14/81) =
+1/14."""
+value = ["2/9", "1/14"]
+[[case.plant]]
+why = "pairs within a mode left out of the density"
+value = ["2/5", "1/14"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "block_fit"
+derivation = """16 ties in 28 pairs: 4/7. Blocks 0, 3, 6; 1, 4, 7; 2, 5. Inside: 0-6, 1 of 3; 1-7, 1 of 3; 2-5, 1 of 1. First
+and second: 0-4, 1-3, 3-7, 4-6: 4 of 9; first and third: 0-2, 2-3, 3-5, 2-6: 4 of 6; second and third: 1-2, 1-5,
+2-4, 2-7, 5-7: 5 of 6. Sum of squares over the 56 ordered pairs 6/9 + 6/9 + 2 + 32/9 + 48/9 + 75/9 = 185/9. R^2
+= (185/9 - 56 * 16/49)/(56 * 12/49) = (143/63)/(96/7) = 143/864."""
+value = ["4/7", "143/864"]
+[[case.plant]]
+why = "the correlation, not squared"
+value = ["4/7", "sqrt(143/864)"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "block_fit"
+derivation = """The repeated arc is one tie: 7 of 20 ordered pairs. Blocks 0, 3; 1, 4; 2. From the first to the second: 0-1,
+3-1, 3-4: 3 of 4; back: 1-0: 1 of 4; within the second: 4-1: 1 of 2; first to third: 0-2: 1 of 2; second to
+third: 1-2: 1 of 2. Sum of squares 9/4 + 1/4 + 1/2 + 1/2 + 1/2 = 4. R^2 = (4 - 20 * 49/400)/(20 * 7 * 13/400) =
+(31/20)/(91/20) = 31/91."""
+value = ["7/20", "31/91"]
+[[case.plant]]
+why = "the repeated arc counted twice in the density"
+value = ["2/5", "31/91"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "block_fit"
+derivation = """One arc in two ordered pairs: 1/2. Each pair is a block of its own: the fit is exact, R^2 = 1."""
+value = ["1/2", "1"]
+[[case.plant]]
+why = "the arc read both ways"
+value = ["1", "nan"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "block_fit"
+derivation = """No tie: density 0, and nothing varies: 0/0."""
+value = ["0", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "block_fit"
+derivation = """No pair of nodes: 0/0 for both."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "nan"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "hierarchy"
+derivation = """An inner node has two contacts with half of its ties each and no tie between them: c = 1/4 for both, so the
+constraint is spread evenly: 0. The ends have one contact: ln 1 = 0 in the denominator, no value."""
+value = ["nan", "0", "0", "0", "0", "0", "0", "0", "0", "nan"]
+[[case.plant]]
+why = "the contacts' own constraint, not the constraint each contact adds, at node 1: 1 and 1/2 (F083)"
+value = ["nan", "(1*(4/3)*ln(4/3) + 1*(2/3)*ln(2/3))/(2*ln(2))", "0", "0", "0", "0", "0", "0", "0", "nan"]
+[[case.plant]]
+why = "0 for a node with one contact"
+value = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "hierarchy"
+derivation = """The centre has seven contacts that add (1/7)^2 each: 0. A leaf has one contact: no value."""
+value = ["0", "nan", "nan", "nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for a node with one contact"
+value = ["0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "hierarchy"
+derivation = """By symmetry every contact of a node adds the same constraint: 0."""
+value = ["0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1, constraint in one contact"
+value = ["1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "hierarchy"
+derivation = """By symmetry every contact of a node adds the same constraint: 0."""
+value = ["0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1, constraint in one contact"
+value = ["1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "hierarchy"
+derivation = """By symmetry every contact of a node adds the same constraint: 0."""
+value = ["0", "0", "0", "0", "0", "0", "0"]
+[[case.plant]]
+why = "1, constraint in one contact"
+value = ["1", "1", "1", "1", "1", "1", "1"]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "hierarchy"
+derivation = """Both contacts of a corner add (1/2 + 1/4)^2: 0. Node 6 has no contact."""
+value = ["0", "0", "0", "0", "0", "0", "nan"]
+[[case.plant]]
+why = "0 for the node without a contact"
+value = ["0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "hierarchy"
+derivation = """Node 0 has 2, 4, 6 with p = 1/3. By 2: 1/3 + 1/9 + 1/9 = 35/63; by 4 (and 6): 1/3 + 1/21 + 1/9 = 31/63. Squares
+1225 : 961 : 961, mean 1049. Node 1 has 2, 3, 5, 7 with p = 1/4. By 2: 1/4 + 3/16 = 49/112; by 3 (5, 7): 1/4 +
+1/28 + 2/16 = 46/112. Squares 2401 and three times 2116, mean 8749/4. Node 2 has p = 1/7. By 0, 4, 6: 1/7 * (1 +
+2/3) = 5/21; by 1, 3, 5, 7: 1/7 * (1 + 3/4) = 1/4. Squares 25/9 (three) and 49/16 (four) over 49, mean 247/84
+over 49: ratios 700/741 and 1029/988. Each value is the sum of r ln r over the contacts, r the square over the
+mean, divided by N ln N."""
+value = ["(1*(1225/1049)*ln(1225/1049) + 2*(961/1049)*ln(961/1049))/(3*ln(3))",
+         "(1*(9604/8749)*ln(9604/8749) + 3*(8464/8749)*ln(8464/8749))/(4*ln(4))",
+         "(3*(700/741)*ln(700/741) + 4*(1029/988)*ln(1029/988))/(7*ln(7))",
+         "(1*(9604/8749)*ln(9604/8749) + 3*(8464/8749)*ln(8464/8749))/(4*ln(4))",
+         "(1*(1225/1049)*ln(1225/1049) + 2*(961/1049)*ln(961/1049))/(3*ln(3))",
+         "(1*(9604/8749)*ln(9604/8749) + 3*(8464/8749)*ln(8464/8749))/(4*ln(4))",
+         "(1*(1225/1049)*ln(1225/1049) + 2*(961/1049)*ln(961/1049))/(3*ln(3))",
+         "(1*(9604/8749)*ln(9604/8749) + 3*(8464/8749)*ln(8464/8749))/(4*ln(4))"]
+[[case.plant]]
+why = "only direct ties, no indirect investment"
+value = ["0", "0", "0", "0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "hierarchy"
+derivation = """The loops are left out, the edge 0-3 counts twice: ties 5, 3, 2, 4, 2, 2. p from 0: 1/5 to 1, 4, 5 and 2/5 to 3;
+from 1: 1/3 to 0, 2, 3; from 2: 1/2 to 1, 3; from 3: 1/2 to 0, 1/4 to 1, 2; from 4 and 5: 1/2 to 0 and to each
+other. Node 0: by 1: 1/5 + 2/5 * 1/4 = 9/30; by 3: 2/5 + 1/5 * 1/3 = 14/30; by 4 and 5: 1/5 + 1/5 * 1/2 = 9/30.
+Node 1: by 0: 1/3 + 1/3 * 1/2 = 30/60; by 2: 1/3 + 1/12 = 25/60; by 3: 1/3 + 2/15 + 1/6 = 38/60. Node 2: by 1:
+1/2 + 1/8 = 15/24; by 3: 1/2 + 1/6 = 16/24. Node 3: by 0: 1/2 + 1/12 = 70/120; by 1: 1/4 + 1/10 + 1/8 = 57/120;
+by 2: 1/4 + 1/12 = 40/120. Node 4 (and 5): by 0: 1/2 + 1/4 = 15/20; by 5: 1/2 + 1/10 = 12/20. r is each square
+over their mean; the value is the sum of r ln r over N ln N."""
+value = ["(1*(784/439)*ln(784/439) + 3*(324/439)*ln(324/439))/(4*ln(4))",
+         "(1*(2700/2969)*ln(2700/2969) + 1*(1875/2969)*ln(1875/2969) + 1*(4332/2969)*ln(4332/2969))/(3*ln(3))",
+         "(1*(450/481)*ln(450/481) + 1*(512/481)*ln(512/481))/(2*ln(2))",
+         "(1*(14700/9749)*ln(14700/9749) + 1*(9747/9749)*ln(9747/9749) + 1*(4800/9749)*ln(4800/9749))/(3*ln(3))",
+         "(1*(50/41)*ln(50/41) + 1*(32/41)*ln(32/41))/(2*ln(2))",
+         "(1*(50/41)*ln(50/41) + 1*(32/41)*ln(32/41))/(2*ln(2))"]
+[[case.plant]]
+why = "the double edge counted once at node 4: 6/8 and 5/8"
+value = ["(1*(784/439)*ln(784/439) + 3*(324/439)*ln(324/439))/(4*ln(4))",
+         "(1*(2700/2969)*ln(2700/2969) + 1*(1875/2969)*ln(1875/2969) + 1*(4332/2969)*ln(4332/2969))/(3*ln(3))",
+         "(1*(450/481)*ln(450/481) + 1*(512/481)*ln(512/481))/(2*ln(2))",
+         "(1*(14700/9749)*ln(14700/9749) + 1*(9747/9749)*ln(9747/9749) + 1*(4800/9749)*ln(4800/9749))/(3*ln(3))",
+         "(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))",
+         "(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "hierarchy"
+derivation = """No contact of a node is tied to another: the constraint by a contact is p^2. The edge 0-5 counts twice. 0 has 5
+with 2/3 and 6 with 1/3, 5 has 0 with 2/3 and 1 with 1/3: squares 4 : 1, r = 8/5 and 2/5. 1, 3, 6 and 8 spread
+their ties evenly: 0. 2, 4 and 7 have one contact."""
+value = ["(1*(8/5)*ln(8/5) + 1*(2/5)*ln(2/5))/(2*ln(2))", "0", "nan", "0", "nan",
+         "(1*(8/5)*ln(8/5) + 1*(2/5)*ln(2/5))/(2*ln(2))", "0", "nan", "0"]
+[[case.plant]]
+why = "the double edge counted once"
+value = ["0", "0", "nan", "0", "nan", "0", "0", "nan", "0"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "hierarchy"
+derivation = """Tie strengths add both directions and repeated arcs: 0-1: 2, 0-2: 1, 1-2: 1, 1-3: 1, 1-4: 2, 3-4: 1. Node 0 (p
+2/3 to 1, 1/3 to 2): by 1: 2/3 + 1/3 * 1/2 = 15/18; by 2: 1/3 + 2/3 * 1/6 = 8/18. Node 4 is as node 0. Node 1
+(1/3 to 0 and 4, 1/6 to 2 and 3): by 0 and 4: 1/3 + 1/6 * 1/2 = 15/36; by 2 and 3: 1/6 + 1/3 * 1/3 = 10/36:
+squares 9 : 4. Node 2 (1/2 to 0 and 1): by 0: 1/2 + 1/2 * 1/3 = 4/6; by 1: 1/2 + 1/2 * 2/3 = 5/6. Node 3 is as
+node 2. The value is the sum of r ln r, r a square over their mean, over N ln N."""
+value = ["(1*(450/289)*ln(450/289) + 1*(128/289)*ln(128/289))/(2*ln(2))",
+         "(2*(18/13)*ln(18/13) + 2*(8/13)*ln(8/13))/(4*ln(4))",
+         "(1*(50/41)*ln(50/41) + 1*(32/41)*ln(32/41))/(2*ln(2))",
+         "(1*(50/41)*ln(50/41) + 1*(32/41)*ln(32/41))/(2*ln(2))",
+         "(1*(450/289)*ln(450/289) + 1*(128/289)*ln(128/289))/(2*ln(2))"]
+[[case.plant]]
+why = "arcs read as single ties: every node but 1 has 6/8 and 5/8"
+value = ["(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))", "0",
+         "(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))",
+         "(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))",
+         "(1*(72/61)*ln(72/61) + 1*(50/61)*ln(50/61))/(2*ln(2))"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "hierarchy"
+derivation = """No node has two contacts: N ln N is 0, no value."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "hierarchy"
+derivation = """No node has two contacts: N ln N is 0, no value."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "hierarchy"
+derivation = """No node has two contacts: N ln N is 0, no value."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for 0/0"
+value = ["0", "0", "0", "0", "0"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "hierarchy_weighted"
+derivation = """No contact of a node is tied to another: the constraint by a contact is the square of its share of the node's
+weight. 0: 5 with 3 and 6 with 3: 0. 1: 1 and 1: 0. 3: 7 with 1, 8 with 2: 1 : 4, r = 2/5, 8/5. 5: 0 with 3, 1
+with 1: 9 : 1, r = 9/5, 1/5. 6: 0 with 3, 1 with 1, 2 with 2: 9 : 1 : 4, r = 27/14, 3/14, 12/14. 8: 3 with 2, 4
+with 3: 4 : 9, r = 8/13, 18/13. 2, 4 and 7 have one contact."""
+value = ["0", "0", "nan", "(1*(8/5)*ln(8/5) + 1*(2/5)*ln(2/5))/(2*ln(2))", "nan",
+         "(1*(9/5)*ln(9/5) + 1*(1/5)*ln(1/5))/(2*ln(2))",
+         "(1*(27/14)*ln(27/14) + 1*(3/14)*ln(3/14) + 1*(6/7)*ln(6/7))/(3*ln(3))", "nan",
+         "(1*(8/13)*ln(8/13) + 1*(18/13)*ln(18/13))/(2*ln(2))"]
+[[case.plant]]
+why = "the shares not squared at node 3"
+value = ["0", "0", "nan", "(1*(2/3)*ln(2/3) + 1*(4/3)*ln(4/3))/(2*ln(2))", "nan",
+         "(1*(9/5)*ln(9/5) + 1*(1/5)*ln(1/5))/(2*ln(2))",
+         "(1*(27/14)*ln(27/14) + 1*(3/14)*ln(3/14) + 1*(6/7)*ln(6/7))/(3*ln(3))", "nan",
+         "(1*(8/13)*ln(8/13) + 1*(18/13)*ln(18/13))/(2*ln(2))"]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "centralization_eigenvector"
+derivation = """The leading eigenvector of a path of ten nodes is x_j = sin(pi j/11), j = 1 to 10, largest at j = 5. The ten
+entries add up to cot(pi/22) = sin(5 pi/11)/sin(pi/22), so scaled to maximum 1 they add up to 1/sin(pi/22).
+Value (10 - 1/sin(pi/22))/(10 - 2)."""
+value = "(10 - 1/sin(3.141592653589793/22))/8"
+[[case.plant]]
+why = "over n - 1"
+value = "(10 - 1/sin(3.141592653589793/22))/9"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "centralization_eigenvector"
+derivation = """Leading eigenvector 1 at the centre and 1/sqrt(7) at the seven leaves: 7 (1 - 1/sqrt(7))/(8 - 2) = (7 -
+sqrt(7))/6."""
+value = "(7 - sqrt(7))/6"
+[[case.plant]]
+why = "over n - 1"
+value = "(7 - sqrt(7))/7"
+[[case.plant]]
+why = "over the star's own sum"
+value = "1"
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "centralization_eigenvector"
+derivation = """All nodes are alike: the leading eigenvector is constant and no difference is left."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "centralization_eigenvector"
+derivation = """All nodes are alike: the leading eigenvector is constant and no difference is left."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "centralization_eigenvector"
+derivation = """All nodes are alike: the leading eigenvector is constant and no difference is left."""
+value = "0"
+[[case.plant]]
+why = "1"
+value = "1"
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "centralization_eigenvector"
+derivation = """Below three nodes the divisor n - 2 is 0 or below."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_eigenvector"
+derivation = """Below three nodes the divisor n - 2 is 0 or below."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_eigenvector"
+derivation = """Without a tie the matrix is 0 and has no leading eigenvector."""
+value = "nan"
+[[case.plant]]
+why = "0"
+value = "0"

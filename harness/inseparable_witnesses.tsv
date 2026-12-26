@@ -1,0 +1,75 @@
+# One network for each open pair of harness/inseparable.toml that tells the two entries apart, none of which is in
+# harness/fixtures (scripts/separation_witness.py, which finds them and works them out again).
+#   network      nodes, `directed` or `undirected`, the edges in order (from-to, or from-to:weight; `weighted` alone
+#                for a weighted network without edges), and where the network has two modes, the mode of each node
+#   read_as_*    where the two references part when they are compared as that entry is: the position in the
+#                compared numbers, the number of `entry` and the number of `with` (position `length`: how many
+#                numbers each has)
+entry	with	network	read_as_entry	read_as_with
+ap_node_connectivity_any	conn_node	7 directed 0-2:0.000121178 0-5:0.0185629 0-6:94552.8 1-3:40.3214 2-5:2.92961 2-6:9.07721e-05 3-4:2.01288e-05 4-0:8.60301 4-1:0.00582157 4-3:0.985415 5-0:2452.69 5-2:13.6058 6-0:83.9649 6-5:873.217	0 1.0 0.0	0 1.0 0.0
+automorphic_equivalence	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
+automorphism_orbits	cx_cbc	3 undirected 0-1:2.945741 modes 010	2 1.0 0.0	2 1.0 0.0
+automorphism_orbits	cx_cbc_as_graphtool	3 undirected 0-1:2.945741 modes 010	2 1.0 0.0	2 1.0 0.0
+automorphism_orbits_colored	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
+automorphism_orbits_multi	cx_second_order_as_networkx	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	1 1.0 0.0	0 0.0 3.7416573867739413
+average_clustering_onnela	average_clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	0 -0.5361785606383329 -0.8936309343972215	0 -0.5361785606383329 -0.8936309343972215
+betweenness_networkx_weighted	betweenness_weighted_as_bctpy	4 directed 1-0:1.0 2-1:0.0 3-1:3.0 3-2:3.0	1 2.0 1.0	1 2.0 1.0
+canonical_pairs	canonical_pairs_colored	3 undirected 0-1:2.945741 modes 010	1 1.0 0.0	1 1.0 0.0
+clustering_onnela	clustering_onnela_as_bctpy	4 undirected 0-1:2.0 1-3:0.0 0-3:-2.0 0-3:-2.0 1-2:2.0 0-2:-2.0 2-3:-1.0 0-3:-2.0	3 -0.3815714141844439 -1.1447142425533317	3 -0.3815714141844439 -1.1447142425533317
+color_independent_set	concor	3 undirected 0-1:2.945741 modes 010	2 0.0 3.0	2 0.0 2.0
+color_independent_set	concor_missing	3 undirected 0-1:2.945741 modes 010	2 0.0 2.0	1 1.0 0.0
+color_largest_first	color_saturation_largest_first	3 undirected 2-0:2341.56 0-0:0.176604 2-1:18161.4	0 0.0 1.0	0 0.0 1.0
+color_saturation_largest_first	color_saturation_whole_degree	3 directed 0-1 1-2	2 1.0 0.0	2 1.0 0.0
+color_saturation_largest_first	concor	3 directed 2-0:0.745133	1 0.0 3.0	1 0.0 1.0
+color_saturation_largest_first	concor_missing	3 undirected 0-1:2.945741 modes 010	2 0.0 2.0	1 1.0 0.0
+conn_k_edge_components_2	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
+conn_k_edge_components_3	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
+css_consensus_central	css_consensus_romney_batchelder	3 directed 2-0:0.745133	5 0.0 1.0	5 0.0 1.0
+cx_reaching_local_weighted	regular_equivalence_weighted	3 directed 2-0:0.745133	2 0.5 2.0	1 0.0 1.0
+ergm_terms_change_sums_bipartite	ergm_terms_change_sums_bipartite_as_ergm	3 undirected 0-1:2.945741 modes 010	length 116 117	length 116 117
+ergm_terms_stats_bipartite	ergm_terms_stats_bipartite_as_ergm	3 undirected 0-1:2.945741 modes 010	length 116 117	length 116 117
+ergm_terms_stats_directed	ergm_terms_stats_directed_as_ergm	3 directed 2-0:0.745133	length 261 260	length 261 260
+factions_errors_k2	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 1.0 0.745133	0 1.0 0.745133
+factions_errors_k3	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 1.0 0.745133	0 1.0 0.745133
+fast_greedy	louvain_modularity	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.26 0.3	0 0.26 0.3
+fast_greedy_weighted	optimal_modularity_weighted	6 undirected 2-1:0.435319 3-1:0.261396 4-2:4.184049 0-5:1.024419 5-1:2.865033 5-5:4.914346 4-1:4.461115 3-2:2.719824 0-4:0.084217 0-4:2.405704 0-2:2.486602 5-4:0.498668 5-2:0.363852	0 0.21899551535298914 0.22440399641324757	0 0.21899551535298914 0.22440399641324757
+gb_broadcast_time	pl_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
+gb_broadcast_time	st_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
+gb_edge_disjoint	gb_edge_disjoint_as_networkx	4 undirected 0-2:1.0 3-0:5.0 3-0:3.0 0-1:3.0	0 2.0 1.0	0 2.0 1.0
+gb_k_edge_subgraphs	nx_eppstein	3 undirected 0-1:2.945741 modes 010	length 3 2	length 3 8
+ged	ged_node_labels	3 undirected 0-1:2.945741 modes 010	0 2.0 3.0	0 2.0 3.0
+group_closeness_weighted	louvain_modularity_resolution	3 undirected 2-1:1.0 1-0:6.0	0 0.15384615384615385 0.5	0 0.15384615384615385 0.5
+gt_is_clique_even	gt_is_clique_even_mutual	3 directed 2-0:0.745133	0 1.0 0.0	0 1.0 0.0
+gt_tsp_christofides_tour	pl_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
+gt_tsp_christofides_tour	st_embedding	3 undirected 0-1:2.945741 modes 010	length 1 5	length 1 5
+leiden_cpm	leiden_cpm_quality	8 undirected 5-1:4.0 5-3:6.0 3-2:2.0 5-4:6.0 2-0:2.0 5-6:2.0 5-7:9.0	0 0.6142857142857143 0.5992857142857142	0 0.6142857142857143 0.5992857142857142
+leiden_modularity	leiden_quality	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.3 0.26	0 0.3 0.26
+leiden_modularity	louvain_modularity	7 undirected 6-3:1.0 0-3:7.0 5-3:5.0 5-6:2.0 2-3:8.0 2-5:3.0 4-3:6.0 4-0:6.0 1-6:2.0 1-4:2.0	0 0.155 0.125	0 0.155 0.125
+leiden_modularity	spinglass_quality	24 undirected 0-6 0-1 1-7 1-2 2-8 2-3 3-9 3-4 4-10 4-5 5-11 6-12 6-7 7-13 7-8 8-14 8-9 9-15 9-10 10-16 10-11 11-17 12-18 12-13 13-19 13-14 14-20 14-15 15-21 15-16 16-22 16-17 17-23 18-19 19-20 20-21 21-22 22-23	0 0.4868421052631579 0.46378116343490305	0 0.4868421052631579 0.46378116343490305
+leiden_quality	louvain_modularity	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.26 0.3	0 0.26 0.3
+leiden_quality	louvain_quality	8 undirected 1-0:5.0 0-2:7.0 0-7:3.0 1-3:7.0 3-6:9.0 3-7:1.0 5-6:9.0 6-7:4.0	0 0.21875 0.1625	0 0.21875 0.1625
+leiden_quality	optimal_modularity	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.26 0.3	0 0.26 0.3
+leiden_quality	spinglass_quality	12 undirected 0-1 0-3 0-11 1-2 1-4 2-3 2-9 3-8 4-5 4-6 5-9 5-10 6-7 6-9 7-8 7-11 8-10 10-11	0 0.26458333333333334 0.3333333333333333	0 0.26458333333333334 0.3333333333333333
+louvain_modularity	louvain_quality	6 undirected 1-2:9.0 2-4:5.0 4-3:4.0 3-0:7.0 0-5:6.0	0 0.3 0.274	0 0.3 0.274
+louvain_modularity	optimal_modularity	7 undirected 6-3:1.0 0-3:7.0 5-3:5.0 5-6:2.0 2-3:8.0 2-5:3.0 4-3:6.0 4-0:6.0 1-6:2.0 1-4:2.0	0 0.125 0.155	0 0.125 0.155
+louvain_modularity	spinglass_quality	8 undirected 0-1 0-5 1-2 1-3 3-4 4-7 5-6 6-2 2-7	0 0.19135802469135801 0.2222222222222222	0 0.19135802469135801 0.2222222222222222
+louvain_quality_weighted	optimal_modularity_weighted	3 undirected 2-0:1.0 0-1:-1.0	0 0.0 nan	0 0.0 nan
+nx_edge_betweenness_partition	voronoi_membership	3 undirected 0-2 1-2 1-0	2 2.0 0.0	2 2.0 0.0
+nx_edge_current_flow_partition	voronoi_membership	3 undirected 0-2 1-2 1-0	2 2.0 0.0	2 2.0 0.0
+nx_eppstein	regular_equivalence_seed	3 undirected 0-1:2.945741 modes 010	length 8 3	length 2 3
+nxp_hits	nxp_hits_as_networkx	8 undirected 0-1 0-5 1-2 1-3 3-4 4-7 5-6 6-2 2-7	13 0.0982787968721308 0.09827879731385579	13 0.0982787968721308 0.09827879731385579
+nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_none	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
+nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_original	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
+nxs_find_cycle_check_ignore_source	nxs_find_cycle_check_reverse	4 directed 3-2:2.0 1-3:9.0 1-2:6.0	0 1.0 0.0	0 1.0 0.0
+pagerank_weighted_as_graphblas	pagerank_weighted_as_jgrapht	3 undirected weighted	0 0.0 0.33333333333333337	0 0.0 0.33333333333333337
+pagerank_weighted_as_graphblas	pagerank_weighted_as_networkit	3 undirected 0-1:2.945741 modes 010	0 0.46511627906976744 0.33333333333333326	0 0.46511627906976744 0.33333333333333326
+pagerank_weighted_as_graphblas	pagerank_weighted_as_rustworkx	3 undirected weighted	0 0.0 0.33333333333333337	0 0.0 0.33333333333333337
+pagerank_weighted_as_jgrapht	pagerank_weighted_as_networkit	3 undirected 0-1:2.945741 modes 010	0 0.46511627906976744 0.33333333333333326	0 0.46511627906976744 0.33333333333333326
+pagerank_weighted_as_networkit	pagerank_weighted_as_rustworkx	3 undirected 0-1:2.945741 modes 010	0 0.33333333333333326 0.46511627906976744	0 0.33333333333333326 0.46511627906976744
+reference_lattice	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
+reference_random	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
+rws_nodes	rws_nodes_weighted	8 directed 0-1:0.0 1-2:2.0 1-3:1.0 7-5:2.0	1 4.0 1.0	1 4.0 1.0
+small_world_omega	twomode_density	5 undirected 4-2:2.0 3-0:1.0 3-1:2.0 3-2:1.0 4-0:1.0 modes 11100	0 1.0319140624999998 0.8333333333333334	0 1.0319140624999998 0.8333333333333334
+swap_double	swap_double_as_networkx	7 undirected 0-1 0-1 0-4 1-1 0-5 1-6 6-5 3-1 1-0 4-0 6-2 5-5 2-4	3 1.0 0.0	3 1.0 0.0
+tree_min_arborescence	tree_minimal_branching_as_networkx	3 directed 2-0:0.745133	0 nan 0.745133	0 nan 0.745133
+tree_minimal_branching	tree_minimal_branching_as_networkx	4 directed 3-3:2.12875e-05 2-1:1.08489 2-3:0.0178173 0-2:0.00125884 2-3:0.389484 1-1:1.48336e-06 2-1:397087.0	0 1.1039661399999998 1.1039661400718614	0 1.1039661399999998 1.1039661400718614

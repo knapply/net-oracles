@@ -155,9 +155,9 @@ conn_average_node:
         gt.average_vertex_connectivity(g) on the simple graph without loops (parallel edges merged)
         (graphtool_more_oracle.py)
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [one_node, null_graph]
       reason: >-
-        One node has no pair, and the mean of nothing has no value. graph-tool writes 0.
+        One node, or none, has no pair, and the mean of nothing has no value. graph-tool writes 0.
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}

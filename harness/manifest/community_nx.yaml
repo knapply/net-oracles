@@ -201,8 +201,8 @@ nx_kernighan_lin:
         two_triangles_isolate, twomode_weighted]
       undefined_reason: >-
         Kernighan and Lin (1970) exchange the pair of nodes of largest gain and keep the first k
-        exchanges of largest total, and do not say which of two equal pairs, or of two equal k, is
-        taken. On these networks two such orders end at different bisections, or the search over
+        exchanges of largest total; which of two equal pairs, or of two equal k, is no part of the
+        rule as this catalogue writes it. On these networks two such orders end at different bisections, or the search over
         them did not end within its limit (50,000 exchanges: gnp_und_sparse, les_miserables,
         real_small_senate_month, uniform_weights), and then nothing is claimed. Fewer than two
         nodes have no bisection. The networks of only_on are those that harness/forced.py finds,
@@ -223,7 +223,7 @@ nx_kernighan_lin:
         Lin exchange the best pair, so it can miss an exchange that lowers the cut.
         Not uniquely defined on the other listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each of them
+        starting points. On each of them
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -282,8 +282,17 @@ nx_label_propagation:
       only_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node,
         star8, two_triangles_isolate]
       undefined_reason: >-
-        Cordasco and Gargano (2010) update the colour classes of any proper colouring in turn, and
-        which colouring, and which of two equally frequent labels, is open. On these networks two
+        Not established. The colour classes of a proper colouring take turns, each node taking a
+        label most frequent among its neighbours. NetworkX's page names the method and Cordasco and
+        Gargano (2010), a paper that was not read here, and does not say which colouring, in which
+        order its classes move, or how labels are numbered; a comment in its code names the rule for
+        ties (keep the own label if it is among the most frequent, else the largest). With every
+        proper colouring allowed, one label for a whole connected part is always a right answer: let
+        a node r move first, to the largest label, that of a neighbour, and the others in the order
+        of their distance from r; each then sees that label at least as often as any other. So a
+        program that returns the components can never be told from the method, and on the networks of
+        only_on they are the one answer. A bound on the number of colours would change that: on
+        path10 one label is an end only from 5 colours on, on cycle7_dir from 4. On these networks two
         such runs end in different partitions, or a connected part that is not complete has more
         than 8 nodes, too many runs to follow, and nothing is claimed. The networks of only_on are
         those that harness/forced.py finds, not a choice.
@@ -303,7 +312,7 @@ nx_label_propagation:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -324,8 +333,8 @@ nx_greedy_modularity:
         single_node, star8, two_cliques, two_triangles_isolate, twomode_random, twomode_split]
       undefined_reason: >-
         Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
-        modularity most and do not say which of two merges of equal gain goes first, or whether a
-        merge of gain 0 is made. On these networks two such orders end in different partitions, or
+        modularity most; which of two merges of equal gain goes first, and whether a merge of gain 0
+        is made, is no part of the rule as this catalogue writes it. On these networks two such orders end in different partitions, or
         the search over them did not end within its limit (10,000 states:
         real_small_glottolog_chibchan, real_small_senate_month), and then nothing is claimed. The
         networks of only_on are those that harness/forced.py finds, not a choice.
@@ -345,7 +354,7 @@ nx_greedy_modularity:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -369,8 +378,8 @@ nx_greedy_modularity_res:
         twomode_random, twomode_split, twomode_weighted, weighted_dir]
       undefined_reason: >-
         Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
-        modularity most and do not say which of two merges of equal gain goes first, or whether a
-        merge of gain 0 is made. On these networks two such orders end in different partitions, or
+        modularity most; which of two merges of equal gain goes first, and whether a merge of gain 0
+        is made, is no part of the rule as this catalogue writes it. On these networks two such orders end in different partitions, or
         the search over them did not end within its limit (10,000 states: real_small_bea_use71,
         real_small_senate_month), and then nothing is claimed. The networks of only_on are those
         that harness/forced.py finds, not a choice.
@@ -390,7 +399,7 @@ nx_greedy_modularity_res:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -550,7 +559,7 @@ nx_seeded_labels:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
-        them (set and dict order), which NetworkX does not document. On each listed fixture
+        them (set and dict order). On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -614,7 +623,7 @@ nx_louvain_seeded:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
-        them (set and dict order), which NetworkX does not document. On each listed fixture
+        them (set and dict order). On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -676,7 +685,7 @@ nx_leiden_seeded:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
-        them (set and dict order), which NetworkX does not document. On each listed fixture
+        them (set and dict order). On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
@@ -747,7 +756,7 @@ nx_naive_greedy_exact:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),

@@ -70,4 +70,6 @@
 # 92 to 86 (estimates-held): six sides are held to the rule that gives the tool's own answer (runner/tool_rules.py):
 # NetworKit's disparity filter, both igraphs' Barrat coefficient with loops, centiserve's communicability betweenness,
 # tnet's weighted betweenness and NetworkX's periphery with lengths that are no whole numbers.
-unchecked = 86
+# 86 to 84: igraph's order of tied edges in Girvan and Newman's division is judged as a run of the division
+# (uniqueness: girvan_newman), no longer declared.
+unchecked = 84

@@ -4,121 +4,6 @@
 # (fuzz.md).
 
 [[key]]
-entry = "bb_disparity"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 2.0, nonfinite = "tool"}
-cause = "zero_ties_not_tested"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_disparity_kept"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {labels = true}
-cause = "zero_ties_not_tested"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_lans"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 0.67, nonfinite = "tool"}
-cause = "zero_ties_not_tested"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_mlf"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 3.3e-15, nonfinite = "tool"}
-cause = "zero_tie_rows"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_mlf_directed"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 2.2e-15, nonfinite = "tool"}
-cause = "zero_tie_rows"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_disparity_directed"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 2.0, nonfinite = "tool"}
-cause = "zero_ties_not_tested"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "bb_lans_directed"
-tool = "backbone"
-class = "convention"
-group = "C1"
-when = ["zero_weights"]
-within = {abs = 1.0, nonfinite = "tool"}
-cause = "zero_ties_not_tested"
-what = "backbone and zero weights"
-
-[[key]]
-entry = "blockmodel_criterion_generalized"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-against = ["definition"]
-when = ["weighted"]
-within = {pairs = 0.16}
-cause = "every_arc_a_tie"
-what = "The oracle script hands blockmodeling every arc as a tie, those of weight 0 and below included; the definition counts the arcs of positive weight"
-
-[[key]]
-entry = "blockmodel_criterion_regular"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-against = ["definition"]
-when = ["weighted"]
-within = {pairs = 0.32}
-cause = "every_arc_a_tie"
-what = "The oracle script hands blockmodeling every arc as a tie, those of weight 0 and below included; the definition counts the arcs of positive weight"
-
-[[key]]
-entry = "blockmodel_criterion_structural"
-tool = "blockmodeling"
-class = "convention"
-group = "C4"
-against = ["definition"]
-when = ["weighted"]
-within = {pairs = 0.44}
-cause = "every_arc_a_tie"
-what = "The oracle script hands blockmodeling every arc as a tie, those of weight 0 and below included; the definition counts the arcs of positive weight"
-
-[[key]]
-entry = "compare_adjusted_rand"
-tool = "igraph"
-class = "convention"
-group = "C5"
-against = ["cdlib", "definition"]
-within = {nonfinite = "tool"}
-gives = [nan]
-other = [1]
-cause = "small_blocks"
-what = "igraph's adjusted Rand index is NaN for two partitions into singletons, 0/0: both fixed partitions are that on two and on three nodes and on no larger graph (the manifest declares it by the same tags)"
-
-[[key]]
 entry = "cx_cfb"
 tool = "networkx"
 class = "convention"
@@ -387,9 +272,10 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
-within = {abs = 8.0, nonfinite = "any"}
-cause = "zero_strength_rows"
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+# no finite number on either side where they differ, but graph-tool's 0 at a node without a pair of neighbours
+within = {nonfinite = "any"}
+cause = "zero_strength_or_no_pair"
+what = "Weights that cancel leave a node of strength 0, where the ratio is a number over 0: no value by the definition, an infinity by graph-tool; beside it graph-tool gives 0 at a node with fewer than two neighbours, which the manifest declares"
 
 [[key]]
 entry = "constraint_weighted"
@@ -443,26 +329,6 @@ against = ["definition", "igraph"]
 within = {abs = 0.012}
 cause = "division_of_tied_edges"
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
-
-[[key]]
-entry = "cut_measures_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {nonfinite = "any"}
-cause = "both_infinite_rows"
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "eigenvector_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {nonfinite = "any"}
-cause = "no_perron_vector"
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
 [[key]]
@@ -815,9 +681,9 @@ tool = "*"
 against = ["leidenalg", "pyigraph"]
 class = "convention"
 group = "C34"
-# (quality, number of groups) row by row, each sample sorted by both: twice the largest seen on the graphs and
-# fixtures where the laws differ (0.026 and 8); the cause holds the means
-within = {abs = [0.052, 16.0]}
+# the cause judges every row, the rows of the sorted samples against each other and the means, by bounds that grow with
+# the network as a number of groups does
+within = {derived = "group_number_span"}
 cause = "stable_cpm_laws"
 what = "The two laws differ and no side is the established one, as for leiden_seeds: on a path of 427 nodes leidenalg's partitions have 98.2 groups in the mean and python-igraph's 96.7 (p 2.7e-8 on seeds 0..199, 1.3e-9 and 6.2e-10 on the next two blocks of 200) at one mean CPM quality to 0.00014, and all are connected, node optimal, gamma-separated and dense"
 
@@ -1073,6 +939,19 @@ cause = "leading_eigenvalue_of_parts"
 outside = true
 what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
+# The case of the key above, in the entry of unit vectors; fuzz.md, C53.
+[[key]]
+entry = "eigenvector_networkx"
+tool = "graphtool"
+class = "convention"
+group = "C53"
+against = ["definition", "graphblas", "networkx", "rustworkx"]
+when = ["undirected"]
+within = {derived = "leading_parts_spread_unit"}
+cause = "leading_eigenvalue_of_parts_unit"
+outside = true
+what = "As for eigenvector: on four ties that share no node graph-tool's Lanczos method weighs two of them below 0 (-0.20 and -0.38), rustworkx and graphblas-algorithms, whose iterations begin with equal scores, give 0.354 at every node, each an eigenvector of the eigenvalue 1"
+
 # graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
 [[key]]
 entry = "flow_min_cut_smallest"
@@ -1165,3 +1044,25 @@ when = ["negative_weights"]
 within = {derived = "leading_vector_top"}
 cause = "iteration_ends_at_the_negative"
 what = "The sign of the leading eigenvector where negative weights give it entries of both signs. The entry takes the sign that makes the sum positive, as NetworkX's eigenvector_centrality_numpy does; graphblas-algorithms runs NetworkX's other function, eigenvector_centrality, a power iteration from equal numbers, which on a digraph can end at the negative (-0.3241, -0.8337, 0.4471 for 0.3241, 0.8337, -0.4471 on three nodes). No document names a sign"
+
+# Triaged from the hosted fuzz of seed 20261225000; fuzz.md, C60.
+[[key]]
+entry = "closeness_weighted"
+tool = "*"
+class = "convention"
+group = "C60"
+when = ["zero_weights"]
+within = {nonfinite = "any"}
+cause = "nobody_away"
+what = "A node that reaches others, all at distance 0: the sum of its distances is 0 and has no reciprocal, so the definition writes no value for the network; JGraphT gives infinity and NetworKit 0"
+
+# Triaged from the hosted fuzz of seed 20261225000 (l003_power_law); fuzz.md, C61.
+[[key]]
+entry = "wl_subgraph_classes"
+tool = "networkx"
+class = "convention"
+group = "C61"
+against = ["definition", "sknetwork"]
+within = {labels = true}
+cause = "degrees_joined_without_a_mark"
+what = "NetworkX hashes a node's label and its neighbours' joined without a mark between them, and the first labels are the degrees in digits, so a node of degree 2 beside degrees 1 and 12 reads 2112 like one beside 11 and 2, and the two get one hash after two rounds (F452)"

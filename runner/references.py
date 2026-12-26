@@ -457,9 +457,28 @@ def input_independent(path=CONSTANT_LIST):
 
 def classed_constant(refs, names=None, path=CONSTANT_LIST):
     """constant_references less the input-independent names: the golden names whose rows are no
-    value check (match_constant in the verify lane, counted apart by corroboration and agreement)."""
+    value check (match_constant in the verify lane, counted apart by corroboration and agreement). With them the
+    entries whose reference is a trivial answer everywhere (trivial_references)."""
     skip = input_independent(path)
-    return {k: v for k, v in constant_references(refs, names).items() if k not in skip}
+    out = {k: v for k, v in constant_references(refs, names).items() if k not in skip}
+    for k, rule in trivial_references().items():
+        if names is None or k in names:
+            out.setdefault(k, (rule, 0))
+    return out
+
+
+TRIVIAL_LIST = os.path.join(os.path.dirname(CONSTANT_LIST), "trivial_references.tsv")
+UNCHECKED = ("fixtures", "unsettled")
+
+
+def trivial_references(path=TRIVIAL_LIST):
+    """{golden name: the rule} of the entries whose reference is a trivial answer, such as the components, on every
+    network that has one, where that says nothing about a candidate (scripts/trivial_references.py)."""
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+    return {r[0]: r[1] for r in rows[1:] if r[2] in UNCHECKED}
 
 
 def file_digest(path):

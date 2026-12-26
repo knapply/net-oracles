@@ -147,7 +147,7 @@ class Paths:
     """Exact all-pairs distances (Floyd-Warshall in rationals), the shortest
     length and number of shortest parallel arcs of every ordered pair, and
     path counts. `negative_cycle` is True when a cycle of negative length exists
-    (a negative loop, or a distance from a node to itself that comes out
+    (a negative loop on a node with other ties, or a distance from a node to itself that comes out
     negative; an undirected edge of negative length is such a cycle, walked along
     and back): a walk round it can be repeated without end, so no shortest path
     exists, and Floyd-Warshall's numbers then depend on its order of updates.
@@ -160,12 +160,13 @@ class Paths:
         self.n = n
         lens = [Fraction(fx.weights[e]) if weighted else Fraction(1) for e in range(len(fx.src))]
         self.edge_len = lens
-        negative_loop = False
+        negative_loops = set()
         arcs = {}
         for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             pairs = [(a, b)] if fx.directed else [(a, b), (b, a)]
             if a == b:
-                negative_loop = negative_loop or lens[e] < 0
+                if lens[e] < 0:
+                    negative_loops.add(a)
                 continue
             for p in set(pairs):
                 L = lens[e]
@@ -185,7 +186,8 @@ class Paths:
         self.into = {v: [] for v in range(n)}
         for u, v in arcs:
             self.into[v].append(u)
-        self.negative_cycle = negative_loop or any(d[v][v] < 0 for v in range(n))
+        self.negative_cycle = (any(v in negative_loops for arc in arcs for v in arc)
+                               or any(d[v][v] < 0 for v in range(n)))
         self.sigma = []
         self.order = []
         self.listed = None
@@ -298,8 +300,8 @@ def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
                 over the (n - 1)(n - 2) pairs of other nodes (n (n - 1) with the endpoints)
     sets        a source and a target set: the sum over s in S and t in T itself (Brandes 2008), or
                 normalized, over the same number of pairs
-    pivots      k sampled sources: n / k times the sum over them (Brandes and Pich 2007), then as
-                unordered
+    pivots      k sampled sources: n / k times the sum over them (graph-tool's documentation, with Brandes and
+                Pich 2007), then as unordered
 
     No value where that number of pairs is 0. NetworkX's own factors (networkx, networkx_subset) are
     for its readings (manifest/readings.yaml)."""
@@ -625,7 +627,8 @@ def current_flow(fx, e):
         return [UNDEFINED] * (m if edges else n)
     pairs, x = edge_currents(c, laplacian.pinv(c))
     normalized = e.get("normalized", True)
-    fn = e["fn"]
+    # cx_cfb_approx_exact: the measure itself, over all pairs, which the tool's estimate is held to
+    fn = "cx_current_flow" if e.get("against") == "exact" else e["fn"]
     node = np.zeros(n)
     pair_cur = np.zeros((n, n))
     if fn == "cx_current_flow":

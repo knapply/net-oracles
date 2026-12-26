@@ -112,13 +112,18 @@ alone where it answered, else every side that is not of the library of x or y (S
     one agrees with x and not with y      the key is contradicted
     one agrees with y and not with x      the blame is borne out (two answers of one leading singular subspace agree)
     the definition oracle agrees with neither   the pair of y with it is a key of its own, triaged there
-    none decides                          the key explains the pair only where its `alone` names y,
-                                          the sides it was triaged against with nobody else to ask
+    none decides                          the key explains the pair where its `cause` works out the right value too and
+                                          holds y to it (causes.computes_other), which is all that a third side could say,
+                                          else only where its `alone` names y, the sides it was triaged against with
+                                          nobody else to ask
 
 Two sides whose difference a key names none of (`tool = "*"`) and whose `against` lists them both count as agreeing
 here: where the laws of two libraries' seed samples differ though each answer of both is a correct one, both bear out
 that a third library's sample is short of them. A side that agrees with one of the pair outright and differs from the
 other counts for the first alone, whatever a key says of that difference.
+
+Two tools that are each off the definition by a key of their own, with a cause that computes the value, are known by the
+two keys together (each_known): each value is judged against the definition, so nothing but the two reasons is left.
 
 (y itself the definition oracle: nobody is asked.) The status is `changed` when keys apply and every one of them is
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
@@ -169,7 +174,7 @@ one: a node with component zero in the leading eigenvector of a division may go
 to either side. The outcome has the same name and the same rule: a side passes
 with a partition (or the modularity of one) that those nodes allow, and with no
 other. On one with `uniqueness: girvan_newman` (runner/equal_divisions.py) a side
-passes with any partition of the run that has exactly the highest modularity.
+passes with the answer of any run of the division, whichever of the tied edges goes first.
 On one with `uniqueness: eigenvector` (runner/eigen_space.py) a side passes with any
 vector of the space of the leading eigenvalue; with `uniqueness: eigenpairs` a vector
 of a repeated eigenvalue's space counts as the NA that the references write for it.
@@ -451,32 +456,31 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     an `expect` that states a property."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
-    ra, aa = tolerance(spec, oa)
-    rb, ab = tolerance(spec, ob)
+    rel, room = pair_tolerance(spec, oa, ob)
     if ma in BOUNDS or mb in BOUNDS:
         x, y = flat_values(va, "values"), flat_values(vb, "values")
         why = "values that are no numbers" if x is None or y is None else pmod.limited(
-            x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": 2 * max(aa, ab), "rel": 2 * max(ra, rb)}, rng() if rng else None)
+            x[0], y[0], pmod.how(spec, oa), pmod.how(spec, ob), {"abs": room, "rel": rel}, rng() if rng else None)
         if not why:
             return "bound", ""
         declares = [o for o in (oa, ob) if documented(o, graph, tags)]
         if declares and all(o.get("expect") for o in declares):     # words alone never let a value pass a limit
-            ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
+            ok, more = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, rel, room, named, rng, prove)
             if ok is not False:
                 return (pmod.DOCUMENTED, f"{more}; {why}" if more else why) if ok else (pmod.UNTESTED, more[:400])
         return "differs", why
-    ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+    ok, detail = compare(va, vb, mode, rel, room, bool(oa.get("partial")),
                          bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
     if ok:
         return "agree", ""
     bounds = cond(oa, ob) if cond is not None and mode == "values" else None
     if bounds is not None:
-        ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
+        ok, detail = compare(va, vb, mode, rel, room, bool(oa.get("partial")),
                              bool(ob.get("partial")), (a, b), None, bounds)
         if ok:
             return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
-        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng, prove)
+        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, rel, room, named, rng, prove)
         if ok:
             return pmod.DOCUMENTED, f"{why}; {detail}" if why else detail
         if ok is None:
@@ -1383,7 +1387,7 @@ def blame(r: dict, other: str, outcomes: dict, witnesses: list[str], alike=lambd
         return "contradicted"
     if (False, True) in votes or (asked == [DEFINITION] and t != DEFINITION and (True, True) not in votes):
         return "borne out"
-    return "borne out" if other in r.get("alone", ()) else "open"
+    return "borne out" if other in r.get("alone", ()) or cmod.computes_other(cause_names(r)) else "open"
 
 
 def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_of=None) -> tuple[str, list[dict]]:
@@ -1412,7 +1416,27 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None, fits_
         return "known", standing
     if said and all(how == "contradicted" for _r, how in said):
         return "changed", recs
-    return "unknown", []
+    both = each_known(known, entry, a, b, outcomes, st, tags, fits_of)
+    return ("known", both) if both else ("unknown", [])
+
+
+def each_known(known, entry, a, b, outcomes, st, tags, fits_of) -> list[dict]:
+    """The keys of two tools that are each off the definition for a reason of their own (one lost digits, the other gives a
+    loop current): the two then differ by both reasons, which no key of one of them covers. Each side is judged against the
+    definition, by keys that blame the tool and compute the value (`cause`); [] where one side is not explained so."""
+    if DEFINITION in (a, b) or fits_of is None or not isinstance(st.get(DEFINITION), list):
+        return []
+    out: list[dict] = []
+    for x in (a, b):
+        pair = tuple(sorted((DEFINITION, x)))
+        if outcomes.get(pair, ("",))[0] != "differs":
+            return []
+        status, recs = resolve(known, entry, *pair, outcomes, st, tags, fits_of(*pair), fits_of)
+        recs = [r for r in recs if r["tool"] == x and cause_names(r)]
+        if status != "known" or not recs:
+            return []
+        out += recs
+    return out
 
 
 def tool_versions(vdir: Path) -> dict[str, str]:
@@ -1511,6 +1535,12 @@ def settled(case: dict, rows: list[dict], sides: dict) -> str:
     return "not reproduced: settled, and fewer than two sides ran"
 
 
+def theirs(r: dict, tool: str) -> bool:
+    """Whether a row is a difference that the other side's block declares and the tool's does not: it says nothing of the
+    tool, nor of a case about it."""
+    return r["outcome"] in pmod.AS_DECLARED and tool != ANY and bool(r.get("documented_by")) and tool not in r["documented_by"]
+
+
 def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, tols=None) -> list[dict]:
     out = []
     for g in graphs:
@@ -1540,7 +1570,8 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 res = reason
             elif hit:
                 res = "reproduced"
-            elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 and not rows:
+            elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 \
+                    and all(theirs(r, case["tool"]) for r in rows):
                 res = "not unique: " + case["not_unique"]
             elif rows:
                 res = "not reproduced: " + "; ".join(sorted({f"{r['a']}/{r['b']} {r['outcome']} {r['status']}"

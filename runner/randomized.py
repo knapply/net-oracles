@@ -511,7 +511,8 @@ def plant_rows(cand, refs_dir, cfg, out_dir, quiet, targets, seeds=None, threads
         tool = {f"canary_{pid}": cand.fault_tool(dict(fault, **how))}
         rows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, pid), only={entry}, fixtures={fixture},
                            seeds=seeds, tool=tool, quiet=quiet, threads=threads)
-        hit = [x for x in rows if x.id.split("/")[-1].split(":")[0] in layers_hit and x.outcome == FAIL]
+        layer = lambda x: x.id.split("/")[-1].split(":")[0]
+        hit = sorted((x for x in rows if layer(x) in layers_hit and x.outcome == FAIL), key=lambda x: layers_hit.index(layer(x)))
         detail = f"{hit[0].id.split('/')[-1]}: {hit[0].detail}" if hit else "not flagged: " + "; ".join(
             f"{x.id.split('/')[-1]} {x.outcome}" for x in rows)
         out.append(judgemod.Row(f"canary-{pid}/{entry}/{fixture}", "plant",
@@ -906,7 +907,8 @@ def selftest(tmp, cfg):
              "RNOND": "answers differ under a fixed seed"}
     for row, (pid, _f, layers_hit) in zip(plant_rows(cand, refs_dir, cfg, out_dir, True, targets, threads=2), PLANTS):
         got = row.detail.split(":")[0] if row.klass == "pass" else row.outcome
-        res.append((pid, "/".join(layers_hit), got, notes[pid], row.klass == "pass"))
+        # the entry of the selftest holds every layer, so the first one a plant targets is the one that must see it
+        res.append((pid, layers_hit[0], got, notes[pid], row.klass == "pass" and got.split()[0] == layers_hit[0]))
     tool = {SUBJECT: cand.fault_tool({"fault": MUTATIONS["all"]})}
     mrows, _ = run_lane(cand, refs_dir, cfg, os.path.join(out_dir, "mut"), tool=tool, quiet=True, threads=2)
     surv = [s for s in mutation_survivors(mrows) if s[1] == "unexplained"]

@@ -17,8 +17,9 @@ out_cluster from that event gives the times at which each node is reached,
 the earliest of which is the arrival over walks beginning with it; arrivals
 after the window's end are dropped. Fewest contacts are the hop counts of
 shortest_path_lengths_from in reticula's event graph, plus one for the first
-contact. The earliest arrival, latest departure and fastest duration are the
-minimum or maximum over first contacts, reach counts the reached nodes, and
+contact. The earliest arrival and the fastest duration are the minimum over
+first contacts; the latest departure is the earliest arrival with the time
+read backwards (latest_departure below); reach counts the reached nodes, and
 Pan and Saramaki's closeness integrates the latency over starting times
 piece by piece between consecutive departures (arithmetic on reticula's
 arrivals). Inputs and encodings: the area's definition oracle.
@@ -133,8 +134,8 @@ def slots(arcs, e) -> int:
     return 1 + max(tails_at(arcs).values(), default=0)
 
 
-def build(fx, e):
-    arcs = arcs_of(fx, e)
+def network_of(arcs, e):
+    """reticula's network of the arcs' slotted copies, and the rule that joins two of them."""
     n_slots = slots(arcs, e)
     tails = tails_at(arcs)
     events = []
@@ -143,6 +144,15 @@ def build(fx, e):
         for k in range(min(n_slots, tails[s] + 1)):
             effect = a * n_slots + (k if a == s else 0)
             events.append(EDGE(u, v, float(s * n_slots + k), float(effect)))
+    if "max_wait" in e:
+        adjacency = ret.temporal_adjacency.limited_waiting_time[EDGE](float(e["max_wait"] * n_slots))
+    else:
+        adjacency = ret.temporal_adjacency.simple[EDGE]()
+    return Slotted(NETWORK(events), n_slots), adjacency
+
+
+def build(fx, e):
+    net, adjacency = network_of(arcs_of(fx, e), e)
     # the first departure and the last arrival of any contact, as the definition and tsna's side take them:
     # a loop carries no walk and is a contact of the sequence all the same
     times = times_of(fx, e)
@@ -154,11 +164,7 @@ def build(fx, e):
         hi = Fraction(e["end"])
     else:
         hi = Fraction(max((a for _, a in times), default=int(lo)))
-    if "max_wait" in e:
-        adjacency = ret.temporal_adjacency.limited_waiting_time[EDGE](float(e["max_wait"] * n_slots))
-    else:
-        adjacency = ret.temporal_adjacency.simple[EDGE]()
-    return Slotted(NETWORK(events), n_slots), adjacency, lo, hi
+    return net, adjacency, lo, hi
 
 
 class Slotted:
@@ -191,6 +197,25 @@ def arrivals(net, adjacency, first, hi):
     return best
 
 
+def backwards(fx, e):
+    """The time read backwards: a contact from u to v that leaves at s and arrives at a is one from v to u that
+    leaves at lo + hi - a and arrives at lo + hi - s, [lo, hi] the window. The waits are the same."""
+    _, _, lo, hi = build(fx, e)
+    arcs = [(v, u, lo + hi - a, lo + hi - s) for u, v, s, a in arcs_of(fx, e)]
+    if any(x.denominator != 1 for _, _, s, a in arcs for x in (s, a)):
+        raise unit.Declined("a window of fractions: the slots take whole times")
+    return [(v, u, int(s), int(a)) for v, u, s, a in arcs], lo, hi
+
+
+def latest_departure(fx, e):
+    """The latest departure from u that still reaches v is, with the time read backwards, the earliest arrival
+    at u from v, turned back by lo + hi - t."""
+    arcs, lo, hi = backwards(fx, e)
+    net, adjacency = network_of(arcs, e)
+    rows = matrix(fx, {**e, "criterion": "earliest_arrival"}, net, adjacency, lo, hi)
+    return [[None if rows[v][u] is None else lo + hi - rows[v][u] for v in range(fx.n)] for u in range(fx.n)]
+
+
 def matrix(fx, e, net, adjacency, lo, hi):
     n = fx.n
     criterion = e.get("criterion", "shortest")
@@ -207,12 +232,10 @@ def matrix(fx, e, net, adjacency, lo, hi):
                 continue
             dep = net.time(first.cause_time())
             for v, arr in arrivals(net, adjacency, first, hi).items():
-                val = {"earliest_arrival": arr, "fastest": arr - dep,
-                       "latest_departure": dep}[criterion]
-                if row[v] is None or (val > row[v] if criterion == "latest_departure"
-                                      else val < row[v]):
+                val = {"earliest_arrival": arr, "fastest": arr - dep}[criterion]
+                if row[v] is None or val < row[v]:
                     row[v] = val
-        row[i] = {"earliest_arrival": lo, "latest_departure": hi}.get(criterion, 0)
+        row[i] = lo if criterion == "earliest_arrival" else 0
         rows.append(row)
     return rows
 
@@ -250,6 +273,9 @@ def compute(fx, e):
     fn = e["fn"]
     if not served(e) or fn not in ("temporal_paths", "temporal_reach", "temporal_closeness"):
         return None
+    if e.get("criterion") == "latest_departure":
+        rows = latest_departure(fx, e)
+        return [-math.inf if x is None else float(x) for row in rows for x in row]
     net, adjacency, lo, hi = build(fx, e)
     if fn == "temporal_closeness":
         return closeness(fx, net, adjacency, lo, hi)
@@ -261,8 +287,7 @@ def compute(fx, e):
                     for i in range(n)]
         return [sum(1 for i in range(n) if i != j and rows[i][j] is not None)
                 for j in range(n)]
-    none = -math.inf if e.get("criterion") == "latest_departure" else math.inf
-    return [none if x is None else float(x) for row in rows for x in row]
+    return [math.inf if x is None else float(x) for row in rows for x in row]
 
 
 def version() -> str:

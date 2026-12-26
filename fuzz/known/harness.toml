@@ -114,20 +114,6 @@ within = {abs = 1.0}
 cause = "edit_of_nothing"
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
 
-[[key]]
-entry = "centralization_eigenvector"
-tool = "definition"
-class = "harness"
-group = "H4"
-against = ["graphtool", "igraph"]
-when = ["symmetric_nodes"]
-# the bound: n differences, each within the measure's relative tolerance 1e-12 of an eigenvector entry
-# of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
-within = {abs = 1.0e-10}
-alone = ["graphtool", "igraph"]
-cause = "equal_scores"
-what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
-
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
@@ -172,6 +158,19 @@ within = {abs = 1.4}
 cause = "leading_eigenvalue_near_tie"
 outside = true
 what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
+
+[[key]]
+entry = "kpp_distance_fragmentation_single_weighted"
+tool = "keyplayer"
+class = "harness"
+group = "H11"
+against = ["definition", "pyigraph"]
+when = ["loops"]
+other = [1]
+within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
+what = "As for kpp_distance_fragmentation_single, with the weights as lengths: on a network whose only edges are loops keyplayer divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; such a network is not tagged edgeless"
 
 [[key]]
 entry = "kpp_distance_fragmentation_optimum_k2"
@@ -227,6 +226,7 @@ class = "harness"
 group = "H12"
 against = ["definition", "graphtool"]
 within = {derived = "potential_digits"}
+cause = "other_is_unit_current_flow"
 what = "A current is the difference of two node potentials, which on a long path are as large as its length: an end node of a 118-node path carries no current and NetworkX gives it 2.0e-14, over the pair tolerance of 2e-14 set from the fixtures (1.5 times the rounding of the largest resistance, 122)"
 
 # Triaged from the deep fuzz of seed 20270101333 (m001_path); fuzz.md, H12.
@@ -246,6 +246,7 @@ class = "harness"
 group = "H12"
 against = ["definition", "graphtool"]
 within = {derived = "potential_digits_pairs"}
+cause = "other_is_unit_edge_flow"
 what = "The currents through an edge added up over all n (n - 1) / 2 pairs, each held to the rounding of the largest resistance: the end edge of a 199-node path carries 198 / 2 = 99 and NetworkX gives it 4.1e-10 more, 0.94 times that rounding for each of the 19,701 pairs"
 
 # Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, H18.

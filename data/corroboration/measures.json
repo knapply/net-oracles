@@ -550,10 +550,10 @@
   "measure": "block_fit",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "block_fit"
     ]
@@ -1110,7 +1110,7 @@
   "waits": false,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "closeness_ucinet_in"
     ]
@@ -1336,10 +1336,10 @@
   "measure": "compactness",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "compactness",
      "compactness_weighted"
@@ -2045,10 +2045,10 @@
   "measure": "degree_distribution",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "degree_distribution",
      "degree_distribution_in",
@@ -2777,10 +2777,10 @@
   "measure": "fragmentation",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "fragmentation",
      "fragmentation_strong"
@@ -3447,20 +3447,25 @@
   "waits": false,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
-     "group_geometry_lonlat",
-     "group_geometry_planar",
      "spatial_group_geometry_c1",
      "spatial_group_geometry_c2_p1",
      "spatial_group_geometry_c2_p1_5",
      "spatial_group_geometry_c3_manhattan",
      "spatial_group_geometry_c4_p3",
      "spatial_group_geometry_c5_chebyshev",
+     "spatial_group_geometry_pl3"
+    ]
+   },
+   {
+    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "entries": [
+     "group_geometry_lonlat",
+     "group_geometry_planar",
      "spatial_group_geometry_ll2_chord",
      "spatial_group_geometry_ll3_chord",
-     "spatial_group_geometry_ll3_surface",
-     "spatial_group_geometry_pl3"
+     "spatial_group_geometry_ll3_surface"
     ]
    }
   ],
@@ -3496,10 +3501,10 @@
   "measure": "hierarchy",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "hierarchy",
      "hierarchy_weighted"
@@ -3973,10 +3978,10 @@
   "measure": "kpp_single:fragmentation",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "kpp_fragmentation_single",
      "kpp_fragmentation_single_all"
@@ -4039,10 +4044,10 @@
   "measure": "lambda_sets",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "lambda_sets"
     ]
@@ -4675,10 +4680,10 @@
   "measure": "n_cliques",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "n_cliques_2",
      "n_cliques_3_min4"
@@ -5865,7 +5870,7 @@
   "waits": false,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "reach_2_normalized"
     ]
@@ -6158,10 +6163,10 @@
   "measure": "simmelian",
   "state": "one_source",
   "established_entries": 0,
-  "waits": false,
+  "waits": true,
   "open": [
    {
-    "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
+    "why": "a value of it is still to be written by the next run of the tools",
     "entries": [
      "simmelian_ties"
     ]

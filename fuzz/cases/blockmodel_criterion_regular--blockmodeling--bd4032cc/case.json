@@ -2,5 +2,6 @@
  "class": "convention",
  "entry": "blockmodel_criterion_regular",
  "group": "C4",
+ "settled": "the definition counted only the arcs of positive weight as ties, and now every arc whatever its weight, as our script hands them to blockmodeling",
  "tool": "blockmodeling"
 }

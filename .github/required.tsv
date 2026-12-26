@@ -57,7 +57,6 @@ checks.yml	checks	push,workflow_dispatch	python scripts/conventions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/declared.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/edge_agreements.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/entries.py check
-checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/examples.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/excuses.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/file_facts.py check
@@ -68,13 +67,19 @@ checks.yml	checks	push,workflow_dispatch	python scripts/golden_audit.py sized
 checks.yml	checks	push,workflow_dispatch	python scripts/key_teeth.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/known_bugs.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/pins.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/prose_numbers.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/provenance.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/reproductions.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/separation.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/standings.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/tool_arithmetic.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/trivial_references.py check
+checks.yml	checks	push,workflow_dispatch	python scripts/unsaid.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/version_lock.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/workflow_shape.py check
 checks.yml	checks	push,workflow_dispatch	python scripts/zero_division.py check
+checks.yml	definitions	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
+checks.yml	definitions	push,workflow_dispatch	python scripts/definitions_hold.py check
 checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	loosening	push,workflow_dispatch	python scripts/loosening.py check
 checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py check --branch "$BRANCH"

@@ -3,7 +3,8 @@
 Clauset, Newman and Moore (2004) and Matula and Beck (1983) take the best pair or node at a step and do not
 say which of several; Girvan and Newman (cond-mat/0210146) draw one at random and Brelaz (1979) takes any. The definition takes the
 first; here it is run again with other choices on the small fixtures, and a fixture where the answer
-changes must be in the definition's `differs_on`, or in its `undefined_on` where no value is kept. A fixture with no change found is not a proof.
+changes must be in the definition's `differs_on`, or in its `undefined_on` where no value is kept; where the entry
+declares `uniqueness` (the division of Girvan and Newman) the judge takes every answer found here instead. A fixture with no change found is not a proof.
 
     python3 -m unittest discover -s scripts/tests -p 'test_tie_choices.py'
 """
@@ -20,6 +21,7 @@ for p in ("", "harness", "harness/oracles"):
     sys.path.insert(0, str(ROOT / p))
 import common  # noqa: E402
 import groups_definition_oracle as groups  # noqa: E402
+from runner import equal_divisions  # noqa: E402
 import matching_definition_oracle as matching  # noqa: E402
 
 SMALL = ("complete6", "cut_node_multi", "florentine", "kite", "path10", "star8", "two_triangles_isolate",
@@ -87,10 +89,17 @@ class Ties(unittest.TestCase):
                 fx = common.load_fixture(name)
                 answers = self.answers(entry, fx)
                 base = next(answers)
-                if any(differ(entry, base, a) for a in answers):
+                other = [a for a in answers if differ(entry, base, a)]
+                if other:
                     found.setdefault(entry, []).append(name)
+                    if self.manifest[entry].get("uniqueness"):
+                        runs = equal_divisions.of_graph(self.manifest[entry]["params"], fx.n, list(zip(fx.src, fx.tgt)), fx.directed)
+                        for a in (base, *other):
+                            self.assertEqual(runs.settle(a), (True, ""), (entry, name))
+                        continue
                     self.assertIn(name, declared, f"{entry} on {name} depends on a tie the literature leaves open")
         self.assertIn("path10", found["girvan_newman"])
+        self.assertLessEqual({"kite", "path10", "twomode_weighted"}, set(found["girvan_newman_membership"]))
         self.assertIn("path10", found["color_smallest_last"])
 
     def test_the_networkx_script_takes_the_first_of_two_equal_partitions(self):

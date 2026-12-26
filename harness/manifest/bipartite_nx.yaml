@@ -411,7 +411,7 @@ min_weight_full_matching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   oracles:
     definition:
-      call: "(least total cost of a matching covering the smaller side, by integer programming (SciPy milp), 1)"
+      call: "(least total cost of a matching covering the smaller side, by the cheapest alternating paths in whole numbers, no library, 1)"
       undefined_when: [loops]
       undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, real_small_activsg200, real_weights_und, two_triangles_isolate,
@@ -455,7 +455,7 @@ nx_hk_mates:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
@@ -497,7 +497,7 @@ nx_eppstein:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture
+        starting points. On each listed fixture
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),

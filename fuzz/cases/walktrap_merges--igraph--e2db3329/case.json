@@ -1,0 +1,10 @@
+{
+ "also": [
+  "walktrap_cut2",
+  "walktrap_weighted"
+ ],
+ "class": "oracle_bug",
+ "entry": "walktrap_merges",
+ "group": "O60",
+ "tool": "igraph"
+}

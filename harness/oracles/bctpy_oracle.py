@@ -96,7 +96,7 @@ def compute(variant: str, spec: dict, fx):
         return vec(bct.clustering_coef_bd(binary(fx)))
     if fn == "transitivity" and e.get("undefined") == "zero":
         return [float(bct.transitivity_bu(symmetric(fx)))]
-    if fn == "dm_index" and e["index"] == "global_efficiency":
+    if fn == "compactness" or fn == "dm_index" and e["index"] == "global_efficiency":
         if wt:
             # BCT reads weights as strengths (length 1 / w); the entry's
             # weights are lengths, so BCT gets their reciprocals.

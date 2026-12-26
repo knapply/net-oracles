@@ -54,8 +54,8 @@ walktrap:
         {4, 10} at merge 21, on davis_twomode and southern_women 15 with 26 at merge 8, and every
         way of breaking the exact ties there leads to the definition's modularity. Elsewhere exact
         ties between pairs of groups occur during the merges, which the definition oracle
-        breaks by group names and igraph by an undocumented rule; with self-loops or parallel edges
-        igraph's treatment of them in the walk is not documented and its result is its own, which
+        breaks by group names and igraph by a rule of its own; with self-loops or parallel edges
+        how igraph treats them in the walk was not found and its result is its own, which
         on multi_loops_und is the definition's partition (best level of modularity 0.35388, the
         same two groups at the cut)
       undefined_on: [large_gnm_und_300k, large_plc_und_300k]
@@ -99,7 +99,7 @@ walktrap_merges:
       reason: &walktrap_order_reason >-
         exact ties between pairs of groups (symmetric positions) occur
         during the merges, which the definition oracle breaks by group names and igraph
-        by an undocumented rule; on the networks listed by name igraph merges
+        by a rule of its own; on the networks listed by name igraph merges
         pairs that do not have the smallest delta sigma (finding F010). On the
         connected networks compared every group but the last is merged exactly
         once, so however ties are broken the merge lists hold the same group
@@ -117,8 +117,8 @@ walktrap_merges:
         2.3.4 on macOS (arm64) forms 15 of the 199 groups with a leaf exchanged for its twin (75 for
         77 on node 74, 67 for 69 on node 65, 166 for 164 on node 162), merge numbers up to 4 apart,
         the same hierarchy up to an automorphism (platforms run 49483039874)
-        By tag, no reference output is kept either: igraph's treatment of self-loops and parallel
-        edges in the walk is not documented, and on a disconnected network the merges inside
+        By tag, no reference output is kept either: how igraph treats self-loops and parallel
+        edges in the walk was not found, and on a disconnected network the merges inside
         different components are independent and igraph lists them in its own order, so the numbers
         of the groups formed differ and the two lists are neither equal nor a reordering of each
         other (on two_triangles_isolate 3 with 4 first, where the definition merges 0 with 1; on
@@ -142,8 +142,8 @@ walktrap_steps2:
         best level however exact ties are broken: on davis_twomode and
         southern_women 8 with 24 at merge 3, on twomode_weighted 14 with
         {1, 7, 11} at merge 4. Elsewhere exact ties are broken differently; with
-        self-loops or parallel edges igraph's treatment of them in the walk is
-        not documented and its result is its own (on multi_loops_und a best
+        self-loops or parallel edges how igraph treats them in the walk was
+        not found and its result is its own (on multi_loops_und a best
         level of modularity 0.33169, where the definition's is 0.35619)
 
 walktrap_weighted:
@@ -197,6 +197,7 @@ walktrap_cut2:
 
 girvan_newman_cut3:
   params: {fn: girvan_newman_cut, groups: 3}
+  uniqueness: girvan_newman    # any run of the division, whichever of the tied edges goes first, gives an answer
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
@@ -225,6 +226,8 @@ label_prop_semisync:
     networkx:
       call: "nx.community.label_propagation_communities(G)"
       expect: [{property: label_prop_fixed_point}]
+      everywhere: "no definition singles out one answer (entry nx_label_propagation has the networks where the method leaves no choice); differs_on lists where renaming the nodes changes it"
+      differs_when: [undirected]
       differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
         multi_loops_und, path10, cut_node_multi, twomode_split, real_small_activsg200,
         real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
@@ -232,12 +235,14 @@ label_prop_semisync:
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
-        starting points and which NetworkX does not document. On each listed fixture NetworkX's
+        starting points. On each listed fixture NetworkX's
         own procedure, run on the same graph with its nodes renamed and its answer mapped back,
         gives another answer (scripts/order_dependence.py names the renaming), so several
         answers fit the procedure and none may stand as the reference. On the fixtures not
-        listed no renaming changed it. label_prop_fixed_point_semisync checks the share of nodes
-        that hold a dominant label in a candidate's partition.
+        listed no renaming changed it, which does not make it the only answer: another colouring
+        ends on kite with one label, where NetworkX has two groups, and one label for each
+        connected part is always a right answer (entry nx_label_propagation). label_prop_fixed_point_semisync
+        checks the share of nodes that hold a dominant label in a candidate's partition.
 
 label_prop_fixed_point:
   params: {fn: label_propagation, variant: dominance, output: fixed_point}
@@ -1272,7 +1277,7 @@ voronoi_weighted:
         the generators' cells and the radii) are not defined (bea_use71, senate_month and
         state_migration have zero weights, the first two negative ones too). Whether an edge of
         weight 0 still counts for the edge clustering coefficient, if it is dropped from the
-        paths, is a convention no tool documents, so no value is written.
+        paths, is a choice that this entry does not make, so no value is written.
     pyigraph:
       call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius = the largest double below d) for every distinct node-to-node distance d (lengths 1 / (w ECC)), the partition of highest g.modularity(weights = w) kept, the smallest d on a tie (python-igraph)"
       note: >-
@@ -1848,7 +1853,7 @@ compare_adjusted_rand:
       reason: >-
         On one, two and three nodes (and on no larger number) both fixed partitions are all single
         nodes, where Hubert and Arabie's formula is 0 / 0. cdlib (through scikit-learn) returns 1,
-        its value for identical partitions; the paper gives none, and igraph writes NaN. Declared by
+        its value for identical partitions; this catalogue gives 0 / 0 no value, and igraph writes NaN. Declared by
         the tags, so that every graph of that size is covered (single_node and the fuzz lane's).
 
 compare_ami:

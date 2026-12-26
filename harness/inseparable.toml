@@ -4,9 +4,13 @@
 #
 # [[equal]]  the two are the same answer on every network they are both defined on: a theorem, or one
 #            quantity under two names. No network can part them; `reason` says why in a sentence.
+# [[forced]] the two are different questions, and one has a reference only on networks where the two answers
+#            must be the same. No network can part the references; `because` is what scripts/separation.py
+#            checks of that, `reason` the argument.
 # [[open]]   the two differ on some network, none of which is in harness/fixtures; `reason` says what
-#            a network needs to part them. The number of pairs under [[open]] is pinned below and may
-#            only fall: a new pair needs a network, not a line here.
+#            a network needs to part them, and inseparable_witnesses.tsv holds one that does. The number of
+#            pairs under [[open]] is pinned below and may only fall: a new pair needs a network, not a
+#            line here.
 #
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
@@ -15,9 +19,25 @@
 # values, each a reading of a tool that the next network with parallel edges in the right place parts.
 # 62 to 59: two readings of parallel edges are gone, since NetworkX is now handed their sum. 59 to 61: the reading of its
 # double swap has no value any more on the two networks without a swap, which told it from the two reference procedures.
-open_pairs = 61
+# 61 to 106, once: 5 pairs are gone (four readings of the weighted assortativity, one that is `equal`), 50 are here, each
+# with its witness. 38 of them hold nx_label_propagation (17), nx_louvain_seeded (16) or nx_eppstein (5): these three have a
+# reference now only where every choice of the method ends in one answer, a handful of networks, where before the first
+# answer of a tool stood on all. Three of voronoi_membership_all with greedy modularity for the same cause. Four of
+# gb_broadcast_time and gt_tsp_christofides_tour with the two planar embeddings, whose drawn answer is no reference where
+# others are right. Five readings of what one tool does (ergm's three lists, graph-tool's betweenness, graphblas-algorithms'
+# PageRank) that part from another entry on an input which no network of the corpus has.
+# 106 to 108: that PageRank reading with two others of the same rule had been listed as forced. A weighted network without
+# edges parts them.
+# 108 to 67: the entries of harness/trivial_references.tsv are no check of a candidate and are not compared here
+# (nx_label_propagation, nx_louvain_seeded, voronoi_membership_all), and label_prop_semisync has a reference on fewer networks.
+# That is no progress: no network was added and no pair is parted that was not; these pairs are only not looked at.
+open_pairs = 67
 
 # ------------------------------------------------------------------ one matrix, distance or path
+
+[[equal]]
+entries = ["cx_cfb", "cx_cfb_approx_exact"]
+reason = "One quantity: the second is the exact measure that a sampled approximation is held to within its epsilon; only the bound its tool is judged by differs."
 
 [[equal]]
 entries = ["distances", "paths_sssp_unweighted"]
@@ -507,7 +527,29 @@ reason = "One rule, the merge that raises modularity most: joining two communiti
 entries = ["pl_embedding", "pl_embedding_smallest", "st_embedding"]
 reason = "The rings of one planar embedding. They differ in the neighbour that a ring is written from, and the first and the third have a reference only where no node has two neighbours, or where the network is not planar."
 
+[[equal]]
+entries = ["conn_local_edge", "gb_edge_disjoint_as_networkx"]
+reason = "The smallest number of edges whose removal cuts node 0 from the last node, and the largest number of paths between them that share no edge, both on the network with parallel edges counted once (Menger's theorem)."
+
+# ------------------------------------------------------------------ forced: no network can part the references
+
+[[forced]]
+entries = ["max_cliques", "st_chordal_order"]
+because = "theorem"
+reason = """st_chordal_order gives the maximal cliques of a chordal network H that contains the given simple undirected \
+network G. It is assumed of the method that it adds no edge to a network that is chordal already. Then on a chordal G \
+H is G, and the answer is the set of maximal cliques of G, which is max_cliques by definition. \
+If G is not chordal, H has an edge ab that G lacks, and the maximal clique of H that holds a and b is no clique of G, \
+so the answer differs from max_cliques; but which H it is, is a choice of the method, so in general no one answer is \
+right. The entry has a reference only where the answer is settled, on chordal networks (checked by harness/forced.py), \
+and there the two are one set."""
+
 # ------------------------------------------------------------------ open: a network can part them
+
+[[open]]
+entries = ["pagerank_weighted_as_graphblas"]
+with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
+reason = "One rule on every network with an edge, an undirected loop counted once. They part on a weighted network without edges, where graphblas-algorithms gives 0 to every node and the others 1 / n; no network of the corpus is weighted and without edges."
 
 [[open]]
 entries = ["group_closeness_weighted", "louvain_modularity_resolution"]
@@ -535,11 +577,6 @@ reason = "Compared as partitions, the scores of a centrality are labels, and equ
 entries = ["nx_edge_betweenness_partition"]
 with = ["voronoi_membership"]
 reason = "Each has a reference only on the few networks where every choice among ties ends at one partition, and the one network where both have one falls into its components: a network without a tie at any removal, on which the other is forced too."
-
-[[open]]
-entries = ["label_prop_semisync"]
-with = ["clustering_onnela", "clustering_onnela_as_bctpy", "clustering_onnela_as_networkx"]
-reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
 
 [[open]]
 entries = ["average_clustering_onnela", "average_clustering_onnela_as_bctpy"]
@@ -570,11 +607,6 @@ reason = "The colouring has a reference only where it depends on no tie, on few 
 [[open]]
 entries = ["color_saturation_largest_first", "concor"]
 reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
-
-[[open]]
-entries = ["voronoi_membership_all"]
-with = ["components_weak", "voronoi_all_radius1"]
-reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
 entries = ["voronoi_membership", "nx_edge_current_flow_partition"]
@@ -694,7 +726,7 @@ reason = "One linear system, an undirected loop counted once in both."
 
 [[open]]
 entries = ["gb_edge_disjoint_as_networkx"]
-with = ["gb_edge_disjoint", "conn_local_edge"]
+with = ["gb_edge_disjoint"]
 reason = "The reading takes parallel edges as one: a network where a smallest edge cut between node 0 and the last node holds parallel edges."
 
 [[open]]
@@ -707,21 +739,6 @@ with = ["factions_errors_k2", "factions_errors_k3"]
 reason = "A count of ties out of place and a sum of weights: a second directed network that both cover."
 
 [[open]]
-entries = ["nx_label_propagation"]
-with = ["avg_nbr_deg_weighted", "avg_nbr_deg_weighted_as_networkx", "components_weak", "fast_greedy_membership", "girvan_newman_membership", "label_prop_semisync", "leading_eigen_membership", "nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_louvain_seeded", "nx_naive_greedy_exact", "reach_weighted_strength", "voronoi_all_radius1", "voronoi_membership", "voronoi_membership_all", "voronoi_radius1", "walktrap_membership"]
-reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
-
-[[open]]
-entries = ["nx_louvain_seeded"]
-with = ["components_strong", "components_weak", "conn_attracting", "conn_condensation_input", "conn_condensation_sorted", "conn_strong_partition", "girvan_newman_membership", "label_prop_semisync", "leading_eigen_membership", "nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_naive_greedy_exact", "voronoi_all_radius1", "voronoi_membership", "voronoi_membership_all", "walktrap_membership"]
-reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
-
-[[open]]
-entries = ["voronoi_membership_all"]
-with = ["nx_greedy_modularity", "nx_greedy_modularity_res", "nx_naive_greedy_exact"]
-reason = "Both have a reference only where the method meets no tie, on one or two directed networks that both leave whole: a directed network without a tie that the two split differently."
-
-[[open]]
 entries = ["nx_eppstein"]
 with = ["automorphism_orbits_colored", "conn_k_edge_components_2", "conn_k_edge_components_3", "gb_k_edge_subgraphs", "regular_equivalence_seed"]
 reason = "A matching has a reference only where it is the one maximum matching, on a path of ten nodes, where every node stands on a line of its own, as it does in a partition into single nodes: a two-mode network with one maximum matching on which the partition has a class of two nodes."
@@ -730,15 +747,6 @@ reason = "A matching has a reference only where it is the one maximum matching, 
 entries = ["gb_broadcast_time", "gt_tsp_christofides_tour"]
 with = ["pl_embedding", "st_embedding"]
 reason = "Neither has a value on the networks both cover (no tree, not connected, not planar): a network of separate edges, whose embedding is forced while no broadcast and no tour exists."
-
-[[open]]
-entries = ["st_asteroidal", "st_tsp"]
-reason = "Neither has a value on the two networks both cover: a network that is not connected with an asteroidal triple that is the only one."
-
-[[open]]
-entries = ["pagerank_weighted_as_graphblas"]
-with = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_rustworkx"]
-reason = "One rule, an undirected loop counted once, but graphblas-algorithms gives 0 to every node of a network without edges: a weighted network without edges."
 
 [[open]]
 entries = ["ergm_terms_change_sums_bipartite", "ergm_terms_change_sums_bipartite_as_ergm"]
@@ -752,11 +760,3 @@ reason = "The reading has one 0 for the term coincidence where the second mode h
 entries = ["ergm_terms_stats_directed", "ergm_terms_stats_directed_as_ergm"]
 reason = "The reading leaves out the statistic of a cycle longer than there are nodes: a directed network of three nodes, for the cycle of four."
 
-[[open]]
-entries = ["st_tsp"]
-with = ["centralization_closeness", "cx_kemeny_weighted", "cx_kemeny_weighted_as_graphtool", "gb_stoer_wagner", "gm_fiedler_vector", "gm_fiedler_vector_normalized", "gt_tsp_christofides_ratio", "gt_tsp_christofides_tour", "gt_tsp_exact_length", "gt_tsp_heuristics_bound", "gt_tsp_nn_tour", "swap_connected"]
-reason = "Where a walk exists its start is open, so the first has a reference only on a network that is not connected, where the others have no value either: no network with a reference for both can part them, and st_tsp_valid judges the walks."
-
-[[open]]
-entries = ["max_cliques", "st_chordal_order"]
-reason = "The second is a set of cliques as NetworkX's procedure for chordal networks writes it, and it has a reference on chordal networks only, where its cliques are the maximal ones: no network with a reference for both can part them."

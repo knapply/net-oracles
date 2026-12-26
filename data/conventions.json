@@ -207,7 +207,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_anneal_valid checks that a candidate's tours are tours.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -273,7 +273,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node ramsey_R2, clique_removal and the routines built on them take first, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique, independent sets, a cover by disjoint cliques).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node ramsey_R2, clique_removal and the routines built on them take first, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique, independent sets, a cover by disjoint cliques).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -355,7 +355,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_nx_random_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -440,7 +440,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of least degree is eliminated first among ties, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an answer's decomposition (bags cover every node and edge, a tree with the running intersection property, the width its largest bag less one).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which node of least degree is eliminated first among ties, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an answer's decomposition (bags cover every node and edge, a tree with the running intersection property, the width its largest bag less one).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -2415,7 +2415,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "Boost's brandes_betweenness_centrality with a weight map runs Dijkstra's search, which needs lengths of 0 or more: bea_use71 (one arc of -156, 118 of length 0), where the definition has a value, is outside what it can answer. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2441,7 +2441,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0), where the definition has a value. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2468,7 +2468,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "JGraphT's search is Dijkstra's, which needs lengths of 0 or more, and it counts the paths by adding up those of the nodes before, which with lengths of 0 counts walks (tag zero_weights): bea_use71 (one arc of -156, 118 of length 0), where the definition has a value, is outside what it can answer. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2558,7 +2558,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0), where the definition has a value. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2584,7 +2584,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector must be positive').",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2640,7 +2640,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector must be positive').",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2737,7 +2737,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "NetworkX's documentation asks for lengths above 0 (\"the edge weights must be greater than zero\"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156 on no negative cycle, where the definition has a value, and NetworkX returns another one without a warning. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -4369,7 +4369,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector must be positive').",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -4394,7 +4394,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector must be positive').",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -5213,7 +5213,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy (groups.yaml) compares the modularity that the greedy merging reaches (NetworkX, igraph and the definition under a stated tie rule), and nx_modularity_nx checks the modularity of a given partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy (groups.yaml) compares the modularity that the greedy merging reaches (NetworkX, igraph and the definition under a stated tie rule), and nx_modularity_nx checks the modularity of a given partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5259,7 +5259,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy_resolution (groups.yaml) compares the modularity that the greedy merging reaches with a resolution (NetworkX and the definition), and nx_modularity_nx checks the modularity of a given partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property entry checks a candidate's partition here; fast_greedy_resolution (groups.yaml) compares the modularity that the greedy merging reaches with a resolution (NetworkX and the definition), and nx_modularity_nx checks the modularity of a given partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5349,7 +5349,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync (communities.yaml) checks, on undirected networks, the share of nodes that hold a dominant label in a candidate's partition.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync (communities.yaml) checks, on undirected networks, the share of nodes that hold a dominant label in a candidate's partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5398,7 +5398,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5469,7 +5469,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5588,7 +5588,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. Rounding adds to it: a merge of gain 0 can look like a gain and is then made (F391).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. Rounding adds to it: a merge of gain 0 can look like a gain and is then made (F391).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5680,7 +5680,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order), which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the properties every answer has.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of Python's generator, applied to the nodes in the order in which NetworkX iterates them (set and dict order). On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the properties every answer has.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -5751,7 +5751,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "mean of 1 / igraph::distances(g, mode = 'out', weights = NA) off the diagonal",
+  "call": "igraph::global_efficiency(g, weights = NA, directed = TRUE)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -5789,7 +5789,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": true,
-  "call": "mean of 1 / igraph::distances(g, mode = 'out', weights = E(g)$weight) off the diagonal",
+  "call": "igraph::global_efficiency(g, weights = E(g)$weight, directed = TRUE)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -7630,6 +7630,28 @@
   "measure": "cx_betweenness_subset",
   "variant": "cx_bc_sampled",
   "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "graph_tool.centrality.betweenness(g, pivots = the 7 sampled nodes, norm = True)[0], g the network with parallel edges as one",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool scales as NetworkX does, found by running it (its documentation says only that random pivots give an unbiased estimator): (n - 1) / (k - 1) times the sum at a node that is itself a pivot and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). Below three nodes the normalized value is 0 / 0, and graph-tool writes 0.",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_bc_sampled",
+  "manifest": "manifest.d/centrality_extra.yaml",
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
@@ -7642,7 +7664,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources. Below three nodes the normalized value is 0 / 0, and NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7663,7 +7685,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On one node the value is 0 / 0; NetworkX writes 0.",
+  "note": "One node has no pair, and the divisor n (n - 1) is 0: 0 / 0, no value. NetworkX writes 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7685,11 +7707,41 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
+  "note": "NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
   }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_bc_sampled_weighted",
+  "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": true,
+  "call": "graph_tool.centrality.betweenness(g, weight = the lengths, pivots = the 7 sampled nodes, norm = True)[0], g the network with parallel edges as one, the lightest",
+  "outcome": "differs",
+  "differs_when": [
+   "directed",
+   "undirected"
+  ],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "graph-tool scales as NetworkX does, found by running it (its documentation says only that random pivots give an unbiased estimator): (n - 1) / (k - 1) times the sum at a node that is itself a pivot and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). Below three nodes the normalized value is 0 / 0, and graph-tool writes 0.",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  },
+  "no_value_on_inputs": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ]
  },
  {
   "measure": "cx_betweenness_subset",
@@ -7710,7 +7762,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md). NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the paper takes n / k at every node. So it is below the definition by (n - 1) / n even away from the sources.",
+  "note": "O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so the two ends of the edge are each other's predecessors and a node is credited with paths it is not on (fuzz.md). NetworkX leaves a node out of its own sources: it takes (n - 1) / (k - 1) times the sum at a node that is itself a source and (n - 1) / k times it at any other, where the entry takes n / k at every node (both have the exact value as their mean over all samples). So it is below the definition by (n - 1) / n even away from the sources.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7811,6 +7863,28 @@
    "multi_edges"
   ],
   "note": "NetworkX counts parallel edges as one path and shares the pair's value equally among them; this variant gives each parallel edge its own value (igraph).",
+  "tolerance": {
+   "rel": 1e-09,
+   "abs": 1e-12
+  }
+ },
+ {
+  "measure": "cx_betweenness_subset",
+  "variant": "cx_ebc_sampled",
+  "manifest": "manifest.d/centrality_extra.yaml",
+  "tool": "graphtool",
+  "scope": "any",
+  "weights_required": false,
+  "call": "graph_tool.centrality.betweenness(g, pivots = the 7 sampled nodes, norm = True)[1], g the network with parallel edges as one; a pair's value split equally among its parallel edges, a loop 0",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
+  "only_on": [],
+  "dimensions": [],
+  "note": "A network without edges has no edge values, and one node has no pair of nodes: 0 / 0.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8768,7 +8842,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "NetworkX's documentation asks for lengths above 0 (\"the edge weights must be greater than zero\"), and its search, Dijkstra's, needs lengths of 0 or more: bea_use71 has an arc of -156 on no negative cycle, where the definition has a value, and NetworkX returns another one without a warning. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -9488,7 +9562,8 @@
   "call": "Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in + out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)",
   "outcome": "differs",
   "differs_when": [
-   "multi_edges"
+   "multi_edges",
+   "null_graph"
   ],
   "undefined_when": [],
   "only_on": [],
@@ -10544,7 +10619,9 @@
    "edgeless",
    "loops"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults"
@@ -11468,7 +11545,9 @@
   "call": "Boost Graph Library floyd_warshall_all_pairs_shortest_paths(weight_map); the largest double, Boost's infinity, written inf (oracles/system/boost/oracle.cpp)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_cycle"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "senate_month: every negative edge of an undirected network is a negative cycle, so shortest paths are not defined (as for the definition); BGL's Floyd-Warshall returns values below -1e20 on every pair (most -1.6e21) instead of reporting the cycle.",
@@ -12835,7 +12914,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length arcs make the number of shortest paths between two nodes undefined (a zero-length cycle gives infinitely many shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "igraph takes lengths above 0 only, as its documentation says, and refuses others ('Weight vector must be positive'): a limitation on bea_use71 (one arc of -156, 118 of length 0), where the definition has a value. The tag negative_weights declares it on every input with a length below 0. On senate_month and state_migration the definition writes no value (see there).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -12893,7 +12972,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0. igraph refuses the lengths ('Weight vector must be positive').",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -13991,10 +14070,11 @@
   "call": "sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for undirected ones, with the sign chosen so the scores sum to a positive number (sna leaves the sign of the eigenvector arbitrary), at unit length",
   "outcome": "differs",
   "differs_when": [
-   "disconnected",
-   "edge_case"
+   "disconnected"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults",
@@ -14010,7 +14090,6 @@
    "real_small_osm_village"
   ],
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "real_small_glottolog_chibchan",
    "real_small_go_slim"
@@ -15522,7 +15601,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative weights; with negative weights (senate_month's votes against, -1) the least cut over all bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and no source computes it: NetworkX's stoer_wagner refuses (\"graph has a negative-weighted edge\"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is -1), and no source enumerates the 2^129 bipartitions.",
+  "note": "Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative weights; with negative weights (senate_month's votes against, -1) the least cut over all bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and no tool run here computes it: NetworkX's stoer_wagner refuses (\"graph has a negative-weighted edge\"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is -1), and nothing here enumerates the 2^129 bipartitions.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -15815,16 +15894,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max(modularity(cluster_edge_betweenness(simplify(g), weights = NULL)))",
-  "outcome": "differs",
-  "differs_when": [
-   "symmetric_nodes"
-  ],
+  "outcome": "agrees",
+  "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [
    "ties"
   ],
-  "note": "Edges of exactly equal betweenness (symmetric positions) are removed in a different order, igraph by its own rule, the reference by edge index, so the dendrograms and their best levels can differ.",
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15838,21 +15915,16 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "max of nx.community.modularity over nx.community.girvan_newman(simple graph)",
-  "outcome": "differs",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX removes the first tied edge in its own order, one of the choices the definition's reason describes, within the same distance. On activsg200, which the definition does not reach, igraph's division ends at modularity 0.7817 or 0.7821 as its nodes are numbered. No closer form: see the definition's reason.",
+  "note": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
   },
-  "differs_on_inputs": [
-   "path10",
-   "twomode_weighted",
-   "real_small_activsg200"
-  ],
   "no_value_on_inputs": [
    "real_small_senate_month"
   ]
@@ -15979,18 +16051,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "edgeless"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the Bethe Hessian for multigraphs.",
+  "dimensions": [],
+  "note": "Without edges the r that is passed to it is 0 / 0, so there is nothing to call it with.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16003,18 +16072,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": true,
-  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)",
+  "call": "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "edgeless"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the Bethe Hessian for multigraphs.",
+  "dimensions": [],
+  "note": "Without edges the r that is passed to it is 0 / 0, so there is nothing to call it with.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16307,17 +16373,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G); parallel edges, which the function does not take, as one edge with their number as its weight",
+  "outcome": "agrees",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the modularity matrices for multigraphs.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -16330,17 +16392,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.modularity_matrix(G, weight = 'weight') or the directed version",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.modularity_matrix(G, weight = 'weight') or the directed version; parallel edges, which the function does not take, as one edge with the sum of their weights",
+  "outcome": "agrees",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement the modularity matrices for multigraphs.",
+  "dimensions": [],
+  "note": "",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -17446,7 +17504,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "A weight read as a strength has the length 1 / w, which rests on a stronger tie being a shorter one, and that holds for weights above 0 only: bea_use71 and senate_month have weights below 0, which are no strengths and have no such length. The tag negative_weights declares it on every input with a weight below 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -19226,11 +19284,13 @@
   "weights_required": false,
   "call": "nx.community.label_propagation_communities(G)",
   "outcome": "differs",
-  "differs_when": [],
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined: NetworkX's answer follows the order in which Python iterates the nodes, which decides its ties and starting points",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it, which does not make it the only answer: another colouring ends on kite with one label, where NetworkX has two groups, and one label for each connected part is always a right answer (entry nx_label_propagation). label_prop_fixed_point_semisync checks the share of nodes that hold a dominant label in a candidate's partition.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -19302,20 +19362,17 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "classes of nx.edge_connectivity >= k with at least two members, for every k >= 1",
-  "outcome": "no-value-on-some-inputs",
+  "call": "nx.k_edge_components(G, k) with at least two members, for every k >= 1 until none is left",
+  "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially or with a high power of the size), and it did not finish within 90 s in a measured run on this network, so it is not computed here.",
+  "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  },
-  "no_value_on_inputs": [
-   "real_small_senate_month"
-  ]
+  }
  },
  {
   "measure": "latapy_clustering",
@@ -19456,11 +19513,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -19485,11 +19539,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_state_migration"
   ]
@@ -19513,11 +19564,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_senate_month",
@@ -19543,12 +19591,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
-   "path10",
    "real_small_activsg200",
    "real_small_bea_use71",
    "real_small_osm_village",
@@ -19575,11 +19619,8 @@
    "abs": 1e-09
   },
   "no_value_on_inputs": [
-   "empty",
    "pair",
    "single_node",
-   "complete5_dir",
-   "complete6",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration"
@@ -20972,7 +21013,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the clique itself (another clique of the same weight). max_weight_clique checks the weight of a candidate's clique and that it is a clique. The renamings keep every node's weight ((7 v) mod 5 - 1).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -22281,7 +22322,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "2-cliques whose induced subgraph is connected with nx.diameter <= 2",
+  "call": "2-cliques, nx.find_cliques(nx.power(G, 2)), whose induced subgraph is connected with nx.diameter <= 2",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22300,7 +22341,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)",
+  "call": "nx.find_cliques(nx.power(G, 2)), the maximal cliques of the square of the network",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22319,7 +22360,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4",
+  "call": "nx.find_cliques(nx.power(G, 3)), the maximal cliques of the cube of the network, those of at least 4",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22451,7 +22492,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. nx_eppstein_size checks the size of a candidate's matching and that every pair is an edge matched both ways.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. nx_eppstein_size checks the size of a candidate's matching and that every pair is an edge matched both ways.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -22533,7 +22574,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. hopcroft_karp checks the size of a candidate's matching and that it is a matching.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the matching itself (another maximum matching). The renamings keep each node on its side. hopcroft_karp checks the size of a candidate's matching and that it is a matching.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -22969,7 +23010,6 @@
    "real_small_go_slim",
    "single_node",
    "weighted_dir",
-   "real_small_activsg200",
    "empty"
   ]
  },
@@ -23130,17 +23170,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps)",
+  "call": "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement eigenvector_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "On empty, single_node and two_triangles_isolate the vector is not unique (see the definition), and NetworkX's is where its iteration from the uniform start ends. On the fixtures listed its iteration has not met the stopping rule after 100 steps and it raises PowerIterationFailedConvergence: no value from the tool. The vector exists on activsg200, osm_village and senate_month (the definition gives it); pair, glottolog_chibchan and go_slim have none. Our call passes max_iter 100 and tol 1e-6 (NetworkX's defaults). The three mid networks have the vector too: their largest eigenvalue is simple (8.99396 before 8.98490 on fem_mesh2d, 3.23240 before 3.23194 on minnesota, 6.73143 before 6.65743 on us_counties), and the iteration closes gaps this small in more than 100 steps.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -23152,8 +23188,11 @@
    "pair",
    "real_small_activsg200",
    "real_small_glottolog_chibchan",
+   "real_small_go_slim",
    "real_small_osm_village",
    "real_small_senate_month",
+   "real_mid_activsg10k",
+   "real_mid_copenhagen",
    "real_mid_fem_mesh2d",
    "real_mid_minnesota",
    "real_mid_us_counties"
@@ -23166,23 +23205,22 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight')",
+  "call": "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "negative_weights"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement eigenvector_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "A negative weight leaves no Perron vector. On the fixtures listed its iteration has not met the stopping rule after 21 steps and it raises PowerIterationFailedConvergence: no value from the tool, though the vector exists (the definition gives it). Our call passes max_iter 21 and tol 1e-6. On the two mid networks the largest eigenvalue is simple as well (27.69 before 22.19 on plc_und_real_3000, 124.30 before 119.42 on clics3), so the vector exists there.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
   },
   "no_value_on_inputs": [
+   "cut_node_multi",
+   "twomode_split",
    "real_small_activsg200",
    "real_small_osm_village",
    "real_small_state_migration",
@@ -23191,7 +23229,9 @@
    "uniform_weights",
    "weighted_und",
    "mid_plc_und_real_3000",
-   "real_mid_clics3"
+   "real_mid_activsg2000",
+   "real_mid_clics3",
+   "real_mid_osm_town"
   ]
  },
  {
@@ -23300,17 +23340,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps)",
+  "call": "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps); parallel edges, which the function does not take, as one edge with their number as its weight",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [
-   "multi_edges"
-  ],
+  "undefined_when": [],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement katz_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "On the fixtures listed alpha rho(A) >= 1, the series diverges (the definition reports no value, NA), and NetworkX's iteration runs out of its 1000 steps and raises PowerIterationFailedConvergence: no value from the tool, and no statement from it that none exists. Our call passes alpha 0.05, max_iter 1000 and tol 1e-6; on the mid networks rho(A) is 120.8 (dense_und_1000) and 84.5 (hemibrain_mb), so alpha rho(A) is 6.0 and 4.2.",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -23320,7 +23356,10 @@
    "real_small_senate_month",
    "real_small_state_migration",
    "mid_dense_und_1000",
-   "real_mid_hemibrain_mb"
+   "real_mid_biogrid_pombe",
+   "real_mid_copenhagen",
+   "real_mid_hemibrain_mb",
+   "real_mid_openflights_routes"
   ]
  },
  {
@@ -23330,18 +23369,15 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.katz_centrality(G, alpha = 0.02, normalized = False, weight = 'weight')",
+  "call": "nx.katz_centrality(G, alpha = 0.02, normalized = False, weight = 'weight'); parallel edges, which the function does not take, as one edge with the sum of their weights",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "multi_edges",
    "negative_weights"
   ],
   "only_on": [],
-  "dimensions": [
-   "multi_edges"
-  ],
-  "note": "NetworkX does not implement katz_centrality for multigraphs.",
+  "dimensions": [],
+  "note": "A negative weight leaves no Katz centrality (NetworkX returns numbers on senate_month all the same). On the fixtures listed alpha rho(A) >= 1, the series diverges (the definition reports NA), and NetworkX's iteration runs out of its 1000 steps and raises PowerIterationFailedConvergence: no value from the tool. Our call passes alpha 0.02, max_iter 1000 and tol 1e-6; on the mid networks alpha rho(A) is 1.2 (gnm_und_int_2500), 2.5 (clics3) and 18 (hemibrain_mb).",
   "tolerance": {
    "rel": 1e-10,
    "abs": 1e-12
@@ -23352,7 +23388,8 @@
    "real_small_state_migration",
    "mid_gnm_und_int_2500",
    "real_mid_clics3",
-   "real_mid_hemibrain_mb"
+   "real_mid_hemibrain_mb",
+   "real_mid_osm_town"
   ]
  },
  {
@@ -23955,11 +23992,11 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "negative_weights"
+   "negative_cycle"
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an undirected network is a negative cycle, so the Floyd-Warshall distances and predecessors are not defined (measured: NetworkX raises NetworkXUnbounded 'Negative cycle detected'). On bea_use71 the one negative length lies on no negative cycle; the entry takes none (see the definition).",
+  "note": "The tag negative_cycle is computed from the network: a walk can go round a cycle of negative length, on an undirected network along a tie below 0 and back (836 of senate_month's 2,791), and then no walk is shortest and there is no distance. NetworkX raises NetworkXUnbounded there ('Negative cycle detected'). The arc of -156 of bea_use71 lies on no such cycle, and every distance there is defined.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -25618,7 +25655,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights taken as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths found: negative weights?' or return values that are not shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836 negative edges (on an undirected network each is a negative cycle)). state_migration: 254 of its weights are zero. With the weights as lengths, zero-length edges between the same nodes form cycles of length 0, so a shortest path can be extended by a loop of length 0 and the shortest paths between two nodes are not finite in number; listing or counting them (all simple paths of minimal length) did not finish within 60 s. The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "NetworkX's search here is Dijkstra's, which needs lengths of 0 or more: on bea_use71 (one arc of -156 on no negative cycle), where the definition has a value, it raises 'Contradictory paths found: negative weights?' or returns values that are not the shortest-path lengths; the tag negative_weights declares it on every input with a length below 0. senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected network is a negative cycle (walk along it and back), so shortest paths with the weights as lengths are not defined. state_migration: its 254 arcs of length 0 close cycles among the shortest-path arcs. A shortest path visits no node twice, so the paths are finitely many, but listing them did not finish within 60 s, and counting simple paths is #P-complete in general (Valiant 1979).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -25663,7 +25700,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "bea_use71, senate_month: negative weights taken as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths found: negative weights?' or return values that are not shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836 negative edges (on an undirected network each is a negative cycle)). state_migration: 254 of its weights are zero. With the weights as lengths, zero-length edges between the same nodes form cycles of length 0, so a shortest path can be extended by a loop of length 0 and the shortest paths between two nodes are not finite in number; listing or counting them (all simple paths of minimal length) did not finish within 60 s. The tag negative_weights declares the same on every input with a negative weight (both small networks that have one are listed), so the real networks of the sized tier are covered too.",
+  "note": "NetworkX's search here is Dijkstra's, which needs lengths of 0 or more: on bea_use71 (one arc of -156 on no negative cycle), where the definition has a value, it raises 'Contradictory paths found: negative weights?' or returns values that are not the shortest-path lengths; the tag negative_weights declares it on every input with a length below 0. senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected network is a negative cycle (walk along it and back), so shortest paths with the weights as lengths are not defined. state_migration: its 254 arcs of length 0 close cycles among the shortest-path arcs. A shortest path visits no node twice, so the paths are finitely many, but listing them did not finish within 60 s, and counting simple paths is #P-complete in general (Valiant 1979).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -26276,6 +26313,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26321,6 +26359,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26410,6 +26449,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26455,6 +26495,7 @@
   "only_on": [
    "davis_twomode",
    "twomode_random",
+   "twomode_split",
    "twomode_weighted",
    "real_small_senate_month"
   ],
@@ -26633,7 +26674,9 @@
    "directed",
    "isolates"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [
    "defaults",
@@ -26901,7 +26944,7 @@
   "tool": "igraph",
   "scope": "any",
   "weights_required": false,
-  "call": "(igraph::ego_size(g, order = 2, mode = 'out') - 1) / (n - 1); undefined for one node",
+  "call": "igraph::degree(igraph::connect(igraph::simplify(g), 2, mode = 'out'), mode = 'out', normalized = TRUE): the nodes joined within two steps, each degree over n - 1; undefined for one node",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -29592,7 +29635,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which asteroidal triple is found first, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_asteroidal_valid checks whether a triple exists, which does not depend on the order.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which asteroidal triple is found first, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_asteroidal_valid checks whether a triple exists, which does not depend on the order.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29706,7 +29749,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which completion the maximum cardinality search makes, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_chordal judges chordality and treewidth, which do not depend on the order.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which completion the maximum cardinality search makes, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_chordal judges chordality and treewidth, which do not depend on the order.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29747,7 +29790,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is a colouring's classes, not only their numbers. st_coloring_valid checks that a candidate's colourings are proper and, for the last two, equitable.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is a colouring's classes, not only their numbers. st_coloring_valid checks that a candidate's colourings are proper and, for the last two, equitable.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29901,7 +29944,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_embedding_euler checks a candidate's rotation system by Euler's formula.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_embedding_euler checks a candidate's rotation system by Euler's formula.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29971,7 +30014,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which the nodes are inserted, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property holds for every answer here: the procedure is published for tournaments, and of the corpus' directed graphs only pair is one; on the others the answer need not be a Hamiltonian path, and the row is NetworkX's insertion order only. st_hampath_valid checks an answer as a path.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which the nodes are inserted, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. No property holds for every answer here: the procedure is published for tournaments, and of the corpus' directed graphs only pair is one; on the others the answer need not be a Hamiltonian path, and the row is NetworkX's insertion order only. st_hampath_valid checks an answer as a path.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30033,7 +30076,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which maximum-weight clique tree is returned and the order of its nodes, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_junction_valid checks an answer's junction tree (cliques cover every edge, sepsets are the intersections of their cliques, running intersection).",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which maximum-weight clique tree is returned and the order of its nodes, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_junction_valid checks an answer's junction tree (cliques cover every edge, sepsets are the intersections of their cliques, running intersection).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30121,7 +30164,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the factor itself (its set of edges). st_kfactor checks the number of edges of each factor, which every answer shares, and st_kfactor_edges_valid the factors themselves.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. What changes is the factor itself (its set of edges). st_kfactor checks the number of edges of each factor, which every answer shares, and st_kfactor_edges_valid the factors themselves.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30249,7 +30292,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal matching is returned, set by the order in which Python iterates the nodes, which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_mwm judges the matchings' weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings themselves.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal matching is returned, set by the order in which Python iterates the nodes. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer (scripts/order_dependence.py names the renaming), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_mwm judges the matchings' weights and sizes, which do not depend on the order, and st_mwm_pairs_valid the matchings themselves.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30472,7 +30515,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points and which NetworkX does not document. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's walks are closed walks (a path for the third) that visit every node along edges.",
+  "note": "Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in which Python iterates the nodes (set and dict order), which decides its ties and starting points. On each listed fixture NetworkX's own procedure, run on the same graph with its nodes renamed and its answer mapped back, gives another answer, not the same one written in another order (scripts/order_dependence.py names the renaming and says how answers are compared), so several answers fit the procedure and none may stand as the reference. On the fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's walks are closed walks (a path for the third) that visit every node along edges.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32460,7 +32503,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level igraph's treatment of parallel edges and self-loops in the walk is not documented",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level how igraph treats parallel edges and self-loops in the walk was not found",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -32502,7 +32545,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap_merges; igraph's cut_at() raises an error when asked for two groups of a single node",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32542,7 +32585,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32586,7 +32629,7 @@
    "ties",
    "weights"
   ],
-  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
+  "note": "exact ties between pairs of groups (symmetric positions) occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on weighted_und igraph merges a pair that does not have the smallest delta sigma (see the note above the Walktrap entries), an igraph exception listed by name; the same on the mid-size random networks listed by name (finding F010) loops and parallel edges as for walktrap; on disconnected networks igraph completes the dendrogram by joining components, which the reference (like the paper) does not",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -32666,7 +32709,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by an undocumented rule; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
+  "note": "exact ties between pairs of groups occur during the merges, which the reference breaks by group names and igraph by a rule of its own; on the seeded mid-size random networks listed by name igraph merges pairs that do not have the smallest delta sigma (finding F010), which leads to a different best level as for walktrap",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

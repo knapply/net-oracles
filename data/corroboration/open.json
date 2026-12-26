@@ -68,8 +68,8 @@
    "block_fit"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the density of each block; the squared correlation of the ties with it is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "blockmodel_search_generalized_k3",
@@ -208,8 +208,8 @@
    "closeness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the geodesic distances; the replacement of unreachable ones and the quotient are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "color_largest_first",
@@ -244,8 +244,8 @@
    "compactness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "compactness_weighted",
@@ -253,8 +253,8 @@
    "compactness"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "core_periphery_minres_vs_cpnet",
@@ -389,7 +389,7 @@
   ],
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
+  "detail": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb, and cx_cfb_approx_exact holds an estimate to it within epsilon."
  },
  {
   "entry": "cyc_find_cycle",
@@ -442,8 +442,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_in",
@@ -451,8 +451,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_noloops",
@@ -460,8 +460,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "degree_distribution_out",
@@ -469,8 +469,8 @@
    "degree_distribution"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "dm_hyper_wiener_networkx",
@@ -659,8 +659,8 @@
    "fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the component sizes; the index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "fragmentation_strong",
@@ -668,8 +668,8 @@
    "fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the component sizes; the index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "gb_dedensify",
@@ -678,7 +678,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+  "detail": "no published count is known here to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where the paper's count says it saves edges; on an undirected network it can add edges (F432), and the number is then that of NetworkX's function alone What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
  },
  {
   "entry": "gen_gale_ryser",
@@ -703,7 +703,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
+  "detail": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no other definition of the graph this way is known here What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
  },
  {
   "entry": "gmx_ihara_bass",
@@ -757,7 +757,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows JGraphT's own order or tie rule, which the reference restates",
-  "detail": "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
+  "detail": "the greedy matching is fixed only once equal weights have an order, a choice; edges by decreasing weight with ties by input position is the order in which JGraphT meets them What would corroborate it: gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
  },
  {
   "entry": "gt_match_half_bound",
@@ -780,7 +780,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_alpha_small",
@@ -789,7 +789,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_plfit_loglik_small",
@@ -798,7 +798,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is igraph (R)'s own, which the reference restates",
-  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+  "detail": "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; the estimate of Clauset, Shalizi and Newman (2009) is taken here without a correction for the discrete fit What would corroborate it: the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
  },
  {
   "entry": "gt_tsp_christofides_ratio",
@@ -838,8 +838,8 @@
    "hierarchy"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "hierarchy_weighted",
@@ -847,8 +847,8 @@
    "hierarchy"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "implicit_complete_bipartite_dir",
@@ -961,7 +961,7 @@
   ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "keyplayer gives the index of one set of nodes; the search over all the sets is the script's; pyigraph gives the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's"
+  "detail": "keyplayer gives the index of one set of nodes; the search over all the sets is the script's; pyigraph gives the harmonic centralities without the removed nodes, or the distances from the set; the search over the sets is the script's"
  },
  {
   "entry": "kpp_distance_reach_optimum_k2",
@@ -979,7 +979,7 @@
   ],
   "state": "one_source",
   "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "detail": "sna gives the density of what is reached without the removed nodes; the search over the pairs is the script's"
  },
  {
   "entry": "kpp_fragmentation_single",
@@ -987,8 +987,8 @@
    "kpp_single:fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "kpp_fragmentation_single_all",
@@ -996,8 +996,8 @@
    "kpp_single:fragmentation"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "kpp_m_reach_optimum_k3",
@@ -1023,8 +1023,8 @@
    "lambda_sets"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the edge connectivity of each pair; the classes at every level are the script's; igraph gives the edge connectivity of each pair; the classes at every level are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "latent_fit_d1_check",
@@ -1208,8 +1208,8 @@
    "n_cliques"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "n_cliques_3_min4",
@@ -1217,8 +1217,8 @@
    "n_cliques"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "nxo_biconnected_order",
@@ -1272,7 +1272,7 @@
   ],
   "state": "one_source",
   "why": "the reading or the scale is NetworkX's own, which the reference restates",
-  "detail": "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
+  "detail": "no published measure is known here to be this one: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading What would corroborate it: a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
  },
  {
   "entry": "nxs_colliders_order",
@@ -1389,7 +1389,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_greedy_branching_min",
@@ -1398,7 +1398,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows NetworkX's own order or tie rule, which the reference restates",
-  "detail": "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+  "detail": "a greedy heuristic for which no published value is known here: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way What would corroborate it: a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
  },
  {
   "entry": "nxs_johnson_lengths",
@@ -1577,8 +1577,8 @@
    "reach"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the number of nodes within two steps, compared as it is in reach_2; the division by n - 1 is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "reference_lattice",
@@ -1717,8 +1717,8 @@
    "simmelian"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "networkx gives the reciprocal graph and the common neighbours of each pair; the rule for a Simmelian tie is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_edge_lengths_ll2_chord",
@@ -1753,8 +1753,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c2_p1",
@@ -1762,8 +1762,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c2_p1_5",
@@ -1771,8 +1771,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c3_manhattan",
@@ -1780,8 +1780,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c4_p3",
@@ -1789,8 +1789,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_c5_chebyshev",
@@ -1798,8 +1798,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_group_geometry_ll2_chord",
@@ -1834,8 +1834,8 @@
    "group_geometry"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "spatial_knn_c1",
@@ -2087,7 +2087,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_both_labels",
@@ -2096,7 +2096,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_edge_labels",
@@ -2105,7 +2105,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_iter1",
@@ -2123,7 +2123,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_hash_node_labels",
@@ -2132,7 +2132,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph",
@@ -2141,7 +2141,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_edge_labels",
@@ -2150,7 +2150,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_initial",
@@ -2159,7 +2159,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "wl_subgraph_node_labels",
@@ -2168,7 +2168,7 @@
   ],
   "state": "one_source",
   "why": "the answer is written in NetworkX's own format, which the reference restates",
-  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
+  "detail": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too, and whether two networks get one hash, which wl_hash_equal holds; the digest itself only a second tool that documents the same encoding"
  },
  {
   "entry": "worlds_closeness_summary",

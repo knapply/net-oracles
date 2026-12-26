@@ -7,7 +7,7 @@ fixtures. For betweenness it evaluates Freeman's definition (Freeman 1977)
 over all ordered pairs, counting shortest paths with exact rational
 arithmetic. Parallel edges count as distinct paths, which arbitrates between
 the igraph and NetworkX conventions on multigraphs. With an edge of length 0
-the paths are listed one by one (listed_paths): a path visits no node twice.
+or below the paths are listed one by one (listed_paths): a path visits no node twice.
 
     python3 oracles/core_definition_oracle.py
 """
@@ -21,7 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, closes_negative_cycle  # noqa: E402
 import exact_lengths  # noqa: E402
 import listed_paths  # noqa: E402
 import unit  # noqa: E402
@@ -77,16 +77,20 @@ def shortest(adj, s):
 
 
 def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
-    if weighted and any(w < 0 for w in fx.weights):
-        return None         # no shortest path: around a cycle of negative length every path has a shorter one
+    if weighted and strength and any(w < 0 for w in fx.weights):
+        return None         # 1/w is the length of a tie for strengths above 0
+    if weighted and closes_negative_cycle(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, fx.weights):
+        return None         # no shortest path: round a cycle of negative length every walk has a shorter one
     adj = arcs(fx, weighted, strength)
     n = fx.n
     # in whole numbers of one unit: the same comparisons, sooner
     unit_length = exact_lengths.scale_of(length for row in adj for _, length in row)
     adj = [[(b, exact_lengths.whole(length, unit_length)) for b, length in row] for row in adj]
-    table = [shortest(adj, s) for s in range(n)]
+    listed = any(length <= 0 for row in adj for _, length in row)
+    # Dijkstra's search settles nodes by distance, which a length below 0 upsets: those by Floyd-Warshall
+    table = ([(d, None) for d in exact_lengths.distances(n, [(a, b, w) for a in range(n) for b, w in adj[a]])]
+             if listed else [shortest(adj, s) for s in range(n)])
     bc = [Fraction(0)] * n
-    listed = any(length == 0 for row in adj for _, length in row)
     if listed:
         ones, budget = [[(b, w, 1) for b, w in row] for row in adj], [listed_paths.MAX_STEPS]
         try:

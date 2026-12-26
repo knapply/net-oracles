@@ -30,7 +30,7 @@ blockmodel_criterion_structural:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sum over blocks of the fewest inconsistencies of a null or complete block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry, which the source does not fix. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
+      call: "sum over blocks of the fewest inconsistencies of a null or complete block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com'))$err"
       undefined_when: [one_node]
@@ -42,7 +42,7 @@ blockmodel_criterion_regular:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sum over blocks of the fewest inconsistencies of a null or regular block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry, which the source does not fix. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
+      call: "sum over blocks of the fewest inconsistencies of a null or regular block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'reg'))$err"
       undefined_when: [one_node]
@@ -54,7 +54,7 @@ blockmodel_criterion_generalized:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "sum over blocks of the fewest inconsistencies of a null, complete, regular, row-regular or column-regular block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry, which the source does not fix. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
+      call: "sum over blocks of the fewest inconsistencies of a null, complete, regular, row-regular or column-regular block (blockmodels_definition_oracle.py); every arc is a tie, whatever its weight: a choice of this entry. On real_small_state_migration every pair is then tied, the criterion is 0 and nothing is tested"
     blockmodeling:
       call: "blockmodeling::critFunC(m, clu = v %% 3 + 1, approaches = 'bin', blocks = c('nul', 'com', 'reg', 'rre', 'cre'))$err"
       undefined_when: [one_node]

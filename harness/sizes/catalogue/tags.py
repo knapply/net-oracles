@@ -16,6 +16,35 @@ from __future__ import annotations
 
 import math
 from collections import Counter, deque
+from fractions import Fraction
+
+
+def closes_negative_cycle(n: int, edges: list[tuple[int, int]], directed: bool, weights: list[float]) -> bool:
+    """Whether a walk between two different nodes can pass a cycle of negative length, the weights taken as
+    lengths, in exact arithmetic (Bellman and Ford's relaxation from every node at once)."""
+    if not any(float(w) < 0 for w in weights):
+        return False
+    exact = [Fraction(w) for w in weights]
+    unit = math.lcm(*{w.denominator for w in exact})
+    least: dict[tuple[int, int], int] = {}
+    for (a, b), w in zip(edges, exact):
+        x = int(w * unit)
+        for arc in ((a, b),) if directed else ((a, b), (b, a)):
+            least[arc] = min(x, least.get(arc, x))
+    joined = {v for a, b in least if a != b for v in (a, b)}
+    for (a, b), x in least.items():         # a loop below 0, or there and back
+        if x + (0 if a == b else least.get((b, a), -x)) < 0 and a in joined:
+            return True
+    d = [0] * n
+    for _ in range(n):
+        nearer = False
+        for (a, b), x in least.items():
+            if a != b and d[a] + x < d[b]:
+                d[b], nearer = d[a] + x, True
+        if not nearer:
+            return False
+    return True
+
 
 def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                    weights: list[float] | None, types: list[int] | None) -> set[str]:
@@ -27,6 +56,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
     weighted, integer_weights, fractional_weights, negative_weights,
     zero_weights       weights given; all whole numbers; some not a whole
                        number; some < 0; some == 0
+    negative_cycle     with the weights as lengths, a walk between two different
+                       nodes can pass a cycle of negative length, so that they
+                       have no shortest distance: an undirected edge below 0
+                       (walked along it and back), a loop below 0 on a node
+                       with an edge to another one, or a directed cycle whose
+                       lengths add up to less than 0 (closes_negative_cycle)
     loops, multi_edges self-loops; parallel edges (same direction if directed)
     disconnected       more than one weak component (n > 0)
     not_strongly_connected  directed, n > 0, not strongly connected
@@ -68,6 +103,8 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
             tags.add("negative_weights")
         if any(float(w) == 0 for w in weights):
             tags.add("zero_weights")
+        if closes_negative_cycle(n, edges, directed, weights):
+            tags.add("negative_cycle")
     tags.add("twomode" if types is not None else "onemode")
     if n == 0:
         tags.add("null_graph")
@@ -475,7 +512,8 @@ def tags(g, tier: str | None = None) -> list[str]:
 
 
 TAG_NAMES = set(COVERAGE) | {
-    "weighted", "integer_weights", "fractional_weights", "negative_weights", "zero_weights",
+    "weighted", "integer_weights", "fractional_weights", "negative_weights", "negative_cycle",
+    "zero_weights",
     "loops", "multi_edges", "disconnected", "not_strongly_connected", "null_graph", "one_node",
     "two_nodes", "three_nodes", "edgeless", "isolates", "no_two_paths", "bipartite", "symmetric_nodes",
     "unsorted_edges", "twomode", "onemode", "complete", "periodic", "size_small", "size_mid", "size_large", "size_xlarge"}

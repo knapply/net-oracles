@@ -103,14 +103,16 @@ def eccentric_nodes(fx, pick):
 
 def eccentric_nodes_weighted(fx, pick):
     """As eccentric_nodes with the weights as lengths: the largest finite distance from each node in
-    igraph's distances. Two eccentricities within 1e-12 of each other are one (sums of the same
-    lengths added in another order)."""
+    igraph's distances. Two eccentricities are one where the rounding of their sums can part them: a sum
+    of up to n - 1 lengths of 0 or more is right to n - 1 units of 2^-53, and the two ends of the longest route add the same
+    lengths in another order. A wider allowance would join lengths that differ (on a cycle of 166 nodes of the fuzz,
+    seed 20270112444, two eccentricities are 3.8e-13 of themselves apart)."""
     if fx.n == 0:
         return []
     d = build(fx, weighted=True).distances(mode="out", weights=list(fx.weights))
     ecc = [max(x for x in row if x != math.inf) for row in d]
     best = pick(ecc)
-    return [v for v in range(fx.n) if math.isclose(ecc[v], best, rel_tol=1e-12, abs_tol=1e-12)]
+    return [v for v in range(fx.n) if abs(ecc[v] - best) <= 2 * fx.n * 2.0 ** -53 * max(ecc[v], best)]
 
 
 def edge_betweenness_subset(fx):
@@ -244,10 +246,10 @@ def flow_table(fx, use_weights):
 
 
 def key_player(fx, e):
-    """Borgatti's (2006) key-player measures from igraph's shortest-path
-    lengths (Graph.distances, Dijkstra with weights), loops dropped:
-    distance-weighted fragmentation of G - S from the distances of
-    Graph.induced_subgraph, distance-weighted reach and m-reach from the
+    """Borgatti's (2006) key-player measures from igraph, loops dropped:
+    distance-weighted fragmentation of G - S, one less the mean of igraph's
+    normalized harmonic centralities in Graph.induced_subgraph; from
+    Graph.distances (Dijkstra with weights), distance-weighted reach and m-reach from the
     distances of G; one value per node for single sets, the maximum over
     every set of k nodes for the optimum (NaN where undefined)."""
     n = fx.n
@@ -272,10 +274,9 @@ def key_player(fx, e):
                 sub.delete_vertices(sorted(members))
             else:
                 sub = g.induced_subgraph(rest)
-            d = sub.distances(weights=ws, mode=mode)
-            total = sum(1 / x for i, row in enumerate(d) for j, x in enumerate(row)
-                        if i != j and x != math.inf)
-            return 1 - total / (len(rest) * (len(rest) - 1))
+            # igraph's harmonic centrality is each node's mean of 1/distance to the others, 0 where none is
+            each = sub.harmonic_centrality(mode=mode, weights=ws, normalized=True)
+            return 1 - math.fsum(each) / len(rest)
         near = [min((full[i][j] for i in members), default=math.inf)
                 for j in range(n) if j not in members]
         if measure == "m_reach":

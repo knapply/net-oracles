@@ -10,7 +10,9 @@ not_runnable_cases = 3
 # The key's cause shows each set that igraph lacks to be k-connected; without it every such graph is an unknown difference
 # 19 to 18: C9 of edge_betweenness_weighted_strength asks for the definition's reading (`same_as`), so the
 # definition is there to be asked
-alone_keys = 18
+# 18 to 17: H4 of centralization_eigenvector went for a bound computed from the network
+# 17 to 12: five keys whose cause works out the right value of the other side (other_is_*) need no third side to say it
+alone_keys = 12
 # 296 to 0 (silence-trace): every script says why it gives no value, one line of stops.tsv per reason
 open_silences = 0
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
@@ -31,7 +33,9 @@ toothless_keys = 3
 # node, two values exchanged); the twelve keys that excuse one of the blamed tool's came to the list, with their reasons
 # 35 to 27 (estimates-held): NetworkX's residue of 0/0 is computed (O1, O11: eight keys) and its vector of another eigenvalue
 # has length 1 (O20: two); the check plants 0.5, 0.9 and 0.99 of the value now, and two keys came for half a value
-loose_keys = 27
+# 27 to 29 (edge-cases): igraph's Walktrap cut at two groups and with weights (O60, F010) had been unknown differences; its merges
+# are held step by step, but which pair it passes over is not known, so these two ends of its run are not computed
+loose_keys = 29
 # pairs that may pass without a judgement of both values (open_pairs.tsv), listed from the manifest and the nights of
 # seeds 20261224000 and 20261225000 (estimates-held)
 open_pairs = 428

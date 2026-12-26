@@ -255,7 +255,7 @@ def dijkstra(fx, preds):
     into = {v: [] for v in r.found}
     for e in r.looked:
         u, v = int(e.source()), int(e.target())
-        if u != v and d[u] + length[e] == d[v]:
+        if d[u] + length[e] == d[v]:              # a loop of length 0 makes its node its own predecessor
             into[v].append(u)
     return [tuple([v] + into[v]) for v in r.found]
 

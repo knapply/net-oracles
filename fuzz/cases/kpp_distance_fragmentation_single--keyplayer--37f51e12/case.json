@@ -1,4 +1,7 @@
 {
+ "also": [
+  "kpp_distance_fragmentation_single_weighted"
+ ],
  "class": "harness",
  "entry": "kpp_distance_fragmentation_single",
  "group": "H11",

@@ -91,7 +91,7 @@ Measure id: `constraint`. Original family: Roles and positions.
 
 <div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f171">F171</a></td><td>NetworkX</td><td>defect</td><td>constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours</td></tr><tr><td><a href="../../findings.html#f243">F243</a></td><td>influenceR</td><td>defect</td><td>Burt's constraint multiplies the wrong tie strengths along indirect paths</td></tr></tbody></table></div>
 
-**Rules fitted to the tool's output.** Each of these rules was found by running the tool: its documentation does not state it. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
+**Rules fitted to the tool's output.** Each of these rules was found by running the tool, from its output alone. That the tool's value equals such a rule shows what the tool did on the networks compared. It is no agreement with a definition and no second source.
 
 - igraph (R), <code>constraint_weighted</code>: fitted to the tool's output, <code>constraint_weighted_as_igraph</code>
 - igraph (Python), <code>constraint_weighted</code>: fitted to the tool's output, <code>constraint_weighted_as_igraph</code>

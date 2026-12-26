@@ -68,6 +68,19 @@ def build(fx, weighted=True, edge_out=None):
     return g
 
 
+def summed(multi):
+    """The multigraph with one edge per pair, its weight the sum of the parallel edges' (1 each without
+    weights): the same matrix, for the functions that take no multigraph."""
+    g = nx.DiGraph() if multi.is_directed() else nx.Graph()
+    g.add_nodes_from(multi)
+    for a, b, w in multi.edges(data="weight", default=1.0):
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w
+        else:
+            g.add_edge(a, b, weight=w)
+    return g
+
+
 def enc(M):
     return [float(x) for x in np.asarray(M, dtype=float).ravel()]      # NaN written nan
 
@@ -95,11 +108,11 @@ def compute(fx, e):
         # the entry names.
         deg = [d for _v, d in G.degree()]
         r = math.sqrt(sum(d * d for d in deg) / sum(deg) - 1)
-        return enc(nx.bethe_hessian_matrix(G, r=r).toarray())
+        return enc(nx.bethe_hessian_matrix(summed(G) if G.is_multigraph() else G, r=r).toarray())
     if fn == "gm_modularity":
         with np.errstate(divide="ignore", invalid="ignore"):
             f = nx.directed_modularity_matrix if fx.directed else nx.modularity_matrix
-            return enc(f(G, weight=w))
+            return enc(f(summed(G), weight="weight") if G.is_multigraph() else f(G, weight=w))
     if fn == "gm_fiedler":
         if fx.n < 2:
             return [NA]
@@ -152,8 +165,6 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     e = spec["params"]
-    if "multi_edges" in fx.tags and e["fn"] in ("gm_bethe_hessian", "gm_modularity"):
-        return None  # not implemented for multigraphs (declared undefined)
     return compute(fx, e)
 
 

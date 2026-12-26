@@ -389,7 +389,8 @@ class Pair(unittest.TestCase):
                     seen += 1
                     with self.subTest(oracle=oracle, fixture=name):
                         self.assertEqual(hs.pair_check(sp, h, a, float(tol["rel"]), float(tol["abs"])), (True, ""))
-        self.assertGreaterEqual(seen, 40)
+        # NetworkX's own pairs on these networks are gone: its call has no value declared there
+        self.assertGreaterEqual(seen, 36)
 
     def test_the_judge_fails_both_rows_of_a_pair_that_is_not_one_answer(self):
         class Row:
