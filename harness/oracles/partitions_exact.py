@@ -33,6 +33,7 @@ from fractions import Fraction
 
 import numpy as np
 
+import codelength_exact
 from map_equation import map_equation
 
 # Partitions enumerated exhaustively up to this many nodes; the integer
@@ -557,10 +558,16 @@ def objective_optimum(e, fx):
                          and Bornholdt 2006), p_ij = k_i k_j / 2m, or 2m / (n (n - 1)) for the
                          simple null model
     infomap              the minimum of the two-level map equation (Rosvall and Bergstrom 2008;
-                         map_equation.py: the flow of the entry, teleportation 0.15 when directed)
+                         codelength_exact.py: exact flow, teleportation 0.15 when directed). Parallel
+                         links add up, as their weights do in every tool; on a directed network a self-link
+                         is a step that stays, and only an undirected one is read in two ways
     """
     fn, n = e["fn"], fx.n
     weighted = bool(e.get("weighted")) and fx.weighted
+    if fn == "infomap" and fx.src and (fx.directed or all(a != b for a, b in zip(fx.src, fx.tgt))):
+        got = codelength_exact.shortest(n, [(a, b, Fraction(weight_of(fx, i, weighted)))
+                                            for i, (a, b) in enumerate(zip(fx.src, fx.tgt))], fx.directed)
+        return None if got is None else [got[0]]
     if not fx.src or not is_simple(fx):
         return None
     if fn == "leiden" and e.get("objective") == "modularity":
@@ -570,15 +577,6 @@ def objective_optimum(e, fx):
         return None if v is None or v == "skip" else [float(v)]
     if n > ENUM_MAX_NODES:
         return None
-    if fn == "infomap":
-        best = None
-        for p in restricted_growth(n):
-            v = map_equation(fx, p, weighted)
-            if v is None:
-                return None
-            if best is None or v < best:
-                best = v
-        return [float(best)]
     if fx.directed:
         return None
     a = [[Fraction(0)] * n for _ in range(n)]

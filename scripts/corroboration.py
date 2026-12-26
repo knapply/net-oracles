@@ -112,6 +112,15 @@ agreeing source is that tool, are counted apart (`definition_tool_in_tool_area`)
 shows that the tool does what its documentation says, not that two independent readings of a
 published definition meet.
 
+Limits. An entry whose every side is compared as a bound (compare le or ge) holds no value of a tool's
+answer, so none of its rows is value-checked. Where two independent sources state the same limit it is
+`limit-established`: at least one network has a limit from two lineages, and on every such network they are
+equal within LIMIT_REL of their size (a relative window alone: an absolute one would let a small limit be
+anything). That says that the limit is right, not that an answer is: such an entry is never counted with the
+corroborated ones, nor its measure with the established ones. Its reason (kind `limit`) names the two
+sources. Two faults are planted in every such entry on every count: one side copied from the other (its
+lineage is then the other's), and one side off by a unit; neither may leave the status standing.
+
 Vectors. For comparison with the per-vector count of the review that asked
 for this (one (fixture, entry, oracle) side of class `value`): a vector is
 corroborated when a side of another lineage, or a known-answer case, agrees
@@ -175,6 +184,7 @@ import csv
 import fnmatch
 import hashlib
 import io
+import itertools
 import json
 import math
 import os
@@ -210,6 +220,7 @@ ANSWERS = ROOT / "answers" / "families"
 DEFINITION = "definition"
 READING_TOOL = "params.tool"   # the `lineage` of a [[restated]] table whose entries each name their tool
 VALUED = ("value", "documented")
+LIMIT = "limit-established"
 
 # Second-source lanes of the lock plan, by manifest area. N11a and N11b are named
 # by the plan; N11c takes the shims, graph theory, trees and the other algorithmic
@@ -901,6 +912,32 @@ def basis_of(agrees: dict) -> tuple[str, str]:
     return (BASES[best[0]], best[1]) if best[0] < len(BASES) else ("", "")
 
 
+LIMIT_REL = 1e-9
+
+
+def limit_state(rows: list[dict]) -> dict:
+    """{networks, both, equal} of the limits of one entry, given per network as {lineage: [the values of its sides]}:
+    how many networks have a limit, how many from two lineages, and on how many of those all of them are equal."""
+    both = [r for r in rows if len(r) > 1]
+    same = lambda a, b: len(a) == len(b) and all(x == y or abs(x - y) <= LIMIT_REL * max(abs(x), abs(y)) for x, y in zip(a, b))  # noqa: E731
+    equal = [r for r in both if all(same(a, b) for a, b in itertools.combinations([v for vs in r.values() for v in vs], 2))]
+    return {"networks": len(rows), "both": len(both), "equal": len(equal)}
+
+
+def established_limit(rows: list[dict]) -> bool:
+    n = limit_state(rows)
+    return n["both"] > 0 and n["equal"] == n["both"]
+
+
+def limit_plants(e: str, rows: list[dict]) -> list[dict]:
+    """The two faults of an established limit: a side that is the other one's copy, a side off by a unit."""
+    at = next(i for i, r in enumerate(rows) if len(r) > 1)
+    copied = [{sorted(r)[0]: [v for vs in r.values() for v in vs]} for r in rows]
+    last = sorted(rows[at])[-1]
+    off = [dict(r, **{last: [[v[0] + 1, *v[1:]] for v in r[last]]}) if i == at else r for i, r in enumerate(rows)]
+    return [{"entry": e, "plant": name, "ok": not established_limit(wrong)} for name, wrong in (("copied", copied), ("off by a unit", off))]
+
+
 def parse_plant(text: str) -> tuple:
     """--plant FIXTURE/ENTRY/ORACLE:INDEX:VALUE -> ((fixture, entry, oracle), index, value)."""
     where, index, value = text.rsplit(":", 2)
@@ -990,15 +1027,18 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     plant_hit = False
     vec_count = collections.Counter()
     vec_lone = collections.Counter()
+    limits = collections.defaultdict(list)
     at = None
     for (g, e), group in sorted(by.items()):
         if g != at:                 # the parsed files of one fixture at a time (4 GB for all of them)
             cache.clear()
             at = g
         spec = manifest[e]
-        sides = {}
+        sides, limit = {}, collections.defaultdict(list)
         for o, r in sorted(group.items()):
             v = agr.side_values(str(harness), r, spec, cache)
+            if r["class"] == "bound" and v and all(map(math.isfinite, v)):
+                limit[lineage_of(lin, o, e, area[e], g, (spec.get("oracles") or {}).get(o))].append(list(v))
             if r["class"] in VALUED and v is not None and r["compare"] not in agr.BOUNDS:
                 if plant is not None and plant[0] == (g, e, o):
                     v = list(v)
@@ -1008,6 +1048,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                             "lin": lineage_of(lin, o, e, area[e], g, (spec.get("oracles") or {}).get(o)),
                             "own": agr.base(o) != DEFINITION and not computed_here(lin, o, e, g, spec),
                             "partial": "partial" in r["flags"].split(";")}
+        if limit:
+            limits[e].append(dict(limit))
         found = {o: marker_of(refs.lines_of(s["raw"], spec["oracles"][o]["lines"])
                               if "lines" in (spec["oracles"][o] or {}) else s["raw"]) for o, s in sides.items()}
         if found and all(found.values()):
@@ -1199,16 +1241,26 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         for c in f["cases"]:
             if c["entry"] in ent:
                 ent[c["entry"]]["answers"].add(f["id"])
+    limit_plants_: list[dict] = []
     for d in ent.values():
         d["status"] = ("reading" if d["entry"] in reads
                        else ("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
                        else "corroborated" if d["corroborated_rows"] == d["rows"]
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
+        d["limits"] = limit_state(limits[d["entry"]]) if d["status"] == "no-reference" else None
+        if d["limits"] and established_limit(limits[d["entry"]]):
+            d["status"] = LIMIT
+            limit_plants_ += limit_plants(d["entry"], limits[d["entry"]])
+    for p in limit_plants_:
+        if not p["ok"]:
+            problems.append(f"limit plant '{p['plant']}' at {p['entry']}: the limit still counts as established")
+    if harness == HARNESS and not limit_plants_:
+        problems.append("no limit plant ran: the status limit-established proves nothing")
 
     lanes = lane_rows(ent, manifest, lin, area)
     return {"table": table, "entries": ent, "lanes": lanes, "families": fams, "plants": plants, "manifest": manifest,
             "problems": problems, "checks": checks, "vec_count": vec_count, "vec_lone": vec_lone,
-            "disagreements": disagreements, "pair_plants": pair_plants, "tool_area": dict(lin["tool_area"]),
+            "disagreements": disagreements, "pair_plants": pair_plants, "limit_plants": limit_plants_, "tool_area": dict(lin["tool_area"]),
             "restated": {e: r for e, r in restated_of(lin).items() if e in manifest},
             "steps": steps_reasons(ent, manifest, lin),
             "delivers": dict(sorted(collections.Counter(k for k, _g in lin["delivers"].values()).items())),
@@ -1246,7 +1298,7 @@ def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
             runs[m].add(t)
     out = []
     for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
-        if d["status"] in ("corroborated", "constant", "reading"):
+        if d["status"] in ("corroborated", "constant", "reading", LIMIT):
             continue
         have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
         m = entry_measure.get(e, "")
@@ -1386,6 +1438,15 @@ REASON_KINDS = {
                "it); tools differ in what they do there, so there is no common value to corroborate",
     "bound": "every side is compared as a bound (compare le or ge): its value limits an answer's and is "
              "not an answer of its own, so there is no value to corroborate",
+    "limit": "every side is compared as a bound, and two independent sources give the same limit on every network "
+             "where both have one (status limit-established): the limit is right, an answer under it is not shown to "
+             "be; the reason names the two sources",
+    "covered": "the reference is the best result of one tool's own search, a limit and no answer; the quantity it "
+               "limits is established by the entry named in `values_in`, which must be corroborated or partial",
+    "chosen_level": "the reference is a number chosen here (the level of a statistical test), not a quantity of the "
+                    "network; `checked_in` names the entries that compare quantities",
+    "no_one_value": "no single value answers the entry: every right answer has the same properties, and only these can "
+                    "be checked; `checked_in` names the entries that check them",
     "undefined": "no input of the corpus has a value: every side declares the measure undefined on every "
                  "fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
     "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
@@ -1423,7 +1484,10 @@ REASON_KINDS = {
 # change a row's status or a count.
 ROW_KINDS = {"proprietary"}
 # Kinds that only an entry without any value-checked row can carry.
-NO_ROW_KINDS = {"undefined", "heuristic", "one_of_many"}
+NO_ROW_KINDS = {"undefined", "heuristic", "one_of_many", "limit", "covered", "chosen_level", "no_one_value"}
+BOUND_KINDS = {"bound", "limit", "covered", "chosen_level"}     # every side is compared as a bound
+NAMES_VALUES = {"tool_order", "covered"}                        # values_in: the entry that establishes the quantity
+NAMES_CHECKS = {"chosen_level", "no_one_value"}                 # checked_in is required; other kinds may carry it
 MIN_REASON_WORDS = 12
 
 
@@ -1436,11 +1500,13 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
     for i, r in enumerate(tomllib.loads(path.read_text()).get("entry", [])):
         name = r.get("entry")
         where = f"{path.name}: [[entry]] {i + 1} ({name or 'no entry'})"
-        keys = {"entry", "kind", "reason", "values_in", "documented_in"}
+        keys = {"entry", "kind", "reason", "values_in", "checked_in", "documented_in"}
         if set(r) - keys:
             problems.append(f"{where}: unknown keys {sorted(set(r) - keys)}")
-        if ("values_in" in r) != (r.get("kind") == "tool_order"):
-            problems.append(f"{where}: values_in goes with kind tool_order, and only with it")
+        if ("values_in" in r) != (r.get("kind") in NAMES_VALUES):
+            problems.append(f"{where}: values_in goes with the kinds {sorted(NAMES_VALUES)}, and only with them")
+        if r.get("kind") in NAMES_CHECKS and not r.get("checked_in"):
+            problems.append(f"{where}: kind {r.get('kind')} names in checked_in what is checked instead")
         if ("documented_in" in r) != (r.get("kind") == "proprietary"):
             problems.append(f"{where}: documented_in goes with kind proprietary, and only with it")
         elif r.get("kind") == "proprietary" and not str(r.get("documented_in", "")).strip():
@@ -1461,6 +1527,8 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
         out[name] = {"kind": r.get("kind"), "reason": " ".join(str(r.get("reason", "")).split())}
         if "values_in" in r:
             out[name]["values_in"] = r["values_in"]
+        if "checked_in" in r:
+            out[name]["checked_in"] = list(r["checked_in"])
         if "documented_in" in r:
             out[name]["documented_in"] = str(r["documented_in"])
     return out, problems
@@ -1474,9 +1542,14 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
         if e not in ent:
             problems.append(f"no_second_source.toml: {e} is not a manifest entry")
             continue
-        allowed = ("uncorroborated", "no-reference") + (("partial",) if r["kind"] in ROW_KINDS else ())
+        allowed = ((LIMIT,) if r["kind"] == "limit" else ("constant",) if r["kind"] == "no_one_value" and ent[e]["status"] == "constant"
+                   else ("uncorroborated", "no-reference") + (("partial",) if r["kind"] in ROW_KINDS else ()))
         if ent[e]["status"] not in allowed:
-            problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason")
+            problems.append(f"no_second_source.toml: {e} is {ent[e]['status']}: remove its reason"
+                            + (f" (kind {r['kind']}; a limit that two sources share has kind limit)" if LIMIT in (*allowed, ent[e]["status"]) else ""))
+        for c in r.get("checked_in", ()):
+            if (ent.get(c) or {}).get("status") not in ("corroborated", "partial", "constant"):
+                problems.append(f"no_second_source.toml: {e}: checked_in {c} is no entry that checks anything")
         if r["kind"] == "proprietary":
             if "definition" not in ((manifest.get(e) or {}).get("oracles") or {}):
                 problems.append(f"no_second_source.toml: {e} is named proprietary but has no definition oracle")
@@ -1486,18 +1559,18 @@ def reason_problems(ent: dict, manifest: dict, reasons: dict) -> list[str]:
         if r["kind"] in NO_ROW_KINDS and ent[e]["rows"]:
             problems.append(f"no_second_source.toml: {e} is named {r['kind']} but has {ent[e]['rows']} "
                             f"value-checked rows")
-        if r["kind"] == "tool_order":
+        if r["kind"] in NAMES_VALUES:
             v = r.get("values_in")
             if v not in ent:
                 problems.append(f"no_second_source.toml: {e}: values_in {v!r} is not a manifest entry")
             elif ent[v]["status"] not in ("corroborated", "partial"):
                 problems.append(f"no_second_source.toml: {e}: values_in {v} is {ent[v]['status']}, so the "
                                 f"value has no second source either")
-        if r["kind"] == "bound":
+        if r["kind"] in BOUND_KINDS:
             spec = manifest[e]
             modes = {(o or {}).get("compare", spec.get("compare", "values")) for o in (spec.get("oracles") or {}).values()}
             if not modes <= {"le", "ge"}:
-                problems.append(f"no_second_source.toml: {e} is named a bound but a side is compared by "
+                problems.append(f"no_second_source.toml: {e} is named a {'bound' if r['kind'] == 'bound' else r['kind']} but a side is compared by "
                                 f"{sorted(modes - {'le', 'ge'})}")
     return problems
 
@@ -1519,7 +1592,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     for e, why in sorted(res.get("steps", {}).items()):
         reasons.setdefault(e, {"kind": "steps", "reason": why})
     unexplained = sorted(e for e, d in ent.items()
-                         if d["status"] in ("uncorroborated", "no-reference") and e not in reasons)
+                         if d["status"] in ("uncorroborated", "no-reference", LIMIT) and e not in reasons)
     if unexplained:             # waiting for the next run of a script is no reason, but the pages say it
         due = {e for _o, _g, e in golden_audit.missing(
             ROOT, {e: res["manifest"][e] for e in unexplained if e in res.get("manifest", {})},
@@ -1537,6 +1610,8 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     counts = {"uncorroborated_entries": est["uncorroborated"], "no_reference_entries": est["no-reference"],
               "uncorroborated_rows": rst["single"] + rst["split"], "unexplained_entries": len(unexplained),
               "constant_entries": est["constant"]}
+    if res.get("limit_plants") or "limit_entries" in load_pin(pin_path):
+        counts["limit_entries"] = est[LIMIT]
     pin = load_pin(pin_path)
     raise_path = pin_path.with_name("corroboration_raise.tsv")
     raised = load_raise(raise_path)
@@ -1547,13 +1622,15 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         if k not in pin:
             problems.append(f"agreement/corroboration_pin.toml has no {k} (the count is {v})")
         elif v > pin[k]:
-            why = ("an entry without a second source names no reason (agreement/no_second_source.toml; "
+            why = ("the pin is the count: raise it with its reason in this change" if k == "limit_entries" else
+                   "an entry without a second source names no reason (agreement/no_second_source.toml; "
                    "summary.json no_second_source.unexplained says which)" if k == "unexplained_entries" else
                    "a value lost its second source (data/corroboration/entries.csv says which)")
             problems.append(f"{k} rose to {v}, above the pin {pin[k]}: {why}")
         elif v < pin[k]:
             problems.append(f"{k} fell to {v}, below the pin {pin[k]}: lower agreement/corroboration_pin.toml "
-                            f"to {v} in this change")
+                            f"to {v} in this change"
+                            + (" (a limit lost its second source, or gained a value: say which)" if k == "limit_entries" else ""))
     for p in res["plants"]:
         if not p["ok"]:
             problems.append(f"plant {p['plant']} of {p['family']} at {p['fixture']}/{p['entry']}: {p['outcome']}, "
@@ -1565,7 +1642,8 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     tables = {"rows.csv": csv_text(rows_cols, table)}
     ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", *(f"{b}_rows" for b in BASES),
              "tool_area_rows", "single_rows", "split_rows",
-             "constant_rows", "no_value_rows", "lineages", "agreeing_lineages", "answers", "no_second_source"]
+             "constant_rows", "no_value_rows", "lineages", "agreeing_lineages", "answers", "no_second_source",
+             "limit_networks", "limit_two_sources"]
     by_basis = collections.Counter(t["basis"] for t in table if t["status"] == "corroborated")
     in_tool_area = collections.Counter(t["area"] for t in table if t.get("tool_area"))
     value_checked = sum(rst[k] for k in ("corroborated", "single", "split"))
@@ -1591,7 +1669,9 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     erows = [dict(d, lane=lane_of(d["area"]), lineages=";".join(sorted(d["lineages"])) or "-",
                   no_second_source=reasons[_e]["kind"] if _e in reasons else "-",
                   agreeing_lineages=";".join(sorted(d["agreeing"])) or "-",
-                  answers=";".join(sorted(d["answers"])) or "-") for _e, d in sorted(ent.items())]
+                  answers=";".join(sorted(d["answers"])) or "-",
+                  limit_networks=(d.get("limits") or {}).get("networks", 0),
+                  limit_two_sources=(d.get("limits") or {}).get("equal", 0)) for _e, d in sorted(ent.items())]
     lcols = ["lane", "area", "entry", "measure", "status", "rows", "corroborated_rows", "lineages",
              "suggested_second_source"]
     summary = {
@@ -1611,6 +1691,8 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         "repeats": res.get("repeats", []),
         "disagreements": res.get("disagreements", []),
         "pair_plants": res.get("pair_plants", []),
+        "limits": {"entries": {e: d["limits"] for e, d in sorted(ent.items()) if d["status"] == LIMIT},
+                   "plants": res.get("limit_plants", [])},
         "vectors": {"value": sum(res["vec_count"].values()), "uncorroborated": sum(res["vec_lone"].values()),
                     "uncorroborated_by_oracle": dict(sorted(res["vec_lone"].items(), key=lambda kv: (-kv[1], kv[0])))},
         "areas": {a: dict(sorted(c.items())) for a, c in sorted(by_area.items())},
@@ -1639,7 +1721,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
              OUT / "measures.json": json.dumps(measure_states(
                  ent, reasons, res["lin"], res["links"], constant_outcomes()),
                  indent=1) + "\n",
-             OUT / "open.json": json.dumps(open_entries(ent, reasons, res["lin"], res["links"], constant_lines()),
+             OUT / "open.json": json.dumps(open_entries({r["entry"]: r for r in erows}, reasons, res["lin"], res["links"], constant_lines()),
                                            indent=1) + "\n",
              OUT / "lanes.csv": csv_text(lcols, res["lanes"])}
     return files, tables, summary, problems
@@ -1655,6 +1737,10 @@ PLAIN = {
     "tool_order": "the answer follows one tool's own search order",
     "refusal": "the entry holds no value: it tests which inputs a tool refuses",
     "bound": "only a limit is compared, not a value",
+    "limit": "only a limit is compared, and two independent sources give the same one",
+    "covered": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+    "chosen_level": "the reference is a level chosen here, not a quantity of the network",
+    "no_one_value": "no single value answers this: every right answer has the same properties, and only these are checked",
     "heuristic": "the answer is one tool's own choice among many, and only its properties can be checked",
     "one_of_many": "several answers are right and the tool returns one of them, so only the properties of an answer can be "
                    "checked",
@@ -1664,12 +1750,37 @@ REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a
 UNNAMED = "no second source is named"
 WAITS = "a value of it is still to be written by the next run of the tools"
 NOTHING = "the reference is the same on every network, so a match says nothing about the tool"
-STATES = ("established", "one_source", "no_reference", "nothing_checked")
+STATES = ("established", "limit_established", "covered_elsewhere", "one_source", "no_reference", "no_one_value", "nothing_checked")
+NO_VALUE_STATES = {"limit": "limit_established", "covered": "covered_elsewhere", "tool_order": "covered_elsewhere",
+                   "chosen_level": "no_one_value", "no_one_value": "no_one_value"}
+
+
+def open_state(e: str, d: dict, reasons: dict) -> str:
+    """What is missing at an entry whose value is not established (STATES), from its status and its reason."""
+    r = reasons.get(e, {})
+    if d["status"] == "uncorroborated":
+        return "one_source"
+    if r.get("kind") in NO_VALUE_STATES:
+        return NO_VALUE_STATES[r["kind"]]
+    if d["status"] == "constant":
+        return "nothing_checked"
+    return "no_one_value" if r.get("checked_in") else "no_reference"
+
+
+def told(e: str, ent: dict, reasons: dict) -> str:
+    """The reason of an entry with the entries it names, and what these have."""
+    r = reasons.get(e, {})
+    v = ent.get(r.get("values_in"))
+    return " ".join([r.get("reason", "")] + (
+        [f"Established by: {r['values_in']} (two sources agree on {v['corroborated_rows']} of its {v['rows']} networks)."] if v else [])
+        + ([f"Two sources agree on all {ent[e]['limit_two_sources']} networks where both state the limit, of {ent[e]['limit_networks']} "
+            "with one."] if r.get("kind") == "limit" else [])
+        + (["Checked instead by: " + ", ".join(r["checked_in"]) + "."] if r.get("checked_in") else [])).strip()
 
 
 def plain_reason(e: str, d: dict, reasons: dict, restated: dict, names: dict) -> str:
     """In plain words, why the value of an entry that is not corroborated is not established."""
-    if d["status"] == "constant":
+    if d["status"] == "constant" and e not in reasons:
         return NOTHING
     kind = reasons.get(e, {}).get("kind", "")
     if kind == "restated":
@@ -1688,8 +1799,8 @@ def open_entries(ent: dict, reasons: dict, lin: dict, links: dict, constants: di
     for e, d in sorted(ent.items()):
         if d["status"] in ("corroborated", "partial", "reading") or constants.get(e, ("",))[0] in REAL_CONSTANT:
             continue
-        state = {"uncorroborated": "one_source", "no-reference": "no_reference", "constant": "nothing_checked"}[d["status"]]
-        detail = constants[e][1] if state == "nothing_checked" else reasons.get(e, {}).get("reason", "")
+        state = open_state(e, d, reasons)
+        detail = constants[e][1] if state == "nothing_checked" else told(e, ent, reasons)
         out.append({"entry": e, "measures": sorted(of[e]), "state": state,
                     "why": plain_reason(e, d, reasons, restated, names), "detail": detail})
     return out
@@ -1718,10 +1829,10 @@ def measure_states(ent: dict, reasons: dict, lin: dict, links: dict, outcomes: d
                     good += 1
                 else:
                     why[plain_reason(e, d, reasons, restated, names)].append(e)
-                    seen.add("nothing_checked")
+                    seen.add(open_state(e, d, reasons))
             else:
                 why[plain_reason(e, d, reasons, restated, names)].append(e)
-                seen.add("one_source" if d["status"] == "uncorroborated" else "no_reference")
+                seen.add(open_state(e, d, reasons))
         if not (good or seen):
             continue
         state = "established" if good else next(s for s in STATES if s in seen)
@@ -1739,7 +1850,9 @@ def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> s
            "Generated by `python3 scripts/corroboration.py count` from data/corroboration/lanes.csv; do not edit.",
            "",
            f"{c['uncorroborated_entries']} manifest entries have no row on which two independent sources agree "
-           f"(uncorroborated), {c['no_reference_entries']} have no value-checked row at all (no-reference), and "
+           f"(uncorroborated), {c['no_reference_entries']} have no value-checked row at all (no-reference), "
+           f"{summary['entries'].get(LIMIT, 0)} hold only a limit that two independent sources share (limit-established: "
+           f"no value of an answer, and not counted as one), and "
            f"{summary['entries'].get('partial', 0)} are corroborated on some rows only (partial; listed in lanes.csv). "
            f"{c['uncorroborated_rows']} value-checked (fixture, entry) rows have no second source; "
            f"{c['constant_entries']} entries have a constant reference (every output the same on every fixture: "
@@ -1811,6 +1924,8 @@ def report(summary: dict) -> str:
              f"without a named reason {c['unexplained_entries']}, constant entries {c['constant_entries']} "
              f"(of them {summary['constant_entries_checked_on_the_object']} a real check: the runner tests the answered "
              f"object, and a planted wrong one fails)",
+             f"limits that two independent sources share, no value of an answer: {len(summary['limits']['entries'])} entries; "
+             f"limit plants: {sum(p['ok'] for p in summary['limits']['plants'])} of {len(summary['limits']['plants'])} caught",
              f"lanes: {summary['lanes']}",
              f"plants: {sum(p['ok'] for p in summary['plants'])} of {len(summary['plants'])} at their outcome"]
     b = summary.get("corroborated_by")

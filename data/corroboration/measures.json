@@ -569,12 +569,12 @@
  },
  {
   "measure": "blockmodel_search",
-  "state": "no_reference",
+  "state": "limit_established",
   "established_entries": 0,
   "waits": false,
   "open": [
    {
-    "why": "only a limit is compared, not a value",
+    "why": "only a limit is compared, and two independent sources give the same one",
     "entries": [
      "blockmodel_search_generalized_k3",
      "blockmodel_search_regular",
@@ -1208,12 +1208,12 @@
  },
  {
   "measure": "cnx_label_propagation",
-  "state": "nothing_checked",
+  "state": "no_one_value",
   "established_entries": 0,
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "no single value answers this: every right answer has the same properties, and only these are checked",
     "entries": [
      "nx_label_propagation"
     ]
@@ -1442,9 +1442,14 @@
    {
     "why": "only a limit is compared, not a value",
     "entries": [
+     "core_periphery_weighted_vs_cpnet"
+    ]
+   },
+   {
+    "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+    "entries": [
      "core_periphery_ones_vs_cpnet",
      "core_periphery_vs_cpnet",
-     "core_periphery_weighted_vs_cpnet",
      "core_periphery_zeros_vs_cpnet"
     ]
    }
@@ -1475,7 +1480,7 @@
   "waits": false,
   "open": [
    {
-    "why": "only a limit is compared, not a value",
+    "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
     "entries": [
      "core_periphery_minres_vs_cpnet"
     ]
@@ -4090,12 +4095,12 @@
  },
  {
   "measure": "layout_random",
-  "state": "nothing_checked",
+  "state": "no_one_value",
   "established_entries": 0,
   "waits": false,
   "open": [
    {
-    "why": "the reference is the same on every network, so a match says nothing about the tool",
+    "why": "no single value answers this: every right answer has the same properties, and only these are checked",
     "entries": [
      "layout_random_distribution",
      "layout_random_properties"
@@ -5730,7 +5735,7 @@
     ]
    },
    {
-    "why": "only a limit is compared, not a value",
+    "why": "the reference is a level chosen here, not a quantity of the network",
     "entries": [
      "rst_chi_square"
     ]
@@ -6053,7 +6058,7 @@
   "waits": false,
   "open": [
    {
-    "why": "only a limit is compared, not a value",
+    "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
     "entries": [
      "sbm_fit_dc_vs_graphtool",
      "sbm_fit_vs_graphtool"

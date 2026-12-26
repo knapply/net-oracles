@@ -168,7 +168,7 @@ steiner_bounds_mehlhorn:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "[0, 2 (1 - 1/t) OPT, -OPT]: the tree is valid and OPT <= weight <= 2 (1 - 1/t) OPT, OPT by Dreyfus-Wagner (steiner_definition_oracle.py)"
+      call: "[0, 2 (1 - 1/t) OPT, -OPT]: the tree is valid and OPT <= weight <= 2 (1 - 1/t) OPT, OPT by the Dreyfus-Wagner dynamic programme and by an integer programme, which agree (steiner_exact.py)"
       undefined_when: [disconnected, multi_edges]
       undefined_reason: >-
         A tree joining the terminals need not exist on a disconnected network, and with parallel

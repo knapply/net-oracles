@@ -412,6 +412,9 @@ NEEDS_REASON = ("reported-in-docs", "checked-convention", "checked-defect", "che
 
 
 NOT_ESTABLISHED = {
+    "limit_established": "Not established: limit established.",
+    "covered_elsewhere": "Not established: established by another entry.",
+    "no_one_value": "Not established: no one value answers it.",
     "one_source": "Not established: one source.",
     "no_reference": "Not established: no reference value.",
     "nothing_checked": "Not established: the comparison checks nothing.",
@@ -447,6 +450,9 @@ def first_line(ms_, standings):
 
 
 OPEN_TEXT = {
+    "limit_established": "The reference is a limit, and two independent sources give the same one on every network where both have one. That shows the limit to be right, not an answer that keeps to it. None of these entries is counted as established.",
+    "covered_elsewhere": "The reference is what one tool's own search ended at. The quantity behind it has an entry of its own, named here with the number of networks on which two sources agree.",
+    "no_one_value": "Several answers are right, or the answer is one tool's own random draw, or the reference is a level chosen here. No source could confirm a value. The detail names what is checked instead.",
     "one_source": "One source, or several that are not independent of each other. An equality between them is not counted as agreement.",
     "no_reference": "No value to hold a tool to: only a limit, a property or the absence of a value is recorded.",
     "nothing_checked": "These entries check nothing. The reference is the same on every network, so a match says nothing about the tool that gives it, and no match on them is counted as evidence.",

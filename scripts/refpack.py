@@ -229,9 +229,10 @@ def applies(spec: dict, meta: dict) -> bool:
 def manifest(files: dict[str, bytes]) -> list[tuple[str, str, dict]]:
     """[(file, entry, spec)] in file order; an entry key appears once."""
     import yaml
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)      # the same values, ten times as fast
     out, seen = [], set()
     for rel in sorted(p for p in files if p.startswith("manifest/") and p.endswith(".yaml")):
-        for key, spec in (yaml.safe_load(files[rel]) or {}).items():
+        for key, spec in (yaml.load(files[rel], Loader=loader) or {}).items():
             if key in seen:
                 sys.exit(f"manifest entry {key!r} defined twice")
             seen.add(key)

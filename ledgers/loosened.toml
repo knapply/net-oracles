@@ -1062,7 +1062,7 @@ items = [
 from = "item"
 why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
 items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 7 more (e2aba04085)",
+  "agreement/no_second_source.toml: [[entry]]: + checked_in=[\"ap_nx_anneal_valid\"] entry=ap_nx_anneal kind=seeded, checked_in=[\"ap_nx_random_valid\"] entry=ap_nx_random kind=seeded, checked_in=[\"label_prop_fixed_point_semisync\"] entry=nx_label_propagat... (7696ebf49c), checked_in=[\"layout_random_distribution\"] entry=layout_random_distribu... (c37fa3d172), checked_in=[\"layout_random_properties\"] entry=layout_random_properties kind=no_one_value, checked_in=[\"rst_edge_freq\", \"rst_pair_freq\"] entry=rst_chi_square kind=chosen_level and 26 more (d15a53b61a)",
 ]
 
 [[loosened]]
@@ -1343,7 +1343,7 @@ items = [
 from = "item"
 why = "The import review sees the routines of numpy.linalg and SciPy and those of helper modules, which it passed over before; each line says how the answer is checked without the routine or that no tool of the entries stands on it. Nothing that failed before passes now."
 items = [
-  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 18 more (3df0ba98a8)",
+  "agreement/lineage.toml: [[reviewed]]: + area=bipartite_nx imports=[\"numpy.linalg.eigh\", \"scipy.optimize.milp\"], area=bmatching imports=[\"scipy.optimize.milp\"], area=centrality_extra imports=[\"numpy.linalg.inv\", \"scipy.linalg.expm\"], area=communities imports=[\"numpy.linalg.solve\", \"scipy.optimize.milp\"], area=community_nx imports=[\"numpy.linalg.inv\"], area=eigenvectors imports=[\"numpy.linalg.eigh\", \"numpy.linalg.eigvalsh... (03f1432c4e) and 19 more (f6ec438933)",
 ]
 
 [[loosened]]
@@ -1395,13 +1395,6 @@ from = "item"
 why = "Entries whose reference is one constant on every network rose from 52 to 84 because more of them are recognized: numbers are compared in place of bytes, our markers are left out, and property entries are now answered with the object, which the runner tests (48 of the 84); eight have a reference only where a trivial answer is right (harness/trivial_references.tsv). They are listed apart so that none counts as a checked value; each step stands in the comment above the pin."
 items = [
   "agreement/corroboration_pin.toml: constant_entries: 52 -> 84",
-]
-
-[[loosened]]
-from = "item"
-why = "Five more entries hold no reference value: bcapprox_spread is a bound, and ap_nx_anneal, ap_nx_random, nxo_prominent_group, st_tsp and label_prop_semisync are held to a property of the answer, which the runner tests, while one entry left the list. Each step stands in the comment above the pin."
-items = [
-  "agreement/corroboration_pin.toml: no_reference_entries: 37 -> 42",
 ]
 
 [[loosened]]
@@ -2282,14 +2275,6 @@ items = [
 
 [[loosened]]
 from = "item"
-lets_pass = "fewer"
-why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before."
-items = [
-  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> bfe23bda92d7",
-]
-
-[[loosened]]
-from = "item"
 lets_pass = "the same"
 why = "The asset keeps the bounds it has computed, one for each network, entry and pair of tools. What passes is decided in judge_pair."
 items = [
@@ -2470,6 +2455,42 @@ from = "item"
 why = "Nothing is held less strictly: components are timed on the graph with one node more that has no edge, for every tool, because igraph remembers that a graph is connected and does not search it a second time, so its repeated calls were not times of the work. The answers are held to the reference of the graph with that node (bench/reference.py with_lone_node), and the definition is read with it too."
 items = [
   "bench/measures.yaml: measures.components.lone_node: none -> true",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "Nothing is established by it: a limit that two independent sources state equally on every network where both have one is a state of its own (limit_established), in neither count of the established entries nor of the measures, and a copied side or one a unit off is refused at every count. An entry without a reference now says of what kind the gap is (nothing more to find and where the quantity stands, a chosen level, no single right value and what is checked instead). The Infomap and Steiner limits are exact and come from more than one method. declared.py judges in a planted survey only the cells the plant replaced, zero_division.py reads the cells its votes use, refpack.py reads the same YAML with the faster loader: the same plants, votes and entries as before."
+items = [
+  "harness/oracles/partitions_exact.py: the file: does f1481b1e44b7 -> 9a1813573c6b",
+  "harness/oracles/steiner_definition_oracle.py: the file: does ba774acadb2d -> ac09ba8778aa",
+  "scripts/corroboration.py: NO_ROW_KINDS: does f838c0886a8c -> 87cba0620e3f",
+  "scripts/corroboration.py: PLAIN: does 597ea0d99d97 -> f7f45458554d",
+  "scripts/corroboration.py: REASON_KINDS: does 71518359fe9c -> 9caeffff791d",
+  "scripts/corroboration.py: STATES: does 551d86ba7d05 -> f7adbd71c281",
+  "scripts/corroboration.py: build(): does acb0dde7845a -> 3dc55958e28f",
+  "scripts/corroboration.py: lane_rows(): does 6464912c3f0e -> b2ff4ba16071",
+  "scripts/corroboration.py: lanes_md(): does 4b715250bb41 -> e82d5f86c9f6",
+  "scripts/corroboration.py: load_reasons(): does 83aa7ef818f3 -> 276cde9fd734",
+  "scripts/corroboration.py: measure_states(): does b27970ff2eca -> 199e9c56d3e4",
+  "scripts/corroboration.py: open_entries(): does 9b001232b309 -> 99e6570821b8",
+  "scripts/corroboration.py: plain_reason(): does ebfdf835f8ca -> 8e22b866236d",
+  "scripts/corroboration.py: reason_problems(): does b5033ac01e92 -> d5865428c2b4",
+  "scripts/corroboration.py: report(): does 66d2c89c500d -> 853d709feb54",
+  "scripts/declared.py: plants(): does 54191e66013f -> 1a9bbca19904",
+  "scripts/declared.py: range_plants(): does 0fc341716736 -> 97d1c1d658cb",
+  "scripts/declared.py: survey(): does 2c093c68e0fd -> 999414f24a29",
+  "scripts/refpack.py: manifest(): does e97661823c33 -> bb3c1bd3f9a6",
+  "scripts/zero_division.py: main(): does 6c0766bb3b50 -> c2632b334d56",
+  "scripts/zero_division.py: sides(): does cc77776874c6 -> 85066d186af1",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before. It also writes how many limits two independent sources share, as a count of their own that is pinned in both directions."
+items = [
+  "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> 052a2ea42a25",
 ]
 
 [[loosened]]
@@ -2981,7 +3002,7 @@ items = [
   "hopcroft_karp/definition: undefined_when: + loops",
   "hopcroft_karp/networkx: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "hopcroft_karp/networkx: undefined_when: + loops",
-  "infomap_codelength/definition: only_on: everywhere -> complete5_dir, complete6, cycle7_dir, kite, pair, path10 and 2 more (2314fae5d1)",
+  "infomap_codelength/definition: only_on: everywhere -> complete5_dir, complete6, cycle7_dir, kite, pair, path10 and 5 more (f9292ae10a)",
   "infomap_codelength/infomap: undefined_on: + single_node",
   "infomap_native/infomap: undefined_when: + edgeless",
   "infomap_native_weighted/infomap: undefined_when: + edgeless",

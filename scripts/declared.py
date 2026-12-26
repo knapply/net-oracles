@@ -141,13 +141,15 @@ def case_tags(cases: Path = CASES) -> dict:
     return out
 
 
-def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
+def survey(harness: Path = HARNESS, mutate=None, base: dict | None = None) -> tuple[dict, dict]:
     """(declarations, cells). cells: {(entry, oracle): [cell]}, one per covered fixture: fixture,
     how (tags | fixtures), state (differs | agrees | no_comparator | no_output | bound | alone:
     no established value, and runner.declared.holds_alone judges the output on its own), and where
     it differs or is judged on its own: `fits` (True | False | None, runner.declared.holds; absent without an expect),
     detail, and the vectors (tool, others) for the plants. `mutate(entry, oracle, fixture, tool,
-    others)` may return another tool vector (the plants)."""
+    others)` may return another tool vector (the plants); with `base`, the cells of a survey without plants
+    of the same tree, only the cells whose vector it replaced are judged again."""
+    before = {(k, c["fixture"]): c for k, cs in (base or {}).items() for c in cs}
     tree = Tree(harness)
     manifest = {k: s for _f, k, s in refpack.manifest(tree)}
     decls = declarations(manifest)
@@ -193,7 +195,11 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                 pool = [agr.DEFINITION]
             others = {p: value(p) for p in pool}
             if mutate is not None:
-                t = mutate(e, o, g, t, others)
+                planted = mutate(e, o, g, t, others)
+                if planted is t and base is not None:
+                    cells[(e, o)][-1] = before[((e, o), g)]
+                    continue
+                t = planted
             forms = dmod.forms_on(block.get("expect"), g)
             check = dmod.property_of(forms)
             graph = graph_of(tree, g) if check else None
@@ -475,7 +481,7 @@ def range_plants(decls: dict, cells: dict, harness: Path) -> tuple[int, list[str
             done[(e, o)] = g
         return t if w is None else w
 
-    _d, planted = survey(harness, mutate)
+    _d, planted = survey(harness, mutate, cells)
     missed, n = [], 0
     for (e, o), b in sorted(decls.items()):
         if not on_numbers(b):
@@ -560,14 +566,14 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
             return next(iter(others.values()))
         return t
 
-    _d, planted = survey(harness, mutate)
+    _d, planted = survey(harness, mutate, cells)
     missed, n = [], 0
     for k, (g, _w) in sorted(target.items()):
         n += 1
         if not cell_problems(k, decls[k], next(c for c in planted[k] if c["fixture"] == g)):
             missed.append(f"{k[0]}/{k[1]} on {g}: a wrong value under its expect was not refused")
     _d, planted_near = survey(harness, lambda e, o, g, t, others: near[(e, o)][1]
-                              if near.get((e, o), ("",))[0] == g else t)
+                              if near.get((e, o), ("",))[0] == g else t, cells)
     for k, (g, _w) in sorted(near.items()):
         n += 1
         if not cell_problems(k, decls[k], next(c for c in planted_near[k] if c["fixture"] == g)):

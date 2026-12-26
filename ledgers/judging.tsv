@@ -881,6 +881,7 @@ harness/oracles/cdlib_oracle.py	the file	0ee1a099fef5
 harness/oracles/cell_limit.py	the file	7d2d17653c24
 harness/oracles/centrality_extra_definition_oracle.py	the file	64943e6e84d8
 harness/oracles/centrality_extra_networkx_oracle.py	the file	435dafcdff1c
+harness/oracles/codelength_exact.py	the file	d43aeeaa028f
 harness/oracles/combinatorial_definition_oracle.py	the file	88b5a8d45eb7
 harness/oracles/combinatorial_networkx_oracle.py	the file	3ba289d841de
 harness/oracles/communities_definition_oracle.py	the file	58195d0ace2a
@@ -986,7 +987,7 @@ harness/oracles/nx_shims_definition_oracle.py	the file	5b736f6d28f3
 harness/oracles/nx_shims_networkx_oracle.py	the file	d0b9eb813026
 harness/oracles/orderings_definition_oracle.py	the file	ed40d7559731
 harness/oracles/orderings_networkx_oracle.py	the file	c532e5f7c1e4
-harness/oracles/partitions_exact.py	the file	f1481b1e44b7
+harness/oracles/partitions_exact.py	the file	9a1813573c6b
 harness/oracles/paths_definition_oracle.py	the file	ecf8498df598
 harness/oracles/paths_networkx_oracle.py	the file	0df32621114f
 harness/oracles/paths_pyigraph_oracle.py	the file	562afafc17df
@@ -1055,7 +1056,8 @@ harness/oracles/spectral_definition_oracle.py	the file	15b8a5ef03f1
 harness/oracles/spectral_matrices_definition_oracle.py	the file	e5ec3827ee08
 harness/oracles/spectral_matrices_networkx_oracle.py	the file	c4f3a1c2134b
 harness/oracles/spectral_networkx_oracle.py	the file	1d6d8def4e7a
-harness/oracles/steiner_definition_oracle.py	the file	ba774acadb2d
+harness/oracles/steiner_definition_oracle.py	the file	ac09ba8778aa
+harness/oracles/steiner_exact.py	the file	602871a693f0
 harness/oracles/steiner_networkx_oracle.py	the file	be610fd03039
 harness/oracles/structure_nx_definition_oracle.py	the file	5d00bc75c17c
 harness/oracles/structure_nx_networkx_oracle.py	the file	566f053bf940
@@ -2788,6 +2790,7 @@ scripts/answer_bounds.py	the lines outside every function	f8c94439a276
 scripts/answer_bounds.py	tolerance()	b1a56aff7b28
 scripts/corroboration.py	ANSWERS	2051bb68421b
 scripts/corroboration.py	BASES	b43265ffce67
+scripts/corroboration.py	BOUND_KINDS	a60164a7122a
 scripts/corroboration.py	CASE_KEYS	06dc19978f06
 scripts/corroboration.py	DATA	8292cf899302
 scripts/corroboration.py	DEFINITION	6603820a4ce5
@@ -2800,26 +2803,30 @@ scripts/corroboration.py	IMPORTS	72a193cf8324
 scripts/corroboration.py	LANES	c00f7b758934
 scripts/corroboration.py	LANES_MD	f57b816a1048
 scripts/corroboration.py	LANE_REST	3aa849cbe030
+scripts/corroboration.py	LIMIT	2d8297015716
 scripts/corroboration.py	LINEAGE	ea7458000274
 scripts/corroboration.py	LOST_KINDS	86293dfcdab0
 scripts/corroboration.py	MARKER_KINDS	8a3eeeb4efe9
+scripts/corroboration.py	NAMES_CHECKS	1ef4c10c0d4a
+scripts/corroboration.py	NAMES_VALUES	41bed129b431
 scripts/corroboration.py	NOTHING	53900f29b8fe
 scripts/corroboration.py	NO_ROUTINE	f08e194b262c
-scripts/corroboration.py	NO_ROW_KINDS	f838c0886a8c
+scripts/corroboration.py	NO_ROW_KINDS	87cba0620e3f
 scripts/corroboration.py	NO_VALUE	e656a121df23
+scripts/corroboration.py	NO_VALUE_STATES	b3e9f337fbb1
 scripts/corroboration.py	ONE_TOOL	9c0c29f0f8ce
 scripts/corroboration.py	OURS	10cc7703d6e1
 scripts/corroboration.py	OUT	bd1069e205b0
 scripts/corroboration.py	PIN	285733664be0
-scripts/corroboration.py	PLAIN	597ea0d99d97
+scripts/corroboration.py	PLAIN	f7f45458554d
 scripts/corroboration.py	READING_TOOL	0cfefca09dff
 scripts/corroboration.py	REAL_CONSTANT	6169d532d6dc
 scripts/corroboration.py	REASONS	ece239575697
-scripts/corroboration.py	REASON_KINDS	71518359fe9c
+scripts/corroboration.py	REASON_KINDS	9caeffff791d
 scripts/corroboration.py	RESULTS	8fc2af024fde
 scripts/corroboration.py	ROOT	105d73ed2ade
 scripts/corroboration.py	ROW_KINDS	a93f4ff21765
-scripts/corroboration.py	STATES	551d86ba7d05
+scripts/corroboration.py	STATES	f7adbd71c281
 scripts/corroboration.py	Tree.__contains__()	d46a26530cf3
 scripts/corroboration.py	Tree.__getitem__()	d886a4581072
 scripts/corroboration.py	Tree.__init__()	b3e9573852cd
@@ -2832,7 +2839,7 @@ scripts/corroboration.py	_covers()	7e938573406c
 scripts/corroboration.py	_num()	d8686597751a
 scripts/corroboration.py	area_of()	276f2a4e234e
 scripts/corroboration.py	basis_of()	7d0fc36d2e25
-scripts/corroboration.py	build()	acb0dde7845a
+scripts/corroboration.py	build()	3dc55958e28f
 scripts/corroboration.py	case_lines()	97a8cb075a78
 scripts/corroboration.py	case_vector()	38e470e74502
 scripts/corroboration.py	class Tree	6dc72b97770d
@@ -2843,11 +2850,14 @@ scripts/corroboration.py	constant_outcomes()	1f251a50618c
 scripts/corroboration.py	csv_text()	6d27a75107a9
 scripts/corroboration.py	delivers_review()	fcb79179ddea
 scripts/corroboration.py	entry_links()	496051c65de0
+scripts/corroboration.py	established_limit()	f05bbac038de
 scripts/corroboration.py	exact_compare()	c04cf47d23ca
 scripts/corroboration.py	import_review()	f2635f040c6f
 scripts/corroboration.py	lane_of()	6d2f83ca2238
-scripts/corroboration.py	lane_rows()	6464912c3f0e
-scripts/corroboration.py	lanes_md()	4b715250bb41
+scripts/corroboration.py	lane_rows()	b2ff4ba16071
+scripts/corroboration.py	lanes_md()	e82d5f86c9f6
+scripts/corroboration.py	limit_plants()	10b0c6107a71
+scripts/corroboration.py	limit_state()	942017cd2584
 scripts/corroboration.py	lineage_of()	358c5b619437
 scripts/corroboration.py	load_delivers()	d9ed6e4b78d0
 scripts/corroboration.py	load_families()	9a3459b1591d
@@ -2855,26 +2865,27 @@ scripts/corroboration.py	load_lineage()	6efc62602d69
 scripts/corroboration.py	load_markers()	a044fbea6919
 scripts/corroboration.py	load_pin()	38ff1181541e
 scripts/corroboration.py	load_raise()	afb691f3c6fc
-scripts/corroboration.py	load_reasons()	83aa7ef818f3
+scripts/corroboration.py	load_reasons()	276cde9fd734
 scripts/corroboration.py	lost_problems()	05958c2ebf81
 scripts/corroboration.py	main()	9ef6eadbb0be
 scripts/corroboration.py	marker_of()	251d54c19ccb
-scripts/corroboration.py	measure_states()	b27970ff2eca
+scripts/corroboration.py	measure_states()	199e9c56d3e4
 scripts/corroboration.py	module_imports()	bfad41384de8
 scripts/corroboration.py	module_names()	44b61e3aeb50
 scripts/corroboration.py	moved()	9aed7337eab8
 scripts/corroboration.py	object_checked()	2ec3276b98e9
 scripts/corroboration.py	one_answer()	32c4430bac27
-scripts/corroboration.py	open_entries()	9b001232b309
-scripts/corroboration.py	outputs()	bfe23bda92d7
+scripts/corroboration.py	open_entries()	99e6570821b8
+scripts/corroboration.py	open_state()	1c875fd7f3d3
+scripts/corroboration.py	outputs()	052a2ea42a25
 scripts/corroboration.py	parse_plant()	1fde155186f1
-scripts/corroboration.py	plain_reason()	ebfdf835f8ca
+scripts/corroboration.py	plain_reason()	8e22b866236d
 scripts/corroboration.py	positions_of()	5b226c993b68
 scripts/corroboration.py	raise_problems()	e08f0fa16575
 scripts/corroboration.py	readings_tables()	bf93916cec71
-scripts/corroboration.py	reason_problems()	b5033ac01e92
+scripts/corroboration.py	reason_problems()	d5865428c2b4
 scripts/corroboration.py	repeats()	eae05dbe7c99
-scripts/corroboration.py	report()	66d2c89c500d
+scripts/corroboration.py	report()	853d709feb54
 scripts/corroboration.py	restated_of()	8a2257c999d0
 scripts/corroboration.py	restated_review()	dfda6dd6d79b
 scripts/corroboration.py	routines()	bc4848a475ef
@@ -2883,6 +2894,7 @@ scripts/corroboration.py	side_size()	008744ecc66e
 scripts/corroboration.py	steps_reasons()	59562da2e07e
 scripts/corroboration.py	tags_of()	43cfc9ebf3a4
 scripts/corroboration.py	the lines outside every function	5cd4069d3273
+scripts/corroboration.py	told()	13a912ea80b2
 scripts/corroboration.py	told_apart()	9247e829f5f3
 scripts/corroboration.py	unsettled_review()	9907307bf904
 scripts/corroboration.py	with_helpers()	8569fee45321
@@ -2914,14 +2926,14 @@ scripts/declared.py	main()	da7333e8c1d7
 scripts/declared.py	moved()	221be32ea18e
 scripts/declared.py	on_numbers()	1324fe4523a6
 scripts/declared.py	past_the_range()	8187d75d0190
-scripts/declared.py	plants()	54191e66013f
+scripts/declared.py	plants()	1a9bbca19904
 scripts/declared.py	problems()	fe3054610200
 scripts/declared.py	r_tags()	b7ddea196b9a
 scripts/declared.py	range_on()	3faacebc96e1
-scripts/declared.py	range_plants()	0fc341716736
+scripts/declared.py	range_plants()	97d1c1d658cb
 scripts/declared.py	range_problems()	c4686fa48364
 scripts/declared.py	scope_of()	d86a1706adc9
-scripts/declared.py	survey()	2c093c68e0fd
+scripts/declared.py	survey()	999414f24a29
 scripts/declared.py	the lines outside every function	5cd4069d3273
 scripts/declared.py	undefined_everywhere()	7993ef826e66
 scripts/declared.py	waits()	09c6d206c1df
@@ -3297,7 +3309,7 @@ scripts/refpack.py	has_runner()	4462933db41b
 scripts/refpack.py	has_sized()	ee3d3d647491
 scripts/refpack.py	is_complete()	0da2dcc8d197
 scripts/refpack.py	main()	9daffce4c5e0
-scripts/refpack.py	manifest()	e97661823c33
+scripts/refpack.py	manifest()	bb3c1bd3f9a6
 scripts/refpack.py	over_limit()	e8eb2b025347
 scripts/refpack.py	read_tar_zst()	616deaed688a
 scripts/refpack.py	real_pack_problem()	bdc3614e37d2
@@ -3434,7 +3446,7 @@ scripts/zero_division.py	constant()	b81c76799aaf
 scripts/zero_division.py	decides()	70b891d6ef50
 scripts/zero_division.py	definitions()	bb9adce3f7c2
 scripts/zero_division.py	lineages()	b40fa671227f
-scripts/zero_division.py	main()	6c0766bb3b50
+scripts/zero_division.py	main()	c2632b334d56
 scripts/zero_division.py	mark_imports()	0878500c6644
 scripts/zero_division.py	marked()	929437f19727
 scripts/zero_division.py	met()	f0659e349ae3
@@ -3445,7 +3457,7 @@ scripts/zero_division.py	problems()	fa2e26edc7da
 scripts/zero_division.py	quotients()	cf85389adf0b
 scripts/zero_division.py	rows()	aae1ddb1fa47
 scripts/zero_division.py	script_of()	ae76b21eb27f
-scripts/zero_division.py	sides()	cc77776874c6
+scripts/zero_division.py	sides()	85066d186af1
 scripts/zero_division.py	sys.path[:0]	25de0cc90072
 scripts/zero_division.py	text()	a30b9282a45d
 scripts/zero_division.py	the lines outside every function	d4d0d4bd4dc4

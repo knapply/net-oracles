@@ -10,7 +10,7 @@ nav_exclude: true
 
 # Label propagation {#concept-top}
 
-**Not established: the comparison checks nothing.** [Label propagation in NetworkX](#cnx_label_propagation): see the first lines there.
+**Not established: no one value answers it.** [Label propagation in NetworkX](#cnx_label_propagation): see the first lines there.
 
 Family: [Communities](index.html). Subfamily: Other detection algorithms. Concept id: `label_propagation`. 3 measures.
 
@@ -95,7 +95,7 @@ Measure id: `label_propagation`. Original family: Communities.
 
 ## Label propagation in NetworkX {#cnx_label_propagation}
 
-**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`nx_label_propagation`).
+**Not established: no one value answers it.** No single value answers this: every right answer has the same properties, and only these are checked (`nx_label_propagation`).
 
 Measure id: `cnx_label_propagation`. Original family: Communities.
 

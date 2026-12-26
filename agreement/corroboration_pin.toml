@@ -101,7 +101,8 @@ uncorroborated_entries = 121
 # NetworkX's label propagation stops follow the order in which it meets the nodes, so on no network is its answer a
 # reference; label_prop_fixed_point_semisync checks the property every right answer has, and nx_label_propagation
 # holds the networks with one right answer.
-no_reference_entries = 42
+# 42 to 34: eight entries whose limit two independent sources share have a status of their own (limit_entries).
+no_reference_entries = 34
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -471,3 +472,7 @@ unexplained_entries = 0
 # for each why the other networks have none). They were counted as checked by those networks alone.
 # 48 of the 84 are a real check, as before.
 constant_entries = 84
+# Entries that hold only a limit, which two independent sources give alike (limit-established). Never counted with the
+# corroborated entries. The pin is the count in both directions: a limit that loses its second source leaves it.
+# 0 to 8: blockmodel_search (4), gt_match_*_bound (2), gt_tsp_christofides_ratio and gt_tsp_heuristics_bound.
+limit_entries = 8

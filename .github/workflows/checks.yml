@@ -11,6 +11,10 @@ name: checks
 # no workflow runs, scripts/workflow_shape.py when a step is gone, never runs or cannot fail the run, and
 # scripts/loosening.py when a rule is held less strictly than before without a reason.
 #
+# Three jobs hold the tree against its lists and pages, so that each ends well within its time limit: `checks` (pages, lists,
+# where the values come from), `differences` (known bugs, known keys, declared differences) and `values` (what the
+# definitions give at their edges).
+#
 # nightly: the last scheduled run on main of the fuzz and of every other workflow with a cron is not too old
 # and ended green, or its red has a recorded reason (scripts/nightly.py, fuzz/nightly.tsv). On main it fails the job, on every push checked here and
 # whenever a fuzz run of main ends; on a branch it is a warning. Its alarm is planted in
@@ -123,15 +127,6 @@ jobs:
       - name: Every defect of data/findings.json carries a runnable reproduction, recorded for the locked version
         if: ${{ !cancelled() }}
         run: python scripts/reproductions.py check
-      - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
-        if: ${{ !cancelled() }}
-        run: python scripts/known_bugs.py check
-      - name: No known key explains a planted gross error (the listed ones may only shrink)
-        if: ${{ !cancelled() }}
-        run: python scripts/key_teeth.py check
-      - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
-        if: ${{ !cancelled() }}
-        run: python scripts/declared.py check
       - name: No form takes every value, a limit is not "undefined", no tool is the reference where the definition gives none, and the table of excused cells is current (plants in scripts/tests/test_excuses.py)
         if: ${{ !cancelled() }}
         run: python scripts/excuses.py check
@@ -147,27 +142,15 @@ jobs:
       - name: Whether the value of a measure is established follows from the last count and the links of today
         if: ${{ !cancelled() }}
         run: python scripts/standings.py check
-      - name: The worked examples of the pages are what the definitions give
-        if: ${{ !cancelled() }}
-        run: python scripts/examples.py check
       - name: What a page says a tool showed no difference on is what the committed outputs show
         if: ${{ !cancelled() }}
         run: python scripts/edge_agreements.py check
       - name: Every sentence about our own reference files holds for those files (data/file_facts.toml)
         if: ${{ !cancelled() }}
         run: python scripts/file_facts.py check
-      - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
-        if: ${{ !cancelled() }}
-        run: python scripts/golden_audit.py constant
       - name: Every two measures that no network tells apart are listed with a reason (the open ones may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/separation.py check
-      - name: An entry whose definition meets a zero divisor says what it gives there and why (plants in scripts/tests/test_zero_division.py)
-        if: ${{ !cancelled() }}
-        run: python scripts/zero_division.py check
-      - name: An entry whose reference is a trivial answer everywhere is listed with the reason (plants in scripts/tests/test_trivial_references.py)
-        if: ${{ !cancelled() }}
-        run: python scripts/trivial_references.py check
       - name: Who says that a source does not say something has read it (ledgers/unsaid.tsv; plants in scripts/tests/test_unsaid.py)
         if: ${{ !cancelled() }}
         run: python scripts/unsaid.py check
@@ -180,12 +163,55 @@ jobs:
       - name: Every reference value lies in the range of its measure (harness/value_ranges.tsv)
         if: ${{ !cancelled() }}
         run: python scripts/golden_audit.py ranges
-      - name: Every sized pair without a value says why (the values kept without recomputation may only shrink)
-        if: ${{ !cancelled() }}
-        run: python scripts/golden_audit.py sized
       - name: Every recorded tool version is the version its lock installs (the listed stale sized packs may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/version_lock.py check
+
+  differences:
+    # Beside `checks`, as its longest steps would take that job near its time limit
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
+        run: python scripts/known_bugs.py check
+      - name: No known key explains a planted gross error (the listed ones may only shrink)
+        if: ${{ !cancelled() }}
+        run: python scripts/key_teeth.py check
+      - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
+        if: ${{ !cancelled() }}
+        run: python scripts/declared.py check
+
+  values:
+    # Beside `checks`, for the same reason
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
+      - name: The worked examples of the pages are what the definitions give
+        run: python scripts/examples.py check
+      - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
+        if: ${{ !cancelled() }}
+        run: python scripts/golden_audit.py constant
+      - name: An entry whose definition meets a zero divisor says what it gives there and why (plants in scripts/tests/test_zero_division.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/zero_division.py check
+      - name: An entry whose reference is a trivial answer everywhere is listed with the reason (plants in scripts/tests/test_trivial_references.py)
+        if: ${{ !cancelled() }}
+        run: python scripts/trivial_references.py check
+      - name: Every sized pair without a value says why (the values kept without recomputation may only shrink)
+        if: ${{ !cancelled() }}
+        run: python scripts/golden_audit.py sized
 
   definitions:
     # Every definition script runs again on small networks: a definition changed without the values it gives is seen on the push

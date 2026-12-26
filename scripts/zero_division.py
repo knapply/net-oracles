@@ -280,10 +280,13 @@ def rows(path: Path = REGISTER) -> list[dict]:
 
 def sides(manifest: dict, lineage, golden: Path = common.GOLDEN):
     """(entry, network, the definition's cell, {what a tool writes there: the lineages that do}) of every cell of the
-    committed definition outputs that at least one tool fills. `lineage(tool, entry)`: tools of one lineage are one voice."""
+    committed definition outputs with no value, 0 or 1 (the cells votes() reads) that at least one tool fills. `lineage(tool, entry)`: tools of one lineage are one voice."""
+    @functools.lru_cache(1 << 16)
+    def number(c):
+        return None if c.lower() in ("nan", "na") else float(c) if re.fullmatch(r"-?(inf|[\d.]+(e[-+]?\d+)?)", c) else c
+
     def read(p):
-        return [None if c.lower() in ("nan", "na") else float(c) if re.fullmatch(r"-?(inf|[\d.]+(e[-+]?\d+)?)", c) else c
-                for c in p.read_text().split("\n", 1)[-1].split()]
+        return [number(c) for c in p.read_text().split("\n", 1)[-1].split()]
     for e, spec in manifest.items():
         tools = [o for o in spec["oracles"] if o not in ("definition", "published") and "/" not in o]
         for p in sorted((golden / "definition").glob(f"*/{e}.csv")):
@@ -291,14 +294,14 @@ def sides(manifest: dict, lineage, golden: Path = common.GOLDEN):
             if not {None, 0.0, 1.0} & set(ours):
                 continue
             files = {o: golden / o / p.parent.name / p.name for o in tools}
-            theirs = {o: read(f) for o, f in files.items() if f.is_file()}
+            theirs = [(lineage(o, e), xs) for o, f in files.items() if f.is_file() for xs in [read(f)] if len(xs) == len(ours)]
+            network = p.parent.name
             for i, x in enumerate(ours):
-                said = collections.defaultdict(set)
-                for o, xs in theirs.items():
-                    if len(xs) == len(ours):
-                        said[xs[i]].add(lineage(o, e))
-                if said:
-                    yield e, p.parent.name, x, said
+                if theirs and x in (None, 0.0, 1.0):
+                    said = collections.defaultdict(set)
+                    for who, xs in theirs:
+                        said[xs[i]].add(who)
+                    yield e, network, x, said
 
 
 def votes(cells, ruled: set) -> tuple[dict, dict]:
@@ -394,7 +397,7 @@ def main(command: str) -> int:
     mark_imports()
     by = common.load_manifest_by_area()
     areas = {e: a for a, entries in by.items() for e in entries}
-    manifest = common.load_manifest()
+    manifest = {e: spec for entries in by.values() for e, spec in entries.items()}
     entries = definitions(manifest)
     taken, slow = met_beside(entries, areas, os.cpu_count() or 1)
     nan = written_nan()

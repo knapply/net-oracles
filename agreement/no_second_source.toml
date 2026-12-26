@@ -2,7 +2,8 @@
 # kinds in REASON_KINDS). A reason is a claim that no tool and no hand derivation can corroborate
 # the entry's values, not that none has been found yet: an entry waiting for a tool or a family is
 # not listed here. `check` fails on a reason left on an entry that has gained a second source, and
-# on a `bound` whose sides are not all compared as bounds. The uncorroborated and no-reference
+# on a `bound` whose sides are not all compared as bounds. `values_in` names the entry that establishes
+# the quantity, `checked_in` those that check a property of the answer instead; both are looked up. The uncorroborated and no-reference
 # entries without a reason are counted as unexplained_entries in agreement/corroboration_pin.toml,
 # which must reach zero at the lock.
 
@@ -51,39 +52,61 @@ must be no worse than the bound, and a bound is not a value two sources can agre
 
 [[entry]]
 entry = "blockmodel_search_generalized_k3"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The fewest inconsistencies of a division into 3 clusters with null, complete and the three regular
+blocks. First source: the script written here recounts every block for every division, on networks
+of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own
+criterion function ends at the same number from 30 random starts. On larger networks the package's
+best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that
+an answer meets it does not show the answer to be the best one."""
 
 [[entry]]
 entry = "blockmodel_search_regular"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The fewest inconsistencies of a division into 2 clusters with null and regular blocks. First source:
+the script written here recounts every block for every division, on networks of at most 12 nodes.
+Second source: the R package blockmodeling, whose own search with its own criterion function ends at
+the same number from 30 random starts. On larger networks the package's best result stands alone, a
+limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not
+show the answer to be the best one."""
 
 [[entry]]
 entry = "blockmodel_search_structural"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The fewest inconsistencies of a division into 2 clusters with null and complete blocks. First
+source: the script written here recounts every block for every division, on networks of at most 12
+nodes. Second source: the R package blockmodeling, whose own search with its own criterion function
+ends at the same number from 30 random starts. On larger networks the package's best result stands
+alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it
+does not show the answer to be the best one."""
 
 [[entry]]
 entry = "blockmodel_search_structural_k3"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The fewest inconsistencies of a division into 3 clusters with null and complete blocks. First
+source: the script written here recounts every block for every division, on networks of at most 12
+nodes. Second source: the R package blockmodeling, whose own search with its own criterion function
+ends at the same number from 30 random starts. On larger networks the package's best result stands
+alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it
+does not show the answer to be the best one."""
 
 [[entry]]
 entry = "bmatching_greedy_half"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """The heaviest b-matching limits the greedy one. Two scripts give the same weight on every network: an
+integer program solved by HiGHS, and NetworkX's matching of an enlarged network. That enlargement
+and the amount taken off its weight are written here (agreement/delivers.tsv: steps), so by the rule
+of agreement/lineage.toml the two are one source and the limit is not counted as established. The
+greedy weight itself is established where no two weights tie: bmatching_greedy_bsuitor."""
 
 [[entry]]
 entry = "bmatching_greedy_upper"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """The heaviest b-matching limits the greedy one. Two scripts give the same weight on every network: an
+integer program solved by HiGHS, and NetworkX's matching of an enlarged network. That enlargement
+and the amount taken off its weight are written here (agreement/delivers.tsv: steps), so by the rule
+of agreement/lineage.toml the two are one source and the limit is not counted as established. The
+greedy weight itself is established where no two weights tie: bmatching_greedy_bsuitor."""
 
 [[entry]]
 entry = "clapprox_mean"
@@ -93,21 +116,26 @@ must be no worse than the bound, and a bound is not a value two sources can agre
 
 [[entry]]
 entry = "core_periphery_minres_vs_cpnet"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "core_periphery_minres"
+reason = """The smallest residual that cpnet's continuous searches find: a limit that an answer must stay under.
+The smallest residual itself is what the measure asks for and has an entry of its own."""
 
 [[entry]]
 entry = "core_periphery_ones_vs_cpnet"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "core_periphery_ones"
+reason = """The best correlation (core to periphery held as tied) that cpnet's search finds: a limit that an
+answer must reach, from one run of one tool. The largest possible value, over every division of the
+network, is what the measure asks for and has an entry of its own."""
 
 [[entry]]
 entry = "core_periphery_vs_cpnet"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "core_periphery"
+reason = """The best correlation that cpnet's search finds: a limit that an answer must reach, from one run of
+one tool. The largest possible value, over every division of the network, is what the measure asks
+for and has an entry of its own."""
 
 [[entry]]
 entry = "core_periphery_weighted_vs_cpnet"
@@ -117,57 +145,79 @@ must be no worse than the bound, and a bound is not a value two sources can agre
 
 [[entry]]
 entry = "core_periphery_zeros_vs_cpnet"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "core_periphery_zeros"
+reason = """The best correlation (core to periphery held as untied) that cpnet's search finds: a limit that an
+answer must reach, from one run of one tool. The largest possible value, over every division of the
+network, is what the measure asks for and has an entry of its own."""
 
 [[entry]]
 entry = "gt_match_half_bound"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The weight of the heaviest matching: twice the weight of an approximate matching is at least it.
+First source: NetworkX's max_weight_matching (Edmonds' blossom method in Python). Second source:
+JGraphT's KolmogorovWeightedMatching (the Blossom V method in Java). Both return the weight
+themselves. The limit is right on these networks; that an answer meets it does not show the answer
+to be the best one."""
 
 [[entry]]
 entry = "gt_match_upper_bound"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The weight of the heaviest matching: no matching is heavier. First source: NetworkX's
+max_weight_matching (Edmonds' blossom method in Python). Second source: JGraphT's
+KolmogorovWeightedMatching (the Blossom V method in Java). Both return the weight themselves. The
+limit is right on these networks; that an answer meets it does not show the answer to be the best
+one."""
 
 [[entry]]
 entry = "gt_tsp_christofides_ratio"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The length of the shortest closed tour over shortest-path distances: three halves of it, which
+Christofides' tour never exceeds. First source: the recurrence over node subsets written here from
+the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same
+published recurrence, on distances it works out itself. Two programs, one method: an error in the
+method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an
+answer meets it does not show the answer to be the best one."""
 
 [[entry]]
 entry = "gt_tsp_heuristics_bound"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "limit"
+reason = """The length of the shortest closed tour over shortest-path distances: no tour is shorter. First
+source: the recurrence over node subsets written here from the published definition. Second source:
+JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it
+works out itself. Two programs, one method: an error in the method would show in neither. Run up to
+18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to
+be the best one."""
 
 [[entry]]
 entry = "infomap_native"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """Every side is a bound on an answer's value: the length of the partition Infomap's own search
+ends with, and beside it the least length of any partition of the same flow, every one listed
+(codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run;
+where the two then have one length, the limit is established."""
 
 [[entry]]
 entry = "infomap_native_weighted"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """Every side is a bound on an answer's value: the length of the partition Infomap's own search
+ends with, and beside it the least length of any partition of the same flow, every one listed
+(codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run;
+where the two then have one length, the limit is established."""
 
 [[entry]]
 entry = "infomap_partition"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: no codelength may be above that of Infomap's partition, which the
+script works out (map_equation.py), nor below the least one of all partitions (codelength_exact.py). Both
+numbers are worked out here, so they are one source; Infomap's own length is held in infomap_codelength."""
 
 [[entry]]
 entry = "infomap_partition_weighted"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: no codelength may be above that of Infomap's partition, which the
+script works out (map_equation.py), nor below the least one of all partitions (codelength_exact.py). Both
+numbers are worked out here, so they are one source; Infomap's own length is held in infomap_native_weighted."""
 
 [[entry]]
 entry = "infomap_quality"
@@ -189,45 +239,62 @@ must be no worse than the bound, and a bound is not a value two sources can agre
 
 [[entry]]
 entry = "rst_chi_square"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "chosen_level"
+checked_in = ["rst_edge_freq", "rst_pair_freq"]
+reason = """The reference is 1e-4, the level at which the test of the drawn trees against all trees rejects: a
+number chosen here, the same on every network, which no source can confirm. What the draws must
+give, the share of trees that hold an edge or a pair of edges, is a quantity and is compared in the
+entries named here."""
 
 [[entry]]
 entry = "sbm_fit_dc_vs_graphtool"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "sbm_fit_dc_optimum"
+reason = """The least description length that graph-tool's search finds in ten runs: a limit, since a search does not show
+that nothing shorter exists. On networks of 2 to 8 nodes every division
+is listed, and the least length has two sources in the entry named here; on larger networks the
+least length stays unknown."""
 
 [[entry]]
 entry = "sbm_fit_vs_graphtool"
-kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+kind = "covered"
+values_in = "sbm_fit_optimum"
+reason = """The least description length that graph-tool's search finds in ten runs: a limit, since a search does not show
+that nothing shorter exists. On networks of 2 to 8 nodes every division
+is listed, and the least length has two sources in the entry named here; on larger networks the
+least length stays unknown."""
 
 [[entry]]
 entry = "steiner_bounds_kou"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the
+least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer
+programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as
+one source, and no tool of the list finds a least tree."""
 
 [[entry]]
 entry = "steiner_bounds_kou_weighted"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the
+least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer
+programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as
+one source, and no tool of the list finds a least tree."""
 
 [[entry]]
 entry = "steiner_bounds_mehlhorn"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the
+least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer
+programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as
+one source, and no tool of the list finds a least tree."""
 
 [[entry]]
 entry = "steiner_bounds_mehlhorn_weighted"
 kind = "bound"
-reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
-must be no worse than the bound, and a bound is not a value two sources can agree on."""
+reason = """A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the
+least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer
+programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as
+one source, and no tool of the list finds a least tree."""
 
 # ---- undefined: no fixture has a value -------------------------------------------------------
 
@@ -289,6 +356,7 @@ has, a dominant label at each node, and nx_label_propagation has the networks wi
 [[entry]]
 entry = "ap_nx_random"
 kind = "seeded"
+checked_in = ["ap_nx_random_valid"]
 reason = """Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set,
 average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start,
 randomized_partitioning, one_exchange), each a function of the draws of Python's generator in
@@ -317,7 +385,7 @@ reason = """The value is the codelength of the partition where one seeded run of
 definition side is the exact optimum of the objective on the small simple graphs, a bound on any
 answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition
 scored exactly and was counted as an agreeing source.
-On all eight of these graphs Infomap's length is that minimum. That the length stated is the length of the
+On every one of these graphs Infomap's length is that minimum. That the length stated is the length of the
 partition stated is a check of its own, by the published formula: infomap_codelength_of_partition."""
 
 [[entry]]
@@ -346,6 +414,7 @@ stated value to hold to its partition."""
 [[entry]]
 entry = "ap_nx_anneal"
 kind = "seeded"
+checked_in = ["ap_nx_anneal_valid"]
 reason = """Two tours of NetworkX's simulated annealing and threshold accepting with seed 7, each a function
 of the draws of Python's generator applied to the nodes in NetworkX's set and dict order. No other
 tool of the harness consumes the same draws, and a copy of NetworkX's order of drawing would be
@@ -434,6 +503,37 @@ The other exact fits, where ergm converges, are checked against ergm's estimate.
 [[entry]]
 entry = "st_tsp"
 kind = "one_of_many"
+checked_in = ["st_tsp_valid"]
 reason = """The walks that meet every node, by Christofides' method and by the nearest neighbour, with and without the
 way back. Where one starts and which way round it goes is open, and only NetworkX returns such walks over the edges of a
 network; st_tsp_valid checks what every right answer has: each step an edge, every node met, the stated length."""
+
+# ---- no one value answers the entry: what is checked instead --------------------------------------
+
+[[entry]]
+entry = "nx_label_propagation"
+kind = "no_one_value"
+checked_in = ["label_prop_fixed_point_semisync"]
+reason = """NetworkX's page for the method does not say which colouring of the nodes it uses, in which order the
+colours take turns, or how labels are numbered. With every colouring allowed, one label for a whole
+connected part is a right answer on every network, so returning the connected parts cannot be told
+from the method, and other right answers differ from it. What each right answer has, a label at
+every node that is among the most frequent of its neighbours, is computed from the labels a tool
+answers with, in the entry named here (undirected networks)."""
+
+[[entry]]
+entry = "layout_random_properties"
+kind = "no_one_value"
+checked_in = ["layout_random_properties"]
+reason = """A random layout has no right value: any points drawn evenly from the box are one. Four properties
+are asked instead (inside the box, finite, the same again for one seed, other points for another
+seed), and the tool under test reports them itself: two are about repeated runs, which a single
+answer cannot show, so a program that writes 1 four times passes."""
+
+[[entry]]
+entry = "layout_random_distribution"
+kind = "no_one_value"
+checked_in = ["layout_random_distribution"]
+reason = """A random layout has no right value. Five statistical tests of 20000 drawn points are asked instead,
+and the tool under test reports that they passed: the entry does not return the points, so the
+runner cannot repeat the tests, and a program that writes 1 five times passes."""

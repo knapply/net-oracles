@@ -47,7 +47,7 @@ Stochastic block model fit by minimum description length: agglomerative start, a
 
 ## Stochastic block model fit {#sbm_fit}
 
-**Not established for every form.** `sbm_fit_dc_vs_graphtool`, `sbm_fit_vs_graphtool`: only a limit is compared, not a value. `sbm_fit_check`, `sbm_fit_dc_check`, `sbm_fit_merge_split_check`: the reference is the same on every network, so a match says nothing about the tool.
+**Not established for every form.** `sbm_fit_dc_vs_graphtool`, `sbm_fit_vs_graphtool`: the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry. `sbm_fit_check`, `sbm_fit_dc_check`, `sbm_fit_merge_split_check`: the reference is the same on every network, so a match says nothing about the tool.
 
 Measure id: `sbm_fit`. Original family: Statistical fitting.
 

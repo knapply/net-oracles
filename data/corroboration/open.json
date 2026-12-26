@@ -22,9 +22,9 @@
   "measures": [
    "ap_nx_anneal"
   ],
-  "state": "no_reference",
+  "state": "no_one_value",
   "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "Two tours of NetworkX's simulated annealing and threshold accepting with seed 7, each a function of the draws of Python's generator applied to the nodes in NetworkX's set and dict order. No other tool of the harness consumes the same draws, and a copy of NetworkX's order of drawing would be NetworkX again, not a second source. ap_nx_anneal_valid checks that a candidate's tours are tours."
+  "detail": "Two tours of NetworkX's simulated annealing and threshold accepting with seed 7, each a function of the draws of Python's generator applied to the nodes in NetworkX's set and dict order. No other tool of the harness consumes the same draws, and a copy of NetworkX's order of drawing would be NetworkX again, not a second source. ap_nx_anneal_valid checks that a candidate's tours are tours. Checked instead by: ap_nx_anneal_valid."
  },
  {
   "entry": "ap_nx_ramsey",
@@ -40,9 +40,9 @@
   "measures": [
    "ap_nx_random"
   ],
-  "state": "no_reference",
+  "state": "no_one_value",
   "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
+  "detail": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX. Checked instead by: ap_nx_random_valid."
  },
  {
   "entry": "bcapprox_mean",
@@ -76,36 +76,36 @@
   "measures": [
    "blockmodel_search"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The fewest inconsistencies of a division into 3 clusters with null, complete and the three regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 12 networks where both state the limit, of 39 with one."
  },
  {
   "entry": "blockmodel_search_regular",
   "measures": [
    "blockmodel_search"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The fewest inconsistencies of a division into 2 clusters with null and regular blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 13 networks where both state the limit, of 40 with one."
  },
  {
   "entry": "blockmodel_search_structural",
   "measures": [
    "blockmodel_search"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The fewest inconsistencies of a division into 2 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 13 networks where both state the limit, of 40 with one."
  },
  {
   "entry": "blockmodel_search_structural_k3",
   "measures": [
    "blockmodel_search"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The fewest inconsistencies of a division into 3 clusters with null and complete blocks. First source: the script written here recounts every block for every division, on networks of at most 12 nodes. Second source: the R package blockmodeling, whose own search with its own criterion function ends at the same number from 30 random starts. On larger networks the package's best result stands alone, a limit nobody has confirmed. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 12 networks where both state the limit, of 39 with one."
  },
  {
   "entry": "bmatching_cardinality",
@@ -121,14 +121,14 @@
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "The heaviest b-matching limits the greedy one. Two scripts give the same weight on every network: an integer program solved by HiGHS, and NetworkX's matching of an enlarged network. That enlargement and the amount taken off its weight are written here (agreement/delivers.tsv: steps), so by the rule of agreement/lineage.toml the two are one source and the limit is not counted as established. The greedy weight itself is established where no two weights tie: bmatching_greedy_bsuitor."
  },
  {
   "entry": "bmatching_greedy_upper",
   "measures": [],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "The heaviest b-matching limits the greedy one. Two scripts give the same weight on every network: an integer program solved by HiGHS, and NetworkX's matching of an enlarged network. That enlargement and the amount taken off its weight are written here (agreement/delivers.tsv: steps), so by the rule of agreement/lineage.toml the two are one source and the limit is not counted as established. The greedy weight itself is established where no two weights tie: bmatching_greedy_bsuitor."
  },
  {
   "entry": "bmatching_weight",
@@ -216,27 +216,27 @@
   "measures": [
    "core_periphery_continuous"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The smallest residual that cpnet's continuous searches find: a limit that an answer must stay under. The smallest residual itself is what the measure asks for and has an entry of its own. Established by: core_periphery_minres (two sources agree on 31 of its 38 networks)."
  },
  {
   "entry": "core_periphery_ones_vs_cpnet",
   "measures": [
    "core_periphery"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The best correlation (core to periphery held as tied) that cpnet's search finds: a limit that an answer must reach, from one run of one tool. The largest possible value, over every division of the network, is what the measure asks for and has an entry of its own. Established by: core_periphery_ones (two sources agree on 1 of its 16 networks)."
  },
  {
   "entry": "core_periphery_vs_cpnet",
   "measures": [
    "core_periphery"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The best correlation that cpnet's search finds: a limit that an answer must reach, from one run of one tool. The largest possible value, over every division of the network, is what the measure asks for and has an entry of its own. Established by: core_periphery (two sources agree on 1 of its 16 networks)."
  },
  {
   "entry": "core_periphery_weighted",
@@ -261,9 +261,9 @@
   "measures": [
    "core_periphery"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The best correlation (core to periphery held as untied) that cpnet's search finds: a limit that an answer must reach, from one run of one tool. The largest possible value, over every division of the network, is what the measure asks for and has an entry of its own. Established by: core_periphery_zeros (two sources agree on 1 of its 16 networks)."
  },
  {
   "entry": "could_be_iso_d_rev",
@@ -546,16 +546,16 @@
  {
   "entry": "gt_match_half_bound",
   "measures": [],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The weight of the heaviest matching: twice the weight of an approximate matching is at least it. First source: NetworkX's max_weight_matching (Edmonds' blossom method in Python). Second source: JGraphT's KolmogorovWeightedMatching (the Blossom V method in Java). Both return the weight themselves. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 41 networks where both state the limit, of 41 with one."
  },
  {
   "entry": "gt_match_upper_bound",
   "measures": [],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The weight of the heaviest matching: no matching is heavier. First source: NetworkX's max_weight_matching (Edmonds' blossom method in Python). Second source: JGraphT's KolmogorovWeightedMatching (the Blossom V method in Java). Both return the weight themselves. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 41 networks where both state the limit, of 41 with one."
  },
  {
   "entry": "gt_plfit_alpha_continuous_small",
@@ -587,16 +587,16 @@
  {
   "entry": "gt_tsp_christofides_ratio",
   "measures": [],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The length of the shortest closed tour over shortest-path distances: three halves of it, which Christofides' tour never exceeds. First source: the recurrence over node subsets written here from the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it works out itself. Two programs, one method: an error in the method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 8 networks where both state the limit, of 8 with one."
  },
  {
   "entry": "gt_tsp_heuristics_bound",
   "measures": [],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "limit_established",
+  "why": "only a limit is compared, and two independent sources give the same one",
+  "detail": "The length of the shortest closed tour over shortest-path distances: no tour is shorter. First source: the recurrence over node subsets written here from the published definition. Second source: JGraphT's HeldKarpTSP, its own implementation of the same published recurrence, on distances it works out itself. Two programs, one method: an error in the method would show in neither. Run up to 18 nodes. The limit is right on these networks; that an answer meets it does not show the answer to be the best one. Two sources agree on all 8 networks where both state the limit, of 8 with one."
  },
  {
   "entry": "gt_tsp_nn_tour",
@@ -657,7 +657,7 @@
   ],
   "state": "one_source",
   "why": "the value is one random run of a single tool, which no other run repeats",
-  "detail": "The value is the codelength of the partition where one seeded run of a heuristic search stops (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On all eight of these graphs Infomap's length is that minimum. That the length stated is the length of the partition stated is a check of its own, by the published formula: infomap_codelength_of_partition."
+  "detail": "The value is the codelength of the partition where one seeded run of a heuristic search stops (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On every one of these graphs Infomap's length is that minimum. That the length stated is the length of the partition stated is a check of its own, by the published formula: infomap_codelength_of_partition."
  },
  {
   "entry": "infomap_native",
@@ -666,7 +666,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value: the length of the partition Infomap's own search ends with, and beside it the least length of any partition of the same flow, every one listed (codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run; where the two then have one length, the limit is established."
  },
  {
   "entry": "infomap_native_weighted",
@@ -675,7 +675,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "Every side is a bound on an answer's value: the length of the partition Infomap's own search ends with, and beside it the least length of any partition of the same flow, every one listed (codelength_exact.py), on the networks of at most ten nodes. Its first values come with the next hosted run; where the two then have one length, the limit is established."
  },
  {
   "entry": "infomap_partition",
@@ -684,7 +684,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: no codelength may be above that of Infomap's partition, which the script works out (map_equation.py), nor below the least one of all partitions (codelength_exact.py). Both numbers are worked out here, so they are one source; Infomap's own length is held in infomap_codelength."
  },
  {
   "entry": "infomap_partition_weighted",
@@ -693,7 +693,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: no codelength may be above that of Infomap's partition, which the script works out (map_equation.py), nor below the least one of all partitions (codelength_exact.py). Both numbers are worked out here, so they are one source; Infomap's own length is held in infomap_native_weighted."
  },
  {
   "entry": "infomap_quality",
@@ -797,18 +797,18 @@
   "measures": [
    "layout_random"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "five statistical tests of 20000 uniform draws, run on one fixture (pair): the input is the sampler, not the fixture, and every correct sampler passes them; a single answer of passed tests cannot be checked without the draws, which the entry does not return."
+  "state": "no_one_value",
+  "why": "no single value answers this: every right answer has the same properties, and only these are checked",
+  "detail": "A random layout has no right value. Five statistical tests of 20000 drawn points are asked instead, and the tool under test reports that they passed: the entry does not return the points, so the runner cannot repeat the tests, and a program that writes 1 five times passes. Checked instead by: layout_random_distribution."
  },
  {
   "entry": "layout_random_properties",
   "measures": [
    "layout_random"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "four properties of the candidate's own random layout (coordinates in the box, finite, reproducible for a seed, distinct across seeds), 1 on every fixture for every correct sampler; two of them are about repeated runs, which a single answer cannot show. Four lineages agree."
+  "state": "no_one_value",
+  "why": "no single value answers this: every right answer has the same properties, and only these are checked",
+  "detail": "A random layout has no right value: any points drawn evenly from the box are one. Four properties are asked instead (inside the box, finite, the same again for one seed, other points for another seed), and the tool under test reports them itself: two are about repeated runs, which a single answer cannot show, so a program that writes 1 four times passes. Checked instead by: layout_random_properties."
  },
  {
   "entry": "layout_stress_properties",
@@ -883,9 +883,9 @@
   "measures": [
    "cnx_label_propagation"
   ],
-  "state": "nothing_checked",
-  "why": "the reference is the same on every network, so a match says nothing about the tool",
-  "detail": "one label for each connected part is a right answer of the method on every network as long as any proper colouring is allowed, and the documentation read here sets no bound on its colours; so a program that returns the components cannot be told from the method, and where the answer is the only one it is the components"
+  "state": "no_one_value",
+  "why": "no single value answers this: every right answer has the same properties, and only these are checked",
+  "detail": "NetworkX's page for the method does not say which colouring of the nodes it uses, in which order the colours take turns, or how labels are numbered. With every colouring allowed, one label for a whole connected part is a right answer on every network, so returning the connected parts cannot be told from the method, and other right answers differ from it. What each right answer has, a label at every node that is among the most frequent of its neighbours, is computed from the labels a tool answers with, in the entry named here (undirected networks). Checked instead by: label_prop_fixed_point_semisync."
  },
  {
   "entry": "nx_leiden_seeded",
@@ -946,9 +946,9 @@
   "measures": [
    "nxo_prominent"
   ],
-  "state": "no_reference",
+  "state": "covered_elsewhere",
   "why": "the answer follows one tool's own search order",
-  "detail": "NetworkX's prominent group of two nodes: the value, then the members in the order its branch-and-bound search added them, which is the path of that search and no property of the group. The value and the group as a set are checked against the definition's exhaustive search in nxo_prominent_value and nxo_prominent_group_members."
+  "detail": "NetworkX's prominent group of two nodes: the value, then the members in the order its branch-and-bound search added them, which is the path of that search and no property of the group. The value and the group as a set are checked against the definition's exhaustive search in nxo_prominent_value and nxo_prominent_group_members. Established by: nxo_prominent_group_members (two sources agree on 19 of its 26 networks)."
  },
  {
   "entry": "nxo_prominent_group_options",
@@ -957,7 +957,7 @@
   ],
   "state": "one_source",
   "why": "the answer follows one tool's own search order",
-  "detail": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate)."
+  "detail": "NetworkX's prominent group with weights, endpoints and no normalization: the value, then the three members in the order NetworkX's depth-first branch-and-bound added them. That order is the path of its search (candidates re-sorted by floating-point contributions after every addition, members skipped on one branch coming back on another, the first strictly better group kept), not a documented ordering, so another implementation reproduces it only by copying the search. The value is checked with a second source in nxo_prominent_value_options (an exact exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are integers and the graph is undirected; with fractional weights NetworkX's float comparison of path lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate). Established by: nxo_prominent_value_options (two sources agree on 4 of its 10 networks)."
  },
  {
   "entry": "nxs_colliders_order",
@@ -1243,9 +1243,9 @@
   "measures": [
    "random_spanning_tree"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "no_one_value",
+  "why": "the reference is a level chosen here, not a quantity of the network",
+  "detail": "The reference is 1e-4, the level at which the test of the drawn trees against all trees rejects: a number chosen here, the same on every network, which no source can confirm. What the draws must give, the share of trees that hold an edge or a pair of edges, is a quantity and is compared in the entries named here. Checked instead by: rst_edge_freq, rst_pair_freq."
  },
  {
   "entry": "rst_edge_freq_weighted",
@@ -1315,9 +1315,9 @@
   "measures": [
    "sbm_fit"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The least description length that graph-tool's search finds in ten runs: a limit, since a search does not show that nothing shorter exists. On networks of 2 to 8 nodes every division is listed, and the least length has two sources in the entry named here; on larger networks the least length stays unknown. Established by: sbm_fit_dc_optimum (two sources agree on 6 of its 6 networks)."
  },
  {
   "entry": "sbm_fit_merge_split_check",
@@ -1333,9 +1333,9 @@
   "measures": [
    "sbm_fit"
   ],
-  "state": "no_reference",
-  "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "state": "covered_elsewhere",
+  "why": "the reference is the best result of one tool's search, a limit; the quantity itself is established by another entry",
+  "detail": "The least description length that graph-tool's search finds in ten runs: a limit, since a search does not show that nothing shorter exists. On networks of 2 to 8 nodes every division is listed, and the least length has two sources in the entry named here; on larger networks the least length stays unknown. Established by: sbm_fit_optimum (two sources agree on 6 of its 6 networks)."
  },
  {
   "entry": "sbm_sample_check",
@@ -1563,9 +1563,9 @@
   "measures": [
    "st_tsp"
   ],
-  "state": "no_reference",
+  "state": "no_one_value",
   "why": "several answers are right and the tool returns one of them, so only the properties of an answer can be checked",
-  "detail": "The walks that meet every node, by Christofides' method and by the nearest neighbour, with and without the way back. Where one starts and which way round it goes is open, and only NetworkX returns such walks over the edges of a network; st_tsp_valid checks what every right answer has: each step an edge, every node met, the stated length."
+  "detail": "The walks that meet every node, by Christofides' method and by the nearest neighbour, with and without the way back. Where one starts and which way round it goes is open, and only NetworkX returns such walks over the edges of a network; st_tsp_valid checks what every right answer has: each step an edge, every node met, the stated length. Checked instead by: st_tsp_valid."
  },
  {
   "entry": "steiner_bounds_kou",
@@ -1574,7 +1574,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
  },
  {
   "entry": "steiner_bounds_kou_weighted",
@@ -1583,7 +1583,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
  },
  {
   "entry": "steiner_bounds_mehlhorn",
@@ -1592,7 +1592,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
  },
  {
   "entry": "steiner_bounds_mehlhorn_weighted",
@@ -1601,7 +1601,7 @@
   ],
   "state": "no_reference",
   "why": "only a limit is compared, not a value",
-  "detail": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+  "detail": "A bound on an answer, not a value: a tree of this method weighs at most a stated multiple of the least tree. That least weight is found twice, by a dynamic programme in whole numbers and by an integer programme that HiGHS solves, and the script stops where they differ; both are written here, so they count as one source, and no tool of the list finds a least tree."
  },
  {
   "entry": "swap_connected",

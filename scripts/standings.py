@@ -74,7 +74,7 @@ def not_computed(manifest: dict) -> list[dict]:
 def counted(out: Path) -> dict:
     """{entry: its line of entries.csv, numbers as numbers}."""
     with open(out / "entries.csv", newline="", encoding="utf-8") as f:
-        return {r["entry"]: dict(r, rows=int(r["rows"]), corroborated_rows=int(r["corroborated_rows"]))
+        return {r["entry"]: {**r, **{k: int(r[k]) for k in ("rows", "corroborated_rows", "limit_networks", "limit_two_sources")}}
                 for r in csv.DictReader(f)}
 
 
@@ -133,7 +133,7 @@ def main(argv: list[str]) -> int:
         return 2
     want = texts()
     if argv == ["list"]:
-        for state in ("one_source", "no_reference", "nothing_checked"):
+        for state in ("one_source", "limit_established", "covered_elsewhere", "no_reference", "no_one_value", "nothing_checked"):
             names = [x["measure"] for x in json.loads(want["measures.json"]) if x["state"] == state]
             print(f"{state}: {len(names)}\n  " + ", ".join(names))
         return 0

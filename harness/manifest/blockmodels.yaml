@@ -71,7 +71,8 @@ blockmodel_search_structural:
       # open side: the reference is the least criterion over every partition into 2 non-
       # empty clusters, so no valid partition scores below it
       other_side: {abs: 0}
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, pair, path10, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 2 to 12 nodes (one
         node cannot be split into two non-empty clusters).
@@ -93,7 +94,8 @@ blockmodel_search_regular:
       # open side: the reference is the least criterion over every partition into 2 non-
       # empty clusters, so no valid partition scores below it
       other_side: {abs: 0}
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, pair, path10, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, pair, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 2 to 12 nodes (one
         node cannot be split into two non-empty clusters).
@@ -115,7 +117,8 @@ blockmodel_search_structural_k3:
       # open side: the reference is the least criterion over every partition into 3 non-
       # empty clusters, so no valid partition scores below it
       other_side: {abs: 0}
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 3 to 12 nodes (fewer
         than three nodes cannot form three non-empty clusters).
@@ -138,7 +141,8 @@ blockmodel_search_generalized_k3:
       # empty clusters, so no valid partition scores below it: the search must reach it
       # exactly
       other_side: {abs: 0}
-      only_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cut_node_multi, cycle7_dir, empty, kite, path10,
+                repeated_arc_dir, star8, two_cliques, two_triangles_isolate, twomode_split]
       undefined_reason: >-
         Exhaustive enumeration runs on the fixtures of 3 to 12 nodes (fewer
         than three nodes cannot form three non-empty clusters).

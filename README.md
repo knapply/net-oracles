@@ -227,6 +227,8 @@ one core). The published packs up to 2026.12.5 are in reference format 1, and
 this runner refuses them. No pack is needed to judge a candidate outside the
 gate: without `--pack`, `verify` judges by the `harness/` of the checkout.
 
+What waits for the next corpus release, entry by entry: `packs/NEXT_CORPUS.md`.
+
 ## Judge a candidate implementation
 
 `runner/` is the runner that judges an implementation against the reference

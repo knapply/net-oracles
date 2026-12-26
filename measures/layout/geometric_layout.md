@@ -10,7 +10,7 @@ nav_exclude: true
 
 # Grid, random, circle and sphere layouts {#concept-top}
 
-**Not established: the comparison checks nothing.** [Random layout](#layout_random): see the first lines there.
+**Not established: no one value answers it.** [Random layout](#layout_random): see the first lines there.
 
 Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `geometric_layout`. 4 measures.
 
@@ -68,7 +68,7 @@ Measure id: `layout_grid`. Original family: Layout.
 
 ## Random layout {#layout_random}
 
-**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`layout_random_distribution`, `layout_random_properties`).
+**Not established: no one value answers it.** No single value answers this: every right answer has the same properties, and only these are checked (`layout_random_distribution`, `layout_random_properties`).
 
 Measure id: `layout_random`. Original family: Layout.
 

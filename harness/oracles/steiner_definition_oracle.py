@@ -3,9 +3,9 @@
 steiner.yaml, which names the statistics).
 
   bounds  [0, 2 (1 - 1/t) OPT, -OPT] for t terminals: OPT is the weight of
-          a minimum Steiner tree, computed exactly by the Dreyfus-Wagner
-          dynamic program over subsets of the terminals on all-pairs shortest
-          paths (Floyd-Warshall); both methods return trees of weight at most
+          a minimum Steiner tree in whole numbers, by the Dreyfus-Wagner
+          dynamic program and again by an integer program, which must agree
+          (steiner_exact.py); both approximations return trees of weight at most
           2 (1 - 1/l) times the optimum for l the leaves of an optimal tree,
           and l <= t (Kou, Markowsky and Berman 1981; Mehlhorn 1988)
   edges   (method kou) the positions in the fixture of the edges of Kou,
@@ -38,7 +38,6 @@ import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "steiner"
-INF = float("inf")
 
 
 def terminal_list(fx, kind):
@@ -66,47 +65,10 @@ def unusable(fx, weighted):
     return bool(weighted and fx.weighted and any(w < 0 for w in fx.weights))
 
 
-def optimum(fx, terms, weighted):
-    n = fx.n
-    d = [[INF] * n for _ in range(n)]
-    for v in range(n):
-        d[v][v] = 0.0
-    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        if a != b:
-            w = fx.weights[e] if weighted and fx.weighted else 1.0
-            d[a][b] = d[b][a] = min(d[a][b], w)
-    for k in range(n):
-        for i in range(n):
-            for j in range(n):
-                if d[i][k] + d[k][j] < d[i][j]:
-                    d[i][j] = d[i][k] + d[k][j]
-    t = len(terms)
-    if t <= 1:
-        return 0.0
-    dp = [[INF] * n for _ in range(1 << t)]
-    for i, x in enumerate(terms):
-        dp[1 << i] = list(d[x])
-    for mask in range(1, 1 << t):
-        if mask & (mask - 1) == 0:
-            continue
-        row = dp[mask]
-        sub = (mask - 1) & mask
-        while sub:
-            other = mask ^ sub
-            if sub < other:
-                for v in range(n):
-                    c = dp[sub][v] + dp[other][v]
-                    if c < row[v]:
-                        row[v] = c
-            sub = (sub - 1) & mask
-        best = list(row)
-        for v in range(n):
-            for u in range(n):
-                c = row[u] + d[u][v]
-                if c < best[v]:
-                    best[v] = c
-        dp[mask] = best
-    return dp[(1 << t) - 1][terms[0]]
+def optimum(fx, terms, weighted) -> Fraction:
+    import steiner_exact        # here: other scripts take terminal_list from this one and need no solver
+    return steiner_exact.optimum(fx.n, [(a, b, fx.weights[e] if weighted and fx.weighted else 1.0)
+                                        for e, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b], terms)
 
 
 PATH_CAP = 10000
@@ -234,8 +196,7 @@ def compute(fx, spec):
     terms = terminal_list(fx, spec.get("terminals", "third"))
     opt = optimum(fx, terms, weighted)
     t = len(terms)
-    bound = 2.0 * (1.0 - 1.0 / t) * opt if t else 0.0
-    return [0, bound, -opt]
+    return [0, float(2 * (1 - Fraction(1, t)) * opt) if t else 0.0, -float(opt)]
 
 
 def _rows(values):

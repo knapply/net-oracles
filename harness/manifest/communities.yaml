@@ -416,17 +416,19 @@ infomap_codelength:
   oracles:
     definition:
       compare: ge
-      call: "the minimum of the two-level map equation (Rosvall and Bergstrom 2008; undirected flow without teleportation, directed with teleportation 0.15) over every partition, each listed (simple graphs up to 10 nodes); no partition's codelength is below it"
+      call: "the minimum of the two-level map equation (Rosvall and Bergstrom 2008; undirected flow without teleportation, directed with teleportation 0.15) over every partition, each listed (codelength_exact.py; up to 10 nodes); no partition's codelength is below it"
       # open side: the search starts from one module, whose codelength is the entropy of the
       # visit rates, at most log2 10 = 3.33 bits on 10 nodes, and keeps nothing longer
       other_side: {abs: 3.33, rel: 0}
-      only_on: [complete5_dir, complete6, cycle7_dir, kite, pair, path10, star8, two_triangles_isolate]
+      only_on: [complete5_dir, complete6, cycle7_dir, kite, pair, path10, repeated_arc_dir, star8,
+                two_cliques, two_triangles_isolate, twomode_split]
       undefined_reason: >-
         As for leiden_modularity: the codelength of the partition one heuristic search stops at
         belongs to that search. The definition gives the shortest codelength any partition has, a
-        bound and no value of its own, on the simple graphs with an edge of at most 10 nodes,
-        where every partition is listed. Until this change the side held one tool's own partition,
-        scored exactly, as if it were the definition's value.
+        bound and no value of its own, on the networks with an edge of at most 10 nodes, where every
+        partition is listed; not with an undirected self-link, which Infomap reads in another way.
+        Until this change the side held one tool's own partition, scored exactly, as if it were the
+        definition's value.
     infomap:
       call: "Infomap's codelength for its own best two-level partition (10 trials, seed 1): undirected flow as infomap_native (no teleportation, self-links left out); directed with teleportation 0.15 to nodes, recorded, self-links kept"
       differs_on: [multi_loops_und]
@@ -500,6 +502,15 @@ infomap_native:
   compare: le
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
+    definition:
+      call: "the least two-level codelength of any partition, each listed (codelength_exact.py; networks of at most 10 nodes): undirected flow without teleportation"
+      # open side: the reference is the least codelength of any partition, so none lies below it
+      other_side: {abs: 1.0e-9, rel: 1.0e-9}
+      only_on: [complete6, kite, path10, star8, two_cliques, two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        Every partition is listed on networks of at most 10 nodes: a list of all partitions of more is
+        too long to go through, and there the tool's best result is the only limit.
+        Without a link there is no codelength, and an undirected self-link is read in two ways.
     infomap:
       call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength"
       # open side: a codelength is a weighted sum of entropies, never negative
@@ -518,6 +529,15 @@ infomap_native_weighted:
   compare: le
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
+    definition:
+      call: "the least two-level codelength of any partition, each listed (codelength_exact.py; networks of at most 10 nodes): as infomap_native with link weights"
+      # open side: the reference is the least codelength of any partition, so none lies below it
+      other_side: {abs: 1.0e-9, rel: 1.0e-9}
+      only_on: [twomode_split]
+      undefined_reason: >-
+        Every partition is listed on networks of at most 10 nodes: a list of all partitions of more is
+        too long to go through, and there the tool's best result is the only limit.
+        Without a link there is no codelength, and an undirected self-link is read in two ways.
     infomap:
       call: "as infomap_native with link weights"
       # open side: a codelength is a weighted sum of entropies, never negative
@@ -537,6 +557,20 @@ infomap_partition:
   compare: le
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
+    definition:
+      call: "the least two-level codelength of any partition, each listed (codelength_exact.py; networks of at most 10 nodes): undirected flow without teleportation, directed with teleportation 0.15"
+      # open side: the reference is the least codelength of any partition, so none lies below it
+      other_side: {abs: 1.0e-9, rel: 1.0e-9}
+      only_on: [complete5_dir, complete6, cycle7_dir, kite, pair, path10, star8, two_cliques,
+                two_triangles_isolate, twomode_split]
+      undefined_reason: >-
+        Every partition is listed on networks of at most 10 nodes: a list of all partitions of more is
+        too long to go through, and there the tool's best result is the only limit.
+        Without a link there is no codelength, and an undirected self-link is read in two ways.
+        repeated_arc_dir is left out: the tool's run for this entry searches with the flow it takes by
+        default on a directed network, not the one its partition is scored by, and ends at 2.686 bits
+        where 2.163 are possible (2.712 and 2.138 with weights); infomap_codelength compares the least
+        length there.
     infomap:
       call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds"
       # open side: a codelength is a weighted sum of entropies, never negative
@@ -552,6 +586,18 @@ infomap_partition_weighted:
   compare: le
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
+    definition:
+      call: "the least two-level codelength of any partition, each listed (codelength_exact.py; networks of at most 10 nodes): as infomap_partition with link weights"
+      # open side: the reference is the least codelength of any partition, so none lies below it
+      other_side: {abs: 1.0e-9, rel: 1.0e-9}
+      only_on: [twomode_split]
+      undefined_reason: >-
+        Every partition is listed on networks of at most 10 nodes: a list of all partitions of more is
+        too long to go through, and there the tool's best result is the only limit.
+        Without a link there is no codelength, and an undirected self-link is read in two ways.
+        repeated_arc_dir is left out: the tool's run for this entry searches with the flow it takes by
+        default on a directed network, not the one its partition is scored by, and ends at 2.712 bits
+        where 2.138 are possible; 2.686 and 2.163 without weights.
     infomap:
       call: "as infomap_partition with link weights"
       # open side: a codelength is a weighted sum of entropies, never negative
