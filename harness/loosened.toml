@@ -1479,9 +1479,9 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "The entry cx_ecfb_subset_nx is no longer in the manifest, so there is no pair of it that the case could replay; the case still replays the other entries it names, cx_cfb and its forms."
+why = "The entry cx_ecfb_subset_nx is no longer in the manifest, and in cx_cfb_subset_nx the definition follows NetworkX's reading of a loop, so the two agree and there is no difference for the case to replay; it still replays the other entries it names, cx_cfb and its forms."
 items = [
-  "fuzz/cases/cx_cfb--networkx--079b68b6: also: - cx_ecfb_subset_nx",
+  "fuzz/cases/cx_cfb--networkx--079b68b6: also: - cx_cfb_subset_nx, cx_ecfb_subset_nx",
 ]
 
 [[loosened]]
@@ -1905,6 +1905,114 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The DERIVED table has one bound more, how far Boost's count over edges of length 0 can lie from the listed paths, and the walk over simple paths can return the nodes as well as the edges; what it returned for the edges is the same."
+items = [
+  "fuzz/causes.py: DERIVED: does ad4c67c37a46 -> b81f26acc0c0",
+  "fuzz/causes.py: _on_simple_paths(): does 8e7672ce4dc8 -> 60edc0ae97a2",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The causes went with their keys: backbone's ties of weight 0 are declared in the manifest, blockmodeling and igraph's adjusted Rand index agree with the definition now, and the others held differences that no tool can show any more; what they excused is an unknown difference again."
+items = [
+  "fuzz/causes.py: both_infinite_rows(): does da0f52bccbe4 -> gone",
+  "fuzz/causes.py: every_arc_a_tie(): does bf47fa892004 -> gone",
+  "fuzz/causes.py: no_perron_vector(): does eb9a1ebe2326 -> gone",
+  "fuzz/causes.py: small_blocks(): does c79cb405b969 -> gone",
+  "fuzz/causes.py: zero_tie_rows(): does ed32c317fdd5 -> gone",
+  "fuzz/causes.py: zero_ties_not_tested(): does db6b990eb226 -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "The node with fewer than two neighbours joined the node whose weights cancel: graph-tool writes 0 there and the definition no value, which the manifest declares alone but not beside an infinity; zero_strength_or_no_pair takes the place of the cause and admits only that 0, on one side."
+items = [
+  "fuzz/causes.py: zero_strength_rows(): does 083348160f27 -> gone",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "NetworkX's one iteration that ends in stable divisions only is known whichever of the two means is the higher one, for seeds decide that; each row is still computed seed by seed and every row of both sides still has to be that of a stable division."
+items = [
+  "fuzz/causes.py: one_iteration_among_stable(): does c383c7317b82 -> c73ab87d969b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The run of the one iteration seed by seed moved to a function of its own, which the cause for stable divisions shares; the conditions and the order in which they are asked are the same."
+items = [
+  "fuzz/causes.py: one_iteration_of_leiden(): does 68cd642781b7 -> 10c05c09ced3",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "Beyond 221 nodes the mean numbers of groups may lie 0.014 a node apart and not 3.1: a number of groups grows with the network, leidenalg and igraph lay up to 0.0070 a node apart on 20 networks of 300 and 1,000 nodes, and the cause of it was found (one setting of the refinement, F453)."
+items = [
+  "fuzz/causes.py: stable_cpm_laws(): does d1f8a8561e91 -> 01de0a9b3cb6",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "A case that says its answer is not unique is no longer called unreproduced for a difference that another tool's block alone declares (Gephi's HITS beside igraph's); a difference that the case's own tool shows still speaks against it."
+items = [
+  "fuzz/triage.py: check_cases(): does 654bbbadf66c -> bd5d082a98c7",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A pair is allowed what pair_tolerance says, so a side that declares a precision counts with it once: twice the half unit of NetworkX's two decimals had let the value of another group pass, 0.06 for 0.0694; the pairs without a precision keep twice the looser tolerance."
+items = [
+  "fuzz/triage.py: pair_outcome(): does 8e1003fdfd06 -> ee4782f68857",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "The search from a node keeps the arc that a loop of length 0 closes at its own node, as graph-tool's predecessor map does; the filter had hidden a predecessor that the definition and NetworkX list, so the script reports more and nothing is excused."
+items = [
+  "harness/oracles/graphtool_search_oracle.py: the file: does aa721b10609c -> 8f5ccb7da97a",
+]
+
+[[loosened]]
+from = "item"
+why = "A weight of 0 is no edge to backbone, which reads the matrix of the weights; its value is still compared, with the definition's reading that leaves such edges out, and equals it on every graph of the hosted fuzz of seed 20261225000."
+items = [
+  "bb_disparity_directed/backbone: differs_when: + zero_weights",
+]
+
+[[loosened]]
+from = "item"
+why = "The definition was put right (it lists the shortest paths where a length is 0) and the tool that differs is NetworkX: the same network is stored under its name, betweenness_weighted--networkx--5a15f805, cx_bc_subset_nx_weighted--networkx--c59aee82."
+items = [
+  "fuzz/cases/betweenness_weighted--definition--5a15f805: - the network",
+  "fuzz/cases/cx_bc_subset_nx_weighted--definition--c59aee82: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "The definition gives 0 / 0 no value, as igraph does, and cdlib is the side that differs: the network of three nodes is stored as compare_adjusted_rand--cdlib--5d715c1f, and its form as a digraph says nothing else, for the partitions depend on the number of nodes alone."
+items = [
+  "fuzz/cases/compare_adjusted_rand--igraph--5a1b7933: - the network",
+  "fuzz/cases/compare_adjusted_rand--igraph--5d715c1f: - the network",
+]
+
+[[loosened]]
+from = "item"
+why = "The case held the sign of an infinite quotient that our script had written for NetworkX; NetworkX itself raises ZeroDivisionError on that network and has no value, so there is no pair to replay."
+items = [
+  "fuzz/cases/cut_measures_weighted--any--f14b19de: - the network",
+]
+
+[[loosened]]
 from = "commit"
 why = "Gephi's eigenvector centrality is held to its own rule: a power iteration that never clears its sums. Found from its values after 1, 2, 3 and more steps; the rule gives all 53 committed vectors within 3e-10. The manifest holds the tool to that reading on every graph at 1e-9, so the allowance of 0.02, ten pending networks and the two O36 keys go."
 commits = ["9be157ca4"]
@@ -1964,9 +2072,13 @@ items = [
   "avg_nbr_deg_total/networkx: differs_when: + isolates",
   "avg_nbr_deg_weighted/networkx: differs_when: + isolates, loops, negative_weights, not_strongly_connected, zero_weights",
   "balanced_triads/ergm/ergm_terms_stats_directed: only_on: - pair",
+  "bb_disparity/backbone: differs_when: + zero_weights",
   "bb_disparity_kept/backbone: differs_when: + undirected",
-  "bb_lans_directed/backbone: differs_when: + multi_edges",
+  "bb_lans/backbone: differs_when: + zero_weights",
+  "bb_lans_directed/backbone: differs_when: + multi_edges, zero_weights",
+  "bb_mlf/backbone: differs_when: + zero_weights",
   "bb_mlf/definition: undefined_when: + fractional_weights",
+  "bb_mlf_directed/backbone: differs_when: + zero_weights",
   "bb_mlf_directed/definition: undefined_when: + fractional_weights",
   "betweenness/bct: differs_when: + multi_edges",
   "betweenness/networkit: undefined_when: + null_graph",
@@ -2122,7 +2234,7 @@ items = [
   "cyc_min_basis_weights_weighted/networkx: undefined_when: + negative_weights",
   "dag_lca/definition: undefined_on: + twomode_split",
   "dag_lca/networkx: differs_on: + twomode_split",
-  "degree_all_noloops/bct: differs_when: + multi_edges",
+  "degree_all_noloops/bct: differs_when: + multi_edges, null_graph",
   "degree_in/bct: differs_when: + loops, multi_edges",
   "degree_out/bct: differs_when: + loops, multi_edges",
   "density/gephi: differs_when: + loops, one_node",
@@ -2132,6 +2244,7 @@ items = [
   "density_simple/networkit: differs_when: + null_graph, one_node",
   "density_simple/networkx: differs_when: + null_graph, one_node",
   "diameter/bct: differs_when: + edgeless, loops",
+  "diameter/bct: undefined_when: + null_graph",
   "diameter/bctpy: differs_when: + isolates, not_strongly_connected",
   "diameter/boost: differs_when: + disconnected, not_strongly_connected",
   "diameter/gephi: undefined_when: + null_graph",
@@ -2145,6 +2258,7 @@ items = [
   "diameter_weighted/networkit: undefined_when: + disconnected, negative_weights, not_strongly_connected, null_graph",
   "dichotomize_density/sna: differs_on: + cut_node_multi, repeated_arc_dir",
   "distances_weighted/bctpy: differs_when: + zero_weights",
+  "distances_weighted/boost: undefined_when: + negative_cycle",
   "distances_weighted/igraph: undefined_on: + real_mid_copenhagen, real_mid_house_session",
   "distances_weighted/networkit: undefined_on: + real_mid_copenhagen, real_mid_house_session",
   "distances_weighted/pyigraph: undefined_on: + real_mid_copenhagen, real_mid_house_session",
@@ -2428,6 +2542,7 @@ items = [
   "known key assort_numeric_subset_set_values/networkx/O1: + known",
   "known key assortativity_degree_networkx/networkx/H1: + known",
   "known key bb_disparity_kept/backbone/H19: + known",
+  "known key betweenness_weighted/boost/O7: + known",
   "known key betweenness_weighted/igraph/O46: + known",
   "known key betweenness_weighted/pyigraph/O46: + known",
   "known key betweenness_weighted_strength/*/C22 (2): + known",
@@ -2435,6 +2550,7 @@ items = [
   "known key betweenness_weighted_strength/igraph/O46: + known",
   "known key betweenness_weighted_strength/pyigraph/O46: + known",
   "known key betweenness_weighted_strength/tnet/O46: + known",
+  "known key closeness_weighted/*/C60: + known",
   "known key closeness_weighted/igraph/O45: + known",
   "known key closeness_weighted/pyigraph/O45: + known",
   "known key closeness_weighted_strength/igraph/O45: + known",
@@ -2444,8 +2560,10 @@ items = [
   "known key constraint_weighted/pyigraph/C22: + known",
   "known key cr_mean_max/boost/O33: + known",
   "known key cr_mean_min/boost/O33: + known",
+  "known key cr_mean_weighted_max/boost/O33 (2): + known",
   "known key cr_mean_weighted_max/boost/O33: + known",
   "known key cr_mean_weighted_max/boost/O43: + known",
+  "known key cr_mean_weighted_min/boost/O33 (2): + known",
   "known key cr_mean_weighted_min/boost/O33: + known",
   "known key cr_mean_weighted_min/boost/O43: + known",
   "known key cr_ratio_max/boost/O33: + known",
@@ -2531,6 +2649,7 @@ items = [
   "known key information_centrality_weighted/sna/O30: + known",
   "known key katz_alpha_080_weighted/networkx/O49: + known",
   "known key katz_weighted/networkx/O49: + known",
+  "known key kpp_distance_fragmentation_single_weighted/keyplayer/H11: + known",
   "known key kpp_distance_fragmentation_single_weighted/keyplayer/H20: + known",
   "known key leading_eigen/igraph/O28: + known",
   "known key leading_eigen_membership/igraph/O28: + known",
@@ -2561,6 +2680,10 @@ items = [
   "known key tree_minimal_branching/networkx/C32: + known",
   "known key tree_minimal_branching/networkx/O41: + known",
   "known key voronoi_radius1/pyigraph/C52: + known",
+  "known key walktrap_cut2/igraph/O60: + known",
+  "known key walktrap_merges/igraph/O60: + known",
+  "known key walktrap_weighted/igraph/O60: + known",
+  "known key wl_subgraph_classes/networkx/C61: + known",
   "kpp_distance_reach_single_weighted/keyplayer: undefined_on: + real_small_state_migration",
   "label_prop_fixed_point/definition: undefined_when: + null_graph",
   "label_prop_fixed_point_fast/definition: undefined_when: + null_graph",
@@ -2696,6 +2819,8 @@ items = [
   "nxo_local_global_weighted/networkx: differs_when: + undirected",
   "nxo_prominent_greedy/networkx: differs_on: + cut_node_multi, two_cliques, twomode_split",
   "nxo_prominent_greedy/networkx: differs_when: + edgeless",
+  "nxo_prominent_greedy/networkx: precision abs: none -> 0.005",
+  "nxo_prominent_greedy/networkx: precision rel: none -> 1e-12",
   "nxo_prominent_greedy/networkx: tolerance abs: none -> 0.005",
   "nxo_prominent_greedy/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_greedy/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
@@ -2703,10 +2828,14 @@ items = [
   "nxo_prominent_group/networkx: differs_when: + directed, undirected",
   "nxo_prominent_group/networkx: undefined_on: + empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe and 5 more (4bf623395d)",
   "nxo_prominent_group_options/networkx: undefined_on: + weighted_dir",
+  "nxo_prominent_value/networkx: precision abs: none -> 0.005",
+  "nxo_prominent_value/networkx: precision rel: none -> 1e-12",
   "nxo_prominent_value/networkx: tolerance abs: none -> 0.005",
   "nxo_prominent_value/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_value/networkx: undefined_on: + gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 4 more (ea2499d0f4)",
   "nxo_prominent_value_options/networkx: differs_when: + three_nodes",
+  "nxo_prominent_value_options/networkx: precision abs: none -> 0.005",
+  "nxo_prominent_value_options/networkx: precision rel: none -> 1e-12",
   "nxo_prominent_value_options/networkx: tolerance abs: none -> 0.005",
   "nxo_prominent_value_options/networkx: tolerance rel: none -> 1e-12",
   "nxo_prominent_value_options/networkx: undefined_on: + weighted_dir",
@@ -2815,6 +2944,7 @@ items = [
   "project_second_product/definition: undefined_when: + onemode",
   "project_second_product/networkx: undefined_when: + onemode",
   "radius/bct: differs_when: + directed, isolates",
+  "radius/bct: undefined_when: + null_graph",
   "radius/bctpy: differs_when: + isolates",
   "radius/boost: differs_when: + directed, disconnected",
   "radius/gephi: undefined_when: + null_graph",
