@@ -518,6 +518,22 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
 
+class LoopsThatCancel(unittest.TestCase):
+    """F210 on s060_gnm of seed 20270109111: rustworkx's diagonal is its reading's, and any other value, on its side or
+    on the definition's, stays unknown."""
+    EDGES = [(0, 0, 2.0), (0, 0, -1.0), (0, 1, 1.0), (0, 0, -2.0)]
+
+    def test_known_only_as_the_reading(self):
+        read = {"gm_adjacency_weighted_as_rustworkx": {"definition": [-2.0, 1.0, 1.0, 0.0]}}
+        for entry in ("gm_adjacency_weighted", "gmx_adjacency_weighted"):
+            for right, tool, want in ((-1.0, -2.0, {}), (-1.0, -4.0, {"rustworkx"}), (-1.0, -3.0, {"rustworkx"}),
+                                      (-3.0, -2.0, {"definition"})):
+                got = committed(entry, {"definition": [right, 1.0, 1.0, 0.0], "networkx": [-1.0, 1.0, 1.0, 0.0],
+                                        "rustworkx": [tool, 1.0, 1.0, 0.0]}, self.EDGES, 2, read, tags=("weighted", "loops", "multi_edges"))
+                self.assertEqual(set(got.values()), {"unknown"} if want else set(), (entry, right, tool, got))
+                self.assertTrue(all(want & set(pair) for pair in got), (entry, right, tool, got))
+
+
 class AnotherEigenvalue(unittest.TestCase):
     """NetworkX's eigenvector of an eigenvalue that is not the leading one (O20, F362), here on a cycle of 80 nodes with a loop:
     the leading root is simple and no other eigenvalue has its modulus."""

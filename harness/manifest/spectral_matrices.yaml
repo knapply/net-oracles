@@ -60,7 +60,8 @@ gmx_adjacency:
       expect: [{same_as: definition/gm_adjacency_as_rustworkx}]
       reason: >-
         rustworkx adds the second and every further self-loop of a node of an undirected graph twice
-        (F210, a defect). With one loop at a node, and on every directed network, the two agree.
+        (F210, a defect), but once where the loops before it cancel to 0. With one loop at a node, and
+        on every directed network, the two agree.
 
 gmx_adjacency_weighted:
   params: {fn: matrix_operators, kind: adjacency, weighted: true}
@@ -87,7 +88,8 @@ gmx_adjacency_weighted:
       expect: [{same_as: definition/gm_adjacency_weighted_as_rustworkx}]
       reason: >-
         rustworkx adds the second and every further self-loop of a node of an undirected graph twice
-        (F210, a defect). With one loop at a node, and on every directed network, the two agree.
+        (F210, a defect), but once where the loops before it cancel to 0. With one loop at a node, and
+        on every directed network, the two agree.
 
 gmx_laplacian:
   params: {fn: matrix_operators, kind: laplacian}

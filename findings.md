@@ -5586,7 +5586,7 @@ Last tested: 0.18.1, 2026-12-24.
 
 **Entry:** [Adjacency](measures/matrices-and-spectra/adjacency_matrix.html#gm_adjacency) <a class="st st-t st-defect" href="method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> Wrong on some inputs: Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice (F210). [Full reason](measures/matrices-and-spectra/adjacency_matrix.html#why-gm_adjacency-rustworkx).
 
-**Observed:** one undirected loop enters the diagonal once (1), two of weight 1 give 3 and loops of 2, 3 and 5 give 18 = 2 + 2 \* 3 + 2 \* 5; parallel\_edge = 'avg' gives 4 for the last instead of 10/3. PyDiGraph gives 2, 10 and 10/3
+**Observed:** one undirected loop enters the diagonal once (1), two of weight 1 give 3 and loops of 2, 3 and 5 give 18 = 2 + 2 \* 3 + 2 \* 5. A loop that comes when those before it add up to 0 is taken for a first one and enters once: loops of 2, -1 and -2 give -2 = (2 - 1 - 1) - 2, not -4 and not the total, -1; parallel\_edge = 'avg' gives 4 for the last instead of 10/3. PyDiGraph gives 2, 10 and 10/3
 
 **Expected:** one rule for every loop: the total (2, 10), as one loop and the directed graph give, or twice the total (4, 20) if a loop counts in both orientations
 
@@ -5594,7 +5594,8 @@ Last tested: 0.18.1, 2026-12-24.
 
 ```
 import rustworkx as rx
-for edges in ([(0, 0, 1.0)], [(0, 0, 1.0)] * 2, [(0, 0, 2.0), (0, 0, 3.0), (0, 0, 5.0)]):
+for edges in ([(0, 0, 1.0)], [(0, 0, 1.0)] * 2, [(0, 0, 2.0), (0, 0, 3.0), (0, 0, 5.0)],
+              [(0, 0, 2.0), (0, 0, -1.0), (0, 0, -2.0)]):
     u, d = rx.PyGraph(), rx.PyDiGraph()
     for g in (u, d):
         g.add_nodes_from([0])
@@ -5609,6 +5610,7 @@ Prints (environment `rustworkx`):
 1.0 1.0
 3.0 2.0
 18.0 10.0
+-2.0 -1.0
 ```
 
 **Notes:** The documentation of the default says that parallel edges are given "the sum of the edges' weights". Parallel edges between two nodes are added up correctly, and so are loops in a PyDiGraph.

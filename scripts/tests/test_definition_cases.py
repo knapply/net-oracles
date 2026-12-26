@@ -138,6 +138,21 @@ class LoopsAsTheToolCountsThem(unittest.TestCase):
                 right = cell(f"{area}_definition_oracle", entry, fx)
                 self.assertGreater(max(abs(x - y) for x, y in zip(got, right)), 0.01)
 
+    def test_loops_that_cancel_begin_anew(self):
+        """rustworkx takes a 0 on the diagonal for an entry not yet made: a loop that comes then enters once (F210; s060_gnm
+        of seed 20270109111, loops of 2, -1 and -2: 2 - 1 - 1 - 2 = -2, against the total -1)."""
+        for weights in ([2.0, -1.0, 1.0, -2.0], [2.0, -1.0, 1.0, -0.5], [0.0, 3.0, 1.0, 1.0], [0.3, -0.15, 1.0, 0.7],
+                        [0.3, -0.1, 1.0, -0.05], [1.0, 1.0, 1.0, -2.0]):
+            fx = graph(2, [(0, 0), (0, 0), (0, 1), (0, 0)], weights=weights)
+            read = cell("readings_definition_oracle", "gm_adjacency_weighted_as_rustworkx", fx)
+            for entry in ("gm_adjacency_weighted", "gmx_adjacency_weighted"):
+                close(self, cell("rustworkx_oracle", entry, fx), read)
+            close(self, cell("rustworkx_oracle", "gm_adjacency", fx), cell("readings_definition_oracle", "gm_adjacency_as_rustworkx", fx))
+            if weights[:2] == [2.0, -1.0]:
+                self.assertEqual(read, [weights[3], 1.0, 1.0, 0.0])
+        self.assertEqual(cell("graph_matrices_definition_oracle", "gm_adjacency_weighted",
+                              graph(2, [(0, 0), (0, 0), (0, 1), (0, 0)], weights=[2.0, -1.0, 1.0, -2.0]))[0], -1.0)
+
     def test_walks_leave_by_both_ends_of_a_loop(self):
         fx = graph(**self.LOOPED)
         got = cell("pyigraph_oracle", "rw_end", fx)
