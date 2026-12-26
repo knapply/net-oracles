@@ -1369,6 +1369,51 @@ class PathSums(unittest.TestCase):
             self.assertLess(b[0] * 1.5e-7, most)
         self.assertIsNone(compare.conditioned_bound("path_sums", 3, [(0, 1, 0.0)], True, p))
 
+    def test_the_fragmentation_without_a_node(self):
+        """kpp_distance_fragmentation_single_weighted: seed 20270114666, s026_gnm and random networks. The side that
+        keeps 1 + d and the one that keeps d lie within their bounds of the exact value, igraph's agrees, and neither
+        twice the bound on igraph's side nor igraph's error under another tool's name does."""
+        import random
+        r = random.Random(5)
+        entry, params = "kpp_distance_fragmentation_single_weighted", {"fn": "kpp_single", "measure": "distance_fragmentation", "weighted": True}
+
+        def value(n, edges, directed, start, number):
+            res = []
+            for v in range(n):
+                rest = [i for i in range(n) if i != v]
+                d = {(i, j): number(start) if i == j else math.inf for i in rest for j in rest}
+                for _step in rest:
+                    for i in rest:
+                        for a, b, w in edges:
+                            for x, y in ((a, b), (b, a))[:1 if directed else 2]:
+                                if v not in (x, y):
+                                    d[i, y] = min(d[i, y], d[i, x] + number(w))
+                each = [sum((1 / (x - start) for j in rest if j != i and (x := d[i, j]) < math.inf), number(0)) / (n - 2) for i in rest]
+                res.append(1 - sum(each, number(0)) / len(rest))
+            return res
+
+        graphs = [(4, [(2, 0, 10613.9), (3, 0, 0.0607187), (2, 3, 2.0e-6)], True)]
+        for _ in range(40):
+            n = r.randint(3, 7)
+            graphs.append((n, [(*r.sample(range(n), 2), 10 ** r.uniform(-6, 4)) for _ in range(r.randint(1, 3 * n))], r.random() < 0.5))
+        seen = 0
+        for g in graphs:
+            exact = value(*g, 0, Fraction)
+            for start in (0, 1):
+                b = compare.conditioned_bound("path_sums", *g, params, offset=start)
+                side = value(*g, start, float)
+                self.assertTrue(all(abs(Fraction(x) - y) <= z for x, y, z in zip(side, exact, b)), (g, start))
+            right = [float(x) for x in exact]
+            self.assertEqual(outcome(entry, right, side, g, b="pyigraph")[0], "agree")
+            i = max(range(g[0]), key=lambda i: b[i] / max(abs(right[i]), 1e-3))
+            if b[i] > 1e-11 * max(abs(right[i]), 1e-3):
+                seen += 1
+                far = [*side[:i], right[i] + 2 * b[i], *side[i + 1:]]
+                self.assertEqual(outcome(entry, right, far, g, b="pyigraph")[0], "differs")
+                self.assertEqual(outcome(entry, far, side, g, b="pyigraph")[0], "differs")
+                self.assertEqual(outcome(entry, right, far, g, b="keyplayer")[0], "differs")
+        self.assertGreater(seen, 10)
+
     def test_the_largest_distance_and_the_mean(self):
         """diameter_weighted and mean_distance_weighted: seed 20270106888, m000_isolates, where every distance is short
         (diameter 1.18e-4) and python-igraph's lie 2.7e-16 off, 2e-12 of the value."""

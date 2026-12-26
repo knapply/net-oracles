@@ -392,7 +392,7 @@ def _reciprocal_mean_bound(n, edges, directed, params):
 PATH_SUMS_STEPS = 50_000_000      # sources times arcs a bound may relax
 
 
-def _path_sums_bound(n, edges, directed, params, offset):
+def _path_sums_bound(n, edges, directed, params, offset, totals=None):
     """Harmonic centrality sum_v 1 / d(i, v) and closeness r / sum_v d(i, v) on positive lengths
     (weights as lengths, or 1 / weight), the sums over the r nodes i reaches.
 
@@ -406,8 +406,24 @@ def _path_sums_bound(n, edges, directed, params, offset):
     the operations that scale it), and closeness moves by dS / (S - dS) of itself.
 
     The largest finite distance (diameter) moves by no more than the largest e, and the mean of the finite ones between two
-    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there."""
+    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there.
+
+    Borgatti's distance fragmentation without node v (kpp_single) is 1 - the mean over the others of their
+    normalized harmonic centrality x in the network without v: it moves by the mean of their bounds, 2 u of
+    the mean x (the mean of the x) and u (1 + the mean x) (the 1 - ). totals: a list that takes each x."""
     import heapq
+    if params["fn"] == "kpp_single":
+        if n * n * len(edges) > PATH_SUMS_STEPS:
+            return None
+        moved = []
+        for v in range(n):
+            x = []
+            b = _path_sums_bound(n - 1, [(a - (a > v), t - (t > v), w) for a, t, w in edges if v not in (a, t)], directed,
+                                 {**params, "fn": "harmonic", "normalized": True}, offset, x)
+            if b is None:
+                return None
+            moved.append((sum(b) + 3 * U * sum(x)) / max(n - 1, 1) + U)
+        return moved
     if n * len(edges) > PATH_SUMS_STEPS:
         return None
     strength = params.get("weights_as") == "strength"
@@ -456,6 +472,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             return None
         if params["fn"] == "harmonic":
             bounds.append(moved / (n - 1) if params.get("normalized") else moved)
+            if totals is not None:
+                totals.append(total / (n - 1) if params.get("normalized") else total)
         else:
             bounds.append((reached if params.get("normalized") else 1.0) / total * (moved / (total - moved) + 3 * U))
     if whole:

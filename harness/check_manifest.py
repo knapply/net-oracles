@@ -125,7 +125,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
                "reciprocal_mean": ("compactness",),
                "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
-               "path_sums": ("harmonic", "closeness", "diameter", "mean_distance"),
+               "path_sums": ("harmonic", "closeness", "diameter", "mean_distance", "kpp_single"),
                "modularity_matrix": ("gm_modularity", "matrix_operators"),
                "classical_scaling": ("classical_mds",)}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
@@ -927,7 +927,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         or (kind == "assortativity" and (params.get("weighted")
                                                          or not params.get("normalized", True)))
                         or (kind == "path_sums" and (not params.get("weighted")
-                                                     or params.get("unreachable", "ignore") != "ignore"))
+                                                     or params.get("unreachable", "ignore") != "ignore"
+                                                     or (params.get("fn") == "kpp_single"
+                                                         and params.get("measure") != "distance_fragmentation")))
                         or (kind == "modularity_matrix" and (not params.get("weighted")
                                                              or params.get("kind", "modularity") != "modularity"))
                         or (kind == "classical_scaling" and (params.get("output") not in ("points", "stress") or params.get("weighted")))
@@ -937,7 +939,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
-                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored; "
+                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored, of the key players the distance fragmentation; "
                                     "modularity_matrix: weighted; classical_scaling: the points of the hop distances and their stress)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
