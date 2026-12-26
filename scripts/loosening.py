@@ -99,7 +99,8 @@ LISTS = {
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
     "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
     # what the row says decides too (the kind, the class, the words), so it is part of the name
-    "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
+    "harness/tool_arithmetic.tsv": 4, "harness/zero_division.tsv": 3, "harness/trivial_references.tsv": 3,
+    "harness/unsaid.tsv": 3, "harness/left_out.tsv": 5,
     "harness/unanswered_references.tsv": 3, "harness/definitions_waiting.tsv": 3,
     "fuzz/same_values.tsv": 3,
 }

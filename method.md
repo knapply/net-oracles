@@ -55,7 +55,7 @@ Each tool is run through its public interface (released library, jar, binary or 
 
 ### Steps between a tool's answer and the comparison {#steps}
 
-Some tools return the quantity in another form: a sum over ordered pairs that is twice the sum over unordered ones, a count that includes the node itself, an eigenvector of either sign. In 25 of the 450 entries that agree (pairs of a measure and a tool), and in 53 other run entries, our script takes a fixed step first: it halves, subtracts 1, divides by n, turns a sign, or writes a tool's marker for "no path" as infinity. Such an entry does not read *checked, agrees* but *checked, agrees after a step* (✓\* in the matrix), and beside it stand the exact step and what the tool itself returns. That difference is a convention of the tool, or a choice the definition leaves open, and a user who calls the tool will meet it. For example, NetworKit's betweenness on an undirected network is twice the reference value; it agrees after halving.
+Some tools return the quantity in another form: a sum over ordered pairs that is twice the sum over unordered ones, a count that includes the node itself, an eigenvector of either sign. In 25 of the 450 entries that agree (pairs of a measure and a tool), and in 54 other run entries, our script takes a fixed step first: it halves, subtracts 1, divides by n, turns a sign, or writes a tool's marker for "no path" as infinity. Such an entry does not read *checked, agrees* but *checked, agrees after a step* (✓\* in the matrix), and beside it stand the exact step and what the tool itself returns. That difference is a convention of the tool, or a choice the definition leaves open, and a user who calls the tool will meet it. For example, NetworKit's betweenness on an undirected network is twice the reference value; it agrees after halving.
 
 Every line of our scripts that computes with a tool's answer is registered in `harness/tool_arithmetic.tsv`, and a check fails when a line is missing there (`scripts/tool_arithmetic.py`); the steps on the pages are generated from that list (`data/entries.csv`, `scripts/entries.py`). Two limits: a value that no tool function gives, and that our script forms from several answers of a tool by a formula (a mean over runs, a ratio of two counts), is registered as a formula and is not marked on the pages; its call says how it is formed. And a tool of the same kind may be compared as it comes: then its difference is listed as a convention instead.
 
@@ -129,7 +129,7 @@ Entries with this state: **119**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **88**.
+Entries with this state: **89**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -171,11 +171,11 @@ Every entry whose state is not `checked-agrees` has a record in `data/reasons.js
 
 ## Tolerances used {#tolerance-table}
 
-Tolerances of the 1394 convention records, by size of the larger bound.
+Tolerances of the 1397 convention records, by size of the larger bound.
 
-<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>555</td><td>227</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>470</td><td>124</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (simulations, and iterative or rounded results)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>555</td><td>227</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>470</td><td>124</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>307</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (simulations, and iterative or rounded results)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
-0 of the 2271 reasons are marked `reason_incomplete`.
+0 of the 2272 reasons are marked `reason_incomplete`.
 
 ## Values without a measure {#without-a-measure}
 
