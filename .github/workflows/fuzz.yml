@@ -404,6 +404,7 @@ jobs:
           awk '/^UNKNOWN / && n++ < 50 {sub(/^UNKNOWN /, ""); print "::warning title=untriaged key::" $0}' triage.txt
           awk '/^NEWOPEN / && n++ < 50 {sub(/^NEWOPEN /, ""); print "::warning title=passed unjudged::" $0}' triage.txt
           awk '/^BROKEN / {sub(/^BROKEN /, ""); print "::error title=a rule of the triage broke::" $0}' triage.txt
+          awk '/^MISSING / {sub(/^MISSING /, ""); print "::error title=a tool is missing from the pack::" $0}' triage.txt
           awk '/^(STOPPED|SILENT) / && n++ < 50 {print "::warning title=untriaged silence::" $0}' triage.txt
           exit $st
 

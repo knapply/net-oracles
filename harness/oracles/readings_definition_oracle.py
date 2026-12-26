@@ -39,7 +39,7 @@ import zlib
 from dataclasses import replace
 from fractions import Fraction
 from functools import lru_cache
-from itertools import combinations
+from itertools import accumulate, combinations
 from pathlib import Path
 
 import numpy as np
@@ -1296,6 +1296,73 @@ def networkx_double_swap(fx, e, nswap=10, tries=100000, seed=7):
             raise unit.Declined("NetworkX's search for ten swaps is out of tries")
         tried += 1
     return [(int(degrees() == before), int({v for v in range(fx.n) if v in near[v]} <= loops), count())]
+
+
+@rule("networkx_connected_swap", "source")
+def networkx_connected_swap(fx, e, nswap=20, seed=7, turn=3):
+    """NetworkX's connected_double_edge_swap (networkx/algorithms/swap.py, BSD) on the simple graph, loops kept: as
+    double_edge_swap (networkx_double_swap), two loops for one edge among it, in windows of `window` tries that count, 1 at first, `nswap`
+    tries in all. Below `turn` each swap is taken back at once where u and v have no path left, and a window with one taken back is
+    halved; from `turn` on the whole window is taken back where the graph is not connected at its end. The contract on the result: degrees
+    kept, connected, the number of edges; NA below four nodes and for a disconnected network. Where a swap that made one
+    edge of two loops is to be taken back, NetworkX removes that edge twice and stops with an error: no value."""
+    near: list = [{} for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        near[a][b] = near[b][a] = None
+    near, old = [{} for _ in range(fx.n)], near        # the script swaps in a copy
+    for a in range(fx.n):
+        for b in old[a]:
+            near[a][b] = near[b][a] = None
+
+    def reached(v):
+        seen, todo = {v}, [v]
+        while todo:
+            new = [b for b in near[todo.pop()] if b not in seen]
+            seen.update(new)
+            todo += new
+        return seen
+
+    def turned(new, gone):
+        for a, b in new:
+            near[a][b] = near[b][a] = None
+        for a, b in gone:
+            if b not in near[a]:
+                raise unit.Declined("NetworkX stops with an error: it takes back one edge twice")
+            near[a].pop(b)
+            near[b].pop(a, None)
+    if fx.n < 4 or len(reached(0)) < fx.n:
+        return [NA]
+    before = [len(x) + (v in x) for v, x in enumerate(near)]
+    ladder = [x / sum(before) for x in accumulate(before, initial=0.0)]
+    rng, tried, window = random.Random(seed), 0, 1
+    while tried < nswap:
+        count, swapped, failed = 0, [], False
+        while count < window and tried < nswap:
+            u, x = (bisect.bisect_left(ladder, r) - 1 for r in [rng.random(), rng.random()])
+            if u == x:
+                continue
+            v, y = rng.choice(list(near[u])), rng.choice(list(near[x]))
+            if v == y:
+                continue
+            if x not in near[u] and y not in near[v]:
+                for a, b in ((u, v), (x, y)):
+                    near[a].pop(b)
+                    near[b].pop(a, None)
+                turned([(u, x), (v, y)], [])
+                swapped.append((u, v, x, y))
+            tried += 1
+            if window >= turn or v in reached(u):
+                count += 1
+            else:
+                turned([(u, v), (x, y)], [(u, x), (v, y)])
+                failed = True
+        if window >= turn and len(reached(0)) < fx.n:
+            failed = True
+            for u, v, x, y in reversed(swapped):
+                turned([(u, v), (x, y)], [(u, x), (v, y)])
+        window = math.ceil(window / 2) if failed else window + 1
+    after = [len(x) + (v in x) for v, x in enumerate(near)]
+    return [(int(after == before), int(len(reached(0)) == fx.n), sum(after) // 2)]
 
 
 @rule("networkx_minimal_branching", "source")

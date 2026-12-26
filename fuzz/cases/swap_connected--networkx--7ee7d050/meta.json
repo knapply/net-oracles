@@ -1,0 +1,12 @@
+{
+  "n": 4,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "loops",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "a path or star with loops, found by trying them in order of size"
+}

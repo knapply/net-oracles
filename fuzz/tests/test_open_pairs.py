@@ -1,6 +1,8 @@
 """Pairs that pass without a judgement of both values (fuzz/triage.py, Open pairs): each is counted, and one that
 fuzz/known/open_pairs.tsv does not name fails the night. The values are those of fuzz/known/teeth.json, graphs of
 runs, with a wrong value planted on one side."""
+import contextlib
+import io
 import json
 import math
 import sys
@@ -210,6 +212,70 @@ class WorkedOutAgain(unittest.TestCase):
         self.assertEqual(self.statuses({"definition": right, "boost": [0.0, 1.5, 0.0], "sna": sna}),
                          {("boost", "definition"): unknown, ("boost", "sna"): unknown})
         self.assertEqual(self.statuses({"boost": [0.0, 1.1, 0.0], "sna": sna}), {("boost", "sna"): unknown})
+
+
+class JudgeNotAtHand(Night):
+    """A pack without some of the tools: core_k2 has the definition, NetworkX, which declares another reading where edges are
+    parallel, and graph-tool, which judges the definition."""
+    SPEC = {"tolerance": {"rel": 0.0, "abs": 0.0}, "oracles": {
+        "definition": {"call": "-"}, "graphtool": {"call": "-"}, "sna": {"call": "-", "undefined_when": ["loops"]},
+        "networkx": {"call": "-", "differs_when": ["loops"], "expect": [{"same_as": "definition/e_as_networkx"}]}}}
+
+    def pack(self, root, sides):
+        d = root / "graphs" / "g"
+        d.mkdir(parents=True)
+        (d / "meta.json").write_text(json.dumps({"n": 2, "directed": False, "weighted": False, "tags": ["loops"]}))
+        (d / "edges.csv").write_text("from,to\n0,1\n1,1\n")
+        for o, v in sides.items():
+            (root / "values" / o / "g").mkdir(parents=True)
+            (root / "values" / o / "g" / "e.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+        (root / "values" / "definition" / "g" / "e_as_networkx.csv").write_text("value\n2.0\n4.0\n")
+
+    def run_of(self, sides, *args):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.pack(root, sides)
+            (root / "manifest").mkdir()
+            (root / "manifest" / "m.yaml").write_text(json.dumps({"e": self.SPEC}))
+            out = root / "out.json"
+            with contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(io.StringIO()):
+                code = triage.main([str(root), "--out", str(out), "--jobs", "1", "--fail-on", "open", *args])
+            return code, said.getvalue(), json.loads(out.read_text())["open"]
+    D, X = [1.0, 2.0], [2.0, 4.0]
+
+    def test_plant_a_full_pack_without_one_tool(self):
+        """All tools: the definition is judged. Without graph-tool the pack is red, and says which tool it lacks."""
+        full = {"definition": self.D, "graphtool": self.D, "networkx": self.X, "sna": self.D}
+        self.assertEqual(self.run_of(full)[::2], (0, []))
+        code, said, _open = self.run_of({o: v for o, v in full.items() if o != "graphtool"})
+        self.assertEqual(code, 1)
+        self.assertIn("MISSING graphtool:", said)
+        self.assertIn("NEWOPEN e | definition | networkx x1", said)
+
+    def test_a_tool_that_is_declared_missing_is_counted_apart(self):
+        sides = {"definition": self.D, "networkx": self.X}
+        code, said, (x,) = self.run_of(sides, "--without", "graphtool,sna")
+        self.assertEqual((code, x["away"], x["new"], x["judges"]), (0, 1, 0, ["graphtool"]))
+        self.assertNotIn("NEWOPEN", said)
+        self.assertIn("judge not at hand", said)
+        # sna alone is away and has no value on such a network: nobody would judge the pair, and it is new
+        code, said, _open = self.run_of(sides | {"graphtool": [9.0, 9.0]}, "--without", "sna")
+        self.assertIn("graphtool", said)
+        code, said, _open = self.run_of(sides, "--without", "sna")
+        self.assertIn("NEWOPEN e | definition | networkx x1", said)
+        self.assertEqual(code, 1)
+
+    def test_a_tool_that_is_declared_missing_and_is_there(self):
+        full = {"definition": self.D, "graphtool": self.D, "networkx": self.X, "sna": self.D}
+        code, said, _open = self.run_of(full, "--without", "sna")
+        self.assertEqual(code, 1)
+        self.assertIn("MISSING sna: --without names it, and the pack has its values", said)
+
+    def test_the_tools_that_no_pack_holds_have_their_scripts_left_out(self):
+        import run
+        for o in triage.IN_NO_PACK:
+            scripts = [p.name for p in (ROOT / "harness" / "oracles").iterdir() if o in p.name.lower().replace("r_s", "rs")]
+            self.assertTrue(scripts and set(scripts) <= set(run.LEFT_OUT), (o, scripts))
 
 
 class TheList(unittest.TestCase):

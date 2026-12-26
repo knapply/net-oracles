@@ -185,6 +185,16 @@ class Matrices(Held):
         self.assertTrue(abs(lost - 0.397) < room < 1e-8, room)
         self.assertEqual(causes.derived("loop_digits", 2, [(0, 1, 1e7)], True), 0.0)
 
+    def test_a_node_as_near_to_two_generators(self):
+        """s036_isolates of seed 20270123666: with the arcs of a pair counted apart node 4 is as near to node 6 as to node 2,
+        and python-igraph's draw gave it to node 2. A partition that no draw gives at that radius stays unknown."""
+        edges = [(a, b, 1.0) for a, b in ((0, 4), (0, 6), (0, 5), (2, 4), (2, 6), (4, 0), (4, 6), (6, 0), (6, 4), (5, 2))]
+        right, drawn = [0, 1, 2, 3, 0, 4, 0], [0, 1, 2, 3, 2, 4, 0]
+        self.assertTrue(holds("arcs_both_ways_searched", 7, edges, drawn, right, True))
+        for wrong in ([0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 1, 4, 0], [0, 1, 2, 3, 2, 4, 3], [0, 0, 2, 3, 2, 4, 0]):
+            self.assertFalse(holds("arcs_both_ways_searched", 7, edges, wrong, right, True), wrong)
+        self.assertFalse(holds("arcs_both_ways_searched", 7, edges, drawn, drawn, True))
+
     def test_strengths_that_cancel(self):
         self.both("strengths_cancel", 4, FOUR, [5.169855605932926e-06], [0.0], [[math.nan], [-5.169855605932926e-06], [5e-6]], [[5.17e-6], [0.01]])
         room = causes.derived("newman_strength_digits", 4, FOUR, False)

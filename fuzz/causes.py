@@ -699,13 +699,16 @@ def arcs_both_ways_searched(c) -> bool:
     """The same where the radius is searched for the highest modularity, up to 60 nodes. The tool looks for it by a local
     search, so its partition is one the method gives at some radius with the two arcs counted apart, of more modularity
     than at the smallest radius and at the largest, or the most of all (python-igraph's on 282 of 287 random digraphs without
-    a tie); the other side's is the one of highest modularity over every radius with the pair as one tie."""
+    a tie); the other side's is the one of highest modularity over every radius with the pair as one tie. Where a node is as
+    near to two generators the tool draws one, anew each time it asks, so the partition it ends with need not be the one whose
+    modularity led it to the radius: there the modularity of the radius counts, whichever draw has it."""
     t, o = c.flat(c.t), c.flat(c.o)
     if not _arcs_and_reverses(c) or not len(t) == len(o) == c.n <= 60 or not all(map(math.isfinite, (*t, *o))):
         return False
     found, got = [q for q, _x in _voronoi_cells(c, True)], _quality(c, t)
-    return _labels(o) == _voronoi_best(c) and (got > max(found[0], found[-1]) or got == max(found)) and any(
-        _voronoi_possible(c, t, True, r) for r in _voronoi_searched(c, True))
+    good = lambda q: q > max(found[0], found[-1]) or q == max(found)     # noqa: E731
+    return _labels(o) == _voronoi_best(c) and any(
+        (good(got) or good(q)) and _voronoi_possible(c, t, True, r) for q, r in zip(found, _voronoi_searched(c, True)))
 
 
 @cause
@@ -3638,32 +3641,37 @@ def _locally_connected(c, edges, common) -> set:
 
 
 def _fewer_mappings(c, labels) -> bool:
-    if not c.directed or not has_loops(c) or not len(c.t) == len(c.o) == 1 or not 0 < c.n <= 8:
+    if not c.directed or not has_loops(c) or not len(c.t) == len(c.o) == 1 or not c.n:
         return False
     k, found = c.t[0]
-    every = min(_reversals(c.n, tuple((u, v) for u, v, _w in c.edges), labels), 5000)       # the entry's cap
-    return c.o[0] == (float(every), 1.0) and k == int(k) and 0 <= k < every and found == float(k > 0)
+    every = _reversals(c.n, tuple((u, v) for u, v, _w in c.edges), labels)
+    return every is not None and c.o[0] == (float(every), 1.0) and k == int(k) and 0 <= k < every and found == float(k > 0)
 
 
 @lru_cache(maxsize=64)
 def _reversals(n, arcs, labels) -> int:
     """The bijections v -> f(v) that carry the arcs, with their multiplicity, to the same with node v named
-    n - 1 - v; with `labels` those that keep v mod 2."""
+    n - 1 - v; with `labels` those that keep v mod 2. At most 5000, the entry's cap; None where the search is too
+    long to tell how many."""
     many = Counter(arcs)
     there = Counter((n - 1 - u, n - 1 - v) for u, v in arcs)
-
-    def ways(f):
-        v = len(f)
+    found, todo, steps = 0, [()], 0
+    while todo and found < 5000:
+        f = todo.pop()
+        v, steps = len(f), steps + n * (len(f) + 1)
+        if steps > 3_000_000:
+            return None
         if v == n:
-            return 1
-        return sum(ways((*f, x)) for x in range(n) if x not in f and not (labels and (x - v) % 2)
-                   and all(many[u, v] == there[y, x] and many[v, u] == there[x, y] for u, y in enumerate((*f, x))))
-    return ways(())
+            found += 1
+            continue
+        todo += [(*f, x) for x in range(n) if x not in f and not (labels and (x - v) % 2)
+                 and all(many[u, v] == there[y, x] and many[v, u] == there[x, y] for u, y in enumerate((*f, x)))]
+    return found
 
 
 @cause
 def fewer_mappings(c) -> bool:
-    """A digraph with loops: the other side counts every isomorphism onto the reversed copy (at most 8 nodes), the
+    """A digraph with loops: the other side counts every isomorphism onto the reversed copy (_reversals), the
     tool some of them or none."""
     return _fewer_mappings(c, False)
 
@@ -4994,6 +5002,22 @@ def one_iteration_of_leiden(c) -> bool:
     if _plain_edges(c) is None or not _samples(c) or not sum(r[0] for r in c.o) - sum(r[0] for r in c.t) > 1e-9 * len(c.t):
         return False
     return all(_cpm_of_connected(c, *r) for r in set(c.o)) and _of_one_iteration(c, c.t)
+
+
+@both
+def one_iteration_beside_stable(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups). The tool's row for every seed is the one of a single iteration of
+    the Leiden method as NetworkX makes it (_of_one_iteration), and one of them at least is of a division that a further iteration
+    changes. Every row of the other side is that of a division with each guarantee of a stable one (fuzz/leiden_runs.py unseen),
+    all that the method promises, whichever mean is the higher one: it may stop more often at the lower of two stable divisions."""
+    from fuzz import leiden_runs
+    e = _plain_edges(c)
+    if e is None or not _samples(c) or not all(_cpm_of_connected(c, *r) for r in {*c.o, *c.t}):
+        return False
+
+    def stable(rows):
+        return not leiden_runs.unseen(c.n, e, ("cpm", 0.1), frozenset((round(q, 10), k) for q, k in rows))
+    return _of_one_iteration(c, c.t) and stable(c.o) and not stable(c.t)
 
 
 def _stable_rows(c, objective) -> bool:

@@ -25,7 +25,7 @@ from runner.tool_rules import burt_constraint
 
 NAN = math.nan
 CLOSE = 1e-10                   # relative room of a value worked out in floating point by both, and 1e-12 absolute
-WORK = 3_000_000                # steps, about, that a rule may take on one network
+WORK = 12_000_000               # steps, about, that a rule may take on one network
 PATHS = 200_000                 # shortest paths listed one by one
 
 
@@ -1943,8 +1943,9 @@ def spread(consistent):
         out = []
         for row in f:
             best = sorted(row)[::-1]
-            gap = (best[0] - best[1]) / best[0] if best[0] > 1e-12 else 0.0
-            if 1e-11 < gap < 1e-7 or 1e-15 < best[0] < 1e-9:
+            # the powers add up numbers of 0 or more, so a small score of a weakly tied node has its digits
+            gap = (best[0] - best[1]) / best[0] if best[0] > (0 if consistent else 1e-12) else 0.0
+            if 1e-11 < gap < 1e-7 or not consistent and 1e-15 < best[0] < 1e-9:
                 return None                     # too close to tell
             out.append(int(np.argmax(row)) if gap else -1) if gap > 1e-9 else out.append(-1)
         return out
@@ -2033,7 +2034,7 @@ def least_basis(weighted):
     """The weights of a least cycle basis, sorted: the cycles through each tie and a shortest path tree (Horton 1987),
     taken from the lightest on while independent modulo 2."""
     def value(g):
-        if g.n * len(g.edges) > 60_000 or weighted and any(w < 0 for *_e, w in g.edges):
+        if g.n * len(g.edges) > 100_000 or weighted and any(w < 0 for *_e, w in g.edges):
             raise TooLarge
         if g.directed:
             return None
@@ -2084,7 +2085,16 @@ def no_ties(g):
     return not g.edges
 
 
+def swapped(g):
+    """What a swap that keeps the graph connected owes: the degrees kept, connected, as many edges as the simple graph with its loops
+    has; no value on fewer than four nodes or a graph in parts, where the procedure refuses."""
+    if g.n < 4 or len(components(g)) > 1:
+        return [NAN]
+    return [1, 1, len({(min(a, b), max(a, b)) for a, b, _w in g.edges})]
+
+
 AGAIN = {
+    "swap_connected": held(swapped),
     "constraint": held(burt_constraint(False), 1e-12),
     "constraint_weighted": held(burt_constraint(True), 1e-12),
     "betweenness_normalized": held(betweenness(normalized=True)),

@@ -4,7 +4,7 @@ for the same (graph, entry) is compared, and each disagreement is classified
 by the known keys of fuzz/known/.
 
     python3 fuzz/triage.py DIR [--manifest DIR] [--known DIR] [--out FILE] [--summary FILE]
-        [--fail-on unknown,changed,cases,open]
+        [--fail-on unknown,changed,cases,open] [--without TOOL,...]
 
 DIR is an extracted fuzz pack or a staged run: graphs/<graph>/ (edges.csv,
 meta.json), values/<oracle>/<graph>/<entry>.csv and, in a pack, manifest/
@@ -1149,12 +1149,16 @@ def _judge_shared(g: str) -> Judged:
 
 def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | None = None,
            too_large=(), areas: dict | None = None, jobs: int = 1, spent: dict | None = None,
-           may_open: list | None = None) -> dict:
+           may_open: list | None = None, without=()) -> dict:
     """`ran` ({script: its errors and timeouts}, scripts.json of the pack), `too_large` and `areas` ({entry: its
     manifest file}) are what the silence of a tool is judged by; without `ran` it is not judged. `jobs`: the number of processes, which changes no result.
     `spent`: a dict that receives the seconds taken by each graph, cause and bound. `may_open`: the pairs that may pass
-    unjudged (load_open)."""
+    unjudged (load_open). `without`: the tools that the pack is said not to hold; a pair that one of them would judge is
+    counted apart (judges_away). `missing` in the result: the tools it does not hold and that are not named there;
+    `not_missing`: those named that it holds."""
     gdir, vdir = root / "graphs", root / "values"
+    said, gone = frozenset(without), not_in(manifest, vdir)
+    without = said & gone
     graphs = sorted(p.name for p in gdir.iterdir() if (p / "meta.json").exists())
     # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
     # seed-sample pairs (Bonferroni; Holm within a pair), so the run raises a false alarm on a
@@ -1187,6 +1191,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         rows += j.rows
         per_graph[g] += j.rows
         for row in j.rows:
+            if without and row.get("open"):
+                row["away"] = judges_away(manifest[row["entry"]], row, g, tags, without)
             if row["outcome"] == "differs":
                 entry, a, b, status, detail = (row[k] for k in ("entry", "a", "b", "status", "detail"))
                 k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
@@ -1204,7 +1210,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
         # the graphs, tags and detail of a line are those of the rows that give the key its status, not of rows
         # a known key explains
         k.update(k.pop("_seen")[k["key_status"]])
-    return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
+    return {"graphs": len(graphs), "without": sorted(without), "missing": sorted(gone - said), "not_missing": sorted(said - gone), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "broken": [dict(zip(("graph", "entry", "side", "error"), x)) for x in broken],
             "rows": rows, "open": open_pairs(rows, may_open or [], {g: m["n"] for g, m in metas.items()}), "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
@@ -1863,6 +1869,32 @@ def open_of(spec: dict, row: dict, graph: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+def judges_away(spec: dict, row: dict, graph: str, tags, away) -> list[str]:
+    """The tools not in the pack (`away`) that would have judged what this row leaves open: beside a value that nothing judges,
+    each other tool that has a value there and declares no difference of its own; beside a difference that waits for a tool's
+    value, that tool. A pair whose declaration is in words alone waits for nobody."""
+    out: set = set()
+    for kind, sides in row.get("open", ()):
+        for s in sides:
+            if kind == "unjudged":
+                out |= {o for o, b in spec["oracles"].items() if o in away and not one_library(o, s)
+                        and not undefined(b or {}, graph, tags) and not documented(b or {}, graph, tags)}
+            elif kind == "untested":
+                names = {n.split("*")[-1].strip().partition("/")[0] for n in dmod.same_as((spec["oracles"].get(s) or {}).get("expect"))}
+                out |= names & set(away)
+    return sorted(out)
+
+
+# Tools of the manifest that no pack holds: all their scripts are in LEFT_OUT of fuzz/run.py, with the reasons.
+IN_NO_PACK = frozenset({"cpnet", "eon", "published", "rsiena"})
+
+
+def not_in(manifest: dict, vdir: Path) -> frozenset:
+    """The tools of the manifest that wrote neither a value nor their version in the pack, but for those that no pack holds."""
+    there = {p.name for p in vdir.iterdir() if (p / "VERSION").exists() or any(p.glob("*/*.csv"))} if vdir.exists() else set()
+    return frozenset(o for s in manifest.values() for o in s.get("oracles", {}) if "/" not in o) - there - IN_NO_PACK
+
+
 def load_open(kdir: Path = KNOWN) -> list[dict]:
     """The lines of fuzz/known/open_pairs.tsv, where a value may pass unjudged: side `side` of `entry` (`*`: of any)
     beside `against` (`*`: any side), on graphs of at least `min_n` nodes, or `least-most`."""
@@ -1877,19 +1909,23 @@ def load_open(kdir: Path = KNOWN) -> list[dict]:
 
 def open_pairs(rows: list[dict], listed: list[dict], sizes: dict[str, int]) -> list[dict]:
     """The pairs that passed without a judgement of both values, one record per entry, side at fault, other side and
-    kind: how often, some graphs, and how often fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes
-    of each graph."""
+    kind: how often, some graphs, how often the tool that would judge it is not in the pack (`away`, and `judges`: those tools),
+    and how often else fuzz/known/open_pairs.tsv does not name it (`new`). `sizes`: the nodes of each graph."""
     room = {tuple(r[c] for c in OPEN_COLS[:4]): (int((x := r["min_n"].partition("-"))[0]), int(x[2] or sys.maxsize)) for r in listed}
     by: dict = {}
     for r in rows:
         for kind, side in ((k, x) for k, sides in r.get("open", ()) for x in sides):
             other, n = r["b"] if side == r["a"] else r["a"], sizes[r["graph"]]
             x = by.setdefault((r["entry"], side, other, kind), {"entry": r["entry"], "side": side, "against": other, "kind": kind,
-                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "detail": r["detail"][:200]})
+                                                                "count": 0, "graphs": [], "new": 0, "new_graphs": [], "away": 0, "judges": [], "detail": r["detail"][:200]})
             x["count"] += 1
             if len(x["graphs"]) < 5:
                 x["graphs"].append(r["graph"])
             if not any(k in room and room[k][0] <= n <= room[k][1] for k in product((r["entry"], "*"), (side, "*"), (other, "*"), (kind,))):
+                if r.get("away"):
+                    x["away"] += 1
+                    x["judges"] = sorted({*x["judges"], *r["away"]})
+                    continue
                 x["new"] += 1
                 if len(x["new_graphs"]) < 5:
                     x["new_graphs"].append(r["graph"])
@@ -1907,12 +1943,19 @@ def open_lines(res: dict) -> list[str]:
     lines += [f"  {e}: {said(c)}" for e, c in sorted(by.items())]
     lines += [f"NEWOPEN {x['entry']} | {x['side']} | {x['against']} x{x['new']} ({x['kind']}; e.g. {x['new_graphs'][0]}): "
               f"{x['detail'][:140]}: not in fuzz/known/open_pairs.tsv" for x in res["open"] if x["new"]]
+    if res.get("without"):
+        away = [x for x in res["open"] if x["away"]]
+        lines += [f"judge not at hand (the pack is without {', '.join(res['without'])}): {len(away)} pairs of sides, {sum(x['away'] for x in away)} times"]
+        lines += [f"  {x['entry']} | {x['side']} | {x['against']} x{x['away']}: {', '.join(x['judges'])}" for x in away]
+    lines += [f"MISSING {o}: the pack has no value of it, and --without does not name it" for o in res.get("missing", [])]
+    lines += [f"MISSING {o}: --without names it, and the pack has its values" for o in res.get("not_missing", [])]
     return lines
 
 
 def failing(res: dict, on: set) -> bool:
-    """Whether the triage holds something of the kinds `on` (unknown, changed, cases, open), or a rule of its own broke."""
-    return (bool(res.get("broken")) or ("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
+    """Whether the triage holds something of the kinds `on` (unknown, changed, cases, open), a rule of its own broke, or the pack lacks a tool
+    that nobody said it would lack."""
+    return (bool(res.get("broken")) or "open" in on and bool(res.get("missing") or res.get("not_missing")) or ("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
             or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
             or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
             or ("open" in on and any(x["new"] for x in res["open"]))
@@ -1941,6 +1984,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help="triage.json")
     ap.add_argument("--summary", default=None, help="append the summary to this file (markdown)")
     ap.add_argument("--fail-on", default="changed,cases")
+    ap.add_argument("--without", default="", help="the tools that this pack does not hold, by commas: a pair that one of them would "
+                    "judge is counted apart. A tool that is missing and not named fails the run (--fail-on open)")
     ap.add_argument("--jobs", type=int, default=default_jobs(), help="processes that judge the graphs")
     a = ap.parse_args(argv)
     root = Path(a.dir)
@@ -1948,8 +1993,9 @@ def main(argv=None) -> int:
                                                  else ROOT / "harness" / "manifest")
     ran, large = run_info(root)
     kdir = Path(a.known)
-    res = triage(root, load_manifest(mdir), load_known(kdir), load_silences(kdir), ran, large, areas_of(mdir),
-                 a.jobs, spent := {}, load_open(kdir))
+    manifest, said = load_manifest(mdir), frozenset(filter(None, a.without.split(",")))
+    res = triage(root, manifest, load_known(kdir), load_silences(kdir), ran, large, areas_of(mdir),
+                 a.jobs, spent := {}, load_open(kdir), said)
     print(slowest(spent), file=sys.stderr)
     text = summary(res)
     print(text)

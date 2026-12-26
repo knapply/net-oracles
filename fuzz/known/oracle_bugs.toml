@@ -1037,6 +1037,18 @@ within = {derived = "group_number_span"}
 cause = "one_iteration_of_leiden"
 what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"
 
+# Triaged from a round of seed 20270124777 (m005_gnp_sparse); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "pyigraph"]
+# as above: the cause computes NetworkX's row for every seed, and holds every row of the other side to the method's guarantees
+within = {derived = "group_number_span"}
+cause = "one_iteration_beside_stable"
+what = "As above (F251), where NetworkX's mean is not the lower one: on 23 nodes and 12 edges its one iteration stops 4 times of 200 at 0.5542, which a further iteration improves, 83 times at 0.5625 and 113 at 0.5708; python-igraph stops 140 times at 0.5625 and 60 at 0.5708, both stable"
+
 # Found by a full round of seed 20270102444 (s081_bipartite); fuzz.md, O42.
 [[key]]
 entry = "leiden_seeds"
