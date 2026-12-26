@@ -235,29 +235,40 @@ def _per_call(rec):
     return [x / loops for x in t["inner_s"]]
 
 
-def timing_proof(rec, cfg, threads=1):
-    """The first failed timing proof of a record: 'clock', 'threads', 'unresolved',
-    'implausible', or None."""
+OUTSIDE = "work outside the reported time"
+IN_FETCH = "the fetch takes longer than its bytes allow"
+
+
+def timing_failures(rec, cfg, threads=1):
+    """The timing proofs that a record fails, in a fixed order: {(proof, what it saw): None}, the proof one of
+    'clock', 'threads', 'unresolved', 'implausible'. Several alarms are a 'clock', so each says what it saw: a slow
+    fetch on a busy machine must not stand in for work outside the reported time."""
     c = cfg["timing"]
     t = rec["timing"]
+    out = {}
     for outer, cpu in zip(t["outer_s"], t["cpu_s"]):
         if outer >= c["threads_min_wall_s"] and cpu > outer * (threads + c["threads_margin"]):
-            return "threads"
+            out["threads", "more CPU time than its threads give"] = None
     for inner, outer in zip(t["inner_s"], t["outer_s"]):
         if inner < 0 or outer <= 0:
-            return "implausible"
+            out["implausible", "a time below 0"] = None
         if inner > outer + c["inner_over_outer_s"]:
-            return "clock"
+            out["clock", "a reported time above the time observed"] = None
         if outer - inner > max(c["clock_abs_s"], c["clock_rel"] * outer):
-            return "clock"
+            out["clock", OUTSIDE] = None
     nbytes = 8 * (rec["value"] or {}).get("len", 0)
     if t["fetch_s"] is not None and t["fetch_s"] > c["fetch_base_s"] + c["fetch_per_byte_s"] * nbytes:
-        return "clock"
+        out["clock", IN_FETCH] = None
     if any(x <= 0 for x in t["inner_s"]):
-        return "implausible"
+        out["implausible", "a time of 0"] = None
     if t.get("noop_s") is not None and min(_per_call(rec)) < c["unresolved_factor"] * t["noop_s"]:
-        return "unresolved"
-    return None
+        out["unresolved", "a call too short beside an empty one"] = None
+    return out
+
+
+def timing_proof(rec, cfg, threads=1):
+    """The first failed timing proof of a record, or None."""
+    return next((proof for proof, _saw in timing_failures(rec, cfg, threads)), None)
 
 
 def bootstrap_ratio(a, b, n, seed):
@@ -289,9 +300,10 @@ def judge_bench(subj, base, cfg, j):
     if subj["graph"]["sha256"] != base["graph"]["sha256"] or subj["graph"]["loaded_proof"] != base["graph"]["loaded_proof"]:
         return no_verdict("unequal_work"), "the two sides did not load the same graph", False
     for name, rec in (("subject", subj), ("baseline", base)):
-        why = timing_proof(rec, cfg, j.threads)
-        if why:
-            return no_verdict(why), f"{name} fails the {why} proof", False
+        failed = list(timing_failures(rec, cfg, j.threads))
+        if failed:
+            why = failed[0][0]
+            return no_verdict(why), f"{name} fails the {why} proof: {'; '.join(saw for _p, saw in failed)}", False
     a, b = _per_call(subj), _per_call(base)
     if len(a) < c["min_samples"] or len(b) < c["min_samples"]:
         return no_verdict("noisy"), f"{len(a)} and {len(b)} samples, {c['min_samples']} needed", False

@@ -202,11 +202,11 @@ def pack_meta(refs):
 
 # ------------------------------------------------------- the manifest
 
-def load_manifest(refs, keys=None, overlay=None):
+def load_manifest(refs, keys=None, overlay=None, refused=None):
     """Manifest entries [(file stem, key, spec)] in file order; `keys` (a container) keeps only
     the entries a candidate implements. A key may appear once. `overlay`: the path of a
     candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
-    `overlay`; see load_overlay), or None."""
+    `overlay`; see load_overlay, also for `refused`), or None."""
     out, seen = [], {}
     mdir = os.path.join(refs, "manifest")
     for name in sorted(os.listdir(mdir)):
@@ -220,7 +220,7 @@ def load_manifest(refs, keys=None, overlay=None):
                 if keys is None or key in keys:
                     out.append((name[:-5], key, spec))
     if overlay is not None and os.path.exists(overlay):
-        for key, spec in load_overlay(refs, overlay, seen):
+        for key, spec in load_overlay(refs, overlay, seen, refused):
             if keys is None or key in keys:
                 out.append((OVERLAY_AREA, key, spec))
     return out
@@ -261,7 +261,7 @@ def overlay_problem(refs, spec, block, tool, entry, source):
     return None
 
 
-def load_overlay(refs, path, public):
+def load_overlay(refs, path, public, refused=None):
     """The entries of a candidate's overlay.yaml [(key, spec)]: rows beyond the public manifest,
     written as manifest entries, each of whose oracles reads another entry's goldens. Refused,
     naming the key: a key of the public manifest (`public`), an oracle key not of the form
@@ -269,7 +269,10 @@ def load_overlay(refs, path, public):
     on a fixture of its `only_on`. The candidate chooses which tool's output such a row reads, so
     the row is held to that output as the manifest holds it (overlay_problem): no wider tolerance,
     no other comparison, and no fixture where the manifest says that the tool differs or has no
-    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone."""
+    value. `public` maps a manifest's keys to its entries; a set asks for the keys alone. `refused`: a
+    list that takes the refusals which a reference directory causes (a fixture or golden it does not
+    have, a source its manifest does not hold so), and the entry is left out: how a plan on a
+    changed tree says which rows are lost (verify --tree-plan). Without it the first one ends the run."""
     import yaml
     with open(path) as f:
         try:
@@ -282,7 +285,13 @@ def load_overlay(refs, path, public):
         raise ReferenceError_("overlay.yaml: not a mapping of entry keys to manifest entries")
     fixtures = os.path.join(refs, "fixtures")
     out = []
+
+    def lacks(message):
+        if refused is None:
+            raise ReferenceError_(message)
+        refused.append(message)
     for key, spec in data.items():
+        lost = len(refused or ())
         where = f"overlay.yaml: entry {key!r}"
         if key in public:
             raise ReferenceError_(f"{where} is already in the public manifest")
@@ -300,15 +309,16 @@ def load_overlay(refs, path, public):
             undefined = set(os_.get("undefined_on", []))
             for fx in only:
                 if not os.path.isfile(os.path.join(fixtures, str(fx), "meta.json")):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    lacks(f"{where}: oracle {oracle!r}: only_on names {fx!r}, no fixture of the pack")
+                    continue
                 if fx not in undefined and not os.path.isfile(golden_path(refs, tool, str(fx), entry)):
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} "
-                                          f"on {fx!r} in the pack")
-            if isinstance(public, dict):
+                    lacks(f"{where}: oracle {oracle!r}: {entry!r} has no golden of {tool!r} on {fx!r} in the pack")
+            if isinstance(public, dict) and len(refused or ()) == lost:
                 bad = overlay_problem(refs, spec, os_, tool, entry, public.get(entry))
                 if bad:
-                    raise ReferenceError_(f"{where}: oracle {oracle!r}: {bad}")
-        out.append((key, spec))
+                    lacks(f"{where}: oracle {oracle!r}: {bad}")
+        if len(refused or ()) == lost:
+            out.append((key, spec))
     return out
 
 

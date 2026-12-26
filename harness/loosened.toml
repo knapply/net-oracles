@@ -2430,15 +2430,6 @@ items = [
 [[loosened]]
 from = "item"
 lets_pass = "fewer"
-why = "An overlay of the candidate can no longer make a row count as agreed: a tolerance looser than the manifest's for the same source, a source the manifest documents as differing there and an entry nobody publishes are refused, and the rows of an overlay form a group of their own in the verdict (runner/tests/test_overlay.py, plants OR6 and OR7)."
-items = [
-  "runner/references.py: load_manifest(): does 98c9bcc701c3 -> eff3113f7fde",
-  "runner/references.py: load_overlay(): does a4c1f4fa979e -> 14d4f1c9f525",
-]
-
-[[loosened]]
-from = "item"
-lets_pass = "fewer"
 why = "The known-answer lane has a limit on what a candidate leaves out or declines (the shares of runner/candidate.py, which the verify lane reads too), needs its planted faults in the run, and its pass line leads with the rows compared with a value; a run with 82 of 83 rows unsupported passed before (runner/tests/test_known_run.py, class Gate)."
 items = [
   "runner/judge.py: Verdict.summary_lines(): does 0039512c2f1a -> 1d4efe9a5c6b",
@@ -2462,7 +2453,6 @@ items = [
   "runner/verify.py: SessionExecutor._open(): does 1622dc65788d -> a63e810a5950",
   "runner/verify.py: corpus(): does 2fd2dfbb2b26 -> 509e8f7bb566",
   "runner/verify.py: load_relabel(): does bc9f2ec597c7 -> cf28abb6bc32",
-  "runner/verify.py: main(): does e83133826236 -> 771420ae5bdf",
   "runner/verify.py: relabel_kind(): does 2b157f9a17b3 -> 955ba3703ca2",
   "runner/verify.py: renamed(): does fb962a1e583c -> gone",
   "runner/verify.py: run_relabel(): does 8ede963aab08 -> 6ad8c8751a60",
@@ -2504,7 +2494,6 @@ why = "An exact value beside an estimate is held to its own precision and no lon
 items = [
   "runner/verify.py: GROUPS: does 911974ae31c3 -> 6487cfdeb6ee",
   "runner/verify.py: NOT_VALUE_CHECKED: does 20e008184674 -> 6d1a804167f3",
-  "runner/verify.py: build(): does 752dadb0200e -> bf7763d6bc14",
   "runner/verify.py: build_sized(): does dde2d56c430d -> 13a2b94774bb",
   "runner/verify.py: cell_states(): does 9dff43777b78 -> 99152b26b7b5",
   "runner/verify.py: row_group(): does ffee581c1e21 -> c4d230be4759",
@@ -2518,6 +2507,40 @@ lets_pass = "fewer"
 why = "The rows an update left without a second source are listed by cause (agreement/corroboration_lost.tsv), and the list is held to the count: a line for a row that has a second source, a row listed twice, a line without a cause or a wrong number in the head fails. The counts and their pins are read as before. The list of the cells without two sources that agree (harness/one_source.tsv) is one output more that the check holds to the count."
 items = [
   "scripts/corroboration.py: outputs(): does 70d350e2aa9b -> c0edf79a6c74",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "the same"
+why = "The timing proofs, their bounds and their order are the same, and so is the outcome. The judge also writes which of them a record fails and what it saw, so that a slow fetch on a busy machine is not taken for the work outside the reported time that a plant plants (runner/tests/test_plants.py, class TimingAlarms)."
+items = [
+  "runner/judge.py: judge_bench(): does ac0d41b8ab2c -> cb578ea2d20c",
+  "runner/judge.py: timing_proof(): does be3d87aa6c46 -> 56bba4829271",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "A tool is told no name, checksum or edge count of the network it is on, in any lane, and is asked every measure again whose definition follows a renaming, not only those of 16 functions named by hand; a table by name, by content or by row order fails (runner/tests/test_told.py, plants NRC, NRW, NRI). It is told the mode of each node of a two-mode network, which it could only know by the name before. A gate with values of the whole network alone is no longer refused for having no row that moves. The plan of a changed tree that no longer holds a source of the candidate's overlay fails with the lost rows and the reason, where it ended without a verdict (runner/tests/test_verify_run.py)."
+items = [
+  "runner/verify.py: main(): does e83133826236 -> 691a008a1d95",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "more"
+why = "An exact value beside an estimate is held to its own precision and no longer to the tolerance that leaves room for draws. Only a candidate that says in [estimates] that its value is one, and from how many draws, has the room of that many draws, and its row counts apart as an estimate and not as a value checked (runner/tests/test_estimates.py). A row on which no two sources agree is not judged and counts apart, and so do the rows of the candidate's own overlay, which counted as agreed before (runner/tests/test_one_source.py, runner/tests/test_overlay.py). Asked for it (verify --tree-plan alone), a plan leaves out the entries of the overlay that a tree refuses and hands back why; the caller fails on them."
+items = [
+  "runner/verify.py: build(): does 752dadb0200e -> 054808de199b",
+]
+
+[[loosened]]
+from = "item"
+lets_pass = "fewer"
+why = "An overlay of the candidate can no longer make a row count as agreed: a tolerance looser than the manifest's for the same source, a source the manifest documents as differing there and an entry nobody publishes are refused, and the rows of an overlay form a group of their own in the verdict (runner/tests/test_overlay.py, plants OR6 and OR7). One caller, verify --tree-plan, takes the refusals as a list, which fails the plan with the rows that are lost (runner/tests/test_verify_run.py); every other stops at the first."
+items = [
+  "runner/references.py: load_manifest(): does 98c9bcc701c3 -> 5d4fc23d4a06",
+  "runner/references.py: load_overlay(): does a4c1f4fa979e -> 67d9bfa75b0e",
 ]
 
 [[loosened]]

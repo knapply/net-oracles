@@ -461,8 +461,8 @@ def tree_plan_problems(pinned, tree):
 
 
 def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=print, build_id=None, mutate=False,
-          sized=None, read=None):
-    """Plan the verify lane. `read`: a dictionary kept between plans on the same reference directory within
+          sized=None, read=None, refused=None):
+    """Plan the verify lane. `refused`: references.load_overlay. `read`: a dictionary kept between plans on the same reference directory within
     one process (runner/garbage.py plans twice): what the files hold is read and digested once. `host` and `run` fill the reference records. `sized`: directories of the
     sized tier (extracted sized assets, or a harness/ directory with fixtures-sized/ built), whose rows
     are planned by build_sized."""
@@ -471,9 +471,9 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     if "catalog" not in read:
         read["catalog"] = corpus(refs_dir)
     catalog = read["catalog"]
-    manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None))
+    manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None), refused)
     if getattr(cand, "overlay", None) and os.path.exists(cand.overlay):
-        listed = {k for k, _s in refs.load_overlay(refs_dir, cand.overlay, set())}
+        listed = {k for k, _s in refs.load_overlay(refs_dir, cand.overlay, set(), None if refused is None else [])}
         missing = sorted(listed - set(cand.verify_entries))
         if missing:
             raise refs.ReferenceError_("overlay.yaml: entry " + ", ".join(repr(k) for k in missing)
@@ -3535,7 +3535,8 @@ def main(argv=None):
         try:
             held = build(cand, refs_dir, refs.label(refs_dir), {}, {}, emit=lambda s: None)
             tree_dir = os.path.abspath(args.tree_plan)
-            tree = build(cand, tree_dir, refs.label(tree_dir), {}, {}, emit=lambda s: None)
+            refused: list = []      # entries of the overlay that the tree no longer carries: their rows are lost, and why
+            tree = build(cand, tree_dir, refs.label(tree_dir), {}, {}, emit=lambda s: None, refused=refused)
         except refs.ReferenceError_ as e:
             print(f"INFRA verify: {e}")
             return 2
@@ -3544,6 +3545,7 @@ def main(argv=None):
               f"the tree adds {sum(added.values())} rows on {len(added)} fixtures, judged only after the pin moves")
         for g, n in added.items():
             print(f"added {g}: {n} rows (they join expect/rows.toml at the next pin bump)")
+        problems += refused
         for p in problems:
             print(f"FAIL plan: {p}")
         print("tree plan fails" if problems else "tree plan holds every pinned row")

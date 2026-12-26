@@ -85,6 +85,8 @@ BENCH = [
     ("P12", "P12", "no_verdict:clock", "returns at once, works in fetch"),
     ("P13", "P13", "no_verdict:threads", "more threads than the one declared"),
 ]
+# what the judge must have seen of a plant whose outcome another alarm gives as well, on a busy machine
+SEEN = {"P11": judgemod.OUTSIDE, "P12": judgemod.IN_FETCH}
 
 
 # Tolerance plants on the degree vector [2, 3, 3, 3, 2, 1]: (id, tol, index, k, outcome). k is the
@@ -216,7 +218,8 @@ def part_faults(tmp, cfg, res, only, emit):
             res.add(pid, f"{st}/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
     for pid, fault, oc, note in BENCH:
         if pid in rows:
-            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+            saw = "" if SEEN.get(pid, "") in rows[pid].detail else f" by another alarm ({rows[pid].detail})"
+            res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}{saw}", note)
         elif pid == THREADS_PLANT and (only is None or pid in only):
             expect = f"ok/{oc}"
             got, why = threads_plant(expect, lambda k: _threads_once(tmp, cfg, emit, k))

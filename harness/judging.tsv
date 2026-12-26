@@ -1554,7 +1554,9 @@ runner/hits_spectrum.py	table_text()	6a979fa52752
 runner/hits_spectrum.py	the lines outside every function	1f05a042dda2
 runner/hits_spectrum.py	wedin_angle()	36ff5a8a856b
 runner/judge.py	DRIFT	40e0beed503a
+runner/judge.py	IN_FETCH	a2b85af34634
 runner/judge.py	NOT_DECIDED	8ae60de8f78a
+runner/judge.py	OUTSIDE	a78b97a57a51
 runner/judge.py	PASSING_OUTCOMES	02b14ed711a0
 runner/judge.py	Row.allow_unsupported	0b5f72aefef4
 runner/judge.py	Row.canary	0b5f72aefef4
@@ -1585,10 +1587,11 @@ runner/judge.py	class Verdict	ae068025a41e
 runner/judge.py	compare()	0bbf3f3512df
 runner/judge.py	flat_against_varied()	beedd658a355
 runner/judge.py	judge()	928cbe11bec5
-runner/judge.py	judge_bench()	ac0d41b8ab2c
+runner/judge.py	judge_bench()	cb578ea2d20c
 runner/judge.py	planted()	7f40b563f2db
 runner/judge.py	the lines outside every function	b9db90c75dd6
-runner/judge.py	timing_proof()	be3d87aa6c46
+runner/judge.py	timing_failures()	df2b69d7182f
+runner/judge.py	timing_proof()	56bba4829271
 runner/judge.py	tolerance_at()	0ff6dea69d87
 runner/known.py	BEGIN	9fff2607a552
 runner/known.py	C2()	087445256957
@@ -2233,8 +2236,8 @@ runner/references.py	input_independent()	449940f2687b
 runner/references.py	is_flat_plain()	39dd39790043
 runner/references.py	label()	e8d16e2e6d23
 runner/references.py	lines_of()	a9927813789a
-runner/references.py	load_manifest()	eff3113f7fde
-runner/references.py	load_overlay()	14d4f1c9f525
+runner/references.py	load_manifest()	5d4fc23d4a06
+runner/references.py	load_overlay()	67d9bfa75b0e
 runner/references.py	marker_row()	983b549550fd
 runner/references.py	mode_values()	1b03deb8958f
 runner/references.py	one_source()	e006aab63c51
@@ -2591,7 +2594,7 @@ runner/verify.py	_write_jsonl()	8650189f530f
 runner/verify.py	applies()	a432b01abb51
 runner/verify.py	beside()	b7867d93da11
 runner/verify.py	bound_class()	50fe15553154
-runner/verify.py	build()	bf7763d6bc14
+runner/verify.py	build()	054808de199b
 runner/verify.py	build_sized()	13a2b94774bb
 runner/verify.py	cannot_fail()	056d8102a581
 runner/verify.py	cell_counts()	7ec5f9db24e7
@@ -2631,7 +2634,7 @@ runner/verify.py	load_reasons()	681d2fce2d18
 runner/verify.py	load_relabel()	cf28abb6bc32
 runner/verify.py	load_sampling()	aabf57d4f5f5
 runner/verify.py	load_totals()	b18a03eb2a88
-runner/verify.py	main()	771420ae5bdf
+runner/verify.py	main()	691a008a1d95
 runner/verify.py	make_plan()	5cfcb94dfa5f
 runner/verify.py	mapped_share()	88dac054659d
 runner/verify.py	memory_limit_mb()	1ddaed779776
