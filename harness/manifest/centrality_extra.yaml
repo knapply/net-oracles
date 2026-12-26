@@ -1781,7 +1781,7 @@ cx_load_weighted_definition:
         On bea_use71 and state_migration arcs of length 0 close cycles of shortest-path arcs. The
         load is passed on from node to node among the next nodes of the shortest paths, and round
         such a cycle it is passed without end; Goh, Kahng and Kim (2001) define it on networks
-        without lengths and do not say what becomes of it, so no value is written. The tag
+        without lengths, and we know no reading of it here, so no value is written. The tag
         negative_cycle is computed from the network: a walk can go round a cycle of negative length,
         on an undirected network along a tie below 0 and back (836 of senate_month's 2,791), and
         then no walk is shortest and there is no distance.

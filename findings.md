@@ -7967,7 +7967,7 @@ Prints (environment `networkit`):
 [0.0, 4.0, 2.0, 0.0]
 ```
 
-**Notes:** The class documents a graph and its running time and says nothing of the sign of the weights; APSP names Dijkstra's algorithm, which needs lengths of 0 or more. On the fixture bea\_use71 (one arc of -156 on no negative cycle) it differs from the definition at 39 of the 71 nodes, without a warning. A limitation, as F123 and F241.
+**Notes:** The class takes such weights without a check; the documentation of APSP names Dijkstra's algorithm, which needs lengths of 0 or more. On the fixture bea\_use71 (one arc of -156 on no negative cycle) it differs from the definition at 39 of the 71 nodes, without a warning. A limitation, as F123 and F241.
 
 ## F435 betweenness\_wei has no input check: a negative connection length gives wrong values {#f435}
 
@@ -7998,7 +7998,7 @@ Prints (environment `bctpy`):
 [0.0, 2.0, 0.0, 0.0]
 ```
 
-**Notes:** betweenness\_wei documents a connection-length matrix as its input and states no limit on the sign; it settles the nodes by their distance, which needs lengths of 0 or more, and does not check. On the fixture bea\_use71 (one arc of -156 on no negative cycle) it differs from the definition at 48 of the 71 nodes. A limitation, as F241, the same in distance\_wei.
+**Notes:** betweenness\_wei documents a connection-length matrix as its input; it settles the nodes by their distance, which needs lengths of 0 or more, and does not check. On the fixture bea\_use71 (one arc of -156 on no negative cycle) it differs from the definition at 48 of the 71 nodes. A limitation, as F241, the same in distance\_wei.
 
 ## No longer on the list {#withdrawn}
 

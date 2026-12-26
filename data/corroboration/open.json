@@ -1577,8 +1577,8 @@
    "reach"
   ],
   "state": "one_source",
-  "why": "no tool returns this value: the tools give parts of it, and a script written here computes the rest",
-  "detail": "igraph gives the number of nodes within two steps, compared as it is in reach_2; the division by n - 1 is the script's"
+  "why": "a value of it is still to be written by the next run of the tools",
+  "detail": ""
  },
  {
   "entry": "reference_lattice",

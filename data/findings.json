@@ -4364,7 +4364,7 @@
   "reproduction_output": "[0.0, 4.0, 2.0, 0.0]",
   "observed": "4 for node 1.",
   "expected": "[0, 2, 2, 0]. No cycle is negative, so every distance is defined: from 0 to 1 and on to 3 the shortest way leads over 2 (2 - 2 = 0), so 2 lies between 0 and 1 and between 0 and 3, and 1 between 0 and 3 and between 2 and 3.",
-  "evidence": "The class documents a graph and its running time and says nothing of the sign of the weights; APSP names Dijkstra's algorithm, which needs lengths of 0 or more. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 39 of the 71 nodes, without a warning. A limitation, as F123 and F241.",
+  "evidence": "The class takes such weights without a check; the documentation of APSP names Dijkstra's algorithm, which needs lengths of 0 or more. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 39 of the 71 nodes, without a warning. A limitation, as F123 and F241.",
   "references": [],
   "last_tested": {
    "version": "11.3",
@@ -4384,7 +4384,7 @@
   "reproduction_output": "[0.0, 2.0, 0.0, 0.0]",
   "observed": "0 for node 2.",
   "expected": "[0, 2, 2, 0]. No cycle is negative, so every distance is defined: from 0 to 1 and on to 3 the shortest way leads over 2 (2 - 2 = 0), so 2 lies between 0 and 1 and between 0 and 3, and 1 between 0 and 3 and between 2 and 3.",
-  "evidence": "betweenness_wei documents a connection-length matrix as its input and states no limit on the sign; it settles the nodes by their distance, which needs lengths of 0 or more, and does not check. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 48 of the 71 nodes. A limitation, as F241, the same in distance_wei.",
+  "evidence": "betweenness_wei documents a connection-length matrix as its input; it settles the nodes by their distance, which needs lengths of 0 or more, and does not check. On the fixture bea_use71 (one arc of -156 on no negative cycle) it differs from the definition at 48 of the 71 nodes. A limitation, as F241, the same in distance_wei.",
   "references": [],
   "last_tested": {
    "version": "0.6.1",
