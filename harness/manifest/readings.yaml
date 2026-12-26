@@ -874,6 +874,7 @@ information_centrality_weighted_as_sna:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: closeness  # as the entry it reads: sna inverts the same matrix in double precision
   oracles:
     definition:
       call: >-

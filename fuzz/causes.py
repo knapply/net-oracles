@@ -3324,16 +3324,16 @@ def near_best_partition(c) -> bool:
 
 
 @per_graph
-def _leading_parts(c):
-    """The graph read undirected (arcs between two nodes adding, a loop twice): (its matrix, ||A||_2, the parts whose
+def _leading_parts(c, loop=2):
+    """The graph read undirected (arcs between two nodes adding, a loop twice, or `loop` times): (its matrix, ||A||_2, the parts whose
     leading eigenvalue is ||A||_2, each as the eigenvector of its nodes with a largest element of 1). A part is
     connected, so its leading eigenvalue is simple and that vector is positive (Perron and Frobenius); two that
     share an eigenvalue differ by the rounding of eigh alone, n u ||A||_2 each."""
     import numpy as np
     a = np.zeros((c.n, c.n))
     for u, v, _w in c.edges:
-        a[u, v] += 1
-        a[v, u] += 1
+        a[u, v] += loop / 2 if u == v else 1
+        a[v, u] += loop / 2 if u == v else 1
     parts, seen = [], set()
     for v, near in enumerate(c.reach(c.edges, False)):
         if v not in seen:
@@ -3365,6 +3365,25 @@ def leading_eigenvalue_of_parts(c) -> bool:
         if len(x) != c.n or not np.isfinite(x).all() or abs(x.max() - 1) > 2.0 ** -51 or x.min() < low or x.sum() < -nu * abs(x).sum():
             return False
         if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm * np.linalg.norm(x):
+            return False
+    return True
+
+
+@cause
+def leading_eigenvalue_of_parts_unit(c) -> bool:
+    """As leading_eigenvalue_of_parts, for the entry that gives vectors of length 1 and counts a loop once. The other side
+    may be a power iteration x' = (A + I) x / |(A + I) x| that ends at a step of n 1e-14 in the 1-norm, which
+    leaves |A x - r x| <= (r + 1) n 1e-14 more."""
+    import numpy as np
+    a, norm, parts = _leading_parts(c, 1)
+    if len(parts) < 2 or c.directed:
+        return False
+    nu = c.n * 2.0 ** -53
+    for rows, low, step in ((c.t, -math.inf, 0.0), (c.o, 0.0, c.n * 1e-14)):
+        x = np.array(c.flat(rows))
+        if len(x) != c.n or not np.isfinite(x).all() or abs(np.linalg.norm(x) - 1) > 4 * nu or x.min() < low or x.sum() < -nu * abs(x).sum():
+            return False
+        if np.linalg.norm(a @ x - norm * x) > (3 * nu + 2e-15) * norm + (norm + 1) * step:
             return False
     return True
 
@@ -5421,6 +5440,14 @@ def leading_parts_spread(n: int, directed: bool, edges) -> float:
     return max(1 + (sum(sums) - s) / s for s in sums)
 
 
+def leading_parts_spread_unit(n: int, directed: bool, edges) -> float:
+    """How far two unit vectors of the space of the parts that share the leading eigenvalue can lie apart at a node, a loop
+    once: the parts' unit vectors p_j have no node in common, so an element is at most the largest of theirs."""
+    import numpy as np
+    parts = _leading_parts(Case(n, edges, directed, [], []), 1)[2]
+    return 2 * max(float((x / np.linalg.norm(x)).max()) for x in parts) if len(parts) > 1 else 0.0
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 def degree_span(n: int, directed: bool, edges) -> float:
     """The span of the degrees, one of which every cut-off is."""
@@ -5434,7 +5461,8 @@ DERIVED = {"degree_span": degree_span, "leading_vector_top": leading_vector_top,
            "communicability_rounding_loops_twice": lambda n, d, edges: communicability_rounding(n, d, edges, 2.0),
            "modularity_matrix_digits_loops_twice": lambda n, d, edges: _digits_lost("modularity_matrix", "gm_modularity")(
                n, d, [e for e in edges for _ in range(1 if d or e[0] != e[1] else 2)]),
-           "chained_root": chained_root, "leading_parts_spread": leading_parts_spread, "howard_slack": howard_slack,
+           "chained_root": chained_root, "leading_parts_spread": leading_parts_spread,
+           "leading_parts_spread_unit": leading_parts_spread_unit, "howard_slack": howard_slack,
            "zero_length_paths": zero_length_paths,
            "tied_division_spread": tied_division_spread, "group_number_span": group_number_span,
            "shifted_weight_digits": shifted_weight_digits, "sna_load_gap": sna_load_gap,
@@ -5471,7 +5499,7 @@ def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
 
 
 # the bounds that say how far the two values can lie apart, not how far one of them lies from the right one
-APART = ("degree_span", "leading_parts_spread", "tied_division_spread", "group_number_span", "infinite_length_tally",
+APART = ("degree_span", "leading_parts_spread", "leading_parts_spread_unit", "tied_division_spread", "group_number_span", "infinite_length_tally",
          "infinite_length_tally_edges", "leading_vector_top")
 
 

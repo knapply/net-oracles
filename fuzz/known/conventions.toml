@@ -1073,6 +1073,19 @@ cause = "leading_eigenvalue_of_parts"
 outside = true
 what = "As for eigenvector_undirected, on an undirected network: on four ties that share no node python-igraph gives 1, 1, 0 and 0.057, graph-tool 4.6 0.50, 1, -0.41 and -0.75, each an eigenvector of the eigenvalue 1"
 
+# The case of the key above, in the entry of unit vectors; fuzz.md, C53.
+[[key]]
+entry = "eigenvector_networkx"
+tool = "graphtool"
+class = "convention"
+group = "C53"
+against = ["graphblas", "rustworkx"]
+when = ["undirected"]
+within = {derived = "leading_parts_spread_unit"}
+cause = "leading_eigenvalue_of_parts_unit"
+outside = true
+what = "As for eigenvector: on four ties that share no node graph-tool's Lanczos method weighs two of them below 0 (-0.20 and -0.38), rustworkx and graphblas-algorithms, whose iterations begin with equal scores, give 0.354 at every node, each an eigenvector of the eigenvalue 1"
+
 # graph-tool on random networks and on m005_gnp_sparse of seed 20261225000; fuzz.md, C9.
 [[key]]
 entry = "flow_min_cut_smallest"

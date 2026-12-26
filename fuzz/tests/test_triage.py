@@ -780,6 +780,21 @@ class NamedWithinRounding(unittest.TestCase):
                             tags=("undirected", "loops", "weighted"))
             self.assertEqual(got.get(("graphtool", "networkx")), status, off)
 
+    def test_snas_information_beside_isolates(self):
+        """case eigenvector_weighted--networkit--c205ef5e: weights from 6e-6 to 9e5 and three isolates; sna divides by all nine
+        nodes (its reading) and inverts in doubles, 5.6e-11 of the value from the reading in exact numbers."""
+        edges = [(5, 2, 7.06675), (2, 0, 29061.3), (2, 8, 98.6642), (5, 4, 5.77587e-06), (8, 4, 0.0412646), (0, 5, 250.996),
+                 (5, 8, 0.693961), (0, 8, 910836.0)]
+        right = [0.2063186617296566, 0.0, 0.20631780213812412, 0.0, 0.05158589348454947, 0.2062200290780849, 0.0, 0.0, 0.2063186524962795]
+        sna = [0.318337802818452, 0.0, 0.31833575641833967, 0.0, 0.056562396487252725, 0.31810305184449317, 0.0, 0.0, 0.31833778083681824]
+        reading = [0.3183378028362485, 0.0, 0.31833575643613593, 0.0, 0.05656239649036807, 0.31810305186225474, 0.0, 0.0,
+                   0.31833778085461484]
+        named = {"information_centrality_weighted_as_sna": {"definition": reading}}
+        for at, off, status in ((0, 0.0, None), (0, 1e-6, "unknown"), (1, 1e-6, "unknown")):
+            got = committed("information_centrality_weighted", {"definition": right, "sna": [
+                x + off * (i == at) for i, x in enumerate(sna)]}, edges, 9, named, tags=("undirected", "disconnected", "weighted"))
+            self.assertEqual(got.get(("definition", "sna")), status, (at, off))
+
     def test_a_reading_is_bounded_on_its_own_graph(self):
         """graphblas-algorithms' HITS keeps one of two parallel edges and stops at a step of n tol: its value is the entry's on that
         graph within what the rule leaves there (a gap of 1e-3 between the singular values), far above the flat tolerance."""
